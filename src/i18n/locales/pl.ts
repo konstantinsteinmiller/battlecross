@@ -181,6 +181,11 @@ export default {
     milestone: 'Fala {n}!',
     next: 'Następna nagroda na fali {at}: {item}',
     champion: 'Fala mistrza',
+    kind_boss: 'Fala bossa',
+    kind_pillars: 'Spadające filary',
+    kind_siege: 'Oblężenie',
+    kind_chariots: 'Rydwany bojowe',
+    kind_gladiators: 'Chroń gladiatorów',
     wave: 'Fala {n}'
   },
   sellOre: {

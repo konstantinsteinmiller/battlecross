@@ -4542,6 +4542,11 @@ export default {
   'arena': {
     'wave': 'Wave {n}',
     'champion': 'Champion wave',
+    'kind_boss': 'Boss wave',
+    'kind_pillars': 'Falling pillars',
+    'kind_siege': 'Siege',
+    'kind_chariots': 'War chariots',
+    'kind_gladiators': 'Protect the gladiators',
     'next': 'Next prize at wave {at}: {item}',
     'milestone': 'Wave {n}!',
     'prize': '{item} is yours!',

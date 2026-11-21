@@ -15,6 +15,9 @@ export const JOINTS: Joint[] = [
   { box: 'chestGeo@levelProps.ts', part: 'chestGeo@levelProps.ts', why: 'the straps, the rim rail and the lock wrap round the chest\'s body and lid; its feet sit under the corner straps' },
   { box: 'chestGeo@levelProps.ts', part: 'LevelProps.treasureGeo@levelProps.ts', why: 'a buried chest stands in its heap of earth' },
   { box: 'LevelProps.buildBridge@levelProps.ts', part: 'LevelProps.buildBridge@levelProps.ts', rule: 'through', boxSize: '*x10x*', partSize: '16x90x15', why: 'the rail posts go down through the outer ends of the planks' },
+  // ── The colosseum's wave props ──
+  { box: 'chariotBody@arenaWaveProps.ts', part: 'chariotBody@arenaWaveProps.ts', rule: 'deep', boxSize: '150x14x200', partSize: '13x22x182', why: 'the yoke pole is pegged into the deck front edge' },
+  { box: 'chariotBody@arenaWaveProps.ts', part: 'chariotBody@arenaWaveProps.ts', rule: 'through', partSize: '190x12x12', why: 'the axle runs through the cart side boards to the wheels' },
   // ── Set pieces and scenery ──
   { box: 'cart@setPieces.ts', part: 'cart@setPieces.ts', rule: 'deep', boxSize: '102x10x132', why: 'the ore heaped on an ore cart sits down in its rim (deeper is inside the cart)' },
   { box: 'mill@setPieces.ts', part: 'mill@setPieces.ts', rule: 'deep', boxSize: '430x22x430', why: 'the mill\'s tower and its foot ring stand in the cobbled yard' },

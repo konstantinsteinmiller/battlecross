@@ -181,6 +181,11 @@ export default {
     milestone: 'Đợt {n}!',
     next: 'Phần thưởng tiếp theo ở đợt {at}: {item}',
     champion: 'Đợt quán quân',
+    kind_boss: 'Đợt trùm',
+    kind_pillars: 'Cột đá rơi',
+    kind_siege: 'Vây thành',
+    kind_chariots: 'Chiến xa',
+    kind_gladiators: 'Bảo vệ các đấu sĩ',
     wave: 'Đợt {n}'
   },
   sellOre: {

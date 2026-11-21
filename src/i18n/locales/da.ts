@@ -181,6 +181,11 @@ export default {
     milestone: 'Bølge {n}!',
     next: 'Næste præmie ved bølge {at}: {item}',
     champion: 'Mesterbølge',
+    kind_boss: 'Bossbølge',
+    kind_pillars: 'Faldende søjler',
+    kind_siege: 'Belejring',
+    kind_chariots: 'Krigsvogne',
+    kind_gladiators: 'Beskyt gladiatorerne',
     wave: 'Bølge {n}'
   },
   sellOre: {

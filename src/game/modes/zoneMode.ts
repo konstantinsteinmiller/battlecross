@@ -6,6 +6,7 @@ import { campLessonPending } from '../coach/campLesson'
 import { trackFtue } from '@/use/useAnalytics'
 import { AmbientLight, Color, Frustum, Matrix4, Scene, Sphere, Vector2, Vector3, Vector4, type Group, type InstancedMesh, type Line, type Material, type Mesh, type Object3D, type Points, type ShaderMaterial, type SkinnedMesh } from 'three'
 import { ArenaCrowd } from '../gfx/arenaCrowd'
+import { ArenaWaveProps } from '../gfx/arenaWaveProps'
 import { nextMilestone } from '../data/arena'
 import type { GameMode } from '../engine/app'
 import { FollowCam, CAM_FOV, CAM_PITCH } from '../engine/camera'
@@ -25,6 +26,7 @@ import { ARENA_WAVES, CAMPAIGN_HARDER, OPENING, TOWNS, ZONES, unitLevelTier, typ
 import { ITEM_BY_ID, type ZoneId } from '../data/items'
 import { applyPlan, populateTown, populateZone, summonDragonAlly } from '../sim/director'
 import { arenaKinds, leaveLadder, leaveVisit } from '../sim/director'
+import { waveKind } from '../sim/arenaWaves'
 import type { ArenaMod } from '../arenaWeek'
 import { cellOf, isSolidAt } from '../sim/grid'
 import { castSkill, createHero, cycleTarget, orderAttack, orderMove, setStick, slotState, usePotion } from '../sim/hero'
@@ -384,6 +386,8 @@ export class ZoneMode implements GameMode {
   private town: TownView | null = null
   /** The colosseum's stands, crowd and banners (#117), and the waves it has seen fall. */
   private crowd: ArenaCrowd | null = null
+  /** The wave's chariots and catapults (#237). */
+  private waveProps: ArenaWaveProps | null = null
   private crowdCleared = 0
   /** The siege's gate, bell, platforms, ballistas, fires and rams (`gfx/siegeProps.ts`). */
   private siegeProps: SiegeProps | null = null
@@ -736,6 +740,8 @@ export class ZoneMode implements GameMode {
     } else if (setup.kind === 'arena') {
       m.crowd = new ArenaCrowd(plan, m.vfx.particles, m.low)
       m.scene.add(m.crowd.root)
+      m.waveProps = new ArenaWaveProps(sim, m.vfx)
+      m.waveProps.build(m.scene)
     }
     if (setup.kind === 'arena' && plan.chest) {
       m.chest = buildChest()
@@ -1445,7 +1451,7 @@ export class ZoneMode implements GameMode {
           // The announcer's moment (#117): the wave's number big over the sand,
           // and the next prize the ladder holds.
           const next = nextMilestone(id => profile.inv.items.includes(id) || sim.hero.items.includes(id))
-          hud.arenaBanner = { id: (hud.arenaBanner?.id ?? 0) + 1, kind: 'wave', n: e.n, champion: e.n > ARENA_WAVES && (e.n - ARENA_WAVES) % 3 === 0, item: next?.item ?? '', at: next?.wave ?? 0 }
+          hud.arenaBanner = { id: (hud.arenaBanner?.id ?? 0) + 1, kind: 'wave', n: e.n, flavor: waveKind(e.n), item: next?.item ?? '', at: next?.wave ?? 0 }
           sfx('arenaCall')
           this.crowd?.stir()
           break
@@ -1457,7 +1463,7 @@ export class ZoneMode implements GameMode {
           break
         case 'milestone':
           // A milestone falls: the crowd roars, the mythic is in the sand.
-          hud.arenaBanner = { id: (hud.arenaBanner?.id ?? 0) + 1, kind: e.fresh ? 'prize' : 'milestone', n: e.wave, champion: false, item: e.item, at: e.wave }
+          hud.arenaBanner = { id: (hud.arenaBanner?.id ?? 0) + 1, kind: e.fresh ? 'prize' : 'milestone', n: e.wave, flavor: 'plain', item: e.item, at: e.wave }
           this.crowd?.cheer(sim.hero.unit.x, sim.hero.unit.z, true)
           sfx('crowdRoar')
           break
@@ -1622,6 +1628,7 @@ export class ZoneMode implements GameMode {
     // The dummy knocked apart (or walked past): the opening beat is done for good.
     if (stepDummy(this.sim)) markTip('dummy')
     stepMentor(this.sim, simDt)
+    if (this.setup.kind === 'zone' && this.setup.zone === 'woods') stepWoodsFolk(this.sim, this.talkOn, simDt)
     this.stepCameo(dt, first)
     // A skill learned on the way (hers) joins the hero in the scene at once.
     if (profile.hero.learned.length !== this.learnedN) {
@@ -2546,6 +2553,8 @@ export class ZoneMode implements GameMode {
     if (!on) { this.talkHold = 0.3; townSimReady()?.townAddress(sim, 0); return }
     const npc = npcId ? sim.units.find(u => u.npc === npcId) : undefined
     if (npc) { this.talkNpc = npc.id; this.talkFace = npc.facing }
+    // Odile at the woods' kettle is met out here once: from now on she stays in Silverbridge (`coach/woodsFolk.ts`).
+    if (npcId === ALCHEMIST_NPC && this.setup.kind === 'zone') markTip(ALCHEMIST_WOODS_TIP)
     // They stop what they are doing and turn to him (`sim/townLife.ts`).
     townSimReady()?.townAddress(sim, npc ? npc.id : 0)
     // Whatever he was on his way to, he stands and listens.

@@ -181,6 +181,11 @@ export default {
     milestone: 'Vaga {n}!',
     next: 'Seguinte premio na vaga {at}: {item}',
     champion: 'Vaga do campión',
+    kind_boss: 'Onda de xefe',
+    kind_pillars: 'Piares que caen',
+    kind_siege: 'Asedio',
+    kind_chariots: 'Carros de guerra',
+    kind_gladiators: 'Protexe os gladiadores',
     wave: 'Vaga {n}'
   },
   sellOre: {

@@ -4,7 +4,7 @@
       div.arena-banner__card(v-if="shown" :key="shown.id" :class="`is-${shown.kind}`")
         template(v-if="shown.kind === 'wave'")
           p.arena-banner__big {{ t('arena.wave', { n: shown.n }) }}
-          p.arena-banner__sub(v-if="shown.champion") {{ t('arena.champion') }}
+          p.arena-banner__sub(v-if="shown.flavor !== 'plain'") {{ t(shown.flavor === 'champion' ? 'arena.champion' : `arena.kind_${shown.flavor}`) }}
           p.arena-banner__next(v-if="shown.item")
             span.arena-banner__icon
               ItemIcon(:id="shown.item")

@@ -181,6 +181,11 @@ export default {
     milestone: '{n}. hullám!',
     next: 'Következő díj: {at}. hullám – {item}',
     champion: 'Bajnokhullám',
+    kind_boss: 'Főellenség-hullám',
+    kind_pillars: 'Lezuhanó oszlopok',
+    kind_siege: 'Ostrom',
+    kind_chariots: 'Harci szekerek',
+    kind_gladiators: 'Védd a gladiátorokat',
     wave: '{n}. hullám'
   },
   sellOre: {

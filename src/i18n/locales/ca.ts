@@ -181,6 +181,11 @@ export default {
     milestone: 'Onada {n}!',
     next: 'Següent premi a l’onada {at}: {item}',
     champion: 'Onada del campió',
+    kind_boss: 'Onada de cap',
+    kind_pillars: 'Pilars que cauen',
+    kind_siege: 'Setge',
+    kind_chariots: 'Carros de guerra',
+    kind_gladiators: 'Protegeix els gladiadors',
     wave: 'Onada {n}'
   },
   sellOre: {

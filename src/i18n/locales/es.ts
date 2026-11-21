@@ -181,6 +181,11 @@ export default {
     milestone: '¡Oleada {n}!',
     next: 'Próximo premio en la oleada {at}: {item}',
     champion: 'Oleada del campeón',
+    kind_boss: 'Oleada de jefe',
+    kind_pillars: 'Pilares que caen',
+    kind_siege: 'Asedio',
+    kind_chariots: 'Carros de guerra',
+    kind_gladiators: 'Protege a los gladiadores',
     wave: 'Oleada {n}'
   },
   sellOre: {

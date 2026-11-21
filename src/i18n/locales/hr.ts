@@ -181,6 +181,11 @@ export default {
     milestone: 'Val {n}!',
     next: 'Sljedeća nagrada na valu {at}: {item}',
     champion: 'Val prvaka',
+    kind_boss: 'Val šefa',
+    kind_pillars: 'Padajući stupovi',
+    kind_siege: 'Opsada',
+    kind_chariots: 'Ratna kola',
+    kind_gladiators: 'Zaštiti gladijatore',
     wave: 'Val {n}'
   },
   sellOre: {

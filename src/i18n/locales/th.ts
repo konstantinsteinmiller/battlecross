@@ -181,6 +181,11 @@ export default {
     milestone: 'ระลอก {n}!',
     next: 'รางวัลถัดไปที่ระลอก {at}: {item}',
     champion: 'ระลอกแชมเปี้ยน',
+    kind_boss: 'ระลอกบอส',
+    kind_pillars: 'เสาร่วงหล่น',
+    kind_siege: 'การล้อมเมือง',
+    kind_chariots: 'รถศึก',
+    kind_gladiators: 'ปกป้องนักสู้กลาดิเอเตอร์',
     wave: 'ระลอก {n}'
   },
   sellOre: {

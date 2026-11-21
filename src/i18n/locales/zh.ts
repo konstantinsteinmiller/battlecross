@@ -181,6 +181,11 @@ export default {
     milestone: '第{n}波！',
     next: '下一个奖品在第{at}波：{item}',
     champion: '冠军波',
+    kind_boss: '首领波',
+    kind_pillars: '坠落的石柱',
+    kind_siege: '攻城战',
+    kind_chariots: '战车',
+    kind_gladiators: '保护角斗士',
     wave: '第{n}波'
   },
   sellOre: {

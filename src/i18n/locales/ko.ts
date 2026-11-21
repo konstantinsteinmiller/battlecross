@@ -181,6 +181,11 @@ export default {
     milestone: '{n}웨이브!',
     next: '다음 보상은 {at}웨이브: {item}',
     champion: '챔피언 웨이브',
+    kind_boss: '보스 웨이브',
+    kind_pillars: '떨어지는 기둥',
+    kind_siege: '공성전',
+    kind_chariots: '전차',
+    kind_gladiators: '검투사를 지켜라',
     wave: '{n}웨이브'
   },
   sellOre: {

@@ -181,6 +181,11 @@ export default {
     milestone: 'الموجة {n}!',
     next: 'الجائزة التالية في الموجة {at}: {item}',
     champion: 'موجة البطل',
+    kind_boss: 'موجة الزعيم',
+    kind_pillars: 'أعمدة تتساقط',
+    kind_siege: 'حصار',
+    kind_chariots: 'عربات الحرب',
+    kind_gladiators: 'احمِ المصارعين',
     wave: 'الموجة {n}'
   },
   sellOre: {

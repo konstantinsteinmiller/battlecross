@@ -181,6 +181,11 @@ export default {
     milestone: 'Onda {n}!',
     next: 'Próximo prêmio na onda {at}: {item}',
     champion: 'Onda do campeão',
+    kind_boss: 'Onda do chefe',
+    kind_pillars: 'Pilares caindo',
+    kind_siege: 'Cerco',
+    kind_chariots: 'Carros de guerra',
+    kind_gladiators: 'Proteja os gladiadores',
     wave: 'Onda {n}'
   },
   sellOre: {

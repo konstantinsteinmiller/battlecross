@@ -181,6 +181,11 @@ export default {
     milestone: 'Banga {n}!',
     next: 'Kitas prizas bangoje {at}: {item}',
     champion: 'Čempiono banga',
+    kind_boss: 'Bosų banga',
+    kind_pillars: 'Krintantys stulpai',
+    kind_siege: 'Apgultis',
+    kind_chariots: 'Karo vežimai',
+    kind_gladiators: 'Apsaugok gladiatorius',
     wave: 'Banga {n}'
   },
   sellOre: {

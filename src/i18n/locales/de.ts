@@ -181,6 +181,11 @@ export default {
     milestone: 'Welle {n}!',
     next: 'Nächster Preis bei Welle {at}: {item}',
     champion: 'Champion-Welle',
+    kind_boss: 'Boss-Welle',
+    kind_pillars: 'Fallende Säulen',
+    kind_siege: 'Belagerung',
+    kind_chariots: 'Streitwagen',
+    kind_gladiators: 'Beschütze die Gladiatoren',
     wave: 'Welle {n}'
   },
   sellOre: {

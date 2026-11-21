@@ -181,6 +181,11 @@ export default {
     milestone: 'Κύμα {n}!',
     next: 'Επόμενο έπαθλο στο κύμα {at}: {item}',
     champion: 'Κύμα πρωταθλητή',
+    kind_boss: 'Κύμα αρχηγού',
+    kind_pillars: 'Πέφτοντες πυλώνες',
+    kind_siege: 'Πολιορκία',
+    kind_chariots: 'Πολεμικά άρματα',
+    kind_gladiators: 'Προστάτεψε τους μονομάχους',
     wave: 'Κύμα {n}'
   },
   sellOre: {

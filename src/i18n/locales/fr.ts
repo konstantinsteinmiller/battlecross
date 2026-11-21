@@ -181,6 +181,11 @@ export default {
     milestone: 'Vague {n} !',
     next: 'Prochain prix à la vague {at} : {item}',
     champion: 'Vague du champion',
+    kind_boss: 'Vague de boss',
+    kind_pillars: 'Piliers qui tombent',
+    kind_siege: 'Siège',
+    kind_chariots: 'Chars de guerre',
+    kind_gladiators: 'Protège les gladiateurs',
     wave: 'Vague {n}'
   },
   sellOre: {

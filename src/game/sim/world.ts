@@ -241,6 +241,7 @@ export interface WaveState {
 import type { ArenaMod } from '../arenaWeek'
 import type { PressureState } from './pressure'
 import type { SiegeState } from './siege'
+import type { ArenaAct } from './arenaWaves'
 
 export interface SimOptions {
   seed: number
@@ -356,6 +357,11 @@ export class Sim {
   holdLevelUp = false
   /** The colosseum's weekly modifier (roadmap #10; '' everywhere else). */
   arenaMod: ArenaMod | '' = ''
+  /** The colosseum wave's own scenario while it stands (`arenaWaves.ts`). */
+  arenaAct: ArenaAct | null = null
+  /** The colosseum's middle (set with the plan; the scenarios are drawn round it). */
+  arenaCx = 0
+  arenaCz = 0
   /** The Siege of Bastion (afterplay §8, `siege.ts`): its gate, waves and defences; null everywhere else. */
   siege: SiegeState | null = null
   /** Where waves spawn (arena) and where the zone's exit / chest stands. */

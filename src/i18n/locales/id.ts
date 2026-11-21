@@ -181,6 +181,11 @@ export default {
     milestone: 'Gelombang {n}!',
     next: 'Hadiah berikutnya di gelombang {at}: {item}',
     champion: 'Gelombang juara',
+    kind_boss: 'Gelombang bos',
+    kind_pillars: 'Pilar berjatuhan',
+    kind_siege: 'Pengepungan',
+    kind_chariots: 'Kereta perang',
+    kind_gladiators: 'Lindungi para gladiator',
     wave: 'Gelombang {n}'
   },
   sellOre: {

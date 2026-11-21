@@ -181,6 +181,11 @@ export default {
     milestone: 'Vilnis {n}!',
     next: 'Nākamā balva vilnī {at}: {item}',
     champion: 'Čempiona vilnis',
+    kind_boss: 'Bosa vilnis',
+    kind_pillars: 'Krītošie stabi',
+    kind_siege: 'Aplenkums',
+    kind_chariots: 'Kara ratiņi',
+    kind_gladiators: 'Aizsargā gladiatorus',
     wave: 'Vilnis {n}'
   },
   sellOre: {

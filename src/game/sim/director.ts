@@ -23,6 +23,7 @@ import { spawnCaravan, stepCaravan } from './caravan'
 import { populateInvasion, stepInvasion } from './invasion'
 import { HASTE, SWARM_COUNT, SWARM_HP } from '../arenaWeek'
 import { stepSiege } from './siege'
+import { BEAST_SHARE, BOSS_ADDS, beastsFor, bossFor, closeAct, openAct, stepAct, waveKind, waveKinds } from './arenaWaves'
 
 /**
  * ─── The encounter director ──────────────────────────────────────────────────
@@ -46,7 +47,7 @@ const ARENA_POOLS: Array<{ upTo: number; kinds: string[]; elite: string }> = [
 /** Every kind a colosseum at this level can send (the scene prewarms them). */
 export const arenaKinds = (level: number): string[] => {
   const pool = ARENA_POOLS.find(p => level <= p.upTo) ?? ARENA_POOLS[ARENA_POOLS.length - 1]!
-  return [...pool.kinds, pool.elite]
+  return [...new Set([...pool.kinds, pool.elite, ...waveKinds(level)])]
 }
 
 /** The ladder (roadmap #10, D69): past the eighth wave, the gold every so many waves, and the most a wave sends. */
@@ -63,6 +64,8 @@ import { layTricks } from './tricks'
 import { rollMimics } from './mimic'
 
 export const applyPlan = (sim: Sim, plan: ZonePlan): void => {
+  sim.arenaCx = (plan.w / 2) * CELL
+  sim.arenaCz = (plan.h / 2) * CELL
   fillGrid(sim.grid, plan)
   sim.spawnPoints = plan.gates.slice()
 }
@@ -152,7 +155,10 @@ const spawnWave = (sim: Sim): void => {
   // Past the eighth wave the ladder climbs by level, not by numbers.
   const past = Math.max(0, w.n - ARENA_WAVES)
   const lvl = Math.floor(past / LEVEL_EVERY)
-  const count = Math.round(Math.min(WAVE_CAP, 2 + Math.ceil(w.n * 0.8)) * (mod === 'swarm' ? SWARM_COUNT : 1))
+  const kind = waveKind(w.n)
+  // A boss wave: the boss, and a few of the horde with it; a champion wave's two elites stand in the horde's place.
+  const base = Math.min(WAVE_CAP, 2 + Math.ceil(w.n * 0.8))
+  const count = Math.round((kind === 'boss' ? Math.min(base, BOSS_ADDS) : kind === 'champion' ? base - 2 : kind === 'gladiators' ? Math.round(base * BEAST_SHARE) : base) * (mod === 'swarm' ? SWARM_COUNT : 1))
   const gates = sim.spawnPoints
   const tune = (u: ReturnType<typeof spawnEnemy>): void => {
     if (!u) return
@@ -163,16 +169,31 @@ const spawnWave = (sim: Sim): void => {
   }
   for (let i = 0; i < count; i++) {
     const g = gates[(i + w.n) % Math.max(1, gates.length)] ?? [sim.hero.unit.x + 8, sim.hero.unit.z]
-    const kind = pool.kinds[Math.floor(sim.rng() * pool.kinds.length)]!
-    tune(spawnEnemy(sim, kind, g[0] + (sim.rng() - 0.5) * 2, g[1] + (sim.rng() - 0.5) * 2, 0, null, lvl))
+    // The beasts' wave sends beasts and nothing else (the gladiators are the point).
+    const kinds = kind === 'gladiators' ? beastsFor(sim.level) : pool.kinds
+    const k = kinds[Math.floor(sim.rng() * kinds.length)]!
+    tune(spawnEnemy(sim, k, g[0] + (sim.rng() - 0.5) * 2, g[1] + (sim.rng() - 0.5) * 2, 0, null, lvl))
   }
-  // Champions: every fourth wave up to the eighth (two on it), every third
-  // after it; every wave in an Elite parade week.
-  const elites = mod === 'elites' ? 1 : w.n <= ARENA_WAVES ? (w.n % 4 === 0 ? (w.n === ARENA_WAVES ? 2 : 1) : 0) : (past % ELITE_EVERY === 0 ? 1 : 0)
+  if (kind === 'boss') {
+    const g = gates[0] ?? [sim.hero.unit.x + 8, sim.hero.unit.z]
+    tune(spawnEnemy(sim, bossFor(sim.level, w.n), g[0], g[1], 0, null, lvl))
+  }
+  // Elites: one in an Elite parade week and every third wave past the eighth; a champion wave (3, 8, 13, …) sends one elite
+  // and one champion (an elite a level above, with the crest) among the horde.
+  const champ = kind === 'champion'
+  const elites = mod === 'elites' || champ ? 1 : w.n > ARENA_WAVES && past % ELITE_EVERY === 0 ? 1 : 0
   for (let i = 0; i < elites; i++) {
     const g = gates[(i * 3) % Math.max(1, gates.length)] ?? [sim.hero.unit.x, sim.hero.unit.z - 8]
     tune(spawnEnemy(sim, pool.elite, g[0], g[1], 0, null, lvl))
   }
+  if (champ) {
+    const g = gates[3 % Math.max(1, gates.length)] ?? [sim.hero.unit.x, sim.hero.unit.z + 8]
+    const c = spawnEnemy(sim, pool.elite, g[0], g[1], 0, null, lvl + 1)
+    tune(c)
+    if (c) c.champion = true
+  }
+  // The wave's own scenario (pillars, shells, chariots, gladiators).
+  sim.arenaAct = openAct(sim, w.n)
   sim.emit({ t: 'wave', n: w.n })
 }
 
@@ -320,8 +341,12 @@ export const stepDirector = (sim: Sim, plan: ZonePlan, dt: number): void => {
     let alive = 0
     for (const u of sim.units) if (u.alive && u.team === 1) alive++
     sim.wave.alive = alive
+    if (alive > 0 && sim.arenaAct) {
+      if (stepAct(sim, sim.arenaAct, sim.arenaCx, sim.arenaCz, dt) === 'lost') { sim.arenaAct = null; lose(sim); return }
+    }
     if (alive === 0) {
       const w = sim.wave
+      if (sim.arenaAct) { closeAct(sim, sim.arenaAct); sim.arenaAct = null }
       // A wave fought to its last enemy: the ladder's score, and its purses.
       if (w.cleared < w.n) {
         w.cleared = w.n

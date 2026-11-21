@@ -181,6 +181,11 @@ export default {
     milestone: 'लहर {n}!',
     next: 'अगला इनाम लहर {at} पर: {item}',
     champion: 'चैंपियन लहर',
+    kind_boss: 'बॉस की लहर',
+    kind_pillars: 'गिरते स्तंभ',
+    kind_siege: 'घेराबंदी',
+    kind_chariots: 'युद्ध रथ',
+    kind_gladiators: 'ग्लैडिएटरों की रक्षा करो',
     wave: 'लहर {n}'
   },
   sellOre: {

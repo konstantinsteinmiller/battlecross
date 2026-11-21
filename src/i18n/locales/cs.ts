@@ -181,6 +181,11 @@ export default {
     milestone: 'Vlna {n}!',
     next: 'Další cena ve vlně {at}: {item}',
     champion: 'Vlna šampiona',
+    kind_boss: 'Vlna s bossem',
+    kind_pillars: 'Padající pilíře',
+    kind_siege: 'Obléhání',
+    kind_chariots: 'Válečné vozy',
+    kind_gladiators: 'Chraň gladiátory',
     wave: 'Vlna {n}'
   },
   sellOre: {

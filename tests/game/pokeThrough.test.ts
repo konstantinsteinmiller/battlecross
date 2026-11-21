@@ -97,6 +97,7 @@ const MODULES: Record<string, string> = {
   'gfx/celebrateProps.ts': 'audited: the celebration crest, mug, barrel, feast table, bench, banner pole and bunting',
   'gfx/rebelProps.ts': 'audited: the chain gang post, chain, rubble heap and ore cart',
   'gfx/hollowsTricks.ts': 'audited: the cook stew pot and the boulder lane lever',
+  'gfx/arenaWaveProps.ts': 'audited: the colosseum war chariot, wheel, horse, leg, bomb, catapult, arm and stone',
   'gfx/assaultProps.ts': 'audited: the besieged gate tower, rubble, palisade, cave mouth, catapult, arm, lever, ram, log and banner',
   'gfx/siegeProps.ts':'audited: the siege\'s gate, bell, platforms, stands, ballista, ram and fire',
   'gfx/undercroftProps.ts': 'not audited yet (open item): the Undercroft\'s rails, barrels, braziers and cart are separate bodies on the ground',
@@ -143,6 +144,8 @@ describe('poke-through: no part of a prop shows through another', () => {
     for (const [kind, g] of Object.entries(rebelPieceParts())) audit(`rebels:${kind}`, 'piece', geoParts(g.lit))
     const { assaultPieceParts } = await import('@/game/gfx/assaultProps')
     for (const [kind, g] of Object.entries(assaultPieceParts())) audit(`assault:${kind}`, 'piece', geoParts([...g.lit, ...g.glow]))
+    const { waveProps } = await import('@/game/gfx/arenaWaveProps')
+    for (const [kind, g] of Object.entries(waveProps())) audit(`arenaWaves:${kind}`, 'piece', geoParts(g.lit))
     const { hollowsTrickParts } = await import('@/game/gfx/hollowsTricks')
     for (const [kind, g] of Object.entries(hollowsTrickParts())) audit(`tricks:${kind}`, 'piece', geoParts([...g.lit, ...g.glow]))
   })

@@ -1700,6 +1700,13 @@ export const setZoneFog = (scene: Scene, theme: Theme, camDist: number): void =>
  */
 export const wallParts = (): Record<string, BufferGeometry[]> => ({
   '': [P(rcone(0.78, 0.36, 1.9, 0.08, 7), '#b08a5a', [0, 0.95, 0]), P(rock(0.5, 5), '#c79a5a', [0.2, 1.9, 0.1]), P(rock(0.45, 8), '#9a744a', [-0.4, 0.3, 0.3])],
+  // The colosseum's falling pillar (#237): a tall stone spike on a plinth, a shorter one leaning off it, rubble at the foot.
+  spire: [
+    P(rcyl(0.62, 0.3, 0.06, 10, 2), '#7a7468', [0, 0.15, 0]),
+    P(rcone(0.5, 0.04, 3.4, 0.03, 7), '#a8a090', [0, 2, 0]),
+    P(rcone(0.22, 0.03, 1.5, 0.02, 6), '#8a8478', [0.34, 1.05, 0.1], [0, 0, -0.3]),
+    P(rock(0.2, 7, 7, 5), '#6a5c50', [-0.42, 0.14, 0.34])
+  ],
   rubble: [P(rock(0.7, 3), '#8a7a6a', [0, 0.4, 0]), P(rock(0.5, 12), '#a8988a', [0.4, 0.7, -0.2]), P(rock(0.4, 19), '#6a5c50', [-0.4, 0.3, 0.3])],
   // The Frost Jarl's ice spike: a cluster of crystals, pale at their tips.
   ice: [

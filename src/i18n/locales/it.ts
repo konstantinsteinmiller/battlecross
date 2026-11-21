@@ -181,6 +181,11 @@ export default {
     milestone: 'Ondata {n}!',
     next: 'Prossimo premio all’ondata {at}: {item}',
     champion: 'Ondata del campione',
+    kind_boss: 'Ondata del boss',
+    kind_pillars: 'Pilastri che cadono',
+    kind_siege: 'Assedio',
+    kind_chariots: 'Carri da guerra',
+    kind_gladiators: 'Proteggi i gladiatori',
     wave: 'Ondata {n}'
   },
   sellOre: {

@@ -181,6 +181,11 @@ export default {
     milestone: 'Толқын {n}!',
     next: 'Келесі сыйлық: толқын {at} — {item}',
     champion: 'Чемпион толқыны',
+    kind_boss: 'Бос толқыны',
+    kind_pillars: 'Құлайтын тіректер',
+    kind_siege: 'Қоршау',
+    kind_chariots: 'Соғыс арбалары',
+    kind_gladiators: 'Гладиаторларды қорға',
     wave: 'Толқын {n}'
   },
   sellOre: {

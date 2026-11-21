@@ -181,6 +181,11 @@ export default {
     milestone: 'Хвиля {n}!',
     next: 'Наступний приз на хвилі {at}: {item}',
     champion: 'Хвиля чемпіона',
+    kind_boss: 'Хвиля боса',
+    kind_pillars: 'Падаючі колони',
+    kind_siege: 'Облога',
+    kind_chariots: 'Бойові колісниці',
+    kind_gladiators: 'Захисти гладіаторів',
     wave: 'Хвиля {n}'
   },
   sellOre: {

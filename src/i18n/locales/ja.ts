@@ -181,6 +181,11 @@ export default {
     milestone: 'ウェーブ{n}！',
     next: '次の賞品はウェーブ{at}：{item}',
     champion: 'チャンピオンウェーブ',
+    kind_boss: 'ボスウェーブ',
+    kind_pillars: '降り注ぐ石柱',
+    kind_siege: '攻城戦',
+    kind_chariots: '戦車隊',
+    kind_gladiators: '剣闘士を守れ',
     wave: 'ウェーブ {n}'
   },
   sellOre: {

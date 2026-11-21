@@ -181,6 +181,11 @@ export default {
     milestone: 'Golf {n}!',
     next: 'Volgende prijs bij golf {at}: {item}',
     champion: 'Kampioensgolf',
+    kind_boss: 'Baasgolf',
+    kind_pillars: 'Vallende pilaren',
+    kind_siege: 'Beleg',
+    kind_chariots: 'Strijdwagens',
+    kind_gladiators: 'Bescherm de gladiatoren',
     wave: 'Golf {n}'
   },
   sellOre: {

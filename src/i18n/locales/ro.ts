@@ -181,6 +181,11 @@ export default {
     milestone: 'Valul {n}!',
     next: 'Următorul premiu la valul {at}: {item}',
     champion: 'Val de campion',
+    kind_boss: 'Val de boss',
+    kind_pillars: 'Stâlpi care cad',
+    kind_siege: 'Asediu',
+    kind_chariots: 'Care de război',
+    kind_gladiators: 'Apără gladiatorii',
     wave: 'Valul {n}'
   },
   sellOre: {

@@ -181,6 +181,11 @@ export default {
     milestone: 'Ondo {n}!',
     next: 'Sekva premio ĉe ondo {at}: {item}',
     champion: 'Ĉampiona ondo',
+    kind_boss: 'Ondo de estro',
+    kind_pillars: 'Falantaj kolonoj',
+    kind_siege: 'Sieĝo',
+    kind_chariots: 'Militĉaroj',
+    kind_gladiators: 'Gardu la gladiatorojn',
     wave: 'Ondo {n}'
   },
   sellOre: {

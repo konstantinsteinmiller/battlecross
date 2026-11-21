@@ -113,7 +113,7 @@ export const hud = shallowReactive({
    * (`prize`: its mythic is the hero's now; `milestone`: already owned).
    * `id` changes with every announcement, so the banner plays again.
    */
-  arenaBanner: null as null | { id: number; kind: 'wave' | 'prize' | 'milestone'; n: number; champion: boolean; item: string; at: number },
+  arenaBanner: null as null | { id: number; kind: 'wave' | 'prize' | 'milestone'; n: number; /** The wave's character (`waveKind`; 'plain' has no line). */ flavor: string; item: string; at: number },
   /** The town square's notice board is in reach (#85): the "Read" prompt. */
   interactBoard: false,
   /** A won zone: the Leave button is up; the finale's chest is open; chests still closed here. */

@@ -181,6 +181,11 @@ export default {
     milestone: 'Våg {n}!',
     next: 'Nästa pris vid våg {at}: {item}',
     champion: 'Mästarvåg',
+    kind_boss: 'Bossvåg',
+    kind_pillars: 'Fallande pelare',
+    kind_siege: 'Belägring',
+    kind_chariots: 'Stridsvagnar',
+    kind_gladiators: 'Skydda gladiatorerna',
     wave: 'Våg {n}'
   },
   sellOre: {

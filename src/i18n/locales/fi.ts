@@ -181,6 +181,11 @@ export default {
     milestone: 'Aalto {n}!',
     next: 'Seuraava palkinto aallolla {at}: {item}',
     champion: 'Mestariaalto',
+    kind_boss: 'Pomoaalto',
+    kind_pillars: 'Putoavat pilarit',
+    kind_siege: 'Piiritys',
+    kind_chariots: 'Sotavaunut',
+    kind_gladiators: 'Suojele gladiaattoreita',
     wave: 'Aalto {n}'
   },
   sellOre: {

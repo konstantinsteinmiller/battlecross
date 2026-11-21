@@ -181,6 +181,11 @@ export default {
     milestone: 'Волна {n}!',
     next: 'Следующий приз на волне {at}: {item}',
     champion: 'Волна чемпиона',
+    kind_boss: 'Волна босса',
+    kind_pillars: 'Падающие колонны',
+    kind_siege: 'Осада',
+    kind_chariots: 'Боевые колесницы',
+    kind_gladiators: 'Защити гладиаторов',
     wave: 'Волна {n}'
   },
   sellOre: {

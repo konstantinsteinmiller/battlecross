@@ -181,6 +181,11 @@ export default {
     milestone: 'Dalga {n}!',
     next: 'Sonraki ödül {at}. dalgada: {item}',
     champion: 'Şampiyon dalgası',
+    kind_boss: 'Patron dalgası',
+    kind_pillars: 'Düşen sütunlar',
+    kind_siege: 'Kuşatma',
+    kind_chariots: 'Savaş arabaları',
+    kind_gladiators: 'Gladyatörleri koru',
     wave: 'Dalga {n}'
   },
   sellOre: {

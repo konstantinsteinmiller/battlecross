@@ -181,6 +181,11 @@ export default {
     milestone: 'Toʻlqin {n}!',
     next: 'Keyingi sovrin: toʻlqin {at} — {item}',
     champion: 'Chempion toʻlqini',
+    kind_boss: 'Boss toʻlqini',
+    kind_pillars: 'Qulayotgan ustunlar',
+    kind_siege: 'Qamal',
+    kind_chariots: 'Jang aravalari',
+    kind_gladiators: 'Gladiatorlarni himoya qil',
     wave: 'Toʻlqin {n}'
   },
   sellOre: {
