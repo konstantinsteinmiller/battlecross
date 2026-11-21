@@ -1,5 +1,6 @@
 import { PerspectiveCamera, Vector3 } from 'three'
 import { groundAt } from '../gfx/ground'
+import { ShakeThrottle, softenTrauma } from './shakeBudget'
 
 /**
  * ─── The follow camera ───────────────────────────────────────────────────────
@@ -58,6 +59,7 @@ export class FollowCam {
   /** The fitted distance, stretched for a place whose picture is the show (the colosseum's stands): 1 is the usual shot. */
   distScale = 1
   trauma = 0
+  private throttle = new ShakeThrottle()
   width = 1
   height = 1
   private zoomFrom = 1
@@ -118,7 +120,12 @@ export class FollowCam {
   }
 
   /** GDD: light hit +0.2, critical / explosion +0.6. Capped at 1. */
-  addTrauma(amount: number): void {
+  addTrauma(amount: number, scripted = false): void {
+    // #234: scripted (intro cutscene) shakes keep their authored strength; the rest are thinned and softened.
+    if (!scripted) {
+      if (!this.throttle.take()) return
+      amount = softenTrauma(amount)
+    }
     this.trauma = Math.min(1, this.trauma + amount)
   }
 

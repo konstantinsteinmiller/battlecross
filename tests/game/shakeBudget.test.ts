@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { ShakeBudget, critTrauma, CRIT_SHAKE_MAX, CRIT_SHAKE_WINDOW, CRIT_SHAKE_SCALE } from '../../src/game/engine/shakeBudget'
+import { ShakeBudget, ShakeThrottle, softenTrauma, STRONG_SCALE, critTrauma, CRIT_SHAKE_MAX, CRIT_SHAKE_WINDOW, CRIT_SHAKE_SCALE } from '../../src/game/engine/shakeBudget'
 import { FollowCam } from '../../src/game/engine/camera'
 
 describe('crit shake budget (#140)', () => {
@@ -36,6 +36,24 @@ describe('crit shake budget (#140)', () => {
     // They call cam.addTrauma directly and never touch the budget.
     const cam = new FollowCam()
     cam.addTrauma(0.6)
-    expect(cam.trauma).toBeCloseTo(0.6)
+    expect(cam.trauma).toBeCloseTo(0.6 * STRONG_SCALE)
+  })
+
+  it('#234: strong shakes 25% weaker, small 20% weaker', () => {
+    expect(softenTrauma(0.6)).toBeCloseTo(0.45)
+    expect(softenTrauma(0.2)).toBeCloseTo(0.16)
+  })
+
+  it('#234: 30% of shakes are dropped, evenly, deterministically', () => {
+    const t = new ShakeThrottle()
+    let fired = 0
+    for (let i = 0; i < 100; i++) if (t.take()) fired++
+    expect(fired).toBe(70)
+    expect(new ShakeThrottle().take()).toBe(true)
+  })
+
+  it('#234: scripted intro shakes are untouched', () => {
+    const cam = new FollowCam()
+    for (let i = 0; i < 5; i++) { cam.trauma = 0; cam.addTrauma(0.9, true); expect(cam.trauma).toBeCloseTo(0.9) }
   })
 })

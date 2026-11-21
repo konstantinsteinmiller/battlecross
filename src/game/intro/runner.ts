@@ -303,7 +303,7 @@ const jaws = (d: Unit): { x: number; z: number } => ({ x: d.x + Math.sin(d.facin
 const burn = (m: ZoneMode, x: number, z: number, trauma: number): void => {
   m.sim.emit({ t: 'fx', id: 'impact:fireball', x, z, color: FIRE })
   m.sim.emit({ t: 'fx', id: 'slam', x, z, r: 3.4, color: FIRE })
-  m.cam.addTrauma(trauma)
+  m.cam.addTrauma(trauma, true)
 }
 
 /**
@@ -344,7 +344,7 @@ let bootRun = false
 const play = (m: ZoneMode, c: Cast, t: number, act: IntroAct, who: 'beast' | 'mage' | 'both' | 'dragon'): void => {
   const sim = m.sim
   const d = c.dragon
-  const shake = (n: number): void => m.cam.addTrauma(n)
+  const shake = (n: number): void => m.cam.addTrauma(n, true)
   switch (act) {
     case 'roar':
       // The drake rears and roars over the one in the snow: the picture shakes once.
@@ -494,7 +494,7 @@ const stepLeaps = (m: ZoneMode, c: Cast, t: number): void => {
         // A hero's landing: the ground answers.
         sim.emit({ t: 'fx', id: 'slam', x: l.tx, z: l.tz, r: 4.4, color: '#e8f4ff' })
         sim.emit({ t: 'fx', id: 'quake', x: l.tx, z: l.tz, r: 4, color: '#cfe8ff' })
-        m.cam.addTrauma(0.9)
+        m.cam.addTrauma(0.9, true)
       }
     }
   }
