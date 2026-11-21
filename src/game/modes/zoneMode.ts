@@ -101,9 +101,9 @@ import { armMentor, boostOpeningFoes, stepMentor, syncHeroSkills } from '../coac
 import { CAMEO_BEAST, CAMEO_HERO, CAMEO_TOWER, armCameo, cameoPlaying, clearCameoUnits, endCameo, stepCameo, tryStartCameo, type CameoState } from '../coach/cameo'
 import { INTRO_FIGHT_AT } from '../audio/songs'
 import { MENTOR_SKILL } from '../data/mentor'
+import { ALCHEMIST_NPC, ALCHEMIST_WOODS_TIP, placeWoodsFolk, stepWoodsFolk } from '../coach/woodsFolk'
 import { isKitLevel, kitEase } from '../coach/kitEase'
 import { BASH_SKILL, grantMercy, stepRelief, TUTORIAL_CHARGED_CAP, potionStopDue, potionStopOver, stepMercy } from '../coach/tutorialAid'
-import { ALCHEMIST_NPC, ALCHEMIST_WOODS_TIP, placeWoodsFolk, stepWoodsFolk } from '../coach/woodsFolk'
 import { setTruce, watchTruce } from '../sim/truce'
 import { markRevealUsed } from '../coach/reveal'
 import { PREVIEW_FEED } from '../previewFlags'
@@ -2090,6 +2090,7 @@ export class ZoneMode implements GameMode {
     }
     this.celebrateProps?.update(fxDt)
     this.rebelProps?.update(fxDt)
+    this.waveProps?.update(fxDt)
     if (this.crowd) {
       // A wave fought to its end: the crowd is on its feet (#117).
       if (sim.wave.cleared > this.crowdCleared) {
@@ -2097,7 +2098,6 @@ export class ZoneMode implements GameMode {
         this.crowd.cheer(hx, hz, true)
         sfx('arenaTriumph')
         sfx('crowdCheer')
-    this.waveProps?.update(fxDt)
       }
       this.crowd.update(fxDt, hx, hz, sim.wave.alive > 0)
     }
@@ -2679,6 +2679,7 @@ export class ZoneMode implements GameMode {
     this.props?.dispose()
     this.town?.dispose()
     this.crowd?.dispose()
+    this.waveProps?.dispose()
     this.chest?.dispose()
     this.terrain.dispose()
     this.gone = true
@@ -2687,4 +2688,3 @@ export class ZoneMode implements GameMode {
     this.scene.clear()
   }
 }
-    this.waveProps?.dispose()
