@@ -101,6 +101,7 @@ import { INTRO_FIGHT_AT } from '../audio/songs'
 import { MENTOR_SKILL } from '../data/mentor'
 import { isKitLevel, kitEase } from '../coach/kitEase'
 import { BASH_SKILL, grantMercy, stepRelief, TUTORIAL_CHARGED_CAP, potionStopDue, potionStopOver, stepMercy } from '../coach/tutorialAid'
+import { ALCHEMIST_NPC, ALCHEMIST_WOODS_TIP, placeWoodsFolk, stepWoodsFolk } from '../coach/woodsFolk'
 import { setTruce, watchTruce } from '../sim/truce'
 import { markRevealUsed } from '../coach/reveal'
 import { PREVIEW_FEED } from '../previewFlags'
@@ -607,8 +608,10 @@ export class ZoneMode implements GameMode {
     if (setup.kind === 'zone' && setup.tutorial && !profile.hero.learned.includes(MENTOR_SKILL)) armMentor(sim)
     // The gunslinger and the chimera (#210) pass by once the pack of four is down: once per save, never on a replay.
     if (setup.kind === 'zone' && setup.tutorial && !profile.tips[CAMEO_TIP]) m.cameo = armCameo()
-    // Brann at the opening level's ore rock (#195) is not in the scene any more: a second person to talk to, mid-fight, took
-    // the first-timer's eyes off the action (the playtests' early leavers). Smithing is taught in Sunford (`sunfordSmith`).
+    // Brann at the opening level's ore rock (#195) is not in the scene of the first level any more: a second person to talk to,
+    // mid-fight, took the first-timer's eyes off the action (the playtests' early leavers). Smithing is taught in Sunford
+    // (`sunfordSmith`), and Brann is met at the start of the Whispering Woods instead, with the potion-maker (`coach/woodsFolk.ts`).
+    if (setup.kind === 'zone' && setup.zone === 'woods' && !setup.tutorial && !setup.invaded) placeWoodsFolk(sim)
     // An escort (#85): what the visit is about, said once at the start.
     if (setup.escort) pushHud({ t: 'toast', key: 'escort.start' })
     sim.events.length = 0
@@ -2087,6 +2090,7 @@ export class ZoneMode implements GameMode {
         this.crowd.cheer(hx, hz, true)
         sfx('arenaTriumph')
         sfx('crowdCheer')
+    this.waveProps?.update(fxDt)
       }
       this.crowd.update(fxDt, hx, hz, sim.wave.alive > 0)
     }
@@ -2674,3 +2678,4 @@ export class ZoneMode implements GameMode {
     this.scene.clear()
   }
 }
+    this.waveProps?.dispose()

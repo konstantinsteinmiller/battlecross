@@ -27,8 +27,15 @@ export const minerUnit = (sim: Sim): Unit | null => {
 }
 
 /** The ground beside the rock, other than the hero's own place to swing: the open cell nearest the road-side. */
-const placeBeside = (sim: Sim): { x: number; z: number; ox: number; oz: number } | null => {
-  const o = sim.ores.find(q => !q.spent)
+const placeBeside = (sim: Sim, within = Infinity): { x: number; z: number; ox: number; oz: number } | null => {
+  // The rock nearest the hero (in the first level there is only one), no farther than `within`.
+  let o: Sim['ores'][number] | undefined
+  let od = within
+  for (const q of sim.ores) {
+    if (q.spent) continue
+    const d = Math.hypot(q.x - sim.hero.unit.x, q.z - sim.hero.unit.z)
+    if (d <= od) { od = d; o = q }
+  }
   if (!o) return null
   let best: { x: number; z: number } | null = null
   let bestD = Infinity
@@ -48,9 +55,9 @@ const placeBeside = (sim: Sim): { x: number; z: number; ox: number; oz: number }
 }
 
 /** Stand him up beside the rock (the tutorial visit, before the first step). False when the rock has no room for two. */
-export const placeMiner = (sim: Sim): boolean => {
+export const placeMiner = (sim: Sim, within?: number): boolean => {
   if (minerUnit(sim)) return true
-  const at = placeBeside(sim)
+  const at = placeBeside(sim, within)
   if (!at) return false
   let u!: Unit
   sim.withStream(mulberry32((sim.seed ^ SALT) >>> 0), () => {

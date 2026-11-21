@@ -129,7 +129,7 @@ export const roomyWall = (p: SpotPlan, i: number, j: number): boolean => {
  * prompt), the herbs and each other; and never cutting anything off. Each
  * one's cell becomes a block.
  */
-export const placeOres = (p: SpotPlan & { seed: number; cave?: Uint8Array }, level: number, avoid: ReadonlyArray<{ x: number; z: number }>, limit?: number, beside?: { x: number; z: number }): OrePlan[] => {
+export const placeOres = (p: SpotPlan & { seed: number; cave?: Uint8Array }, level: number, avoid: ReadonlyArray<{ x: number; z: number }>, limit?: number, beside?: { x: number; z: number }, within?: number, reserved = 0): OrePlan[] => {
   const pool = oresAt(level)
   if (!pool.length) return []
   const rng = mulberry32((p.seed ^ ORE_SALT) >>> 0)
@@ -171,7 +171,7 @@ export const placeOres = (p: SpotPlan & { seed: number; cave?: Uint8Array }, lev
   const lo = level >= INVADED_ORE_LEVEL ? ORE_NODES_MAX : level >= LATE_ORE_LEVEL ? LATE_ORE_NODES_MIN : 1
   const drawn = lo + Math.floor(rng() * (ORE_NODES_MAX - lo + 1))
   // The first visit holds a single node (#178): the first thing to mine, not a field of them.
-  const n = limit ?? drawn
+  const n = Math.min(limit ?? drawn, ORE_NODES_MAX - reserved)
   const total = pool.reduce((s, q) => s + q.weight, 0)
   const out: OrePlan[] = []
   let before = -1
@@ -186,9 +186,13 @@ export const placeOres = (p: SpotPlan & { seed: number; cave?: Uint8Array }, lev
       return Math.hypot(dx - 5, dz - 5) + (dz < 1.5 ? 20 : 0) + (dx < 1.5 ? 20 : 0)
     }
     cand.sort((a, b) => score(a) - score(b) || a - b)
+  } else if (within) {
+    // (Brann's rock in the woods keeps to the strict rules above: only the nearest to ten metres from the start is taken.)
+    const away = (k: number): number => Math.abs(Math.hypot(centerOf(k % p.w) - p.start.x, centerOf(Math.floor(k / p.w)) - p.start.z) - 10)
+    cand.sort((a, b) => away(a) - away(b) || a - b)
   }
   for (let tries = 0; out.length < n && cand.length && tries < 300; tries++) {
-    const k = beside ? cand[Math.min(cand.length - 1, tries)]! : cand[Math.floor(rng() * cand.length)]!
+    const k = beside || within ? cand[Math.min(cand.length - 1, tries)]! : cand[Math.floor(rng() * cand.length)]!
     const i = k % p.w
     const j = (k - i) / p.w
     const x = centerOf(i)

@@ -309,6 +309,9 @@ export interface ZoneGenOpts {
   rebels?: boolean
 }
 
+/** How far from the start the Whispering Woods' first ore rock (Brann's) may stand, in metres. */
+export const WOODS_ROCK_REACH = 32
+
 export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): ZonePlan => {
   const rng = mulberry32(seed)
   const boss = ENEMY_BY_ID[def.finale.leader]?.rank === 'boss'
@@ -720,7 +723,13 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
     // The top of a ledge is reached by its ramp: no ore stands on either.
     ...features.ledges.flatMap(l => [{ x: l.x, z: l.z }, { x: ((l.probe % Wd) + 0.5) * CELL, z: (Math.floor(l.probe / Wd) + 0.5) * CELL }])
   ]
-  const ores = o.bare ? [] : placeOres({ ...spots, cave }, def.min, [...herbs, ...pieces, ...campAvoid, ...gangKeep, ...(x ? [x] : []), ...named], o.tutorial ? 1 : undefined, o.tutorial ? features.puzzle?.hint : undefined)
+  const oreAvoid = [...herbs, ...pieces, ...campAvoid, ...gangKeep, ...(x ? [x] : []), ...named]
+  // The Whispering Woods open with Brann at an ore rock in the start clearing (`coach/woodsFolk.ts`): that rock first, within reach
+  // of the start (no rock near enough, no Brann), then the visit's own outcrops clear of it.
+  const brannRock = def.id === 'woods' && !o.tutorial && !o.alt && !o.bare
+    ? placeOres({ ...spots, cave }, def.min, oreAvoid, 1, undefined, WOODS_ROCK_REACH)
+    : []
+  const ores = o.bare ? [] : [...brannRock, ...placeOres({ ...spots, cave }, def.min, [...oreAvoid, ...brannRock], o.tutorial ? 1 : undefined, o.tutorial ? features.puzzle?.hint : undefined, undefined, brannRock.length)]
   if (x) {
     // Its cell is its own, like any chest's (it stood on open ground with
     // nothing to stop a body walking into it).
