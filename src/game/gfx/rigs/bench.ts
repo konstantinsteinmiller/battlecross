@@ -51,6 +51,8 @@ export interface StripOpts {
 }
 
 export interface Bench {
+  /** The bench's scene (the outline lab reads the rigs' materials off it). */
+  readonly scene: Scene
   grid(ids?: string[]): void
   /** Enemies (and minions) by id, at their own scale, as a fight builds them: creatures too. */
   enemies(ids: string[], o?: { cols?: number; yaw?: number; attack?: boolean | string; view?: number; walk?: number; hitAt?: number; end?: number }): void
@@ -208,6 +210,7 @@ export const mountBench = (host: HTMLElement): Bench => {
   raf = requestAnimationFrame(tick)
 
   const api: Bench = {
+    scene,
     looks: () => ['hero', ...Object.keys(LOOKS)],
 
     grid(ids) {

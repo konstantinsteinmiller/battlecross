@@ -11,8 +11,9 @@ import { LOOKS, heroLook, lookKey } from '@/game/gfx/rigs/looks'
  * triangle budget is a slow phone.
  */
 
-const HERO_BUDGET = 3200
-const ENEMY_BUDGET = 2200
+// (3200 and 2200 before the domes were closed for the outline: a fan under each dome's rim is a few triangles a head, see `kit.dome`.)
+const HERO_BUDGET = 3240
+const ENEMY_BUDGET = 2240
 const NEEDED = [
   'root', 'hips', 'torso', 'neck', 'head', 'armL', 'armR', 'foreL', 'foreR', 'handL', 'handR', 'weapon', 'offhand',
   'legL', 'legR', 'shinL', 'shinR', 'footL', 'footR', 'hairF', 'hairB'

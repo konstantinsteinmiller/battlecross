@@ -69,9 +69,30 @@ export const ell = (rx: number, ry: number, rz: number, ws = 14, hs = 10): Buffe
   return stripUv(g)
 }
 
-/** Partial sphere (dome). `thetaLen` is the polar angle covered from the top. */
-export const dome = (r: number, thetaLen = Math.PI / 2, ws = 16, hs = 8): BufferGeometry =>
-  stripUv(new SphereGeometry(r, ws, hs, 0, Math.PI * 2, 0, thetaLen))
+/**
+ * Partial sphere (dome). `thetaLen` is the polar angle covered from the top. It is CLOSED: a fan across its rim faces away from
+ * the dome, so the outline hull (back faces only, `cel.ts`) has an underside to show wherever the near rim of the dome is a
+ * silhouette (a cap, a mushroom, a helm seen from above); an open dome had no outline there at all. The fan's rim vertices carry
+ * the dome's own normals, so the hull leaves no crack where they meet.
+ */
+export const dome = (r: number, thetaLen = Math.PI / 2, ws = 16, hs = 8): BufferGeometry => {
+  const g = new SphereGeometry(r, ws, hs, 0, Math.PI * 2, 0, thetaLen)
+  const pos = g.attributes.position!
+  const nor = g.attributes.normal!
+  const rim = hs * (ws + 1)
+  const n = pos.count
+  const p = Array.from(pos.array as ArrayLike<number>)
+  const nn = Array.from(nor.array as ArrayLike<number>)
+  // The centre of the fan, on the axis in the rim's plane; then each rim vertex is a corner of a triangle with it.
+  p.push(0, r * Math.cos(thetaLen), 0)
+  nn.push(0, -1, 0)
+  const idx = Array.from(g.index!.array as ArrayLike<number>)
+  for (let i = 0; i < ws; i++) idx.push(n, rim + i + 1, rim + i)
+  g.setAttribute('position', new Float32BufferAttribute(p, 3))
+  g.setAttribute('normal', new Float32BufferAttribute(nn, 3))
+  g.setIndex(idx)
+  return stripUv(g)
+}
 
 /** Capsule along Y; `len` is the straight middle section. */
 export const cap = (r: number, len: number, rs = 12, cs = 4): BufferGeometry =>

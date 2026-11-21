@@ -451,12 +451,18 @@ export const setCelTint = (m: Material, hex: string): void => {
   if (u?.uTint) (u.uTint.value as Color).set(hex)
 }
 
-// ─── Inverted-hull outline ───────────────────────────────────────────────────
+// ─── Inverted-hull outline, extruded on the SCREEN ───────────────────────────
 //
-// A back-face-only copy of the mesh pushed out along its normals. ONE extra
-// draw call per rig, bound to the same skeleton. The push scales with view
-// depth (`uRefDepth` = the follow camera's distance), which is what keeps the
-// line the same width on screen at any distance.
+// A back-face-only copy of the mesh, ONE extra draw call per rig, bound to the same skeleton. It is NOT pushed out along the
+// normals in the world (that is the textbook version, and it is what broke): a world-space push is foreshortened by the
+// camera's pitch (a flat leaf, a shield, the underside of anything seen from above shows a hull a third as wide as the one at
+// its sides), it sinks below the ground where an object sits on it (the terrain eats the near edge), and it leaves a hairline
+// gap wherever two faces split. Instead every hull vertex keeps its own depth and is moved in CLIP SPACE by a constant number
+// of pixels along the on-screen direction of its normal: the line is as wide on the near rim of a thing seen from above as on
+// its flanks, at any distance, at any pitch, and nothing of it can dip into the ground. The width is the old nominal one
+// (`uThickness` world units at `uRefDepth`) read off the projection matrix, so the look is the one the art was tuned to and the
+// cost is the same draw call and the same triangles (a few ALU ops per hull vertex). Where an object is scaled (an instance, a
+// big monster) its line is scaled with it, as it always was. See `toon-outline.md`.
 
 const OUTLINE_VERT = /* glsl */`
 #include <common>
@@ -486,16 +492,6 @@ void main() {
   #include <skinnormal_vertex>
   #include <begin_vertex>
   #include <skinning_vertex>
-  vec4 celPos = vec4(transformed, 1.0);
-  #ifdef USE_INSTANCING
-  celPos = instanceMatrix * celPos;
-  #endif
-  float celDepth = max(0.5, -(modelViewMatrix * celPos).z);
-  #ifdef STILL
-  transformed += normalize(objectNormal) * uThickness * celDepth / uRefDepth * aStill.z;
-  #else
-  transformed += normalize(objectNormal) * uThickness * celDepth / uRefDepth;
-  #endif
   #include <project_vertex>
   #ifdef EDGE_FOG
   vec4 edgeW = vec4(transformed, 1.0);
@@ -515,6 +511,26 @@ void main() {
   vSeeY = (modelMatrix * seeW).y;
   #endif
   #include <fog_vertex>
+  // The line: this vertex's normal in view space, then the way it points ON SCREEN, and a constant-width step that way.
+  vec3 celN = objectNormal;
+  float celScale = length(modelMatrix[0].xyz);
+  #ifdef USE_INSTANCING
+  mat3 celIm = mat3(instanceMatrix);
+  celN = celIm * (celN / vec3(dot(celIm[0], celIm[0]), dot(celIm[1], celIm[1]), dot(celIm[2], celIm[2])));
+  celScale *= length(instanceMatrix[0].xyz);
+  #endif
+  #ifdef STILL
+  celScale = aStill.z;
+  #endif
+  vec3 celV = normalize(normalMatrix * celN);
+  vec4 celP = projectionMatrix * (mvPosition + vec4(celV * 0.05, 0.0));
+  float celAspect = projectionMatrix[1][1] / projectionMatrix[0][0];
+  vec2 celD = celP.xy / celP.w - gl_Position.xy / gl_Position.w;
+  celD.x *= celAspect;
+  // A normal that points straight at or away from the camera has no side to go to: it stays (it is inside the shape anyway).
+  float celK = smoothstep(0.04, 0.3, length(celV.xy));
+  vec2 celDir = celD / max(length(celD), 1e-6);
+  gl_Position.xy += vec2(celDir.x / celAspect, celDir.y) * (uThickness * celScale * projectionMatrix[1][1] / uRefDepth) * gl_Position.w * celK;
 }
 `
 const OUTLINE_FRAG = /* glsl */`
