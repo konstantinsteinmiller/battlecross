@@ -48,11 +48,13 @@ const keep = new Set<string>()
 /** Decoded recordings kept (a place's worth and some): the oldest not wanted by the current place go first. */
 const MAX_BUFFERS = 160
 const wanted = new Set<string>()
+/** Recordings held for a moment that is coming (the Goblin King's fight and the film after it, `pinVoices`): never dropped by the queue or the trim. */
+const pinned = new Set<string>()
 const trim = (): void => {
   if (buffers.size <= MAX_BUFFERS) return
   for (const k of buffers.keys()) {
     if (buffers.size <= MAX_BUFFERS) break
-    if (!wanted.has(k) && !keep.has(k)) buffers.delete(k)
+    if (!wanted.has(k) && !keep.has(k) && !pinned.has(k)) buffers.delete(k)
   }
 }
 /** What is speaking: the source and its own gain, which fades the line in and out (a cut mid-wave is a click). */
@@ -117,6 +119,28 @@ export const preloadVoices = async (ids: readonly string[], lang: string, stale:
   }
   await Promise.all([worker(), worker()])
 }
+
+/**
+ * Hold recordings ready for a moment that is coming. `high`: fetched and decoded now, all at once (what the next seconds need).
+ * `low`: one at a time, only while the browser is idle, a breath between (what is needed later: it must never make a frame late).
+ * Either way they stay decoded until `unpinVoices`, whatever else the queue and the trim do.
+ */
+export const pinVoices = (ids: readonly string[], lang: string, priority: 'high' | 'low'): void => {
+  const urls = [...new Set(ids.map(id => voiceUrl(lang, id)).filter(Boolean))]
+  for (const u of urls) pinned.add(u)
+  if (priority === 'high') { for (const u of urls) void load(u); return }
+  let at = 0
+  const next = (): void => {
+    if (at >= urls.length) return
+    const url = urls[at++]!
+    const go = (): void => { void load(url).then(() => setTimeout(next, 120)) }
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(go, { timeout: 2500 })
+    else setTimeout(go, 80)
+  }
+  next()
+}
+
+export const unpinVoices = (): void => { pinned.clear() }
 
 /** Every line id (`dlg.…`) a conversation can say, wherever it sits in its graph. */
 export const lineIdsOf = (def: unknown, out: string[] = []): string[] => {

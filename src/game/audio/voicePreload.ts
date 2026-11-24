@@ -6,7 +6,7 @@ import { IRONHOLD_TALK } from '../data/dialogs/ironhold'
 import { SILVERBRIDGE_TALK } from '../data/dialogs/silverbridge'
 import { ZONES } from '../data/zones'
 import type { ConversationDef } from '../dialog/types'
-import { lineIdsOf, preloadVoices } from './speech'
+import { lineIdsOf, pinVoices, preloadVoices } from './speech'
 import { VOICE_FILES } from '../assets/overrides'
 
 /**
@@ -64,6 +64,34 @@ export const voiceIdsFor = (node: string, lang: string, has: (id: string) => boo
   for (const c of SMALLTALK) if (c.id === `smalltalk${key}`) for (const id of lineIdsOf(c)) add(soon, id)
   for (const c of TOWN_TALK[node] ?? []) for (const id of lineIdsOf(c)) add(rest, id)
   return { soon, rest }
+}
+
+/**
+ * The Goblin King's fight (roadmap #206): his and Tusker's shouts and the lines of his answer are needed within seconds (high); the
+ * film after his fall (the crowd's cries, the hero's line) a minute later (low, in the browser's idle time). Pure selection, as above.
+ */
+export const kingFightIds = (lang: string, has: (id: string) => boolean): { now: string[]; later: string[] } => {
+  const now: string[] = []
+  const later: string[] = []
+  const prefixes = (owners: readonly string[]): string[] => owners.map(o => `dlg.${o}.`)
+  const pick = (into: string[], starts: readonly string[]): void => {
+    for (const key of VOICE_FILES.keys()) {
+      if (!key.startsWith(`${lang}/`)) continue
+      const id = key.slice(lang.length + 1)
+      if (id.endsWith('__f')) continue
+      if (starts.some(p => id.startsWith(p)) && has(id) && !into.includes(id)) into.push(id)
+    }
+  }
+  pick(now, [...prefixes(['bark.goblinKing', 'bark.tusker', 'quest.goblinKing'])])
+  pick(later, [...prefixes(['bark.rebelGoblin', 'bark.rebelGnome', 'bark.hero.king'])])
+  return { now, later }
+}
+
+/** The Goblin King's fight has begun: his own recordings first and at once, the celebration's behind them. */
+export const preloadKingFight = (lang: string): void => {
+  const { now, later } = kingFightIds(lang, id => VOICE_FILES.has(`${lang}/${id}`) || VOICE_FILES.has(`${lang}/${id}__f`))
+  pinVoices(now, lang, 'high')
+  pinVoices(later, lang, 'low')
 }
 
 let run = 0

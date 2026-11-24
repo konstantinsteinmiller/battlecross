@@ -16,6 +16,17 @@ vi.mock('virtual:asset-overrides', () => ({
 
 const has = (id: string): boolean => FILES.some(f => f === `en/${id}.ogg`)
 
+describe('the Goblin King fight and the film after it', () => {
+  it('his own shouts are wanted now; the crowd cries of the celebration later, in the idle time', async () => {
+    const { kingFightIds } = await import('@/game/audio/voicePreload')
+    const { now, later } = kingFightIds('en', has)
+    expect(now).toContain('dlg.bark.goblinKing.intro.1')
+    expect(later).toContain('dlg.bark.rebelGoblin.down.1')
+    expect(now).not.toContain('dlg.bark.rebelGoblin.down.1')
+    expect(later).not.toContain('dlg.bark.goblinKing.intro.1')
+  })
+})
+
 describe('which recordings a place gets ahead of time', () => {
   it('the opening level: the hero\'s cries, the camp\'s teachers, the cage\'s captive and the bandit chief, not another zone\'s boss', async () => {
     const { voiceIdsFor } = await import('@/game/audio/voicePreload')

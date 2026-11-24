@@ -225,6 +225,14 @@ const warmVoices = (): void => {
 }
 watch(() => [flow.screen, flow.node, flow.loading, locale.value, introPlaying.value, introBoot.value], warmVoices)
 
+// The Goblin King's fight begins (his plate is up): his shouts and answer are made ready at once, the celebration's cries in the idle time.
+watch(() => hud.bossKey, (key) => {
+  if (key && flow.screen === 'zone' && flow.node === 'hollows' && !flow.loading) {
+    const lang = locale.value
+    void import('@/game/audio/voicePreload').then(m => m.preloadKingFight(lang))
+  }
+})
+
 // A new place re-ranks what is still waiting for its own likely next steps.
 watch(() => flow.screen, (s) => { if (s === 'zone' || s === 'town') queueScreens(s === 'town' ? 'town' : 'field') })
 
