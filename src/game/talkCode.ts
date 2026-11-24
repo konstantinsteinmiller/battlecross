@@ -194,6 +194,12 @@ export const talkResume = (): void => {
   sync()
 }
 
+/** End the conversation now, as if it had run out (its end runs: the camera, the speaker): the one who closed a trade window has had their say. */
+export const endTalk = (): void => {
+  if (!runner) return
+  finish()
+}
+
 export const abortTalk = (): void => {
   if (!runner) return
   opts = null

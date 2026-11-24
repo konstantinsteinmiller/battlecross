@@ -38,13 +38,16 @@ interface Props {
   surface?: 'parchment' | 'wood'
   /** The title ribbon's colour. */
   tone?: 'gold' | 'blue' | 'green' | 'red' | 'purple'
+  /** A wider window (a map beside its card). */
+  wide?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
   isClosable: true,
   tabs: () => [],
   surface: 'parchment',
-  tone: 'gold'
+  tone: 'gold',
+  wide: false
 })
 
 const emit = defineEmits(['update:modelValue', 'update:activeTab'])
@@ -142,7 +145,7 @@ const handleTabChange = (val: string | number): void => emit('update:activeTab',
         v-if="modelValue"
         ref="rootEl"
         v-bind="$attrs"
-        :class="[`f-modal--${surface}`, `ribbon-${tone}`, { 'is-closable': isClosable }]"
+        :class="[`f-modal--${surface}`, `ribbon-${tone}`, { 'is-closable': isClosable, 'is-wide': wide }]"
         :style="{ '--fmodal-header-overlap': headerOverlap + 'px', ...artHold(held) }"
         role="dialog"
         aria-modal="true"
@@ -252,6 +255,9 @@ const handleTabChange = (val: string | number): void => emit('update:activeTab',
   width: 100%
   max-width: min(42rem, 96vw)
   max-height: 100%
+
+.f-modal.is-wide .f-modal__container
+  max-width: min(64rem, 96vw)
 
 .f-modal__header
   position: relative
@@ -518,6 +524,9 @@ const handleTabChange = (val: string | number): void => emit('update:activeTab',
   .f-modal__container
     max-width: min(46rem, 98vw)
     max-height: 100%
+
+  .f-modal.is-wide .f-modal__container
+    max-width: min(64rem, 98vw)
 
   .f-modal__frame
     border-width: var(--bc-ol)

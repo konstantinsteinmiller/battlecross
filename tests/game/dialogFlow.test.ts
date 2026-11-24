@@ -69,15 +69,9 @@ describe('talking to a townsperson', () => {
     expect(f.flow.talk).toBe('npc')
     expect(k.talkWaiting()).toBe(true)
 
-    // Closing the shop: the smith says a parting line and the topics are back.
+    // Closing the shop is the end of the visit: the conversation goes with it (talking again is one tap).
     f.closeModal()
     expect(f.flow.modal).toBe('')
-    expect(f.flow.npc?.id).toBe('sunfordSmith')
-    expect(hear()).toEqual(['dlg.sunfordSmith.shopBack.1'])
-    expect(k.talk.phase).toBe('choices')
-
-    expect(k.talkLeave()).toBe(true)
-    expect(hear()).toEqual(['dlg.hero.bye', 'dlg.sunfordSmith.bye.1'])
     expect(f.flow.talk).toBe('')
     expect(f.flow.npc).toBeNull()
     expect(k.talk.on).toBe(false)
@@ -93,10 +87,9 @@ describe('talking to a townsperson', () => {
     hear()
     expect(f.flow.modal).toBe('trainer')
     expect(f.flow.trainerCls).toBe('pyro')
+    // Closing the lesson window ends the conversation too.
     f.closeModal()
-    hear()
-    k.talkLeave()
-    hear()
+    expect(f.flow.talk).toBe('')
 
     f.talkTo('sunfordHealer')
     hear()
@@ -104,7 +97,8 @@ describe('talking to a townsperson', () => {
     hear()
     expect(f.flow.modal).toBe('healer')
     f.closeModal()
-    expect(hear()).toEqual(['dlg.sunfordHealer.healBack.1'])
+    expect(f.flow.talk).toBe('')
+    expect(f.flow.npc).toBeNull()
   })
 
   it('closing a window that no conversation opened still just closes it', () => {
@@ -359,9 +353,6 @@ describe('a hidden trainer met on the map', () => {
     expect(f.flow.trainerCls).toBe('chrono')
     expect(f.flow.npc).toMatchObject({ id: 'trainerChrono', role: 'trainer', cls: 'chrono' })
     f.closeModal()
-    expect(hear()).toEqual(['dlg.trainerChrono.trainBack.1'])
-    k.talkLeave()
-    hear()
     expect(f.flow.talk).toBe('')
     expect(f.flow.screen).toBe('map')
   })

@@ -90,7 +90,7 @@ describe('in a conversation the hero is untouchable (#153)', () => {
     expect(exposed()).toBe(true)
   })
 
-  it('kept while a window the conversation opened is up, lifted when the talk then ends', () => {
+  it('kept while a window the conversation opened is up, lifted when that window closes (it ends the talk)', () => {
     f.talkTo('sunfordSmith')
     hear()
     k.talkPick('trade')
@@ -98,9 +98,6 @@ describe('in a conversation the hero is untouchable (#153)', () => {
     expect(f.flow.modal).toBe('shop')
     expect(tr.inTruce(sim)).toBe(true)
     f.closeModal()
-    hear()
-    expect(tr.inTruce(sim)).toBe(true)
-    k.talkLeave()
     hear()
     expect(tr.inTruce(sim)).toBe(false)
   })

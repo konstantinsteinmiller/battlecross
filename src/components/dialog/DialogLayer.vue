@@ -48,8 +48,7 @@
         )
         div.dialog__go(v-else-if="mustConfirm")
           FButton(:label="t('ui.continue')" type="success" size="md" attention @click="next")
-      button.dialog__close(v-if="canLeave" type="button" :aria-label="t('dlg.ui.leave')" @click="leave")
-        GameIcon(name="close")
+      FCloseButton.dialog__close(v-if="canLeave" :aria-label="t('dlg.ui.leave')" @close="leave")
 </template>
 
 <script setup lang="ts">
@@ -83,8 +82,8 @@ import { hud } from '@/game/state/hud'
 import { isDense, TYPE_CPS, TYPE_CPS_DENSE, voiceSeed } from '@/game/dialog/pacing'
 import { lineIdsOf, prefetchVoices, speakLine, speechBlip, stopSpeech } from '@/game/audio/speech'
 import { isAnyModalOpen } from '@/use/useModalState'
+import FCloseButton from '@/components/atoms/FCloseButton.vue'
 import FButton from '@/components/atoms/FButton.vue'
-import GameIcon from '@/components/icons/GameIcon.vue'
 import Portrait from '@/components/art/Portrait.vue'
 import SpeechBubble from './SpeechBubble.vue'
 import ChoiceList from './ChoiceList.vue'
@@ -559,27 +558,6 @@ onUnmounted(() => {
   position: absolute
   top: 0
   inset-inline-end: 0
-  width: max(2.75rem, 44px)
-  height: max(2.75rem, 44px)
-  box-sizing: border-box
-  padding: 0.6rem
-  border: var(--bc-ol) solid var(--bc-ink)
-  border-radius: 50%
-  background: linear-gradient(180deg, var(--bc-stone-hi) 0, var(--bc-stone-hi) 46%, var(--bc-stone) 46%, var(--bc-stone) 100%)
-  box-shadow: var(--bc-drop)
-  color: var(--bc-white)
-  pointer-events: auto
-  cursor: pointer
-  touch-action: manipulation
-  -webkit-tap-highlight-color: transparent
-  transition: transform var(--bc-t-release) var(--bc-ease-bounce)
-  &:active
-    transition-duration: var(--bc-t-press)
-    transform: translateY(var(--bc-press-sm)) scale(1.02, 0.95)
-  &:focus
-    outline: none
-  &:focus-visible
-    box-shadow: var(--bc-focus)
 
 // A short landscape screen (a phone on its side): the list goes BESIDE the
 // speakers, and the camera (`ZoneMode.talkFrame`) leaves that half free.

@@ -108,6 +108,9 @@ export const talkResume = (): void => { code?.talkResume() }
 /** Is the conversation waiting behind a window? */
 export const talkWaiting = (): boolean => talk.on && talk.phase === 'window'
 
+/** End the conversation at once, its end running (the window it opened was closed: the player is done with this person). */
+export const endTalk = (): void => { code?.endTalk() }
+
 /** Drop the conversation without a word (the place is being left). */
 export const abortTalk = (): void => { code?.abortTalk() }
 
