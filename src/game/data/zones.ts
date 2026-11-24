@@ -810,6 +810,17 @@ export const dangerOf = (zone: ZoneDef, heroLevel: number): 0 | 1 | 2 | 3 => {
  *          free skill (Shadowstep): the foes still standing at that moment and
  *          every one born later (`boostOpeningFoes`); without the skill, 1
  */
+/**
+ * What a kill pays in each place of the campaign, against the formula (#250): a hero who clears the Goblin Hollows (after the
+ * opening fight and the Undercroft, whose own XP stays as it is) was at level 10 when the Goblin King fell; one clear of a place should
+ * leave him in the middle of its band, and a place must be replayed now and then for the next level. The Hollows pay 30 % less, the
+ * Whispering Woods 20 % less, the outskirts and every place after them 30 % less, the demon king's fortress and the void rift 40 % less.
+ * The afterplay's invaded zones and the siege have their own multipliers (`AFTER_XP_MUL`), untouched.
+ */
+export const ZONE_XP_MUL: Readonly<Partial<Record<ZoneId, number>>> = {
+  hollows: 0.7, woods: 0.8, outskirts: 0.7, crags: 0.7, mines: 0.7, tundra: 0.7, temple: 0.7, citadel: 0.7, peak: 0.7, fortress: 0.6, rift: 0.6
+}
+
 export const OPENING = { pack: 4, dmg: 2.84, skillHp: 2.1, xpMul: 0.82 } as const
 
 export const visitLevel = (zone: ZoneDef, heroLevel: number): number =>
