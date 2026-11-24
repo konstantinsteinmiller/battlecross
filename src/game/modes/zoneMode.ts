@@ -33,7 +33,7 @@ import type { ArenaMod } from '../arenaWeek'
 import { cellOf, isSolidAt } from '../sim/grid'
 import { castSkill, createHero, cycleTarget, orderAttack, orderMove, setStick, slotState, usePotion } from '../sim/hero'
 import { stepSim } from '../sim/step'
-import { grantXp, reviveHero } from '../sim/combat'
+import { giveReviveFlasks, grantXp, reviveHero } from '../sim/combat'
 import { generateArena, generateEncounter, generateZone, type ZonePlan } from '../sim/zoneGen'
 import { Sim } from '../sim/world'
 import { captureBaseline, restoreSim, snapshotSim, type SimBaseline, type SimSnapshot } from '../sim/snapshot'
@@ -444,6 +444,8 @@ export class ZoneMode implements GameMode {
   private hoardAsked = false
   /** Second wind was asked for this visit (once, taken or not). */
   private windAsked = false
+  /** The campaign's Goblin Hollows: two falls are got up from (the first free, the second by a video that also brings flasks). */
+  get hollowsRun(): boolean { return this.setup.kind === 'zone' && this.setup.zone === 'hollows' && !this.setup.invaded && !this.setup.encounter }
   /** The defeat waits on the player's answer to Second wind. */
   private windHeld = false
   /** The first cry for help has cut the view to the cages (seconds into the shot; -1: not showing). */
@@ -2045,11 +2047,14 @@ export class ZoneMode implements GameMode {
   }
 
   /** The answer to Second wind: up again, or the defeat goes on to its result. */
-  secondWind(take: boolean): void {
+  secondWind(take: boolean, flasks = false): void {
     this.windHeld = false
     if (take && reviveHero(this.sim)) {
       hud.phase = 'play'
       this.cam.addTrauma(TRAUMA_LIGHT)
+      if (flasks) giveReviveFlasks(this.sim)
+      // The Hollows ask again at the next fall (`offerSecondWind` knows how many there may be).
+      if (this.hollowsRun) this.windAsked = false
       // The tutorial level's revive is free and as many as it takes: the next fall is asked about again,
       // and the foes that felled the hero hit softer from here on.
       if (this.tutorialLevel) {

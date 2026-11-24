@@ -513,6 +513,7 @@ export default {
     clear: 'Rydd {place}',
     boss: 'Beseir {foe}',
     campLesson: 'Lær en gratis ferdighet av lærerne',
+    accompany: "Forlat området og følg lærerne til byen.",
     choice: 'Gå til Mara i Sunford, eller beseir Goblinkongen i Goblinhulene.',
     rescue: 'Befri de burede lærerne',
     exit: 'Ta byttet og gå',
@@ -7975,7 +7976,9 @@ export default {
     free: 'Gratis',
     watch: 'Se en video',
     take: 'Reis deg igjen',
-    decline: 'Nei takk'
+    decline: 'Nei takk',
+    healthPotion: "Livseliksir",
+    manaPotion: "Manaeliksir"
   },
   purse: {
     offer: 'Tredobl pungen: +{n}'

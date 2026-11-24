@@ -513,6 +513,7 @@ export default {
     clear: 'Təmizlə: {place}',
     boss: 'Məğlub et: {foe}',
     campLesson: 'Müəllimlərdən pulsuz bir bacarıq öyrən',
+    accompany: "Ərazini tərk et və müəllimləri şəhərə apar.",
     choice: 'Sunforddakı Maranın yanına get və ya Qoblin Oyuqlarında Qoblin Kralını məğlub et.',
     rescue: 'Qəfəsdəki müəllimləri azad et',
     exit: 'Qənimətini götür və çıx',
@@ -7975,7 +7976,9 @@ export default {
     free: 'Pulsuz',
     watch: 'Video izlə',
     take: 'Yenidən qalx',
-    decline: 'Xeyr, sağ ol'
+    decline: 'Xeyr, sağ ol',
+    healthPotion: "Can iksiri",
+    manaPotion: "Mana iksiri"
   },
   purse: {
     offer: 'Kisəni üçqat artır: +{n}'

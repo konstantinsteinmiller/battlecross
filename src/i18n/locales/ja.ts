@@ -513,6 +513,7 @@ export default {
     clear: '{place}をクリアしよう',
     boss: '{foe}を倒そう',
     campLesson: '師匠から無料でスキルを学べ',
+    accompany: "この場所を離れ、師匠たちを町まで送ろう。",
     choice: 'サンフォードのマーラのもとへ行くか、ゴブリンの洞穴でゴブリンキングを倒そう。',
     rescue: '檻の中の師匠たちを解放せよ',
     exit: '戦利品を持って出よう',
@@ -7975,7 +7976,9 @@ export default {
     free: '無料',
     watch: '動画を見る',
     take: '立ち上がる',
-    decline: 'いいえ'
+    decline: 'いいえ',
+    healthPotion: "回復ポーション",
+    manaPotion: "マナポーション"
   },
   purse: {
     offer: '財布を3倍に: +{n}'

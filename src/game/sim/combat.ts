@@ -530,6 +530,17 @@ export const dealDamage = (sim: Sim, src: Unit | null, tgt: Unit, base: number, 
 export const REVIVE_GUARD = 2
 /** Share of full health a revived hero gets up with. */
 export const REVIVE_HP = 0.5
+/** The second revive of the Goblin Hollows (the one a video pays for) also brings flasks: this many health potions and mana potions. */
+export const REVIVE_GIFT = { health: 2, mana: 1 } as const
+
+/** Flasks for a hero got back up by a video: they are his from now on (the belt grows to hold them). */
+export const giveReviveFlasks = (sim: Sim): void => {
+  const h = sim.hero
+  h.potions += REVIVE_GIFT.health
+  h.potionsMax = Math.max(h.potionsMax, h.potions)
+  h.manaPotions += REVIVE_GIFT.mana
+  h.manaPotionsMax = Math.max(h.manaPotionsMax, h.manaPotions)
+}
 
 /**
  * Second wind (roadmap #18): the fallen hero gets up — half health, mana as it

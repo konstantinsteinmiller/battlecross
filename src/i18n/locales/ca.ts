@@ -514,6 +514,7 @@ export default {
     clear: 'Neteja {place}',
     boss: 'Derrota {foe}',
     campLesson: 'Aprèn una habilitat gratis dels mestres',
+    accompany: "Surt de la zona per acompanyar els mestres a la ciutat.",
     choice: 'Ves a veure la Mara a Sunford o derrota el Rei Gòblin a les Coves dels Gòblins.',
     rescue: 'Allibera els mestres engabiats',
     exit: 'Agafa el botí i marxa',
@@ -8025,7 +8026,9 @@ export default {
     free: 'Gratis',
     watch: 'Mira un vídeo',
     take: 'Aixeca’t',
-    decline: 'No, gràcies'
+    decline: 'No, gràcies',
+    healthPotion: "Poció de salut",
+    manaPotion: "Poció de manà"
   },
   purse: {
     offer: 'Triplica la bossa: +{n}'

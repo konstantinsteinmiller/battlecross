@@ -513,6 +513,7 @@ export default {
     clear: '清理{place}',
     boss: '击败{foe}',
     campLesson: '向导师们免费学习一项技能',
+    accompany: "离开此地，陪导师们前往城镇。",
     choice: '前往桑福德找玛拉，或到哥布林洞窟击败哥布林王。',
     rescue: '解救笼中的导师',
     exit: '带上战利品离开',
@@ -7975,7 +7976,9 @@ export default {
     free: '免费',
     watch: '观看视频',
     take: '重新站起',
-    decline: '不用了'
+    decline: '不用了',
+    healthPotion: "生命药水",
+    manaPotion: "法力药水"
   },
   purse: {
     offer: '钱袋三倍:+{n}'

@@ -514,6 +514,7 @@ export default {
     clear: 'Limpa {place}',
     boss: 'Derrota a {foe}',
     campLesson: 'Aprende unha habilidade de balde dos mestres',
+    accompany: "Sae da zona para acompañar os mestres á cidade.",
     choice: 'Vai ver a Mara a Sunford ou derrota o Rei Trasno nas Covas dos Trasnos.',
     rescue: 'Libera os mestres enxaulados',
     exit: 'Colle o botín e marcha',
@@ -8027,7 +8028,9 @@ export default {
     free: 'Gratis',
     watch: 'Ver un vídeo',
     take: 'Levantarte',
-    decline: 'Non, grazas'
+    decline: 'Non, grazas',
+    healthPotion: "Poción de saúde",
+    manaPotion: "Poción de maná"
   },
   purse: {
     offer: 'Triplica a bolsa: +{n}'

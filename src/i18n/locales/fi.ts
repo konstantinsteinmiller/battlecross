@@ -513,6 +513,7 @@ export default {
     clear: 'Puhdista {place}',
     boss: 'Kukista {foe}',
     campLesson: 'Opi ilmainen taito opettajilta',
+    accompany: "Poistu alueelta ja saata opettajat kaupunkiin.",
     choice: 'Mene Maran luo Sunfordiin tai kukista Hiisikuningas Hiisien onkaloissa.',
     rescue: 'Vapauta häkkiin suljetut opettajat',
     exit: 'Ota saalis ja lähde',
@@ -7975,7 +7976,9 @@ export default {
     free: 'Ilmainen',
     watch: 'Katso video',
     take: 'Nouse takaisin',
-    decline: 'Ei kiitos'
+    decline: 'Ei kiitos',
+    healthPotion: "Terveysjuoma",
+    manaPotion: "Manajuoma"
   },
   purse: {
     offer: 'Kolminkertaista kukkaro: +{n}'

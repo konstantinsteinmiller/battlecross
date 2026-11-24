@@ -513,6 +513,7 @@ export default {
     clear: '清理{place}',
     boss: '擊敗{foe}',
     campLesson: '向導師們免費學習一項技能',
+    accompany: "離開此地，陪導師們前往城鎮。",
     choice: '前往桑佛德找瑪拉，或到哥布林洞窟擊敗哥布林王。',
     rescue: '解救籠中的導師',
     exit: '帶上戰利品離開',
@@ -7975,7 +7976,9 @@ export default {
     free: '免費',
     watch: '觀看影片',
     take: '重新站起',
-    decline: '不用了'
+    decline: '不用了',
+    healthPotion: "生命藥水",
+    manaPotion: "魔力藥水"
   },
   purse: {
     offer: '錢袋三倍:+{n}'

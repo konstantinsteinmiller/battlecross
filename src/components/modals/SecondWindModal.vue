@@ -16,6 +16,13 @@
         :is-disabled="adInFlight"
         @click="takeSecondWind"
       )
+        //- After the label: what the second fall's video also brings (the Hollows).
+        span.wind__label {{ rewardIsVideo && !flow.windFree ? t('wind.watch') : t('wind.take') }}
+        span.wind__bonus(v-if="flow.windBonus" data-wind-bonus)
+          span +{{ REVIVE_GIFT.health }}
+          PotionMark(kind="health")
+          span +{{ REVIVE_GIFT.mana }}
+          PotionMark(kind="mana")
 </template>
 
 <script setup lang="ts">
@@ -31,7 +38,8 @@ import FModal from '@/components/molecules/FModal.vue'
 import FButton from '@/components/atoms/FButton.vue'
 import { declineSecondWind, flow, takeSecondWind } from '@/game/flow'
 import { adInFlight, canOfferReward, rewardIsVideo } from '@/use/useAdGate'
-import { REVIVE_HP } from '@/game/sim/combat'
+import PotionMark from '@/components/atoms/PotionMark.vue'
+import { REVIVE_GIFT, REVIVE_HP } from '@/game/sim/combat'
 
 const { t } = useI18n()
 </script>
@@ -58,6 +66,14 @@ const { t } = useI18n()
   font-size: clamp(0.8rem, 3.2vmin, 1rem)
   letter-spacing: 0.08em
   text-transform: uppercase
+.wind__label
+  margin-inline-end: 0.3rem
+.wind__bonus
+  display: inline-flex
+  align-items: center
+  gap: 0.2rem
+  margin-inline-start: 0.3rem
+  font-weight: 900
 .wind__once
   margin: 0
   color: var(--bc-on-soft)

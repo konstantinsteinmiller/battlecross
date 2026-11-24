@@ -513,6 +513,7 @@ export default {
     clear: '{place} 정리하기',
     boss: '{foe} 물리치기',
     campLesson: '스승들에게 무료로 스킬을 배우세요',
+    accompany: "이곳을 떠나 스승들을 마을까지 데려가자.",
     choice: '선포드의 마라를 찾아가거나 고블린 굴에서 고블린 왕을 물리치세요.',
     rescue: '우리에 갇힌 스승들을 구출하라',
     exit: '전리품 챙겨 떠나기',
@@ -7975,7 +7976,9 @@ export default {
     free: '무료',
     watch: '영상 보기',
     take: '다시 일어나기',
-    decline: '괜찮아요'
+    decline: '괜찮아요',
+    healthPotion: "체력 물약",
+    manaPotion: "마나 물약"
   },
   purse: {
     offer: '지갑 3배: +{n}'

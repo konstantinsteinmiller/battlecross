@@ -141,6 +141,8 @@ export const flow = reactive({
   modal: '' as Modal,
   /** The Second wind on offer costs nothing (the tutorial level): no video, no limit. */
   windFree: false,
+  /** The Second wind on offer (the Hollows' second fall) also brings 2 health and 1 mana potion: the button says so. */
+  windBonus: false,
   /** The window the hero sheet returns to when it is closed ('results': the sheet was opened from the result window). */
   bookBack: '' as Modal,
   /** The goal chip on the world map, tapped: the place the map should pick (walk the hero to), consumed by the map. */
@@ -988,9 +990,17 @@ const offerSecondWind = (): boolean => {
   if (!z || flow.modal || z.sim.siege?.phase === 'lost') return false
   // The tutorial level: a free revive every time, with no video and no ad gate.
   // The first revive of a first-time player is free as well, wherever it comes (the tip is set once it is taken).
-  const free = (z.tutorialLevel || (!isVeteran() && !profile.tips[FIRST_WIND_TIP])) && !PREVIEW_ON
+  let free = (z.tutorialLevel || (!isVeteran() && !profile.tips[FIRST_WIND_TIP])) && !PREVIEW_ON
+  // The Goblin Hollows (campaign): the first fall is got up from for free; the second by a video, which also brings flasks; no third.
+  const hollows = z.hollowsRun
+  const falls = z.sim.hero.falls ?? 0
+  if (hollows && !PREVIEW_ON) {
+    if (falls >= 2) return false
+    free = falls === 0
+  }
   if (!free && !secondWindAllowed(z.sim.mode, !!z.sim.siege)) return false
   flow.windFree = free
+  flow.windBonus = hollows && !free
   flow.modal = 'secondWind'
   return true
 }
@@ -1018,7 +1028,7 @@ export const takeSecondWind = async (): Promise<boolean> => {
   if (!ok) return false
   flow.modal = ''
   const z = app.mode instanceof ZoneMode ? app.mode : null
-  z?.secondWind(true)
+  z?.secondWind(true, flow.windBonus)
   return true
 }
 

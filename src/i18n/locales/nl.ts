@@ -514,6 +514,7 @@ export default {
     clear: 'Zuiver {place}',
     boss: 'Versla {foe}',
     campLesson: 'Leer gratis een vaardigheid van de leraren',
+    accompany: "Verlaat het gebied en begeleid de leraren naar de stad.",
     choice: 'Ga naar Mara in Sunford of versla de Goblinkoning in de Goblinholen.',
     rescue: 'Bevrijd de opgesloten leraren',
     exit: 'Pak je buit en ga',
@@ -7986,7 +7987,9 @@ export default {
     free: 'Gratis',
     watch: 'Bekijk een video',
     take: 'Sta weer op',
-    decline: 'Nee, bedankt'
+    decline: 'Nee, bedankt',
+    healthPotion: "Levensdrank",
+    manaPotion: "Manadrank"
   },
   purse: {
     offer: 'Verdrievoudig de buit: +{n}'

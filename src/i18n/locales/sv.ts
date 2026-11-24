@@ -513,6 +513,7 @@ export default {
     clear: 'Rensa {place}',
     boss: 'Besegra {foe}',
     campLesson: 'Lär dig en gratis färdighet av lärarna',
+    accompany: "Lämna området och följ med lärarna till staden.",
     choice: 'Gå till Mara i Sunford, eller besegra Goblinkungen i Goblinhålorna.',
     rescue: 'Befria de burade lärarna',
     exit: 'Ta bytet och gå',
@@ -7975,7 +7976,9 @@ export default {
     free: 'Gratis',
     watch: 'Se en video',
     take: 'Res dig igen',
-    decline: 'Nej tack'
+    decline: 'Nej tack',
+    healthPotion: "Hälsodryck",
+    manaPotion: "Manadryck"
   },
   purse: {
     offer: 'Tredubbla börsen: +{n}'

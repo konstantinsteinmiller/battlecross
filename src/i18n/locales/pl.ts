@@ -514,6 +514,7 @@ export default {
     clear: 'Oczyść: {place}',
     boss: 'Pokonaj: {foe}',
     campLesson: 'Naucz się darmowej umiejętności od nauczycieli',
+    accompany: "Opuść okolicę i odprowadź nauczycieli do miasta.",
     choice: 'Idź do Mary w Sunford albo pokonaj Króla Goblinów w Goblińskich Jamach.',
     rescue: 'Uwolnij nauczycieli z klatki',
     exit: 'Weź łup i wyjdź',
@@ -8077,7 +8078,9 @@ export default {
     free: 'Za darmo',
     watch: 'Obejrzyj film',
     take: 'Wstań',
-    decline: 'Nie, dzięki'
+    decline: 'Nie, dzięki',
+    healthPotion: "Mikstura zdrowia",
+    manaPotion: "Mikstura many"
   },
   purse: {
     offer: 'Potrój trzos: +{n}'

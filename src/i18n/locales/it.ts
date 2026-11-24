@@ -514,6 +514,7 @@ export default {
     clear: 'Libera {place}',
     boss: 'Sconfiggi {foe}',
     campLesson: 'Impara un’abilità gratis dai maestri',
+    accompany: "Lascia l'area per accompagnare i maestri in città.",
     choice: 'Vai da Mara a Sunford oppure sconfiggi il Re Goblin nelle Grotte dei Goblin.',
     rescue: 'Libera i maestri in gabbia',
     exit: 'Prendi il bottino ed esci',
@@ -8057,7 +8058,9 @@ export default {
     free: 'Gratis',
     watch: 'Guarda un video',
     take: 'Rialzati',
-    decline: 'No, grazie'
+    decline: 'No, grazie',
+    healthPotion: "Pozione di cura",
+    manaPotion: "Pozione di mana"
   },
   purse: {
     offer: 'Triplica il borsellino: +{n}'

@@ -513,6 +513,7 @@ export default {
     clear: 'Purigu {place}',
     boss: 'Venku {foe}',
     campLesson: 'Lernu senpagan kapablon de la instruistoj',
+    accompany: "Forlasu la lokon por akompani la instruistojn al la urbo.",
     choice: 'Iru al Mara en Sunford aŭ venku la Koboldan Reĝon en la Koboldaj Kavernoj.',
     rescue: 'Liberigu la enkaĝigitajn instruistojn',
     exit: 'Prenu la predon kaj foriru',
@@ -7975,7 +7976,9 @@ export default {
     free: 'Senpaga',
     watch: 'Spekti videon',
     take: 'Releviĝi',
-    decline: 'Ne, dankon'
+    decline: 'Ne, dankon',
+    healthPotion: "Sanpocio",
+    manaPotion: "Manaopocio"
   },
   purse: {
     offer: 'Triobligu la monujon: +{n}'

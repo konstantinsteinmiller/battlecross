@@ -516,6 +516,7 @@ export default {
     clear: 'Očisti: {place}',
     boss: 'Pobijedi: {foe}',
     campLesson: 'Nauči besplatnu vještinu od učitelja',
+    accompany: "Napusti područje i otprati učitelje u grad.",
     choice: 'Idi do Mare u Sunfordu ili pobijedi Kralja goblina u Goblinskim jamama.',
     rescue: 'Oslobodi učitelje iz kaveza',
     exit: 'Uzmi plijen i odlazi',
@@ -8091,7 +8092,9 @@ export default {
     free: 'Besplatno',
     watch: 'Pogledaj video',
     take: 'Ustani ponovo',
-    decline: 'Ne, hvala'
+    decline: 'Ne, hvala',
+    healthPotion: "Napitak zdravlja",
+    manaPotion: "Napitak mane"
   },
   purse: {
     offer: 'Utrostruči kesu: +{n}'

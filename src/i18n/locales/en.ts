@@ -478,6 +478,7 @@ export default {
     'clear': 'Clear {place}',
     'boss': 'Beat {foe}',
     'campLesson': 'Learn a free skill from the teachers',
+    'accompany': "Leave the area to accompany the teachers to town.",
     'choice': 'Go to Mara in Sunford or beat the Goblin King in the Goblin Hollows.',
     'rescue': 'Free the caged teachers',
     'exit': 'Take your loot and leave',
@@ -4440,7 +4441,9 @@ export default {
     'free': 'Free',
     'watch': 'Watch a video',
     'take': 'Get back up',
-    'decline': 'No thanks'
+    'decline': 'No thanks',
+    'healthPotion': "Health potion",
+    'manaPotion': "Mana potion"
   },
   'purse': {
     'offer': 'Triple the purse: +{n}'

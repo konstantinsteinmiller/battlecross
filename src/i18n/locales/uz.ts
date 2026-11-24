@@ -513,6 +513,7 @@ export default {
     clear: 'Tozalang: {place}',
     boss: 'Magʻlub eting: {foe}',
     campLesson: 'Ustozlardan bepul bir ko‘nikma o‘rgan',
+    accompany: "Hududni tark etib, ustozlarni shaharga kuzatib qo‘y.",
     choice: 'Sunforddagi Maraning oldiga bor yoki Goblin g‘orlarida Goblinlar qirolini yeng.',
     rescue: 'Qafasdagi ustozlarni ozod qil',
     exit: 'Oʻljani olib, chiqing',
@@ -7975,7 +7976,9 @@ export default {
     free: 'Bepul',
     watch: 'Video ko‘rish',
     take: 'Qayta turish',
-    decline: 'Yo‘q, rahmat'
+    decline: 'Yo‘q, rahmat',
+    healthPotion: "Jon iksiri",
+    manaPotion: "Mana iksiri"
   },
   purse: {
     offer: 'Hamyonni uch baravar qil: +{n}'

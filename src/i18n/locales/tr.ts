@@ -513,6 +513,7 @@ export default {
     clear: 'Temizle: {place}',
     boss: 'Yen: {foe}',
     campLesson: 'Öğretmenlerden bedava bir yetenek öğren',
+    accompany: "Bölgeden ayrıl ve öğretmenlere şehre kadar eşlik et.",
     choice: 'Sunford’daki Mara’ya git ya da Goblin Oyukları’nda Goblin Kralı’nı yen.',
     rescue: 'Kafesteki öğretmenleri kurtar',
     exit: 'Ganimetini al ve çık',
@@ -7975,7 +7976,9 @@ export default {
     free: 'Ücretsiz',
     watch: 'Video izle',
     take: 'Ayağa kalk',
-    decline: 'Hayır, teşekkürler'
+    decline: 'Hayır, teşekkürler',
+    healthPotion: "Can iksiri",
+    manaPotion: "Mana iksiri"
   },
   purse: {
     offer: 'Keseyi üçle: +{n}'

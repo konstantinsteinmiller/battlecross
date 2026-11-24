@@ -513,6 +513,7 @@ export default {
     clear: 'Tisztítsd meg: {place}',
     boss: 'Győzd le: {foe}',
     campLesson: 'Tanulj ingyen egy képességet a tanítóktól',
+    accompany: "Hagyd el a területet, és kísérd el a tanítókat a városba.",
     choice: 'Keresd fel Marát Sunfordban, vagy győzd le a Goblinkirályt a Goblinüregekben.',
     rescue: 'Szabadítsd ki a ketrecbe zárt tanítókat',
     exit: 'Vidd a zsákmányt, és indulj',
@@ -7975,7 +7976,9 @@ export default {
     free: 'Ingyenes',
     watch: 'Videó megnézése',
     take: 'Talpra állok',
-    decline: 'Nem, kösz'
+    decline: 'Nem, kösz',
+    healthPotion: "Gyógyital",
+    manaPotion: "Manaital"
   },
   purse: {
     offer: 'Háromszoros erszény: +{n}'

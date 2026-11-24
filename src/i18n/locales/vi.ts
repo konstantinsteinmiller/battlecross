@@ -513,6 +513,7 @@ export default {
     clear: 'Dọn sạch {place}',
     boss: 'Hạ gục {foe}',
     campLesson: 'Học miễn phí một kỹ năng từ các sư phụ',
+    accompany: "Rời khỏi khu vực để đưa các thầy vào thị trấn.",
     choice: 'Hãy đến gặp Mara ở Sunford hoặc đánh bại Vua Goblin ở Hang Goblin.',
     rescue: 'Giải cứu các sư phụ bị nhốt trong lồng',
     exit: 'Lấy chiến lợi phẩm rồi đi',
@@ -7975,7 +7976,9 @@ export default {
     free: 'Miễn phí',
     watch: 'Xem video',
     take: 'Đứng dậy',
-    decline: 'Không, cảm ơn'
+    decline: 'Không, cảm ơn',
+    healthPotion: "Bình máu",
+    manaPotion: "Bình mana"
   },
   purse: {
     offer: 'Nhân ba túi tiền: +{n}'

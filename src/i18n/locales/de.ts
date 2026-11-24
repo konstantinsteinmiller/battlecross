@@ -514,6 +514,7 @@ export default {
     clear: '{place} säubern',
     boss: 'Besiege {foe}',
     campLesson: 'Lerne eine Fähigkeit gratis von den Lehrmeistern',
+    accompany: "Verlasse das Gebiet und begleite die Lehrmeister in die Stadt.",
     choice: 'Geh zu Mara nach Sunford oder besiege den Goblinkönig in den Goblinhöhlen.',
     rescue: 'Befreie die eingesperrten Lehrmeister',
     exit: 'Nimm die Beute und geh',
@@ -7996,7 +7997,9 @@ export default {
     free: 'Gratis',
     watch: 'Video ansehen',
     take: 'Wieder aufstehen',
-    decline: 'Nein danke'
+    decline: 'Nein danke',
+    healthPotion: "Heiltrank",
+    manaPotion: "Manatrank"
   },
   purse: {
     offer: 'Beutel verdreifachen: +{n}'

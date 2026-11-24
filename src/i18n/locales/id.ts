@@ -513,6 +513,7 @@ export default {
     clear: 'Bersihkan {place}',
     boss: 'Kalahkan {foe}',
     campLesson: 'Pelajari satu skill gratis dari para guru',
+    accompany: "Tinggalkan area ini untuk mengantar para guru ke kota.",
     choice: 'Temui Mara di Sunford atau kalahkan Raja Goblin di Liang Goblin.',
     rescue: 'Bebaskan para guru dalam kurungan',
     exit: 'Ambil jarahan lalu pergi',
@@ -7975,7 +7976,9 @@ export default {
     free: 'Gratis',
     watch: 'Tonton video',
     take: 'Bangkit lagi',
-    decline: 'Tidak, terima kasih'
+    decline: 'Tidak, terima kasih',
+    healthPotion: "Ramuan nyawa",
+    manaPotion: "Ramuan mana"
   },
   purse: {
     offer: 'Gandakan kantong 3x: +{n}'

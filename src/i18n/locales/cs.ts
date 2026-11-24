@@ -516,6 +516,7 @@ export default {
     clear: 'Vyčisti: {place}',
     boss: 'Poraž: {foe}',
     campLesson: 'Nauč se zdarma dovednost od učitelů',
+    accompany: "Opusť oblast a doprovoď učitele do města.",
     choice: 'Zajdi za Marou do Sunfordu, nebo poraz Krále goblinů v Gobliních slujích.',
     rescue: 'Osvoboď učitele z klece',
     exit: 'Vezmi kořist a odejdi',
@@ -8077,7 +8078,9 @@ export default {
     free: 'Zdarma',
     watch: 'Podívat se na video',
     take: 'Vstát',
-    decline: 'Ne, díky'
+    decline: 'Ne, díky',
+    healthPotion: "Lektvar zdraví",
+    manaPotion: "Lektvar many"
   },
   purse: {
     offer: 'Ztrojnásob měšec: +{n}'

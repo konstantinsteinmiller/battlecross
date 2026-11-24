@@ -514,6 +514,7 @@ export default {
     clear: 'Limpa {place}',
     boss: 'Derrota {foe}',
     campLesson: 'Aprende uma habilidade grátis com os mestres',
+    accompany: "Sai da zona para acompanhar os mestres até à cidade.",
     choice: 'Vai ter com a Mara a Sunford ou derrota o Rei Goblin nas Grutas dos Goblins.',
     rescue: 'Liberta os mestres enjaulados',
     exit: 'Leva o saque e sai',
@@ -8030,7 +8031,9 @@ export default {
     free: 'Grátis',
     watch: 'Ver um vídeo',
     take: 'Levantar-me',
-    decline: 'Não, obrigado'
+    decline: 'Não, obrigado',
+    healthPotion: "Poção de vida",
+    manaPotion: "Poção de mana"
   },
   purse: {
     offer: 'Triplica a bolsa: +{n}'

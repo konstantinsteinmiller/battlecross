@@ -513,6 +513,7 @@ export default {
     clear: 'Curăță {place}',
     boss: 'Învinge: {foe}',
     campLesson: 'Învață o abilitate gratuită de la profesori',
+    accompany: "Părăsește zona ca să-i însoțești pe învățători în oraș.",
     choice: 'Mergi la Mara în Sunford sau învinge-l pe Regele Goblin în Văgăunile Goblinilor.',
     rescue: 'Eliberează profesorii din cușcă',
     exit: 'Ia prada și pleacă',
@@ -8019,7 +8020,9 @@ export default {
     free: 'Gratuit',
     watch: 'Vezi un videoclip',
     take: 'Ridică-te',
-    decline: 'Nu, mulțumesc'
+    decline: 'Nu, mulțumesc',
+    healthPotion: "Poțiune de viață",
+    manaPotion: "Poțiune de mană"
   },
   purse: {
     offer: 'Triplează punga: +{n}'

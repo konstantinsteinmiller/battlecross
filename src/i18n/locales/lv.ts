@@ -513,6 +513,7 @@ export default {
     clear: 'Iztīri: {place}',
     boss: 'Uzvari: {foe}',
     campLesson: 'Apgūsti bezmaksas prasmi pie skolotājiem',
+    accompany: "Atstāj apvidu un pavadi skolotājus uz pilsētu.",
     choice: 'Dodies pie Maras Sanfordā vai uzvari Goblinu karali Goblinu alās.',
     rescue: 'Atbrīvo būrī ieslodzītos skolotājus',
     exit: 'Ņem laupījumu un dodies prom',
@@ -8051,7 +8052,9 @@ export default {
     free: 'Bezmaksas',
     watch: 'Skatīties video',
     take: 'Piecelties',
-    decline: 'Nē, paldies'
+    decline: 'Nē, paldies',
+    healthPotion: "Veselības dzira",
+    manaPotion: "Manas dzira"
   },
   purse: {
     offer: 'Trīskāršo maciņu: +{n}'

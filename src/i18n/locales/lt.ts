@@ -513,6 +513,7 @@ export default {
     clear: 'Išvalyk: {place}',
     boss: 'Nugalėk: {foe}',
     campLesson: 'Išmok nemokamą įgūdį iš mokytojų',
+    accompany: "Palik vietovę ir palydėk mokytojus į miestą.",
     choice: 'Eik pas Marą į Sunfordą arba nugalėk Goblinų karalių Goblinų urvuose.',
     rescue: 'Išlaisvink narve uždarytus mokytojus',
     exit: 'Pasiimk grobį ir išeik',
@@ -8037,7 +8038,9 @@ export default {
     free: 'Nemokamai',
     watch: 'Žiūrėti vaizdo įrašą',
     take: 'Atsistoti',
-    decline: 'Ne, ačiū'
+    decline: 'Ne, ačiū',
+    healthPotion: "Gyvybės eliksyras",
+    manaPotion: "Manos eliksyras"
   },
   purse: {
     offer: 'Patrigubink krepšelį: +{n}'

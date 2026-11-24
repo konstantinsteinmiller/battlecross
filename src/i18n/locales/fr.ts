@@ -514,6 +514,7 @@ export default {
     clear: 'Nettoie {place}',
     boss: 'Bats {foe}',
     campLesson: 'Apprends une compétence gratuite auprès des maîtres',
+    accompany: "Quitte la zone pour accompagner les maîtres en ville.",
     choice: 'Va voir Mara à Sunford ou bats le Roi gobelin dans les Cavernes gobelines.',
     rescue: 'Libère les maîtres en cage',
     exit: 'Prends ton butin et pars',
@@ -8027,7 +8028,9 @@ export default {
     free: 'Gratuit',
     watch: 'Regarder une vidéo',
     take: 'Se relever',
-    decline: 'Non merci'
+    decline: 'Non merci',
+    healthPotion: "Potion de soin",
+    manaPotion: "Potion de mana"
   },
   purse: {
     offer: 'Triple la bourse : +{n}'
