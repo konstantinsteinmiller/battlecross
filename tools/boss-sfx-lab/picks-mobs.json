@@ -1,0 +1,173 @@
+{
+ "gobSwing": {
+  "take": "r0-2.mp3"
+ },
+ "gobHurt": {
+  "take": "r0-3.mp3"
+ },
+ "gobDie": {
+  "take": "r0-1.mp3"
+ },
+ "gobSpot": {
+  "take": "r0-3.mp3"
+ },
+ "gobSling": {
+  "take": "r0-1.mp3"
+ },
+ "gobBrute": {
+  "take": "r0-1.mp3"
+ },
+ "gobBombThrow": {
+  "take": "r0-3.mp3"
+ },
+ "gobShaman": {
+  "take": "r0-1.mp3"
+ },
+ "gnomeHurt": {
+  "take": "r0-3.mp3"
+ },
+ "banditSwing": {
+  "take": "r0-2.mp3"
+ },
+ "banditHurt": {
+  "take": "r0-2.mp3"
+ },
+ "banditDie": {
+  "take": "r0-1.mp3"
+ },
+ "banditBow": {
+  "take": "r0-1.mp3"
+ },
+ "banditCharge": {
+  "take": "r0-3.mp3"
+ },
+ "banditVolley": {
+  "take": "r0-2.mp3"
+ },
+ "knightSwing": {
+  "take": "r0-1.mp3"
+ },
+ "wolfBite": {
+  "take": "r0-2.mp3"
+ },
+ "wolfHurt": {
+  "take": "r0-3.mp3"
+ },
+ "wolfDie": {
+  "take": "r0-3.mp3"
+ },
+ "wolfGrowl": {
+  "take": "r0-2.mp3"
+ },
+ "wolfLeap": {
+  "take": "r0-2.mp3"
+ },
+ "houndFire": {
+  "take": "r0-2.mp3"
+ },
+ "spiderBite": {
+  "take": "r0-2.mp3"
+ },
+ "spiderHurt": {
+  "take": "r0-2.mp3"
+ },
+ "spiderDie": {
+  "take": "r0-3.mp3"
+ },
+ "spiderSpit": {
+  "take": "r0-2.mp3"
+ },
+ "spiderScuttle": {
+  "take": "r0-3.mp3"
+ },
+ "treeSmash": {
+  "take": "r0-3.mp3"
+ },
+ "treeHurt": {
+  "take": "r0-3.mp3"
+ },
+ "treeDie": {
+  "take": "r0-3.mp3"
+ },
+ "treeRoots": {
+  "take": "r0-3.mp3"
+ },
+ "golemSlam": {
+  "take": "r0-1.mp3"
+ },
+ "golemHurt": {
+  "take": "r0-3.mp3"
+ },
+ "golemDie": {
+  "take": "r0-2.mp3"
+ },
+ "gargoyleScreech": {
+  "take": "r0-3.mp3"
+ },
+ "fireLob": {
+  "take": "r0-3.mp3"
+ },
+ "fireHurt": {
+  "take": "r0-1.mp3"
+ },
+ "fireDie": {
+  "take": "r0-1.mp3"
+ },
+ "impCackle": {
+  "take": "r0-2.mp3"
+ },
+ "voidPop": {
+  "take": "r0-3.mp3"
+ },
+ "nagaSpear": {
+  "take": "r0-3.mp3"
+ },
+ "nagaHurt": {
+  "take": "r0-2.mp3"
+ },
+ "nagaDie": {
+  "take": "r0-3.mp3"
+ },
+ "nagaVolley": {
+  "take": "r0-2.mp3"
+ },
+ "wyvernScreech": {
+  "take": "r0-3.mp3"
+ },
+ "wyvernBite": {
+  "take": "r0-1.mp3"
+ },
+ "wyvernHurt": {
+  "take": "r0-1.mp3"
+ },
+ "wyvernDie": {
+  "take": "r0-1.mp3"
+ },
+ "harpyShot": {
+  "take": "r0-1.mp3"
+ },
+ "boneSwing": {
+  "take": "r0-1.mp3"
+ },
+ "boneHurt": {
+  "take": "r0-2.mp3"
+ },
+ "boneDie": {
+  "take": "r0-1.mp3"
+ },
+ "cultistChant": {
+  "take": "r0-2.mp3"
+ },
+ "frostBreath": {
+  "take": "r0-3.mp3"
+ },
+ "championSting": {
+  "take": "r0-2.mp3"
+ },
+ "eliteSting": {
+  "take": "r0-3.mp3"
+ },
+ "championDeath": {
+  "take": "r0-3.mp3"
+ }
+}
