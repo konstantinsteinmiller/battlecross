@@ -21,12 +21,16 @@ export const FRENZY_CALM_LOSS = 0.05
 const EXTRA_MIN = 1
 const EXTRA_STEPS = 6
 
-interface FrenzyState { n: number; refHp: number; refT: number; calmT: number; foeHp: number; busy: number }
+export interface FrenzyState { n: number; refHp: number; refT: number; calmT: number; foeHp: number; busy: number }
 const states = new WeakMap<Unit, FrenzyState>()
 
 export const frenzyEligible = (u: Unit): boolean => u.team === 1 && (u.rank === 'boss' || u.rank === 'elite' || !!u.champion)
 
 export const frenzyCount = (u: Unit): number => states.get(u)?.n ?? 0
+
+/** A save keeps each unit's frenzy clock (what it has lost lately, how long it has been calm): without it a loaded fight would not go on as it was. */
+export const frenzyOf = (u: Unit): FrenzyState | undefined => states.get(u)
+export const setFrenzyOf = (u: Unit, s: FrenzyState): void => { states.set(u, s) }
 
 /** Once a tick for an awake foe with a target `tgt` within reach of the fight. */
 export const stepFrenzy = (sim: Sim, u: Unit, tgt: Unit, d: number, dt: number): void => {

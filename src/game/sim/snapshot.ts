@@ -11,6 +11,9 @@ import type { RebelState } from './rebels'
 import type { CaravanState } from './caravan'
 import type { GateState } from './gate'
 import type { CampState } from './camp'
+import type { TrickState } from './tricks'
+import type { CartState, PurseState } from './corridor'
+import { frenzyOf, setFrenzyOf, type FrenzyState } from './frenzy'
 
 /**
  * ─── A zone visit, saved mid-fight (manual save slots) ──────────────────────
@@ -87,6 +90,15 @@ export interface SimSnapshot {
   rebels?: RebelState | null
   /** The first visit's camp (#156). */
   camp?: CampState | null
+  /** The stretched first level's road: the purse (taken or not) and the cart (shut, sliding, aside). */
+  purses?: PurseState[]
+  cart?: CartState | null
+  /** The Hollows' set fights (the cook's pot, the lane, the gallery, the false floor): what has been told, cut or fallen. */
+  tricks?: TrickState | null
+  /** The ground that is laid for the whole visit (the Brood Mother's webs, an invaded zone's scars), in the order it was laid: where its next tick stands. */
+  ground?: Array<{ t: number; next: number }>
+  /** The frenzy clocks of the bosses, elites and champions (`frenzy.ts`), by unit. */
+  frenzy?: Array<[number, FrenzyState]>
   pieces: PieceState[]
   caravan: CaravanState | null
   plates: PlateState[]
@@ -102,6 +114,9 @@ export interface SimSnapshot {
   leaveAt: number
   leaveOpened: boolean
 }
+
+/** A field that lasts the whole visit (a web, a scar): the plan lays it, so a save keeps only its clock. */
+const permanent = (f: { active: boolean; dur: number }): boolean => f.active && f.dur >= 1e8
 
 const signature = (units: readonly Unit[]): string => units.map(u => `${u.id}:${u.kind}`).join(',')
 
@@ -163,6 +178,11 @@ export const snapshotSim = (sim: Sim, base: SimBaseline): SimSnapshot => {
     captives: plain(sim.captives),
     rebels: plain(sim.rebels),
     camp: plain(sim.camp),
+    purses: plain(sim.purses),
+    cart: plain(sim.cart),
+    tricks: plain(sim.tricks),
+    frenzy: sim.units.flatMap(u => { const f = frenzyOf(u); return f ? [[u.id, { ...f }] as [number, FrenzyState]] : [] }),
+    ground: sim.fields.filter(permanent).map(f => ({ t: f.t, next: f.next })),
     pieces: plain(sim.pieces),
     caravan: plain(sim.caravan),
     plates: plain(sim.plates),
@@ -218,6 +238,14 @@ export const restoreSim = (sim: Sim, base: SimBaseline, s: SimSnapshot): boolean
   if (s.captives) sim.captives = plain(s.captives)
   if (s.rebels !== undefined) sim.rebels = plain(s.rebels)
   if (s.camp !== undefined) sim.camp = plain(s.camp)
+  if (s.purses) sim.purses = plain(s.purses)
+  if (s.cart !== undefined) sim.cart = plain(s.cart)
+  if (s.tricks !== undefined) sim.tricks = plain(s.tricks)
+  for (const [id, f] of s.frenzy ?? []) { const u = sim.get(id); if (u) setFrenzyOf(u, { ...f }) }
+  if (s.ground) {
+    const laid = sim.fields.filter(permanent)
+    s.ground.forEach((g, i) => { if (laid[i]) { laid[i]!.t = g.t; laid[i]!.next = g.next } })
+  }
   sim.pieces = plain(s.pieces)
   sim.caravan = plain(s.caravan)
   sim.plates = plain(s.plates)
