@@ -242,7 +242,9 @@ describe('the script', () => {
 describe('skipping', () => {
   it('is one tap on the button, or Space, both ending the film at once', () => {
     const layer = read('components/screens/intro/IntroLayer.vue')
-    expect(layer).toContain('@click="skipIntro"')
+    // The game's one skip button (`atoms/SkipButton.vue`), with Space as its key.
+    expect(layer).toContain('@skip="skipIntro"')
+    expect(layer).toContain('key-code="Space"')
     expect(layer).toMatch(/e\.code !== 'Space'/)
     expect(layer).toMatch(/if \(!e\.repeat && introView\.canSkip\) skipIntro\(\)/)
     // Not once the label and the load are up (#189): the button goes, and Space does nothing.

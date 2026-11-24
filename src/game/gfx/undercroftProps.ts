@@ -1,18 +1,25 @@
-import { DoubleSide, Group, Mesh, MeshBasicMaterial, type BufferGeometry, type Scene } from 'three'
+import {
+  AdditiveBlending, BoxGeometry, DataTexture, DoubleSide, ExtrudeGeometry, Group, LinearFilter, Mesh, MeshBasicMaterial, PlaneGeometry, RGBAFormat, Shape,
+  type BufferGeometry, type Scene
+} from 'three'
 import { sfx } from '../audio/sfx'
 import { sceneQuality } from '../engine/quality'
+import { CAR_PITCH, CARS_BEHIND, CART_SPEED, HOP_S, LANE_OFFS, SEGMENTS, XOVER_LEN } from '../data/undercroft'
 import { CART_END_Z, CART_START_Z, LANE_X, UNDER_LAYOUT } from '../sim/undercroftMap'
+import { carPose, xoverEnd, xoverStart } from '../sim/mineTrack'
 import type { SimEvent } from '../sim/types'
 import type { Sim } from '../sim/world'
 import { celVC, glowVC, outlineMat } from './cel'
 import { groundAt } from './ground'
-import { merge, paint, rbox, rcyl, sph, xform } from './kit'
+import { gradY, lathe, merge, paint, rbox, rcyl, sph, stripUv, xform } from './kit'
 import type { Vfx } from './vfx'
 
 /**
- * The Smugglers' Undercroft, drawn (roadmap #EXT-1, `sim/undercroft.ts`): the rail lane (two rails and their sleepers, missing over
- * each gap, a dark pit there), the barrels that sit on the lane, the wall braziers (cold until the hero passes), and the mine
- * cart the hero rides in the run. Nothing is allocated per frame.
+ * The Smugglers' Undercroft, drawn (roadmap #EXT-1, `sim/undercroft.ts`): the three rail lanes with their crossovers (the rails of a
+ * crossover run over each other at different heights, never in one plane), the barrels on the lanes and a dark pit in each rail gap,
+ * the wall braziers (a cold bowl until the hero passes, then a flame of layered tongues with embers and a pool of light on the floor),
+ * the train of mine cars (the hero's and the two behind it, coupled, wheels turning, rolling in the curves) and the bats that cross
+ * the corridor. Nothing is allocated per frame.
  */
 
 const P = (g: BufferGeometry, hex: string, p?: [number, number, number], r?: [number, number, number], s?: number | [number, number, number]): BufferGeometry =>
@@ -21,7 +28,16 @@ const P = (g: BufferGeometry, hex: string, p?: [number, number, number], r?: [nu
 const OAK = '#7a5434'
 const OAK2 = '#5d3e24'
 const IRON = '#4a4650'
+const IRON2 = '#35323c'
 const STONE = '#6a6258'
+const STEEL = '#9aa3b4'
+const BALLAST = '#857b6e'
+
+/** The rails' gauge (m), and the heights the rails of the straight lanes and of the two directions of a crossover lie at (separate planes). */
+const GAUGE = 0.58
+const RAIL_FOOT = 0.26
+const RAIL_HEAD = 0.15
+const SLEEPER_PITCH = 0.62
 
 const barrelGeo = (): BufferGeometry => merge([
   P(rcyl(0.46, 0.95, 0.12, 12, 2), OAK, [0, 0.48, 0]),
@@ -29,66 +45,296 @@ const barrelGeo = (): BufferGeometry => merge([
   P(rcyl(0.49, 0.1, 0.03, 12, 1), IRON, [0, 0.76, 0]),
   P(rcyl(0.3, 0.05, 0.02, 10, 1), OAK2, [0, 0.97, 0])
 ])
-const brazierGeo = (): BufferGeometry => merge([
-  P(rbox(0.7, 0.3, 0.7, 0.2, 6, 4), STONE, [0, 0.15, 0]),
-  P(rcyl(0.1, 1.1, 0.03, 8, 1), OAK2, [0, 0.8, 0]),
-  P(rcyl(0.38, 0.22, 0.06, 10, 1), IRON, [0, 1.42, 0])
-])
-const flameGeo = (): BufferGeometry => merge([P(sph(0.3, 8, 6), '#ffb02a', [0, 1.72, 0], [0, 0, 0], [1, 1.5, 1]), P(sph(0.18, 6, 5), '#fff0a0', [0, 1.7, 0])])
-const cartGeo = (): BufferGeometry => merge([
-  P(rbox(1.35, 0.55, 1.9, 0.25, 8, 6), IRON, [0, 0.55, 0]),
-  P(rbox(1.5, 0.12, 2.05, 0.4, 8, 4), OAK, [0, 0.86, 0]),
-  P(rbox(1.2, 0.08, 1.7, 0.3, 6, 4), '#2a2430', [0, 0.78, 0]),
-  ...[-1, 1].flatMap(sx => [-1, 1].map(sz => P(rcyl(0.26, 0.12, 0.04, 10, 1), OAK2, [sx * 0.72, 0.26, sz * 0.62], [0, 0, Math.PI / 2])))
-])
+
+const GOLD = ['#f4bb27', '#ffd84a', '#dd9a16']
+
+/**
+ * The thieves' hoard round the three stash chests: heaps of coins (stacked discs, narrowing to a top) behind and beside each chest, and
+ * single coins strewn over the floor, some of them on edge. Built in world coordinates (on the ground's own height) as one mesh. Never
+ * in front of a chest, where the hero stands to open it, and the trapped one's plate is left clear. Coins of one heap overlap a little
+ * (their faces never lie in one plane), and a loose coin lies a centimetre over the floor.
+ */
+const hoardGeo = (chests: ReadonlyArray<{ x: number; z: number }>, plate: { x: number; z: number }, many: boolean): BufferGeometry => {
+  let seed = 7
+  const rnd = (): number => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296 }
+  const parts: BufferGeometry[] = []
+  const coin = (x: number, z: number, y: number, r: number, tilt: [number, number, number], k: number): void => {
+    parts.push(P(rcyl(r, 0.05, 0.012, 10, 1), GOLD[k % GOLD.length]!, [x, groundAt(x, z) + y, z], tilt))
+  }
+  chests.forEach((c, n) => {
+    // Heaps: beside the chest and behind it (the hero opens it from the front, z larger).
+    const heaps: Array<[number, number, number]> = [[-1.35, -0.15, 1], [1.4, -0.2, 0.9], [-0.55, -1.25, 0.8], [0.75, -1.3, 1.05]]
+    heaps.forEach(([dx, dz, s], h) => {
+      const x = c.x + dx
+      const z = c.z + dz
+      for (let layer = 0; layer < 5; layer++) {
+        const r = (0.38 - layer * 0.075) * s
+        const ring = layer === 4 ? 1 : 2 + layer
+        for (let q = 0; q < ring; q++) {
+          const a = (q / ring) * Math.PI * 2 + layer * 0.9 + h
+          const off = layer === 4 ? 0 : r * 0.55
+          coin(x + Math.cos(a) * off, z + Math.sin(a) * off, 0.03 + layer * 0.043, r * 0.55 + 0.04, [0, rnd() * 3, 0], layer + q + h)
+        }
+      }
+    })
+    // Loose coins, strewn.
+    const loose = many ? 11 : 5
+    for (let q = 0; q < loose; q++) {
+      const a = rnd() * Math.PI * 2
+      const d = 0.95 + rnd() * 1.5
+      const x = c.x + Math.cos(a) * d * 1.25
+      const z = c.z + Math.sin(a) * d
+      // Not in the front of a chest (where he stands), nor on the plate.
+      if (z > c.z + 0.45 && Math.abs(x - c.x) < 1.3) continue
+      if (n === 2 && Math.hypot(x - plate.x, z - plate.z) < 1.5) continue
+      const edge = rnd() < 0.25
+      coin(x, z, edge ? 0.15 : 0.03, 0.17 + rnd() * 0.05, edge ? [Math.PI / 2 - 0.15, rnd() * 3, 0] : [(rnd() - 0.5) * 0.25, rnd() * 3, (rnd() - 0.5) * 0.25], q)
+    }
+  })
+  const g = merge(parts)
+  for (const p of parts) p.dispose()
+  return g
+}
+
+/** A wall brazier: a stone plinth, three wrought legs, an iron bowl full of coals. It stands in its cell, 0.35 m across the middle. */
+const brazierGeo = (): BufferGeometry => {
+  const parts: BufferGeometry[] = [
+    P(rbox(0.74, 0.28, 0.74, 0.2, 6, 4), STONE, [0, 0.14, 0]),
+    P(rbox(0.56, 0.14, 0.56, 0.25, 5, 3), '#7a7064', [0, 0.35, 0]),
+    P(rcyl(0.07, 0.62, 0.02, 8, 1), IRON2, [0, 0.78, 0]),
+    P(rcyl(0.42, 0.2, 0.06, 12, 1), IRON, [0, 1.12, 0]),
+    P(rcyl(0.46, 0.06, 0.02, 12, 1), IRON2, [0, 1.24, 0])
+  ]
+  for (let k = 0; k < 3; k++) {
+    const a = (k / 3) * Math.PI * 2 + 0.4
+    parts.push(P(rcyl(0.035, 0.5, 0.01, 6, 1), IRON2, [Math.cos(a) * 0.3, 0.9, Math.sin(a) * 0.3], [Math.sin(a) * 0.4, 0, -Math.cos(a) * 0.4]))
+  }
+  const g = merge(parts)
+  for (const p of parts) p.dispose()
+  return g
+}
+
+/** One flame tongue: a teardrop turned on a lathe, dark orange at the foot to bright yellow at the tip. */
+const tongueGeo = (w: number, h: number, base: string, tip: string): BufferGeometry => {
+  const pts: Array<[number, number]> = [[0.001, 0], [0.55 * w, 0.06 * h], [0.78 * w, 0.28 * h], [0.55 * w, 0.58 * h], [0.24 * w, 0.84 * h], [0.001, h]]
+  return gradY(lathe(pts, 8), base, tip)
+}
+
+/** A mine car: an open iron box, wider at the rim, a wooden rim, a coupling hook at each end; the wheels are their own meshes. */
+const carGeo = (): BufferGeometry => {
+  const parts: BufferGeometry[] = [
+    P(rbox(1.34, 0.08, 1.9, 0.3, 4, 3), IRON2, [0, 0.46, 0]),
+    // The walls, leaning out a little toward the rim.
+    P(rbox(0.1, 0.5, 1.9, 0.25, 3, 3), IRON, [-0.7, 0.72, 0], [0, 0, 0.1]),
+    P(rbox(0.1, 0.5, 1.9, 0.25, 3, 3), IRON, [0.7, 0.72, 0], [0, 0, -0.1]),
+    P(rbox(1.34, 0.46, 0.1, 0.25, 3, 3), IRON, [0, 0.70, -0.95], [-0.1, 0, 0]),
+    P(rbox(1.34, 0.46, 0.1, 0.25, 3, 3), IRON, [0, 0.70, 0.95], [0.1, 0, 0]),
+    // The rim, and the rivets along it.
+    P(rbox(0.16, 0.1, 2.0, 0.4, 3, 3), OAK, [-0.77, 0.99, 0]),
+    P(rbox(0.16, 0.1, 2.0, 0.4, 3, 3), OAK, [0.77, 0.99, 0]),
+    P(rbox(1.5, 0.1, 0.16, 0.4, 3, 3), OAK, [0, 0.94, -1.0]),
+    P(rbox(1.5, 0.1, 0.16, 0.4, 3, 3), OAK, [0, 0.94, 1.0]),
+    // Straps round the body, an axle box over each wheel.
+    P(rbox(1.58, 0.07, 0.08, 0.4, 3, 2), '#8a7a60', [0, 0.72, -0.3]),
+    P(rbox(1.58, 0.07, 0.08, 0.4, 3, 2), '#8a7a60', [0, 0.72, 0.3]),
+    ...[-1, 1].flatMap(sx => [-1, 1].map(sz => P(rbox(0.14, 0.16, 0.2, 0.4, 3, 2), IRON2, [sx * 0.72, 0.34, sz * 0.62]))),
+    // The coupling: a draw bar with a ring, front and back.
+    P(rbox(0.1, 0.1, 0.5, 0.4, 3, 2), IRON2, [0, 0.38, -1.12]),
+    P(rbox(0.1, 0.1, 0.5, 0.4, 3, 2), IRON2, [0, 0.38, 1.12])
+  ]
+  const g = merge(parts)
+  for (const p of parts) p.dispose()
+  return g
+}
+/** A wheel and its axle stub, turning round x: a rim, a hub and four spokes (a plain disc would not show it turn). */
+const wheelGeo = (): BufferGeometry => {
+  const parts: BufferGeometry[] = [
+    P(rcyl(0.26, 0.1, 0.03, 12, 1), IRON, [0, 0, 0], [0, 0, Math.PI / 2]),
+    P(rcyl(0.07, 0.16, 0.02, 8, 1), IRON2, [0, 0, 0], [0, 0, Math.PI / 2]),
+    ...[0, 1].map(k => P(rbox(0.12 - k * 0.012, 0.44, 0.06, 0.4, 2, 2), '#8a8494', [0, 0, 0], [(k * Math.PI) / 2, 0, 0]))
+  ]
+  const g = merge(parts)
+  for (const p of parts) p.dispose()
+  return g
+}
+
+/** A bat's wing: a scalloped membrane on bony fingers, flat in the x–z plane, root at the origin, tip out along +x. */
+const wingGeo = (): BufferGeometry => {
+  const s = new Shape()
+  s.moveTo(0, 0.05)
+  s.lineTo(0.2, 0.16)
+  s.lineTo(0.5, 0.14)
+  s.lineTo(0.72, 0.06)
+  s.lineTo(0.62, -0.02)
+  s.lineTo(0.55, -0.16)
+  s.lineTo(0.42, -0.04)
+  s.lineTo(0.32, -0.2)
+  s.lineTo(0.2, -0.05)
+  s.lineTo(0.08, -0.14)
+  s.lineTo(0, -0.1)
+  s.closePath()
+  const g = new ExtrudeGeometry(s, { depth: 0.02, bevelEnabled: false, curveSegments: 2 })
+  g.translate(0, 0, -0.01)
+  g.rotateX(Math.PI / 2)
+  g.computeVertexNormals()
+  g.setIndex(Array.from({ length: g.attributes.position!.count }, (_, i) => i))
+  return paint(stripUv(g), '#8a68a8')
+}
+const batBodyGeo = (): BufferGeometry => {
+  const parts: BufferGeometry[] = [
+    P(sph(0.1, 8, 6), '#54405e', [0, 0, 0], [0, 0, 0], [0.9, 0.85, 1.5]),
+    P(sph(0.075, 8, 6), '#54405e', [0, 0.02, 0.17]),
+    P(rbox(0.03, 0.1, 0.03, 0.4, 2, 2), '#54405e', [-0.04, 0.1, 0.17], [0, 0, 0.2]),
+    P(rbox(0.03, 0.1, 0.03, 0.4, 2, 2), '#54405e', [0.04, 0.1, 0.17], [0, 0, -0.2]),
+    P(sph(0.014, 4, 3), '#ff4a4a', [-0.03, 0.04, 0.23]),
+    P(sph(0.014, 4, 3), '#ff4a4a', [0.03, 0.04, 0.23])
+  ]
+  const g = merge(parts)
+  for (const p of parts) p.dispose()
+  return g
+}
+
+/** A soft round pool of light: white in the middle, nothing at the rim (a texture made in code, no DOM). */
+const poolTexture = (): DataTexture => {
+  const n = 32
+  const d = new Uint8Array(n * n * 4)
+  for (let y = 0; y < n; y++) {
+    for (let x = 0; x < n; x++) {
+      const r = Math.hypot((x + 0.5) / n - 0.5, (y + 0.5) / n - 0.5) * 2
+      const a = Math.max(0, 1 - r)
+      const k = (y * n + x) * 4
+      d[k] = d[k + 1] = d[k + 2] = 255
+      d[k + 3] = Math.round(a * a * 255)
+    }
+  }
+  const t = new DataTexture(d, n, n, RGBAFormat)
+  t.magFilter = t.minFilter = LinearFilter
+  t.needsUpdate = true
+  return t
+}
+
+interface Flame { g: Group; tongues: Mesh[]; core: Mesh; pool: Mesh; k: number }
+interface Bat { g: Group; wingL: Mesh; wingR: Mesh; t: number; dur: number; x0: number; z0: number; x1: number; z1: number; yLow: number; ph: number }
+const BAT_POOL = 5
 
 export class UndercroftProps {
   private root = new Group()
   private geos: BufferGeometry[] = []
+  private mats: Array<{ dispose(): void }> = []
   private low = sceneQuality() === 'low'
   private barrels: Array<{ g: Group; i: number }> = []
-  private flames: Mesh[] = []
-  private cart: Group | null = null
+  private flames: Flame[] = []
+  private cars: Group[] = []
+  private wheels: Mesh[][] = []
+  private links: Mesh[] = []
+  private bats: Bat[] = []
   private pits: MeshBasicMaterial[] = []
   private pulse = 0
+  private roll = 0
+  private clack = 0
+  private spin = 0
+  private lastStage = ''
 
   constructor(private sim: Sim, private vfx: Vfx, private trauma: (n: number) => void) {}
 
-  private body(geo: BufferGeometry, x: number, z: number, y = 0): Group {
-    this.geos.push(geo)
+  private mesh(geo: BufferGeometry, mat = celVC(), outline = true): Group {
     const g = new Group()
-    const m = new Mesh(geo, celVC())
-    const l = new Mesh(geo, outlineMat())
-    l.renderOrder = -1
-    m.frustumCulled = l.frustumCulled = false
-    g.add(m, l)
-    g.position.set(x, groundAt(x, z) + y, z)
-    this.root.add(g)
+    const m = new Mesh(geo, mat)
+    m.frustumCulled = false
+    g.add(m)
+    if (outline) {
+      const l = new Mesh(geo, outlineMat())
+      l.renderOrder = -1
+      l.frustumCulled = false
+      g.add(l)
+    }
+    return g
+  }
+
+  /**
+   * The rails, sleepers and crossovers of the whole run as one merged mesh, drawn as a railway is: a bed of ballast, a sleeper every
+   * sixty centimetres, and on them two steel rails, each a foot, a web and a bright head. In a crossover the three lanes share a wide
+   * bed and sleepers, and the four S-curves run over the straight rails in layers a few centimetres apart (never in one plane).
+   */
+  private buildRails(): BufferGeometry {
+    const inXover = (z: number, pad = 0): boolean => {
+      for (let k = 0; k < SEGMENTS; k++) if (z <= xoverStart(k) + pad && z >= xoverEnd(k) - pad) return true
+      return false
+    }
+    const parts: BufferGeometry[] = []
+    /** A steel rail along z from z0 to z1 (or, turned by `yaw`, along a chord) at lift `up` over the straight rails'. */
+    const rail = (x: number, z: number, len: number, up: number, yaw = 0): void => {
+      const r: [number, number, number] = [0, yaw, 0]
+      parts.push(P(stripUv(new BoxGeometry(RAIL_FOOT, 0.03, len)), IRON, [x, 0.095 + up, z], r))
+      parts.push(P(stripUv(new BoxGeometry(0.075, 0.085, len)), IRON2, [x, 0.15 + up, z], r))
+      parts.push(P(stripUv(new BoxGeometry(RAIL_HEAD, 0.045, len)), STEEL, [x, 0.2125 + up, z], r))
+    }
+    /** The ballast bed across `w`, between two z. */
+    const bed = (x: number, w: number, z0: number, z1: number): void => {
+      if (z0 - z1 < 0.2) return
+      parts.push(P(stripUv(new BoxGeometry(w, 0.03, z0 - z1)), BALLAST, [x, 0.015, (z0 + z1) / 2]))
+    }
+    // Where the straight lanes' ballast runs: the stretches between the crossovers; each crossover has its own wide bed.
+    let from = CART_START_Z
+    for (let k = 0; k < SEGMENTS; k++) {
+      for (const off of LANE_OFFS) bed(LANE_X + off, 1.8, from, xoverStart(k))
+      bed(LANE_X, 6.5, xoverStart(k), xoverEnd(k))
+      from = xoverEnd(k)
+    }
+    for (const off of LANE_OFFS) bed(LANE_X + off, 1.8, from, CART_END_Z)
+    LANE_OFFS.forEach((off) => {
+      const x = LANE_X + off
+      // Sleepers every sixty centimetres (not in a crossover: it has its own, wider), then the two rails over the whole run.
+      for (let z = CART_START_Z - 0.4; z > CART_END_Z; z -= SLEEPER_PITCH) {
+        if (inXover(z, 0.2)) continue
+        parts.push(P(stripUv(new BoxGeometry(1.78, 0.05, 0.24)), OAK2, [x, 0.055, z]))
+      }
+      for (const side of [-GAUGE, GAUGE]) rail(x + side, (CART_START_Z + CART_END_Z) / 2, CART_START_Z - CART_END_Z, 0)
+    })
+    // The crossovers: wide sleepers across the three lanes, and the four S-curves (0→1, 1→0, 1→2, 2→1), the two directions in layers.
+    for (let k = 0; k < SEGMENTS; k++) {
+      const s0 = xoverStart(k)
+      for (let z = s0 - 0.3; z > xoverEnd(k); z -= SLEEPER_PITCH) parts.push(P(stripUv(new BoxGeometry(6.2, 0.05, 0.24)), OAK2, [LANE_X, 0.055, z]))
+      for (const [a, b] of [[0, 1], [1, 0], [1, 2], [2, 1]] as const) {
+        const up = b > a ? 0.03 : 0.06
+        const x0 = LANE_OFFS[a]!
+        const dx = LANE_OFFS[b]! - x0
+        const N = 8
+        for (let q = 0; q < N; q++) {
+          const t0 = q / N
+          const t1 = (q + 1) / N
+          const sm = (t: number): number => t * t * (3 - 2 * t)
+          const xa = x0 + dx * sm(t0)
+          const xb = x0 + dx * sm(t1)
+          const za = s0 - t0 * XOVER_LEN
+          const zb = s0 - t1 * XOVER_LEN
+          const len = Math.hypot(xb - xa, za - zb)
+          const yaw = Math.atan2(xb - xa, zb - za)
+          for (const side of [-GAUGE, GAUGE]) rail(LANE_X + (xa + xb) / 2 + side, (za + zb) / 2, len + 0.04, up, yaw)
+        }
+      }
+    }
+    // Buffers at the very end of each lane.
+    for (const off of LANE_OFFS) parts.push(P(rbox(1.5, 0.5, 0.3, 0.3, 3, 2), OAK, [LANE_X + off, 0.3, CART_END_Z + 0.4]))
+    const g = merge(parts)
+    for (const p of parts) p.dispose()
     return g
   }
 
   build(scene: Scene): void {
     const u = this.sim.under
     if (!u) return
-    // The rails and sleepers, broken over each gap.
-    const gaps = u.cart.obstacles.filter(o => o.kind === 'gap')
-    const inGap = (z: number): boolean => gaps.some(o => Math.abs(z - o.z) < o.len / 2 + 0.1)
-    const parts: BufferGeometry[] = []
-    for (let z = CART_START_Z; z > CART_END_Z; z -= 1.3) {
-      if (inGap(z)) continue
-      parts.push(P(rbox(1.7, 0.1, 0.32, 0.3, 4, 3), OAK2, [LANE_X, 0.05, z]))
-      for (const s of [-0.58, 0.58]) parts.push(P(rbox(0.13, 0.12, 1.4, 0.3, 3, 4), IRON, [LANE_X + s, 0.14, z]))
-    }
-    const rails = merge(parts)
-    for (const p of parts) p.dispose()
+    const rails = this.buildRails()
     this.geos.push(rails)
     const rm = new Mesh(rails, celVC())
     rm.frustumCulled = false
     this.root.add(rm)
-    // The pits in the gaps: dark decals laid on the ground.
-    for (const o of gaps) {
+    // The pits in the gaps: dark decals laid on the ground, one lane wide.
+    for (const o of u.cart.obstacles) {
+      if (o.kind !== 'gap') continue
       const mat = new MeshBasicMaterial({ color: '#0a0806', transparent: true, opacity: 0.95, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, side: DoubleSide })
-      const geo = rbox(2.4, 0.02, o.len, 0.1, 2, 2)
+      const geo = new PlaneGeometry(1.9, o.len)
+      geo.rotateX(-Math.PI / 2)
       this.geos.push(geo)
       const m = new Mesh(geo, mat)
       m.position.set(o.x, groundAt(o.x, o.z) + 0.05, o.z)
@@ -101,40 +347,127 @@ export class UndercroftProps {
     this.geos.push(bg)
     u.cart.obstacles.forEach((o, i) => {
       if (o.kind !== 'barrel') return
-      const g = new Group()
-      const m = new Mesh(bg, celVC())
-      const l = new Mesh(bg, outlineMat())
-      l.renderOrder = -1
-      m.frustumCulled = l.frustumCulled = false
-      g.add(m, l)
+      const g = this.mesh(bg)
       g.position.set(o.x, groundAt(o.x, o.z), o.z)
       this.root.add(g)
       this.barrels.push({ g, i })
     })
-    // The braziers: a cold bowl until the hero passes.
+    // The thieves' hoard round the stash chests.
+    const hg = hoardGeo(UNDER_LAYOUT.chests, UNDER_LAYOUT.plate, !this.low)
+    this.geos.push(hg)
+    const hoard = this.mesh(hg, celVC(), false)
+    this.root.add(hoard)
+    // The braziers: a cold bowl until the hero passes, then a flame of three tongues round a bright core and a pool of light.
     const brg = brazierGeo()
-    const fg = flameGeo()
-    this.geos.push(brg, fg)
+    const tg = [tongueGeo(0.2, 0.95, '#ff5a14', '#ffd24a'), tongueGeo(0.16, 0.75, '#ff7a1a', '#ffe27a'), tongueGeo(0.14, 0.6, '#ff6a18', '#ffc83a')]
+    const cg = tongueGeo(0.12, 0.6, '#ffc83a', '#fffbe0')
+    const pg = new PlaneGeometry(1, 1)
+    pg.rotateX(-Math.PI / 2)
+    this.geos.push(brg, ...tg, cg, pg)
+    const poolTex = poolTexture()
+    this.mats.push(poolTex)
     for (const b of UNDER_LAYOUT.braziers) {
-      const g = new Group()
-      const m = new Mesh(brg, celVC())
-      const l = new Mesh(brg, outlineMat())
-      l.renderOrder = -1
-      m.frustumCulled = l.frustumCulled = false
-      g.add(m, l)
+      const g = this.mesh(brg)
       g.position.set(b.x, groundAt(b.x, b.z), b.z)
       this.root.add(g)
-      const f = new Mesh(fg, glowVC())
-      f.frustumCulled = false
-      f.position.copy(g.position)
-      f.visible = false
-      this.root.add(f)
-      this.flames.push(f)
+      const fg = new Group()
+      fg.position.set(b.x, groundAt(b.x, b.z) + 1.26, b.z)
+      fg.visible = false
+      fg.scale.setScalar(1.3)
+      const tongues = tg.map((geo, q) => {
+        const m = new Mesh(geo, glowVC())
+        m.frustumCulled = false
+        m.position.set(Math.cos(q * 2.1) * 0.13, 0, Math.sin(q * 2.1) * 0.13)
+        fg.add(m)
+        return m
+      })
+      const core = new Mesh(cg, glowVC())
+      core.frustumCulled = false
+      fg.add(core)
+      this.root.add(fg)
+      const mat = new MeshBasicMaterial({ map: poolTex, color: '#ff8a2a', transparent: true, opacity: 0.55, depthWrite: false, blending: AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })
+      this.mats.push(mat)
+      const pool = new Mesh(pg, mat)
+      pool.position.set(b.x, groundAt(b.x, b.z) + 0.06, b.z)
+      pool.scale.setScalar(7)
+      pool.frustumCulled = false
+      pool.visible = false
+      this.root.add(pool)
+      this.flames.push({ g: fg, tongues, core, pool, k: 0 })
     }
-    // The cart under the hero (hidden outside the run).
-    this.cart = this.body(cartGeo(), 0, 0)
-    this.cart.visible = false
+    // The train: the hero's car and the two coupled behind it, each on four turning wheels, with links between them.
+    const cg2 = carGeo()
+    const wg = wheelGeo()
+    const lg = rbox(0.1, 0.1, CAR_PITCH - 1.5, 0.4, 2, 2)
+    this.geos.push(cg2, wg, lg)
+    for (let j = 0; j <= CARS_BEHIND; j++) {
+      const car = this.mesh(cg2)
+      const ws: Mesh[] = []
+      for (const sx of [-0.72, 0.72]) {
+        for (const sz of [-0.62, 0.62]) {
+          const w = new Mesh(wg, celVC())
+          w.frustumCulled = false
+          w.position.set(sx, 0.26, sz)
+          car.add(w)
+          ws.push(w)
+        }
+      }
+      this.cars.push(car)
+      this.wheels.push(ws)
+      this.root.add(car)
+      if (j < CARS_BEHIND) {
+        const l = new Mesh(lg, celVC())
+        l.frustumCulled = false
+        this.links.push(l)
+        this.root.add(l)
+      }
+    }
+    // The bats: a few, kept out of sight until a flight is called.
+    const bb = batBodyGeo()
+    const wing = wingGeo()
+    this.geos.push(bb, wing)
+    for (let q = 0; q < BAT_POOL; q++) {
+      const g = new Group()
+      const body = this.mesh(bb)
+      const wingL = new Mesh(wing, celVC())
+      const wingR = new Mesh(wing, celVC())
+      wingL.scale.x = -1
+      wingL.frustumCulled = wingR.frustumCulled = false
+      wingL.position.set(-0.05, 0.02, 0)
+      wingR.position.set(0.05, 0.02, 0)
+      g.add(body, wingL, wingR)
+      g.visible = false
+      this.root.add(g)
+      this.bats.push({ g, wingL, wingR, t: 1, dur: 1, x0: 0, z0: 0, x1: 0, z1: 0, yLow: 1.5, ph: 0 })
+    }
     scene.add(this.root)
+  }
+
+  /** A flight of bats: they burst out behind the hero, sweep low across the picture past him and away up the corridor. */
+  private flight(hx: number, hz: number, n: number): void {
+    const count = this.low ? 2 : n === 1 ? 4 : 3
+    let started = 0
+    for (const b of this.bats) {
+      if (started >= count) break
+      if (b.t < b.dur) continue
+      const side = (started + n) % 2 ? 1 : -1
+      b.t = 0
+      b.dur = 1.5 + Math.random() * 0.5
+      b.x0 = hx + side * (6 + Math.random() * 2)
+      b.z0 = hz + 7 + started * 1.4
+      b.x1 = hx - side * (7 + Math.random() * 2)
+      b.z1 = hz - 15 - Math.random() * 4
+      b.yLow = 1.6 + Math.random() * 0.7
+      b.ph = Math.random() * 6
+      b.g.visible = true
+      b.g.scale.setScalar(1.8)
+      started++
+    }
+    if (started) {
+      sfx('batScreech', 0, 0.9)
+      sfx('batFlutter', 0, 0.8)
+      this.trauma(0.3)
+    }
   }
 
   onEvent(e: SimEvent): void {
@@ -157,9 +490,31 @@ export class UndercroftProps {
         sfx('castFire', 0, 0.5)
         this.vfx.ring(e.x, e.z, 0.3, 2.6, '#ffb02a', 0.5)
         break
+      case 'bats':
+        this.flight(e.x, e.z, e.n)
+        break
+      case 'board':
+        // He hops over the side into the car.
+        sfx('dodge', 0, 0.8)
+        break
       case 'cartStart':
-        sfx('quake', 0, 0.7)
-        this.trauma(0.4)
+        sfx('cartLand', 0, 0.8)
+        this.trauma(0.35)
+        this.sparks(e.x, e.z, 8)
+        break
+      case 'switch':
+        // The points go over: a hard clack and a spray of sparks off the wheels.
+        sfx('cartClack', 0, 1)
+        this.trauma(0.12)
+        this.sparks(e.x, e.z, 10)
+        break
+      case 'hop':
+        sfx('dodge', 0, 0.7)
+        break
+      case 'hopLand':
+        sfx('cartLand', 0, 0.8)
+        this.trauma(0.18)
+        this.sparks(this.sim.hero.unit.x, this.sim.hero.unit.z, 8)
         break
       case 'barrel':
         sfx('hitHeavy', 0, 0.9)
@@ -175,8 +530,12 @@ export class UndercroftProps {
         this.vfx.ring(e.x, e.z, 0.3, 2.4, '#8a6a4a', 0.4)
         break
       case 'cartEnd':
-        sfx('hitHeavy', 0, 0.8)
-        this.trauma(0.6)
+        if (e.n === 0) {
+          // The brakes bite: a long shriek of iron on iron and a spray of sparks.
+          sfx('hitHeavy', 0, 0.8)
+          this.trauma(0.5)
+          this.sparks(e.x, e.z + 1, 18)
+        }
         break
       case 'warden':
         sfx('bossIntro', 0, 0.9)
@@ -189,27 +548,85 @@ export class UndercroftProps {
     }
   }
 
-  update(dt: number): void {
+  /** Sparks off the wheels at (x, z). */
+  private sparks(x: number, z: number, n: number): void {
+    for (let q = 0; q < (this.low ? Math.ceil(n / 2) : n); q++) {
+      const a = Math.random() * Math.PI * 2
+      this.vfx.particles.emit({ x: x + Math.cos(a) * 0.5, y: 0.25, z: z + Math.sin(a) * 0.5, vx: Math.cos(a) * (1.5 + Math.random() * 2.5), vy: 1.5 + Math.random() * 2.5, vz: Math.sin(a) * (1.5 + Math.random() * 2.5), color: q % 2 ? '#ffd24a' : '#ff8a2a', size: 0.09, sizeEnd: 0.02, life: 0.5, gravity: 9, drag: 0.4 })
+    }
+  }
+
+  /** The cart's run (z) at the last two steps: the cars are drawn between them, as the riders are (a car held to its step would stutter beside them). */
+  private zPrev = NaN
+  private zCur = NaN
+
+  update(dt: number, alpha = 1): void {
     const u = this.sim.under
     if (!u) return
     this.pulse += dt
+    const hero = this.sim.hero.unit
+    // The flames.
     u.braziers.forEach((b, q) => {
       const f = this.flames[q]
       if (!f) return
-      f.visible = b.lit
-      if (b.lit) {
-        f.scale.set(1 + Math.sin(this.pulse * 14 + q) * 0.12, 1 + Math.sin(this.pulse * 11 + q * 2) * 0.18, 1)
-        if (!this.low && Math.random() < dt * 5) this.vfx.particles.emit({ x: b.x, y: 2.0, z: b.z, vx: (Math.random() - 0.5) * 0.4, vy: 1 + Math.random(), vz: 0, color: '#ff8a2a', size: 0.1, sizeEnd: 0.02, life: 0.6 })
+      f.k = b.lit ? Math.min(1, f.k + dt * 2.6) : 0
+      f.g.visible = f.pool.visible = f.k > 0
+      if (!b.lit) return
+      const t = this.pulse
+      f.tongues.forEach((m, i) => {
+        const flick = 0.78 + Math.sin(t * (11 + i * 3.7) + q * 1.7 + i * 2) * 0.16 + Math.sin(t * (23 + i * 5) + i) * 0.08
+        m.scale.set(1 + Math.sin(t * 9 + i) * 0.1, flick * f.k, 1 + Math.cos(t * 8 + i * 2) * 0.1)
+        m.rotation.z = Math.sin(t * (4 + i) + q) * 0.18
+        m.rotation.x = Math.cos(t * (3.3 + i) + q * 2) * 0.18
+      })
+      f.core.scale.set(1, (0.85 + Math.sin(t * 17 + q) * 0.15) * f.k, 1)
+      f.pool.scale.setScalar((6.4 + Math.sin(t * 12 + q * 3) * 0.5 + Math.sin(t * 5 + q) * 0.4) * f.k)
+      if (!this.low && Math.random() < dt * 9) {
+        this.vfx.particles.emit({ x: b.x + (Math.random() - 0.5) * 0.4, y: 1.5, z: b.z + (Math.random() - 0.5) * 0.4, vx: (Math.random() - 0.5) * 0.6, vy: 1.1 + Math.random() * 1.1, vz: (Math.random() - 0.5) * 0.6, color: Math.random() < 0.3 ? '#ffe27a' : '#ff7a1a', size: 0.09, sizeEnd: 0.015, life: 0.9, gravity: -0.4, drag: 0.3 })
       }
     })
     for (const { g, i } of this.barrels) g.visible = !u.cart.obstacles[i]!.hit
-    const h = this.sim.hero.unit
-    if (this.cart) {
-      this.cart.visible = u.cart.on
-      if (u.cart.on) {
-        this.cart.position.set(h.x, groundAt(h.x, h.z) + 0.02, h.z)
-        this.cart.rotation.z = Math.sin(this.pulse * 18) * 0.015
+    // The train: each car at its place on the rails, rolling in the curves, lifting for a hop; the wheels turn with the distance.
+    const c = u.cart
+    if (c.z !== this.zCur) { this.zPrev = Number.isNaN(this.zCur) ? c.z : this.zCur; this.zCur = c.z }
+    const runZ = c.stage === 'ride' ? this.zPrev + (this.zCur - this.zPrev) * alpha : c.z
+    const riding = c.stage === 'ride'
+    const share = c.speed / CART_SPEED
+    this.spin += c.speed * dt / 0.26
+    const arc = riding && c.air > 0 ? Math.sin(Math.PI * (1 - c.air / HOP_S)) * 0.7 : 0
+    this.cars.forEach((car, j) => {
+      const p = carPose(c.route, runZ, j, share)
+      car.position.set(p.x, groundAt(p.x, p.z) + 0.045 + arc * (1 - j * 0.25), p.z)
+      car.rotation.set(0, p.yaw, -p.lean, 'YXZ')
+      if (riding) car.rotation.x = Math.sin(this.pulse * 21 + j * 1.7) * 0.008 * share
+      for (const w of this.wheels[j]!) w.rotation.x = this.spin
+      const l = this.links[j]
+      if (l) {
+        const q = carPose(c.route, runZ, j + 1, share)
+        l.position.set((p.x + q.x) / 2, groundAt(p.x, p.z) + 0.44 + arc * 0.7, (p.z + q.z) / 2)
+        l.rotation.set(0, Math.atan2(q.x - p.x, q.z - p.z), 0)
       }
+    })
+    // The rails clack: a sleeper joint every few metres, faster the faster it runs.
+    if (riding && !arc) {
+      this.clack += c.speed * dt
+      if (this.clack >= 3.2) { this.clack = 0; sfx('cartClack', 0, 0.35 + share * 0.25) }
+      if (!this.low && c.speed > 4 && Math.random() < dt * 4) this.sparks(hero.x, hero.z + 0.6, 2)
+    }
+    if (c.stage !== this.lastStage) { this.lastStage = c.stage; this.clack = 0 }
+    // The bats: a sweep from one side to the other, low past the hero, wings beating, a little weave.
+    for (const b of this.bats) {
+      if (b.t >= b.dur) { b.g.visible = false; continue }
+      b.t += dt
+      const k = Math.min(1, b.t / b.dur)
+      const x = b.x0 + (b.x1 - b.x0) * k + Math.sin(k * 9 + b.ph) * 0.8
+      const z = b.z0 + (b.z1 - b.z0) * k
+      const y = b.yLow + 2.2 * (1 - Math.sin(Math.PI * Math.min(1, k * 1.15))) + Math.sin(k * 14 + b.ph) * 0.25
+      b.g.position.set(x, groundAt(x, z) + y, z)
+      b.g.rotation.set(Math.sin(k * 14 + b.ph) * 0.2, Math.atan2(b.x1 - b.x0, b.z1 - b.z0), Math.sin(k * 9 + b.ph) * 0.35)
+      const flap = Math.sin(this.pulse * 38 + b.ph) * 0.95
+      b.wingR.rotation.z = flap
+      b.wingL.rotation.z = -flap
     }
   }
 
@@ -217,6 +634,7 @@ export class UndercroftProps {
     this.root.parent?.remove(this.root)
     for (const g of this.geos) g.dispose()
     for (const m of this.pits) m.dispose()
+    for (const m of this.mats) m.dispose()
     this.geos.length = 0
   }
 }

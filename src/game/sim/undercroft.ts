@@ -1,12 +1,14 @@
 import {
-  BARREL_HIT, BRAZIER_R, CART_ACCEL, CART_GRACE, CART_SPEED, CART_STEER, CART_STUMBLE, GAP_HIT, GAP_LEN, OBSTACLE_EVERY, PLATE_HIT, stashGold
+  ALIGHT_S, BARREL_HIT, BOARD_S, BRAZIER_R, CARS_BEHIND, CART_ACCEL, CART_GRACE, CART_SPEED, CART_STUMBLE, GAP_HIT, GAP_LEN, HOP_GAP, HOP_S, LANE_OFFS, RIDE_R, SEGMENTS, STRETCHES, stashGold
 } from '../data/undercroft'
-import { face, setGoal, stop, walk } from './actors'
+import { stop } from './actors'
+import { followStep, resetFollower } from './party'
 import { dealDamage } from './combat'
 import { plainStats } from './stats'
 import { spawnEnemy } from './spawn'
-import { CART_END_Z, CART_START_Z, LANE_X, ROOMS, UNDER_LAYOUT } from './undercroftMap'
-import { CELL } from './grid'
+import { LANE_X, ROOMS, UNDER_LAYOUT } from './undercroftMap'
+import { BRAKE_Z, STOP_Z, TRAIN_Z, carPose, railAt, stretchZ, xoverStart } from './mineTrack'
+import { CELL, SOLID_LOW, SOLID_ROUND, nearestOpen, setCellBit } from './grid'
 import type { TrapState } from './tricks'
 import type { Sim } from './world'
 import type { LootDraw } from './world'
@@ -14,27 +16,66 @@ import type { LootDraw } from './world'
 /**
  * ─── The Undercroft, as the sim plays it (roadmap #EXT-1) ────────────────────
  *
- * Phases: `corridor` (dark; braziers light as he passes), `cart` (he rides the rails, steering and rolling over what comes),
- * `stash` (three chests, one behind a pressure plate), `warden` (the Tunnel Warden), `done`. The phase follows where the hero stands.
+ * Phases: `corridor` (dark; braziers light as he passes; bats, a small chest, a pair of moles), `cart` (he climbs into the front car of the
+ * waiting train and rides the rails: the lean throws the points at the next crossover, a hop clears a barrel or a gap), `stash` (three
+ * chests, one behind a pressure plate), `warden` (the Tunnel Warden), `done`. The phase follows where the hero stands.
  * Everything that moves on its own is a pure function of the state, so a test steps the sim and reads it.
  */
 
 export type UnderPhase = 'corridor' | 'cart' | 'stash' | 'warden' | 'done'
-export interface Obstacle { kind: 'barrel' | 'gap'; x: number; z: number; len: number; hit: boolean }
+export interface Obstacle { kind: 'barrel' | 'gap'; x: number; z: number; len: number; hit: boolean; lane: number }
+/** The cart's run: waiting at the station, climbing in, riding, braking and climbing out, done. */
+export type CartStage = 'wait' | 'board' | 'ride' | 'alight' | 'done'
+export interface CartState {
+  stage: CartStage
+  /** The hero is carried by the train (climbing in, riding, climbing out). */
+  on: boolean
+  done: boolean
+  /** The hero stands by the front car and may ride (the Ride button). */
+  ready: boolean
+  /** The hero has reached the rails' room (the goal line says so). */
+  station: boolean
+  speed: number
+  grace: number
+  hits: number
+  falls: number
+  obstacles: Obstacle[]
+  /** How far the front car has run (z). */
+  z: number
+  /** Seconds in the stage. */
+  t: number
+  /** The lane after each crossover (-1: not thrown yet), the lane the lean asks for, and the lean's key held. */
+  route: number[]
+  want: number
+  leanLatch: boolean
+  /** Seconds left in the air, and until the next hop may start. */
+  air: number
+  hopCd: number
+  /** What is drawn: the rider's height (m) and the body's roll (rad). */
+  lift: number
+  lean: number
+  /** Where the hero stood when he began to climb in or out. */
+  from: { x: number; z: number }
+}
 export interface UnderState {
   phase: UnderPhase
   t: number
   braziers: Array<{ x: number; z: number; lit: boolean }>
-  cart: { on: boolean; done: boolean; speed: number; grace: number; hits: number; falls: number; obstacles: Obstacle[]; z: number }
-  stash: { opened: number }
+  cart: CartState
+  /** Chests opened in the stash, and the thieves (unit ids) who came for their purse once all three were plundered. */
+  stash: { opened: number; thieves: number[] }
   warden: number
   /** Seconds since the warden fell (-1: standing). */
   won: number
   outcome: '' | 'won' | 'skipped'
   /** The freed teachers who came down with him (units), seconds since the drop, and when each line was last said. */
   teachers: number[]
+  /** Where each teacher stood when the train was boarded or left. */
+  tFrom: Array<{ x: number; z: number }>
   arrive: number
   said: Record<string, number>
+  /** The bat flights already started (index into the layout's `bats`). */
+  bats: boolean[]
 }
 
 /** The teachers' comments (#EXT-12): who says it (index in `teachers`), the key of the line, and the seconds before it may be said again (0: once). */
@@ -65,15 +106,12 @@ const say = (sim: Sim, line: UnderLine): void => {
   sim.emit({ t: 'bark', unit: t.id, key: l.key })
 }
 
-/** The lane's obstacles: a barrel left, a barrel right, a rail gap, over and over down the whole lane. */
+/** The lanes' obstacles: in each stretch between two crossovers, a barrel or a gap in a lane (or two, with the middle lane left free). */
 export const laneObstacles = (): Obstacle[] => {
   const out: Obstacle[] = []
-  let k = 0
-  for (let z = CART_START_Z - 22; z > CART_END_Z + 14; z -= OBSTACLE_EVERY, k++) {
-    const m = k % 3
-    if (m === 2) out.push({ kind: 'gap', x: LANE_X, z, len: GAP_LEN, hit: false })
-    else out.push({ kind: 'barrel', x: LANE_X + (m ? 1 : -1) * 1.1, z, len: 1.4, hit: false })
-  }
+  STRETCHES.forEach((list, k) => {
+    for (const o of list) out.push({ kind: o.kind, x: LANE_X + LANE_OFFS[o.lane]!, z: stretchZ(k), len: o.kind === 'gap' ? GAP_LEN : 1.4, hit: false, lane: o.lane })
+  })
   return out
 }
 
@@ -88,8 +126,17 @@ export const armUndercroft = (sim: Sim): void => {
       id: sim.chests.length, x: c.x, z: c.z, sx: c.sx, sz: c.sz, tier: k === 2 ? 'gold' : 'iron', role: 'nook', state: 'closed', door: -1, guard: -1, loot, special: '', openedAt: 0
     })
   })
+  // A small chest in the corridor, for the walk up: a few coins and now and then a potion.
+  sim.chests.push({
+    id: sim.chests.length, x: L.nook.x, z: L.nook.z, sx: L.nook.sx, sz: L.nook.sz, tier: 'wood', role: 'nook', state: 'closed', door: -1, guard: -1,
+    loot: [{ kind: 'gold', gold: Math.round(stashGold(lvl, 0) * 0.45), u: 0, item: '' }, { kind: 'potion', gold: 0, u: 0, item: '' }], special: '', openedAt: 0
+  })
   const trap: TrapState = { x: L.plate.x, z: L.plate.z, r: 1.7, state: 'armed', t: 0, dwell: 0 }
   sim.tricks = { pots: [], lanes: [], galleries: [], traps: [trap] }
+  // A brazier is a thing one walks round, not through.
+  for (const b of L.braziers) setCellBit(sim.grid, Math.floor(b.x / CELL), Math.floor(b.z / CELL), SOLID_LOW | SOLID_ROUND, true)
+  // Two moles dig up in the corridor: a pair of small, slow biters for the long walk, no threat to anyone with a weapon.
+  for (const m of L.moles) spawnEnemy(sim, 'cragMole', m.x, m.z, -1)
   // The freed teachers come down with him (#EXT-1): they follow and comment (#EXT-12). Nobody aims at an NPC.
   const teachers: number[] = TEACHERS.map((look, k) => {
     const t = sim.addUnit({ kind: look, team: 0, rank: 'npc', level: 1, x: L.start.x + (k - 1.5) * 1.3, z: L.start.z + 2 + (k % 2) * 0.8, r: 0.3, h: 1.45, s: plainStats({ hp: 1000, dmg: 0, speed: 4.4 }), facing: Math.PI })
@@ -99,12 +146,40 @@ export const armUndercroft = (sim: Sim): void => {
   })
   sim.hero.unit.stunt = { lift: DROP_H, flip: 0 }
   sim.under = {
-    teachers, arrive: 0, said: {},
+    teachers, tFrom: teachers.map(() => ({ x: 0, z: 0 })), arrive: 0, said: {}, bats: L.bats.map(() => false),
     phase: 'corridor', t: 0,
     braziers: L.braziers.map(b => ({ ...b, lit: false })),
-    cart: { on: false, done: false, speed: 0, grace: 0, hits: 0, falls: 0, obstacles: laneObstacles(), z: CART_START_Z },
-    stash: { opened: 0 }, warden: -1, won: -1, outcome: ''
+    cart: {
+      stage: 'wait', on: false, done: false, ready: false, station: false, speed: 0, grace: 0, hits: 0, falls: 0, obstacles: laneObstacles(), z: TRAIN_Z, t: 0,
+      route: Array.from({ length: SEGMENTS }, () => -1), want: 1, leanLatch: false, air: 0, hopCd: 0, lift: 0, lean: 0, from: { x: 0, z: 0 }
+    },
+    stash: { opened: 0, thieves: [] }, warden: -1, won: -1, outcome: ''
   }
+  // The waiting train is a thing to walk round.
+  parkTrain(sim, TRAIN_Z, true)
+}
+
+/** The stash's chests, and the thieves that answer the plundering of all of them (a pair of knife-men and an archer). */
+export const STASH_CHESTS = 3
+export const THIEVES = ['bandit', 'bandit', 'banditArcher'] as const
+
+/** The thieves step out of the dark at the stash's southern door, behind the hero, and go for him. */
+const sendThieves = (sim: Sim): void => {
+  const u = sim.under!
+  const room = ROOMS.stash
+  const out: [number, number] = [0, 0]
+  THIEVES.forEach((kind, k) => {
+    const i = room.i0 + 3 + k * Math.floor((room.i1 - room.i0 - 6) / 2)
+    const x = (i + 0.5) * CELL
+    const z = (room.j1 - 1.5) * CELL
+    if (!nearestOpen(sim.grid, x, z, out)) { out[0] = x; out[1] = z }
+    const t = spawnEnemy(sim, kind, out[0], out[1], -1)
+    if (!t) return
+    t.awake = true
+    t.targetId = sim.hero.unit.id
+    u.stash.thieves.push(t.id)
+    sim.emit({ t: 'fx', id: 'summon', x: t.x, z: t.z, color: '#b8a070' })
+  })
 }
 
 export const underOver = (sim: Sim): boolean => !!sim.under && sim.under.phase === 'done'
@@ -112,7 +187,8 @@ export const underOver = (sim: Sim): boolean => !!sim.under && sim.under.phase =
 /** Skip the whole Undercroft: the tunnel leads straight out. */
 export const skipUndercroft = (sim: Sim): void => {
   const u = sim.under
-  if (!u || u.phase === 'done') return
+  // The warden is down: the visit is a won one (its purse and experience are paid), and a skip now would only change which way it pays.
+  if (!u || u.phase === 'done' || u.won >= 0) return
   u.outcome = 'skipped'
   u.phase = 'done'
   u.t = 0
@@ -123,35 +199,143 @@ const hurt = (sim: Sim, share: number): void => {
   dealDamage(sim, null, h, h.s.maxHp * share, { type: 'true', canCrit: false, echo: true })
 }
 
-/** The teachers follow the hero: behind him on the rails (running), else at his side; they wait at the arena's door for the fight. */
+const smooth = (k: number): number => k * k * (3 - 2 * k)
+const clamp01 = (k: number): number => (k < 0 ? 0 : k > 1 ? 1 : k)
+
+/** The seat of teacher `k` (two to a car, in the cars behind the hero's): where he stands, as the train runs. */
+const seatOf = (u: UnderState, k: number): { x: number; z: number; yaw: number; lean: number } => {
+  const c = u.cart
+  const p = carPose(c.route, c.z, 1 + (k >> 1), c.speed / CART_SPEED)
+  return { x: p.x + (k % 2 ? 0.34 : -0.34), z: p.z, yaw: p.yaw, lean: p.lean }
+}
+
+/**
+ * The parked train is a thing to walk round, not through: the cells under its cars (the waiting train; the train where it stopped) are
+ * solid while it stands, so the hero, the teachers and their paths go round it. Only the cells whose middle lies under a car (a little
+ * wider than the car) are taken, so nobody standing beside it is caught inside a cell.
+ */
+const parkTrain = (sim: Sim, z: number, on: boolean): void => {
+  const c = sim.under!.cart
+  for (let j = 0; j <= CARS_BEHIND; j++) {
+    const p = carPose(c.route, z, j, 0)
+    for (let i = Math.floor((p.x - 1.4) / CELL); i <= Math.floor((p.x + 1.4) / CELL); i++) {
+      for (let k = Math.floor((p.z - 1.6) / CELL); k <= Math.floor((p.z + 1.6) / CELL); k++) {
+        const cx = (i + 0.5) * CELL
+        const cz = (k + 0.5) * CELL
+        if (Math.abs(cx - p.x) <= 0.95 && Math.abs(cz - p.z) <= 1.25) setCellBit(sim.grid, i, k, SOLID_LOW, on)
+      }
+    }
+  }
+}
+
+/** The hero stands by the front car and may climb in now. */
+export const canRide = (sim: Sim): boolean => !!sim.under && sim.under.cart.ready && sim.hero.unit.alive
+
+/** Climb into the front car (the Ride button); the freed teachers hop into the cars behind. */
+export const boardCart = (sim: Sim): boolean => {
+  const u = sim.under
+  if (!u || !canRide(sim)) return false
+  const c = u.cart
+  const h = sim.hero.unit
+  parkTrain(sim, TRAIN_Z, false)
+  c.stage = 'board'
+  c.t = 0
+  c.on = true
+  c.ready = false
+  c.from = { x: h.x, z: h.z }
+  u.phase = 'cart'
+  h.hasGoal = false
+  stop(h)
+  sim.hero.order = { kind: 'none', targetId: 0, x: h.x, z: h.z }
+  u.teachers.forEach((id, k) => { const t = sim.get(id); if (t) { u.tFrom[k] = { x: t.x, z: t.z }; stop(t) } })
+  say(sim, 'cart')
+  sim.emit({ t: 'under', id: 'board', n: 0, x: h.x, z: h.z })
+  return true
+}
+
+/**
+ * A lean toward one side (-1 left, +1 right): the next crossover is asked for the lane that way, one lane at a time. The keys' A / D,
+ * the stick, a tap on one side of the cart and a drag to one side all end here, so no way of playing is left out of the ride.
+ */
+export const cartLean = (sim: Sim, dir: number): boolean => {
+  const c = sim.under?.cart
+  if (!c || c.stage !== 'ride' || dir === 0) return false
+  c.want = Math.max(0, Math.min(2, c.want + (dir > 0 ? 1 : -1)))
+  return true
+}
+
+/** The hop (the dodge key on the cart): the whole train lifts for a moment, over a barrel or a gap. */
+export const cartHop = (sim: Sim): boolean => {
+  const c = sim.under?.cart
+  if (!c || c.stage !== 'ride' || c.air > 0 || c.hopCd > 0) return false
+  c.air = HOP_S
+  c.hopCd = HOP_GAP
+  sim.emit({ t: 'under', id: 'hop', n: 0, x: LANE_X, z: c.z })
+  return true
+}
+
+/** The teachers follow the hero: behind him on foot, hopping into the cars when the train is boarded, out of them when it stops. */
 const stepTeachers = (sim: Sim, dt: number): void => {
   const u = sim.under!
   const h = sim.hero.unit
+  const c = u.cart
   u.teachers.forEach((id, k) => {
     const t = sim.get(id)
     if (!t) return
-    if (u.cart.on) {
-      // They run behind the cart, cheering.
-      t.x = t.px = LANE_X + (k % 2 ? 1 : -1) * 0.8
-      t.z = t.pz = h.z + 4.2 + k * 1.3
+    if (c.stage === 'board' || c.stage === 'ride' || c.stage === 'alight') {
+      const seat = seatOf(u, k)
+      const lift = 0.5 + (c.stage === 'ride' && c.air > 0 ? Math.sin(Math.PI * (1 - c.air / HOP_S)) * 0.7 : 0)
       t.facing = Math.PI
-      t.anim = 'walk'
       stop(t)
+      resetFollower(t)
+      if (c.stage === 'board') {
+        // Each hops in after the one before, in an arc over the car's side.
+        const p = clamp01((c.t - 0.12 - k * 0.14) / 0.62)
+        const from = u.tFrom[k]!
+        t.x = from.x + (seat.x - from.x) * smooth(p)
+        t.z = from.z + (seat.z - from.z) * smooth(p)
+        t.stunt = { lift: lift * smooth(p) + Math.sin(Math.PI * p) * 1.15, flip: 0, lean: 0 }
+        t.anim = p > 0 && p < 1 ? 'cast' : 'idle'
+      } else if (c.stage === 'ride') {
+        t.x = seat.x
+        t.z = seat.z
+        t.stunt = { lift, flip: 0, lean: -seat.lean * 0.9 }
+        t.anim = 'idle'
+      } else {
+        // The train has stopped: out over the side onto the platform, left and right.
+        const p = clamp01((c.t - 0.1 - k * 0.12) / 0.55)
+        const out = { x: LANE_X + (k % 2 ? 3.5 : -3.5), z: seat.z - 0.5 }
+        t.x = seat.x + (out.x - seat.x) * smooth(p)
+        t.z = seat.z + (out.z - seat.z) * smooth(p)
+        t.stunt = p >= 1 ? undefined : { lift: 0.5 * (1 - p) + Math.sin(Math.PI * p) * 1.0, flip: 0, lean: 0 }
+        t.anim = p > 0 && p < 1 ? 'cast' : 'idle'
+      }
       return
     }
-    const hold = u.phase === 'warden'
-    const gx = hold ? UNDER_LAYOUT.start.x * 0 + (ROOMS.stash.i0 + 3 + k * 3) * CELL : h.x + (k - 1.5) * 1.6
-    const gz = hold ? (ROOMS.stash.j0 + 3) * CELL : h.z + 2.4
-    if (Math.hypot(gx - t.x, gz - t.z) > 1.2) {
-      t.repathT -= dt
-      if (t.repathT <= 0 || !t.hasGoal) { t.repathT = 0.5; setGoal(sim, t, gx, gz) }
-      if (walk(sim, t, dt, Math.hypot(h.x - t.x, h.z - t.z) > 8 ? 1.8 : 1.1)) t.anim = 'walk'
-    } else {
-      stop(t)
-      t.anim = 'idle'
-      face(t, h.x, h.z)
-    }
+    if (t.stunt && u.arrive >= DROP_S) t.stunt = undefined
+    // On foot: each in a place of their own (never one line), setting off and slowing to a stand like people (`party.ts`). While the
+    // warden fights they wait in the stash, each at their own spot, looking at the fight.
+    if (u.phase === 'warden') followStep(sim, t, k, dt, { x: (ROOMS.stash.i0 + 3 + k * 3) * CELL, z: (ROOMS.stash.j0 + 3) * CELL }, h)
+    else followStep(sim, t, k, dt)
   })
+}
+
+/** The hero rides in the front car: held to where the car is, in the car's height and lean. */
+/**
+ * (The riders' `px`/`pz` are NOT set to where they now are: the view draws a body between its last step and this one, and a body held
+ * to its step stutters beside a camera that moves smoothly. Their pose stays idle whatever their speed.)
+ */
+const seatHero = (sim: Sim): void => {
+  const c = sim.under!.cart
+  const hu = sim.hero.unit
+  const p = carPose(c.route, c.z, 0, c.speed / CART_SPEED)
+  hu.x = p.x
+  hu.z = c.z
+  hu.vx = hu.vz = 0
+  hu.facing = Math.PI
+  c.lean = p.lean
+  c.lift = 0.5 + (c.air > 0 ? Math.sin(Math.PI * (1 - c.air / HOP_S)) * 0.7 : 0)
+  hu.stunt = { lift: c.lift, flip: 0, lean: -p.lean * 0.9 }
 }
 
 const stepCart = (sim: Sim, dt: number): void => {
@@ -159,28 +343,81 @@ const stepCart = (sim: Sim, dt: number): void => {
   const c = u.cart
   const h = sim.hero
   const hu = h.unit
-  c.grace = Math.max(0, c.grace - dt)
-  // A hurt rider slows, then the cart speeds up again.
-  c.speed += (CART_SPEED - c.speed) * Math.min(1, dt * CART_ACCEL * 0.5)
-  c.z -= c.speed * dt
-  hu.z = hu.pz = c.z
-  hu.x += h.stickX * CART_STEER * dt
-  hu.x = Math.max(LANE_X - 1.9, Math.min(LANE_X + 1.9, hu.x))
-  hu.px = hu.x
-  hu.vx = hu.vz = 0
-  hu.facing = Math.PI
-  if (hu.anim !== 'cast') hu.anim = 'walk'
+  c.t += dt
+  hu.noFight = true
   h.order = { kind: 'none', targetId: 0, x: hu.x, z: hu.z }
-  // The dodge is a hop here: it comes back quickly.
-  h.rollCd = Math.min(h.rollCd, 0.55)
-  const hop = hu.action?.id === 'roll' || hu.statuses.some(s => s.id === 'invulnerable')
+  if (c.stage === 'board') {
+    // He climbs in over the car's side; the others after him; then the train rolls.
+    const p = clamp01(c.t / (BOARD_S * 0.7))
+    const seat = carPose(c.route, c.z, 0, 0)
+    hu.x = c.from.x + (seat.x - c.from.x) * smooth(p)
+    hu.z = c.from.z + (seat.z - c.from.z) * smooth(p)
+    hu.facing = Math.PI
+    hu.stunt = { lift: 0.5 * smooth(p) + Math.sin(Math.PI * p) * 1.1, flip: 0, lean: 0 }
+    hu.anim = p > 0 && p < 1 ? 'cast' : 'idle'
+    if (c.t >= BOARD_S) {
+      c.stage = 'ride'
+      c.t = 0
+      c.speed = 0.8
+      sim.emit({ t: 'under', id: 'cartStart', n: 0, x: hu.x, z: hu.z })
+    }
+    return
+  }
+  if (c.stage === 'alight') {
+    // Out over the side onto the platform; the cars stand where they stopped.
+    const p = clamp01((c.t - 0.05) / (ALIGHT_S * 0.7))
+    const seat = carPose(c.route, c.z, 0, 0)
+    const to = { x: seat.x + 3.3, z: STOP_Z - 1.8 }
+    hu.x = seat.x + (to.x - seat.x) * smooth(p)
+    hu.z = seat.z + (to.z - seat.z) * smooth(p)
+    hu.stunt = p >= 1 ? undefined : { lift: 0.5 * (1 - p) + Math.sin(Math.PI * p) * 1.0, flip: 0, lean: 0 }
+    hu.anim = p > 0 && p < 1 ? 'cast' : 'idle'
+    if (c.t >= ALIGHT_S) {
+      c.stage = 'done'
+      c.on = false
+      c.done = true
+      parkTrain(sim, c.z, true)
+      hu.noFight = false
+      hu.stunt = undefined
+      u.phase = 'stash'
+      if (c.hits + c.falls === 0) say(sim, 'clean')
+      sim.emit({ t: 'under', id: 'cartEnd', n: 1, x: hu.x, z: hu.z })
+    }
+    return
+  }
+  // Riding. A hurt rider slows, then the train speeds up again; at the end the brakes bite.
+  c.grace = Math.max(0, c.grace - dt)
+  c.hopCd = Math.max(0, c.hopCd - dt)
+  const wasAir = c.air > 0
+  c.air = Math.max(0, c.air - dt)
+  if (wasAir && c.air === 0) sim.emit({ t: 'under', id: 'hopLand', n: 0, x: hu.x, z: hu.z })
+  const left = c.z - STOP_Z
+  const target = c.z < BRAKE_Z ? Math.max(1.6, CART_SPEED * Math.min(1, left / (BRAKE_Z - STOP_Z))) : CART_SPEED
+  c.speed += (target - c.speed) * Math.min(1, dt * (c.z < BRAKE_Z ? 5 : CART_ACCEL * 0.5))
+  c.z -= c.speed * dt
+  // The lean: a press to one side asks the next crossover for the lane that way (one lane a crossover).
+  const sx = h.stickX
+  if (Math.abs(sx) < 0.3) c.leanLatch = false
+  else if (!c.leanLatch) {
+    c.leanLatch = true
+    cartLean(sim, sx)
+  }
+  // The points are thrown as the car reaches a crossover.
+  for (let k = 0; k < SEGMENTS; k++) {
+    if (c.route[k]! >= 0 || c.z > xoverStart(k)) continue
+    const from = k === 0 ? 1 : c.route[k - 1]!
+    const to = from + Math.sign(c.want - from)
+    c.route[k] = to
+    if (to !== from) sim.emit({ t: 'under', id: 'switch', n: to, x: LANE_X + LANE_OFFS[to]!, z: c.z })
+  }
+  seatHero(sim)
+  if (hu.anim !== 'cast') hu.anim = 'idle'
   for (const o of c.obstacles) {
     if (o.hit) continue
     const dz = Math.abs(hu.z - o.z)
     if (dz > o.len / 2 + 0.3) { if (hu.z < o.z - o.len) o.hit = true; continue }
-    if (o.kind === 'barrel' && Math.abs(hu.x - o.x) > 1.0) continue
-    if (hop) continue
-    if (c.grace > 0) continue
+    if (Math.abs(hu.x - o.x) > 1.0) continue
+    if (c.air > 0 || c.grace > 0) continue
     o.hit = true
     c.grace = CART_GRACE
     c.speed *= CART_STUMBLE
@@ -188,13 +425,12 @@ const stepCart = (sim: Sim, dt: number): void => {
     if (o.kind === 'barrel') { c.hits++; hurt(sim, BARREL_HIT); sim.emit({ t: 'under', id: 'barrel', n: c.hits, x: o.x, z: o.z }) }
     else { c.falls++; hurt(sim, GAP_HIT); sim.emit({ t: 'under', id: 'gap', n: c.falls, x: hu.x, z: o.z }) }
   }
-  if (hu.z <= CART_END_Z + 2) {
-    c.on = false
-    c.done = true
-    hu.z = hu.pz = (ROOMS.stash.j1 - 0.5) * CELL
-    u.phase = 'stash'
-    for (const id of u.teachers) { const t = sim.get(id); if (t) { t.x = t.px = hu.x + (u.teachers.indexOf(id) - 1.5) * 1.4; t.z = t.pz = hu.z + 3; stop(t) } }
-    if (c.hits + c.falls === 0) say(sim, 'clean')
+  if (c.z <= STOP_Z + 0.05 || (c.z < BRAKE_Z && c.speed < 1.7 && left < 1)) {
+    c.stage = 'alight'
+    c.t = 0
+    c.speed = 0
+    c.z = Math.max(c.z, STOP_Z)
+    c.air = 0
     sim.emit({ t: 'under', id: 'cartEnd', n: 0, x: hu.x, z: hu.z })
   }
 }
@@ -222,24 +458,33 @@ export const stepUndercroft = (sim: Sim, dt: number): void => {
     return
   }
   if (u.t < DROP_S + 2.5 && u.phase === 'corridor') say(sim, 'arrive')
-  h.noFight = u.cart.on
-  stepTeachers(sim, dt)
+  const c = u.cart
+  h.noFight = c.on
   // The braziers catch as he passes.
   for (const b of u.braziers) {
     if (!b.lit && Math.hypot(b.x - h.x, b.z - h.z) < BRAZIER_R) { b.lit = true; sim.emit({ t: 'under', id: 'brazier', n: u.braziers.indexOf(b), x: b.x, z: b.z }) }
   }
-  if (u.phase === 'corridor' && h.z < CART_START_Z + 6 && h.alive) {
-    u.phase = 'cart'
-    u.cart.on = true
-    u.cart.speed = 1
-    u.cart.z = h.z
-    say(sim, 'cart')
-    sim.emit({ t: 'under', id: 'cartStart', n: 0, x: h.x, z: h.z })
+  // The bats stir as he walks by: a flight each, from behind him, across the picture and away.
+  if (u.phase === 'corridor') {
+    L.bats.forEach((z, i) => {
+      if (u.bats[i] || h.z > z) return
+      u.bats[i] = true
+      sim.emit({ t: 'under', id: 'bats', n: i, x: h.x, z: h.z })
+    })
   }
-  if (u.cart.on) stepCart(sim, dt)
+  // The rails' room: the train waits at its station; the Ride button shows when he stands by the front car.
+  if (u.phase === 'corridor') {
+    c.station = h.z < TRAIN_Z + 14
+    c.ready = c.stage === 'wait' && h.alive && Math.hypot(h.x - carPose(c.route, TRAIN_Z, 0, 0).x, h.z - TRAIN_Z) < RIDE_R
+  } else c.ready = false
+  // The train first, then the teachers in it: they stand where the cars are this very step.
+  if (c.on) stepCart(sim, dt)
+  stepTeachers(sim, dt)
   if (u.phase === 'stash') {
     // The chests open as in any zone; the plate is a trick of the sim's (`tricks.ts`).
-    u.stash.opened = sim.chests.filter(c => c.state === 'open').length
+    u.stash.opened = sim.chests.filter(ch => ch.state === 'open' && ch.tier !== 'wood').length
+    // Every chest of the stash plundered: its owners come back for it, in through the way he came.
+    if (u.stash.opened >= STASH_CHESTS && u.stash.thieves.length === 0) sendThieves(sim)
     if (h.z < (ROOMS.warden.j1 + 1) * CELL) {
       u.phase = 'warden'
       const w = spawnEnemy(sim, 'tunnelWarden', L.warden.x, L.warden.z, -1)

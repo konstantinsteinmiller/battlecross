@@ -291,6 +291,14 @@ export const ICON_PATHS: Record<GameIconName, string[]> = {
     'M16.85 3.6A1.3 1.3 0 0 1 17.33 5.38L8.93 19.92A1.3 1.3 0 0 1 7.15 20.4A1.3 1.3 0 0 1 6.67 18.62L15.07 4.08A1.3 1.3 0 0 1 16.85 3.6Z',
     'M9.3 12A2.7 2.7 0 1 1 14.7 12A2.7 2.7 0 1 1 9.3 12Z'
   ],
+  // A car's steering wheel: the rim, a spoke each side and one down to the hub (the mine cart's "Drive").
+  'steering': [
+    'M2.1 12A9.9 9.9 0 1 1 21.9 12A9.9 9.9 0 1 1 2.1 12Z',
+    'M5.1 12A6.9 6.9 0 1 0 18.9 12A6.9 6.9 0 1 0 5.1 12Z',
+    'M2.3 12A1.3 1.3 0 0 1 3.6 10.7L20.4 10.7A1.3 1.3 0 0 1 21.7 12A1.3 1.3 0 0 1 20.4 13.3L3.6 13.3A1.3 1.3 0 0 1 2.3 12Z',
+    'M10.7 12L13.3 12L13.3 20.2A1.3 1.3 0 0 1 10.7 20.2Z',
+    'M8.9 12A3.1 3.1 0 1 1 15.1 12A3.1 3.1 0 1 1 8.9 12Z'
+  ],
   // The ribbon is the gap between the four plates, not a punched line: a hole
   // that touched the outline would leak fill past the rounded corners.
   'gift': [

@@ -1,7 +1,7 @@
 import { registerOneShotSource } from '@/use/useAssets'
 import { audio, canPlay, noise, pulse, midiHz, duckMusic } from './engine'
 import { setSfxPlayer, type SfxName } from './sfx'
-import { SFX_FILES } from '../assets/overrides'
+import { BOSS_SFX_FILES, SFX_FILES } from '../assets/overrides'
 
 /**
  * ─── Synthesized SFX ─────────────────────────────────────────────────────────
@@ -319,7 +319,9 @@ const GAP: Partial<Record<SfxName, number>> = {
   // A skill's cast and impact (#101): a volley of hits is one sound, not twenty.
   castFire: 0.08, castIce: 0.08, castShock: 0.08, castHoly: 0.08, castShadow: 0.08, castPoison: 0.08, castBlood: 0.08, castEarth: 0.08, castWind: 0.08, castNature: 0.08, castArcane: 0.08, castTime: 0.08, castSpirit: 0.08, castSong: 0.08, castTech: 0.08, castCommand: 0.08,
   castEarthShift: 0.08, castBoulder: 0.08, castFrostShatter: 0.08, castAvalancheLeap: 0.08, castAbsoluteZero: 0.08, castSmokeBomb: 0.08, castShadowMark: 0.08, castOrbitalBeam: 0.08, castSpark: 0.08,
-  impactFire: 0.07, impactIce: 0.07, impactShock: 0.07, impactWind: 0.07, impactNature: 0.07, impactArcane: 0.07, impactTime: 0.07, impactSpirit: 0.07, impactSong: 0.07, impactTech: 0.07
+  impactFire: 0.07, impactIce: 0.07, impactShock: 0.07, impactWind: 0.07, impactNature: 0.07, impactArcane: 0.07, impactTime: 0.07, impactSpirit: 0.07, impactSong: 0.07, impactTech: 0.07,
+  // The Undercroft's bats and cart (#EXT-1)
+  batScreech: 0.8, batFlutter: 0.8, cartClack: 0.1, cartLand: 0.15
 }
 
 /**
@@ -429,6 +431,39 @@ const RECIPES: Record<SfxName, (pan: number, g: number) => void> = {
       burst({ dur: 0.06, vol: 0.2 * g, type: 'bandpass', f0: 900, f1: 500, q: 2.4, at, pan: p, dirt: true })
     }
     growl(110, 52, 0.7, 0.14 * g, p, 0.05, 20)
+  },
+  // ── The Undercroft (#EXT-1) ──
+  // A bat's shriek: a run of very high, very short rising chirps, each with a fast flutter in it, and a thin hiss of air under them.
+  batScreech: (p, g) => {
+    space(0.24)
+    for (let k = 0; k < 4; k++) {
+      const at = k * 0.09
+      tone({ wave: 'sine', f0: 5000 + k * 380, f1: 8800 + k * 160, dur: 0.075, vol: 0.075 * g, at, pan: p, vib: 140, vibRate: 58 })
+      tone({ wave: 'sine', f0: 7900, f1: 4400, dur: 0.05, vol: 0.04 * g, at: at + 0.045, pan: p })
+    }
+    burst({ dur: 0.45, vol: 0.025 * g, type: 'bandpass', f0: 6200, f1: 9500, q: 4, attack: 0.03, pan: p })
+  },
+  // Leathery wings beating past the ear: soft, dry flaps, a little faster than a heartbeat each, crossing from one side to the other.
+  batFlutter: (p, g) => {
+    space(0.2)
+    for (let k = 0; k < 14; k++) burst({ dur: 0.06, vol: (0.1 - k * 0.003) * g, type: 'bandpass', f0: 650 + (k % 2) * 260, f1: 380, q: 1.4, at: k * 0.065, pan: p - 0.6 + k * 0.09 })
+  },
+  // Iron wheels over a rail joint: clack-clack, the second a touch softer, and the car's body knocking under it.
+  cartClack: (p, g) => {
+    space(0.1)
+    metal(1900, 0.06, 0.04 * g, p, 0, 0.8)
+    crack(0.18 * g, p, 0, 2400, 0.01)
+    metal(1500, 0.06, 0.035 * g, p, 0.085, 0.8)
+    crack(0.13 * g, p, 0.085, 2000, 0.01)
+    boom(110, 70, 0.1, 0.07 * g, p)
+  },
+  // The cart coming down on its rails: a heavy iron thump, a rattle of loose plates and a ring of the springs.
+  cartLand: (p, g) => {
+    space(0.16)
+    boom(120, 48, 0.22, 0.26 * g, p)
+    crack(0.3 * g, p, 0, 1600, 0.02)
+    metal(1300, 0.28, 0.05 * g, p, 0.02, 0.9)
+    metal(1800, 0.18, 0.035 * g, p, 0.07, 0.8)
   },
   // ── Weapons ──
   // A sword through the air: a NARROW band of air swept high and fast (rising
@@ -1552,11 +1587,13 @@ export const remakeTakes = (name: SfxName): Partial<Record<'A' | 'B' | 'old', Re
 /** Drop-ins are mastered hotter than the synth voices; this evens them out. */
 const FILE_GAIN = 0.55
 const fileBuffers = new Map<string, AudioBuffer>()
+/** The boss attacks' recorded sounds (#249), by attack id: they have no synthesised twin, the caller keeps its own sound when one is missing. */
+const bossBuffers = new Map<string, AudioBuffer>()
 let filesRequested = false
 
 /** Fetch and decode every drop-in SFX file (from the boot loader). */
 export const loadSfxOverrides = (): void => {
-  if (filesRequested || SFX_FILES.size === 0) return
+  if (filesRequested || (SFX_FILES.size === 0 && BOSS_SFX_FILES.size === 0)) return
   filesRequested = true
   const Offline = window.OfflineAudioContext
     ?? (window as unknown as { webkitOfflineAudioContext?: typeof OfflineAudioContext }).webkitOfflineAudioContext
@@ -1569,7 +1606,37 @@ export const loadSfxOverrides = (): void => {
       .then(ab => { fileBuffers.set(name, ab) })
       .catch(e => console.warn(`[sfx] drop-in "${name}" could not be loaded — keeping the synth`, e))
   }
+  for (const [id, url] of BOSS_SFX_FILES) {
+    fetch(url)
+      .then(r => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`HTTP ${r.status}`))))
+      .then(buf => decoder.decodeAudioData(buf))
+      .then(ab => { bossBuffers.set(id, ab) })
+      .catch(e => console.warn(`[sfx] boss sound "${id}" could not be loaded — keeping the old sound`, e))
+  }
 }
+
+/**
+ * A boss attack's recorded sound (#249). False when there is none for `id` (not picked yet, not loaded, or this build cannot
+ * play): the caller then plays the sound it used before. Rides the same bus as every sound, so mute, volume and the ad gates hold.
+ */
+export const playBossSfx = (id: string, pan = 0, gain = 1): boolean => {
+  const buf = bossBuffers.get(id)
+  if (!buf) return false
+  if (!canPlay()) return true
+  const a = audio()
+  if (!a || a.ctx.state !== 'running') return true
+  // The same attack never doubles up within a few frames (a sweep of events for one blow).
+  const key = 'boss:' + id
+  const now = a.ctx.currentTime
+  if (now - (lastAtBoss.get(key) ?? -1) < 0.08) return true
+  lastAtBoss.set(key, now)
+  try {
+    pitch = 0.97 + Math.random() * 0.06
+    playFile(buf, pan, Math.max(0.05, Math.min(1.4, gain)))
+  } catch { /* a voice failed to start — never fatal */ } finally { pitch = 1 }
+  return true
+}
+const lastAtBoss = new Map<string, number>()
 
 const playFile = (buf: AudioBuffer, pan: number, gain: number): void => {
   const a = audio()

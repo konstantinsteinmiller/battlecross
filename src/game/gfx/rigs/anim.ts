@@ -1208,6 +1208,8 @@ export const animate = (v: RigView, u: Unit, x: number, z: number, time: number,
   pz += cy0 * v.rootZ * v.scale
   let tilt = v.pitch
   let roll = v.roll
+  // A mine cart's lean rolls the rider with it.
+  if (u.stunt?.lean) roll += u.stunt.lean
   if (v.air > 0.01) tilt -= 0.5 * v.air
   if (v.down > 0.001) {
     // Thrown onto its back, a small bounce, and up again.

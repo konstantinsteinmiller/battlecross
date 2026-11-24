@@ -2,7 +2,7 @@
   div.assault(v-if="v.active" data-assault-hud :class="{ 'is-cut': v.phase === 'panorama' }")
     //- The one skip button, top right under the menu buttons: the film in the panorama, the whole siege in the play.
     div.assault__btn.assault__btn--skip
-      FButton(type="secondary" size="sm" icon="fast-forward" icon-position="left" :data-assault-skip="v.phase === 'panorama' ? null : ''" :data-assault-skip-cut="v.phase === 'panorama' ? '' : null" :label="t('intro.skip')" @click="v.phase === 'panorama' ? skipCut() : skipSiege()")
+      SkipButton(:data-assault-skip="v.phase === 'panorama' ? null : ''" :data-assault-skip-cut="v.phase === 'panorama' ? '' : null" @skip="v.phase === 'panorama' ? skipCut() : skipSiege()")
     //- The panorama: letterbox bars slide in, the skip button waits at the corner.
     div.assault__bar.assault__bar--top(aria-hidden="true")
     div.assault__bar.assault__bar--bottom(aria-hidden="true")
@@ -50,7 +50,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { assaultActions, assaultHud } from '@/game/state/assaultHud'
 import { hud } from '@/game/state/hud'
-import FButton from '@/components/atoms/FButton.vue'
+import SkipButton from '@/components/atoms/SkipButton.vue'
 
 const { t } = useI18n()
 const v = assaultHud

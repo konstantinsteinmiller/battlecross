@@ -7,18 +7,8 @@
     div.intro__stick(v-if="introPlayable && touch")
       TouchStick
     div.intro__skip(v-if="!introBoot && introView.canSkip")
-      //- The game's own button (the same design as every other), a glyph and, on a keyboard, the key.
-      FButton(
-        type="secondary"
-        size="md"
-        icon="fast-forward"
-        icon-position="left"
-        data-intro-skip
-        :aria-label="t('intro.skip')"
-        @click="skipIntro"
-      )
-        span.intro__label {{ t('intro.skip') }}
-        KeyCap.intro__key(v-if="!touch" code="Space")
+      //- The game's one skip button, with the key on a keyboard.
+      SkipButton(data-intro-skip key-code="Space" @skip="skipIntro")
 </template>
 
 <script setup lang="ts">
@@ -32,8 +22,7 @@
  */
 import { onMounted, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
-import KeyCap from '@/components/glyphs/KeyCap.vue'
-import FButton from '@/components/atoms/FButton.vue'
+import SkipButton from '@/components/atoms/SkipButton.vue'
 import { introView, skipIntro } from '@/game/intro/runner'
 import { introBoot, introPlayable } from '@/game/intro/state'
 import TouchStick from '@/components/hud/TouchStick.vue'
@@ -100,8 +89,4 @@ onUnmounted(() => window.removeEventListener('keydown', onDown, true))
   flex-direction: column
   align-items: flex-end
   gap: 0.35rem
-.intro__label
-  margin-inline-end: 0.4rem
-.intro__key
-  height: 1.5em
 </style>

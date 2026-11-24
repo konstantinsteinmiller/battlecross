@@ -229,7 +229,7 @@ export interface Unit {
   /** A scripted boss's state (`sim/bosses`): its phase, the move it is in, its height. */
   boss?: BossState
   /** A staged jump (the intro's heroes, #188): metres off the ground, and a forward flip in turns (0..1). Drawn only; nothing in the sim reads them. */
-  stunt?: { lift: number; flip: number }
+  stunt?: { lift: number; flip: number; /** A roll of the body in radians (the mine cart's lean). */ lean?: number }
   /** In a conversation (the hero, roadmap #153, `sim/truce.ts`): nothing hurts or picks him. */
   truce?: boolean
   /** A scene's actor (#210's cameo): its poses run on the scene's own clock (`coach/cameo.ts`), the sim does not tick them. */
@@ -410,9 +410,11 @@ export type SimEvent =
   | { t: 'mana'; tgt: number; x: number; z: number; h: number; amount: number }
   | { t: 'status'; tgt: number; id: StatusId; x: number; z: number; h: number }
   | { t: 'swing'; src: number; style: 'melee' | 'ranged' | 'magic'; heavy: boolean }
-  | { t: 'cast'; src: number; skill: string; x: number; z: number; tx: number; tz: number }
+  | { t: 'cast'; src: number; skill: string; x: number; z: number; tx: number; tz: number; sfx?: string }
   /** A one-shot visual: `id` names the effect, the rest place it. */
-  | { t: 'fx'; id: string; x: number; z: number; x2?: number; z2?: number; r?: number; dur?: number; a?: number; color?: string; unit?: number }
+  | { t: 'fx'; id: string; x: number; z: number; x2?: number; z2?: number; r?: number; dur?: number; a?: number; color?: string; unit?: number; sfx?: string }
+  /** A boss attack's recorded sound (#249, `tools/boss-sfx-lab`), by attack id: wind-ups and blows that have no visual of their own. */
+  | { t: 'bossSfx'; id: string; x: number; z: number }
   | { t: 'tele'; tele: Telegraph }
   | { t: 'death'; unit: number; x: number; z: number; kind: string; rank: Rank; team: Team }
   | { t: 'spawn'; unit: number }
@@ -469,7 +471,8 @@ export type SimEvent =
   /** A chest comes alive ('wake') or its mimic falls ('fall') (#225). */
   | { t: 'mimic'; id: 'wake' | 'fall'; chest: number; unit: number; x: number; z: number; tier?: string }
   /** The Undercroft's beats (#EXT-1): a brazier catches, the cart starts, a barrel or a rail gap hits, the cart ends, the warden wakes, he falls. */
-  | { t: 'under'; id: 'brazier' | 'cartStart' | 'barrel' | 'gap' | 'cartEnd' | 'warden' | 'won' | 'drop' | 'land'; n: number; x: number; z: number }
+  | { t: 'descent'; id: 'quake' | 'crack' | 'open' | 'fall'; n: number; x: number; z: number }
+  | { t: 'under'; id: 'brazier' | 'board' | 'cartStart' | 'switch' | 'hop' | 'hopLand' | 'bats' | 'barrel' | 'gap' | 'cartEnd' | 'warden' | 'won' | 'drop' | 'land'; n: number; x: number; z: number }
   | { t: 'tusker'; id: 'beams' | 'crash'; x: number; z: number }
   | { t: 'rebel'; id: 'snap' | 'flee' | 'stab' | 'guarded'; n: number; x: number; z: number }
   | { t: 'overheat'; on: boolean }

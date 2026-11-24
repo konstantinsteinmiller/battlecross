@@ -15,9 +15,22 @@ export const underHud = reactive({
   dark: true,
   /** Barrels hit and gaps fallen in the cart run, and chests opened in the stash. */
   hits: 0,
-  chests: 0
+  chests: 0,
+  /** The thieves who came for the plundered stash are still on their feet (the goal line says to fight them). */
+  thieves: false,
+  /** The warden is down and the visit is closing as a win: there is nothing left to skip. */
+  won: false,
+  /** The hero has reached the rails' room, and may climb into the front cart (the Ride button). */
+  station: false,
+  canRide: false,
+  /** The train is rolling: the lane it is on, the lane the lean asks for, and whether the hop is ready. */
+  riding: false,
+  lane: 1,
+  want: 1,
+  hopReady: false
 })
 
 export const underActions = {
-  skip: (): void => {}
+  skip: (): void => {},
+  ride: (): void => {}
 }

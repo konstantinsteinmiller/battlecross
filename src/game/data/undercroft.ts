@@ -17,18 +17,49 @@ export const UNDER_FLAG = 'undercroftDone'
 export const underDue = (has: (flag: string) => boolean): boolean => !has(UNDER_FLAG)
 
 /** The cart: top speed (m/s), how fast it gets there, what a barrel and a rail gap cost (share of max health), and the slow after one. */
-export const CART_SPEED = 9
+export const CART_SPEED = 10.5
 export const CART_ACCEL = 5
 export const BARREL_HIT = 0.08
 export const GAP_HIT = 0.1
 export const CART_STUMBLE = 0.4
-/** Seconds the hero is untouchable after a hit, and how far sideways he can steer on the rails (m/s). */
+/** Seconds the hero is untouchable after a hit. */
 export const CART_GRACE = 0.9
-export const CART_STEER = 6
-/** Lane obstacles: one every this many metres, alternating barrels left, right and rail gaps. */
-export const OBSTACLE_EVERY = 11
-/** A rail gap's length (m): a roll carries him over it. */
+/**
+ * The track: a cart cannot steer, it rides rails. Three rail lanes lie side by side; every `SEG_LEN` metres a crossover (`XOVER_LEN` long)
+ * lets the cart move over to the next lane, and the player's lean picks which way the points are thrown. A barrel or a gap blocks one
+ * lane in each stretch between two crossovers, so every one is dodged by choosing a lane, or hopped over.
+ */
+export const LANE_OFFS = [-1.9, 0, 1.9] as const
+export const SEG_LEN = 18
+export const XOVER_LEN = 6
+/** How many stretches (crossover + clear run + obstacles) the ride has, and the run-up before the first crossover (m). */
+export const SEGMENTS = 6
+export const RUN_UP = 16
+/** Where the obstacles of a stretch stand: metres past the crossover's end. */
+export const OBSTACLE_AT = 6
+/** The rail gap's length (m). */
 export const GAP_LEN = 2.6
+/** The cars: the length from one to the next (m), and how many ride behind the hero's. */
+export const CAR_PITCH = 2.9
+export const CARS_BEHIND = 2
+/** The metres before the track's end where the brakes bite. */
+export const BRAKE_LEN = 15
+/** Getting in (s), the hop over the hazards (airborne s, then when the next may start), and getting out (s). */
+export const BOARD_S = 1.15
+export const HOP_S = 0.85
+export const HOP_GAP = 1.1
+export const ALIGHT_S = 0.8
+/** The hero may climb in when this near the front cart (m). */
+export const RIDE_R = 4.2
+/** What stands in each stretch: the lane and what it is (a free middle lane is left when two are blocked). Barrels only: a black gap in the rails read as a hole in the ground, and the line it drew ("watch the barrels") did not fit it. */
+export const STRETCHES: ReadonlyArray<ReadonlyArray<{ lane: 0 | 1 | 2; kind: 'barrel' | 'gap' }>> = [
+  [{ lane: 1, kind: 'barrel' }],
+  [{ lane: 0, kind: 'barrel' }],
+  [{ lane: 2, kind: 'barrel' }],
+  [{ lane: 0, kind: 'barrel' }, { lane: 2, kind: 'barrel' }],
+  [{ lane: 1, kind: 'barrel' }],
+  [{ lane: 0, kind: 'barrel' }, { lane: 2, kind: 'barrel' }]
+]
 
 /** The braziers light when the hero is this near (m). */
 export const BRAZIER_R = 6

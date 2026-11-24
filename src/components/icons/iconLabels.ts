@@ -25,6 +25,7 @@ export const ICON_LABEL_KEYS: Partial<Record<GameIconName, string>> = {
   replay: 'ui.replay',
   'skip-forward': 'ui.next',
   'fast-forward': 'intro.skip',
+  steering: 'under.ride',
   menu: 'ui.menu',
   home: 'ui.home',
   back: 'ui.back',

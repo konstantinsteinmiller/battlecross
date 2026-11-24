@@ -283,6 +283,13 @@ const BASE_ENEMIES: readonly EnemyDef[] = [
       { kind: 'barrage', cd: 9, first: 5, range: 13, windup: 0.8, recover: 0.5, dmg: 1.3, r: 2, count: 3, fx: 'bomb', type: 'fire' }
     ]
   }),
+  // The Undercroft corridor's moles (#EXT-1): a pair of small, slow biters digging up on the long walk, there to break up the
+  // quiet, not to threaten anyone: a few hits of the weapon and they are gone.
+  D({
+    id: 'cragMole', rank: 'weak', rig: 'beast', look: 'mole', scale: 0.7, r: 0.36, h: 0.55,
+    hp: 0.45, dmg: 0.22, armor: 0, speed: 3.1, style: 'melee', type: 'physical', range: 1.2, interval: 1.5, windup: 0.4,
+    aggro: 9, reward: 0.3, color: '#8a6e58', abilities: []
+  }),
   // The Smugglers' Undercroft's warden (#EXT-1, `sim/bosses/warden.ts`): a drill-armed brute; lure his run into the rotten pillars.
   D({
     id: 'tunnelWarden', rank: 'boss', rig: 'humanoid', look: 'tunnelWarden', scale: 1.7, r: 0.9, h: 2.3,

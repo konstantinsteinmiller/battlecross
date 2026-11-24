@@ -40,6 +40,8 @@ export type SfxName =
   | 'cameoBreath' | 'cameoLash'
   // The mimic (#225): the chest bursting open, its hop, its teeth, its leap, and its lid clattering off when it dies
   | 'mimicBurst' | 'mimicHop' | 'mimicChomp' | 'mimicLeap' | 'mimicLid'
+  // The Undercroft (#EXT-1): bats crossing the dark corridor (a shriek and a beat of wings), the mine cart's rails and landings
+  | 'batScreech' | 'batFlutter' | 'cartClack' | 'cartLand'
   | 'denied' | 'uiClick' | 'uiOpen' | 'uiClose' | 'uiEquip' | 'uiBuy' | 'uiLearn' | 'uiPoint' | 'uiChoice' | 'mapMove'
 
 export const SFX_NAMES: readonly SfxName[] = [
@@ -55,7 +57,8 @@ export const SFX_NAMES: readonly SfxName[] = [
   'forgeStrike', 'forgePerfect', 'forgeMiss',
   'cameoLand', 'cameoShot', 'cameoTower', 'cameoTowerOut', 'cameoShield', 'cameoRoar', 'cameoLeap', 'cameoClaw', 'cameoStep',
   'cameoBreath', 'cameoLash',
-  'mimicBurst', 'mimicHop', 'mimicChomp', 'mimicLeap', 'mimicLid'
+  'mimicBurst', 'mimicHop', 'mimicChomp', 'mimicLeap', 'mimicLid',
+  'batScreech', 'batFlutter', 'cartClack', 'cartLand'
 ]
 
 type Player = (name: SfxName, pan: number, gain: number, muffle: number) => void

@@ -14,7 +14,7 @@ import { ZoneMode, type VisitResume, type ZoneSetup } from './modes/zoneMode'
 import { setVisitSnapshotProvider, takeResumeVisit } from './state/saveSlots'
 import { MENTOR_MET_TIP, MENTOR_NPC, MENTOR_SKILL, ROAD_NPCS } from './data/mentor'
 import type { ConversationDef } from './dialog/types'
-import { abortTalk, beginTalk, conversationOf, decisionOf, talkCodeReady, talkResume, talkWaiting, type TalkStage } from './talk'
+import { abortTalk, beginTalk, endTalk, conversationOf, decisionOf, talkCodeReady, talkResume, talkWaiting, type TalkStage } from './talk'
 import { loadTalk } from './talkLoader'
 import {
   claimAfterplayDues, clearNode, flagSet, gainItem, grantXp, hasFlag, isFreshProfile, isNodeOpen, isNodeReachable, lifetimeXp, profile, saveProfile, totalAttrs,
@@ -263,6 +263,57 @@ const undercroftSetup = (): ZoneSetup => ({
 /** Is the first level's exit due to drop into the Undercroft (once, on the first visit of the first level)? */
 const underOnExit = (): boolean =>
   flow.node === TUTORIAL_NODE && !PREVIEW_ON && !flow.encounter && underDue(hasFlag) && (profile.world.visits[TUTORIAL_NODE] ?? 0) <= 1
+
+/**
+ * The descent (roadmap #248): the film between the first level's results and the Undercroft. The hero and the freed teachers walk up
+ * a meadow road, the ground trembles and gives way, and they fall: black, and the Undercroft's own fall-in picks them up. Built behind
+ * the veil like any journey, then `then` (the Undercroft) follows exactly as it would have. A build that fails is no reason to keep
+ * the hero from his way: the Undercroft is simply dropped into, as before.
+ */
+let descentNext = false
+let descentThen: (() => void) | null = null
+const descentSetup = (): ZoneSetup => ({
+  kind: 'zone', zone: 'hollows', theme: ZONES.plains.theme, seed: hashSeed('descent', profile.stats.runs), level: visitLevel(ZONES.hollows, profile.level),
+  difficulty: 1, descent: true, flags: flagSet()
+})
+
+/** Build the descent without showing it (the recorder and the browser probes cut to it). */
+export const buildDescentPlace = (onProgress: (p01: number) => void): ReturnType<typeof buildNode> => {
+  descentNext = true
+  return buildNode('hollows', onProgress)
+}
+
+export const startDescent = async (then: () => void): Promise<void> => {
+  if (flow.loading || booting) { then(); return }
+  flow.loading = true
+  flow.loadProgress = 0
+  flow.loadingNode = 'hollows'
+  descentThen = then
+  try {
+    await afterPaint()
+    app.setWanted(false)
+    descentNext = true
+    const mode = await buildNode('hollows', (p) => { flow.loadProgress = p })
+    enter('hollows', mode)
+  } catch (e) {
+    console.error('[flow] descent failed', e)
+    app.setWanted(true)
+    descentThen = null
+    flow.loading = false
+    then()
+  } finally {
+    descentNext = false
+    flow.loading = false
+  }
+}
+
+/** The film is over (watched or skipped): the Undercroft follows. */
+export const finishDescent = (): void => {
+  const then = descentThen
+  descentThen = null
+  if (then) then()
+  else { flow.modal = ''; openMap(); startGameMusic() }
+}
 
 /** Drop into the Undercroft behind the loading veil. */
 export const startUndercroft = async (): Promise<void> => {
@@ -554,12 +605,14 @@ const buildZone = async (node: NodeId, onProgress: (p01: number) => void, encoun
   // A saved visit is rebuilt from the setup it was built with, not today's.
   const setup: ZoneSetup = saved
     ? { ...saved.setup, flags: new Set(saved.setup.flags) }
-    : encounter ? encounterSetup(encounter) : underNext ? undercroftSetup() : partyNext ? partySetup() : assaultNext ? assaultSetup() : setupFor(node)
+    : encounter ? encounterSetup(encounter) : descentNext ? descentSetup() : underNext ? undercroftSetup() : partyNext ? partySetup() : assaultNext ? assaultSetup() : setupFor(node)
   assaultNext = false
   partyNext = false
+  descentNext = false
   const mode = await ZoneMode.create(setup, gameInput(), {
     onAssaultEnd: (how, held) => { void finishAssault(how, !!held) },
     onUndercroftEnd: (how) => { void finishUndercroft(how) },
+    onDescentEnd: () => { finishDescent() },
     onCelebrateEnd: () => { finishCelebration() },
     onEnd: (outcome) => { void finishVisit(outcome) },
     askSecondWind: offerSecondWind,
@@ -1288,7 +1341,7 @@ const afterKing = (kingAnswered: boolean): void => {
     return
   }
   // The first level's exit: the cage's floor gives way (#EXT-1), and the tunnel comes out in Sunford (#EXT-9): no map.
-  if (underOnExit()) { flow.modal = ''; pushHud({ t: 'toast', key: 'under.toast.drop' }); void startUndercroft(); return }
+  if (underOnExit()) { flow.modal = ''; void startDescent(() => { void startUndercroft() }); return }
   flow.modal = ''
   openMap()
   startGameMusic()
@@ -1372,6 +1425,8 @@ export const retreatVisit = async (): Promise<void> => {
   if (liveZone()?.sim.assault) { measureEnd('hollows', false); openMap(); return }
   // The celebration is a film, not a visit: leaving it is skipping it.
   if (liveZone()?.sim.celebrate) { finishCelebration(); return }
+  // The descent is a film too: leaving it is skipping it, and the Undercroft follows.
+  if (liveZone()?.sim.descent) { finishDescent(); return }
   await finishVisit('retreat')
 }
 
@@ -1428,6 +1483,14 @@ export const walkToObjective = (goalId: string): boolean => {
   if (!z || flow.modal || flow.talk) return false
   const o = objectiveOf(z.sim, goalId)
   return !!o && startWalk(z.sim, o.x, o.z)
+}
+
+/** "Walk me there" on the town map (#244): the hero walks to this townsperson, by the path a click would take, and stops within talking distance. False when they are not here, or the hero is already near. */
+export const walkToNpc = (npcId: string): boolean => {
+  const z = liveZone()
+  if (!z || flow.modal || flow.talk) return false
+  const u = z.sim.units.find(x => x.npc === npcId && x.alive)
+  return !!u && startWalk(z.sim, u.x, u.z)
 }
 
 /** The goal "Free the caged teachers", tapped: the hero walks to the gold key, then to the cage and opens it. */
@@ -1559,7 +1622,11 @@ export const visitHiddenTrainer = (node: NodeId): void => {
   else flow.modal = 'trainer'
 }
 
+/** The windows a townsperson's topics open: closing one leaves the conversation too (talking again is one tap). */
+const NPC_WINDOWS: ReadonlySet<string> = new Set(['shop', 'trainer', 'healer', 'alchemy', 'smithing', 'sellOre', 'memory', 'itemBattle', 'cups', 'whack', 'ring', 'arm'])
+
 export const closeModal = (): void => {
+  const was = flow.modal
   const back = flow.bookBack
   flow.bookBack = ''
   // Points spent, gear put on and skills set in a level count at once (#221).
@@ -1571,7 +1638,8 @@ export const closeModal = (): void => {
   if (back) return
   // A window a conversation opened: the talk goes on (a parting word, then
   // the topics again), and the townsperson stays the one in front of the hero.
-  if (flow.talk && talkWaiting()) { talkResume(); return }
+  // A trade, a lesson or a game is the end of it: no second Esc or X to leave the dialog's topics (they can talk again at any time).
+  if (flow.talk && talkWaiting()) { if (NPC_WINDOWS.has(was)) endTalk(); else talkResume(); return }
   flow.npc = null
   lesson.camp = false
 }

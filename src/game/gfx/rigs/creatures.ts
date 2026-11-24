@@ -94,9 +94,11 @@ const glare = (b: RigBuilder, bone: string, x: number, y: number, z: number, r: 
 
 // ─── Four legs: wolf, void stalker, frost howler ─────────────────────────────
 
-type BeastVariant = 'wolf' | 'stalker' | 'howler' | 'spiritWolf' | 'spiritBear' | 'hellhound' | 'frostHound' | 'acolyte' | 'chimera' | 'centaur' | 'sphinx'
+type BeastVariant = 'mole' | 'wolf' | 'stalker' | 'howler' | 'spiritWolf' | 'spiritBear' | 'hellhound' | 'frostHound' | 'acolyte' | 'chimera' | 'centaur' | 'sphinx'
 
 const BEAST: Record<BeastVariant, { fur: string; back: string; belly: string; eye: string; accent: string; nose: string }> = {
+  // The Undercroft's moles: velvet grey-brown, a rosy nose, eyes like pinheads (`buildMole`).
+  mole: { fur: '#7a6a5e', back: '#4e433b', belly: '#a89a8a', eye: '#1b1626', accent: '#e8a0a8', nose: '#f0a0aa' },
   wolf: { fur: '#8e98ac', back: '#58627a', belly: '#e4e8f0', eye: '#ffb02a', accent: '#c8ced8', nose: '#2a2430' },
   stalker: { fur: '#4a2a8a', back: '#24104a', belly: '#9a6ae8', eye: '#f0c0ff', accent: '#b06aff', nose: '#14081f' },
   howler: { fur: '#dce6f4', back: '#8ea8cc', belly: '#ffffff', eye: '#7fe8ff', accent: '#9fd8ff', nose: '#3a4a66' },
@@ -119,6 +121,7 @@ const BEAST: Record<BeastVariant, { fur: string; back: string; belly: string; ey
 export const buildBeast = (variant: BeastVariant): Rig => {
   if (variant === 'spiritBear') return buildBear()
   if (variant === 'sphinx') return buildSphinx()
+  if (variant === 'mole') return buildMole()
   const P = BEAST[variant]
   const b = new RigBuilder()
   b.bone('root', null, [0, 0, 0])
@@ -204,6 +207,50 @@ export const buildBeast = (variant: BeastVariant): Rig => {
     for (let k = 0; k < 5; k++) b.part('body', spike(0.06, 0.32 - Math.abs(k - 2) * 0.05, 5), k % 2 ? P.accent : P.eye, { p: [(k % 2 ? 0.06 : -0.06), 0.3, 0.2 - k * 0.12], r: [-0.5, 0, (k % 2 ? -0.3 : 0.3)], glow: true })
   }
   return b.build({ height: 0.95 * big })
+}
+
+// ─── The mole ─────────────────────────────────────────────────────────────────
+
+/**
+ * A mole, not a small wolf: a fat velvet barrel of a body with no neck, a long rosy snout with a fringe of whiskers, eyes like
+ * pinheads and no ears to speak of, great pale shovel hands with a fan of claws held out in front, tiny hind feet and a stub of
+ * a tail. The beast's bone names, so its gait and bite drive it.
+ */
+const buildMole = (): Rig => {
+  const P = BEAST.mole
+  const b = new RigBuilder()
+  b.bone('root', null, [0, 0, 0])
+  b.bone('body', 'root', [0, 0.3, 0])
+  b.bone('head', 'body', [0, 0.04, 0.36])
+  b.bone('tail', 'body', [0, 0.02, -0.38])
+  b.painted('body', coat(ell(0.3, 0.3, 0.42, 14, 10), P.belly, P.fur, P.back), { p: [0, 0.02, 0] })
+  b.painted('body', coat(ell(0.22, 0.22, 0.2, 12, 8), P.belly, P.fur, P.back), { p: [0, 0.0, -0.3] })
+  // The shovel hands out in front, claws spread; the hind feet small.
+  for (const [n, x, z] of [['legFL', -0.27, 0.22], ['legFR', 0.27, 0.22], ['legBL', -0.17, -0.26], ['legBR', 0.17, -0.26]] as const) {
+    b.bone(n, 'body', [x, -0.12, z])
+    if (n[3] === 'F') {
+      b.painted(n, shade(limb(0.09, 0.07, 0.14, 8, 2), P.fur, 0.78, 1.05), { p: [0, -0.04, 0.0] })
+      b.painted(n, shade(ell(0.15, 0.05, 0.17, 10, 6), '#d8b8a8', 0.8, 1.05), { p: [0, -0.15, 0.1] })
+      for (let t = -2; t <= 2; t++) b.part(n, spike(0.022, 0.12, 4), BONE_WHITE, { p: [t * 0.055, -0.15, 0.27 - Math.abs(t) * 0.02], r: [1.5, 0, t * 0.12], outline: false })
+    } else {
+      b.painted(n, shade(limb(0.07, 0.055, 0.12, 7, 2), P.fur, 0.75, 1), { p: [0, -0.04, 0] })
+      b.painted(n, shade(ell(0.07, 0.04, 0.1, 8, 5), '#d8b8a8', 0.8, 1), { p: [0, -0.14, 0.05] })
+    }
+  }
+  // The head: a small round skull running out into a long pink snout; pinhead eyes; whiskers.
+  b.painted('head', coat(sph(0.17, 12, 9), P.belly, P.fur, P.back), { p: [0, 0.03, 0.02] })
+  b.part('head', ell(0.075, 0.07, 0.22, 10, 6), P.nose, { p: [0, -0.01, 0.26] })
+  b.part('head', sph(0.05, 8, 6), '#ff8a98', { p: [0, 0.0, 0.46] })
+  b.mirror((s) => {
+    b.part('head', sph(0.022, 6, 5), P.eye, { p: [s * 0.1, 0.09, 0.15], outline: false })
+    b.part('head', sph(0.008, 4, 3), '#ffffff', { p: [s * 0.1, 0.1, 0.168], glow: true, outline: false })
+    for (let k = 0; k < 3; k++) b.part('head', spike(0.006, 0.12, 3), '#e8dccc', { p: [s * 0.07, -0.01 - k * 0.012, 0.42], r: [1.5, 0, s * (1.3 + k * 0.18)], outline: false })
+    b.part('head', rcone(0.05, 0.012, 0.07, 0.01, 5), P.fur, { p: [s * 0.13, 0.15, -0.02], r: [-0.3, 0, -s * 0.5] })
+  })
+  b.part('head', lens(0.07, 0.016, 0.03, 8, 3), DARK, { p: [0, -0.07, 0.4], outline: false })
+  b.mirror((s) => { b.part('head', spike(0.014, 0.05, 4), BONE_WHITE, { p: [s * 0.03, -0.07, 0.42], r: [Math.PI, 0, 0], outline: false }) })
+  b.painted('tail', shade(rcone(0.05, 0.025, 0.2, 0.012, 6), '#c89a98'), { p: [0, 0.03, -0.14], r: [-1.2, 0, 0] })
+  return b.build({ height: 0.6 })
 }
 
 // ─── The Sphinx (#229) ───────────────────────────────────────────────────────
