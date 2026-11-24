@@ -965,6 +965,30 @@ describe('the finale\'s chest', () => {
     expect(r.seconds).toBeLessThan(420)
   })
 
+  it('after the win the main chain\'s leftovers lose heart: they run from the hero and are gone, never left standing like a frozen AI', () => {
+    const { sim, plan } = visit('woods', 7)
+    const h = sim.hero
+    for (const id of sim.groups[sim.groups.length - 1]!.members) kill(sim, sim.get(id)!, h.unit)
+    run(sim, plan, 0.1)
+    expect(sim.ended).toBe('victory')
+    const left = (): number => sim.units.filter(u => u.team === 1 && u.alive && u.group < SIDE_GROUP).length
+    const sides = sim.units.filter(u => u.team === 1 && u.alive && u.group >= SIDE_GROUP).length
+    // One of them right next to the hero: it backs away from him.
+    const near = sim.units.find(u => u.team === 1 && u.alive && u.group < SIDE_GROUP)
+    if (near) {
+      near.x = h.unit.x + 3
+      near.z = h.unit.z
+      near.action = null
+      const d0 = Math.hypot(near.x - h.unit.x, near.z - h.unit.z)
+      run(sim, plan, 0.6)
+      expect(Math.hypot(near.x - h.unit.x, near.z - h.unit.z)).toBeGreaterThan(d0)
+    }
+    run(sim, plan, 12)
+    expect(left()).toBe(0)
+    // The optional packs stay where they were.
+    expect(sim.units.filter(u => u.team === 1 && u.alive && u.group >= SIDE_GROUP).length).toBe(sides)
+  })
+
   it('after the win a side pack is still a real fight, its chest opens once it falls, and falling to it still counts as the win', () => {
     const seed = seedWith('woods', p => p.chests.some(c => c.role === 'guard'))
     const { sim, plan } = visit('woods', seed)

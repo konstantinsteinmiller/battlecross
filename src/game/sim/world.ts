@@ -14,6 +14,7 @@ import type { MimicState } from './mimic'
 import type { UnderState } from './undercroft'
 import type { RebelState } from './rebels'
 import type { CelebrationState } from './celebrate'
+import type { DescentState } from './descent'
 import type { GateState } from './gate'
 import type { CaravanState } from './caravan'
 import type {
@@ -309,6 +310,8 @@ export class Sim {
   rebels: RebelState | null = null
   /** The celebration in the Hollows after the Goblin King's answer (roadmap #206, `celebrate.ts`); null elsewhere. */
   celebrate: CelebrationState | null = null
+  /** The film between the first level and the Undercroft (roadmap #248, `descent.ts`); null elsewhere. */
+  descent: DescentState | null = null
   /** The treasure map's pieces lying in this zone (roadmap #89). */
   pieces: PieceState[] = []
   /** The caravan of an escort (roadmap #85, `caravan.ts`); null: none. */

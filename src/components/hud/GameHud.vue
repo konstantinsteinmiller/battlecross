@@ -32,11 +32,14 @@
         GoalTracker.hud__goal(v-if="flow.screen === 'town' && !flow.talk")
         //- Who keeps what in this town, on one small map (#167).
         TownMinimap(v-if="flow.screen === 'town' && !flow.talk")
-        //- After the finale falls: how the hero goes home, under his frame
+        //- Its fullscreen version, with every person on it to tap (#244).
+        TownMapFull(v-if="flow.screen === 'town' && townMap.open")
+      TopStatus.hud__tc
+      div.hud__tr
+        HudMenu(pause help @pause="pause" @help="help")
+        //- After the finale falls: how the hero goes home, under the pause row on the right
         //- (roadmap #80: out of the field he still explores and fights in).
         LeaveButton(v-if="flow.screen === 'zone'")
-      TopStatus.hud__tc
-      HudMenu.hud__tr(pause help @pause="pause" @help="help")
     div.hud__bl
       TouchStick
     //- A zone: the skills. A town: the hero's menus.
@@ -69,6 +72,8 @@ import BossBarkLayer from './BossBarkLayer.vue'
 import HeroFrame from './HeroFrame.vue'
 import ZoneBadge from './ZoneBadge.vue'
 import TownMinimap from './TownMinimap.vue'
+import TownMapFull from './TownMapFull.vue'
+import { townMap } from '@/game/state/townMap'
 import GoalTracker from './GoalTracker.vue'
 import TopStatus from './TopStatus.vue'
 import HudMenu from './HudMenu.vue'
@@ -135,6 +140,10 @@ const help = (): void => {
   padding-top: 0.15rem
 .hud__tr
   grid-area: tr
+  position: relative
+  display: flex
+  flex-direction: column
+  align-items: flex-end
 // A narrow screen has no room between the corners: the status drops a row.
 @media (max-aspect-ratio: 1/1)
   .hud__top

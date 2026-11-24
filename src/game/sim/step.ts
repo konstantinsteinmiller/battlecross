@@ -2,7 +2,7 @@ import { ENEMY_BY_ID, MINIONS } from '../data/enemies'
 import { SKILL_BY_ID } from '../data/skills'
 import { resolveAbility } from './abilities'
 import { SCRIPTED, landScripted } from './bosses'
-import { resolveAttack, separate, stepFields, stepProjectiles, stepWalls } from './actors'
+import { resolveAttack, separate, stepFields, stepProjectiles, stepWalls, stride } from './actors'
 import { stepAlly, stepEnemy } from './ai'
 import { stepStatuses } from './combat'
 import { stepDirector } from './director'
@@ -21,6 +21,7 @@ import { stepUndercroft } from './undercroft'
 import { stepMimics } from './mimic'
 import { stepRebels } from './rebels'
 import { stepCelebration } from './celebrate'
+import { stepDescent } from './descent'
 import { HERO_SKILLS } from './heroSkills'
 import { townSimReady } from './townHooks'
 import type { ZonePlan } from './zoneGen'
@@ -36,6 +37,26 @@ import { atPeace, type Sim } from './world'
  * and last the director (who won?). Deterministic for a given seed and input
  * sequence, which is what the balance tests rely on.
  */
+
+/** How far from the hero a routed leftover runs before it is gone, and the longest it may run (a wall in its way). */
+const ROUT_FAR = 26
+const ROUT_MAX = 9
+/** The routed that are out of the world after this step (taken out once the loop is done: `dismiss` shortens the list). */
+const routed: Unit[] = []
+
+/**
+ * The boss has fallen, and what is left of the main chain loses heart: it drops its weapon arm and runs from the hero, then is
+ * gone. (They used to stand where they were, idle with full health bars and nothing to hit them: it read as a frozen AI.)
+ * Already far away (a pack that never woke), they are simply gone. An enemy mid-swing finishes the swing first.
+ */
+const routLeftover = (sim: Sim, u: Unit, dt: number): void => {
+  const hero = sim.hero.unit
+  const far = Math.hypot(u.x - hero.x, u.z - hero.z)
+  if (far > ROUT_FAR || sim.endedT > ROUT_MAX) { routed.push(u); return }
+  if (u.action) return
+  stride(sim, u, u.x - hero.x, u.z - hero.z, dt, 1.25)
+  u.anim = 'walk'
+}
 
 const land = (sim: Sim, u: Unit): void => {
   const a = u.action
@@ -74,7 +95,7 @@ export const stepSim = (sim: Sim, plan: ZonePlan, dt: number): void => {
   sim.runTimers()
   sim.stepDangers()
   // The panorama of the besieged gate (#204): the hero stands still while the camera has the scene.
-  if (sim.assault?.phase === 'panorama' || sim.celebrate) {
+  if (sim.assault?.phase === 'panorama' || sim.celebrate || sim.descent) {
     sim.hero.stickX = sim.hero.stickZ = 0
     sim.hero.order = { kind: 'none', targetId: 0, x: sim.hero.unit.x, z: sim.hero.unit.z }
   }
@@ -92,6 +113,8 @@ export const stepSim = (sim: Sim, plan: ZonePlan, dt: number): void => {
   if (sim.rebels) stepRebels(sim, dt)
   // The celebration after the King (#206): the crowd round the fire.
   if (sim.celebrate) stepCelebration(sim, dt)
+  // The descent (#248): the walk, the tremor, the fall.
+  if (sim.descent) stepDescent(sim, dt)
   // A cage's freed people (#100): out, a word, and off home.
   if (sim.captives.length) stepCaptives(sim, dt)
   // The first visit's camp (#156): the road teacher walks over once the boss is down.
@@ -133,10 +156,13 @@ export const stepSim = (sim: Sim, plan: ZonePlan, dt: number): void => {
     // The fight is over either way: nobody presses on.
     // A lost fight, a hero on his way out, or the won main chain's leftovers:
     // nobody presses on. Side packs fight on after a win.
+    if (atPeace(sim, u) && !sim.leaving) { routLeftover(sim, u, dt); continue }
     if (sim.ended === 'defeat' || sim.leaving || atPeace(sim, u)) { if (!u.action) u.anim = 'idle'; continue }
     if (u.team === 1) stepEnemy(sim, u, dt)
     else stepAlly(sim, u, dt)
   }
+
+  if (routed.length) { for (const u of routed) sim.dismiss(u); routed.length = 0 }
 
   // A town's life is its lazy chunk's (`townHooks.ts`): no life without it.
   if (sim.mode === 'town') townSimReady()?.stepTownLife(sim, dt)

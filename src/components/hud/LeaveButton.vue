@@ -1,13 +1,13 @@
 <template lang="pug">
-  div.leave(v-if="hud.canLeave && !flow.modal && !flow.talk" :class="{ 'is-ready': hud.finaleOpen }")
+  div.leave(v-if="hud.canLeave && !flow.modal && !flow.talk")
     FButton.leave__btn(
       data-coach="leave"
       :label="t('level.leave')"
-      type="success"
+      type="warning"
       size="lg"
       :emphasis="hud.device === 'touch' ? 0.8 : 1"
       icon="forward"
-      :attention="hud.finaleOpen"
+      attention
       @click="leave"
     )
     KeyCap.leave__key(v-if="hud.device === 'mouse'" :code="leaveCode")
@@ -27,14 +27,15 @@
 <script setup lang="ts">
 /**
  * After a zone's finale falls the place is the hero's to walk: its chests,
- * its corners, the finale's own chest. This is how he goes home — a green
- * ribbon of a button that pulses once the finale's chest is open, with the
- * number of chests still closed here beside it. Leaving opens the finale's
+ * its corners, the finale's own chest. This is how he goes home — a gold
+ * ribbon of a button that bounces hard the whole time (players kept missing that it is the only way out),
+ * with the number of chests still closed here beside it. Leaving opens the finale's
  * chest for him if he never did, so the boss's reward is never lost.
  *
- * It hangs under the hero's frame, top-left (roadmap #80): in the middle of the
+ * It hangs under the pause row, top-right (roadmap #80): in the middle of the
  * screen it stood in the way of the packs still to fight. A fifth smaller on
- * a touch screen, where `lg` reaches its desktop size on a wide phone.
+ * a touch screen, where `lg` reaches its desktop size on a wide phone. The label and the arrow are INK on the gold: the
+ * white lettering of the other buttons has no contrast on it.
  */
 import { useI18n } from 'vue-i18n'
 import { hud } from '@/game/state/hud'
@@ -54,11 +55,10 @@ const find = (): void => { input.findChestQueued = true }
 
 <style scoped lang="sass">
 .leave
-  // Under the hero's frame (its column is the positioning box).
-  position: absolute
-  left: 0
-  top: calc(100% + calc(clamp(0.35rem, 1.6vmin, 0.7rem) * var(--hud-s, 1)))
+  // Under the pause row (a column on the right edge, so it hangs from the right).
+  margin-top: calc(clamp(0.35rem, 1.6vmin, 0.7rem) * var(--hud-s, 1))
   display: flex
+  flex-direction: row-reverse
   align-items: center
   gap: 0.5rem
   pointer-events: auto
@@ -66,8 +66,13 @@ const find = (): void => { input.findChestQueued = true }
   animation: leave-in 320ms var(--bc-ease-pop, cubic-bezier(0.2, 1.4, 0.4, 1)) both
 .leave__btn
   filter: drop-shadow(0 0.25rem 0 rgba(var(--bc-ink-rgb), 0.35))
-.leave.is-ready .leave__btn
-  animation: leave-pulse 1.4s ease-in-out infinite
+// Ink lettering and arrow on the gold (white has no contrast on it): no light outline, a soft light lip instead.
+.leave__btn :deep(.f-button__text)
+  color: var(--bc-ink)
+  text-shadow: 0 1px 0 rgba(255, 244, 190, 0.75)
+.leave__btn :deep(.f-button__glyph)
+  color: var(--bc-ink)
+  filter: drop-shadow(0 1px 0 rgba(255, 244, 190, 0.75))
 .leave__key
   font-size: max(10px, calc(clamp(0.8rem, 2.4vmin, 1.05rem) * var(--hud-s, 1)))
   color: var(--bc-ink)
@@ -112,12 +117,21 @@ const find = (): void => { input.findChestQueued = true }
   from
     opacity: 0
     transform: translateY(-0.6rem) scale(0.85)
-@keyframes leave-pulse
+// The button's own bounce (`attention`) is stronger here than the shared one: a big hop, then a rest.
+.leave__btn.attention-bounce
+  animation: leave-bounce 1.1s ease-in-out infinite
+@keyframes leave-bounce
   0%, 100%
-    transform: scale(1)
-  50%
-    transform: scale(1.07)
+    translate: 0 0
+  18%
+    translate: 0 -0.9rem
+  34%
+    translate: 0 0
+  46%
+    translate: 0 -0.45rem
+  58%
+    translate: 0 0
 @media (prefers-reduced-motion: reduce)
-  .leave, .leave.is-ready .leave__btn
+  .leave, .leave__btn.attention-bounce
     animation: none
 </style>
