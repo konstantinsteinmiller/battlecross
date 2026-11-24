@@ -74,6 +74,7 @@ export const liveGoalCtx = (): GoalCtx => {
           ended: z.sim.ended || '',
           dummy: dummyBeat(z.sim) === 'on',
           camp: z.sim.ended === 'victory' ? (campPending(z.sim) ? 'cage' : campLessonPending(z.sim) ? 'lesson' : '') : '',
+          teachers: !!z.sim.camp && z.sim.ended === 'victory' && !campPending(z.sim) && !campLessonPending(z.sim),
           mentor: mentorCue(z.sim) && !profile.hero.learned.includes(MENTOR_SKILL),
           wave: hud.wave,
           // The ladder (#10): eight waves to start with, then the hero's own best to beat.
@@ -182,7 +183,7 @@ const nudgeCands = (): Array<NudgeCand & { sel: string; place: string }> => {
   const add = (id: string, kind: NudgeCand['kind'], sel = '', place = ''): void => { out.push({ id, kind, sel, place }) }
   const w = nudgeWorld
   if (flow.screen === 'zone') {
-    if (g?.id === 'exit') add('bounce:leave', 'bounce', '[data-coach="leave"]')
+    if (g?.id === 'exit' || g?.id === 'accompany') add('bounce:leave', 'bounce', '[data-coach="leave"]')
     if (hud.interactChest) add('bounce:chest', 'bounce', '.chest-prompt__btn')
     if (g && (g.id === 'clear' || g.id === 'boss' || g.id === 'dummy' || g.id === 'trainer') && w.has) {
       if (!w.onScreen) add('edge:goal', 'edge')
@@ -190,7 +191,7 @@ const nudgeCands = (): Array<NudgeCand & { sel: string; place: string }> => {
     }
     // The caravan out of view (#85): the edge disc points to it.
     if (g?.id === 'escort' && w.has && !w.onScreen) add('edge:goal', 'edge')
-    if (w.chest && g?.id !== 'exit') add('peek:chest', 'peek')
+    if (w.chest && g?.id !== 'exit' && g?.id !== 'accompany') add('peek:chest', 'peek')
   } else if (flow.screen === 'town') {
     if (g?.id === 'trainer' && w.has && w.npc) {
       add('bounce:trainer', 'bounce', `.pin[data-npc="${w.npc}"] .pin__badge`)

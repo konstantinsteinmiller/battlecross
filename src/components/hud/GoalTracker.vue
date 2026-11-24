@@ -17,6 +17,8 @@
     span.goal__burst(v-if="flashing" :key="`b${onboard.goalDoneN}`" aria-hidden="true")
       i(v-for="n in 8" :key="n" :style="{ '--k': n }")
     span.goal__text(:key="`g${who}`") {{ text }}
+    //- The Leave key, on a keyboard only (a touch screen has the button).
+    KeyCap.goal__key(v-if="goal.id === 'accompany' && !touch" code="KeyL")
     span.goal__count(v-if="count" :key="`c${count}`") {{ count }}
 </template>
 
@@ -44,11 +46,13 @@ import { isAdShowing } from '@/use/useGamePause'
 import { sfx } from '@/game/audio/sfx'
 import GameIcon from '@/components/icons/GameIcon.vue'
 import type { GameIconName } from '@/components/icons/iconNames'
+import KeyCap from '@/components/glyphs/KeyCap.vue'
+import { hud } from '@/game/state/hud'
 
 const { t } = useI18n()
 
 const ICON: Record<GoalId, GameIconName> = {
-  dummy: 'sword', clear: 'sword', boss: 'skull', rescue: 'unlock', campLesson: 'book', choice: 'map', exit: 'forward', wave: 'trophy', fight: 'sword', escort: 'shield',
+  dummy: 'sword', clear: 'sword', boss: 'skull', rescue: 'unlock', campLesson: 'book', choice: 'map', exit: 'forward', accompany: 'forward', wave: 'trophy', fight: 'sword', escort: 'shield',
   trainer: 'chat', learn: 'book', points: 'plus', leave: 'map', travel: 'map', decide: 'chat', explore: 'map', mara: 'chat'
 }
 
@@ -56,6 +60,7 @@ const ICON: Record<GoalId, GameIconName> = {
 const GOAL_PANEL: Partial<Record<GoalId, 'character' | 'skills'>> = { points: 'character', learn: 'skills' }
 
 const goal = computed(() => onboard.goal)
+const touch = computed(() => hud.device !== 'mouse')
 /** Which goal it is (its progress aside): a new one pops in, a count only bumps. */
 const who = computed(() => (goal.value ? `${goal.value.id}|${goal.value.place ?? ''}|${goal.value.foe ?? ''}` : ''))
 // After a win the Leave button (with its chest count) is the goal on screen
@@ -172,12 +177,22 @@ const show = (): void => {
 .goal--boss .goal__icon
   background: linear-gradient(180deg, var(--bc-red-hi) 0, var(--bc-red-hi) 46%, var(--bc-red) 46%, var(--bc-red) 100%)
   color: var(--bc-text)
+// The long line of the way out with the teachers wraps (the others are a few words and stay on one).
+.goal--accompany
+  max-width: min(100%, 26rem)
+  border-radius: var(--bc-r-lg)
+  .goal__text
+    white-space: normal
+    text-overflow: clip
 .goal__text
   min-width: 0
   white-space: nowrap
   overflow: hidden
   text-overflow: ellipsis
   animation: goal-in 420ms ease-out both
+.goal__key
+  flex: 0 0 auto
+  height: 1.5em
 .goal__count
   flex: 0 0 auto
   padding: 0.05em 0.45em

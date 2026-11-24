@@ -43,6 +43,9 @@ describe('the next goal through the first hour', () => {
     // Out of the cage, the teachers' free lesson is the goal (#180); learned, the way out.
     expect(g.nextGoal(inZone({ done: 3, ended: 'victory', camp: 'lesson' }))).toEqual({ id: 'campLesson' })
     expect(g.nextGoal(inZone({ done: 3, ended: 'victory', camp: '' }))).toEqual({ id: 'exit' })
+    // The camp's teachers are out and a lesson is learned: the way out is to take them to town (the Leave key shows on a keyboard).
+    expect(g.nextGoal(inZone({ done: 3, ended: 'victory', camp: '', teachers: true }))).toEqual({ id: 'accompany' })
+    expect(g.GOAL_LESSON.accompany).toBe('exit')
     // A defeat goes to the result screen: no goal over it.
     expect(g.nextGoal(inZone({ ended: 'defeat' }))).toBeNull()
   })
