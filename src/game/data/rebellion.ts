@@ -29,6 +29,9 @@ export const REBEL_DMG = 0.22
 /** How near (m) the hero stands to a chained gnome to free the gang, and how near an awake foe may stand and still guard it. */
 export const FREE_REACH = 2.4
 export const GUARD_RADIUS = 5.5
+/** The mob that holds a gang: the foes within this many metres (m) of its chains when the visit begins. The gang is let go `RELEASE_DELAY` s after the last of them falls. */
+export const GUARDS_NEAR = 10
+export const RELEASE_DELAY = 1
 /** Seconds between two gnomes' chains snapping, and between two "guarded" hints. */
 export const FREE_GAP = 0.18
 export const GUARD_HINT_GAP = 7

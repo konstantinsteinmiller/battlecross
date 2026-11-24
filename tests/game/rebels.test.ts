@@ -113,8 +113,14 @@ describe('the gnomes in chains', () => {
     run(sim, plan, 1)
     expect(r.freed).toBe(0)
     expect(sim.events.some(e => e.t === 'rebel' && e.id === 'guarded') || r.guardT > 0).toBe(true)
-    // The overseer falls: all of them are let go, one after the other.
+    // Asleep, not dead: the mob that holds them still stands, and the chains hold.
     for (const e of sim.units) if (e.team === 1) e.awake = false
+    run(sim, plan, 3)
+    expect(r.freed).toBe(0)
+    // The mob is down: nothing for a second (the calm), then all of them are let go, one after the other.
+    for (const e of sim.units) if (e.team === 1 && e.rank !== 'npc' && Math.hypot(e.x - r.site.x, e.z - r.site.z) < 12) { e.hp = 0; e.alive = false }
+    run(sim, plan, 0.7)
+    expect(r.freed).toBe(0)
     run(sim, plan, 3)
     expect(r.freed).toBe(REBEL_COUNT)
     for (const g of r.gnomes.filter(q => (q.grp ?? 0) === 0)) {

@@ -1,6 +1,6 @@
 import { CRIES, cryKey } from '../data/assault'
 import {
-  FLEE_KEEP, FREE_GAP, FREE_REACH, GUARD_HINT_GAP, GUARD_RADIUS, LEAP_RUNNERS, LEAP_STAB, LOITER_FAR, LOITER_NEAR,
+  FLEE_KEEP, FREE_GAP, FREE_REACH, GUARD_HINT_GAP, GUARD_RADIUS, GUARDS_NEAR, RELEASE_DELAY, LEAP_RUNNERS, LEAP_STAB, LOITER_FAR, LOITER_NEAR,
   RUN_GAP, RUN_MAX, RUN_SPEED, STAB_REACH, STAB_S, stampedeShare
 } from '../data/rebellion'
 import { face, setGoal, stop, stride, walk } from './actors'
@@ -49,6 +49,10 @@ export interface RebelGang {
   site: RebelSite
   freeing: number
   guardT: number
+  /** The foes that stood by the chains when the visit began (taken once); the gang is let go when every one of them is down. */
+  guards?: number[]
+  /** Seconds the calm after the fight has lasted (the chains are let go `RELEASE_DELAY` after it begins). */
+  calm?: number
 }
 
 export interface RebelState {
@@ -61,6 +65,8 @@ export interface RebelState {
   /** Seconds the freeing has run (-1: not started), and until the next "guarded" hint. */
   freeing: number
   guardT: number
+  guards?: number[]
+  calm?: number
   /** The stampedes run so far. */
   stampedes: number
 }
@@ -93,6 +99,16 @@ const guarded = (sim: Sim, s: RebelSite): boolean => {
     if (Math.hypot(e.x - s.x, e.z - s.z) <= GUARD_RADIUS) return true
   }
   return false
+}
+
+/** The foes that stand by the chains now (asleep or awake): the mob that holds the gang. */
+const takeGuards = (sim: Sim, s: RebelSite): number[] => {
+  const out: number[] = []
+  for (const e of sim.units) {
+    if (!e.alive || e.team !== 1 || e.rank === 'npc' || outOfReach(e)) continue
+    if (Math.hypot(e.x - s.x, e.z - s.z) <= GUARDS_NEAR) out.push(e.id)
+  }
+  return out
 }
 
 const snap = (sim: Sim, r: RebelState, g: RebelGnome): void => {
@@ -226,9 +242,23 @@ export const stepRebels = (sim: Sim, dt: number): void => {
   for (const [gang, grp] of gangs) {
     const chained = r.gnomes.filter(g => g.mode === 'chained' && (g.grp ?? 0) === grp)
     if (!chained.length) continue
-    if (gang.freeing < 0 && hero.alive && chained.some(g => Math.hypot(hero.x - g.x0, hero.z - g.z0) < FREE_REACH)) {
-      if (!guarded(sim, gang.site)) gang.freeing = 0
-      else if (gang.guardT <= 0) { gang.guardT = GUARD_HINT_GAP; sim.emit({ t: 'rebel', id: 'guarded', n: 0, x: gang.site.x, z: gang.site.z }) }
+    // Nobody lets them go but the calm: once every foe of the mob by the chains is down (and none stands near them awake), a second later
+    // the chains are cut and they join the hero. They take no part in a fight before that. (A gang with no mob by it: the hero walks up.)
+    if (gang.freeing < 0 && hero.alive) {
+      gang.guards ??= takeGuards(sim, gang.site)
+      if (gang.guards.length === 0) {
+        if (chained.some(g => Math.hypot(hero.x - g.x0, hero.z - g.z0) < FREE_REACH)) {
+          if (!guarded(sim, gang.site)) gang.freeing = 0
+          else if (gang.guardT <= 0) { gang.guardT = GUARD_HINT_GAP; sim.emit({ t: 'rebel', id: 'guarded', n: 0, x: gang.site.x, z: gang.site.z }) }
+        }
+      } else if (gang.guards.some(id => sim.get(id)?.alive) || guarded(sim, gang.site)) {
+        gang.calm = 0
+        // The hero walks up to the chains while the mob still holds them: he is told so.
+        if (gang.guardT <= 0 && chained.some(g => Math.hypot(hero.x - g.x0, hero.z - g.z0) < FREE_REACH)) { gang.guardT = GUARD_HINT_GAP; sim.emit({ t: 'rebel', id: 'guarded', n: 0, x: gang.site.x, z: gang.site.z }) }
+      } else {
+        gang.calm = (gang.calm ?? 0) + dt
+        if (gang.calm >= RELEASE_DELAY) gang.freeing = 0
+      }
     }
     if (gang.freeing >= 0) {
       gang.freeing += dt
