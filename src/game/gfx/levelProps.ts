@@ -20,6 +20,7 @@ import { groundAt } from './ground'
 import { TRAP_HOLD_OPEN, TRAP_HOLD_S, TRAP_SIZE } from '../data/altTutorial'
 import type { Vfx } from './vfx'
 import { DummyProp } from './dummyProp'
+import { DEMO_DUMMY_KIND } from '../coach/dummy'
 import { PylonProps } from './pylonProp'
 import { SCAR_R } from '../sim/invasion'
 import { mapPieceGeometry, plantGeometry } from './plants'
@@ -494,6 +495,8 @@ export class LevelProps {
   private caveSky = new Color(CAVE_SKY)
   /** The first visit's straw training dummy (`dummyProp.ts`). */
   private dummy: DummyProp | null = null
+  /** The second dummy, the one Nettle's shadowstep shows on (#245). */
+  private demoDummy: DummyProp | null = null
   /** An invaded zone's demon pylons (`pylonProp.ts`). */
   private pylons: PylonProps | null = null
   /** Herbs in the wild (#88): a sway, a glint now and then, a pop when picked. */
@@ -616,6 +619,10 @@ export class LevelProps {
     if (plan.dummy) {
       this.dummy = new DummyProp(this.sim, this.vfx)
       if (!this.dummy.build(scene)) this.dummy = null
+    }
+    if (this.sim.units.some(u => u.kind === DEMO_DUMMY_KIND)) {
+      this.demoDummy = new DummyProp(this.sim, this.vfx, DEMO_DUMMY_KIND)
+      if (!this.demoDummy.build(scene)) this.demoDummy = null
     }
     if (plan.pylons?.length) {
       this.pylons = new PylonProps(this.sim, this.vfx)
@@ -1886,6 +1893,7 @@ export class LevelProps {
 
   onEvent(e: SimEvent): void {
     this.dummy?.onEvent(e)
+    this.demoDummy?.onEvent(e)
     this.pylons?.onEvent(e)
     switch (e.t) {
       case 'chest': this.onChest(e); break
@@ -2163,6 +2171,7 @@ export class LevelProps {
     const plan = this.plan
     if (!plan) return
     this.dummy?.update(dt)
+    this.demoDummy?.update(dt)
     this.pylons?.update(dt)
     if (this.water) this.water.uniforms.uTime!.value = this.time * (this.water.userData.flow as number)
     // Mist turns slowly where it lies, and thins and thickens.
@@ -2454,6 +2463,8 @@ export class LevelProps {
     this.scene?.remove(this.root)
     this.dummy?.dispose()
     this.dummy = null
+    this.demoDummy?.dispose()
+    this.demoDummy = null
     this.pylons?.dispose()
     this.pylons = null
     for (const g of this.owned) g.dispose()

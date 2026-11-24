@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { Sim, hasStatus } from '@/game/sim/world'
-import { ROLL_CD, ROLL_DIST, ROLL_T, createHero, rollHero } from '@/game/sim/hero'
+import { ROLL_CD, ROLL_DIST, ROLL_T, createHero, readyDodge, rollHero } from '@/game/sim/hero'
 import { stepSim } from '@/game/sim/step'
 import { dealDamage } from '@/game/sim/combat'
 import { generateArena } from '@/game/sim/zoneGen'
@@ -127,5 +127,33 @@ describe('the reference player rolls out of warnings (#74, D80)', () => {
     sim.dangers[0]!.n = 2
     botThink(sim)
     expect(h.action?.id).not.toBe('roll')
+  })
+})
+
+describe('the dodge lesson (the trapdoor) never refuses its own roll', () => {
+  it('a roll begun just before the world stops is cut short and the dodge is ready: no soft-lock', () => {
+    const sim = arena()
+    const [dx, dz] = openWay(sim)
+    // Space in front of the hatch: the roll is on, its cooldown running, when the lesson stops the world.
+    expect(rollHero(sim, dx, dz)).toBe(true)
+    step(sim, 0.1)
+    expect(sim.hero.unit.action?.id).toBe('roll')
+    // The world stands still: the roll cannot end, and a second one is refused.
+    expect(rollHero(sim, dx, dz)).toBe(false)
+    readyDodge(sim)
+    expect(sim.hero.unit.action).toBeNull()
+    expect(sim.hero.rollCd).toBe(0)
+    expect(hasStatus(sim.hero.unit, 'invulnerable')).toBe(false)
+    expect(rollHero(sim, dx, dz)).toBe(true)
+  })
+
+  it('a roll that already ended, but whose cooldown runs, is ready too', () => {
+    const sim = arena()
+    const [dx, dz] = openWay(sim)
+    rollHero(sim, dx, dz)
+    step(sim, ROLL_T + 0.3)
+    expect(sim.hero.rollCd).toBeGreaterThan(0)
+    readyDodge(sim)
+    expect(rollHero(sim, dx, dz)).toBe(true)
   })
 })

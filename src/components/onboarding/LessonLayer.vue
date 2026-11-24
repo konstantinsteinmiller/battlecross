@@ -194,6 +194,15 @@ const placeRing = (ring: HTMLElement | null, el: HTMLElement | null, r: DOMRect 
   ring.style.height = `${(r.height + pad * 2).toFixed(1)}px`
   ring.style.borderRadius = radius(el, r)
   ring.classList.toggle('is-soft', soft)
+  // A counter badge on the button's corner stays on top of the ring: a hole is cut in the ring where the badge is.
+  const bd = el.querySelector<HTMLElement>('.f-hud-badge')?.getBoundingClientRect()
+  if (bd && bd.width > 0) {
+    const w = r.width + pad * 2
+    const h = r.height + pad * 2
+    const bx = bd.left - (r.left - pad) - 2
+    const by = bd.top - (r.top - pad) - 2
+    ring.style.clipPath = `path(evenodd, 'M-200 -200H${(w + 200).toFixed(1)}V${(h + 200).toFixed(1)}H-200Z M${bx.toFixed(1)} ${by.toFixed(1)}h${(bd.width + 4).toFixed(1)}v${(bd.height + 4).toFixed(1)}h-${(bd.width + 4).toFixed(1)}Z')`
+  } else ring.style.clipPath = ''
 }
 
 /** The arrow's tip on the button's top-right edge (the round "+" at 45 degrees), its tail out toward the corner. */

@@ -72,6 +72,16 @@ export const mentorUnit = (sim: Sim): Unit | null => {
   return null
 }
 
+/** She was moved (the shadowstep): the walk to her place goes on from where she is, standing or walking, with no stop. */
+export const mentorResume = (sim: Sim): void => {
+  const s = states.get(sim)
+  const u = mentorUnit(sim)
+  if (!s || !u) return
+  if (Math.hypot(s.x - u.x, s.z - u.z) < 0.6) return
+  if (s.beat === 'stand') { s.beat = 'walk'; s.t = 0 }
+  if (s.beat === 'walk') { u.hasGoal = false; u.path.length = 0; setGoal(sim, u, s.x, s.z) }
+}
+
 /** She stands in the scene and the hero has not walked on: the goal is her. */
 export const mentorCue = (sim: Sim): boolean => {
   const s = states.get(sim)

@@ -143,11 +143,11 @@ export class DummyProp {
   private facing = 0
   private low = sceneQuality() === 'low'
 
-  constructor(private sim: Sim, private vfx: Vfx) {}
+  constructor(private sim: Sim, private vfx: Vfx, private kind: string = DUMMY_KIND) {}
 
   /** Build it where the sim stood the dummy (nothing when this visit has none). */
   build(scene: Scene): boolean {
-    const u = this.sim.units.find(q => q.kind === DUMMY_KIND)
+    const u = this.sim.units.find(q => q.kind === this.kind)
     if (!u) return false
     this.id = u.id
     this.x = u.x

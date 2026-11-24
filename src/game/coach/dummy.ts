@@ -22,7 +22,10 @@ import type { ZonePlan } from '../sim/zoneGen'
 
 export const DUMMY_KIND = 'trainingDummy'
 
-export const isDummy = (u: Unit | null | undefined): boolean => !!u && u.kind === DUMMY_KIND
+/** The second dummy of the tutorial level: Nettle's shadowstep shows on it (`shadowDemo.ts`, #245). */
+export const DEMO_DUMMY_KIND = 'demoDummy'
+
+export const isDummy = (u: Unit | null | undefined): boolean => !!u && (u.kind === DUMMY_KIND || u.kind === DEMO_DUMMY_KIND)
 
 /** How the beat ended (or that it is still on). */
 export type DummyBeat = 'on' | 'fell' | 'passed'

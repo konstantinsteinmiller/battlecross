@@ -5,7 +5,7 @@ import { MANA_POTION, POTION_HEAL } from '../data/loot'
 import { ELIXIRS, ELIXIR_BY_ID, ELIXIR_TIME, isElixir } from '../data/elixirs'
 import { hasLineOfSight, moveCircle } from './grid'
 import { face, fire, inAttackRange, setGoal, setHeroOnHit, startAttack, stop, stride, walk } from './actors'
-import { applyStatus, cdrOf, cleanse, dealDamage, giveMana, heal, isControlled, attackSpeedOf } from './combat'
+import { applyStatus, cdrOf, cleanse, dealDamage, giveMana, heal, isControlled, attackSpeedOf, removeStatus } from './combat'
 import { FREE_AIM, addHeat } from './heroSkills'
 import { CHEST_REACH, beginOpen, cancelOpen, chestLock } from './interact'
 import { MINE_REACH, beginMine, committed } from './ores'
@@ -366,6 +366,20 @@ export const usePotion = (sim: Sim): boolean => {
 
 /** Every class: about four metres in a third of a second, untouchable for
  *  most of it, back every three and a half seconds. */
+/**
+ * The dodge is ready for a lesson that stops the world (the trapdoor's, the charge's): its cooldown cleared AND a roll the player began
+ * just before cut short, its untouchable moments with it. A roll left running while the world stands still never ends, and `rollHero`
+ * refuses to start a roll in the middle of one: the lesson would wait for ever for a roll nobody can make (the soft-lock of Space
+ * pressed in front of the hatch).
+ */
+export const readyDodge = (sim: Sim): void => {
+  const h = sim.hero
+  const u = h.unit
+  if (u.action?.id === 'roll') { u.action = null; u.vx = u.vz = 0 }
+  removeStatus(u, 'invulnerable')
+  h.rollCd = 0
+}
+
 export const ROLL_DIST = 4
 export const ROLL_T = 0.32
 export const ROLL_IFRAMES = 0.3
