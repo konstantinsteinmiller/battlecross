@@ -871,3 +871,70 @@ The hero's two Hollows thoughts (`dlg.bark.hero.king.1`, `dlg.bark.hero.gnomes.1
 ### Voice core cap raised to 378 (#EXT-12)
 
 The teachers' five comments in the Undercroft (`trainerAegis.under` / `.won`, `trainerPyro.clean`, `sbMasterSoulwarden.hit`, `sbMasterIronmonk.cart`) are `dlg.bark.` lines, so they are on the core list: 373 to 378, and `max` in `data/voice-core.json` follows. Keep it or trim a bark. German is voiced with ElevenLabs, the other seven with Chatterbox; nothing was listened to by ear.
+
+## #239 / #240 / #243: defaults chosen, change freely
+
+- **#240 the levels are my numbers.** 30, 34, 38, 42, 46, 50 for the six milestones (waves 10 to 40): the first is the campaign's cap, the last is mid-afterplay. The mythics' own item levels (24 to 30) are unchanged, since builds and the wiki use them at level 30. A hero below a milestone's level gets nothing at that wave (no consolation purse); say if the wave should pay gold instead, or if the prizes should drop with the level rather than with the wave.
+- **#239 the post-process outline is not built.** The inner ink (normal derivatives in the cel shader) is cheap and gave the missing creases. The textbook full answer is a depth + normal edge pass: render the scene to a multisampled target, then one full-screen Sobel/Roberts pass. It draws a uniform line everywhere, topology-independent, but costs a render target, a second normal pass and the MSAA we only use below 1.5 DPR (`toon-outline.md` rejected it for a portal/mobile budget). Worth doing only as a high-tier option behind the effects ladder; say if you want it.
+- **#239 not verified everywhere.** Checked on the plains in headed Chrome only; a town, the woods and a boss fight deserve a look for stray lines on faceted props (the thresholds are `INK_FROM` / `INK_TO` in `cel.ts`).
+- **#243 seen on Sunford only, in a desktop window.** The colours read well there (the #244 probe showed the town map at 1100 px and at phone sizes); the 21vmin mobile size of the small map was not measured on a touch device, and the other four towns were not opened.
+
+## #244: the fullscreen town map, defaults chosen
+
+- **A tap anywhere on the small map opens it**, as well as its corner icon. That replaces the old behaviour of a tap on the map falling through to the scene (which walked the hero). Say if only the corner icon should open it.
+- **The map holds the game still while it is open** (same pause gate as the full screens), and Esc first clears the open card, then closes the map.
+- **What a card says is derived, not authored:** a teacher's class and its description, the slots a trader sells, the game a gambler plays, one fixed line for a healer, alchemist and quest giver. A trader with the `smith` job is labelled "Smith". It does not say what a smith forges or whether they buy ore, because that is set per conversation, not per person.
+- **"Walk me there" is on every card.** It closes the map and the hero walks to the person by the path a click would take. It stops at the usual auto-walk distance (3 m, the same as a tapped goal), so the Talk prompt is up, but it does not start the conversation itself. Say if arriving should open the talk.
+- **Not built:** a list of people under the map for keyboard users, beyond the tab order of the pins.
+
+## Undercroft rework (cart ride, corridor), defaults chosen
+
+- The cart is no longer free-steered. It rides three rail lanes; a lean (left/right) throws the points at the next crossover, one lane per crossover. The dodge key hops the whole train (0.85 s in the air) over a barrel or a gap. Say if you would rather lean be a free sideways slide between the rails.
+- The ride is about 14 s (it was about 30 s): six stretches, one or two hazards each, every one passable by lane choice (tested) or by a hop.
+- Teachers ride in two cars coupled behind the hero's (two to a car) and hop out at the buffers. They no longer run behind the cart.
+- Climbing in is the Ride button (or the interact key) next to the front car, not automatic. It shows within 4.2 m of the car.
+- Corridor: three bat flights (screech + wing beats, a small camera shake), a small wooden chest, two Crag Moles (weak: a few blows kill them, their bite is a sliver of a goblin's). Braziers are solid now.
+- New sounds are synthesised (`batScreech`, `batFlutter`, `cartClack`, `cartLand`); briefs for a re-make are in `sounds-rework-needed.md`.
+- Item cards: a find for an empty slot now shows each stat it gives as a green gain; the opened loot slip no longer repeats icon and name or draws a second frame. German "Abklingzeit −" became "Kürzere Abklingzeit" (same fix in da, nb, nl, sv, which had the same dash).
+- Not checked: a real touch device (the Ride button and lean on a joystick), and the mole/bat look at 3x phone zoom.
+
+## #245: Nettle's shadowstep on the dummy, defaults chosen
+
+- The demo starts 1.4 s after she has walked in and stands, only while the hero is within 15 m of both her and the dummy and no foe is awake near her; otherwise it waits (and the dummy stays untouchable). Walking on to the next pack frees the dummy without the demo.
+- Her blow takes 30% of the dummy's health; it is left standing for the player (the dummy of the first visit's road beat is separate and unchanged).
+- No new spoken or written line: she does not say anything during the demo (a bark would need new voice lines in 8 languages). Say if you want her to call out "Watch this!".
+- The dummy's look is the same straw dummy; there is no visual hint that it is locked before the demo.
+- Not checked: a phone in portrait (the dummy may sit near the screen edge), and the cast sound (it is the shadow cast of the hero's own skill).
+
+## #247 / #248: the poster and the descent film, defaults chosen
+
+- The Goblin King poster (and his bounty line) now comes after the knight's "the Goblin King must be stopped too" line, not 4.5 s after the cage opens. A hero who leaves the camp before that line is never shown it. Say if the poster should also appear at the camp's very start.
+- The poster's name band shows "The Goblin King"; the reward moved to a ribbon under the sheet.
+- The descent film has no spoken or written line (a line needs new voice recordings in 8 languages). Say if a teacher should call out ("What was that?") as the ground shakes.
+- The film is about 12.8 s and is shown every time the Undercroft is entered (once per save, as the Undercroft itself). Its music is the meadow's own; a dedicated tense cue would need a song.
+- The old "The cage's floor gives way: a second trapdoor!" toast is not shown any more (its key is still in the locales).
+- Not checked: a phone in portrait (the cracks and pit are wide; the pit is about 8 m across), and the film's loading veil on a slow device.
+
+## #249: boss attack sounds (ElevenLabs)
+
+- 98 attacks of 15 bosses, 3 takes each, are ready in the report (`pnpm boss-sfx:lab`). The three takes differ in direction (natural / heavier with a longer tail / tighter and drier); a rejected attack gets three new ones in other directions, with your note added to the brief. Your picks are saved as you make them.
+- Each attack has ONE clip (wind-up into impact, 0.5-2.5 s). If you want a wind-up and an impact as separate layers for the long telegraphs (the charges, the breaths), say so: that is 2 clips per attack.
+- The 14 phase-change roars are in the list (one per boss, in that boss's own voice), plus the three mimic bounces.
+- First 38 picks are in the game (Tusker and the Goblin King, the Warden, Skyfire, Hellgate, Shatterlake; the script marks each attack's sound on its event, `audio/bossSounds.ts` has the def abilities and the phase roars). The report leaves attacks that are in the game out of its list (a tick box shows them). New picks: `pnpm boss-sfx:install`, then the fight that plays them needs its call site (a `sfx: '<attack id>'` on the event, see `sim/bosses/tusker.ts`); a test names any installed file no fight plays.
+- Rejected, still to redo: the Goblin King's bomb throw (`kingBombs`). Its old synthesised sound plays until then.
+- ElevenLabs' usage counter did not move while generating, so I could not see what the 294 takes cost; check the plan's credits before asking for many rerolls.
+
+## Undercroft, tutorial and UI polish round (after #249)
+
+- "Rows ~20 % smaller on a phone in landscape": done for the result screen's loot slips (icon, name, buttons at 80 % inside the same row). Other lists (bag, skill rows, journal) were not touched: say which lists you meant and I will shrink those the same way.
+- The Fahren button's label stays the game's "Fahren"/"Ride" (the existing `under.ride`); the old `under.skip` text is no longer shown anywhere (the shared skip button uses `intro.skip`).
+- The fall film's crack and pit decals are painted procedurally with vertex colours (soft edges, three coats, side cracks), not with the Art Desk; if you want painted textures instead, say so.
+- `tests/game/pokeThrough.test.ts` fails on a banner joint of `arenaCrowd.ts` that is not part of this round (it was failing before it).
+
+## Skill slots by level, the stash thieves, the normal-enemy sound lab
+
+- Skill slots open by hero level: actives 3 at the start, then one each at levels 2, 4, 6, 9, 12 (eight at 12); passives 2 at the start, +1 at levels 5 and 10; the siege's fifth passive still opens by its flag. A save made before this keeps its skills only in the slots its level opens (the others are moved to open empty ones, else taken out of the slots; they stay learned).
+- The Undercroft's three-chest stash now sends two bandits and an archer out of the south door once all three chests are open; the goal line says "Thieves!" until they are down. They are ordinary bandits of the level (no loot of their own): say if they should drop something or be sturdier.
+- The "pressure plate" in the stash is the false floor in front of the third chest (it cracks after a quarter second of standing on it and drops after a second: 12 % of max health and a knockdown unless you roll or step off), not an unbuilt feature.
+- Normal-enemy sounds: `pnpm mob-sfx:lab` (http://127.0.0.1:5192/) is the same report as the boss one for 57 short sounds in 11 creature families (swing/bite, hurt, death, spot-cry, ranged shot, champion/elite stingers). Nothing is generated yet: it costs 171 ElevenLabs takes (`pnpm mob-sfx:gen`, or the page's "Generate missing"). Picked takes install with `pnpm mob-sfx:install` into `public/audio/mob-sfx/`; wiring them into the sim's hit/death/swing events is the step after the picks.
+- Elites and a boss share boss sounds where the attack is the same (the Void Drake and the intro film's dragon wear the Void Dragon's breath, stomp and bite; the Wyvern Matriarch's breath; the Goblin Tyrant's spin and bomb throw). Normal mobs and champions were left on the generic sounds on purpose (boss clips are long and loud for something heard forty times a fight).
