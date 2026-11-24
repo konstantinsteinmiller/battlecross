@@ -53,6 +53,8 @@ export const hud = shallowReactive({
   potionReady: true,
   /** The Goblin King's wanted poster (#EXT-8): its id changes each time it is pinned up (0: none yet). */
   wanted: 0,
+  /** A speech bubble is up over someone's head (a bark and its recording): the next one waits for it (`BossBarkLayer`, #247). */
+  barkUp: false,
   /** The opening fight's potion stop (#154): the world waits for a drink; an arrow bounces on the flask. */
   potionStop: false,
   /** The tutorial's dodge stop: the world waits for the dodge roll while the first charge winds up; its button is lit. */
@@ -113,7 +115,7 @@ export const hud = shallowReactive({
    * (`prize`: its mythic is the hero's now; `milestone`: already owned).
    * `id` changes with every announcement, so the banner plays again.
    */
-  arenaBanner: null as null | { id: number; kind: 'wave' | 'prize' | 'milestone'; n: number; /** The wave's character (`waveKind`; 'plain' has no line). */ flavor: string; item: string; at: number },
+  arenaBanner: null as null | { id: number; kind: 'wave' | 'prize' | 'milestone'; n: number; /** The wave's character (`waveKind`; 'plain' has no line). */ flavor: string; item: string; at: number; /** The hero's level the prize still needs (0: none, he has it). */ need?: number },
   /** The town square's notice board is in reach (#85): the "Read" prompt. */
   interactBoard: false,
   /** A won zone: the Leave button is up; the finale's chest is open; chests still closed here. */

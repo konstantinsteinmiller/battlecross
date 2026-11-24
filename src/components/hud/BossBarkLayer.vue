@@ -22,7 +22,7 @@
  */
 import { computed, onMounted, onUnmounted, ref, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { addHudTicker, takeBark } from '@/game/state/hud'
+import { addHudTicker, hud, takeBark } from '@/game/state/hud'
 import { currentZone } from '@/game/boot'
 import { flow } from '@/game/flow'
 import { revealed, speakSeconds } from '@/game/dialog/pacing'
@@ -48,6 +48,7 @@ onMounted(() => {
     // dropped, not queued (a cage's call is made again), and one already up goes (the dialogue's own line cuts its recording).
     if (flow.talk || flow.modal) {
       if (line.value) line.value = null
+      hud.barkUp = false
       return
     }
     if (next) {
@@ -56,10 +57,11 @@ onMounted(() => {
       void speakLine(next.key, locale.value)
     }
     const now = line.value
+    hud.barkUp = !!now
     if (!now) return
     now.t += Math.min(dt, 0.1)
     const u = zone?.sim.get(now.unit)
-    if (!zone || !u || now.t >= now.dur) { line.value = null; return }
+    if (!zone || !u || now.t >= now.dur) { line.value = null; hud.barkUp = false; return }
     const b = bubble.value
     const el = b?.$el as HTMLElement | undefined
     if (!b || !el) return
@@ -73,7 +75,7 @@ onMounted(() => {
     el.style.opacity = String(Math.max(0, Math.min(1, (now.dur - now.t) / 0.35, now.t / 0.15)))
   })
 })
-onUnmounted(() => remove?.())
+onUnmounted(() => { remove?.(); hud.barkUp = false })
 </script>
 
 <style scoped lang="sass">

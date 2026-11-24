@@ -63,8 +63,11 @@ export const CAMP_NEXT_TIP = 'campNext'
 /** The knight points out the Goblin King's bounty a few seconds after the cage opens (#EXT-8): his line, and the tip that marks it seen. */
 export const CAMP_WANTED = 'dlg.bark.trainerAegis.wanted.1'
 export const CAMP_WANTED_TIP = 'campWanted'
-/** Seconds after the cage opens (his thanks first) before the poster goes up. */
-export const CAMP_WANTED_AT = 4.5
+/**
+ * The poster goes up after his last words (`CAMP_NEXT`: "the Goblin King must be stopped too"), once that line has been said to its end and
+ * this many seconds have passed in silence: his bounty line never talks over the thanks or the send-off (#247).
+ */
+export const CAMP_WANTED_GAP = 0.9
 
 export interface CampPlan {
   /** The camp's middle (metres). */
