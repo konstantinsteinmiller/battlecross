@@ -7659,6 +7659,8 @@ export default {
     banditArcher: 'Banditbueskytte',
     banditRaider: 'Bandit-røver',
     wolf: 'Ulv',
+    wolfSire: 'Ulv',
+    wolfPup: "Ulvehvalp",
     banditChief: 'Bandithøvding',
     gnome: 'Nisse',
     goblinKing: 'Goblinkongen',

@@ -7760,6 +7760,8 @@ export default {
     banditArcher: 'Bandita lučištník',
     banditRaider: 'Bandita nájezdník',
     wolf: 'Vlk',
+    wolfSire: 'Vlk',
+    wolfPup: "Vlčí mládě",
     banditChief: 'Náčelník banditů',
     gnome: 'Trpaslík',
     goblinKing: 'Král goblinů',

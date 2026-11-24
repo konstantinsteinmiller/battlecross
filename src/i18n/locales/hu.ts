@@ -7659,6 +7659,8 @@ export default {
     banditArcher: 'Bandita íjász',
     banditRaider: 'Banditarabló',
     wolf: 'Farkas',
+    wolfSire: 'Farkas',
+    wolfPup: "Farkaskölyök",
     banditChief: 'Banditavezér',
     gnome: 'Gnóm',
     goblinKing: 'A Goblinkirály',

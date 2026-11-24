@@ -7721,6 +7721,8 @@ export default {
     banditArcher: 'Banditas lankininkas',
     banditRaider: 'Banditas plėšikas',
     wolf: 'Vilkas',
+    wolfSire: 'Vilkas',
+    wolfPup: "Vilkiukas",
     banditChief: 'Banditų vadas',
     gnome: 'Gnomas',
     goblinKing: 'Goblinų karalius',

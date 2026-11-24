@@ -7659,6 +7659,8 @@ export default {
     banditArcher: 'Kamonchi qaroqchi',
     banditRaider: 'Qaroqchi bosqinchi',
     wolf: 'Boʻri',
+    wolfSire: 'Boʻri',
+    wolfPup: "Bo‘ri bolasi",
     banditChief: 'Qaroqchilar boshligʻi',
     gnome: 'Gnom',
     goblinKing: 'Goblinlar qiroli',

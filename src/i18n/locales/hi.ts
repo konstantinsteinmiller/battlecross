@@ -7751,6 +7751,8 @@ export default {
     banditArcher: 'डाकू तीरंदाज़',
     banditRaider: 'डाकू लुटेरा',
     wolf: 'भेड़िया',
+    wolfSire: 'भेड़िया',
+    wolfPup: "भेड़िये का बच्चा",
     banditChief: 'डाकुओं का सरदार',
     gnome: 'ग्नोम',
     goblinKing: 'गॉब्लिन राजा',

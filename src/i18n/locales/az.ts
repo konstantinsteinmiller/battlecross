@@ -7659,6 +7659,8 @@ export default {
     banditArcher: 'Oxatan Quldur',
     banditRaider: 'Quldur basqınçı',
     wolf: 'Canavar',
+    wolfSire: 'Canavar',
+    wolfPup: "Qurd balası",
     banditChief: 'Quldurbaşı',
     gnome: 'Qnom',
     goblinKing: 'Qoblin Kralı',

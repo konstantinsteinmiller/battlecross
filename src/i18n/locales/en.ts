@@ -4117,6 +4117,8 @@ export default {
     'banditArcher': 'Bandit Archer',
     'banditRaider': 'Bandit Raider',
     'wolf': 'Wolf',
+    'wolfSire': 'Wolf',
+    'wolfPup': "Wolf Pup",
     'banditChief': 'Bandit Chief',
     'gnome': 'Gnome',
     'goblinKing': 'The Goblin King',

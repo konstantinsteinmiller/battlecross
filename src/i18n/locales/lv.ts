@@ -7734,6 +7734,8 @@ export default {
     banditArcher: 'Laupītājs loka šāvējs',
     banditRaider: 'Bandīts laupītājs',
     wolf: 'Vilks',
+    wolfSire: 'Vilks',
+    wolfPup: "Vilka mazulis",
     banditChief: 'Laupītāju vadonis',
     gnome: 'Gnoms',
     goblinKing: 'Goblinu karalis',

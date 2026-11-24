@@ -7670,6 +7670,8 @@ export default {
     banditArcher: 'Bandiet-boogschutter',
     banditRaider: 'Bandiet-plunderaar',
     wolf: 'Wolf',
+    wolfSire: 'Wolf',
+    wolfPup: "Wolvenwelp",
     banditChief: 'Bandietenleider',
     gnome: 'Gnoom',
     goblinKing: 'De Goblinkoning',

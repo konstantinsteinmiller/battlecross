@@ -7659,6 +7659,8 @@ export default {
     banditArcher: 'Cung Thủ Thổ Phỉ',
     banditRaider: 'Cướp tấn công',
     wolf: 'Sói',
+    wolfSire: 'Sói',
+    wolfPup: "Sói con",
     banditChief: 'Trùm Thổ Phỉ',
     gnome: 'Gnome',
     goblinKing: 'Vua Goblin',

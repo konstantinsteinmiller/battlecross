@@ -8006,6 +8006,8 @@ export default {
     banditArcher: 'قاطع طريق رامٍ',
     banditRaider: 'مغير من قطاع الطرق',
     wolf: 'ذئب',
+    wolfSire: 'ذئب',
+    wolfPup: "جرو ذئب",
     banditChief: 'زعيم قطّاع الطرق',
     gnome: 'قزم',
     goblinKing: 'ملك الغوبلن',

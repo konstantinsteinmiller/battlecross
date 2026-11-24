@@ -7703,6 +7703,8 @@ export default {
     banditArcher: 'Bandit Arcaș',
     banditRaider: 'Bandit jefuitor',
     wolf: 'Lup',
+    wolfSire: 'Lup',
+    wolfPup: "Pui de lup",
     banditChief: 'Șeful Bandiților',
     gnome: 'Gnom',
     goblinKing: 'Regele Goblin',

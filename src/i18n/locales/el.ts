@@ -7716,6 +7716,8 @@ export default {
     banditArcher: 'Ληστής Τοξότης',
     banditRaider: 'Ληστής επιδρομέας',
     wolf: 'Λύκος',
+    wolfSire: 'Λύκος',
+    wolfPup: "Λυκόπουλο",
     banditChief: 'Αρχηγός Ληστών',
     gnome: 'Γκνομ',
     goblinKing: 'Ο Βασιλιάς των Γκόμπλιν',

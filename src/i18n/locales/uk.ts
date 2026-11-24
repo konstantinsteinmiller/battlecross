@@ -7766,6 +7766,8 @@ export default {
     banditArcher: 'Розбійник-лучник',
     banditRaider: 'Бандит-нападник',
     wolf: 'Вовк',
+    wolfSire: 'Вовк',
+    wolfPup: "Вовченя",
     banditChief: 'Ватажок розбійників',
     gnome: 'Гном',
     goblinKing: 'Король гоблінів',

@@ -7659,6 +7659,8 @@ export default {
     banditArcher: 'โจรพลธนู',
     banditRaider: 'โจรบุกปล้น',
     wolf: 'หมาป่า',
+    wolfSire: 'หมาป่า',
+    wolfPup: "ลูกหมาป่า",
     banditChief: 'หัวหน้าโจร',
     gnome: 'โนม',
     goblinKing: 'ราชาก๊อบลิน',

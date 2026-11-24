@@ -7659,6 +7659,8 @@ export default {
     banditArcher: '强盗弓手',
     banditRaider: '山贼袭击者',
     wolf: '野狼',
+    wolfSire: '野狼',
+    wolfPup: "幼狼",
     banditChief: '强盗头目',
     gnome: '地精',
     goblinKing: '哥布林王',

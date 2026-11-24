@@ -7659,6 +7659,8 @@ export default {
     banditArcher: 'Bandita Pafarkisto',
     banditRaider: 'Bandito-rabisto',
     wolf: 'Lupo',
+    wolfSire: 'Lupo',
+    wolfPup: "Lupido",
     banditChief: 'Banditestro',
     gnome: 'Gnomo',
     goblinKing: 'La Kobolda Reĝo',

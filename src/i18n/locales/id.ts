@@ -7659,6 +7659,8 @@ export default {
     banditArcher: 'Bandit Pemanah',
     banditRaider: 'Perampok Bandit',
     wolf: 'Serigala',
+    wolfSire: 'Serigala',
+    wolfPup: "Anak serigala",
     banditChief: 'Kepala Bandit',
     gnome: 'Gnome',
     goblinKing: 'Raja Goblin',

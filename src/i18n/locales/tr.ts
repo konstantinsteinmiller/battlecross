@@ -7659,6 +7659,8 @@ export default {
     banditArcher: 'Okçu Haydut',
     banditRaider: 'Haydut akıncı',
     wolf: 'Kurt',
+    wolfSire: 'Kurt',
+    wolfPup: "Kurt yavrusu",
     banditChief: 'Haydut Reisi',
     gnome: 'Cüce',
     goblinKing: 'Goblin Kralı',

@@ -7659,6 +7659,8 @@ export default {
     banditArcher: 'Садақшы қарақшы',
     banditRaider: 'Қарақшы шабуылдаушы',
     wolf: 'Қасқыр',
+    wolfSire: 'Қасқыр',
+    wolfPup: "Қасқыр күшігі",
     banditChief: 'Қарақшылар басшысы',
     gnome: 'Гном',
     goblinKing: 'Гоблин патшасы',

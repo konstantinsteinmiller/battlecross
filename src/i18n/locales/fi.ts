@@ -7659,6 +7659,8 @@ export default {
     banditArcher: 'Rosvojousimies',
     banditRaider: 'Rosvo-ryöstäjä',
     wolf: 'Susi',
+    wolfSire: 'Susi',
+    wolfPup: "Susenpentu",
     banditChief: 'Rosvopäällikkö',
     gnome: 'Tonttu',
     goblinKing: 'Hiisikuningas',

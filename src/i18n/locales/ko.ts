@@ -7659,6 +7659,8 @@ export default {
     banditArcher: '도적 궁수',
     banditRaider: '산적 약탈자',
     wolf: '늑대',
+    wolfSire: '늑대',
+    wolfPup: "새끼 늑대",
     banditChief: '도적 두목',
     gnome: '노움',
     goblinKing: '고블린 왕',
