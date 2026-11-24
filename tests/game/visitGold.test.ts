@@ -10,13 +10,13 @@ describe('visit coins and a reload', () => {
   it('pays each coin once, also when the same visit is built again', () => {
     profile.gold = 0
     profile.meta.visitGold = null
-    const first = { sim: { hero: { gold: 0 } }, bankedGold: 0, goldCredit: 0, visitKey: 'zone:plains:7:1:0' }
+    const first = { sim: { hero: { gold: 0 } }, banksRun: true, bankedGold: 0, goldCredit: 0, visitKey: 'zone:plains:7:1:0' }
     first.sim.hero.gold = 30
     bank(first)
     expect(profile.gold).toBe(30)
     expect(profile.meta.visitGold).toEqual({ key: 'zone:plains:7:1:0', gold: 30 })
     // reload: the same visit again, its coins lying again
-    const again = { sim: { hero: { gold: 0 } }, bankedGold: 0, goldCredit: profile.meta.visitGold!.gold, visitKey: 'zone:plains:7:1:0' }
+    const again = { sim: { hero: { gold: 0 } }, banksRun: true, bankedGold: 0, goldCredit: profile.meta.visitGold!.gold, visitKey: 'zone:plains:7:1:0' }
     again.sim.hero.gold = 30
     bank(again)
     expect(profile.gold).toBe(30)

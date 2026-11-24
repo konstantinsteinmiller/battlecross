@@ -10,6 +10,7 @@ import { startAttrs } from '@/game/data/attributes'
 import type { Unit } from '@/game/sim/types'
 import { BASH_SKILL, MERCY, openingBoss, POTION_STOP_HP, mercyStats, potionStopDue, potionStopOver, stepMercy } from '@/game/coach/tutorialAid'
 import { coach, hintPath } from '@/game/coach'
+import { openDoor } from '@/game/sim/interact'
 
 /**
  * The opening fight's helping hands: the potion stop (#154), the chevrons to
@@ -95,7 +96,9 @@ describe('the chevrons to the opening boss (#155)', () => {
   })
 
   it('lead along the walked way to the boss, out of a fight', () => {
-    const { sim } = visit()
+    const { sim, plan } = visit()
+    // The palisade (#194) walls the boss floor off until its silver key opens it: there is no walked way before, only the key's.
+    if (plan.gate && sim.gate) { sim.gate.opened = true; openDoor(sim, plan.gate.door) }
     coach.step(host(sim, true), DT)
     expect(hintPath.lead).toBe(true)
     const w = hintPath.world

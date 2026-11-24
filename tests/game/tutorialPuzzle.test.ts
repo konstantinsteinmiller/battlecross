@@ -72,7 +72,8 @@ describe('the tutorial puzzle, played', () => {
     applyPlan(sim, plan)
     createHero(sim, { build: { level: 1, attrs: startAttrs(), equipped: noGear(), passives: [] }, skills: [], x: plan.start.x, z: plan.start.z, xpInto: 0, potions: 3 })
     populateZone(sim, plan, 'plains', [])
-    const open = (): boolean => sim.doors.every(d => d.open)
+    // The puzzle's door (the palisade gate of the boss floor is another door, opened by its silver key).
+    const open = (): boolean => sim.doors.find(d => d.id === sim.puzzle!.door)!.open
     expect(open()).toBe(false)
     for (const id of sim.puzzle!.order) {
       const p = sim.plates.find(x => x.id === id)!

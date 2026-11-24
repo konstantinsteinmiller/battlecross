@@ -62,6 +62,14 @@ const visit = (zone: ZoneId, seed: number) => {
   return { sim, plan }
 }
 
+/**
+ * What a boss called into its pack during the fight (the Elder Treant's shamans) stands in the pack without being one of its members:
+ * the chain is not cleared until they fall, too.
+ */
+const killAdds = (sim: Sim): void => {
+  for (const u of sim.units) if (u.alive && u.team === 1 && u.group >= 0 && u.group < SIDE_GROUP) kill(sim, u, sim.hero.unit)
+}
+
 /** The main clearings, start first, finale last (the secret's pocket aside). */
 const mains = (plan: ZonePlan) => plan.clearings.filter(c => c.role !== 'secret')
 
@@ -327,6 +335,7 @@ describe('branch bosses and packs in play', () => {
     expect(woke).toContain(g.boss)
     // The main chain falls: the visit is won with the branch boss standing.
     for (const m of sim.groups) for (const id of m.members) kill(sim, sim.get(id)!, sim.hero.unit)
+    killAdds(sim)
     stepSim(sim, plan, 1 / 30)
     expect(sim.ended).toBe('victory')
     expect(leader.alive).toBe(true)
@@ -394,6 +403,7 @@ describe('guidance: the next objective and the branches on offer', () => {
     expect(o.kind).toBe(fin.boss ? 'boss' : 'pack')
     expect(o.group).toBe(fin.id)
     for (const id of fin.members) kill(sim, sim.get(id)!, sim.hero.unit)
+    killAdds(sim)
     stepSim(sim, plan, 1 / 30)
     expect(sim.ended).toBe('victory')
     const c = sim.chests.find(x => x.role === 'finale')!

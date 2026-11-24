@@ -291,20 +291,20 @@ describe('save version 3: the afterplay', () => {
     expect(first.rescuesIn(first.storyZoneWon('hollows'))).toEqual(['rescuedShadow', 'rescuedGeo', 'rescuedHealer', 'rescuedGamblers'])
     expect(first.profile.world.flags).toContain('brk3')
     expect(first.flagSet().has('sunfordRebuilt')).toBe(true)
-    // B4 waits for level 34.
+    // B4 follows the Wildwood's purge at once: the level it names is what the story is told for, not a lock (#235).
     first.storyZoneWon('woods')
-    expect(first.profile.world.flags).not.toContain('brk4')
+    expect(first.profile.world.flags).toContain('brk4')
     first.saveProfile()
     first.state.flushPersist()
 
     drainAndResetModules()
     const second = await boot()
     second.initProfile()
-    for (const f of ['brk0', 'brk1', 'brk2', 'brk3', 'purgedPlains', 'purgedHollows', 'purgedWoods', 'rescuedAegis', 'rescuedHerbalist']) expect(second.profile.world.flags, f).toContain(f)
+    for (const f of ['brk0', 'brk1', 'brk2', 'brk3', 'brk4', 'purgedPlains', 'purgedHollows', 'purgedWoods', 'rescuedAegis', 'rescuedHerbalist']) expect(second.profile.world.flags, f).toContain(f)
     expect(second.flagSet().has('sunfordRebuilt')).toBe(true)
     expect(second.flagSet().has('oakhavenOverrun')).toBe(true)
     second.profile.level = 34
-    // Any later win moves the chain on once the level is there.
+    // Any later win leaves the chain where it is.
     second.storyZoneWon('plains')
     expect(second.profile.world.flags).toContain('brk4')
   })

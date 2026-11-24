@@ -81,7 +81,8 @@ describe('charged attacks (#147)', () => {
       const before = hero.hp
       for (let i = 0; i < 30 * (ab.windup + 0.5); i++) stepSim(sim, plan, 1 / 30)
       const lost = before - Math.max(0, hero.hp)
-      expect(lost / hero.s.maxHp, u.kind).toBeGreaterThanOrEqual(u.rank === 'boss' ? CHARGED_FLOOR.boss : CHARGED_FLOOR.elite)
+      // A half second of the hero's own regeneration runs between the blow and the count: a tolerance of a percent of the bar.
+      expect(lost / hero.s.maxHp, u.kind).toBeGreaterThanOrEqual((u.rank === 'boss' ? CHARGED_FLOOR.boss : CHARGED_FLOOR.elite) - 0.01)
     }
   })
 })

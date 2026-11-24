@@ -425,6 +425,10 @@ describe('the first scene', () => {
   const fake = { setup: { theme: 'plains' } } as never
 
   it('a travel while the loader builds the first scene is refused until the game takes it up', async () => {
+    // The film has been seen: the first scene is the opening level (a new save with the intro on builds the film's scene first, which
+    // needs a canvas and a renderer).
+    const { INTRO_TIP } = await import('@/game/intro/state')
+    p.profile.tips[INTRO_TIP] = true
     // The loader's build, held open: the prepared scene is not adopted yet.
     let finish: () => void = () => {}
     const built: string[] = []

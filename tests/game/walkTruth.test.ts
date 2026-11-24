@@ -98,6 +98,8 @@ describe('walk truth: no invisible walls, a road to everything', () => {
       for (const c of plan.chests) own(c.x, c.z, 'chest')
       // The camp's big cage covers three cells (#156).
       for (const k of plan.camp?.cells ?? []) owned.set(k, 'cage')
+      // The first visit's palisade (#194): its fence cells, drawn as a wooden wall either side of the gate.
+      for (const k of plan.gate?.fence ?? []) owned.set(k, 'palisade')
       for (const s of plan.signs) own(s.x, s.z, 'sign')
       for (const s of plan.forks) own(s.x, s.z, 'fork')
       if (plan.puzzle) for (const k of hintCells(Math.floor(plan.puzzle.hint.z / CELL) * w + Math.floor(plan.puzzle.hint.x / CELL))) owned.set(k, 'hint')
@@ -180,6 +182,8 @@ describe('walk truth: no invisible walls, a road to everything', () => {
         for (const c of plan.chests) if (c.role === 'cage') square.add(Math.floor(c.z / CELL) * plan.w + Math.floor(c.x / CELL))
         // The camp's big cage stands on three cells (#156).
         for (const k of plan.camp?.cells ?? []) square.add(k)
+        // The palisade's fence stops a body by its whole cells, too.
+        for (const k of plan.gate?.fence ?? []) square.add(k)
         if (plan.puzzle) for (const k of hintCells(Math.floor(plan.puzzle.hint.z / CELL) * plan.w + Math.floor(plan.puzzle.hint.x / CELL))) square.add(k)
         // Doors open: a chest in a pocket is square rock until its door opens, then round.
         const g = gridOf(plan, true)

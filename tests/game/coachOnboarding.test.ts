@@ -197,12 +197,13 @@ describe('what each feature lesson points at', () => {
     expect(f.stepOf('attr', ctx({ modal: 'character' }))).toMatchObject({ kind: 'tap', at: '.attr__plus', rings: '.attr__plus' })
   })
 
-  it('travel: after the first win, the next place (a town first), then its travel button', () => {
+  it('travel: after the first win, the marker leads to the next place (a town first), then its travel button is taught', () => {
     const map = { screen: 'map', node: 'plains' }
     expect(f.stepOf('travel', ctx(map))).toBeNull()
     p.clearNode('plains')
     expect(f.nextPlace()).toBe('sunford')
-    expect(f.stepOf('travel', ctx(map))).toMatchObject({ at: '.node[data-node="sunford"]' })
+    // The place itself wears no ring: the bouncing quest marker over it says where to go. Only its travel button is taught.
+    expect(f.stepOf('travel', ctx(map))).toBeNull()
     expect(f.stepOf('travel', ctx(map, ['.card__actions button'], { '.node.is-selected@data-node': 'sunford' })))
       .toMatchObject({ at: '.card__actions button', last: true })
   })

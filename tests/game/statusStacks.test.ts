@@ -25,7 +25,7 @@ describe('#152: stacks reach the HUD', () => {
   it('every skill that spends chi is listed, and the bead count matches the sim', () => {
     expect(CHI_BEADS).toBe(CHI_MAX)
     const src = readFileSync('src/game/sim/heroSkills.ts', 'utf8')
-    const spenders = [...src.matchAll(/\n  (\w+): \(c\) => \{(?:(?!\n  \w+: \(c\)).)*?spendChi\(c\)/gs)].map(m => m[1])
+    const spenders = [...src.matchAll(/\n  (\w+): \(c\) => \{(?:(?!\n  \w+: \(c\)|\n\}).)*?spendChi\(c\)/gs)].map(m => m[1])
     expect(new Set(spenders)).toEqual(new Set(CHI_SPENDERS))
   })
 })
