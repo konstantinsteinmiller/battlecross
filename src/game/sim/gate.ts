@@ -130,13 +130,40 @@ export const placeGate = (c: Cut, id: number, boss: { x: number; z: number; r: n
     }
     return true
   }
+  // The gate is two cells side by side (three metres across: the hero and his minions go through). Where a wall bends, the pair is the
+  // one with open ground ahead of AND behind both of its cells (nearest the road's own cell): a pair set where the wall steps opens
+  // onto one cell's width, a gap and not a way. `room` is how many cells of that open ground the narrower side has (2 is a way).
+  const gateOf = (cells: readonly number[], centre: number): { pair: [number, number] | null; room: number } => {
+    const wall = new Set(cells)
+    const clear = (i: number, j: number): boolean => i >= 0 && j >= 0 && i < w && j < h && open(j * w + i) && !wall.has(j * w + i)
+    const ci = centre % w
+    const cj = Math.floor(centre / w)
+    let pair: [number, number] | null = null
+    let room = -1
+    let dist = Infinity
+    for (const a of cells) {
+      const ai = a % w
+      const aj = Math.floor(a / w)
+      for (const b of [a + 1, a + w]) {
+        if (!wall.has(b) || (b === a + 1 && ai === w - 1) || (b === a + w && aj === h - 1)) continue
+        const bi = b % w
+        const bj = Math.floor(b / w)
+        // The pair runs along x (one row) or z (one column); the road crosses it the other way.
+        const [pi, pj] = aj === bj ? [0, 1] : [1, 0]
+        const r = Math.min(Number(clear(ai + pi, aj + pj)) + Number(clear(bi + pi, bj + pj)), Number(clear(ai - pi, aj - pj)) + Number(clear(bi - pi, bj - pj)))
+        const d = Math.hypot((ai + bi) / 2 - ci, (aj + bj) / 2 - cj)
+        if (r > room || (r === room && d < dist)) { room = r; dist = d; pair = [a, b] }
+      }
+    }
+    return { pair, room }
+  }
   // A fence is a STRAIGHT line across the road: from a cell of the road, in some direction, out to the rock on both sides. The
   // narrowest such line that really cuts the road (turned as near to square across it as it can) is the fence. The clearings are
   // discs that nearly touch, so the narrow place is the neck between them.
   const lo = Math.max(2, Math.floor((boss.r * 0.5) / CELL))
   const hi = dTo - Math.max(2, Math.floor((prev.r * 0.5) / CELL)) - 3
   const ANGLES = 24
-  let best: { cells: number[]; d: number; n: number } | null = null
+  let best: { cells: number[]; d: number; n: number; pair: [number, number] | null } | null = null
   for (let d = lo; d <= hi; d++) {
     const centre = roadAt.get(d)
     if (centre === undefined) continue
@@ -170,8 +197,9 @@ export const placeGate = (c: Cut, id: number, boss: { x: number; z: number; r: n
       let off = Math.abs(((ang - roadAng) % Math.PI + Math.PI) % Math.PI - Math.PI / 2)
       off = Math.min(off, Math.PI - off)
       // (A little toward the pack's side of the neck: the boss's floor keeps its room for the camp.)
-      const score = cells.size + off * 2 - d * 0.05
-      if (!best || score < best.n) best = { cells: [...cells], d, n: score }
+      const { pair, room } = gateOf([...cells], centre)
+      const score = cells.size + off * 2 - d * 0.05 + Math.max(0, 2 - room) * 40
+      if (!best || score < best.n) best = { cells: [...cells], d, n: score, pair }
     }
   }
   if (!best) return null
@@ -180,8 +208,9 @@ export const placeGate = (c: Cut, id: number, boss: { x: number; z: number; r: n
   const mid = roadAt.get(best.d) ?? best.cells[0]!
   const mi = mid % w
   const mj = Math.floor(mid / w)
+  const pair = best.pair
   const near = best.cells.filter(k => k !== mid).sort((a, b) => Math.hypot((a % w) - mi, Math.floor(a / w) - mj) - Math.hypot((b % w) - mi, Math.floor(b / w) - mj))[0]
-  const gateCells = near === undefined ? [mid] : [mid, near]
+  const gateCells = pair ? [pair[0], pair[1]] : near === undefined ? [mid] : [mid, near]
   const fence = best.cells.filter(k => !gateCells.includes(k))
   for (const k of gateCells) sealed[k] = id + 1
   for (const k of fence) kind[k] = K_BLOCK

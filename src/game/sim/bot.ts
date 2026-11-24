@@ -210,6 +210,12 @@ export const botThink = (sim: Sim, explore = false): void => {
     if (next && (h.order.kind !== 'move' || Math.hypot(h.order.x - next.x, h.order.z - next.z) > 1)) orderMove(sim, next.x, next.z)
     return
   }
+  // The slinger gallery (#EXT-2): its slingers stand out of reach on the scaffold; a player walks to the rope post and cuts it.
+  const rope = sim.tricks?.galleries.find(g => g.state === 'up' && g.units.includes(foe.id))
+  if (rope) {
+    if (Math.hypot(rope.px - u.x, rope.pz - u.z) > 0.5 && (h.order.kind !== 'move' || Math.hypot(h.order.x - rope.px, h.order.z - rope.pz) > 0.3)) orderMove(sim, rope.px, rope.pz)
+    return
+  }
   if (h.order.kind !== 'attack' || h.order.targetId !== foe.id) orderAttack(sim, foe.id)
   if (u.action && u.action.id !== 'attack') return
   for (let slot = 0; slot < ACTIVE_SLOTS; slot++) {

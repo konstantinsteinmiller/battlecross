@@ -246,6 +246,7 @@ export const buildRelief = (c: ReliefCtx): Float32Array => {
   // Ponds and lagoons: each body of water level, in a hollow.
   const seen = new Uint8Array(w * h)
   const stack: number[] = []
+  const bodies: number[][] = []
   for (let j = 0; j < h; j++) {
     for (let i = 0; i < w; i++) {
       if (seen[j * w + i] || !wet(i, j)) continue
@@ -265,24 +266,55 @@ export const buildRelief = (c: ReliefCtx): Float32Array => {
           stack.push(nj * w + ni)
         }
       }
-      // Its corners and a ring round it (the bank), unless a river set them.
-      const set = new Set<number>()
-      for (const k of cells) {
-        const ci = k % w
-        const cj = (k - ci) / w
-        for (let dj = -1; dj <= 2; dj++) for (let di = -1; di <= 2; di++) set.add(cornerOf(ci + di, cj + dj))
-      }
-      // Water that touches a river's set level takes that level; any other
-      // lies a little below its lowest bank.
-      let low = Infinity
-      let set0 = Infinity
-      for (const k of set) {
-        low = Math.min(low, H[k]!)
-        if (pinned[k]) set0 = Math.min(set0, H[k]!)
-      }
-      const lv = set0 < Infinity ? set0 : low - 0.18
-      for (const k of set) if (!pinned[k]) { H[k] = lv; pinned[k] = 1 }
+      bodies.push(cells)
     }
+  }
+  // Each body's corners (its cells' own four) and a ring round it (the bank). Bodies whose rings meet (two ponds a cell apart, a pond by a
+  // river) are one water: they share a level, or the bank between them would stand below the higher one.
+  const ownOf = bodies.map(cells => {
+    const own = new Set<number>()
+    for (const k of cells) {
+      const ci = k % w
+      const cj = (k - ci) / w
+      for (let dj = 0; dj <= 1; dj++) for (let di = 0; di <= 1; di++) own.add(cornerOf(ci + di, cj + dj))
+    }
+    return own
+  })
+  const ringOf = bodies.map(cells => {
+    const ring = new Set<number>()
+    for (const k of cells) {
+      const ci = k % w
+      const cj = (k - ci) / w
+      for (let dj = -1; dj <= 2; dj++) for (let di = -1; di <= 2; di++) ring.add(cornerOf(ci + di, cj + dj))
+    }
+    return ring
+  })
+  const root = bodies.map((_, n) => n)
+  const find = (n: number): number => (root[n] === n ? n : (root[n] = find(root[n]!)))
+  const owner = new Map<number, number>()
+  ownOf.forEach((own, n) => { for (const k of own) owner.set(k, n) })
+  ringOf.forEach((ring, n) => { for (const k of ring) { const o = owner.get(k); if (o !== undefined && find(o) !== find(n)) root[find(o)] = find(n) } })
+  const waters = new Map<number, { own: Set<number>; ring: Set<number> }>()
+  bodies.forEach((_, n) => {
+    const r = find(n)
+    const g = waters.get(r) ?? { own: new Set<number>(), ring: new Set<number>() }
+    for (const k of ownOf[n]!) g.own.add(k)
+    for (const k of ringOf[n]!) g.ring.add(k)
+    waters.set(r, g)
+  })
+  for (const { own, ring } of waters.values()) {
+    // Water that touches a river's set level takes that level; any other lies a little below its lowest bank.
+    let low = Infinity
+    let set0 = Infinity
+    for (const k of ring) {
+      low = Math.min(low, H[k]!)
+      if (pinned[k]) set0 = Math.min(set0, H[k]!)
+    }
+    const lv = set0 < Infinity ? set0 : low - 0.18
+    // The four corners of every wet cell are the water's own: level, whatever else had set them (a river's valley and a clearing's floor
+    // can both touch a pond). Only the bank round it gives way to what is already set.
+    for (const k of own) { H[k] = lv; pinned[k] = 1 }
+    for (const k of ring) if (!pinned[k]) { H[k] = lv; pinned[k] = 1 }
   }
   // ── 5. Every slope that is not a cliff can be walked ──
   const cliffCell = (i: number, j: number): boolean => i >= 0 && j >= 0 && i < w && j < h && kind[j * w + i] === K_CLIFF

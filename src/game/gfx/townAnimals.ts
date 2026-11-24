@@ -299,7 +299,7 @@ const SIZE: Readonly<Record<AnimalKind, number>> = { chicken: 1, cat: 1.3, dog: 
 /** How far a planted paw stands above the ground, in metres: on top of the
  *  street's stones (laid 2.5 cm up), with the dip of the paw ball below its
  *  leg's end when the leg is turned. */
-const PAW_CLEAR = 0.04
+const PAW_CLEAR = 0.05
 
 /** How far behind its middle a squirrel's rump is, in model units: what it
  *  tips back about when it sits up. */
