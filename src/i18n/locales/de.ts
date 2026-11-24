@@ -176,6 +176,7 @@ export default {
   },
   arena: {
     allWon: 'Alle mythischen Preise gehören dir.',
+    needLevel: 'Preis ab Stufe {n}: {item}',
     call: 'Die Geschichte ist erzählt. Jetzt beweise deinen Build: Steig so weit auf, wie du kannst, und gewinn die mythischen Preise, die dir sonst niemand geben kann.',
     prize: '{item} gehört dir!',
     milestone: 'Welle {n}!',
@@ -265,11 +266,30 @@ export default {
     bagHint: 'Öffne Tasche und Ausrüstung über dein Porträt, genau wie in der Stadt!',
     bashStop: 'Stoppe den Angriff mit {skill}!',
     minimap: 'Stadtplan: Lehrer, Händler, Schmiede und Heiler',
+    minimapOpen: 'Die ganze Stadtkarte öffnen',
     groups: '{n} von {total} Gegnergruppen besiegt',
     wave: 'Welle {n} / {total}',
     roll: 'Ausweichrolle',
     elixir: '{name} (noch {n})',
     elixirNext: 'Nächstes Elixier'
+  },
+  // ─── The fullscreen town map (#244) ───
+  townmap: {
+    title: 'Stadtkarte',
+    close: 'Karte schließen',
+    hint: 'Tippe auf ein Symbol, um zu sehen, wer das ist und was er tut.',
+    you: 'Du bist hier',
+    walk: 'Bring mich hin',
+    role: { quest: 'Auftraggeber', shop: 'Händler', smith: 'Schmied', trainer: 'Klassenlehrer', healer: 'Heiler', alchemist: 'Alchemist', gambler: 'Glücksspieler' },
+    about: {
+      teaches: 'Lehrt die Klasse {class}.',
+      teachesMany: 'Lehrt mehrere Klassen, sobald ihre Prüfungen bestanden sind.',
+      sells: 'Verkauft: {slots}.',
+      plays: 'Spielt: {game}.',
+      quest: 'Hat eine Aufgabe für dich. Sprich ihn an, um sie anzunehmen.',
+      healer: 'Stellt deine Gesundheit wieder her.',
+      alchemist: 'Braut Tränke und Elixiere.'
+    }
   },
   menu: {
     map: 'Weltkarte',
@@ -449,7 +469,7 @@ export default {
   },
   wanted: { title: "Gesucht" },
   tricks: { pot: "Der Eintopf des Kochs heilt das Rudel. Erst den Koch zum Schweigen bringen!", lever: "Ein Hebel! Zieh ihn, und die Felsbrocken rollen ins Rudel.", gallery: "Schleuderer auf dem Gerüst, außer Reichweite! Kappe den Seilpfosten, dann stürzen sie ab." },
-  under: { goal: { corridor: "Folge dem Tunnel und entzünde die Feuerschalen.", cart: "Festhalten! Lenke nach links und rechts, rolle über Fässer und Schienenlücken.", stash: "Das Schmugglerlager. Vorsicht vor der Druckplatte!", warden: "Der Tunnelwächter! Lock seinen Bohrer in einen morschen Pfeiler.", done: "Der Weg nach draußen ist frei." }, skip: "Überspringen", toast: { drop: "Der Käfigboden gibt nach: eine zweite Falltür!", purse: "Die Schmugglerbeute: +{gold} Gold", out: "Der Tunnel kommt unter der Schmiede in Sunford heraus." } },
+  under: { goal: { corridor: "Folge dem Tunnel und entzünde die Feuerschalen.", ride: "Steig in den vorderen Wagen und drücke Fahren!", cart: "Festhalten! Lehne dich nach links oder rechts, um an der nächsten Weiche das Gleis zu wählen, und hüpfe über Fässer und Lücken.", stash: "Das Schmugglerlager. Vorsicht vor der Druckplatte!", thieves: "Diebe! Sie wollen ihr Versteck zurück. Wehr sie ab!", warden: "Der Tunnelwächter! Lock seinen Bohrer in einen morschen Pfeiler.", done: "Der Weg nach draußen ist frei." }, ride: "Fahren", skip: "Überspringen", skipAsk: "Willst du den Kampf gegen den {boss} und die Beute wirklich überspringen?", skipBoss: "Boss", toast: { drop: "Der Käfigboden gibt nach: eine zweite Falltür!", purse: "Die Schmugglerbeute: +{gold} Gold", out: "Der Tunnel kommt unter der Schmiede in Sunford heraus." } },
   tusker: { hint: "Lock Tuskers Ansturm in einen morschen Pfeiler!", crash: "Die Decke stürzt auf den König!" },
   assault: {
     title: 'Belagerung des Höhlentors',
@@ -691,7 +711,7 @@ export default {
     critDamage: 'Krit. Schaden',
     attackSpeed: 'Angriffstempo',
     moveSpeed: 'Lauftempo',
-    cdr: 'Abklingzeit −',
+    cdr: 'Kürzere Abklingzeit',
     block: 'Block',
     dodge: 'Ausweichen',
     hpRegen: 'Leben / s'
@@ -740,6 +760,7 @@ export default {
     known: 'Gelernt',
     none: 'Noch nichts gelernt. Such dir in einer Stadt einen Lehrmeister.',
     emptySlot: 'Freier Platz {n}',
+    slotLocked: 'Gesperrt: öffnet sich auf Stufe {n}',
     equip: 'Einsetzen',
     remove: 'Entfernen',
     unmet: 'Du erfüllst die Voraussetzungen nicht mehr.',
@@ -7653,6 +7674,7 @@ export default {
     bombGoblin: "Bombengoblin",
     shieldBrute: "Schildbrecher-Brocken",
     tunnelWarden: "Tunnelwächter",
+    cragMole: "Felsmaulwurf",
     mimic: "Mimic",
     bandit: 'Bandit',
     banditArcher: 'Banditenschütze',

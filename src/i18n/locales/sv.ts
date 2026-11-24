@@ -176,6 +176,7 @@ export default {
   },
   arena: {
     allWon: 'Alla mytiska priser är dina.',
+    needLevel: 'Priset kräver nivå {n}: {item}',
     call: 'Berättelsen är berättad. Bevisa nu ditt build: klättra så högt du kan och vinn de mytiska priserna som ingen annan kan ge dig.',
     prize: 'Du vann {item}!',
     milestone: 'Våg {n}!',
@@ -265,11 +266,30 @@ export default {
     bagHint: 'Öppna väskan och utrustningen från ditt porträtt, precis som i staden!',
     bashStop: 'Stoppa attacken med {skill}!',
     minimap: 'Stadskarta: lärare, handlare, smeder och helare',
+    minimapOpen: 'Öppna hela stadskartan',
     groups: '{n} av {total} fiendegrupper besegrade',
     wave: 'Våg {n} / {total}',
     roll: 'Rulla',
     elixir: '{name} ({n} kvar)',
     elixirNext: 'Nästa elixir'
+  },
+  // ─── The fullscreen town map (#244) ───
+  townmap: {
+    title: 'Stadskarta',
+    close: 'Stäng kartan',
+    hint: 'Tryck på en ikon för att se vem det är och vad de gör.',
+    you: 'Du är här',
+    walk: 'Gå dit',
+    role: { quest: 'Uppdragsgivare', shop: 'Handlare', smith: 'Smed', trainer: 'Klasslärare', healer: 'Helare', alchemist: 'Alkemist', gambler: 'Spelare' },
+    about: {
+      teaches: 'Lär ut klassen {class}.',
+      teachesMany: 'Lär ut flera klasser när deras prov är avklarade.',
+      sells: 'Säljer: {slots}.',
+      plays: 'Spelar: {game}.',
+      quest: 'Har ett uppdrag åt dig. Prata med dem för att ta det.',
+      healer: 'Återställer din hälsa.',
+      alchemist: 'Brygger drycker och elixir.'
+    }
   },
   menu: {
     map: 'Världskarta',
@@ -448,7 +468,7 @@ export default {
   },
   wanted: { title: "Efterlyst" },
   tricks: { pot: "Kockens gryta läker gänget. Tysta kocken först!", lever: "En spak! Dra i den så rullar stenblocken ner över gänget.", gallery: "Slungare på ställningen, utom räckhåll! Kapa repstolpen så faller de ner." },
-  under: { goal: { corridor: "Följ tunneln och tänd eldskålarna.", cart: "Håll i dig! Styr åt vänster och höger, rulla över tunnor och hål i rälsen.", stash: "Smugglarnas gömställe. Se upp för tryckplattan!", warden: "Tunnelvakten! Locka hans borr in i en murken pelare.", done: "Vägen ut är öppen." }, skip: "Hoppa över", toast: { drop: "Burens golv ger vika: en andra lucka!", purse: "Smugglarnas pung: +{gold} guld", out: "Tunneln kommer upp under smedjan i Sunford." } },
+  under: { goal: { corridor: "Följ tunneln och tänd eldskålarna.", ride: "Kliv upp i den främsta vagnen och tryck på Åk!", cart: "Håll i dig! Luta dig åt vänster eller höger för att välja spår vid nästa växel, och hoppa över tunnor och hål.", stash: "Smugglarnas gömställe. Se upp för tryckplattan!", thieves: "Tjuvar! De vill ha tillbaka sitt gömställe. Slå tillbaka dem!", warden: "Tunnelvakten! Locka hans borr in i en murken pelare.", done: "Vägen ut är öppen." }, ride: "Åk", skip: "Hoppa över", skipAsk: "Vill du verkligen hoppa över striden mot {boss} och bytet?", skipBoss: "bossen", toast: { drop: "Burens golv ger vika: en andra lucka!", purse: "Smugglarnas pung: +{gold} guld", out: "Tunneln kommer upp under smedjan i Sunford." } },
   tusker: { hint: "Locka Tuskers anfall in i en murken pelare!", crash: "Taket störtar ner över kungen!" },
   assault: {
     title: 'Belägringen av Grottornas port',
@@ -690,7 +710,7 @@ export default {
     critDamage: 'Krit. skada',
     attackSpeed: 'Attackfart',
     moveSpeed: 'Rörelsefart',
-    cdr: 'Nedkylning −',
+    cdr: 'Kortare nedkylning',
     block: 'Block',
     dodge: 'Undvik',
     hpRegen: 'Hälsa / s'
@@ -739,6 +759,7 @@ export default {
     known: 'Inlärda',
     none: 'Inget inlärt än. Leta upp en läromästare i en stad.',
     emptySlot: 'Tom plats {n}',
+    slotLocked: 'Låst: öppnas på nivå {n}',
     equip: 'Sätt i',
     remove: 'Ta bort',
     unmet: 'Du uppfyller inte längre kraven.',
@@ -7632,6 +7653,7 @@ export default {
     bombGoblin: "Bombgoblin",
     shieldBrute: "Sköldbrutus",
     tunnelWarden: "Tunnelvakt",
+    cragMole: "Klippmullvad",
     mimic: "Mimic",
     bandit: 'Bandit',
     banditArcher: 'Banditbågskytt',

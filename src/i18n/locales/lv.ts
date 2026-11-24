@@ -176,6 +176,7 @@ export default {
   },
   arena: {
     allWon: 'Visas mītiskās balvas ir tavas.',
+    needLevel: 'Balvai vajadzīgs {n}. līmenis: {item}',
     call: 'Stāsts ir izstāstīts. Tagad pierādi savu būvējumu: kāp, cik augstu vari, un izcīni mītiskās balvas, ko neviens cits tev nevar dot.',
     prize: '{item} – tagad tavs!',
     milestone: 'Vilnis {n}!',
@@ -265,11 +266,30 @@ export default {
     bagHint: 'Atver somu un ekipējumu no sava portreta, tāpat kā pilsētā!',
     bashStop: 'Aptur uzbrukumu ar {skill}!',
     minimap: 'Pilsētas karte: skolotāji, tirgotāji, kalēji un dziednieki',
+    minimapOpen: 'Atvērt pilnu pilsētas karti',
     groups: 'Sakautas ienaidnieku grupas: {n} no {total}',
     wave: 'Vilnis {n} / {total}',
     roll: 'Ripošana',
     elixir: '{name} (atlikuši: {n})',
     elixirNext: 'Nākamais eliksīrs'
+  },
+  // ─── The fullscreen town map (#244) ───
+  townmap: {
+    title: 'Pilsētas karte',
+    close: 'Aizvērt karti',
+    hint: 'Pieskaries ikonai, lai redzētu, kas tas ir un ko dara.',
+    you: 'Tu esi šeit',
+    walk: 'Ej uz turieni',
+    role: { quest: 'Uzdevumu devējs', shop: 'Tirgotājs', smith: 'Kalējs', trainer: 'Klases skolotājs', healer: 'Dziednieks', alchemist: 'Alķīmiķis', gambler: 'Azartspēlmanis' },
+    about: {
+      teaches: 'Māca klasi {class}.',
+      teachesMany: 'Māca vairākas klases, kad to pārbaudījumi ir izturēti.',
+      sells: 'Pārdod: {slots}.',
+      plays: 'Spēlē: {game}.',
+      quest: 'Viņam ir uzdevums tev. Parunā ar viņu, lai to pieņemtu.',
+      healer: 'Atjauno tavu veselību.',
+      alchemist: 'Vāra dzērienus un eliksīrus.'
+    }
   },
   menu: {
     map: 'Pasaules karte',
@@ -448,7 +468,7 @@ export default {
   },
   wanted: { title: "Meklēts" },
   tricks: { pot: "Pavāra katls dziedē bariņu. Vispirms apklusini pavāru!", lever: "Svira! Pavelc to, lai laukakmeņi ripo bariņam virsū.", gallery: "Katapultētāji uz sastatnēm, nesasniedzami! Pārgriez virves stabu, lai viņi nokristu." },
-  under: { goal: { corridor: "Seko tunelim un aizdedzini ugunskurus.", cart: "Turies! Grozi pa kreisi un pa labi, ripo pāri mucām un sliežu spraugām.", stash: "Kontrabandistu slēptuve. Uzmanies no spiediena plātnes!", warden: "Tuneļa sargs! Pievilini viņa urbi pie satrunējuša staba.", done: "Izeja ir vaļā." }, skip: "Izlaist", toast: { drop: "Būra grīda iebrūk: otrs lūkas!", purse: "Kontrabandistu maks: +{gold} zelta", out: "Tunelis iznāk zem Sanfordas kalēja darbnīcas." } },
+  under: { goal: { corridor: "Seko tunelim un aizdedzini ugunskurus.", ride: "Kāp priekšējā vagonetē un spied «Braukt»!", cart: "Turies! Sasveries pa kreisi vai pa labi, lai nākamajā pārmijā izvēlētos sliedi, un pārlec mucām un spraugām.", stash: "Kontrabandistu slēptuve. Uzmanies no spiediena plātnes!", thieves: "Zagļi! Viņi grib atgūt savu slēptuvi. Atvaldi tos!", warden: "Tuneļa sargs! Pievilini viņa urbi pie satrunējuša staba.", done: "Izeja ir vaļā." }, ride: "Braukt", skip: "Izlaist", skipAsk: "Vai tiešām vēlies izlaist cīņu ar {boss} un laupījumu?", skipBoss: "bosu", toast: { drop: "Būra grīda iebrūk: otrs lūkas!", purse: "Kontrabandistu maks: +{gold} zelta", out: "Tunelis iznāk zem Sanfordas kalēja darbnīcas." } },
   tusker: { hint: "Ievilini Taskera triecienu satrunējušā stabā!", crash: "Griesti sabrūk uz Karali!" },
   assault: {
     title: 'Alu vārtu aplenkums',
@@ -739,6 +759,7 @@ export default {
     known: 'Apgūts',
     none: 'Vēl nekas nav apgūts. Atrodi skolotāju pilsētā.',
     emptySlot: 'Tukša vieta {n}',
+    slotLocked: 'Slēgts: atveras {n}. līmenī',
     equip: 'Ielikt',
     remove: 'Izņemt',
     unmet: 'Tu vairs neatbilsti tās prasībām.',
@@ -7707,6 +7728,7 @@ export default {
     bombGoblin: "Bumbu goblins",
     shieldBrute: "Vairoga brutālis",
     tunnelWarden: "Tuneļa sargs",
+    cragMole: "Klinšu kurmis",
     mimic: "Mimiks",
     bandit: 'Laupītājs',
     banditArcher: 'Laupītājs loka šāvējs',

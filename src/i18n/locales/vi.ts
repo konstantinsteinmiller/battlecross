@@ -176,6 +176,7 @@ export default {
   },
   arena: {
     allWon: 'Mọi phần thưởng thần thoại đều là của bạn.',
+    needLevel: 'Phần thưởng cần cấp {n}: {item}',
     call: 'Câu chuyện đã kể xong. Giờ hãy chứng minh build của bạn: leo càng xa càng tốt, và giành những phần thưởng thần thoại mà không ai khác trao được cho bạn.',
     prize: '{item} là của bạn!',
     milestone: 'Đợt {n}!',
@@ -265,11 +266,30 @@ export default {
     bagHint: 'Mở túi và trang bị từ chân dung của bạn, giống như trong thị trấn!',
     bashStop: 'Chặn đòn tấn công bằng {skill}!',
     minimap: 'Bản đồ thị trấn: thầy dạy, thương nhân, thợ rèn và thầy thuốc',
+    minimapOpen: 'Mở bản đồ thị trấn toàn màn hình',
     groups: 'Đã hạ {n} trên {total} nhóm địch',
     wave: 'Đợt {n} / {total}',
     roll: 'Lăn',
     elixir: '{name} (còn {n})',
     elixirNext: 'Linh dược kế tiếp'
+  },
+  // ─── The fullscreen town map (#244) ───
+  townmap: {
+    title: 'Bản đồ thị trấn',
+    close: 'Đóng bản đồ',
+    hint: 'Chạm vào biểu tượng để xem đó là ai và họ làm gì.',
+    you: 'Bạn ở đây',
+    walk: 'Đưa tôi đến đó',
+    role: { quest: 'Người giao nhiệm vụ', shop: 'Thương nhân', smith: 'Thợ rèn', trainer: 'Thầy dạy lớp', healer: 'Thầy chữa bệnh', alchemist: 'Nhà giả kim', gambler: 'Con bạc' },
+    about: {
+      teaches: 'Dạy lớp {class}.',
+      teachesMany: 'Dạy nhiều lớp khi đã vượt qua các thử thách của chúng.',
+      sells: 'Bán: {slots}.',
+      plays: 'Chơi: {game}.',
+      quest: 'Có một nhiệm vụ cho bạn. Nói chuyện để nhận.',
+      healer: 'Hồi phục sức khỏe của bạn.',
+      alchemist: 'Pha chế thuốc và tiên dược.'
+    }
   },
   menu: {
     map: 'Bản đồ thế giới',
@@ -448,7 +468,7 @@ export default {
   },
   wanted: { title: "Truy nã" },
   tricks: { pot: "Nồi của đầu bếp chữa lành cả bầy. Hãy hạ đầu bếp trước!", lever: "Một cần gạt! Kéo nó để lăn những tảng đá vào bầy.", gallery: "Xạ thủ ná cao su trên giàn giáo, ngoài tầm với! Cắt dây ở cột để hạ họ xuống." },
-  under: { goal: { corridor: "Đi theo đường hầm và thắp các chậu lửa.", cart: "Bám chặt! Lái sang trái phải, lăn qua thùng và khoảng trống trên đường ray.", stash: "Kho giấu của bọn buôn lậu. Coi chừng tấm áp lực!", warden: "Người Gác Hầm! Dụ mũi khoan của hắn vào một cột mục.", done: "Lối ra đã mở." }, skip: "Bỏ qua", toast: { drop: "Sàn lồng sập xuống: cửa sập thứ hai!", purse: "Túi tiền của bọn buôn lậu: +{gold} vàng", out: "Đường hầm thông ra dưới lò rèn ở Sunford." } },
+  under: { goal: { corridor: "Đi theo đường hầm và thắp các chậu lửa.", ride: "Leo lên toa xe đầu và nhấn Lên xe!", cart: "Bám chắc! Nghiêng trái hoặc phải để chọn đường ray ở ghi tiếp theo, và nhảy qua thùng và chỗ hở.", stash: "Kho giấu của bọn buôn lậu. Coi chừng tấm áp lực!", thieves: "Trộm! Chúng muốn lấy lại chỗ cất giấu. Đánh lui chúng!", warden: "Người Gác Hầm! Dụ mũi khoan của hắn vào một cột mục.", done: "Lối ra đã mở." }, ride: "Lên xe", skip: "Bỏ qua", skipAsk: "Bạn thật sự muốn bỏ qua trận đấu với {boss} và chiến lợi phẩm?", skipBoss: "trùm", toast: { drop: "Sàn lồng sập xuống: cửa sập thứ hai!", purse: "Túi tiền của bọn buôn lậu: +{gold} vàng", out: "Đường hầm thông ra dưới lò rèn ở Sunford." } },
   tusker: { hint: "Dụ cú húc của Tusker vào một cột mục!", crash: "Mái nhà sập xuống đầu Nhà Vua!" },
   assault: {
     title: 'Vây hãm cổng Hang động',
@@ -739,6 +759,7 @@ export default {
     known: 'Đã học',
     none: 'Chưa học được gì. Hãy tìm người huấn luyện trong thị trấn.',
     emptySlot: 'Ô trống {n}',
+    slotLocked: 'Đã khóa: mở ở cấp {n}',
     equip: 'Gắn vào',
     remove: 'Gỡ ra',
     unmet: 'Bạn không còn đáp ứng yêu cầu của nó.',
@@ -7632,6 +7653,7 @@ export default {
     bombGoblin: "Goblin bom",
     shieldBrute: "Lực sĩ khiên",
     tunnelWarden: "Người Gác Hầm",
+    cragMole: "Chuột chũi đá",
     mimic: "Mimic",
     bandit: 'Thổ Phỉ',
     banditArcher: 'Cung Thủ Thổ Phỉ',

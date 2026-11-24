@@ -176,6 +176,7 @@ export default {
   },
   arena: {
     allWon: '所有神話獎品都歸你了。',
+    needLevel: '獎勵需要等級 {n}：{item}',
     call: '故事已經說完。現在證明你的配置吧：盡你所能往上爬，贏得別處無人能給你的神話獎品。',
     prize: '{item}歸你了！',
     milestone: '第{n}波！',
@@ -265,11 +266,30 @@ export default {
     bagHint: '像在城鎮裡一樣，點擊你的肖像就能打開背包和裝備！',
     bashStop: '用{skill}打斷攻擊！',
     minimap: '城鎮地圖：導師、商人、鐵匠與治療師',
+    minimapOpen: '開啟完整城鎮地圖',
     groups: '已擊敗 {n}/{total} 群敵人',
     wave: '第 {n} / {total} 波',
     roll: '翻滾',
     elixir: '{name}（剩 {n} 瓶）',
     elixirNext: '下一種靈藥'
+  },
+  // ─── The fullscreen town map (#244) ───
+  townmap: {
+    title: '城鎮地圖',
+    close: '關閉地圖',
+    hint: '點選圖示，查看對方是誰、做什麼。',
+    you: '你在這裡',
+    walk: '帶我過去',
+    role: { quest: '任務發布者', shop: '商人', smith: '鐵匠', trainer: '職業導師', healer: '治療師', alchemist: '煉金術師', gambler: '賭徒' },
+    about: {
+      teaches: '教授{class}職業。',
+      teachesMany: '通過試煉後可教授多個職業。',
+      sells: '販售：{slots}。',
+      plays: '玩：{game}。',
+      quest: '有任務交給你。與他交談即可接下。',
+      healer: '恢復你的生命值。',
+      alchemist: '調製藥水與靈藥。'
+    }
   },
   menu: {
     map: '世界地圖',
@@ -448,7 +468,7 @@ export default {
   },
   wanted: { title: "通緝" },
   tricks: { pot: "廚子的湯鍋會替整群怪物療傷。先讓廚子閉嘴！", lever: "有個拉桿！拉下去，讓巨石滾向怪群。", gallery: "彈弓手站在鷹架上，打不到！切斷繩柱就能讓他們摔下來。" },
-  under: { goal: { corridor: "沿著隧道前進，點燃火盆。", cart: "抓緊！左右操控，翻滾越過木桶與軌道缺口。", stash: "走私客的藏寶室。小心壓力板！", warden: "隧道守衛！引誘他的鑽頭撞上腐朽的柱子。", done: "出路已開啟。" }, skip: "跳過", toast: { drop: "籠子的地板塌了：第二道活板門！", purse: "走私客的錢袋：+{gold} 金幣", out: "隧道在桑福德的鐵匠鋪下方出口。" } },
+  under: { goal: { corridor: "沿著隧道前進，點燃火盆。", ride: "爬上最前面的礦車並按下「乘坐」！", cart: "抓緊了！向左或向右傾身，在下一個道岔選擇軌道，並跳過木桶與缺口。", stash: "走私客的藏寶室。小心壓力板！", thieves: "盜賊來了！他們想奪回藏寶。擊退他們！", warden: "隧道守衛！引誘他的鑽頭撞上腐朽的柱子。", done: "出路已開啟。" }, ride: "乘坐", skip: "跳過", skipAsk: "真的要跳過{boss}戰和戰利品嗎？", skipBoss: "首領", toast: { drop: "籠子的地板塌了：第二道活板門！", purse: "走私客的錢袋：+{gold} 金幣", out: "隧道在桑福德的鐵匠鋪下方出口。" } },
   tusker: { hint: "引誘塔斯克的衝撞撞上腐朽的柱子！", crash: "屋頂砸在國王身上！" },
   assault: {
     title: '洞窟城門攻防戰',
@@ -739,6 +759,7 @@ export default {
     known: '已學會',
     none: '還沒學會任何技能。到城鎮裡找導師吧。',
     emptySlot: '空欄位 {n}',
+    slotLocked: '未解鎖：{n}級開啟',
     equip: '裝上',
     remove: '卸下',
     unmet: '你已不符合它的需求。',
@@ -7632,6 +7653,7 @@ export default {
     bombGoblin: "炸彈哥布林",
     shieldBrute: "盾牌蠻漢",
     tunnelWarden: "隧道守衛",
+    cragMole: "岩鼴",
     mimic: "擬態怪",
     bandit: '盜賊',
     banditArcher: '盜賊弓手',

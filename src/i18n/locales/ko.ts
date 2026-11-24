@@ -176,6 +176,7 @@ export default {
   },
   arena: {
     allWon: '모든 신화 보상을 획득했다.',
+    needLevel: '보상은 레벨 {n}부터: {item}',
     call: '이야기는 끝났다. 이제 네 빌드를 증명해라: 최대한 높이 올라가, 누구도 줄 수 없는 신화 보상을 손에 넣어라.',
     prize: '{item} 획득!',
     milestone: '{n}웨이브!',
@@ -265,11 +266,30 @@ export default {
     bagHint: '마을에서처럼 초상화로 가방과 장비를 열 수 있어요!',
     bashStop: '{skill}(으)로 공격을 끊어라!',
     minimap: '마을 지도: 스승, 상인, 대장장이, 치유사',
+    minimapOpen: '전체 마을 지도 열기',
     groups: '적 무리 {n}/{total} 처치',
     wave: '웨이브 {n} / {total}',
     roll: '구르기',
     elixir: '{name} ({n}개 남음)',
     elixirNext: '다음 엘릭서'
+  },
+  // ─── The fullscreen town map (#244) ───
+  townmap: {
+    title: '마을 지도',
+    close: '지도 닫기',
+    hint: '아이콘을 눌러 누구인지, 무엇을 하는지 확인하세요.',
+    you: '현재 위치',
+    walk: '그곳으로 걸어가기',
+    role: { quest: '퀘스트 의뢰인', shop: '상인', smith: '대장장이', trainer: '직업 스승', healer: '치유사', alchemist: '연금술사', gambler: '도박사' },
+    about: {
+      teaches: '{class} 직업을 가르칩니다.',
+      teachesMany: '시련을 통과하면 여러 직업을 가르칩니다.',
+      sells: '판매: {slots}.',
+      plays: '게임: {game}.',
+      quest: '당신에게 맡길 일이 있습니다. 말을 걸어 받아 보세요.',
+      healer: '체력을 회복해 줍니다.',
+      alchemist: '물약과 영약을 만듭니다.'
+    }
   },
   menu: {
     map: '월드맵',
@@ -448,7 +468,7 @@ export default {
   },
   wanted: { title: "현상 수배" },
   tricks: { pot: "요리사의 솥이 무리를 치유한다. 먼저 요리사를 조용히 시켜라!", lever: "레버다! 당기면 바위가 무리 위로 굴러간다.", gallery: "비계 위의 투석병은 닿지 않는다! 밧줄 기둥을 끊어 떨어뜨려라." },
-  under: { goal: { corridor: "터널을 따라가며 화로에 불을 붙여라.", cart: "꽉 잡아! 좌우로 조종하고, 통과 레일 틈 위를 굴러 넘어라.", stash: "밀수업자의 은신처. 압력판을 조심해!", warden: "터널 감시자! 그의 드릴을 썩은 기둥으로 유인해라.", done: "출구가 열렸다." }, skip: "건너뛰기", toast: { drop: "우리 바닥이 꺼진다: 두 번째 함정 문이다!", purse: "밀수업자의 주머니: +{gold} 골드", out: "터널은 선퍼드의 대장간 아래로 이어진다." } },
+  under: { goal: { corridor: "터널을 따라가며 화로에 불을 붙여라.", ride: "맨 앞 수레에 올라타 «탑승»을 눌러라!", cart: "꽉 잡아라! 좌우로 기울여 다음 분기점에서 선로를 고르고, 통과 선로의 틈은 뛰어넘어라.", stash: "밀수업자의 은신처. 압력판을 조심해!", thieves: "도둑이다! 숨겨둔 보물을 되찾으러 왔다. 물리쳐라!", warden: "터널 감시자! 그의 드릴을 썩은 기둥으로 유인해라.", done: "출구가 열렸다." }, ride: "탑승", skip: "건너뛰기", skipAsk: "정말 {boss} 전투와 전리품을 건너뛰시겠어요?", skipBoss: "보스", toast: { drop: "우리 바닥이 꺼진다: 두 번째 함정 문이다!", purse: "밀수업자의 주머니: +{gold} 골드", out: "터널은 선퍼드의 대장간 아래로 이어진다." } },
   tusker: { hint: "터스커의 돌진을 썩은 기둥으로 유인하라!", crash: "천장이 왕 위로 무너진다!" },
   assault: {
     title: '동굴 성문 공성전',
@@ -739,6 +759,7 @@ export default {
     known: '배움',
     none: '아직 배운 것이 없다. 마을에서 스승을 찾아보자.',
     emptySlot: '빈 슬롯 {n}',
+    slotLocked: '잠김: 레벨 {n}에서 열림',
     equip: '장착',
     remove: '해제',
     unmet: '더 이상 요구 조건을 충족하지 못한다.',
@@ -7632,6 +7653,7 @@ export default {
     bombGoblin: "폭탄 고블린",
     shieldBrute: "방패 투사",
     tunnelWarden: "터널 감시자",
+    cragMole: "바위 두더지",
     mimic: "미믹",
     bandit: '도적',
     banditArcher: '도적 궁수',

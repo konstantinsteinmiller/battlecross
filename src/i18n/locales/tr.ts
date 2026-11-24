@@ -176,6 +176,7 @@ export default {
   },
   arena: {
     allWon: 'Tüm mitik ödüller artık senin.',
+    needLevel: 'Ödül için seviye {n} gerekir: {item}',
     call: 'Hikâye anlatıldı. Şimdi build’ini kanıtla: tırmanabildiğin kadar yükseğe tırman ve başka kimsenin veremeyeceği mitik ödülleri kazan.',
     prize: '{item} artık senin!',
     milestone: 'Dalga {n}!',
@@ -265,11 +266,30 @@ export default {
     bagHint: 'Çantanı ve teçhizatını portrenden aç, tıpkı şehirdeki gibi!',
     bashStop: 'Saldırıyı {skill} ile durdur!',
     minimap: 'Kasaba haritası: ustalar, tüccarlar, demirciler ve şifacılar',
+    minimapOpen: 'Tam şehir haritasını aç',
     groups: '{total} düşman grubundan {n} tanesi yenildi',
     wave: 'Dalga {n} / {total}',
     roll: 'Yuvarlan',
     elixir: '{name} ({n} kaldı)',
     elixirNext: 'Sonraki eliksir'
+  },
+  // ─── The fullscreen town map (#244) ───
+  townmap: {
+    title: 'Şehir haritası',
+    close: 'Haritayı kapat',
+    hint: 'Kim olduğunu ve ne yaptığını görmek için bir simgeye dokun.',
+    you: 'Buradasın',
+    walk: 'Beni oraya götür',
+    role: { quest: 'Görev veren', shop: 'Tüccar', smith: 'Demirci', trainer: 'Sınıf öğretmeni', healer: 'Şifacı', alchemist: 'Simyacı', gambler: 'Kumarbaz' },
+    about: {
+      teaches: '{class} sınıfını öğretir.',
+      teachesMany: 'Sınavları geçildiğinde birkaç sınıf öğretir.',
+      sells: 'Satar: {slots}.',
+      plays: 'Oynar: {game}.',
+      quest: 'Senin için bir görevi var. Almak için konuş.',
+      healer: 'Sağlığını geri getirir.',
+      alchemist: 'İksirler ve eliksirler hazırlar.'
+    }
   },
   menu: {
     map: 'Dünya haritası',
@@ -448,7 +468,7 @@ export default {
   },
   wanted: { title: "Aranıyor" },
   tricks: { pot: "Aşçının kazanı çeteyi iyileştiriyor. Önce aşçıyı sustur!", lever: "Bir kol! Çek, kayalar çetenin üstüne yuvarlansın.", gallery: "Askıdaki sapancılar ulaşılmaz! Onları düşürmek için ip direğini kes." },
-  under: { goal: { corridor: "Tüneli izle ve mangalları yak.", cart: "Tutun! Sağa sola yönlendir, fıçıların ve ray boşluklarının üstünden yuvarlan.", stash: "Kaçakçıların deposu. Basınç plakasına dikkat!", warden: "Tünel Bekçisi! Matkabını çürük bir direğe çek.", done: "Çıkış yolu açık." }, skip: "Atla", toast: { drop: "Kafesin zemini çöküyor: ikinci tuzak kapağı!", purse: "Kaçakçıların kesesi: +{gold} altın", out: "Tünel, Sunford'daki demirci dükkânının altından çıkıyor." } },
+  under: { goal: { corridor: "Tüneli izle ve mangalları yak.", ride: "Öndeki vagona bin ve Bin düğmesine bas!", cart: "Sıkı tutun! Bir sonraki makasta hattı seçmek için sola ya da sağa yaslan, fıçıların ve boşlukların üzerinden zıpla.", stash: "Kaçakçıların deposu. Basınç plakasına dikkat!", thieves: "Hırsızlar! Saklandıkları yeri geri istiyorlar. Onları püskürt!", warden: "Tünel Bekçisi! Matkabını çürük bir direğe çek.", done: "Çıkış yolu açık." }, ride: "Bin", skip: "Atla", skipAsk: "{boss} savaşını ve ganimeti gerçekten atlamak istiyor musun?", skipBoss: "Boss", toast: { drop: "Kafesin zemini çöküyor: ikinci tuzak kapağı!", purse: "Kaçakçıların kesesi: +{gold} altın", out: "Tünel, Sunford'daki demirci dükkânının altından çıkıyor." } },
   tusker: { hint: "Tusker’ın hücumunu çürük bir direğe çek!", crash: "Tavan Kral’ın üstüne çöküyor!" },
   assault: {
     title: 'Mağaraların kapısının kuşatması',
@@ -739,6 +759,7 @@ export default {
     known: 'Öğrenilenler',
     none: 'Henüz bir şey öğrenilmedi. Bir kasabada eğitmen bul.',
     emptySlot: 'Boş yuva {n}',
+    slotLocked: 'Kilitli: {n}. seviyede açılır',
     equip: 'Yerleştir',
     remove: 'Çıkar',
     unmet: 'Artık gereksinimlerini karşılamıyorsun.',
@@ -7632,6 +7653,7 @@ export default {
     bombGoblin: "Bombacı Goblin",
     shieldBrute: "Kalkanlı Canavar",
     tunnelWarden: "Tünel Bekçisi",
+    cragMole: "Kaya Köstebeği",
     mimic: "Mimik",
     bandit: 'Haydut',
     banditArcher: 'Okçu Haydut',

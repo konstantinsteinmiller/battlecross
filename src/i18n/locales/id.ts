@@ -176,6 +176,7 @@ export default {
   },
   arena: {
     allWon: 'Semua hadiah mitis jadi milikmu.',
+    needLevel: 'Hadiah butuh level {n}: {item}',
     call: 'Kisahnya telah usai. Sekarang buktikan build-mu: naiklah sejauh mungkin, dan menangkan hadiah mitis yang tak bisa diberikan siapa pun.',
     prize: '{item} jadi milikmu!',
     milestone: 'Gelombang {n}!',
@@ -265,11 +266,30 @@ export default {
     bagHint: 'Buka tas dan perlengkapanmu dari potretmu, sama seperti di kota!',
     bashStop: 'Hentikan serangan dengan {skill}!',
     minimap: 'Peta kota: guru, pedagang, pandai besi, dan tabib',
+    minimapOpen: 'Buka peta kota penuh',
     groups: '{n} dari {total} kelompok musuh dikalahkan',
     wave: 'Gelombang {n} / {total}',
     roll: 'Guling',
     elixir: '{name} (sisa {n})',
     elixirNext: 'Eliksir berikutnya'
+  },
+  // ─── The fullscreen town map (#244) ───
+  townmap: {
+    title: 'Peta kota',
+    close: 'Tutup peta',
+    hint: 'Ketuk ikon untuk melihat siapa dia dan apa yang dilakukannya.',
+    you: 'Kamu di sini',
+    walk: 'Antar aku ke sana',
+    role: { quest: 'Pemberi misi', shop: 'Pedagang', smith: 'Pandai besi', trainer: 'Guru kelas', healer: 'Penyembuh', alchemist: 'Alkemis', gambler: 'Penjudi' },
+    about: {
+      teaches: 'Mengajarkan kelas {class}.',
+      teachesMany: 'Mengajarkan beberapa kelas setelah ujiannya lulus.',
+      sells: 'Menjual: {slots}.',
+      plays: 'Memainkan: {game}.',
+      quest: 'Punya tugas untukmu. Bicaralah untuk menerimanya.',
+      healer: 'Memulihkan kesehatanmu.',
+      alchemist: 'Meracik ramuan dan eliksir.'
+    }
   },
   menu: {
     map: 'Peta dunia',
@@ -448,7 +468,7 @@ export default {
   },
   wanted: { title: "Dicari" },
   tricks: { pot: "Panci sang juru masak menyembuhkan gerombolan. Bungkam dulu juru masaknya!", lever: "Tuas! Tarik agar batu-batu besar menggelinding ke gerombolan.", gallery: "Penembak ketapel di perancah, di luar jangkauan! Putuskan tiang talinya agar mereka jatuh." },
-  under: { goal: { corridor: "Ikuti terowongan dan nyalakan tungku api.", cart: "Berpeganglah! Belok kiri dan kanan, berguling melewati tong dan celah rel.", stash: "Gudang rahasia para penyelundup. Awas pelat tekan!", warden: "Penjaga Terowongan! Pancing bornya ke tiang yang lapuk.", done: "Jalan keluar terbuka." }, skip: "Lewati", toast: { drop: "Lantai sangkar runtuh: pintu jebakan kedua!", purse: "Kantong para penyelundup: +{gold} emas", out: "Terowongan keluar di bawah pandai besi Sunford." } },
+  under: { goal: { corridor: "Ikuti terowongan dan nyalakan tungku api.", ride: "Naiki gerbong terdepan dan tekan Naik!", cart: "Pegangan! Condongkan badan ke kiri atau kanan untuk memilih jalur di wesel berikutnya, dan lompati tong serta celah.", stash: "Gudang rahasia para penyelundup. Awas pelat tekan!", thieves: "Pencuri! Mereka ingin persembunyiannya kembali. Usir mereka!", warden: "Penjaga Terowongan! Pancing bornya ke tiang yang lapuk.", done: "Jalan keluar terbuka." }, ride: "Naik", skip: "Lewati", skipAsk: "Yakin ingin melewati pertarungan {boss} dan jarahan?", skipBoss: "bos", toast: { drop: "Lantai sangkar runtuh: pintu jebakan kedua!", purse: "Kantong para penyelundup: +{gold} emas", out: "Terowongan keluar di bawah pandai besi Sunford." } },
   tusker: { hint: "Pancing serudukan Tusker ke tiang yang lapuk!", crash: "Atap runtuh menimpa Sang Raja!" },
   assault: {
     title: 'Pengepungan gerbang Gua',
@@ -739,6 +759,7 @@ export default {
     known: 'Dipelajari',
     none: 'Belum ada yang dipelajari. Cari pelatih di kota.',
     emptySlot: 'Slot kosong {n}',
+    slotLocked: 'Terkunci: terbuka di level {n}',
     equip: 'Pasang',
     remove: 'Lepas',
     unmet: 'Kamu tidak lagi memenuhi syaratnya.',
@@ -7632,6 +7653,7 @@ export default {
     bombGoblin: "Goblin Bom",
     shieldBrute: "Brutal Berperisai",
     tunnelWarden: "Penjaga Terowongan",
+    cragMole: "Tikus Tanah Karang",
     mimic: "Mimik",
     bandit: 'Bandit',
     banditArcher: 'Bandit Pemanah',

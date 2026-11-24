@@ -176,6 +176,7 @@ export default {
   },
   arena: {
     allWon: 'Visi mitiniai prizai – tavo.',
+    needLevel: 'Prizui reikia {n} lygio: {item}',
     call: 'Istorija papasakota. Dabar įrodyk savo buildą: kilk kuo aukščiau ir laimėk mitinius prizus, kurių niekas kitas tau neduos.',
     prize: '{item} – tavo!',
     milestone: 'Banga {n}!',
@@ -265,11 +266,30 @@ export default {
     bagHint: 'Atidaryk kuprinę ir įrangą per savo portretą, kaip mieste!',
     bashStop: 'Sustabdyk ataką su {skill}!',
     minimap: 'Miesto žemėlapis: mokytojai, pirkliai, kalviai ir gydytojai',
+    minimapOpen: 'Atidaryti visą miesto žemėlapį',
     groups: 'Įveikta priešų grupių: {n} iš {total}',
     wave: 'Banga {n} / {total}',
     roll: 'Riedėjimas',
     elixir: '{name} (liko: {n})',
     elixirNext: 'Kitas nuoviras'
+  },
+  // ─── The fullscreen town map (#244) ───
+  townmap: {
+    title: 'Miesto žemėlapis',
+    close: 'Uždaryti žemėlapį',
+    hint: 'Palieskite piktogramą, kad pamatytumėte, kas tai ir ką veikia.',
+    you: 'Jūs esate čia',
+    walk: 'Nueiti ten',
+    role: { quest: 'Užduočių davėjas', shop: 'Prekeivis', smith: 'Kalvis', trainer: 'Klasės mokytojas', healer: 'Gydytojas', alchemist: 'Alchemikas', gambler: 'Lošėjas' },
+    about: {
+      teaches: 'Moko {class} klasės.',
+      teachesMany: 'Moko kelių klasių, kai išlaikomi jų išbandymai.',
+      sells: 'Parduoda: {slots}.',
+      plays: 'Žaidžia: {game}.',
+      quest: 'Turi jums užduotį. Pakalbėkite su juo, kad ją priimtumėte.',
+      healer: 'Atkuria jūsų sveikatą.',
+      alchemist: 'Verda eliksyrus ir gėrimus.'
+    }
   },
   menu: {
     map: 'Žemėlapis',
@@ -448,7 +468,7 @@ export default {
   },
   wanted: { title: "Ieškomas" },
   tricks: { pot: "Virėjo puodas gydo gaują. Pirmiausia nutildyk virėją!", lever: "Svirtis! Patraukk, ir riedulių ritinys nusirita ant gaujos.", gallery: "Svaidytuvininkai ant pastolių, nepasiekiami! Perpjauk virvės stulpą, kad jie nukristų." },
-  under: { goal: { corridor: "Sek tunelį ir uždek žarijų dubenis.", cart: "Laikykis! Sukis kairėn ir dešinėn, perriedėk statines ir bėgių tarpus.", stash: "Kontrabandininkų slėptuvė. Saugokis spaudimo plokštės!", warden: "Tunelio sargas! Privilioti jo grąžtą į supuvusį stulpą.", done: "Kelias laukan atviras." }, skip: "Praleisti", toast: { drop: "Narvo grindys įlūžta: antras liukas!", purse: "Kontrabandininkų piniginė: +{gold} aukso", out: "Tunelis išeina po Sunfordo kalve." } },
+  under: { goal: { corridor: "Sek tunelį ir uždek žarijų dubenis.", ride: "Įlipk į priekinį vagonėlį ir spausk „Važiuoti“!", cart: "Laikykis! Palinkęs į kairę ar dešinę, ties kita rodykle pasirink kelią ir peršok statines bei properšas.", stash: "Kontrabandininkų slėptuvė. Saugokis spaudimo plokštės!", thieves: "Vagys! Jie nori atsiimti savo slėptuvę. Atrėmk juos!", warden: "Tunelio sargas! Privilioti jo grąžtą į supuvusį stulpą.", done: "Kelias laukan atviras." }, ride: "Važiuoti", skip: "Praleisti", skipAsk: "Ar tikrai nori praleisti kovą su {boss} ir grobį?", skipBoss: "bosu", toast: { drop: "Narvo grindys įlūžta: antras liukas!", purse: "Kontrabandininkų piniginė: +{gold} aukso", out: "Tunelis išeina po Sunfordo kalve." } },
   tusker: { hint: "Privilioti Tuskerio šuolį į supuvusį stulpą!", crash: "Lubos griūva ant Karaliaus!" },
   assault: {
     title: 'Urvų vartų apgultis',
@@ -739,6 +759,7 @@ export default {
     known: 'Išmokta',
     none: 'Dar nieko neišmokta. Susirask mokytoją mieste.',
     emptySlot: 'Tuščia vieta {n}',
+    slotLocked: 'Užrakinta: atsidaro {n} lygyje',
     equip: 'Įdėti',
     remove: 'Išimti',
     unmet: 'Nebeatitinki jo reikalavimų.',
@@ -7694,6 +7715,7 @@ export default {
     bombGoblin: "Goblinas bombonešis",
     shieldBrute: "Skydo brutas",
     tunnelWarden: "Tunelio sargas",
+    cragMole: "Uolų kurmis",
     mimic: "Mimikas",
     bandit: 'Banditas',
     banditArcher: 'Banditas lankininkas',

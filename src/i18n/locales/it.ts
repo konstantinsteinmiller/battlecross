@@ -176,6 +176,7 @@ export default {
   },
   arena: {
     allWon: 'Tutti i premi mitici sono tuoi.',
+    needLevel: 'Il premio richiede il livello {n}: {item}',
     call: 'La storia è raccontata. Ora dimostra il valore della tua build: sali più in alto che puoi e vinci i premi mitici che nessun altro può darti.',
     prize: 'Premio conquistato: {item}!',
     milestone: 'Ondata {n}!',
@@ -265,11 +266,30 @@ export default {
     bagHint: 'Apri zaino ed equipaggiamento dal tuo ritratto, proprio come in città!',
     bashStop: "Interrompi l'attacco con {skill}!",
     minimap: 'Mappa della città: maestri, mercanti, fabbri e guaritori',
+    minimapOpen: 'Apri la mappa completa della città',
     groups: '{n} gruppi di nemici sconfitti su {total}',
     wave: 'Ondata {n} / {total}',
     roll: 'Rotolata',
     elixir: '{name} (ne restano {n})',
     elixirNext: 'Elisir successivo'
+  },
+  // ─── The fullscreen town map (#244) ───
+  townmap: {
+    title: 'Mappa della città',
+    close: 'Chiudi la mappa',
+    hint: 'Tocca un’icona per vedere chi è e che cosa fa.',
+    you: 'Sei qui',
+    walk: 'Portami lì',
+    role: { quest: 'Assegna missioni', shop: 'Mercante', smith: 'Fabbro', trainer: 'Maestro di classe', healer: 'Guaritore', alchemist: 'Alchimista', gambler: 'Giocatore' },
+    about: {
+      teaches: 'Insegna la classe {class}.',
+      teachesMany: 'Insegna più classi una volta superate le loro prove.',
+      sells: 'Vende: {slots}.',
+      plays: 'Gioca a: {game}.',
+      quest: 'Ha un compito per te. Parlagli per accettarlo.',
+      healer: 'Ripristina la tua salute.',
+      alchemist: 'Prepara pozioni ed elisir.'
+    }
   },
   menu: {
     map: 'Mappa del mondo',
@@ -449,7 +469,7 @@ export default {
   },
   wanted: { title: "Ricercato" },
   tricks: { pot: "Il pentolone del cuoco cura il branco. Zittisci prima il cuoco!", lever: "Una leva! Tirala per far rotolare i massi sul branco.", gallery: "Frombolieri sull’impalcatura, fuori portata! Taglia la corda del palo per farli cadere." },
-  under: { goal: { corridor: "Segui il tunnel e accendi i bracieri.", cart: "Tieniti forte! Sterza a sinistra e a destra, rotola sopra barili e buchi nei binari.", stash: "Il nascondiglio dei contrabbandieri. Attento alla placca a pressione!", warden: "Il Guardiano del Tunnel! Attira il suo trapano contro un pilastro marcio.", done: "La via d'uscita è aperta." }, skip: "Salta", toast: { drop: "Il pavimento della gabbia cede: una seconda botola!", purse: "La borsa dei contrabbandieri: +{gold} oro", out: "Il tunnel esce sotto la fucina di Sunford." } },
+  under: { goal: { corridor: "Segui il tunnel e accendi i bracieri.", ride: "Sali sul vagone di testa e premi Sali!", cart: "Tieniti forte! Inclinati a sinistra o a destra per scegliere il binario al prossimo scambio e salta botti e buchi.", stash: "Il nascondiglio dei contrabbandieri. Attento alla placca a pressione!", thieves: "Ladri! Rivogliono il loro nascondiglio. Respingili!", warden: "Il Guardiano del Tunnel! Attira il suo trapano contro un pilastro marcio.", done: "La via d'uscita è aperta." }, ride: "Sali", skip: "Salta", skipAsk: "Vuoi davvero saltare lo scontro con il {boss} e il bottino?", skipBoss: "boss", toast: { drop: "Il pavimento della gabbia cede: una seconda botola!", purse: "La borsa dei contrabbandieri: +{gold} oro", out: "Il tunnel esce sotto la fucina di Sunford." } },
   tusker: { hint: "Attira la carica di Tusker contro un pilastro marcio!", crash: "Il soffitto crolla sul Re!" },
   assault: {
     title: 'Assedio alla porta delle Grotte',
@@ -740,6 +760,7 @@ export default {
     known: 'Apprese',
     none: 'Ancora niente di appreso. Trova un maestro in città.',
     emptySlot: 'Slot vuoto {n}',
+    slotLocked: 'Bloccato: si apre al livello {n}',
     equip: 'Assegna',
     remove: 'Rimuovi',
     unmet: 'Non ne soddisfi più i requisiti.',
@@ -7714,6 +7735,7 @@ export default {
     bombGoblin: "Goblin bomba",
     shieldBrute: "Bruto scudato",
     tunnelWarden: "Guardiano del Tunnel",
+    cragMole: "Talpa delle rocce",
     mimic: "Mimic",
     bandit: 'Bandito',
     banditArcher: 'Arciere bandito',

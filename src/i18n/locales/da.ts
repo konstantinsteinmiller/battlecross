@@ -176,6 +176,7 @@ export default {
   },
   arena: {
     allWon: 'Alle mytiske præmier er dine.',
+    needLevel: 'Præmien kræver niveau {n}: {item}',
     call: 'Historien er fortalt. Bevis nu dit build: klatr så højt du kan, og vind de mytiske præmier, ingen andre kan give dig.',
     prize: 'Du vandt {item}!',
     milestone: 'Bølge {n}!',
@@ -265,11 +266,30 @@ export default {
     bagHint: 'Åbn din taske og udrustning fra dit portræt, ligesom i byen!',
     bashStop: 'Stop angrebet med {skill}!',
     minimap: 'Bykort: lærere, handlende, smede og healere',
+    minimapOpen: 'Åbn hele bykortet',
     groups: '{n} af {total} fjendegrupper besejret',
     wave: 'Bølge {n} / {total}',
     roll: 'Undvigerulle',
     elixir: '{name} ({n} tilbage)',
     elixirNext: 'Næste eliksir'
+  },
+  // ─── The fullscreen town map (#244) ───
+  townmap: {
+    title: 'Bykort',
+    close: 'Luk kortet',
+    hint: 'Tryk på et ikon for at se, hvem det er, og hvad de gør.',
+    you: 'Du er her',
+    walk: 'Gå derhen',
+    role: { quest: 'Opgavegiver', shop: 'Handlende', smith: 'Smed', trainer: 'Klasselærer', healer: 'Healer', alchemist: 'Alkymist', gambler: 'Gambler' },
+    about: {
+      teaches: 'Underviser i klassen {class}.',
+      teachesMany: 'Underviser i flere klasser, når deres prøver er bestået.',
+      sells: 'Sælger: {slots}.',
+      plays: 'Spiller: {game}.',
+      quest: 'Har en opgave til dig. Tal med dem for at tage den.',
+      healer: 'Genopretter dit helbred.',
+      alchemist: 'Brygger eliksirer og drikke.'
+    }
   },
   menu: {
     map: 'Verdenskort',
@@ -448,7 +468,7 @@ export default {
   },
   wanted: { title: "Eftersøgt" },
   tricks: { pot: "Kokkens gryde heler flokken. Tag kokken først!", lever: "En arm! Træk i den, så vælter klipperne ned over flokken.", gallery: "Slyngekastere på stilladset, uden for rækkevidde! Skær rebstolpen over, så de falder ned." },
-  under: { goal: { corridor: "Følg tunnelen og tænd bækkenerne.", cart: "Hold fast! Styr til siden, rul over tønder og huller i skinnerne.", stash: "Smuglernes gemmested. Pas på trykpladen!", warden: "Tunnelvogteren! Lok hans bor ind i en rådden pille.", done: "Vejen ud er åben." }, skip: "Spring over", toast: { drop: "Burets gulv giver efter: endnu en faldlem!", purse: "Smuglernes pung: +{gold} guld", out: "Tunnelen kommer op under smedjen i Sunford." } },
+  under: { goal: { corridor: "Følg tunnelen og tænd bækkenerne.", ride: "Kravl op i den forreste vogn og tryk på Kør!", cart: "Hold fast! Læn dig til venstre eller højre for at vælge spor ved næste sporskifte, og hop over tønder og huller.", stash: "Smuglernes gemmested. Pas på trykpladen!", thieves: "Tyve! De vil have deres gemmested tilbage. Slå dem tilbage!", warden: "Tunnelvogteren! Lok hans bor ind i en rådden pille.", done: "Vejen ud er åben." }, ride: "Kør", skip: "Spring over", skipAsk: "Vil du virkelig springe kampen mod {boss} og byttet over?", skipBoss: "bossen", toast: { drop: "Burets gulv giver efter: endnu en faldlem!", purse: "Smuglernes pung: +{gold} guld", out: "Tunnelen kommer op under smedjen i Sunford." } },
   tusker: { hint: "Lok Tuskers anstormning ind i en rådden pille!", crash: "Loftet styrter ned over Kongen!" },
   assault: {
     title: 'Belejringen af Hulernes port',
@@ -690,7 +710,7 @@ export default {
     critDamage: 'Krit. skade',
     attackSpeed: 'Angrebsfart',
     moveSpeed: 'Løbefart',
-    cdr: 'Nedkøling −',
+    cdr: 'Kortere nedkøling',
     block: 'Blokering',
     dodge: 'Undvigelse',
     hpRegen: 'Liv / s'
@@ -739,6 +759,7 @@ export default {
     known: 'Lært',
     none: 'Intet lært endnu. Find en læremester i en by.',
     emptySlot: 'Tom plads {n}',
+    slotLocked: 'Låst: åbner på niveau {n}',
     equip: 'Sæt i',
     remove: 'Fjern',
     unmet: 'Du opfylder ikke længere kravene.',
@@ -7632,6 +7653,7 @@ export default {
     bombGoblin: "Bombegoblin",
     shieldBrute: "Skjoldbrutalist",
     tunnelWarden: "Tunnelvogter",
+    cragMole: "Klippemuldvarp",
     mimic: "Mimic",
     bandit: 'Bandit',
     banditArcher: 'Banditbueskytte',

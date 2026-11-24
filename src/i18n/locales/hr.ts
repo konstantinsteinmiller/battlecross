@@ -176,6 +176,7 @@ export default {
   },
   arena: {
     allWon: 'Sve mitske nagrade su tvoje.',
+    needLevel: 'Nagrada traži razinu {n}: {item}',
     call: 'Priča je ispričana. Sad dokaži svoj build: popni se koliko god možeš i osvoji mitske nagrade koje ti nitko drugi ne može dati.',
     prize: 'Nagrada osvojena: {item}!',
     milestone: 'Val {n}!',
@@ -265,11 +266,30 @@ export default {
     bagHint: 'Otvori torbu i opremu preko svog portreta, baš kao u gradu!',
     bashStop: 'Zaustavi napad s {skill}!',
     minimap: 'Karta grada: učitelji, trgovci, kovači i iscjelitelji',
+    minimapOpen: 'Otvori cijelu kartu grada',
     groups: 'Poražene skupine neprijatelja: {n} od {total}',
     wave: 'Val {n} / {total}',
     roll: 'Kotrljaj',
     elixir: '{name} (preostalo: {n})',
     elixirNext: 'Sljedeći eliksir'
+  },
+  // ─── The fullscreen town map (#244) ───
+  townmap: {
+    title: 'Karta grada',
+    close: 'Zatvori kartu',
+    hint: 'Dodirni ikonu da vidiš tko je to i što radi.',
+    you: 'Ti si ovdje',
+    walk: 'Odvedi me tamo',
+    role: { quest: 'Zadaje zadatke', shop: 'Trgovac', smith: 'Kovač', trainer: 'Učitelj klase', healer: 'Iscjelitelj', alchemist: 'Alkemičar', gambler: 'Kockar' },
+    about: {
+      teaches: 'Podučava klasu {class}.',
+      teachesMany: 'Podučava nekoliko klasa kad se prođu njihove kušnje.',
+      sells: 'Prodaje: {slots}.',
+      plays: 'Igra: {game}.',
+      quest: 'Ima zadatak za tebe. Razgovaraj s njim da ga preuzmeš.',
+      healer: 'Vraća ti zdravlje.',
+      alchemist: 'Priprema napitke i eliksire.'
+    }
   },
   menu: {
     map: 'Karta svijeta',
@@ -451,7 +471,7 @@ export default {
   },
   wanted: { title: "Traži se" },
   tricks: { pot: "Kuharov kotao liječi skupinu. Prvo ušutkaj kuhara!", lever: "Poluga! Povuci je da se gromade otkotrljaju na skupinu.", gallery: "Praćkaši na skeli, izvan dosega! Prereži uže na stupu da ih srušiš." },
-  under: { goal: { corridor: "Slijedi tunel i zapali žarišta.", cart: "Drži se! Skreći lijevo i desno, preskoči bačve i praznine u tračnicama.", stash: "Krijumčarska skrovišta. Pazi na tlačnu ploču!", warden: "Čuvar tunela! Namami njegovu bušilicu na trulo stupište.", done: "Izlaz je otvoren." }, skip: "Preskoči", toast: { drop: "Pod kaveza popušta: druga zamka!", purse: "Krijumčarska kesa: +{gold} zlata", out: "Tunel izlazi ispod kovačnice u Sunfordu." } },
+  under: { goal: { corridor: "Slijedi tunel i zapali žarišta.", ride: "Uđi u prednji vagon i pritisni Vozi!", cart: "Drži se! Nagni se ulijevo ili udesno da odabereš kolosijek na idućoj skretnici i preskoči bačve i rupe.", stash: "Krijumčarska skrovišta. Pazi na tlačnu ploču!", thieves: "Lopovi! Žele natrag svoje skrovište. Odbij ih!", warden: "Čuvar tunela! Namami njegovu bušilicu na trulo stupište.", done: "Izlaz je otvoren." }, ride: "Vozi", skip: "Preskoči", skipAsk: "Želiš li doista preskočiti borbu s {boss} i plijen?", skipBoss: "bossom", toast: { drop: "Pod kaveza popušta: druga zamka!", purse: "Krijumčarska kesa: +{gold} zlata", out: "Tunel izlazi ispod kovačnice u Sunfordu." } },
   tusker: { hint: "Namami Tuskerov juriš u trulo stupište!", crash: "Strop se ruši na Kralja!" },
   assault: {
     title: 'Opsada vrata Špilja',
@@ -742,6 +762,7 @@ export default {
     known: 'Naučeno',
     none: 'Još ništa nije naučeno. Pronađi učitelja u gradu.',
     emptySlot: 'Prazno mjesto {n}',
+    slotLocked: 'Zaključano: otvara se na razini {n}',
     equip: 'Postavi',
     remove: 'Ukloni',
     unmet: 'Više ne ispunjavaš njezine uvjete.',
@@ -7747,6 +7768,7 @@ export default {
     bombGoblin: "Goblin bombaš",
     shieldBrute: "Štitonoša",
     tunnelWarden: "Čuvar tunela",
+    cragMole: "Stjenovita krtica",
     mimic: "Mimik",
     bandit: 'Razbojnik',
     banditArcher: 'Razbojnik strijelac',

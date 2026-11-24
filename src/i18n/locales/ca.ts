@@ -176,6 +176,7 @@ export default {
   },
   arena: {
     allWon: 'Tots els premis mítics són teus.',
+    needLevel: 'El premi requereix el nivell {n}: {item}',
     call: 'La història ja s’ha explicat. Ara demostra el teu build: puja tan amunt com puguis i guanya els premis mítics que ningú més et pot donar.',
     prize: 'Premi aconseguit: {item}!',
     milestone: 'Onada {n}!',
@@ -265,11 +266,30 @@ export default {
     bagHint: "Obre la bossa i l'equipament des del teu retrat, com a la ciutat!",
     bashStop: "Atura l'atac amb {skill}!",
     minimap: 'Mapa del poble: mestres, comerciants, ferrers i curanderes',
+    minimapOpen: 'Obre el mapa complet de la vila',
     groups: '{n} de {total} grups enemics derrotats',
     wave: 'Onada {n} / {total}',
     roll: 'Voltereta',
     elixir: '{name} (en queden {n})',
     elixirNext: 'Elixir següent'
+  },
+  // ─── The fullscreen town map (#244) ───
+  townmap: {
+    title: 'Mapa de la vila',
+    close: 'Tanca el mapa',
+    hint: 'Toca una icona per veure qui és i què fa.',
+    you: 'Ets aquí',
+    walk: 'Porta-m’hi',
+    role: { quest: 'Encarregat de missions', shop: 'Comerciant', smith: 'Ferrer', trainer: 'Mestre de classe', healer: 'Sanador', alchemist: 'Alquimista', gambler: 'Jugador' },
+    about: {
+      teaches: 'Ensenya la classe {class}.',
+      teachesMany: 'Ensenya diverses classes un cop superades les proves.',
+      sells: 'Ven: {slots}.',
+      plays: 'Juga a: {game}.',
+      quest: 'Té una tasca per a tu. Parla-hi per acceptar-la.',
+      healer: 'Et restaura la salut.',
+      alchemist: 'Elabora pocions i èlixirs.'
+    }
   },
   menu: {
     map: 'Mapa del món',
@@ -449,7 +469,7 @@ export default {
   },
   wanted: { title: "Es busca" },
   tricks: { pot: "L’olla del cuiner cura la colla. Fes callar primer el cuiner!", lever: "Una palanca! Tira-hi per fer rodar els pedrusquets sobre la colla.", gallery: "Fonyadors a la bastida, fora d’abast! Talla la corda del pal per fer-los caure." },
-  under: { goal: { corridor: "Segueix el túnel i encén els braser.", cart: "Agafa't fort! Gira a esquerra i dreta, rodola sobre barrils i buits de via.", stash: "L'amagatall dels contrabandistes. Compte amb la placa de pressió!", warden: "El Guardià del Túnel! Fes que el seu trepant xoqui contra un pilar podrit.", done: "La sortida és oberta." }, skip: "Omet", toast: { drop: "El terra de la gàbia cedeix: una segona trapa!", purse: "La bossa dels contrabandistes: +{gold} d'or", out: "El túnel surt sota la farreria de Sunford." } },
+  under: { goal: { corridor: "Segueix el túnel i encén els braser.", ride: "Puja al vagó del davant i prem «Pujar»!", cart: "Agafa’t fort! Inclina’t a l’esquerra o a la dreta per triar via a la propera agulla, i salta barrils i buits.", stash: "L'amagatall dels contrabandistes. Compte amb la placa de pressió!", thieves: "Lladres! Volen recuperar el seu amagatall. Rebutja’ls!", warden: "El Guardià del Túnel! Fes que el seu trepant xoqui contra un pilar podrit.", done: "La sortida és oberta." }, ride: "Pujar", skip: "Omet", skipAsk: "De debò vols saltar-te el combat contra el {boss} i el botí?", skipBoss: "cap", toast: { drop: "El terra de la gàbia cedeix: una segona trapa!", purse: "La bossa dels contrabandistes: +{gold} d'or", out: "El túnel surt sota la farreria de Sunford." } },
   tusker: { hint: "Atrau la càrrega de Tusker cap a un pilar podrit!", crash: "El sostre s’enfonsa sobre el Rei!" },
   assault: {
     title: 'Setge de la porta dels Caus',
@@ -740,6 +760,7 @@ export default {
     known: 'Apreses',
     none: 'Encara no has après res. Busca un mestre en una vila.',
     emptySlot: 'Ranura buida {n}',
+    slotLocked: 'Bloquejat: s’obre al nivell {n}',
     equip: 'Assigna',
     remove: 'Treu',
     unmet: 'Ja no en compleixes els requisits.',
@@ -7681,6 +7702,7 @@ export default {
     bombGoblin: "Goblin bomba",
     shieldBrute: "Bruta escut",
     tunnelWarden: "Guardià del Túnel",
+    cragMole: "Talp de roca",
     mimic: "Mímic",
     bandit: 'Bandit',
     banditArcher: 'Bandit Arquer',

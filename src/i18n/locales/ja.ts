@@ -176,6 +176,7 @@ export default {
   },
   arena: {
     allWon: 'ミシックの賞品をすべて手に入れた。',
+    needLevel: '報酬にはレベル{n}が必要：{item}',
     call: '物語は語り終えた。今こそビルドを証明しよう。どこまでも勝ち上がり、ここでしか手に入らないミシックの賞品を勝ち取れ。',
     prize: '{item}を手に入れた！',
     milestone: 'ウェーブ{n}！',
@@ -265,11 +266,30 @@ export default {
     bagHint: '町と同じように、ポートレートからバッグと装備を開けるよ！',
     bashStop: '{skill}で攻撃を止めろ！',
     minimap: '町の地図：師匠、商人、鍛冶屋、癒し手',
+    minimapOpen: '町の全体マップを開く',
     groups: '敵グループ {n}/{total} 撃破',
     wave: 'ウェーブ {n} / {total}',
     roll: 'ローリング',
     elixir: '{name}（残り{n}個）',
     elixirNext: '次のエリクサー'
+  },
+  // ─── The fullscreen town map (#244) ───
+  townmap: {
+    title: '町マップ',
+    close: 'マップを閉じる',
+    hint: 'アイコンをタップすると、誰で何をしているかが分かります。',
+    you: '現在地',
+    walk: 'そこへ歩く',
+    role: { quest: 'クエスト依頼人', shop: '商人', smith: '鍛冶屋', trainer: 'クラスの師匠', healer: '治療師', alchemist: '錬金術師', gambler: 'ギャンブラー' },
+    about: {
+      teaches: '{class}クラスを教える。',
+      teachesMany: '試練を終えると複数のクラスを教える。',
+      sells: '販売：{slots}。',
+      plays: '遊ぶゲーム：{game}。',
+      quest: 'あなたへの頼みごとがある。話しかけて引き受けよう。',
+      healer: '体力を回復してくれる。',
+      alchemist: 'ポーションやエリクサーを調合する。'
+    }
   },
   menu: {
     map: 'ワールドマップ',
@@ -448,7 +468,7 @@ export default {
   },
   wanted: { title: "お尋ね者" },
   tricks: { pot: "料理人の鍋が群れを癒やしている。まず料理人を黙らせろ！", lever: "レバーだ！ 引いて、岩を群れの上に転がせ。", gallery: "足場の上のスリング兵は手が届かない！ ロープの柱を切って落とせ。" },
-  under: { goal: { corridor: "トンネルを進み、かがり火に火を灯せ。", cart: "つかまれ！ 左右に操作して、樽やレールの切れ目を転がって越えろ。", stash: "密輸業者の隠し部屋。感圧板に気をつけろ！", warden: "トンネルの番人！ ドリルを腐った柱に誘い込め。", done: "出口が開いた。" }, skip: "スキップ", toast: { drop: "檻の床が崩れた。二つ目の落とし戸だ！", purse: "密輸業者の財布：+{gold} ゴールド", out: "トンネルはサンフォードの鍛冶屋の下に出る。" } },
+  under: { goal: { corridor: "トンネルを進み、かがり火に火を灯せ。", ride: "先頭のトロッコに乗り込み、「乗る」を押せ！", cart: "つかまれ！ 左右に体を傾けて次の分岐で線路を選び、樽やレールの切れ目はジャンプで越えろ。", stash: "密輸業者の隠し部屋。感圧板に気をつけろ！", thieves: "盗賊だ！隠し財宝を取り返しに来た。撃退しよう！", warden: "トンネルの番人！ ドリルを腐った柱に誘い込め。", done: "出口が開いた。" }, ride: "乗る", skip: "スキップ", skipAsk: "本当に{boss}戦と戦利品をスキップしますか？", skipBoss: "ボス", toast: { drop: "檻の床が崩れた。二つ目の落とし戸だ！", purse: "密輸業者の財布：+{gold} ゴールド", out: "トンネルはサンフォードの鍛冶屋の下に出る。" } },
   tusker: { hint: "タスカーの突進を、腐った柱へ誘い込め！", crash: "天井が王の上に崩れ落ちる！" },
   assault: {
     title: '洞窟の門の攻城戦',
@@ -739,6 +759,7 @@ export default {
     known: '習得済み',
     none: 'まだ何も覚えていない。町で師範を探そう。',
     emptySlot: '空きスロット{n}',
+    slotLocked: 'ロック中：レベル{n}で解放',
     equip: 'セット',
     remove: '外す',
     unmet: '必要条件を満たさなくなった。',
@@ -7632,6 +7653,7 @@ export default {
     bombGoblin: "爆弾ゴブリン",
     shieldBrute: "盾の大男",
     tunnelWarden: "トンネルの番人",
+    cragMole: "岩モグラ",
     mimic: "ミミック",
     bandit: '山賊',
     banditArcher: '山賊の弓兵',

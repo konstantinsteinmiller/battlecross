@@ -176,6 +176,7 @@ export default {
   },
   arena: {
     allWon: 'Barcha mifik sovrinlar endi sizniki.',
+    needLevel: 'Sovrin uchun {n}-daraja kerak: {item}',
     call: 'Hikoya aytib boʻlindi. Endi buildingni isbotla: qoʻlingdan kelgancha yuqoriga koʻtaril va hech kim bera olmaydigan mifik sovrinlarni yutib ol.',
     prize: '{item} endi sizniki!',
     milestone: 'Toʻlqin {n}!',
@@ -265,11 +266,30 @@ export default {
     bagHint: 'Sumka va jihozingni portretingdan och, xuddi shahardagidek!',
     bashStop: "Hujumni {skill} bilan to'xtat!",
     minimap: 'Shahar xaritasi: ustozlar, savdogarlar, temirchilar va tabiblar',
+    minimapOpen: 'Shaharning to‘liq xaritasini ochish',
     groups: '{total} ta dushman guruhidan {n} tasi yengildi',
     wave: 'Toʻlqin {n} / {total}',
     roll: 'Dumalash',
     elixir: '{name} ({n} ta qoldi)',
     elixirNext: 'Keyingi eliksir'
+  },
+  // ─── The fullscreen town map (#244) ───
+  townmap: {
+    title: 'Shahar xaritasi',
+    close: 'Xaritani yopish',
+    hint: 'Kim ekanini va nima qilishini ko‘rish uchun belgini bosing.',
+    you: 'Siz shu yerdasiz',
+    walk: 'Meni o‘sha yerga olib bor',
+    role: { quest: 'Topshiriq beruvchi', shop: 'Savdogar', smith: 'Temirchi', trainer: 'Sinf ustozi', healer: 'Shifokor', alchemist: 'Alkimyogar', gambler: 'Qimorboz' },
+    about: {
+      teaches: '{class} sinfini o‘rgatadi.',
+      teachesMany: 'Sinovlar o‘tilgach, bir nechta sinfni o‘rgatadi.',
+      sells: 'Sotadi: {slots}.',
+      plays: 'O‘ynaydi: {game}.',
+      quest: 'Sizga topshirig‘i bor. Olish uchun u bilan gaplashing.',
+      healer: 'Sog‘lig‘ingizni tiklaydi.',
+      alchemist: 'Iksir va eliksirlar tayyorlaydi.'
+    }
   },
   menu: {
     map: 'Dunyo xaritasi',
@@ -448,7 +468,7 @@ export default {
   },
   wanted: { title: "Qidirilmoqda" },
   tricks: { pot: "Oshpazning qozoni to‘dani davolaydi. Avval oshpazni jim qiling!", lever: "Dasta! Torting, toshlar to‘daning ustiga dumalaydi.", gallery: "Iskala ustidagi sopqonchilar yetib bo‘lmas! Ularni tushirish uchun arqon ustunini kesing." },
-  under: { goal: { corridor: "Tunnel bo‘ylab yuring va mash‘al qozonlarini yoqing.", cart: "Mahkam ushlang! Chapga-o‘ngga buring, bochkalar va relslar oralig‘i ustidan dumalab o‘ting.", stash: "Kontrabandachilar yashirinma joyi. Bosim plitasidan ehtiyot bo‘ling!", warden: "Tunnel qo‘riqchisi! Uning parmasini chirigan ustunga yo‘naltiring.", done: "Chiqish yo‘li ochiq." }, skip: "O‘tkazib yuborish", toast: { drop: "Qafasning poli qulaydi: ikkinchi lyuk!", purse: "Kontrabandachilar hamyoni: +{gold} oltin", out: "Tunnel Sanfordning temirchilik ustaxonasi ostidan chiqadi." } },
+  under: { goal: { corridor: "Tunnel bo‘ylab yuring va mash‘al qozonlarini yoqing.", ride: "Oldingi vagonetkaga chiq va «Minish» tugmasini bos!", cart: "Mahkam ushla! Keyingi strelkada yo‘lni tanlash uchun chapga yoki o‘ngga egil, bochkalar va oraliqlardan sakra.", stash: "Kontrabandachilar yashirinma joyi. Bosim plitasidan ehtiyot bo‘ling!", thieves: "O‘g‘rilar! Ular o‘z yashirin joyini qaytarib olmoqchi. Ularni daf qil!", warden: "Tunnel qo‘riqchisi! Uning parmasini chirigan ustunga yo‘naltiring.", done: "Chiqish yo‘li ochiq." }, ride: "Minish", skip: "O‘tkazib yuborish", skipAsk: "Haqiqatan ham {boss} jangi va o‘ljani o‘tkazib yubormoqchimisan?", skipBoss: "boss", toast: { drop: "Qafasning poli qulaydi: ikkinchi lyuk!", purse: "Kontrabandachilar hamyoni: +{gold} oltin", out: "Tunnel Sanfordning temirchilik ustaxonasi ostidan chiqadi." } },
   tusker: { hint: "Tuskerning hujumini chirigan ustunga yo‘naltiring!", crash: "Shift Qirolning ustiga qulaydi!" },
   assault: {
     title: 'G\'orlar darvozasini qamal qilish',
@@ -739,6 +759,7 @@ export default {
     known: 'Oʻrganilgan',
     none: 'Hali hech narsa oʻrganilmagan. Shaharda ustoz toping.',
     emptySlot: 'Boʻsh uya {n}',
+    slotLocked: 'Qulflangan: {n}-darajada ochiladi',
     equip: 'Oʻrnatish',
     remove: 'Olib tashlash',
     unmet: 'Siz endi uning talablariga javob bermaysiz.',
@@ -7632,6 +7653,7 @@ export default {
     bombGoblin: "Bombali goblin",
     shieldBrute: "Qalqonli vahshiy",
     tunnelWarden: "Tunnel qo‘riqchisi",
+    cragMole: "Qoya ko‘rsichqoni",
     mimic: "Mimik",
     bandit: 'Qaroqchi',
     banditArcher: 'Kamonchi qaroqchi',

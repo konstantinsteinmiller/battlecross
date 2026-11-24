@@ -219,11 +219,30 @@ export default {
     'bagHint': 'Open your bag and loadout from your portrait, just like in town!',
     'bashStop': 'Stun the attack with {skill}!',
     'minimap': 'Town map: teachers, traders, smiths and healers',
+    'minimapOpen': 'Open the full town map',
     'elixir': '{name} ({n} left)',
     'elixirNext': 'Next elixir',
     'groups': '{n} of {total} enemy groups defeated',
     'wave': 'Wave {n} / {total}',
     'roll': 'Dodge roll'
+  },
+  // ─── The fullscreen town map (#244) ───
+  'townmap': {
+    'title': 'Town map',
+    'close': 'Close the map',
+    'hint': 'Tap an icon to see who it is and what they do.',
+    'you': 'You are here',
+    'walk': 'Walk me there',
+    'role': { 'quest': 'Quest giver', 'shop': 'Trader', 'smith': 'Smith', 'trainer': 'Class teacher', 'healer': 'Healer', 'alchemist': 'Alchemist', 'gambler': 'Gambler' },
+    'about': {
+      'teaches': 'Teaches the {class} class.',
+      'teachesMany': 'Teaches several classes, once their trials are passed.',
+      'sells': 'Sells: {slots}.',
+      'plays': 'Plays: {game}.',
+      'quest': 'Has a task for you. Talk to them to take it on.',
+      'healer': 'Restores your health.',
+      'alchemist': 'Brews potions and elixirs.'
+    }
   },
   'menu': {
     'map': 'World map',
@@ -414,7 +433,7 @@ export default {
   },
   'wanted': { 'title': "Wanted" },
   'tricks': { 'pot': "The cook's stew pot mends the pack. Silence the cook first!", 'lever': "A lever! Pull it to roll the boulders onto the pack.", 'gallery': "Slingers on the scaffold, out of reach! Cut its rope post to bring them down." },
-  'under': { 'goal': { 'corridor': "Follow the tunnel and light the braziers.", 'cart': "Hold on! Steer left and right, roll over barrels and rail gaps.", 'stash': "The smugglers' stash. Mind the pressure plate!", 'warden': "The Tunnel Warden! Lure his drill into a rotten pillar.", 'done': "The way out is open." }, 'skip': "Skip", 'toast': { 'drop': "The cage's floor gives way: a second trapdoor!", 'purse': "The smugglers' purse: +{gold} gold", 'out': "The tunnel comes out under the smithy in Sunford." } },
+  'under': { 'goal': { 'corridor': "Follow the tunnel and light the braziers.", 'ride': "Climb into the front cart and press Ride!", 'cart': "Hold on! Lean left or right to pick a track at the next switch, and hop over barrels and gaps.", 'stash': "The smugglers' stash. Mind the pressure plate!", 'thieves': "Thieves! They want their stash back. Fight them off!", 'warden': "The Tunnel Warden! Lure his drill into a rotten pillar.", 'done': "The way out is open." }, 'ride': "Ride", 'skip': "Skip", 'skipAsk': "Do you really want to skip the {boss} fight and loot?", 'skipBoss': "boss", 'toast': { 'drop': "The cage's floor gives way: a second trapdoor!", 'purse': "The smugglers' purse: +{gold} gold", 'out': "The tunnel comes out under the smithy in Sunford." } },
   'tusker': { 'hint': "Lure Tusker's charge into a rotten pillar!", 'crash': "The roof falls on the King!" },
   'assault': {
     'title': 'Siege of the Hollows\' Gate',
@@ -634,6 +653,7 @@ export default {
     'known': 'Learned',
     'none': 'Nothing learned yet. Find a trainer in a town.',
     'emptySlot': 'Empty slot {n}',
+    'slotLocked': 'Locked: opens at level {n}',
     'equip': 'Slot it',
     'remove': 'Remove',
     'unmet': 'You no longer meet its requirements.',
@@ -4091,6 +4111,7 @@ export default {
     'bombGoblin': "Bomb Goblin",
     'shieldBrute': "Shield Brute",
     'tunnelWarden': "Tunnel Warden",
+    'cragMole': "Crag Mole",
     'mimic': "Mimic",
     'bandit': 'Bandit',
     'banditArcher': 'Bandit Archer',
@@ -4551,6 +4572,7 @@ export default {
     'milestone': 'Wave {n}!',
     'prize': '{item} is yours!',
     'allWon': 'Every mythic prize is yours.',
+    'needLevel': 'Prize needs level {n}: {item}',
     'call': 'The story is told. Now prove your build: climb as far as you can, and win the mythic prizes no one else can give you.'
   },
   'ladder': {

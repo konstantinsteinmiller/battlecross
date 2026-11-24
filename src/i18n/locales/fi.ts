@@ -176,6 +176,7 @@ export default {
   },
   arena: {
     allWon: 'Kaikki myyttiset palkinnot ovat sinun.',
+    needLevel: 'Palkinto vaatii tason {n}: {item}',
     call: 'Tarina on kerrottu. Todista nyt buildisi: kiipeä niin pitkälle kuin pystyt ja voita myyttiset palkinnot, joita kukaan muu ei voi sinulle antaa.',
     prize: '{item} on sinun!',
     milestone: 'Aalto {n}!',
@@ -265,11 +266,30 @@ export default {
     bagHint: 'Avaa laukkusi ja varusteesi muotokuvastasi, aivan kuten kaupungissa!',
     bashStop: 'Pysäytä isku taidolla {skill}!',
     minimap: 'Kaupungin kartta: opettajat, kauppiaat, sepät ja parantajat',
+    minimapOpen: 'Avaa koko kaupungin kartta',
     groups: '{n} / {total} vihollisryhmää voitettu',
     wave: 'Aalto {n} / {total}',
     roll: 'Väistökieri',
     elixir: '{name} ({n} jäljellä)',
     elixirNext: 'Seuraava eliksiiri'
+  },
+  // ─── The fullscreen town map (#244) ───
+  townmap: {
+    title: 'Kaupungin kartta',
+    close: 'Sulje kartta',
+    hint: 'Napauta kuvaketta nähdäksesi, kuka se on ja mitä hän tekee.',
+    you: 'Olet tässä',
+    walk: 'Kävele sinne',
+    role: { quest: 'Tehtävänantaja', shop: 'Kauppias', smith: 'Seppä', trainer: 'Luokan opettaja', healer: 'Parantaja', alchemist: 'Alkemisti', gambler: 'Uhkapelaaja' },
+    about: {
+      teaches: 'Opettaa luokan {class}.',
+      teachesMany: 'Opettaa useita luokkia, kun niiden kokeet on läpäisty.',
+      sells: 'Myy: {slots}.',
+      plays: 'Pelaa: {game}.',
+      quest: 'Hänellä on sinulle tehtävä. Puhu hänelle ottaaksesi sen.',
+      healer: 'Palauttaa terveytesi.',
+      alchemist: 'Valmistaa taikajuomia ja eliksiirejä.'
+    }
   },
   menu: {
     map: 'Maailmankartta',
@@ -448,7 +468,7 @@ export default {
   },
   wanted: { title: "Etsintäkuulutettu" },
   tricks: { pot: "Kokin pata parantaa lauman. Vaienna ensin kokki!", lever: "Vipu! Vedä siitä, niin kivenlohkareet vyöryvät lauman päälle.", gallery: "Linkoilijat rakennustelineillä, ulottumattomissa! Katkaise köysipylväs, niin he putoavat." },
-  under: { goal: { corridor: "Seuraa tunnelia ja sytytä hiillokset.", cart: "Pidä kiinni! Ohjaa vasemmalle ja oikealle, kierrä tynnyrien ja raideaukkojen yli.", stash: "Salakuljettajien kätkö. Varo painelaattaa!", warden: "Tunnelinvartija! Houkuttele hänen poransa lahoon pylvääseen.", done: "Ulospääsy on auki." }, skip: "Ohita", toast: { drop: "Häkin lattia pettää: toinen luukku!", purse: "Salakuljettajien kukkaro: +{gold} kultaa", out: "Tunneli tulee ulos Sunfordin sepän alta." } },
+  under: { goal: { corridor: "Seuraa tunnelia ja sytytä hiillokset.", ride: "Nouse etumaiseen vaunuun ja paina Kyytiin!", cart: "Pidä kiinni! Nojaa vasemmalle tai oikealle valitaksesi raiteen seuraavalla vaihteella ja hyppää tynnyrien ja aukkojen yli.", stash: "Salakuljettajien kätkö. Varo painelaattaa!", thieves: "Varkaita! He haluavat kätkönsä takaisin. Torju heidät!", warden: "Tunnelinvartija! Houkuttele hänen poransa lahoon pylvääseen.", done: "Ulospääsy on auki." }, ride: "Kyytiin", skip: "Ohita", skipAsk: "Haluatko todella ohittaa taistelun {boss} vastaan ja saaliin?", skipBoss: "pomoa", toast: { drop: "Häkin lattia pettää: toinen luukku!", purse: "Salakuljettajien kukkaro: +{gold} kultaa", out: "Tunneli tulee ulos Sunfordin sepän alta." } },
   tusker: { hint: "Houkuttele Tuskerin rynnäkkö lahoon pylvääseen!", crash: "Katto romahtaa kuninkaan niskaan!" },
   assault: {
     title: 'Luolien portin piiritys',
@@ -739,6 +759,7 @@ export default {
     known: 'Opitut',
     none: 'Et ole vielä oppinut mitään. Etsi kouluttaja kaupungista.',
     emptySlot: 'Tyhjä paikka {n}',
+    slotLocked: 'Lukittu: aukeaa tasolla {n}',
     equip: 'Aseta',
     remove: 'Poista',
     unmet: 'Et enää täytä sen vaatimuksia.',
@@ -7632,6 +7653,7 @@ export default {
     bombGoblin: "Pommihiisi",
     shieldBrute: "Kilpiraakki",
     tunnelWarden: "Tunnelinvartija",
+    cragMole: "Kalliomyyrä",
     mimic: "Jäljitelmä",
     bandit: 'Rosvo',
     banditArcher: 'Rosvojousimies',

@@ -176,6 +176,7 @@ export default {
   },
   arena: {
     allWon: 'Minden mitikus díj a tiéd.',
+    needLevel: 'A jutalomhoz {n}. szint kell: {item}',
     call: 'A történet véget ért. Most bizonyítsd a buildedet: juss olyan messzire, amilyen messzire csak tudsz, és nyerd el a mitikus díjakat, amiket senki más nem adhat neked.',
     prize: 'Tiéd: {item}!',
     milestone: '{n}. hullám!',
@@ -265,11 +266,30 @@ export default {
     bagHint: 'Nyisd meg a táskádat és a felszerelésedet a portrédról, akárcsak a városban!',
     bashStop: 'Állítsd meg a támadást a(z) {skill} képességgel!',
     minimap: 'Városi térkép: tanítók, kereskedők, kovácsok és gyógyítók',
+    minimapOpen: 'A város teljes térképének megnyitása',
     groups: 'Legyőzött ellenséges csapatok: {n} / {total}',
     wave: 'Hullám: {n} / {total}',
     roll: 'Gurulás',
     elixir: '{name} (maradt: {n})',
     elixirNext: 'Következő elixír'
+  },
+  // ─── The fullscreen town map (#244) ───
+  townmap: {
+    title: 'Városi térkép',
+    close: 'Térkép bezárása',
+    hint: 'Koppints egy ikonra, hogy lásd, ki az, és mit csinál.',
+    you: 'Itt vagy',
+    walk: 'Vigyél oda',
+    role: { quest: 'Küldetésadó', shop: 'Kereskedő', smith: 'Kovács', trainer: 'Kasztoktató', healer: 'Gyógyító', alchemist: 'Alkimista', gambler: 'Szerencsejátékos' },
+    about: {
+      teaches: 'A(z) {class} kasztot tanítja.',
+      teachesMany: 'Több kasztot tanít, ha a próbáikat teljesítetted.',
+      sells: 'Árul: {slots}.',
+      plays: 'Játék: {game}.',
+      quest: 'Van egy feladata számodra. Beszélj vele, hogy elvállald.',
+      healer: 'Visszaadja az egészségedet.',
+      alchemist: 'Főzeteket és elixíreket készít.'
+    }
   },
   menu: {
     map: 'Világtérkép',
@@ -448,7 +468,7 @@ export default {
   },
   wanted: { title: "Körözött" },
   tricks: { pot: "A szakács fazeka gyógyítja a bandát. Előbb a szakácsot hallgattasd el!", lever: "Egy kar! Húzd meg, és a sziklák a bandára gördülnek.", gallery: "Parittyások az állványon, elérhetetlenül! Vágd el a kötéloszlopot, hogy leessenek." },
-  under: { goal: { corridor: "Kövesd az alagutat, és gyújtsd meg a parázstartókat.", cart: "Kapaszkodj! Kormányozz jobbra-balra, gurulj át a hordókon és a sínhézagokon.", stash: "A csempészek rejtekhelye. Vigyázz a nyomólapra!", warden: "Az Alagútőr! Csalogasd fúróját egy korhadt oszlopba.", done: "A kijárat nyitva áll." }, skip: "Kihagyás", toast: { drop: "A kalitka padlója beszakad: egy második csapóajtó!", purse: "A csempészek erszénye: +{gold} arany", out: "Az alagút a sunfordi kovácsműhely alatt jön fel." } },
+  under: { goal: { corridor: "Kövesd az alagutat, és gyújtsd meg a parázstartókat.", ride: "Szállj be az első csillébe, és nyomd meg az Indulás gombot!", cart: "Kapaszkodj! Dőlj balra vagy jobbra, hogy a következő váltónál vágányt válassz, és ugord át a hordókat és a réseket.", stash: "A csempészek rejtekhelye. Vigyázz a nyomólapra!", thieves: "Tolvajok! Vissza akarják a rejtekhelyüket. Verd vissza őket!", warden: "Az Alagútőr! Csalogasd fúróját egy korhadt oszlopba.", done: "A kijárat nyitva áll." }, ride: "Indulás", skip: "Kihagyás", skipAsk: "Tényleg ki akarod hagyni a {boss} elleni harcot és a zsákmányt?", skipBoss: "főellenség", toast: { drop: "A kalitka padlója beszakad: egy második csapóajtó!", purse: "A csempészek erszénye: +{gold} arany", out: "Az alagút a sunfordi kovácsműhely alatt jön fel." } },
   tusker: { hint: "Csalogasd Tusker rohamát egy korhadt oszlopnak!", crash: "A tető rázuhan a Királyra!" },
   assault: {
     title: 'A Barlangok kapujának ostroma',
@@ -739,6 +759,7 @@ export default {
     known: 'Megtanult',
     none: 'Még semmit sem tanultál. Keress egy tanítót valamelyik városban.',
     emptySlot: '{n}. üres hely',
+    slotLocked: 'Zárolva: a(z) {n}. szinten nyílik meg',
     equip: 'Betesz',
     remove: 'Kivesz',
     unmet: 'Már nem felelsz meg a követelményeinek.',
@@ -7632,6 +7653,7 @@ export default {
     bombGoblin: "Bombagoblin",
     shieldBrute: "Pajzsos nyers",
     tunnelWarden: "Alagútőr",
+    cragMole: "Szikla-vakond",
     mimic: "Mimik",
     bandit: 'Bandita',
     banditArcher: 'Bandita íjász',

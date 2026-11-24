@@ -176,6 +176,7 @@ export default {
   },
   arena: {
     allWon: 'Všechny mýtické ceny jsou tvoje.',
+    needLevel: 'Cena vyžaduje úroveň {n}: {item}',
     call: 'Příběh je dovyprávěn. Teď dokaž svůj build: vyšplhej, jak nejvýš dokážeš, a získej mýtické ceny, které ti nikdo jiný nedá.',
     prize: 'Cena získána: {item}!',
     milestone: 'Vlna {n}!',
@@ -265,11 +266,30 @@ export default {
     bagHint: 'Otevři batoh a výbavu z portrétu, stejně jako ve městě!',
     bashStop: 'Zastav útok pomocí {skill}!',
     minimap: 'Mapa města: učitelé, obchodníci, kováři a léčitelé',
+    minimapOpen: 'Otevřít celou mapu města',
     groups: 'Poražené skupiny nepřátel: {n} z {total}',
     wave: 'Vlna {n} / {total}',
     roll: 'Kotoul',
     elixir: '{name} (zbývá {n})',
     elixirNext: 'Další elixír'
+  },
+  // ─── The fullscreen town map (#244) ───
+  townmap: {
+    title: 'Mapa města',
+    close: 'Zavřít mapu',
+    hint: 'Klepni na ikonu a zjistíš, kdo to je a co dělá.',
+    you: 'Jsi tady',
+    walk: 'Dovést mě tam',
+    role: { quest: 'Zadavatel úkolů', shop: 'Obchodník', smith: 'Kovář', trainer: 'Učitel třídy', healer: 'Léčitel', alchemist: 'Alchymista', gambler: 'Hazardní hráč' },
+    about: {
+      teaches: 'Učí třídu {class}.',
+      teachesMany: 'Učí několik tříd, jakmile jsou splněny jejich zkoušky.',
+      sells: 'Prodává: {slots}.',
+      plays: 'Hraje: {game}.',
+      quest: 'Má pro tebe úkol. Promluv si s ním a přijmi ho.',
+      healer: 'Obnoví tvé zdraví.',
+      alchemist: 'Vaří lektvary a elixíry.'
+    }
   },
   menu: {
     map: 'Mapa světa',
@@ -451,7 +471,7 @@ export default {
   },
   wanted: { title: "Hledá se" },
   tricks: { pot: "Kuchařův hrnec léčí smečku. Nejdřív umlč kuchaře!", lever: "Páka! Zatáhni a valouny se skutálejí na smečku.", gallery: "Prakovníci na lešení, mimo dosah! Přeřízni lano u sloupku a srazíš je dolů." },
-  under: { goal: { corridor: "Následuj tunel a zapal ohniště.", cart: "Drž se! Zatáčej vlevo a vpravo, přeskoč sudy a mezery v kolejích.", stash: "Pašerácká skrýš. Pozor na tlakovou desku!", warden: "Strážce tunelu! Nalákej jeho vrták do shnilého sloupu.", done: "Cesta ven je volná." }, skip: "Přeskočit", toast: { drop: "Podlaha klece se propadá: druhý padací poklop!", purse: "Pašerácká měna: +{gold} zlata", out: "Tunel ústí pod kovárnou v Sunfordu." } },
+  under: { goal: { corridor: "Následuj tunel a zapal ohniště.", ride: "Nastup do předního vozíku a stiskni Jet!", cart: "Drž se! Nakloň se doleva nebo doprava a vyber si kolej na další výhybce, barely a mezery přeskoč.", stash: "Pašerácká skrýš. Pozor na tlakovou desku!", thieves: "Zloději! Chtějí zpět svou skrýš. Odrazte je!", warden: "Strážce tunelu! Nalákej jeho vrták do shnilého sloupu.", done: "Cesta ven je volná." }, ride: "Jet", skip: "Přeskočit", skipAsk: "Opravdu chceš přeskočit souboj s {boss} a kořist?", skipBoss: "bossem", toast: { drop: "Podlaha klece se propadá: druhý padací poklop!", purse: "Pašerácká měna: +{gold} zlata", out: "Tunel ústí pod kovárnou v Sunfordu." } },
   tusker: { hint: "Nalákej Tuskerův nájezd do shnilého sloupu!", crash: "Strop se zřítil na Krále!" },
   assault: {
     title: 'Obléhání brány Jeskyní',
@@ -742,6 +762,7 @@ export default {
     known: 'Naučené',
     none: 'Zatím nic neumíš. Najdi ve městě učitele.',
     emptySlot: 'Prázdný slot {n}',
+    slotLocked: 'Zamčeno: otevře se na úrovni {n}',
     equip: 'Přiřadit',
     remove: 'Odebrat',
     unmet: 'Už nesplňuješ její požadavky.',
@@ -7733,6 +7754,7 @@ export default {
     bombGoblin: "Goblin s bombou",
     shieldBrute: "Štítový surovec",
     tunnelWarden: "Strážce tunelu",
+    cragMole: "Skalní krtek",
     mimic: "Mimik",
     bandit: 'Bandita',
     banditArcher: 'Bandita lučištník',

@@ -176,6 +176,7 @@ export default {
   },
   arena: {
     allWon: '所有神话奖品都归你了。',
+    needLevel: '奖励需要等级 {n}：{item}',
     call: '故事已经讲完。现在证明你的构筑吧：尽你所能往上爬，赢取别处无人能给你的神话奖品。',
     prize: '{item}归你了！',
     milestone: '第{n}波！',
@@ -265,11 +266,30 @@ export default {
     bagHint: '像在城镇里一样，点击你的肖像就能打开背包和装备！',
     bashStop: '用{skill}打断攻击！',
     minimap: '城镇地图：导师、商人、铁匠与治疗师',
+    minimapOpen: '打开完整城镇地图',
     groups: '已击败 {n}/{total} 群敌人',
     wave: '第 {n} / {total} 波',
     roll: '翻滚',
     elixir: '{name}（剩余 {n} 瓶）',
     elixirNext: '下一种灵药'
+  },
+  // ─── The fullscreen town map (#244) ───
+  townmap: {
+    title: '城镇地图',
+    close: '关闭地图',
+    hint: '点按图标，查看对方是谁、做什么。',
+    you: '你在这里',
+    walk: '带我过去',
+    role: { quest: '任务发布者', shop: '商人', smith: '铁匠', trainer: '职业导师', healer: '治疗师', alchemist: '炼金术士', gambler: '赌徒' },
+    about: {
+      teaches: '教授{class}职业。',
+      teachesMany: '通过试炼后可教授多个职业。',
+      sells: '出售：{slots}。',
+      plays: '玩：{game}。',
+      quest: '有任务交给你。与他交谈即可接下。',
+      healer: '恢复你的生命值。',
+      alchemist: '调制药水与灵药。'
+    }
   },
   menu: {
     map: '世界地图',
@@ -448,7 +468,7 @@ export default {
   },
   wanted: { title: "通缉" },
   tricks: { pot: "厨子的汤锅会给整群怪物疗伤。先让厨子闭嘴！", lever: "有个拉杆！拉下去，让巨石滚向怪群。", gallery: "弹弓手站在脚手架上，够不着！砍断绳柱就能让他们摔下来。" },
-  under: { goal: { corridor: "沿着隧道前进，点燃火盆。", cart: "抓紧！左右操控，翻滚越过木桶和轨道缺口。", stash: "走私客的藏宝室。小心压力板！", warden: "隧道守卫！引诱他的钻头撞上腐朽的柱子。", done: "出路已开启。" }, skip: "跳过", toast: { drop: "笼子的地板塌了：第二道活板门！", purse: "走私客的钱袋：+{gold} 金币", out: "隧道在桑福德的铁匠铺下方出口。" } },
+  under: { goal: { corridor: "沿着隧道前进，点燃火盆。", ride: "爬上最前面的矿车并按下“乘坐”！", cart: "抓紧了！向左或向右倾身，在下一个道岔选择轨道，并跳过木桶和缺口。", stash: "走私客的藏宝室。小心压力板！", thieves: "盗贼来了！他们想夺回藏宝。击退他们！", warden: "隧道守卫！引诱他的钻头撞上腐朽的柱子。", done: "出路已开启。" }, ride: "乘坐", skip: "跳过", skipAsk: "真的要跳过{boss}战和战利品吗？", skipBoss: "首领", toast: { drop: "笼子的地板塌了：第二道活板门！", purse: "走私客的钱袋：+{gold} 金币", out: "隧道在桑福德的铁匠铺下方出口。" } },
   tusker: { hint: "引诱塔斯克的冲撞撞上腐朽的柱子！", crash: "屋顶砸在国王身上！" },
   assault: {
     title: '洞窟城门攻防战',
@@ -739,6 +759,7 @@ export default {
     known: '已学会',
     none: '还什么都没学。去城镇里找位导师吧。',
     emptySlot: '空栏位 {n}',
+    slotLocked: '未解锁：{n}级开启',
     equip: '装上',
     remove: '卸下',
     unmet: '你已不再满足它的要求。',
@@ -7632,6 +7653,7 @@ export default {
     bombGoblin: "炸弹哥布林",
     shieldBrute: "盾牌蛮汉",
     tunnelWarden: "隧道守卫",
+    cragMole: "岩鼹",
     mimic: "拟态怪",
     bandit: '强盗',
     banditArcher: '强盗弓手',

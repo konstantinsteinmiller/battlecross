@@ -176,6 +176,7 @@ export default {
   },
   arena: {
     allWon: 'Todos os prémios míticos são teus.',
+    needLevel: 'O prémio requer o nível {n}: {item}',
     call: 'A história está contada. Agora prova o teu build: sobe o mais alto que conseguires e conquista os prémios míticos que mais ninguém te pode dar.',
     prize: 'Prémio conquistado: {item}!',
     milestone: 'Vaga {n}!',
@@ -265,11 +266,30 @@ export default {
     bagHint: 'Abre a mochila e o equipamento a partir do teu retrato, tal como na cidade!',
     bashStop: 'Trava o ataque com {skill}!',
     minimap: 'Mapa da vila: mestres, comerciantes, ferreiros e curandeiros',
+    minimapOpen: 'Abrir o mapa completo da vila',
     groups: '{n} de {total} grupos de inimigos derrotados',
     wave: 'Vaga {n} / {total}',
     roll: 'Rolamento',
     elixir: '{name} (restam {n})',
     elixirNext: 'Próximo elixir'
+  },
+  // ─── The fullscreen town map (#244) ───
+  townmap: {
+    title: 'Mapa da vila',
+    close: 'Fechar o mapa',
+    hint: 'Toca num ícone para ver quem é e o que faz.',
+    you: 'Estás aqui',
+    walk: 'Leva-me até lá',
+    role: { quest: 'Dá missões', shop: 'Comerciante', smith: 'Ferreiro', trainer: 'Mestre de classe', healer: 'Curandeiro', alchemist: 'Alquimista', gambler: 'Jogador' },
+    about: {
+      teaches: 'Ensina a classe {class}.',
+      teachesMany: 'Ensina várias classes quando as suas provas são superadas.',
+      sells: 'Vende: {slots}.',
+      plays: 'Joga: {game}.',
+      quest: 'Tem uma tarefa para ti. Fala com ele para a aceitares.',
+      healer: 'Restaura a tua saúde.',
+      alchemist: 'Prepara poções e elixires.'
+    }
   },
   menu: {
     map: 'Mapa do mundo',
@@ -449,7 +469,7 @@ export default {
   },
   wanted: { title: "Procurado" },
   tricks: { pot: "O tacho do cozinheiro cura o bando. Cala primeiro o cozinheiro!", lever: "Uma alavanca! Puxa-a para rolar os rochedos sobre o bando.", gallery: "Fundibulários no andaime, fora de alcance! Corta a corda do poste para os derrubar." },
-  under: { goal: { corridor: "Segue o túnel e acende os braseiros.", cart: "Agarra-te! Vira à esquerda e à direita, rola por cima de barris e falhas na linha.", stash: "O esconderijo dos contrabandistas. Cuidado com a placa de pressão!", warden: "O Guarda do Túnel! Atrai a sua broca para um pilar podre.", done: "A saída está aberta." }, skip: "Saltar", toast: { drop: "O chão da jaula cede: um segundo alçapão!", purse: "A bolsa dos contrabandistas: +{gold} de ouro", out: "O túnel sai debaixo da forja de Sunford." } },
+  under: { goal: { corridor: "Segue o túnel e acende os braseiros.", ride: "Sobe para a vagoneta da frente e carrega em Subir!", cart: "Agarra-te! Inclina-te para a esquerda ou direita para escolher a via na próxima agulha e salta barris e buracos.", stash: "O esconderijo dos contrabandistas. Cuidado com a placa de pressão!", thieves: "Ladrões! Querem o esconderijo de volta. Afasta-os!", warden: "O Guarda do Túnel! Atrai a sua broca para um pilar podre.", done: "A saída está aberta." }, ride: "Subir", skip: "Saltar", skipAsk: "Queres mesmo saltar o combate contra o {boss} e o saque?", skipBoss: "chefe", toast: { drop: "O chão da jaula cede: um segundo alçapão!", purse: "A bolsa dos contrabandistas: +{gold} de ouro", out: "O túnel sai debaixo da forja de Sunford." } },
   tusker: { hint: "Atrai a investida de Tusker para um pilar podre!", crash: "O teto desaba sobre o Rei!" },
   assault: {
     title: 'Cerco ao portão das Grutas',
@@ -740,6 +760,7 @@ export default {
     known: 'Aprendidas',
     none: 'Ainda não aprendeste nada. Procura um mestre numa vila.',
     emptySlot: 'Espaço vazio {n}',
+    slotLocked: 'Bloqueado: abre no nível {n}',
     equip: 'Atribuir',
     remove: 'Remover',
     unmet: 'Já não cumpres os requisitos dela.',
@@ -7687,6 +7708,7 @@ export default {
     bombGoblin: "Goblin bomba",
     shieldBrute: "Bruto do escudo",
     tunnelWarden: "Guarda do Túnel",
+    cragMole: "Toupeira das rochas",
     mimic: "Mímico",
     bandit: 'Bandido',
     banditArcher: 'Arqueiro bandido',

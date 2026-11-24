@@ -176,6 +176,7 @@ export default {
   },
   arena: {
     allWon: 'Todos los premios míticos son tuyos.',
+    needLevel: 'El premio requiere nivel {n}: {item}',
     call: 'La historia ya está contada. Ahora demuestra tu build: sube todo lo que puedas y gana los premios míticos que nadie más te puede dar.',
     prize: '¡Premio conseguido: {item}!',
     milestone: '¡Oleada {n}!',
@@ -265,11 +266,30 @@ export default {
     bagHint: '¡Abre tu mochila y tu equipo desde tu retrato, igual que en la ciudad!',
     bashStop: '¡Detén el ataque con {skill}!',
     minimap: 'Mapa del pueblo: maestros, comerciantes, herreros y curanderos',
+    minimapOpen: 'Abrir el mapa completo del pueblo',
     groups: '{n} de {total} grupos de enemigos derrotados',
     wave: 'Oleada {n} / {total}',
     roll: 'Voltereta',
     elixir: '{name} (quedan {n})',
     elixirNext: 'Siguiente elixir'
+  },
+  // ─── The fullscreen town map (#244) ───
+  townmap: {
+    title: 'Mapa del pueblo',
+    close: 'Cerrar el mapa',
+    hint: 'Toca un icono para ver quién es y qué hace.',
+    you: 'Estás aquí',
+    walk: 'Llévame allí',
+    role: { quest: 'Da misiones', shop: 'Comerciante', smith: 'Herrero', trainer: 'Maestro de clase', healer: 'Sanador', alchemist: 'Alquimista', gambler: 'Jugador' },
+    about: {
+      teaches: 'Enseña la clase {class}.',
+      teachesMany: 'Enseña varias clases cuando se superan sus pruebas.',
+      sells: 'Vende: {slots}.',
+      plays: 'Juega a: {game}.',
+      quest: 'Tiene una tarea para ti. Habla con él para aceptarla.',
+      healer: 'Restaura tu salud.',
+      alchemist: 'Prepara pociones y elixires.'
+    }
   },
   menu: {
     map: 'Mapa del mundo',
@@ -449,7 +469,7 @@ export default {
   },
   wanted: { title: "Se busca" },
   tricks: { pot: "La olla del cocinero cura a la banda. ¡Acalla primero al cocinero!", lever: "¡Una palanca! Tira de ella para hacer rodar los peñascos sobre la banda.", gallery: "¡Honderos en el andamio, fuera de alcance! Corta la cuerda del poste para derribarlos." },
-  under: { goal: { corridor: "Sigue el túnel y enciende los braseros.", cart: "¡Agárrate! Gira a izquierda y derecha, rueda sobre barriles y huecos de vía.", stash: "El alijo de los contrabandistas. ¡Cuidado con la placa de presión!", warden: "¡El Guardián del Túnel! Atrae su taladro contra un pilar podrido.", done: "La salida está abierta." }, skip: "Saltar", toast: { drop: "El suelo de la jaula cede: ¡una segunda trampilla!", purse: "La bolsa de los contrabandistas: +{gold} de oro", out: "El túnel sale bajo la herrería de Sunford." } },
+  under: { goal: { corridor: "Sigue el túnel y enciende los braseros.", ride: "¡Sube al vagón delantero y pulsa Subir!", cart: "¡Agárrate! Inclínate a izquierda o derecha para elegir vía en el próximo cambio de agujas y salta barriles y huecos.", stash: "El alijo de los contrabandistas. ¡Cuidado con la placa de presión!", thieves: "¡Ladrones! Quieren recuperar su alijo. ¡Recházalos!", warden: "¡El Guardián del Túnel! Atrae su taladro contra un pilar podrido.", done: "La salida está abierta." }, ride: "Subir", skip: "Saltar", skipAsk: "¿De verdad quieres saltarte el combate contra el {boss} y el botín?", skipBoss: "jefe", toast: { drop: "El suelo de la jaula cede: ¡una segunda trampilla!", purse: "La bolsa de los contrabandistas: +{gold} de oro", out: "El túnel sale bajo la herrería de Sunford." } },
   tusker: { hint: "¡Atrae la embestida de Tusker contra un pilar podrido!", crash: "¡El techo se desploma sobre el Rey!" },
   assault: {
     title: 'Asedio a la puerta de las Cuevas',
@@ -740,6 +760,7 @@ export default {
     known: 'Aprendidas',
     none: 'Aún no has aprendido nada. Busca a un maestro en un pueblo.',
     emptySlot: 'Ranura vacía {n}',
+    slotLocked: 'Bloqueado: se abre en el nivel {n}',
     equip: 'Asignar',
     remove: 'Quitar',
     unmet: 'Ya no cumples sus requisitos.',
@@ -7684,6 +7705,7 @@ export default {
     bombGoblin: "Goblin bomba",
     shieldBrute: "Bruto escudado",
     tunnelWarden: "Guardián del Túnel",
+    cragMole: "Topo de roca",
     mimic: "Mímico",
     bandit: 'Bandido',
     banditArcher: 'Arquero bandido',

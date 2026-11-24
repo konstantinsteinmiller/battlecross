@@ -176,6 +176,7 @@ export default {
   },
   arena: {
     allWon: 'Tous les prix mythiques sont à toi.',
+    needLevel: 'Le prix demande le niveau {n} : {item}',
     call: 'L’histoire est racontée. Prouve maintenant la valeur de ton build : grimpe aussi loin que possible et gagne les prix mythiques que personne d’autre ne peut t’offrir.',
     prize: '{item} est à toi !',
     milestone: 'Vague {n} !',
@@ -265,11 +266,30 @@ export default {
     bagHint: 'Ouvre ton sac et ton équipement depuis ton portrait, comme en ville !',
     bashStop: "Interromps l'attaque avec {skill} !",
     minimap: 'Plan de la ville : maîtres, marchands, forgerons et guérisseurs',
+    minimapOpen: 'Ouvrir la carte complète de la ville',
     groups: '{n} groupes d’ennemis vaincus sur {total}',
     wave: 'Vague {n} / {total}',
     roll: 'Roulade',
     elixir: '{name} (reste : {n})',
     elixirNext: 'Élixir suivant'
+  },
+  // ─── The fullscreen town map (#244) ───
+  townmap: {
+    title: 'Carte de la ville',
+    close: 'Fermer la carte',
+    hint: 'Touchez une icône pour voir qui c’est et ce qu’il fait.',
+    you: 'Vous êtes ici',
+    walk: 'M’y conduire',
+    role: { quest: 'Donneur de quêtes', shop: 'Marchand', smith: 'Forgeron', trainer: 'Maître de classe', healer: 'Guérisseur', alchemist: 'Alchimiste', gambler: 'Joueur' },
+    about: {
+      teaches: 'Enseigne la classe {class}.',
+      teachesMany: 'Enseigne plusieurs classes une fois leurs épreuves réussies.',
+      sells: 'Vend : {slots}.',
+      plays: 'Joue à : {game}.',
+      quest: 'A une tâche pour vous. Parlez-lui pour l’accepter.',
+      healer: 'Rend votre santé.',
+      alchemist: 'Prépare potions et élixirs.'
+    }
   },
   menu: {
     map: 'Carte du monde',
@@ -449,7 +469,7 @@ export default {
   },
   wanted: { title: "Recherché" },
   tricks: { pot: "La marmite du cuisinier soigne la bande. Fais d’abord taire le cuisinier !", lever: "Un levier ! Tire-le pour faire rouler les rochers sur la bande.", gallery: "Frondeurs sur l’échafaudage, hors de portée ! Coupe la corde du poteau pour les faire tomber." },
-  under: { goal: { corridor: "Suis le tunnel et allume les braseros.", cart: "Accroche-toi ! Dirige à gauche et à droite, roule par-dessus les tonneaux et les trous de rail.", stash: "La planque des contrebandiers. Attention à la plaque de pression !", warden: "Le Gardien du Tunnel ! Attire sa foreuse dans un pilier pourri.", done: "La sortie est ouverte." }, skip: "Passer", toast: { drop: "Le sol de la cage cède : une seconde trappe !", purse: "La bourse des contrebandiers : +{gold} or", out: "Le tunnel débouche sous la forge de Sunford." } },
+  under: { goal: { corridor: "Suis le tunnel et allume les braseros.", ride: "Monte dans le wagon de tête et appuie sur Monter !", cart: "Accroche-toi ! Penche-toi à gauche ou à droite pour choisir la voie à la prochaine aiguille, et saute par-dessus tonneaux et trous.", stash: "La planque des contrebandiers. Attention à la plaque de pression !", thieves: "Des voleurs ! Ils veulent reprendre leur cache. Repousse-les !", warden: "Le Gardien du Tunnel ! Attire sa foreuse dans un pilier pourri.", done: "La sortie est ouverte." }, ride: "Monter", skip: "Passer", skipAsk: "Veux-tu vraiment passer le combat contre le {boss} et le butin ?", skipBoss: "boss", toast: { drop: "Le sol de la cage cède : une seconde trappe !", purse: "La bourse des contrebandiers : +{gold} or", out: "Le tunnel débouche sous la forge de Sunford." } },
   tusker: { hint: "Attire la charge de Tusker dans un pilier pourri !", crash: "Le plafond s’effondre sur le Roi !" },
   assault: {
     title: 'Siège de la porte des Cavernes',
@@ -740,6 +760,7 @@ export default {
     known: 'Apprises',
     none: 'Rien d’appris pour l’instant. Trouve un maître en ville.',
     emptySlot: 'Emplacement vide {n}',
+    slotLocked: 'Verrouillé : s’ouvre au niveau {n}',
     equip: 'Assigner',
     remove: 'Retirer',
     unmet: 'Tu ne remplis plus ses conditions.',
@@ -7683,6 +7704,7 @@ export default {
     bombGoblin: "Gobelin bombe",
     shieldBrute: "Brute au bouclier",
     tunnelWarden: "Gardien du Tunnel",
+    cragMole: "Taupe des roches",
     mimic: "Mimique",
     bandit: 'Bandit',
     banditArcher: 'Archer bandit',

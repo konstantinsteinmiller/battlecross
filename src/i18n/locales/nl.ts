@@ -176,6 +176,7 @@ export default {
   },
   arena: {
     allWon: 'Alle mythische prijzen zijn van jou.',
+    needLevel: 'Prijs vereist niveau {n}: {item}',
     call: 'Het verhaal is verteld. Bewijs nu je build: klim zo ver als je kunt en win de mythische prijzen die niemand anders je kan geven.',
     prize: '{item} is van jou!',
     milestone: 'Golf {n}!',
@@ -265,11 +266,30 @@ export default {
     bagHint: 'Open je tas en uitrusting via je portret, net als in de stad!',
     bashStop: 'Stop de aanval met {skill}!',
     minimap: 'Stadskaart: leraren, handelaars, smeden en genezers',
+    minimapOpen: 'Open de volledige stadskaart',
     groups: '{n} van {total} vijandelijke groepen verslagen',
     wave: 'Golf {n} / {total}',
     roll: 'Ontwijrol',
     elixir: '{name} (nog {n})',
     elixirNext: 'Volgend elixer'
+  },
+  // ─── The fullscreen town map (#244) ───
+  townmap: {
+    title: 'Stadskaart',
+    close: 'Sluit de kaart',
+    hint: 'Tik op een pictogram om te zien wie het is en wat die doet.',
+    you: 'Je bent hier',
+    walk: 'Loop erheen',
+    role: { quest: 'Opdrachtgever', shop: 'Handelaar', smith: 'Smid', trainer: 'Klassenleraar', healer: 'Genezer', alchemist: 'Alchemist', gambler: 'Gokker' },
+    about: {
+      teaches: 'Leert de klasse {class}.',
+      teachesMany: 'Leert meerdere klassen zodra hun proeven zijn doorstaan.',
+      sells: 'Verkoopt: {slots}.',
+      plays: 'Speelt: {game}.',
+      quest: 'Heeft een taak voor je. Praat met hem om die aan te nemen.',
+      healer: 'Herstelt je gezondheid.',
+      alchemist: 'Brouwt drankjes en elixers.'
+    }
   },
   menu: {
     map: 'Wereldkaart',
@@ -449,7 +469,7 @@ export default {
   },
   wanted: { title: "Gezocht" },
   tricks: { pot: "De pot van de kok geneest de bende. Breng eerst de kok tot zwijgen!", lever: "Een hendel! Trek eraan en de rotsblokken rollen op de bende af.", gallery: "Slingeraars op de steiger, buiten bereik! Kap de touwpaal door en ze storten neer." },
-  under: { goal: { corridor: "Volg de tunnel en steek de vuurschalen aan.", cart: "Hou je vast! Stuur links en rechts, rol over vaten en gaten in de rails.", stash: "De schuilplaats van de smokkelaars. Pas op voor de drukplaat!", warden: "De Tunnelwachter! Lok zijn boor in een verrotte pilaar.", done: "De uitgang is open." }, skip: "Overslaan", toast: { drop: "De vloer van de kooi geeft mee: een tweede valluik!", purse: "De buidel van de smokkelaars: +{gold} goud", out: "De tunnel komt uit onder de smederij in Sunford." } },
+  under: { goal: { corridor: "Volg de tunnel en steek de vuurschalen aan.", ride: "Stap in de voorste kar en druk op Rijden!", cart: "Hou je vast! Leun naar links of rechts om bij de volgende wissel een spoor te kiezen, en spring over tonnen en gaten.", stash: "De schuilplaats van de smokkelaars. Pas op voor de drukplaat!", thieves: "Dieven! Ze willen hun schuilplaats terug. Sla ze af!", warden: "De Tunnelwachter! Lok zijn boor in een verrotte pilaar.", done: "De uitgang is open." }, ride: "Rijden", skip: "Overslaan", skipAsk: "Wil je het gevecht met de {boss} en de buit echt overslaan?", skipBoss: "baas", toast: { drop: "De vloer van de kooi geeft mee: een tweede valluik!", purse: "De buidel van de smokkelaars: +{gold} goud", out: "De tunnel komt uit onder de smederij in Sunford." } },
   tusker: { hint: "Lok Tuskers aanval in een verrotte pilaar!", crash: "Het plafond stort op de Koning neer!" },
   assault: {
     title: 'Belegering van de poort van de Holen',
@@ -691,7 +711,7 @@ export default {
     critDamage: 'Krit. schade',
     attackSpeed: 'Aanvalssnelheid',
     moveSpeed: 'Loopsnelheid',
-    cdr: 'Afkoeltijd −',
+    cdr: 'Kortere afkoeltijd',
     block: 'Blok',
     dodge: 'Ontwijken',
     hpRegen: 'Leven / s'
@@ -740,6 +760,7 @@ export default {
     known: 'Geleerd',
     none: 'Nog niets geleerd. Zoek een leermeester in een stad.',
     emptySlot: 'Lege plek {n}',
+    slotLocked: 'Vergrendeld: opent op niveau {n}',
     equip: 'Plaatsen',
     remove: 'Verwijderen',
     unmet: 'Je voldoet niet meer aan de vereisten.',
@@ -7643,6 +7664,7 @@ export default {
     bombGoblin: "Bomgoblin",
     shieldBrute: "Schildbeul",
     tunnelWarden: "Tunnelwachter",
+    cragMole: "Rotsmol",
     mimic: "Mimic",
     bandit: 'Bandiet',
     banditArcher: 'Bandiet-boogschutter',

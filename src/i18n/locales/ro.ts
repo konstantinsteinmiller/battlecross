@@ -176,6 +176,7 @@ export default {
   },
   arena: {
     allWon: 'Toate premiile mitice sunt ale tale.',
+    needLevel: 'Premiul cere nivelul {n}: {item}',
     call: 'Povestea s-a spus. Acum dovedește-ți build-ul: urcă cât de sus poți și câștigă premiile mitice pe care nimeni altcineva nu ți le poate da.',
     prize: 'Ai câștigat: {item}!',
     milestone: 'Valul {n}!',
@@ -265,11 +266,30 @@ export default {
     bagHint: 'Deschide rucsacul și echipamentul din portretul tău, ca în oraș!',
     bashStop: 'Oprește atacul cu {skill}!',
     minimap: 'Harta orașului: maeștri, negustori, fierari și vindecători',
+    minimapOpen: 'Deschide harta completă a orașului',
     groups: '{n} din {total} grupuri de inamici învinse',
     wave: 'Valul {n} / {total}',
     roll: 'Rostogolire',
     elixir: '{name} (rămase: {n})',
     elixirNext: 'Elixirul următor'
+  },
+  // ─── The fullscreen town map (#244) ───
+  townmap: {
+    title: 'Harta orașului',
+    close: 'Închide harta',
+    hint: 'Atinge o pictogramă ca să vezi cine este și ce face.',
+    you: 'Ești aici',
+    walk: 'Du-mă acolo',
+    role: { quest: 'Dă misiuni', shop: 'Negustor', smith: 'Fierar', trainer: 'Învățător de clasă', healer: 'Vindecător', alchemist: 'Alchimist', gambler: 'Jucător de noroc' },
+    about: {
+      teaches: 'Predă clasa {class}.',
+      teachesMany: 'Predă mai multe clase după ce probele lor sunt trecute.',
+      sells: 'Vinde: {slots}.',
+      plays: 'Joacă: {game}.',
+      quest: 'Are o sarcină pentru tine. Vorbește cu el ca să o primești.',
+      healer: 'Îți redă sănătatea.',
+      alchemist: 'Prepară poțiuni și elixire.'
+    }
   },
   menu: {
     map: 'Harta lumii',
@@ -448,7 +468,7 @@ export default {
   },
   wanted: { title: "Căutat" },
   tricks: { pot: "Oala bucătarului vindecă ceata. Redu mai întâi bucătarul la tăcere!", lever: "O pârghie! Trage-o ca să rostogolești bolovanii peste ceată.", gallery: "Praștieri pe schelă, la distanță! Taie coarda stâlpului ca să cadă." },
-  under: { goal: { corridor: "Urmează tunelul și aprinde jarurile.", cart: "Ține-te bine! Virează stânga și dreapta, rostogolește-te peste butoaie și goluri în șine.", stash: "Ascunzătoarea contrabandiștilor. Atenție la placa de presiune!", warden: "Paznicul Tunelului! Atrage burghiul lui într-un stâlp putred.", done: "Calea afară este deschisă." }, skip: "Sari peste", toast: { drop: "Podeaua cuștii cedează: a doua trapă!", purse: "Punga contrabandiștilor: +{gold} aur", out: "Tunelul iese sub fierăria din Sunford." } },
+  under: { goal: { corridor: "Urmează tunelul și aprinde jarurile.", ride: "Urcă în vagonetul din față și apasă Urcă!", cart: "Ține-te bine! Înclină-te la stânga sau la dreapta ca să alegi linia la următoarea macaz și sari peste butoaie și goluri.", stash: "Ascunzătoarea contrabandiștilor. Atenție la placa de presiune!", thieves: "Hoți! Vor să-și recapete ascunzătoarea. Respinge-i!", warden: "Paznicul Tunelului! Atrage burghiul lui într-un stâlp putred.", done: "Calea afară este deschisă." }, ride: "Urcă", skip: "Sari peste", skipAsk: "Chiar vrei să sari peste lupta cu {boss} și prada?", skipBoss: "șeful", toast: { drop: "Podeaua cuștii cedează: a doua trapă!", purse: "Punga contrabandiștilor: +{gold} aur", out: "Tunelul iese sub fierăria din Sunford." } },
   tusker: { hint: "Atrage atacul lui Tusker într-un stâlp putred!", crash: "Tavanul se prăbușește peste Rege!" },
   assault: {
     title: 'Asediul porții Peșterilor',
@@ -739,6 +759,7 @@ export default {
     known: 'Învățate',
     none: 'Încă n-ai învățat nimic. Caută un maestru într-un oraș.',
     emptySlot: 'Loc liber {n}',
+    slotLocked: 'Blocat: se deschide la nivelul {n}',
     equip: 'Pune în loc',
     remove: 'Scoate',
     unmet: 'Nu mai îndeplinești cerințele ei.',
@@ -7676,6 +7697,7 @@ export default {
     bombGoblin: "Goblin cu bombă",
     shieldBrute: "Brutul cu scut",
     tunnelWarden: "Paznicul Tunelului",
+    cragMole: "Cârtița de stâncă",
     mimic: "Mimic",
     bandit: 'Bandit',
     banditArcher: 'Bandit Arcaș',

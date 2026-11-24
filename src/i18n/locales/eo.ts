@@ -176,6 +176,7 @@ export default {
   },
   arena: {
     allWon: 'Ĉiuj mitaj premioj estas viaj.',
+    needLevel: 'La premio postulas nivelon {n}: {item}',
     call: 'La rakonto estas rakontita. Nun pruvu vian konstruon: grimpu kiel eble plej alten, kaj gajnu la mitajn premiojn, kiujn neniu alia povas doni al vi.',
     prize: '{item} estas via!',
     milestone: 'Ondo {n}!',
@@ -265,11 +266,30 @@ export default {
     bagHint: 'Malfermu vian sakon kaj ekipaĵon per via portreto, same kiel en la urbo!',
     bashStop: 'Haltigu la atakon per {skill}!',
     minimap: 'Urbmapo: instruistoj, komercistoj, forĝistoj kaj resanigistoj',
+    minimapOpen: 'Malfermi la plenan urbomapon',
     groups: '{n} el {total} malamikaj grupoj venkitaj',
     wave: 'Ondo {n} / {total}',
     roll: 'Rulo',
     elixir: '{name} (restas {n})',
     elixirNext: 'Sekva eliksiro'
+  },
+  // ─── The fullscreen town map (#244) ───
+  townmap: {
+    title: 'Urbomapo',
+    close: 'Fermi la mapon',
+    hint: 'Tuŝetu bildsimbolon por vidi, kiu ĝi estas kaj kion ĝi faras.',
+    you: 'Vi estas ĉi tie',
+    walk: 'Irigu min tien',
+    role: { quest: 'Donanto de taskoj', shop: 'Komercisto', smith: 'Forĝisto', trainer: 'Instruisto de klaso', healer: 'Resanigisto', alchemist: 'Alĥemiisto', gambler: 'Hazardludanto' },
+    about: {
+      teaches: 'Instruas la klason {class}.',
+      teachesMany: 'Instruas plurajn klasojn, kiam iliaj provoj estas trapasitaj.',
+      sells: 'Vendas: {slots}.',
+      plays: 'Ludas: {game}.',
+      quest: 'Havas taskon por vi. Parolu kun ĝi por akcepti ĝin.',
+      healer: 'Restarigas vian sanon.',
+      alchemist: 'Preparas trinkaĵojn kaj eliksirojn.'
+    }
   },
   menu: {
     map: 'Mondmapo',
@@ -448,7 +468,7 @@ export default {
   },
   wanted: { title: "Serĉata" },
   tricks: { pot: "La poto de la kuiristo resanigas la bandon. Unue silentigu la kuiriston!", lever: "Levilo! Tiru ĝin por ruli la rokojn sur la bandon.", gallery: "Ĵetistoj sur la fasto, ekster atingo! Distranĉu la ŝnurpoŝton por faligi ilin." },
-  under: { goal: { corridor: "Sekvu la tunelon kaj ŝaltu la fajrujojn.", cart: "Tenu vin! Stiru maldekstren kaj dekstren, rulu super bareloj kaj relaj interspacoj.", stash: "La kaŝejo de la kontrabandistoj. Atentu la premplaton!", warden: "La Gardisto de la Tunelo! Logu lian boron en putran kolonon.", done: "La elirejo estas libera." }, skip: "Preterpasi", toast: { drop: "La planko de la kaĝo cedas: dua klapo!", purse: "La monujo de la kontrabandistoj: +{gold} oro", out: "La tunelo eliras sub la forĝejo en Sunford." } },
+  under: { goal: { corridor: "Sekvu la tunelon kaj ŝaltu la fajrujojn.", ride: "Supreniru en la antaŭan vagonon kaj premu «Veturi»!", cart: "Tenu vin! Klinu maldekstren aŭ dekstren por elekti reton ĉe la sekva ŝanĝilo, kaj saltu super bareloj kaj truoj.", stash: "La kaŝejo de la kontrabandistoj. Atentu la premplaton!", thieves: "Ŝtelistoj! Ili volas rehavi sian kaŝejon. Forpelu ilin!", warden: "La Gardisto de la Tunelo! Logu lian boron en putran kolonon.", done: "La elirejo estas libera." }, ride: "Veturi", skip: "Preterpasi", skipAsk: "Ĉu vi vere volas preterlasi la batalon kontraŭ la {boss} kaj la rabaĵon?", skipBoss: "estro", toast: { drop: "La planko de la kaĝo cedas: dua klapo!", purse: "La monujo de la kontrabandistoj: +{gold} oro", out: "La tunelo eliras sub la forĝejo en Sunford." } },
   tusker: { hint: "Logu la ŝargon de Tusker en putran kolonon!", crash: "La plafono falas sur la Reĝon!" },
   assault: {
     title: 'Sieĝo de la pordego de la Kavernoj',
@@ -739,6 +759,7 @@ export default {
     known: 'Lernitaj',
     none: 'Ankoraŭ nenio lernita. Trovu trejniston en urbo.',
     emptySlot: 'Malplena loko {n}',
+    slotLocked: 'Ŝlosita: malfermiĝas ĉe nivelo {n}',
     equip: 'Enmeti',
     remove: 'Forigi',
     unmet: 'Vi ne plu plenumas ĝiajn postulojn.',
@@ -7632,6 +7653,7 @@ export default {
     bombGoblin: "Bomba koboldo",
     shieldBrute: "Ŝilda brutulo",
     tunnelWarden: "Gardisto de la Tunelo",
+    cragMole: "Rokotalpo",
     mimic: "Mimiko",
     bandit: 'Bandito',
     banditArcher: 'Bandita Pafarkisto',

@@ -176,6 +176,7 @@ export default {
   },
   arena: {
     allWon: 'Wszystkie mityczne nagrody są twoje.',
+    needLevel: 'Nagroda wymaga poziomu {n}: {item}',
     call: 'Historia została opowiedziana. Teraz udowodnij swój build: wespnij się jak najwyżej i zdobądź mityczne nagrody, których nikt inny ci nie da.',
     prize: 'Nagroda zdobyta: {item}!',
     milestone: 'Fala {n}!',
@@ -265,11 +266,30 @@ export default {
     bagHint: 'Otwórz plecak i ekwipunek z portretu, tak samo jak w mieście!',
     bashStop: 'Przerwij atak za pomocą {skill}!',
     minimap: 'Mapa miasta: nauczyciele, kupcy, kowale i uzdrowiciele',
+    minimapOpen: 'Otwórz pełną mapę miasta',
     groups: 'Pokonane grupy wrogów: {n} z {total}',
     wave: 'Fala {n} / {total}',
     roll: 'Przewrót',
     elixir: '{name} (zostało: {n})',
     elixirNext: 'Następny eliksir'
+  },
+  // ─── The fullscreen town map (#244) ───
+  townmap: {
+    title: 'Mapa miasta',
+    close: 'Zamknij mapę',
+    hint: 'Dotknij ikony, aby zobaczyć, kto to i czym się zajmuje.',
+    you: 'Jesteś tutaj',
+    walk: 'Zaprowadź mnie tam',
+    role: { quest: 'Zleceniodawca', shop: 'Kupiec', smith: 'Kowal', trainer: 'Nauczyciel klasy', healer: 'Uzdrowiciel', alchemist: 'Alchemik', gambler: 'Hazardzista' },
+    about: {
+      teaches: 'Uczy klasy {class}.',
+      teachesMany: 'Uczy kilku klas, gdy zaliczysz ich próby.',
+      sells: 'Sprzedaje: {slots}.',
+      plays: 'Gra w: {game}.',
+      quest: 'Ma dla ciebie zadanie. Porozmawiaj z nim, aby je przyjąć.',
+      healer: 'Przywraca twoje zdrowie.',
+      alchemist: 'Warzy mikstury i eliksiry.'
+    }
   },
   menu: {
     map: 'Mapa świata',
@@ -449,7 +469,7 @@ export default {
   },
   wanted: { title: "Poszukiwany" },
   tricks: { pot: "Garnek kucharza leczy bandę. Najpierw uciszaj kucharza!", lever: "Dźwignia! Pociągnij, a głazy stoczą się na bandę.", gallery: "Procarze na rusztowaniu, poza zasięgiem! Przetnij linę przy słupie, a spadną." },
-  under: { goal: { corridor: "Idź tunelem i rozpal kosze z ogniem.", cart: "Trzymaj się! Skręcaj w lewo i w prawo, przetaczaj się nad beczkami i lukami w torach.", stash: "Kryjówka przemytników. Uważaj na płytę naciskową!", warden: "Strażnik tunelu! Zwab jego wiertło na zbutwiały filar.", done: "Droga na zewnątrz jest wolna." }, skip: "Pomiń", toast: { drop: "Podłoga klatki się zapada: drugi właz!", purse: "Sakiewka przemytników: +{gold} złota", out: "Tunel wychodzi pod kuźnią w Sunford." } },
+  under: { goal: { corridor: "Idź tunelem i rozpal kosze z ogniem.", ride: "Wsiądź do przedniego wagonika i naciśnij Jedź!", cart: "Trzymaj się! Przechyl się w lewo lub w prawo, by na następnej zwrotnicy wybrać tor, i przeskakuj beczki oraz luki.", stash: "Kryjówka przemytników. Uważaj na płytę naciskową!", thieves: "Złodzieje! Chcą odzyskać swoją skrytkę. Odeprzyj ich!", warden: "Strażnik tunelu! Zwab jego wiertło na zbutwiały filar.", done: "Droga na zewnątrz jest wolna." }, ride: "Jedź", skip: "Pomiń", skipAsk: "Naprawdę chcesz pominąć walkę z {boss} i łupy?", skipBoss: "bossem", toast: { drop: "Podłoga klatki się zapada: drugi właz!", purse: "Sakiewka przemytników: +{gold} złota", out: "Tunel wychodzi pod kuźnią w Sunford." } },
   tusker: { hint: "Zwab szarżę Tuskera na zbutwiały filar!", crash: "Strop wali się na Króla!" },
   assault: {
     title: 'Oblężenie bramy Jaskiń',
@@ -740,6 +760,7 @@ export default {
     known: 'Poznane',
     none: 'Nic jeszcze nie umiesz. Znajdź trenera w mieście.',
     emptySlot: 'Pusty slot {n}',
+    slotLocked: 'Zablokowane: odblokuje się na poziomie {n}',
     equip: 'Przypisz',
     remove: 'Usuń',
     unmet: 'Nie spełniasz już jej wymagań.',
@@ -7733,6 +7754,7 @@ export default {
     bombGoblin: "Goblin bombowy",
     shieldBrute: "Tarczowy osiłek",
     tunnelWarden: "Strażnik tunelu",
+    cragMole: "Skalny kret",
     mimic: "Mimik",
     bandit: 'Bandyta',
     banditArcher: 'Bandyta łucznik',

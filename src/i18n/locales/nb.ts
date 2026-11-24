@@ -176,6 +176,7 @@ export default {
   },
   arena: {
     allWon: 'Alle mytiske premier er dine.',
+    needLevel: 'Premien krever nivå {n}: {item}',
     call: 'Historien er fortalt. Bevis nå buildet ditt: klatre så høyt du kan, og vinn de mytiske premiene ingen andre kan gi deg.',
     prize: 'Du vant {item}!',
     milestone: 'Bølge {n}!',
@@ -265,11 +266,30 @@ export default {
     bagHint: 'Åpne sekken og utstyret fra portrettet ditt, akkurat som i byen!',
     bashStop: 'Stopp angrepet med {skill}!',
     minimap: 'Bykart: lærere, kjøpmenn, smeder og healere',
+    minimapOpen: 'Åpne hele bykartet',
     groups: '{n} av {total} fiendegrupper beseiret',
     wave: 'Bølge {n} / {total}',
     roll: 'Rulle',
     elixir: '{name} ({n} igjen)',
     elixirNext: 'Neste eliksir'
+  },
+  // ─── The fullscreen town map (#244) ───
+  townmap: {
+    title: 'Bykart',
+    close: 'Lukk kartet',
+    hint: 'Trykk på et ikon for å se hvem det er og hva de gjør.',
+    you: 'Du er her',
+    walk: 'Gå dit',
+    role: { quest: 'Oppdragsgiver', shop: 'Handelsmann', smith: 'Smed', trainer: 'Klasselærer', healer: 'Healer', alchemist: 'Alkymist', gambler: 'Gambler' },
+    about: {
+      teaches: 'Underviser i klassen {class}.',
+      teachesMany: 'Underviser i flere klasser når prøvene deres er bestått.',
+      sells: 'Selger: {slots}.',
+      plays: 'Spiller: {game}.',
+      quest: 'Har en oppgave til deg. Snakk med dem for å ta den.',
+      healer: 'Gjenoppretter helsen din.',
+      alchemist: 'Brygger eliksirer og drikker.'
+    }
   },
   menu: {
     map: 'Verdenskart',
@@ -448,7 +468,7 @@ export default {
   },
   wanted: { title: "Etterlyst" },
   tricks: { pot: "Kokkens gryte leger flokken. Ta kokken først!", lever: "En spak! Trekk i den, så ruller steinblokkene ned på flokken.", gallery: "Slyngekastere på stillaset, utenfor rekkevidde! Kutt tauet ved stolpen, så faller de ned." },
-  under: { goal: { corridor: "Følg tunnelen og tenn kullbekkene.", cart: "Hold deg fast! Styr til sidene, rull over tønner og hull i skinnene.", stash: "Smuglernes gjemmested. Pass deg for trykkplaten!", warden: "Tunnelvokteren! Lokk boret hans inn i en råtten påle.", done: "Veien ut er åpen." }, skip: "Hopp over", toast: { drop: "Burets gulv gir etter: en andre fallem!", purse: "Smuglernes pung: +{gold} gull", out: "Tunnelen kommer opp under smia i Sunford." } },
+  under: { goal: { corridor: "Følg tunnelen og tenn kullbekkene.", ride: "Klatre opp i den fremste vognen og trykk Kjør!", cart: "Hold deg fast! Len deg til venstre eller høyre for å velge spor ved neste sporveksel, og hopp over tønner og hull.", stash: "Smuglernes gjemmested. Pass deg for trykkplaten!", thieves: "Tyver! De vil ha gjemmestedet sitt tilbake. Slå dem tilbake!", warden: "Tunnelvokteren! Lokk boret hans inn i en råtten påle.", done: "Veien ut er åpen." }, ride: "Kjør", skip: "Hopp over", skipAsk: "Vil du virkelig hoppe over kampen mot {boss} og byttet?", skipBoss: "bossen", toast: { drop: "Burets gulv gir etter: en andre fallem!", purse: "Smuglernes pung: +{gold} gull", out: "Tunnelen kommer opp under smia i Sunford." } },
   tusker: { hint: "Lokk Tuskers anløp inn i en råtten påle!", crash: "Taket styrter ned over Kongen!" },
   assault: {
     title: 'Beleiringen av Hulenes port',
@@ -690,7 +710,7 @@ export default {
     critDamage: 'Krit. skade',
     attackSpeed: 'Angrepsfart',
     moveSpeed: 'Løpefart',
-    cdr: 'Nedkjøling −',
+    cdr: 'Kortere nedkjøling',
     block: 'Blokkering',
     dodge: 'Unnvikelse',
     hpRegen: 'Liv / s'
@@ -739,6 +759,7 @@ export default {
     known: 'Lært',
     none: 'Ingenting lært ennå. Finn en læremester i en by.',
     emptySlot: 'Tom plass {n}',
+    slotLocked: 'Låst: åpnes på nivå {n}',
     equip: 'Sett inn',
     remove: 'Fjern',
     unmet: 'Du oppfyller ikke lenger kravene.',
@@ -7632,6 +7653,7 @@ export default {
     bombGoblin: "Bombegoblin",
     shieldBrute: "Skjoldbrute",
     tunnelWarden: "Tunnelvokter",
+    cragMole: "Bergmolle",
     mimic: "Mimic",
     bandit: 'Banditt',
     banditArcher: 'Bandittbueskytter',

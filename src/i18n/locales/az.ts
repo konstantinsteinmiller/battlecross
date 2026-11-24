@@ -176,6 +176,7 @@ export default {
   },
   arena: {
     allWon: 'Bütün mifik mükafatlar artıq sənindir.',
+    needLevel: 'Mükafat üçün səviyyə {n} lazımdır: {item}',
     call: 'Hekayə danışıldı. İndi qurğunu sübut et: bacardığın qədər yüksəl və heç kimin verə bilməyəcəyi mifik mükafatları qazan.',
     prize: '{item} artıq sənindir!',
     milestone: 'Dalğa {n}!',
@@ -265,11 +266,30 @@ export default {
     bagHint: 'Çantanı və təchizatını portretindən aç, necə ki şəhərdə!',
     bashStop: 'Hücumu {skill} ilə dayandır!',
     minimap: 'Şəhər xəritəsi: müəllimlər, tacirlər, dəmirçilər və şəfaçılar',
+    minimapOpen: 'Şəhərin tam xəritəsini aç',
     groups: '{total} düşmən dəstəsindən {n} məğlub edildi',
     wave: 'Dalğa {n} / {total}',
     roll: 'Yuvarlanma',
     elixir: '{name} ({n} qalıb)',
     elixirNext: 'Növbəti eliksir'
+  },
+  // ─── The fullscreen town map (#244) ───
+  townmap: {
+    title: 'Şəhər xəritəsi',
+    close: 'Xəritəni bağla',
+    hint: 'Kimin olduğunu və nə etdiyini görmək üçün işarəyə toxun.',
+    you: 'Siz buradasınız',
+    walk: 'Məni ora apar',
+    role: { quest: 'Tapşırıq verən', shop: 'Tacir', smith: 'Dəmirçi', trainer: 'Sinif müəllimi', healer: 'Şəfaçı', alchemist: 'Alximik', gambler: 'Qumarbaz' },
+    about: {
+      teaches: '{class} sinfini öyrədir.',
+      teachesMany: 'Sınaqları keçildikdən sonra bir neçə sinfi öyrədir.',
+      sells: 'Satır: {slots}.',
+      plays: 'Oynayır: {game}.',
+      quest: 'Sizin üçün tapşırığı var. Götürmək üçün onunla danışın.',
+      healer: 'Sağlamlığınızı bərpa edir.',
+      alchemist: 'İksirlər və eliksirlər hazırlayır.'
+    }
   },
   menu: {
     map: 'Dünya xəritəsi',
@@ -448,7 +468,7 @@ export default {
   },
   wanted: { title: "Axtarılır" },
   tricks: { pot: "Aşpazın qazanı dəstəni sağaldır. Əvvəlcə aşpazı susdur!", lever: "Qol! Onu çək, qayalar dəstənin üstünə yuvarlansın.", gallery: "Sapançılar iskelədə, əlçatmazdır! Onları endirmək üçün ip dirəyini kəs." },
-  under: { goal: { corridor: "Tuneli izlə və manqalları yandır.", cart: "Yapış! Sola-sağa yönəlt, çəlləklərin və rels boşluqlarının üstündən yuvarlan.", stash: "Qaçaqmalçıların gizlətməsi. Təzyiq lövhəsinə diqqət!", warden: "Tunel Gözətçisi! Onun buruğunu çürük sütuna yönəlt.", done: "Çıxış açıqdır." }, skip: "Keç", toast: { drop: "Qəfəsin döşəməsi çökür: ikinci lyuk!", purse: "Qaçaqmalçıların kisəsi: +{gold} qızıl", out: "Tunel Sanfordun dəmirçixanasının altından çıxır." } },
+  under: { goal: { corridor: "Tuneli izlə və manqalları yandır.", ride: "Ön vaqona min və «Min» düyməsini bas!", cart: "Möhkəm tut! Növbəti strelkada yolu seçmək üçün sola və ya sağa əyil, çəlləklərin və boşluqların üstündən tullan.", stash: "Qaçaqmalçıların gizlətməsi. Təzyiq lövhəsinə diqqət!", thieves: "Oğrular! Gizlətdikləri yeri geri istəyirlər. Onları qov!", warden: "Tunel Gözətçisi! Onun buruğunu çürük sütuna yönəlt.", done: "Çıxış açıqdır." }, ride: "Min", skip: "Keç", skipAsk: "Həqiqətən {boss} döyüşünü və qənimətləri keçmək istəyirsən?", skipBoss: "boss", toast: { drop: "Qəfəsin döşəməsi çökür: ikinci lyuk!", purse: "Qaçaqmalçıların kisəsi: +{gold} qızıl", out: "Tunel Sanfordun dəmirçixanasının altından çıxır." } },
   tusker: { hint: "Tuskerin hücumunu çürük sütuna yönəlt!", crash: "Tavan Kralın üstünə çökür!" },
   assault: {
     title: 'Mağaralar qapısının mühasirəsi',
@@ -739,6 +759,7 @@ export default {
     known: 'Öyrənilib',
     none: 'Hələ heç nə öyrənilməyib. Şəhərdə təlimçi tap.',
     emptySlot: 'Boş yuva {n}',
+    slotLocked: 'Kilidlidir: {n}-ci səviyyədə açılır',
     equip: 'Yerləşdir',
     remove: 'Çıxar',
     unmet: 'Artıq onun tələblərinə cavab vermirsən.',
@@ -7632,6 +7653,7 @@ export default {
     bombGoblin: "Bomba Qoblini",
     shieldBrute: "Qalxanlı Cəllad",
     tunnelWarden: "Tunel Gözətçisi",
+    cragMole: "Qaya köstəbəyi",
     mimic: "Mimik",
     bandit: 'Quldur',
     banditArcher: 'Oxatan Quldur',
