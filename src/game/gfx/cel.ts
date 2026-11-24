@@ -223,6 +223,12 @@ void main() {
 }
 `
 
+/** The inner ink (#239): the normal's change per pixel where it starts and where it is full, and how dark it goes. */
+const INK_FROM = '0.30'
+const INK_TO = '0.55'
+const INK_STRENGTH = '0.92'
+const INK_COLOR = `vec3(${OUTLINE_COLOR.r.toFixed(5)}, ${OUTLINE_COLOR.g.toFixed(5)}, ${OUTLINE_COLOR.b.toFixed(5)})`
+
 const CEL_FRAG = /* glsl */`
 #include <common>
 #include <color_pars_fragment>
@@ -287,6 +293,16 @@ void main() {
   col += uRim * uRimK * smoothstep(0.58, 0.62, rim);
   col = mix(col, base, uUnlit);
   col = mix(col, uFlash, uFlashK);
+  #ifdef CEL_INK
+  // Ink where the surface changes direction between neighbouring pixels (#239): the creases and overlaps the outline hull cannot
+  // reach (one lobe of a crown over the next, an arm over a torso, a post against its beam, a facet edge), and the silhouette
+  // wherever the hull is hidden. Read off the screen-space derivatives of the normal, so the line is the same one to two pixels
+  // wide at every zoom and costs no extra pass. Smooth ground and smooth curves change too slowly to trip it.
+  vec3 inkN = normalize(vViewNormal);
+  vec3 inkD = fwidth(inkN);
+  float inkEdge = smoothstep(${INK_FROM}, ${INK_TO}, max(inkD.x, max(inkD.y, inkD.z)));
+  col = mix(col, ${INK_COLOR}, inkEdge * ${INK_STRENGTH});
+  #endif
   #ifdef EDGE_FOG
   col = mix(col, uEdgeCol, STILL_FOG * ${EDGE_FOG_K});
   #endif
@@ -305,6 +321,8 @@ export interface CelOptions {
   map?: Texture
   /** Starts see-through (a ghost, a stealthed hero). */
   transparent?: boolean
+  /** Ink the creases and overlaps inside the shape (#239). Default true; the ground has none. */
+  ink?: boolean
 }
 
 export type CelMaterial = ShaderMaterial
@@ -338,6 +356,7 @@ const makeCel = (o: CelOptions = {}): CelMaterial => {
   m.uniforms.uLight = sharedLight
   m.uniforms.uThreshold = sharedThreshold
   if (o.map) m.defines.USE_CEL_MAP = ''
+  if (o.ink !== false) m.defines.CEL_INK = ''
   return m
 }
 
@@ -377,7 +396,7 @@ const mapCache = new Map<Texture, CelMaterial>()
 export const celVCMap = (map: Texture): CelMaterial => {
   const hit = mapCache.get(map)
   if (hit) return hit
-  const m = makeCel({ map })
+  const m = makeCel({ map, ink: false })
   mapCache.set(map, m)
   return m
 }
@@ -387,7 +406,7 @@ const mapEdgeCache = new Map<Texture, CelMaterial>()
 export const celVCMapEdge = (map: Texture): CelMaterial => {
   const hit = mapEdgeCache.get(map)
   if (hit) return hit
-  const m = edgeFog(makeCel({ map }))
+  const m = edgeFog(makeCel({ map, ink: false }))
   mapEdgeCache.set(map, m)
   return m
 }
