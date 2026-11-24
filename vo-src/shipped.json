@@ -17234,6 +17234,11 @@
     "at": "2026-10-18",
     "hash": "bebc0efe56"
   },
+  "es/dlg.mysteriousWanderer.ajar.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "12cd47cc6a"
+  },
   "es/dlg.mysteriousWanderer.hello.1": {
     "engine": "chatterbox",
     "at": "2026-10-21",
@@ -17702,6 +17707,11 @@
   "es/dlg.quest.seal.seal.say": {
     "engine": "chatterbox",
     "at": "2026-10-20",
+    "hash": "3958157004"
+  },
+  "es/dlg.quest.seal.seal.say__f": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
     "hash": "3958157004"
   },
   "es/dlg.quest.siege.ask.1": {
@@ -20637,6 +20647,11 @@
   "fr/dlg.quest.goblinKing.pact.say": {
     "engine": "chatterbox",
     "at": "2026-10-18",
+    "hash": "b9949d7707"
+  },
+  "fr/dlg.quest.goblinKing.pact.say__f": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
     "hash": "b9949d7707"
   },
   "fr/dlg.quest.goblinKing.ransom.1": {
@@ -24664,6 +24679,11 @@
     "at": "2026-11-24",
     "hash": "1baff4f8c9"
   },
+  "ja/dlg.bark.sbMasterIronmonk.cart.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "ed44710a9c"
+  },
   "ja/dlg.bark.sbMasterIronmonk.help.1": {
     "engine": "chatterbox",
     "at": "2026-11-02",
@@ -24673,6 +24693,11 @@
     "engine": "chatterbox",
     "at": "2026-11-02",
     "hash": "3e5e0cdc22"
+  },
+  "ja/dlg.bark.sbMasterSoulwarden.hit.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "b7f0f60d47"
   },
   "ja/dlg.bark.sfShadow.road.1": {
     "engine": "chatterbox",
@@ -24764,10 +24789,25 @@
     "at": "2026-10-25",
     "hash": "98ab914b43"
   },
+  "ja/dlg.bark.trainerAegis.under.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "366d50c32b"
+  },
   "ja/dlg.bark.trainerAegis.wanted.1": {
     "engine": "chatterbox",
     "at": "2026-11-18",
     "hash": "15d97e9f96"
+  },
+  "ja/dlg.bark.trainerAegis.won.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "99ca8c0d39"
+  },
+  "ja/dlg.bark.trainerPyro.clean.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "50f8c3d09b"
   },
   "ja/dlg.bark.trainerPyro.help.1": {
     "engine": "chatterbox",
@@ -25222,6 +25262,11 @@
   "ja/dlg.hero.who": {
     "engine": "chatterbox",
     "at": "2026-10-21",
+    "hash": "114cee3bca"
+  },
+  "ja/dlg.hero.who__f": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
     "hash": "114cee3bca"
   },
   "ja/dlg.intro.begin.1": {
@@ -26499,6 +26544,11 @@
     "at": "2026-10-20",
     "hash": "e49809e564"
   },
+  "pt/dlg.bark.leviathan.grab.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "8cf701c671"
+  },
   "pt/dlg.bark.leviathan.intro.1": {
     "engine": "chatterbox",
     "at": "2026-10-20",
@@ -26559,6 +26609,11 @@
     "at": "2026-11-24",
     "hash": "2b266d0944"
   },
+  "pt/dlg.bark.sbMasterIronmonk.cart.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "3d33236e2c"
+  },
   "pt/dlg.bark.sbMasterIronmonk.help.1": {
     "engine": "chatterbox",
     "at": "2026-11-02",
@@ -26568,6 +26623,11 @@
     "engine": "chatterbox",
     "at": "2026-11-02",
     "hash": "f87bbed0e7"
+  },
+  "pt/dlg.bark.sbMasterSoulwarden.hit.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "899fdbdfae"
   },
   "pt/dlg.bark.sfShadow.road.1": {
     "engine": "chatterbox",
@@ -26659,10 +26719,25 @@
     "at": "2026-10-25",
     "hash": "9caf72a2e3"
   },
+  "pt/dlg.bark.trainerAegis.under.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "e44a0a1f5d"
+  },
   "pt/dlg.bark.trainerAegis.wanted.1": {
     "engine": "chatterbox",
     "at": "2026-11-18",
     "hash": "bdb5421212"
+  },
+  "pt/dlg.bark.trainerAegis.won.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "760d653060"
+  },
+  "pt/dlg.bark.trainerPyro.clean.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "0e0fb58285"
   },
   "pt/dlg.bark.trainerPyro.help.1": {
     "engine": "chatterbox",
@@ -28864,6 +28939,11 @@
     "at": "2026-10-20",
     "hash": "a220550e1f"
   },
+  "ru/dlg.fortMara.command.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "28f5941a73"
+  },
   "ru/dlg.fortMara.hello.1": {
     "engine": "chatterbox",
     "at": "2026-10-20",
@@ -29043,6 +29123,11 @@
     "engine": "chatterbox",
     "at": "2026-10-18",
     "hash": "1082eeb6fd"
+  },
+  "ru/dlg.mysteriousWanderer.ajar.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "ba9b1e1a0b"
   },
   "ru/dlg.mysteriousWanderer.hello.1": {
     "engine": "chatterbox",

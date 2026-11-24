@@ -128,11 +128,11 @@ Indonesian (id) and Vietnamese (vi) are not voiced: Chatterbox cannot speak them
 
 | Language | Core voiced | Core lines |
 | --- | --- | --- |
-| fr | 377 | 384 |
-| es | 382 | 384 |
-| ru | 380 | 384 |
-| ja | 378 | 384 |
-| pt | 375 | 384 |
+| fr | 378 | 384 |
+| es | 384 | 384 |
+| ru | 382 | 384 |
+| ja | 384 | 384 |
+| pt | 381 | 384 |
 | zh | 384 | 384 |
 
 ## Parked takes (decision 2026-10-18)
