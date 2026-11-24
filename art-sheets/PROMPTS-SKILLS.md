@@ -4434,7 +4434,7 @@ EACH PANEL IS ONE CHUNKY PAINTED OBJECT OR BURST OF ENERGY — NOT A FLAT SYMBOL
 · The game draws its own coloured frame around each one. Nothing here sits on a tile, badge, ring or disc.
 
 WHAT EACH PANEL IS:
-Panel 1 (row 1, column 1): an orange clenched fist with a red dragon flame curling above it and a gold impact burst.
+Panel 1 (row 1, column 1): an orange clenched fist with a red serpent-shaped flame curling above it and a gold impact burst.
 Panel 2 (row 1, column 2): a blue disc with three calm white wave lines across it. Keep this one compact, well away from its panel's four corners (the game crops it to a circle). Do NOT draw a circle, ring, disc or badge around or behind it.
 Panel 3 (row 1, column 3): two orange clenched fists, one behind the other, with gold impact lines at the upper right.
 Panel 4 (row 2, column 1): a blue faceted gem with a small white shield on its face.

@@ -1799,8 +1799,8 @@ EACH PANEL IS ONE OBJECT, NOT A SCENE.
 · The game draws its own coloured frame around each icon. Nothing here sits on a tile, badge or ring.
 
 WHAT EACH PANEL IS:
-Panel 1 (row 1, column 1): a trinket of a fist-sized glowing crimson dragon heart bound in gold claws on a short chain, with tiny flames licking from the top. Accent, where the reference shows one: deep crimson (about #d0283c).
-Panel 2 (row 1, column 2): a huge two-handed greatsword whose blade is a long ridged spine of ivory dragon bone with a glowing red core and a gold dragon-claw crossguard. Accent, where the reference shows one: deep crimson (about #d0283c).
+Panel 1 (row 1, column 1): a trinket of a fist-sized glowing crimson heart-shaped jewel bound in gold claws on a short chain, with tiny flames licking from the top. Accent, where the reference shows one: deep crimson (about #d0283c).
+Panel 2 (row 1, column 2): a huge two-handed greatsword whose blade is a long ridged spine of ivory horn-bone with a glowing red core and a gold clawed crossguard. Accent, where the reference shows one: deep crimson (about #d0283c).
 Panel 3 (row 1, column 3): a small tome-shaped banner: a book with a blue cloth cover showing a white castle tower, wrapped in a gold cord with a short flag on top. Accent, where the reference shows one: gold (about #ffd84a).
 Panel 4 (row 1, column 4): a heavy grey steel breastplate shaped like a fortress wall with stone-block lines, a gold gate emblem in the middle and two crenellated shoulder plates. Accent, where the reference shows one: gold (about #ffd84a).
 Panel 5 (row 2, column 1): a huge siege war hammer: a massive iron battering-ram head with a gold ram horn on each side, on a thick wooden shaft with iron bands. Accent, where the reference shows one: deep crimson (about #d0283c).

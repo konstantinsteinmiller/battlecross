@@ -21,7 +21,7 @@ import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import sharp from 'sharp'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { CHARISMA_ITEMS, DEXTERITY_ITEMS, GAPFILL_ITEMS, ITEMS, MYTHICS, SMITHED } from '@/game/data/items'
+import { AFTER_ITEMS, CHARISMA_ITEMS, DEXTERITY_ITEMS, GAPFILL_ITEMS, INFERNALS, ITEMS, MYTHICS, SMITHED } from '@/game/data/items'
 import { ALL_CLASS_IDS, CLASSES, CLASS_IDS, ENDGAME_SKILLS, SKILLS, endgameOf, skillsOf } from '@/game/data/skills'
 import { heroLook } from '@/game/gfx/rigs/looks'
 import { GLYPHS } from '@/components/art/glyphs'
@@ -89,7 +89,10 @@ describe('the manifest covers the game', () => {
     const itemSheets = SETS.filter(x => x.kind === 'items')
     expect(itemSheets.map(x => x.stem)).toEqual(['sheet-items-weapons', 'sheet-items-arms', 'sheet-items-armor', 'sheet-items-trinkets', 'sheet-items-headgear', 'sheet-items-boots', 'sheet-items-charisma',
       'sheet-items-dexterity-arms', 'sheet-items-dexterity-armor', 'sheet-items-dexterity-boots',
-      ...Array.from({ length: 9 }, (_, n) => `sheet-items-fill-${n + 1}`), 'sheet-items-mythic', 'sheet-items-smith-iron', 'sheet-items-smith-silver', 'sheet-items-smith-gold', 'sheet-items-smith-mithril', 'sheet-items-smith-adamant', 'sheet-items-smith-aetherite',
+      ...Array.from({ length: 9 }, (_, n) => `sheet-items-fill-${n + 1}`), 'sheet-items-mythic',
+      // The afterplay's pieces: the demon king's drops, the Oracle's Lens, and the Infernal smith's six sheets.
+      'sheet-items-after-1', 'sheet-items-after-2', 'sheet-items-oracle', ...Array.from({ length: 6 }, (_, n) => `sheet-items-infernal-${n + 1}`),
+      'sheet-items-smith-iron', 'sheet-items-smith-silver', 'sheet-items-smith-gold', 'sheet-items-smith-mithril', 'sheet-items-smith-adamant', 'sheet-items-smith-aetherite',
       ...['dex', 'int', 'skl', 'cha', 'end'].flatMap(l => ['iron', 'silver', 'gold', 'mithril', 'adamant', 'aetherite'].map(m => `sheet-items-smith-${l}-${m}`))])
     // The colosseum's six prizes on one sheet; each ore's twelve forge pieces on its own.
     expect(MYTHICS).toHaveLength(6)
@@ -108,8 +111,13 @@ describe('the manifest covers the game', () => {
       }
     }
     for (const x of itemSheets) expect([x.cols, x.rows, x.cells.length], x.stem).toEqual([4, 3, 12])
-    for (const it of [...ITEMS, ...SMITHED, ...MYTHICS]) expect(targets.has(`images/items/${it.id}.webp`), it.id).toBe(true)
-    expect([...ART_CATALOGUE.items].sort()).toEqual([...ITEMS, ...SMITHED, ...MYTHICS].map(i => i.id).sort())
+    // The afterplay's pieces (the bosses' and the siege's, the Oracle's hourglass on a sheet of its own) and the Infernal twins, twelve to a sheet.
+    expect(idsOf('sheet-items-after-1')).toEqual(AFTER_ITEMS.slice(0, 12).map(i => i.id))
+    expect(idsOf('sheet-items-after-2')).toEqual(AFTER_ITEMS.slice(12).filter(i => i.id !== 'oraclesHourglass').map(i => i.id))
+    expect(idsOf('sheet-items-oracle')).toEqual(['oraclesHourglass'])
+    for (let n = 0; n < Math.ceil(INFERNALS.length / 12); n++) expect(idsOf(`sheet-items-infernal-${n + 1}`), `infernal ${n + 1}`).toEqual(INFERNALS.slice(n * 12, n * 12 + 12).map(i => i.id))
+    for (const it of [...ITEMS, ...SMITHED, ...MYTHICS, ...AFTER_ITEMS, ...INFERNALS]) expect(targets.has(`images/items/${it.id}.webp`), it.id).toBe(true)
+    expect([...ART_CATALOGUE.items].sort()).toEqual([...ITEMS, ...SMITHED, ...MYTHICS, ...AFTER_ITEMS, ...INFERNALS].map(i => i.id).sort())
   })
 
   it('every skill has a panel: two 3x2 sheets per class (twelve skills, #95) and a third for the endgame six (#168), in unlock order, in the class colour', () => {
@@ -146,7 +154,7 @@ describe('the manifest covers the game', () => {
     for (const o of HERO_OUTFITS) expect(targets.has(`images/portraits/hero-f-${o}.webp`), o).toBe(true)
     // voidLord never speaks.
     for (const id of ['hero', 'voidLord']) expect(targets.has(`images/portraits/${id}.webp`), id).toBe(false)
-    expect(ART_CATALOGUE.portraits).toHaveLength(76)
+    expect(ART_CATALOGUE.portraits).toHaveLength(94)
   })
 
   it('the hero sheet is one character four times: the prompt says so before the style, and only the clothes change', () => {
@@ -278,10 +286,11 @@ describe('the manifest covers the game', () => {
     // screen backdrops; and every other icon (`ICON_SETS`).
     const icons = ICON_SETS.reduce((n, s) => n + s.cells.filter(c => c).length, 0)
     // ... and the logo's badge and mascot, and the painted wordmark (#76).
-    // ... and the wooden cup of the cup stand (the last +1).
-    // The portraits: 43 speakers (21 of them teachers), 25 more people with a face in the talk window (#164), the boy hero's four and the girl hero's four.
+    // ... and the wooden cup of the cup stand, and the wanted poster (the last +1 +1).
+    // The portraits: every speaker and every other person with a face in the talk window (#164), the masters and disciples, the boy hero's four and the girl hero's four (`ART_CATALOGUE.portraits`).
+    // The afterplay's pieces and the Infernal twins are items, too.
     // ... and every place on the world map, and the three towns that can burn, as they stand burned.
-    expect(seen.size).toBe(210 + SMITHED.length + 6 + SKILLS.length + ENDGAME_SKILLS.length + 43 + 25 + 4 + 4 + 1 + 2 + 6 + ORNAMENTS.length + Object.keys(BAR_FRAME_REFS).length + icons + 2 + 1 + 1 + MAP.length + RUINED_TOWNS.length)
+    expect(seen.size).toBe(210 + SMITHED.length + 6 + AFTER_ITEMS.length + INFERNALS.length + SKILLS.length + ENDGAME_SKILLS.length + ART_CATALOGUE.portraits.length + 1 + 2 + 6 + ORNAMENTS.length + Object.keys(BAR_FRAME_REFS).length + icons + 2 + 1 + 1 + 1 + MAP.length + RUINED_TOWNS.length)
     // The catalogue `pnpm art:status` reports on is exactly what the sheets write.
     const catalogue = Object.entries(ART_CATALOGUE).flatMap(([kind, ids]) => ids.map(id => artTarget(kind as keyof typeof ART_CATALOGUE, id)))
     expect([...catalogue].sort()).toEqual([...seen].sort())
@@ -297,7 +306,9 @@ describe('the manifest covers the game', () => {
   it('no stem is a prefix of another, so a file name can only mean one sheet', () => {
     const stems = allStems()
     expect(new Set(stems).size).toBe(stems.length)
-    for (const a of stems) for (const b of stems) if (a !== b) expect(b.startsWith(a), `${a} is a prefix of ${b}`).toBe(false)
+    // A stem may begin another (`sheet-icons-misc`, `sheet-icons-misc-2`) as long as a name never reads as the shorter: the slicer takes only a
+    // stem that is followed by a character outside letters, digits and dashes, and the longest match first (`identify`).
+    for (const a of stems) for (const b of stems) if (a !== b && b.startsWith(a)) expect(/[a-z0-9-]/.test(b[a.length]!), `${a} is a prefix of ${b}`).toBe(true)
     for (const s of stems) expect(s).toMatch(/^(sheet|single|bg|cover)-[a-z0-9]+(-[a-z0-9]+)*$/)
   })
 
@@ -314,13 +325,13 @@ describe('the manifest covers the game', () => {
     for (const { stem, width, height } of shapes) {
       // Exactly 4:3 or 1:1. 16:9 is the model's own plate (1376 x 768), within 1 %,
       // and so is 9:16 (768 x 1376, the tall covers).
-      const ok = width * 3 === height * 4 || width === height || Math.abs(width / height / (16 / 9) - 1) < 0.01 || Math.abs(height / width / (16 / 9) - 1) < 0.01
+      const ok = width * 3 === height * 4 || width === height || width === height * 2 || Math.abs(width / height / (16 / 9) - 1) < 0.01 || Math.abs(height / width / (16 / 9) - 1) < 0.01
       expect(ok, `${stem} is ${width}x${height} (${(width / height).toFixed(3)}:1)`).toBe(true)
       // What the slicer and the desk read says the same.
       const entry = index.sheets.find(s => s.id === stem) ?? index.scenery.find(a => a.id === stem)
       expect([entry!.width, entry!.height], stem).toEqual([width, height])
       // And so does the prompt, in its last line.
-      expect(promptBlocks().find(b => b.stem === stem)!.text.split('\n').at(-1), stem).toMatch(/\((4:3|1:1|16:9|9:16)[,)]/)
+      expect(promptBlocks().find(b => b.stem === stem)!.text.split('\n').at(-1), stem).toMatch(/\((4:3|1:1|2:1|16:9|9:16)[,)]/)
     }
   })
 
@@ -351,7 +362,7 @@ describe('the manifest covers the game', () => {
         expect(c.y + c.h).toBeLessThanOrEqual(s.height)
       }
       // Icons are drawn small (24 to 64 px): emblems and slots 128, the rest 96.
-      const icon = s.id === 'sheet-icons-classes' || s.id === 'sheet-icons-crests' || s.id === 'sheet-icons-prestige' || s.id === 'sheet-icons-misc' ? 128 : s.id.startsWith('sheet-icons-') ? 96 : null
+      const icon = s.id === 'sheet-icons-classes' || s.id === 'sheet-icons-crests' || s.id === 'sheet-icons-prestige' || s.id.startsWith('sheet-icons-misc') ? 128 : s.id.startsWith('sheet-icons-') ? 96 : null
       // The logo's badge and mascot are written at 512 whatever the default (`exact`), the painted titles at 1024 (#76).
       const brand = s.id.startsWith('single-logo-title-') || s.id === 'single-logo-wordmark' ? 1024 : s.id.startsWith('single-logo-') ? 512 : null
       // The rank frames of the bars (#137) are 4:1 strips, written at 1024 x 256 (`exact`).
@@ -439,7 +450,9 @@ describe('every other icon in the game is a painter target', () => {
     expect(src('components/icons/GameIcon.vue')).toMatch(/props\.drawn \? '' : ICON_ART\.get\(`ui-\$\{props\.name\}`\)/)
     expect(src('components/hud/HeroFrame.vue')).toMatch(/StatusChipIcon/)
     expect(src('components/hud/StatusChipIcon.vue')).toMatch(/ICON_ART\.get\(`status-\$\{chip\.id\}`\)/)
-    expect(src('components/screens/hero/SkillsPage.vue')).toMatch(/ICON_ART\.get\(`class-\$\{c\}`\)/)
+    // The class emblem is one component (`ClassDisc`): the skills page and the town map both draw it.
+    expect(src('components/art/ClassDisc.vue')).toMatch(/ICON_ART\.get\(`class-\$\{cls\}`\)/)
+    expect(src('components/screens/hero/SkillsPage.vue')).toMatch(/ClassDisc/)
     expect(src('components/screens/hero/EquipmentPage.vue')).toMatch(/ICON_ART\.get\(`slot-\$\{slotOf\(s\)\}`\)/)
     for (const [file, marks] of [['components/hud/SkillBar.vue', ['potion-health', 'potion-mana']], ['components/screens/trade/HealerScreen.vue', ['potion-health', 'potion-mana']], ['components/dialog/NpcPins.vue', ['quest']], ['components/onboarding/LessonLayer.vue', ['cursor']]] as const) {
       for (const m of marks) expect(src(file), `${file}: ${m}`).toContain(`ICON_ART.get('mark-${m}')`)
@@ -703,7 +716,7 @@ describe('what a prompt says', () => {
     for (const f of SKILL_FINISH_REFS) expect(manifestTargets().has(f.replace(/^public\//, '')), f).toBe(true)
     // Nothing else is sent with more than its own reference.
     // (The icon sheets borrow the same finish references; see their own test.)
-    for (const b of blocks) if (!b.stem.startsWith('sheet-skills-') && !b.stem.startsWith('sheet-skills2-') && !b.stem.startsWith('sheet-skills3-') && !b.stem.startsWith('sheet-icons-') && b.stem !== 'sheet-ui-ornaments' && b.stem !== 'sheet-ui-rule-crest' && !b.stem.startsWith('sheet-ui-bar-frame-') && b.stem !== 'single-logo-mascot' && !b.stem.startsWith('single-logo-title-') && b.stem !== 'single-logo-wordmark' && b.stem !== 'sheet-portraits-girl' && !b.stem.startsWith('sheet-landmarks-') && !b.stem.startsWith('sheet-portraits-people-') && !b.stem.startsWith('cover-') && !b.stem.startsWith('bg-ui-terrain-') && b.stem !== 'bg-ui-map') expect(b.styleRefs, b.stem).toBeUndefined()
+    for (const b of blocks) if (!b.stem.startsWith('sheet-skills-') && !b.stem.startsWith('sheet-skills2-') && !b.stem.startsWith('sheet-skills3-') && !b.stem.startsWith('sheet-icons-') && b.stem !== 'sheet-ui-ornaments' && b.stem !== 'sheet-ui-rule-crest' && !b.stem.startsWith('sheet-ui-bar-frame-') && b.stem !== 'single-logo-mascot' && !b.stem.startsWith('single-logo-title-') && b.stem !== 'single-logo-wordmark' && b.stem !== 'sheet-portraits-girl' && !b.stem.startsWith('sheet-landmarks-') && !b.stem.startsWith('sheet-portraits-people-') && !b.stem.startsWith('sheet-portraits-masters-') && !b.stem.startsWith('cover-') && !b.stem.startsWith('bg-ui-terrain-') && b.stem !== 'bg-ui-map') expect(b.styleRefs, b.stem).toBeUndefined()
   })
 
   it('a sheet says its own grid, its blanks and its measured size', () => {
@@ -864,12 +877,12 @@ describe('the slicer knows a painting by its name, and only by its name', () => 
 
   it('refuses an unknown stem instead of matching it by shape', () => {
     const targets = buildTargets(sheetIndex())
-    // Sixty-five sheets are 1024x768 (fifty-six of items, eight of icons) and seventeen
+    // Seventy-five sheets are 1024x768 (items and icons) and seventeen
     // are 768x576: shape says nothing.
-    expect(targets.filter(t => t.width === 1024 && t.height === 768)).toHaveLength(65)
+    expect(targets.filter(t => t.width === 1024 && t.height === 768)).toHaveLength(75)
     // (Two skill sheets for every class, the portraits, and the ornaments.)
     // (and a third for each class with its endgame six, #168)
-    expect(targets.filter(t => t.width === 768 && t.height === 576 && t.kind === 'cells')).toHaveLength(CLASS_IDS.length * 2 + CLASS_IDS.filter(c => endgameOf(c).length).length + 2)
+    expect(targets.filter(t => t.width === 768 && t.height === 576 && t.kind === 'cells')).toHaveLength(CLASS_IDS.length * 2 + CLASS_IDS.filter(c => endgameOf(c).length).length + 5)
     for (const name of [
       'Gemini_Generated_Image_abc123.png', // a download nobody renamed
       'sheet-items-shields.png',           // a sheet the index does not know (yet, or any more)

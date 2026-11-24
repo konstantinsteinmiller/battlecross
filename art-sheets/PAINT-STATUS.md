@@ -4,7 +4,7 @@ A report, not a contract: it is a picture of `art-sheets/painted/` and the
 slicer's receipt at the moment it was written. Re-run `pnpm art:prompts`
 after painting or slicing anything.
 
-**165 sliced · 1 need a repaint · 2 painted, unreceipted · 1 outstanding**
+**166 sliced · 0 need a repaint · 3 painted, unreceipted · 0 outstanding**
 
 | | Sheet | Prompt block in | Reference | State |
 | --- | --- | --- | --- | --- |
@@ -30,7 +30,7 @@ after painting or slicing anything.
 | ✓ | **Item icons: the colosseum prizes** | `PROMPTS-ITEMS.md` | `sheet-items-mythic.png` (rev `7e0751c191de`) | sliced 2026-10-18 |
 | ✓ | **Item icons: the afterplay bosses and the siege, 1 of 2** | `PROMPTS-ITEMS.md` | `sheet-items-after-1.png` (rev `d740c33af4f7`) | sliced 2026-11-03 |
 | ✓ | **Item icons: the afterplay bosses and the siege, 2 of 2** | `PROMPTS-ITEMS.md` | `sheet-items-after-2.png` (rev `79d7d9b3c1ea`) | sliced 2026-11-03 |
-| · | **Item icons: the Oracle hourglass** | `PROMPTS-ITEMS.md` | `sheet-items-oracle.png` (rev `ae1b4bcc5323`) | not painted yet |
+| ✓ | **Item icons: the Oracle hourglass** | `PROMPTS-ITEMS.md` | `sheet-items-oracle.png` (rev `ae1b4bcc5323`) | sliced 2026-11-19 |
 | ✓ | **Item icons: the Infernal twins, 1 of 6** | `PROMPTS-ITEMS.md` | `sheet-items-infernal-1.png` (rev `45add20224b2`) | sliced 2026-11-19 |
 | ✓ | **Item icons: the Infernal twins, 2 of 6** | `PROMPTS-ITEMS.md` | `sheet-items-infernal-2.png` (rev `a37ea2015bf2`) | sliced 2026-11-19 |
 | ✓ | **Item icons: the Infernal twins, 3 of 6** | `PROMPTS-ITEMS.md` | `sheet-items-infernal-3.png` (rev `5995051a30a2`) | sliced 2026-11-19 |
@@ -137,7 +137,7 @@ after painting or slicing anything.
 | ✓ | **UI: the border-inset ornaments (windows, cards, buttons)** | `PROMPTS-UI.md` | `sheet-ui-ornaments.png` (rev `518a67362d95`) | sliced 2026-10-18 |
 | ✓ | **UI: the border-inset ornaments, the rule and the crest** | `PROMPTS-UI.md` | `sheet-ui-rule-crest.png` (rev `76e27259c0f8`) | sliced 2026-10-18 |
 | ✓ | **UI: the elite bar frame** | `PROMPTS-UI.md` | `sheet-ui-bar-frame-elite.png` (rev `024403873ab6`) | sliced 2026-10-18 |
-| ! | **UI: the champion bar frame** | `PROMPTS-UI.md` | `sheet-ui-bar-frame-champion.png` (rev `aaac7de4d733`) | REPAINT — the reference changed (fc0eab9dfb39 → aaac7de4d733) |
+| ? | **UI: the champion bar frame** | `PROMPTS-UI.md` | `sheet-ui-bar-frame-champion.png` (rev `aaac7de4d733`) | painted; no receipt yet — `pnpm art:slice --dry` to check it |
 | ✓ | **UI: the boss bar frame** | `PROMPTS-UI.md` | `sheet-ui-bar-frame-boss.png` (rev `6361dfa2ee46`) | sliced 2026-10-18 |
 | ✓ | **Icons: class emblems (1 of 2)** | `PROMPTS-ICONS.md` | `sheet-icons-classes.png` (rev `5b8dd08575e3`) | sliced 2026-10-18 |
 | ✓ | **Icons: class emblems (2 of 2)** | `PROMPTS-ICONS.md` | `sheet-icons-crests.png` (rev `ff0751a16f37`) | sliced 2026-10-18 |
