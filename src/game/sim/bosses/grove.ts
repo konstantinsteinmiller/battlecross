@@ -76,11 +76,13 @@ const grove: BossScript = {
     b.cd.beam = (b.cd.beam ?? 0) - dt
     if (b.cd.beam > 0) return
     b.cd.beam = BEAM_EVERY
-    for (const s of shamans) sim.emit({ t: 'fx', id: 'dash', x: s.x, z: s.z, x2: u.x, z2: u.z, color: COLOR })
+    // One recorded hum for the mending, now and then, not on every flash.
+    b.n++
+    for (const s of shamans) sim.emit({ t: 'fx', id: 'dash', x: s.x, z: s.z, x2: u.x, z2: u.z, color: COLOR, sfx: s === shamans[0] && b.n % 5 === 1 ? 'treantMend' : '-' })
   },
   onPhase(sim, u, phase) {
     if (phase !== 2) return
-    sim.emit({ t: 'fx', id: 'roar', x: u.x, z: u.z, r: 8, color: COLOR })
+    sim.emit({ t: 'fx', id: 'roar', x: u.x, z: u.z, r: 8, color: COLOR, sfx: '-' })
     call(sim, u, RING[1]!)
   }
 }

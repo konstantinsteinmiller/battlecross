@@ -96,7 +96,7 @@ const takeOff = (sim: Sim, u: Unit, n: number): void => {
   b.next = 0
   u.action = null
   u.anim = 'idle'
-  sim.emit({ t: 'fx', id: 'roar', x: u.x, z: u.z, r: 8, color: COLOR })
+  sim.emit({ t: 'fx', id: 'roar', x: u.x, z: u.z, r: 8, color: COLOR, sfx: '-' })
   sim.emit({ t: 'fx', id: 'slam', x: u.x, z: u.z, r: 4, color: COLOR })
 }
 
@@ -124,7 +124,7 @@ const skyBreath = (sim: Sim, u: Unit, a: number): void => {
     const x = ((c % sim.grid.w) + 0.5) * CELL
     const z = (Math.floor(c / sim.grid.w) + 0.5) * CELL
     sim.emit({ t: 'fx', id: 'burst:ember', x, z, r: 1.6, color: COLOR })
-    if (n >= RUNE_HITS) { shatterWallAt(sim, x, z); sim.emit({ t: 'fx', id: 'burst:rock', x, z, r: 2, color: '#9a8aa8' }) }
+    if (n >= RUNE_HITS) { shatterWallAt(sim, x, z); sim.emit({ t: 'fx', id: 'burst:rock', x, z, r: 2, color: '#9a8aa8', sfx: 'edRuneBreak' }) }
   }
   for (let d = 1.5; d < len; d += 2) sim.emit({ t: 'fx', id: 'burst:ember', x: u.x + dx * d, z: u.z + dz * d, r: SKY_W + 0.3, color: COLOR })
   for (const t of sim.inCircle(other(u), u.x, u.z, len + 1, hitsBuf)) {
@@ -149,7 +149,7 @@ const meteors = (sim: Sim, u: Unit, n: number): void => {
     warn(sim, u, { shape: 'circle', x, z, r: METEOR_R, w: 0, a: 0, dur: delay })
     sim.after(delay, () => {
       if (!u.alive) return
-      sim.emit({ t: 'fx', id: 'quake', x, z, r: METEOR_R + 0.4, color: COLOR })
+      sim.emit({ t: 'fx', id: 'quake', x, z, r: METEOR_R + 0.4, color: COLOR, sfx: k === 0 ? 'edMeteor' : '-' })
       for (const t of sim.inCircle(other(u), x, z, METEOR_R, hitsBuf)) strikeFor(sim, u, t, 1.4, 'fire')
     })
   }
@@ -213,7 +213,7 @@ const elderDragon: BossScript = {
         const ang = act.a - 0.75 + (1.5 * k) / 5
         sim.after(k * 0.2, () => {
           if (!u.alive || u.boss?.mode) return
-          sim.emit({ t: 'fx', id: 'breath', x: u.x, z: u.z, r: BREATH_R, a: ang, dur: 0.26, color: COLOR })
+          sim.emit({ t: 'fx', id: 'breath', x: u.x, z: u.z, r: BREATH_R, a: ang, dur: 0.26, color: COLOR, sfx: k === 0 ? 'edBreath' : '-' })
           for (const t of sim.inCone(other(u), u.x, u.z, ang, BREATH_R, 0.28, hitsBuf)) {
             const n = hitCount.get(t.id) ?? 0
             if (n >= 2) continue
@@ -225,13 +225,13 @@ const elderDragon: BossScript = {
       }
     } else if (act.id === 'slam') {
       const a = u.facing + Math.PI
-      sim.emit({ t: 'fx', id: 'breath', x: u.x, z: u.z, r: TAIL_R, a, dur: 0.3, color: '#c8a08a' })
+      sim.emit({ t: 'fx', id: 'breath', x: u.x, z: u.z, r: TAIL_R, a, dur: 0.3, color: '#c8a08a', sfx: 'edTail' })
       for (const t of sim.inCone(other(u), u.x, u.z, a, TAIL_R, TAIL_HALF, hitsBuf)) {
         strikeFor(sim, u, t, 1.8)
         knockback(t, u.x, u.z, 6)
       }
     } else if (act.id === 'enrage') {
-      sim.emit({ t: 'fx', id: 'roar', x: u.x, z: u.z, r: GUST_R, color: '#e8e0d0' })
+      sim.emit({ t: 'fx', id: 'roar', x: u.x, z: u.z, r: GUST_R, color: '#e8e0d0', sfx: 'edGust' })
       for (const t of sim.inCircle(other(u), u.x, u.z, GUST_R, hitsBuf)) {
         strikeFor(sim, u, t, 0.6)
         knockback(t, u.x, u.z, GUST_PUSH)
@@ -241,7 +241,7 @@ const elderDragon: BossScript = {
   onPhase(sim, u, phase) {
     const b = u.boss!
     const s = state(b)
-    sim.emit({ t: 'fx', id: 'roar', x: u.x, z: u.z, r: 9, color: COLOR })
+    sim.emit({ t: 'fx', id: 'roar', x: u.x, z: u.z, r: 9, color: COLOR, sfx: '-' })
     if (phase === 2) {
       bark(sim, u, 'elderDragon', 'flight')
       raiseProps(sim, u, 'rune', RUNES, 4, 7.5)
@@ -253,6 +253,7 @@ const elderDragon: BossScript = {
         s.rx = (u.x * 2 + h.x) / 3
         s.rz = (u.z * 2 + h.z) / 3
         s.ringT = 0.001
+        sim.emit({ t: 'bossSfx', id: 'edVoidRing', x: u.x, z: u.z })
       }
       applyStatus(sim, u, 'enrage', 120, 0.2, u)
     } else if (phase === 4) {
@@ -262,7 +263,7 @@ const elderDragon: BossScript = {
       u.action = null
       // Half again to every blow while it hangs there: the window to burst it.
       applyStatus(sim, u, 'vulnerable', PULL, 0.25, u, { quiet: true })
-      sim.emit({ t: 'fx', id: 'summon', x: u.x, z: u.z, color: VOID })
+      sim.emit({ t: 'fx', id: 'summon', x: u.x, z: u.z, color: VOID, sfx: 'edRiftPull' })
     }
   },
   tick(sim, u, dt) {
@@ -291,7 +292,7 @@ const elderDragon: BossScript = {
         warn(sim, u, { shape: 'circle', x, z, r: SHARD_R, w: 0, a: 0, dur: SHARD_WARN })
         sim.after(SHARD_WARN, () => {
           if (!u.alive) return
-          sim.emit({ t: 'fx', id: 'burst:void', x, z, r: SHARD_R + 0.3, color: VOID })
+          sim.emit({ t: 'fx', id: 'burst:void', x, z, r: SHARD_R + 0.3, color: VOID, sfx: 'edVoidShards' })
           for (const t of sim.inCircle(other(u), x, z, SHARD_R, hitsBuf)) strikeFor(sim, u, t, 1.2, 'shadow')
         })
       }
@@ -303,7 +304,7 @@ const elderDragon: BossScript = {
         b.phase = 3
         u.phase = 3
         sim.emit({ t: 'bossPhase', unit: u.id, phase: 3 })
-        sim.emit({ t: 'fx', id: 'roar', x: u.x, z: u.z, r: 10, color: VOID })
+        sim.emit({ t: 'fx', id: 'roar', x: u.x, z: u.z, r: 10, color: VOID, sfx: '-' })
         b.next = 1
       }
     }

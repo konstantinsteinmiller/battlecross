@@ -116,7 +116,9 @@ const OVERRIDE_DIRS = {
   // The painted logo badge and mascot (`LOGO_ART`): the splash shows them when present.
   logo: { dir: 'public/images/logo', exts: IMAGE_EXTS },
   // The painted landmarks of the world map (`LANDMARK_ART`): a missing one keeps its drawing.
-  landmarks: { dir: 'public/images/landmarks', exts: IMAGE_EXTS }
+  landmarks: { dir: 'public/images/landmarks', exts: IMAGE_EXTS },
+  // The boss attacks' recorded sounds (roadmap #249, `BOSS_SFX_FILES`): a missing one keeps the synthesised sound.
+  bossSfx: { dir: 'public/audio/boss-sfx', exts: ['.ogg'] }
 } as const
 // Spoken dialogue lines: one sub-folder per language, a file per line id
 // (`dlg.sunfordSmith.hello.1.ogg`). Listed as `<lang>/<file>`.
@@ -135,7 +137,7 @@ const scanVoice = (): string[] => {
   return out.sort()
 }
 const scanOverrides = (): Record<keyof typeof OVERRIDE_DIRS | 'voice', string[]> => {
-  const out = { sfx: [] as string[], music: [] as string[], textures: [] as string[], items: [] as string[], skills: [] as string[], portraits: [] as string[], ui: [] as string[], icons: [] as string[], logo: [] as string[], landmarks: [] as string[], voice: scanVoice() }
+  const out = { sfx: [] as string[], music: [] as string[], textures: [] as string[], items: [] as string[], skills: [] as string[], portraits: [] as string[], ui: [] as string[], icons: [] as string[], logo: [] as string[], landmarks: [] as string[], bossSfx: [] as string[], voice: scanVoice() }
   for (const [key, { dir, exts }] of Object.entries(OVERRIDE_DIRS)) {
     const abs = fileURLToPath(new URL(`./${dir}`, import.meta.url))
     if (!existsSync(abs)) continue

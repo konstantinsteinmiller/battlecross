@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boss Attack Sounds</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f2ea;--card:#fff;--ink:#1c1a24;--mut:#6a6676;--line:#e0dbcf;--acc:#5b3fd0;--ok:#237a47;--warn:#b8400a;--chip:#eee9f7;--wave:#b9aee6;--waveOn:#5b3fd0;--today:#8a8497}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#13111a;--card:#1c1926;--ink:#eeebf5;--mut:#9b96ac;--line:#312d3f;--acc:#a99bff;--ok:#5fd493;--warn:#ff9a6a;--chip:#2a2540;--wave:#4a4270;--waveOn:#a99bff;--today:#6c6680}}
+:root[data-theme=dark]{--bg:#13111a;--card:#1c1926;--ink:#eeebf5;--mut:#9b96ac;--line:#312d3f;--acc:#a99bff;--ok:#5fd493;--warn:#ff9a6a;--chip:#2a2540;--wave:#4a4270;--waveOn:#a99bff;--today:#6c6680}
+*{box-sizing:border-box}
+html{scroll-padding-top:150px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,"Segoe UI",sans-serif}
+header{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px 10px}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+h1{font-size:1.15rem;margin:0}
+.sub{color:var(--mut);font-size:.84rem}
+.prog{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--chip);margin:8px 0 6px}
+.prog i{display:block;height:100%}
+.prog .p{background:var(--ok)}.prog .r{background:var(--warn)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stat{background:var(--chip);border-radius:99px;padding:2px 11px;font-size:.82rem}
+.stat b{color:var(--acc)}
+input,select,button,textarea{font:inherit;color:inherit}
+input[type=search],select,.note{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 9px}
+button{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 11px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--acc)}
+button:focus-visible,.atk:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) button.primary{color:#15121f}}
+button.danger{border-color:var(--warn);color:var(--warn)}
+button:disabled{opacity:.45;cursor:default}
+.job{margin:8px 0 0;padding:7px 12px;border-radius:8px;background:var(--chip);font-size:.84rem;white-space:pre-wrap}
+.layout{display:grid;grid-template-columns:230px 1fr;gap:20px;max-width:1380px;margin:0 auto;padding:14px 16px 80px}
+nav{position:sticky;top:150px;align-self:start;max-height:calc(100vh - 170px);overflow:auto;font-size:.88rem}
+nav a{display:flex;justify-content:space-between;gap:8px;padding:5px 9px;border-radius:8px;color:var(--ink);text-decoration:none}
+nav a:hover{background:var(--chip)}
+nav a span{color:var(--mut);font-variant-numeric:tabular-nums}
+nav a.done span{color:var(--ok)}
+.hint{margin-top:14px;padding:9px;border:1px dashed var(--line);border-radius:8px;color:var(--mut);font-size:.78rem;line-height:1.6}
+kbd{background:var(--chip);border-radius:4px;padding:0 5px;font:inherit;font-size:.75rem}
+.boss{margin-bottom:30px}
+.boss>header{position:static;border:0;padding:0 0 8px;background:none}
+.boss h2{margin:0;font-size:1.15rem}
+.boss .pal{color:var(--mut);font-size:.84rem}
+.atk{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 12px}
+.atk.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.atk.picked{border-left:5px solid var(--ok)}
+.atk.rej{border-left:5px solid var(--warn)}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.head h3{margin:0;font-size:1.02rem}
+.tag{font-size:.74rem;border-radius:99px;padding:1px 9px;background:var(--chip);color:var(--mut)}
+.tag.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.tag.rr{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.when{margin:2px 0 10px;color:var(--mut);font-size:.86rem}
+.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.col{border:1px solid var(--line);border-radius:10px;padding:8px 9px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.col.pick{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 11%,var(--card))}
+.col.today{border-style:dashed;background:transparent}
+.col .lab{display:flex;justify-content:space-between;gap:6px;font-size:.78rem;color:var(--mut)}
+.col .lab b{color:var(--ink);font-weight:600}
+.pl{display:flex;gap:8px;align-items:center}
+.play{flex:none;width:36px;height:36px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:.9rem}
+.play.on{background:var(--acc);border-color:var(--acc);color:#fff}
+canvas.wv{flex:1;min-width:0;width:100%;height:36px;display:block;cursor:pointer}
+.dir{font-size:.74rem;color:var(--mut);line-height:1.3;min-height:2.4em}
+.col .pk{width:100%;font-size:.82rem}
+.nosnd{font-size:.8rem;color:var(--mut);padding:8px 0}
+.foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.note{flex:1;min-width:200px;font-size:.84rem}
+details{margin-top:10px;font-size:.84rem;color:var(--mut)}
+details summary{cursor:pointer}
+details .cols{margin-top:8px}
+.wait{color:var(--warn);font-size:.86rem}
+.empty{color:var(--mut);padding:20px 0}
+@media(max-width:980px){.layout{grid-template-columns:1fr}nav{display:none}.cols{grid-template-columns:repeat(2,minmax(0,1fr))}html{scroll-padding-top:190px}}
+@media(max-width:520px){.layout{padding:10px 12px 80px}.cols{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>Boss attack sounds</h1><span class="sub">3 ElevenLabs takes per attack · pick one, or reject all three for three new ones</span></div>
+  <div class="prog" title="picked / rejected / undecided"><i class="p" id="bp"></i><i class="r" id="br"></i></div>
+  <div class="bar">
+    <span class="stat">to decide <b id="sAll">0</b></span>
+    <label class="stat" title="Attacks whose picked sound is already installed in the game are left out of this list"><input type="checkbox" id="sg"> in the game <b id="sGame">0</b> (show)</label>
+    <span class="stat">picked <b id="sPick">0</b></span>
+    <span class="stat">rejected <b id="sRej">0</b></span>
+    <span class="stat">undecided <b id="sOpen">0</b></span>
+    <input id="q" type="search" placeholder="Search an attack…" aria-label="Search">
+    <select id="fb" aria-label="Boss"><option value="">All bosses</option></select>
+    <select id="fs" aria-label="Status"><option value="">All</option><option value="open">Undecided</option><option value="picked">Picked</option><option value="rej">Rejected</option><option value="none">No takes yet</option></select>
+    <button id="gen" title="Asks ElevenLabs for any attack that has no takes yet">Generate missing</button>
+    <button id="rr" class="primary" title="Asks for three new takes of every rejected attack">Make 3 new for the rejected</button>
+    <button id="dl">Export picks</button>
+  </div>
+  <div id="job" class="job" hidden></div>
+</header>
+<div class="layout">
+  <nav id="nav"></nav>
+  <main id="main"></main>
+</div>
+<script>
+const $ = (s) => document.querySelector(s)
+const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+let S = { bosses: {}, attacks: [], decisions: {}, job: null }
+let selected = ''
+const post = (p, b) => fetch(p, { method: 'POST', headers: { 'content-type': 'application/json', 'x-boss-sfx': '1' }, body: JSON.stringify(b) }).then(r => r.json())
+const dec = (id) => (S.decisions[id] ??= { pick: null, reroll: false, note: '', history: [] })
+const save = (id) => post('/api/decision', { id, ...dec(id) })
+const latest = (a) => a.takes.filter(t => t.round === a.round)
+const older = (a) => a.takes.filter(t => t.round !== a.round)
+/** The attacks on the page: those not yet in the game (their picked sound installed), or all of them when the box is ticked. */
+const vis = () => S.attacks.filter(a => !a.inGame || $('#sg').checked)
+const status = (a) => {
+  if (!a.takes.length) return 'none'
+  const d = dec(a.id)
+  if (d.reroll) return 'rej'
+  return d.pick && a.takes.some(t => t.file === d.pick) ? 'picked' : 'open'
+}
+
+// ── Playback: one clip at a time, with the playhead drawn on its waveform ─────────────────────────────────────────────────
+const audio = new Audio()
+let nowBtn = null
+let nowWave = null
+const stopAll = () => { audio.pause(); nowBtn?.classList.remove('on'); nowBtn = null; if (nowWave) drawWave(nowWave, 0); nowWave = null }
+function play(url, btn, wave) {
+  if (nowBtn === btn && !audio.paused) { stopAll(); return }
+  stopAll()
+  audio.src = url; audio.currentTime = 0
+  audio.play().catch(() => {})
+  btn.classList.add('on'); nowBtn = btn; nowWave = wave
+  const tick = () => { if (nowBtn !== btn) return; if (wave && audio.duration) drawWave(wave, audio.currentTime / audio.duration); if (!audio.paused) requestAnimationFrame(tick) }
+  requestAnimationFrame(tick)
+  audio.onended = () => { if (nowBtn === btn) stopAll() }
+}
+
+// ── Waveforms: decoded lazily, drawn at the display's own pixel ratio ─────────────────────────────────────────────────────
+const peaks = new Map()
+let actx = null
+async function peaksOf(url) {
+  if (peaks.has(url)) return peaks.get(url)
+  const p = (async () => {
+    try {
+      const buf = await (await fetch(url)).arrayBuffer()
+      actx ??= new (window.AudioContext || window.webkitAudioContext)()
+      const a = await actx.decodeAudioData(buf)
+      const d = a.getChannelData(0), n = 160, out = new Float32Array(n), step = Math.max(1, Math.floor(d.length / n))
+      for (let i = 0; i < n; i++) { let m = 0; for (let j = i * step; j < Math.min(d.length, (i + 1) * step); j += 4) m = Math.max(m, Math.abs(d[j])); out[i] = m }
+      const top = Math.max(0.05, ...out)
+      return out.map(v => v / top)
+    } catch { return null }
+  })()
+  peaks.set(url, p)
+  return p
+}
+async function drawWave(cv, progress = 0) {
+  const pk = await peaksOf(cv.dataset.wave)
+  const dpr = window.devicePixelRatio || 1
+  const w = Math.max(1, Math.round(cv.clientWidth * dpr)), h = Math.max(1, Math.round(cv.clientHeight * dpr))
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h }
+  const c = cv.getContext('2d'), cs = getComputedStyle(document.documentElement)
+  c.clearRect(0, 0, w, h)
+  if (!pk) return
+  const bw = w / pk.length
+  for (let i = 0; i < pk.length; i++) {
+    const bh = Math.max(2 * dpr, pk[i] * h * 0.92)
+    c.fillStyle = (cv.dataset.today ? cs.getPropertyValue('--today') : i / pk.length <= progress ? cs.getPropertyValue('--waveOn') : cs.getPropertyValue('--wave')).trim()
+    c.fillRect(i * bw + bw * 0.15, (h - bh) / 2, Math.max(1, bw * 0.7), bh)
+  }
+}
+const waves = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { drawWave(e.target); waves.unobserve(e.target) } }, { rootMargin: '300px' })
+addEventListener('resize', () => document.querySelectorAll('canvas.wv').forEach(c => drawWave(c)))
+
+// ── Rendering ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
+const take = (a, t, i, d, old) => `<div class="col ${d.pick === t.file ? 'pick' : ''}">
+  <div class="lab"><b>${old ? 'Round ' + (t.round + 1) + ' · ' : ''}Take ${t.n}</b><span>${a.seconds}s</span></div>
+  <div class="pl"><button class="play" data-play="${t.url}" aria-label="Play take ${t.n}">▶</button><canvas class="wv" data-wave="${t.url}" data-play="${t.url}"></canvas></div>
+  <div class="dir">${esc(t.dir)}</div>
+  <button class="pk ${d.pick === t.file ? 'primary' : ''}" data-pick="${a.id}|${t.file}">${d.pick === t.file ? '✓ Picked' : 'Pick this one'}</button>
+</div>`
+
+function card(a) {
+  const d = dec(a.id), st = status(a), cur = latest(a), old = older(a)
+  const today = a.todayUrl
+    ? `<div class="col today"><div class="lab"><b>Today</b><span>${esc(a.today)}</span></div><div class="pl"><button class="play" data-play="${a.todayUrl}" aria-label="Play the current sound">▶</button><canvas class="wv" data-today="1" data-wave="${a.todayUrl}" data-play="${a.todayUrl}"></canvas></div><div class="dir">What the game plays for it now</div></div>`
+    : `<div class="col today"><div class="lab"><b>Today</b><span>${esc(a.today)}</span></div><div class="nosnd">No sample of the current sound.</div></div>`
+  const body = a.takes.length
+    ? (st === 'rej'
+      ? `<p class="wait">Rejected: waiting for three new takes${d.note ? ' (“' + esc(d.note) + '”)' : ''}. Use “Make 3 new for the rejected” above.</p>`
+      : '') + `<div class="cols">${today}${cur.map((t, i) => take(a, t, i, d, false)).join('')}</div>`
+    : `<div class="cols">${today}</div><p class="empty">Nothing generated yet: “Generate missing”.</p>`
+  return `<article class="atk ${st === 'picked' ? 'picked' : st === 'rej' ? 'rej' : ''} ${selected === a.id ? 'sel' : ''}" id="a-${a.id}" data-id="${a.id}" tabindex="0">
+    <div class="head"><h3>${esc(a.label)}</h3><span class="tag">${esc(a.id)}</span>
+      ${a.inGame ? '<span class="tag ok">in the game</span>' : st === 'picked' ? '<span class="tag ok">picked</span>' : st === 'rej' ? '<span class="tag rr">rejected</span>' : a.takes.length ? '<span class="tag">undecided</span>' : '<span class="tag">no takes</span>'}
+      ${a.round > 0 ? `<span class="tag">round ${a.round + 1}</span>` : ''}</div>
+    <div class="when">${esc(a.when)}</div>
+    ${body}
+    ${a.takes.length ? `<div class="foot">
+      ${st === 'rej' ? `<button data-undo="${a.id}">Undo reject</button>` : `<input class="note" data-note="${a.id}" value="${esc(d.note)}" placeholder="What is wrong? (added to the brief of the new three)" maxlength="240" aria-label="What is wrong with these takes">
+      <button class="danger" data-reject="${a.id}">Reject all 3</button>`}
+      ${d.pick && st === 'picked' ? `<button data-clear="${a.id}">Clear pick</button>` : ''}</div>` : ''}
+    ${old.length ? `<details><summary>${old.length} take${old.length > 1 ? 's' : ''} from earlier rounds</summary><div class="cols">${old.map((t, i) => take(a, t, i, d, true)).join('')}</div></details>` : ''}
+  </article>`
+}
+
+function render() {
+  const q = $('#q').value.trim().toLowerCase(), fb = $('#fb').value, fs = $('#fs').value
+  const list = vis().filter(a => (!fb || a.boss === fb) && (!fs || status(a) === fs) && (!q || (a.label + ' ' + a.id + ' ' + a.when + ' ' + S.bosses[a.boss].name).toLowerCase().includes(q)))
+  const by = new Map()
+  for (const a of list) { if (!by.has(a.boss)) by.set(a.boss, []); by.get(a.boss).push(a) }
+  const html = []
+  for (const [b, arr] of by) {
+    const B = S.bosses[b]
+    html.push(`<section class="boss" id="b-${b}"><header><h2>${esc(B.name)}</h2><div class="pal">${esc(B.where)} · sounds made of ${esc(B.palette)}</div></header>${arr.map(card).join('')}</section>`)
+  }
+  stopAll()
+  $('#main').innerHTML = html.join('') || '<p class="empty">Nothing matches.</p>'
+  document.querySelectorAll('canvas.wv').forEach(c => waves.observe(c))
+  // The navigation: every boss, how many of its attacks are decided.
+  $('#nav').innerHTML = Object.entries(S.bosses).map(([b, B]) => {
+    const mine = vis().filter(a => a.boss === b), n = mine.filter(a => status(a) === 'picked').length
+    if (!mine.length) return ''
+    return `<a href="#b-${b}" class="${n === mine.length ? 'done' : ''}">${esc(B.name)}<span>${n}/${mine.length}</span></a>`
+  }).join('') + `<div class="hint"><b>Keys</b><br><kbd>j</kbd>/<kbd>k</kbd> next / previous attack<br><kbd>0</kbd> today · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> play a take<br><kbd>Shift</kbd>+<kbd>1</kbd>–<kbd>3</kbd> pick it<br><kbd>x</kbd> reject all 3 · <kbd>s</kbd> stop</div>`
+  const all = vis(), c = (s) => all.filter(a => status(a) === s).length
+  $('#sGame').textContent = S.attacks.filter(a => a.inGame).length; $('#sAll').textContent = all.length; $('#sPick').textContent = c('picked'); $('#sRej').textContent = c('rej'); $('#sOpen').textContent = c('open') + c('none')
+  $('#bp').style.width = (100 * c('picked') / Math.max(1, all.length)) + '%'; $('#br').style.width = (100 * c('rej') / Math.max(1, all.length)) + '%'
+  const j = S.job
+  $('#job').hidden = !j
+  if (j) $('#job').textContent = jobText(j)
+  const busy = !!(j && j.running)
+  $('#gen').disabled = busy || !all.some(a => !a.takes.length)
+  $('#rr').disabled = busy || !all.some(a => status(a) === 'rej')
+  $('#rr').textContent = `Make 3 new for the rejected (${c('rej')})`
+}
+
+async function load(keepScroll = true) {
+  const y = scrollY
+  S = await (await fetch('/api/state')).json()
+  if (!$('#fb').options[1]) for (const [b, B] of Object.entries(S.bosses)) $('#fb').append(new Option(B.name, b))
+  if (S.meta && !document.body.dataset.meta) {
+    document.body.dataset.meta = '1'
+    document.title = S.meta.title
+    document.querySelector('.top h1').textContent = S.meta.heading
+    $('#fb').options[0].textContent = 'All ' + S.meta.groups
+    $('#fb').setAttribute('aria-label', S.meta.group)
+    $('#q').placeholder = 'Search a ' + S.meta.thing + '…'
+  }
+  render()
+  if (keepScroll) scrollTo(0, y)
+}
+
+const act = {
+  pick: async (id, file) => { const d = dec(id); d.pick = d.pick === file ? null : file; d.reroll = false; await save(id) },
+  reject: async (id) => { const d = dec(id); const n = document.querySelector(`[data-note="${id}"]`); d.note = n ? n.value : d.note; d.reroll = true; d.pick = null; await save(id) },
+  undo: async (id) => { const d = dec(id); d.reroll = false; await save(id) },
+  clear: async (id) => { const d = dec(id); d.pick = null; await save(id) }
+}
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-play],[data-pick],[data-reject],[data-undo],[data-clear]')
+  if (!b) { const c = e.target.closest('.atk'); if (c) select(c.dataset.id, false); return }
+  const D = b.dataset
+  const c = b.closest('.atk'); if (c) select(c.dataset.id, false)
+  if (D.play) {
+    const col = b.closest('.col'), btn = col.querySelector('button.play'), cv = col.querySelector('canvas.wv')
+    return play(D.play, btn, cv)
+  }
+  if (D.pick) { const [id, file] = D.pick.split('|'); await act.pick(id, file); return render() }
+  if (D.reject) { await act.reject(D.reject); return render() }
+  if (D.undo) { await act.undo(D.undo); return render() }
+  if (D.clear) { await act.clear(D.clear); return render() }
+})
+for (const id of ['q', 'fb', 'fs', 'sg']) $('#' + id).addEventListener('input', render)
+$('#gen').onclick = async () => { await post('/api/generate', { ids: [] }); load() }
+$('#rr').onclick = async () => { const ids = vis().filter(a => status(a) === 'rej').map(a => a.id); await post('/api/reroll', { ids }); load() }
+$('#dl').onclick = () => {
+  const out = Object.fromEntries(Object.entries(S.decisions).filter(([, d]) => d.pick).map(([id, d]) => [id, d.pick]))
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' })); a.download = S.meta?.exportName ?? 'boss-sfx-picks.json'; a.click()
+}
+
+// ── Keyboard: decide ninety-odd attacks without the mouse ───────────────────────────────────────────────────────────────
+function select(id, scroll = true) {
+  document.querySelector('.atk.sel')?.classList.remove('sel')
+  selected = id
+  const el = document.getElementById('a-' + id)
+  if (!el) return
+  el.classList.add('sel')
+  if (scroll) el.scrollIntoView({ block: 'center', behavior: 'smooth' })
+}
+addEventListener('keydown', async (e) => {
+  if (e.target.matches('input,select,textarea') || e.ctrlKey || e.metaKey || e.altKey) return
+  const cards = [...document.querySelectorAll('.atk')]
+  if (!cards.length) return
+  let i = cards.findIndex(c => c.dataset.id === selected)
+  if (e.key === 'j' || e.key === 'ArrowDown') { e.preventDefault(); select(cards[Math.min(cards.length - 1, i + 1)].dataset.id); return }
+  if (e.key === 'k' || e.key === 'ArrowUp') { e.preventDefault(); select(cards[Math.max(0, i - 1)].dataset.id); return }
+  if (i < 0) return
+  const c = cards[i], a = S.attacks.find(x => x.id === selected)
+  if (e.key === 's') return stopAll()
+  const n = ({ '0': 0, '1': 1, '2': 2, '3': 3, '!': 1, '@': 2, '#': 3 })[e.key]
+  if (n !== undefined) {
+    if (e.shiftKey || '!@#'.includes(e.key)) { const t = latest(a)[n - 1]; if (t) { await act.pick(a.id, t.file); render(); select(a.id, false) } return }
+    const col = c.querySelectorAll(':scope > .cols > .col')[n]
+    const pb = col?.querySelector('button.play')
+    if (pb) play(pb.dataset.play, pb, col.querySelector('canvas.wv'))
+    return
+  }
+  if (e.key === 'x') { await act.reject(a.id); render(); select(a.id, false) }
+})
+load(false)
+// While a job runs the page follows it; a clip that is playing is never cut off for it (the job's line is all that updates then).
+const jobText = (j) => [(j.running ? '⏳ ' : '✓ ') + j.what + (j.running ? ' …' : ' finished'), ...j.log].join('\n')
+setInterval(async () => {
+  if (!S.job?.running) return
+  if (nowBtn) { S.job = (await (await fetch('/api/state')).json()).job; if (S.job) $('#job').textContent = jobText(S.job); return }
+  load()
+}, 4000)
+</script>
+</body>
+</html>

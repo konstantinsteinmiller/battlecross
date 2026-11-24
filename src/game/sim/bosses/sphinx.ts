@@ -39,7 +39,7 @@ const barrage = (sim: Sim, u: Unit, tgt: Unit, n: number): void => {
     warn(sim, u, { shape: 'circle', x, z, r: SAND_R, w: 0, a: 0, dur: delay })
     sim.after(delay, () => {
       if (!u.alive) return
-      sim.emit({ t: 'fx', id: 'quake', x, z, r: SAND_R + 0.3, color: COLOR })
+      sim.emit({ t: 'fx', id: 'quake', x, z, r: SAND_R + 0.3, color: COLOR, sfx: k === 0 ? 'sphSand' : '-' })
       for (const t of sim.inCircle(other(u), x, z, SAND_R, hitsBuf)) {
         strikeFor(sim, u, t, 1.3)
         applyStatus(sim, t, 'slow', 2, 0.4, u)
@@ -73,7 +73,7 @@ const sphinx: BossScript = {
   },
   land(sim, u, act) {
     if (act.id === 'cone') {
-      sim.emit({ t: 'fx', id: 'breath', x: u.x, z: u.z, r: CLAW_R, a: act.a, dur: 0.3, color: COLOR })
+      sim.emit({ t: 'fx', id: 'breath', x: u.x, z: u.z, r: CLAW_R, a: act.a, dur: 0.3, color: COLOR, sfx: 'sphClaw' })
       for (const t of sim.inCone(other(u), u.x, u.z, act.a, CLAW_R, CLAW_HALF, hitsBuf)) strikeFor(sim, u, t, 1.6)
     } else if (act.id === 'lob') {
       const t = sim.live(act.targetId)
@@ -81,7 +81,7 @@ const sphinx: BossScript = {
     }
   },
   onPhase(sim, u, phase) {
-    sim.emit({ t: 'fx', id: 'roar', x: u.x, z: u.z, r: 7, color: COLOR })
+    sim.emit({ t: 'fx', id: 'roar', x: u.x, z: u.z, r: 7, color: COLOR, sfx: '-' })
     if (phase === 3) {
       bark(sim, u, 'sphinx', 'sand')
       // Two acolytes spinning out of the sand.
@@ -91,7 +91,7 @@ const sphinx: BossScript = {
         const z = u.homeZ + Math.cos(a) * 3
         if (isSolidAt(sim.grid, x, z)) continue
         const m = spawnEnemy(sim, 'sphinxAcolyte', x, z, u.group, u)
-        if (m) { m.awake = true; sim.emit({ t: 'fx', id: 'summon', x, z, color: COLOR }) }
+        if (m) { m.awake = true; sim.emit({ t: 'fx', id: 'summon', x, z, color: COLOR, sfx: i === 0 ? 'sphAcolytes' : '-' }) }
       }
     }
   }

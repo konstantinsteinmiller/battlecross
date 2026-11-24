@@ -62,6 +62,7 @@ const lay = (sim: Sim, u: Unit, x: number, z: number): void => {
 
 /** The webs she leaves behind her as she backs away: three, between her and the hero. */
 const layWebs = (sim: Sim, u: Unit, tgt: Unit): void => {
+  sim.emit({ t: 'bossSfx', id: 'webLay', x: u.x, z: u.z })
   const a = Math.atan2(tgt.x - u.x, tgt.z - u.z)
   for (let k = 0; k < 3; k++) {
     const d = 3 + k * 2.4
@@ -105,7 +106,7 @@ const startCall = (sim: Sim, u: Unit, tgt: Unit): void => {
   b.next = 0
   warn(sim, u, { shape: 'circle', x: tgt.x, z: tgt.z, r: 6, w: 0, a: 0, dur: 1.3, wind: 1.3 })
   move(sim, u, 'enrage', 1.3, 0.6, tgt)
-  sim.emit({ t: 'fx', id: 'roar', x: u.x, z: u.z, r: 4, color: COLOR })
+  sim.emit({ t: 'fx', id: 'roar', x: u.x, z: u.z, r: 4, color: COLOR, sfx: 'broodCall' })
 }
 
 const brood: BossScript = {
@@ -175,10 +176,11 @@ const brood: BossScript = {
       if (!isSolidAt(sim.grid, act.x, act.z)) { u.x = act.x; u.z = act.z }
       u.px = u.x
       u.pz = u.z
-      sim.emit({ t: 'fx', id: 'slam', x: u.x, z: u.z, r: JUMP_R, color: COLOR })
+      sim.emit({ t: 'fx', id: 'slam', x: u.x, z: u.z, r: JUMP_R, color: COLOR, sfx: 'broodJump' })
       for (const t of sim.inCircle(other(u), u.x, u.z, JUMP_R, hitsBuf)) { strikeFor(sim, u, t, 1.3, 'physical'); knockback(t, u.x, u.z, 4) }
       b.sub = 'flee'
       b.left = FLEE_SECONDS
+      sim.emit({ t: 'bossSfx', id: 'broodRun', x: u.x, z: u.z })
     } else if (act.id === 'lob') {
       const x = act.x
       const z = act.z
@@ -200,7 +202,7 @@ const brood: BossScript = {
     const b = u.boss!
     b.sub = ''
     b.next = 1
-    sim.emit({ t: 'fx', id: 'roar', x: u.x, z: u.z, r: 7, color: COLOR })
+    sim.emit({ t: 'fx', id: 'roar', x: u.x, z: u.z, r: 7, color: COLOR, sfx: '-' })
   }
 }
 

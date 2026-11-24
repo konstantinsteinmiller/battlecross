@@ -78,7 +78,7 @@ const grow = (u: Unit, s: HyState, n: number): void => {
 const sear = (sim: Sim, u: Unit, s: HyState): void => {
   if (!s.stumps.length) return
   s.stumps.shift()
-  sim.emit({ t: 'fx', id: 'burst:ember', x: u.x, z: u.z, r: 1.6, color: FIRE })
+  sim.emit({ t: 'fx', id: 'burst:ember', x: u.x, z: u.z, r: 1.6, color: FIRE, sfx: 'hydraSear' })
 }
 
 /** A blow on the Hydra: a head takes it, unless the body is down and open. */
@@ -103,7 +103,7 @@ const hurt = (sim: Sim, u: Unit, amount: number, type: string): number => {
   if (s.heads[k]! <= 0) {
     s.heads.splice(k, 1)
     s.stumps.push(REGROW)
-    sim.emit({ t: 'fx', id: 'burst:venom', x: u.x, z: u.z, r: 2, color: COLOR })
+    sim.emit({ t: 'fx', id: 'burst:venom', x: u.x, z: u.z, r: 2, color: COLOR, sfx: 'hydraCut' })
     if (!s.heads.length) {
       // No head left: the body sinks, open.
       s.window = WINDOW
@@ -120,7 +120,7 @@ const tip = (sim: Sim, u: Unit, s: HyState, x: number, z: number): void => {
   s.pz.push(z)
   s.pt.push(PATCH_DUR)
   addField(sim, { fx: 'burning', kind: 'burnGround', src: u, x, z, r: PATCH_R, dur: PATCH_DUR, every: 0.5, dmg: u.s.baseDmg * 0.12, type: 'fire', v: u.s.baseDmg * 0.08, color: FIRE })
-  sim.emit({ t: 'fx', id: 'burst:ember', x, z, r: PATCH_R, color: FIRE })
+  sim.emit({ t: 'fx', id: 'burst:ember', x, z, r: PATCH_R, color: FIRE, sfx: 'brazierSpill' })
 }
 
 const hydra: BossScript = {
@@ -156,7 +156,7 @@ const hydra: BossScript = {
   land(sim, u, act) {
     const s = state(u.boss!)
     if (act.id === 'slam') {
-      sim.emit({ t: 'fx', id: 'slam', x: act.x, z: act.z, r: SLAM_R, color: COLOR })
+      sim.emit({ t: 'fx', id: 'slam', x: act.x, z: act.z, r: SLAM_R, color: COLOR, sfx: 'hydraSlam' })
       for (const t of sim.inCircle(other(u), act.x, act.z, SLAM_R, hitsBuf)) {
         strikeFor(sim, u, t, 1.7)
         applyStatus(sim, t, 'knockdown', 0.6, 1, u)
@@ -176,10 +176,10 @@ const hydra: BossScript = {
       // Venom or fire, by turns.
       const fire = (u.boss!.n++ % 2) === 1
       const col = fire ? FIRE : COLOR
-      sim.emit({ t: 'fx', id: fire ? 'lob:ember' : 'lob:venom', x: u.x, z: u.z, x2: act.x, z2: act.z, dur: 0.5, color: col })
+      sim.emit({ t: 'fx', id: fire ? 'lob:ember' : 'lob:venom', x: u.x, z: u.z, x2: act.x, z2: act.z, dur: 0.5, color: col, sfx: fire ? 'hydraFire' : 'hydraVenom' })
       sim.after(0.5, () => {
         if (!u.alive) return
-        sim.emit({ t: 'fx', id: 'quake', x: act.x, z: act.z, r: SPIT_R, color: col })
+        sim.emit({ t: 'fx', id: 'quake', x: act.x, z: act.z, r: SPIT_R, color: col, sfx: '-' })
         for (const t of sim.inCircle(other(u), act.x, act.z, SPIT_R, hitsBuf)) {
           strikeFor(sim, u, t, 1.3, fire ? 'fire' : 'poison')
           applyStatus(sim, t, fire ? 'burn' : 'poison', 3, u.s.baseDmg * 0.15, u, { type: fire ? 'fire' : 'poison', quiet: true })
@@ -188,7 +188,7 @@ const hydra: BossScript = {
     }
   },
   onPhase(sim, u, phase) {
-    sim.emit({ t: 'fx', id: 'roar', x: u.x, z: u.z, r: 8, color: COLOR })
+    sim.emit({ t: 'fx', id: 'roar', x: u.x, z: u.z, r: 8, color: COLOR, sfx: '-' })
     if (phase === 2) bark(sim, u, 'hydra', 'heads')
     if (phase === 3) {
       bark(sim, u, 'hydra', 'rage')
@@ -215,7 +215,7 @@ const hydra: BossScript = {
         s.stumps.length = 0
         s.rising = RISING
         grow(u, s, START_HEADS)
-        sim.emit({ t: 'fx', id: 'summon', x: u.x, z: u.z, color: COLOR })
+        sim.emit({ t: 'fx', id: 'summon', x: u.x, z: u.z, color: COLOR, sfx: 'hydraRegrow' })
       }
       return
     }
@@ -226,7 +226,7 @@ const hydra: BossScript = {
       if (s.stumps[i]! > 0) continue
       s.stumps.splice(i, 1)
       grow(u, s, 2)
-      sim.emit({ t: 'fx', id: 'summon', x: u.x, z: u.z, color: COLOR })
+      sim.emit({ t: 'fx', id: 'summon', x: u.x, z: u.z, color: COLOR, sfx: 'hydraRegrow' })
     }
     // Its guard: whole while open, nothing reaches the body otherwise (the heads take it, `hurt`).
     u.boss!.guard = 1

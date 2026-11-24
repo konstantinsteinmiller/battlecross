@@ -27,6 +27,8 @@ import { bark, move, other, propAt, raiseProps, strikeFor, warn, windCharge, typ
 export const HEAD_COLOR = { lion: '#ff9a3a', goat: '#6fc8ff', serpent: '#6ad84a' } as const
 type Head = keyof typeof HEAD_COLOR
 /** The heads' bits (`BossState.n` holds the pair that glows). */
+/** The recorded sound of a head's breath (the lion and the serpent keep the generic one). */
+const HEAD_SFX: Partial<Record<Head, string>> = { goat: 'chimFrost' }
 const BIT: Record<Head, number> = { lion: 1, goat: 2, serpent: 4 }
 const HEADS: readonly Head[] = ['lion', 'goat', 'serpent']
 /** Where each head owns the ground: its third's middle, off the line to the hero (radians). */
@@ -47,6 +49,7 @@ const TAILLESS = 1.25
 
 const POUNCE: ChargeOpts = {
   speed: 17, max: 11, dmg: 1.6, pinDmg: 0, pinStun: 0, daze: 0, carry: false,
+  sfx: { run: 'chimPounce' },
   // Into a pillar: stunned on the stone. The clearing's edge only stops it.
   wallDaze: (sim, x, z) => (propAt(sim, x, z) === 'pillar' ? (sim.emit({ t: 'fx', id: 'quake', x, z, r: 2, color: HEAD_COLOR.lion }), PILLAR_DAZE) : 0)
 }
@@ -60,7 +63,7 @@ const glow = (sim: Sim, u: Unit, head: Head): void => {
   const f = u.facing
   const a = head === 'lion' ? f : head === 'goat' ? f + 0.7 : f + Math.PI - 0.6
   const d = head === 'serpent' ? u.r * 0.9 : u.r * 0.8
-  sim.emit({ t: 'fx', id: 'mark', x: u.x + Math.sin(a) * d, z: u.z + Math.cos(a) * d, unit: u.id, color: HEAD_COLOR[head] })
+  sim.emit({ t: 'fx', id: 'mark', x: u.x + Math.sin(a) * d, z: u.z + Math.cos(a) * d, unit: u.id, color: HEAD_COLOR[head], sfx: 'chimGlow' })
 }
 
 /** Is `t` inside the cone from `u` along `a` (half-angle `half`, reach `r`)? */
@@ -151,7 +154,7 @@ const chimera: BossScript = {
         for (const head of HEADS) {
           if (!(b.n & BIT[head])) continue
           const ha = a + SECTOR[head]
-          sim.emit({ t: 'fx', id: 'breath', x: u.x, z: u.z, a: ha, r: TWIN_R, dur: Math.PI / 3, color: HEAD_COLOR[head] })
+          sim.emit({ t: 'fx', id: 'breath', x: u.x, z: u.z, a: ha, r: TWIN_R, dur: Math.PI / 3, color: HEAD_COLOR[head], sfx: HEAD_SFX[head] })
           for (const t of sim.inCircle(other(u), u.x, u.z, TWIN_R + 1, hitsBuf)) {
             if (!inCone(u, t, ha, Math.PI / 3, TWIN_R)) continue
             strikeFor(sim, u, t, 1.5, head === 'goat' ? 'frost' : head === 'serpent' ? 'poison' : 'physical')
@@ -164,7 +167,7 @@ const chimera: BossScript = {
         return
       }
       // The goat's frost.
-      sim.emit({ t: 'fx', id: 'breath', x: u.x, z: u.z, a, r: CONE_R, dur: CONE_HALF, color: HEAD_COLOR.goat })
+      sim.emit({ t: 'fx', id: 'breath', x: u.x, z: u.z, a, r: CONE_R, dur: CONE_HALF, color: HEAD_COLOR.goat, sfx: 'chimFrost' })
       for (const t of sim.inCircle(other(u), u.x, u.z, CONE_R + 1, hitsBuf)) {
         if (!inCone(u, t, a, CONE_HALF, CONE_R)) continue
         strikeFor(sim, u, t, 1.4, 'frost')
@@ -174,6 +177,7 @@ const chimera: BossScript = {
       // The serpent's spit: it flies, splashes, and the pool stays.
       const x = act.x
       const z = act.z
+      sim.emit({ t: 'bossSfx', id: 'chimSpit', x: u.x, z: u.z })
       fire(sim, {
         fx: 'venom', src: u, tx: x, tz: z, speed: 0, lob: LOB_FLIGHT, aoe: LOB_R, dmg: u.s.baseDmg * 1.2,
         type: 'poison', color: HEAD_COLOR.serpent, heavy: true
@@ -184,7 +188,7 @@ const chimera: BossScript = {
   onPhase(sim, u, phase) {
     const b = u.boss!
     if (phase === 2) {
-      sim.emit({ t: 'fx', id: 'roar', x: u.x, z: u.z, r: 7, color: HEAD_COLOR.lion })
+      sim.emit({ t: 'fx', id: 'roar', x: u.x, z: u.z, r: 7, color: HEAD_COLOR.lion, sfx: '-' })
       b.cd.twin = 1.2
       bark(sim, u, 'chimera', 'twin')
       return
@@ -195,7 +199,7 @@ const chimera: BossScript = {
     let tx = u.x - Math.sin(u.facing) * u.r * 1.4
     let tz = u.z - Math.cos(u.facing) * u.r * 1.4
     if (isSolidAt(sim.grid, tx, tz)) { tx = u.x; tz = u.z }
-    sim.emit({ t: 'fx', id: 'quake', x: u.x, z: u.z, r: 5, color: HEAD_COLOR.serpent })
+    sim.emit({ t: 'fx', id: 'quake', x: u.x, z: u.z, r: 5, color: HEAD_COLOR.serpent, sfx: 'chimTail' })
     for (const t of sim.inCircle(other(u), u.x, u.z, 5, hitsBuf)) knockback(t, u.x, u.z, 8)
     const snake = spawnEnemy(sim, 'chimeraTail', tx, tz, u.group, u)
     if (snake) {

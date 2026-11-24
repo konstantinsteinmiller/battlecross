@@ -66,7 +66,7 @@ const mimic: BossScript = {
     out2[0] = act.x
     out2[1] = act.z
     if (nearestOpen(sim.grid, act.x, act.z, out2, 3)) { u.x = out2[0]; u.z = out2[1]; u.px = u.x; u.pz = u.z }
-    sim.emit({ t: 'fx', id: n === 2 ? 'quake' : 'slam', x: u.x, z: u.z, r: j.r, color: '#c9a24a' })
+    sim.emit({ t: 'fx', id: n === 2 ? 'quake' : 'slam', x: u.x, z: u.z, r: j.r, color: '#c9a24a', sfx: ['mimicHop', 'mimicBigHop', 'mimicCrash'][n] })
     const h = sim.hero.unit
     if (h.alive && Math.hypot(h.x - u.x, h.z - u.z) <= j.r + h.r) {
       dealDamage(sim, u, h, h.s.maxHp * j.pct, { type: 'true', heavy: true, canCrit: false })

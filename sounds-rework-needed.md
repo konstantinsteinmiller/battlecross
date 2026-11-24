@@ -63,6 +63,8 @@ ear with eyes shut:
 | `mimicChomp` | "Big wooden jaws snapping shut on a lid with teeth clacking, a wet monster growl" (0.6 s) |
 | `mimicLeap` | "A chest-monster leaping: a rattling whoosh and a heavy thump on landing" (0.9 s) |
 | `mimicLid` | "A wooden lid clattering off and skidding on stone" (0.8 s) |
+| `batScreech`, `batFlutter` | "A bat shrieking past in a dark cave: very high rising chirps" (0.4 s); "Leathery bat wings beating fast, passing the ear" (0.9 s) — the Undercroft corridor (#EXT-1) |
+| `cartClack`, `cartLand` | "Iron mine-cart wheels clacking over a rail joint" (0.2 s); "A mine cart landing hard on its rails, plates rattling" (0.5 s) |
 | `cameoLand`, `cameoShot`, `cameoTower`, `cameoTowerOut`, `cameoShield`, `cameoRoar`, `cameoLeap`, `cameoClaw`, `cameoStep`, `cameoBreath`, `cameoLash` | one cinematic scene with 11 synthesised cues. Re-make as one pass: "Revolver shot with a long outdoor tail", "A metal turret deploying with servos and clicks", "A magical shield humming and taking a flame stream", "A chimera roar (lion, goat and snake)", "Whip crack of a serpent tail", "Boots running on dry grass" … 0.4–2.5 s each |
 
 ## 3. Everyday combat feedback (heard hundreds of times: biggest effect on the "feel")

@@ -24,8 +24,10 @@ import { bark, laneLength, move, other, shatterWallAt, strikeFor, warn, windChar
 const COLOR = '#8fd8ff'
 const SHOULDER: ChargeOpts = {
   speed: 13, max: 16, dmg: 1.5, pinDmg: 0, pinStun: 0, daze: 1, carry: false,
+  // The recorded sounds (#249): the run, and the ice spike he shatters (the rock only staggers him).
+  sfx: { run: 'shoulderCharge', prop: { ice: 'spikeShatter' } },
   // His own ice stops him cold; the rock only staggers him.
-  wallDaze: (sim, x, z) => (shatterWallAt(sim, x, z) === 'ice' ? (sim.emit({ t: 'fx', id: 'burst:frost', x, z, r: 2.4, color: COLOR }), 3) : 1)
+  wallDaze: (sim, x, z) => (shatterWallAt(sim, x, z) === 'ice' ? (sim.emit({ t: 'fx', id: 'burst:frost', x, z, r: 2.4, color: COLOR, sfx: '-' }), 3) : 1)
 }
 /** Hammerfall: its reach, its wind-up, how long the spikes stand. */
 const HAMMER_R = 2.4
@@ -54,7 +56,7 @@ const spikes = (sim: Sim, x: number, z: number, a: number): void => {
     if (k0 >= 0 && !cells.includes(k0)) cells.push(k0)
   }
   raiseWall(sim, cells, SPIKE_DUR, 'ice')
-  sim.emit({ t: 'fx', id: 'spike', x, z, r: 3, color: COLOR })
+  sim.emit({ t: 'fx', id: 'spike', x, z, r: 3, color: COLOR, sfx: 'iceSpikes' })
 }
 
 /** The glacier: across the field along `a`, the gap at `gap` metres off its middle line. */
@@ -72,6 +74,8 @@ const glacier = (sim: Sim, u: Unit, a: number, gap: number): void => {
   glaciers.set(b, { x: sx, z: sz, dx, dz, len, gap })
   b.cd.glacier = GLACIER_WARN
   b.cd.glacierRun = GLACIER_WARN + len / GLACIER_SPEED
+  // The recorded grinding sound: as the wall sets off, once the warnings have shown.
+  sim.after(GLACIER_WARN, () => { if (u.alive) sim.emit({ t: 'bossSfx', id: 'glacier', x: h.x, z: h.z }) })
   b.marks = b.marks.filter(m => !m.startsWith('g:'))
   // Two wide warnings, one each side of the gap.
   const px = Math.cos(a)
@@ -101,7 +105,7 @@ const stepGlacier = (sim: Sim, u: Unit, dt: number): void => {
       const x = cx + px * s
       const z = cz + pz * s
       if (isSolidAt(sim.grid, x, z)) continue
-      sim.emit({ t: 'fx', id: 'burst:frost', x, z, r: 1.5, color: COLOR })
+      sim.emit({ t: 'fx', id: 'burst:frost', x, z, r: 1.5, color: COLOR, sfx: '-' })
     }
   }
   for (const t of sim.inCircle(other(u), cx, cz, GLACIER_SPAN + 1, hitsBuf)) {
@@ -163,7 +167,7 @@ const shatterlake: BossScript = {
       u.z = u.pz = act.z
       const a = Math.atan2(hx - u.x, hz - u.z)
       u.facing = a
-      sim.emit({ t: 'fx', id: 'quake', x: hx, z: hz, r: HAMMER_R + 1, color: COLOR })
+      sim.emit({ t: 'fx', id: 'quake', x: hx, z: hz, r: HAMMER_R + 1, color: COLOR, sfx: 'hammerfall' })
       for (const t of sim.inCircle(other(u), hx, hz, HAMMER_R, hitsBuf)) {
         strikeFor(sim, u, t, 1.9, 'frost')
         applyStatus(sim, t, 'slow', 2.5, 0.45, u)
@@ -182,7 +186,7 @@ const shatterlake: BossScript = {
       glacier(sim, u, base, side * (3.5 + sim.rng() * 4))
     } else if (act.id === 'enrage') {
       // The ice breaks: frozen patches crack open all over the field.
-      sim.emit({ t: 'fx', id: 'quake', x: u.x, z: u.z, r: 8, color: COLOR })
+      sim.emit({ t: 'fx', id: 'quake', x: u.x, z: u.z, r: 8, color: COLOR, sfx: 'lakeBreak' })
       for (let i = 0; i < 9; i++) {
         const ang = (i / 9) * Math.PI * 2 + sim.rng() * 0.5
         const r = 4 + sim.rng() * 7
@@ -199,7 +203,8 @@ const shatterlake: BossScript = {
     const b = u.boss!
     move(sim, u, 'enrage', 1.1, 0.5, null)
     bark(sim, u, 'frostJarl', 'iceBreak')
-    sim.emit({ t: 'fx', id: 'roar', x: u.x, z: u.z, r: 9, color: COLOR })
+    // (the phase change's own roar is the sound of this; the lake breaks when the blow lands)
+    sim.emit({ t: 'fx', id: 'roar', x: u.x, z: u.z, r: 9, color: COLOR, sfx: '-' })
     applyStatus(sim, u, 'enrage', 60, 0.2, u)
     b.cd.glacierNext = 3
   },

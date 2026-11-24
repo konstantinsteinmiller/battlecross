@@ -55,7 +55,7 @@ const dive = (sim: Sim, u: Unit, tgt: Unit): void => {
   b.goalZ = tgt.z
   b.carry = tgt.id
   warn(sim, u, { shape: 'circle', x: tgt.x, z: tgt.z, r: DIVE_R, w: 0, a: 0, dur: DIVE_T, follow: tgt.id, lock: DIVE_T - DIVE_LOCK })
-  sim.emit({ t: 'fx', id: 'slam', x: u.x, z: u.z, r: 2.5, color: COLOR })
+  sim.emit({ t: 'fx', id: 'slam', x: u.x, z: u.z, r: 2.5, color: COLOR, sfx: 'diveLeap' })
 }
 
 /** The wave: a wall of fire running down the lane to the rock. */
@@ -64,6 +64,8 @@ const wave = (sim: Sim, u: Unit, a: number): void => {
   const dz = Math.cos(a)
   const len = laneLength(sim, u.x, u.z, dx, dz, WAVE_LEN, 0.2)
   const hit = new Set<number>()
+  // The recorded sound of the blade and the wall of fire, once, as it sets off.
+  sim.emit({ t: 'bossSfx', id: 'swordWave', x: u.x, z: u.z })
   const x0 = u.x
   const z0 = u.z
   const steps = Math.max(1, Math.ceil(len / 1.2))
@@ -73,7 +75,7 @@ const wave = (sim: Sim, u: Unit, a: number): void => {
       if (!u.alive) return
       const x = x0 + dx * d
       const z = z0 + dz * d
-      sim.emit({ t: 'fx', id: 'burst:ember', x, z, r: WAVE_W + 0.4, color: COLOR })
+      sim.emit({ t: 'fx', id: 'burst:ember', x, z, r: WAVE_W + 0.4, color: COLOR, sfx: '-' })
       if (k % 2 === 0) addField(sim, { fx: 'burning', kind: 'burnGround', src: u, x, z, r: WAVE_W, dur: 3.5, every: 0.5, dmg: u.s.baseDmg * 0.15, type: 'fire', v: u.s.baseDmg * 0.1, color: COLOR })
       for (const t of sim.inCircle(other(u), x, z, WAVE_W + 0.3, hitsBuf)) {
         if (hit.has(t.id)) continue
@@ -101,6 +103,8 @@ const pillars = (sim: Sim, u: Unit, tgt: Unit): void => {
     warn(sim, u, { shape: 'circle', x, z, r: 1.5, w: 0, a: 0, dur: delay })
     sim.after(delay, () => {
       if (!u.alive) return
+      // The recorded sound covers the whole row: it starts with the first pillar.
+      if (k === 0) sim.emit({ t: 'bossSfx', id: 'hellPillars', x, z })
       addField(sim, { fx: 'pillar', kind: 'burnGround', src: u, x, z, r: 1.5, dur: 1.4, every: 0.45, dmg: u.s.baseDmg * 0.2, type: 'fire', v: u.s.baseDmg * 0.12, color: COLOR })
       for (const t of sim.inCircle(other(u), x, z, 1.6, hitsBuf)) {
         strikeFor(sim, u, t, 1.4, 'fire')
@@ -173,8 +177,8 @@ const hellgate: BossScript = {
       }
       u.x = u.px = x
       u.z = u.pz = z
-      sim.emit({ t: 'fx', id: 'quake', x, z, r: DIVE_R + 1, color: COLOR })
-      sim.emit({ t: 'fx', id: 'slam', x, z, r: DIVE_R, color: COLOR })
+      sim.emit({ t: 'fx', id: 'quake', x, z, r: DIVE_R + 1, color: COLOR, sfx: 'diveCrash' })
+      sim.emit({ t: 'fx', id: 'slam', x, z, r: DIVE_R, color: COLOR, sfx: '-' })
       for (const t of sim.inCircle(other(u), x, z, DIVE_R, hitsBuf)) {
         strikeFor(sim, u, t, 2.2)
         knockback(t, x, z, 3.5)
@@ -189,7 +193,8 @@ const hellgate: BossScript = {
     if (phase === 2) {
       // The gate opens: a roar, the ring of fire, two imps through it.
       move(sim, u, 'enrage', 1.2, 0.5, null)
-      sim.emit({ t: 'fx', id: 'roar', x: u.x, z: u.z, r: 9, color: COLOR })
+      // The ring of hellfire igniting (the demon's own roar is the phase change's).
+      sim.emit({ t: 'fx', id: 'roar', x: u.x, z: u.z, r: 9, color: COLOR, sfx: 'hellGate' })
       bark(sim, u, 'archDemon', 'gate')
       b.cd.ring = 0
       b.cd.ringT = RING_CLOSE + RING_HOLD
@@ -204,12 +209,13 @@ const hellgate: BossScript = {
         const z = gz + Math.cos(ang) * (RING_TO - 1.5)
         if (isSolidAt(sim.grid, x, z)) continue
         const m = spawnEnemy(sim, 'imp', x, z, u.group, u)
-        if (m) { m.awake = true; sim.emit({ t: 'fx', id: 'summon', x, z, color: COLOR }) }
+        // One recorded sound for both (the first of them).
+        if (m) { m.awake = true; sim.emit({ t: 'fx', id: 'summon', x, z, color: COLOR, sfx: i === 0 ? 'impsThrough' : '-' }) }
       }
     }
     if (phase === 3) {
       applyStatus(sim, u, 'enrage', 60, 0.3, u)
-      sim.emit({ t: 'fx', id: 'roar', x: u.x, z: u.z, r: 9, color: COLOR })
+      sim.emit({ t: 'fx', id: 'roar', x: u.x, z: u.z, r: 9, color: COLOR, sfx: '-' })
       bark(sim, u, 'archDemon', 'dive')
       b.cd.dive = 0
     }

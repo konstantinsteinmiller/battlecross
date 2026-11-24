@@ -25,6 +25,7 @@ import { INTRO_FIGHT_AT } from '../audio/songs'
 import { isGamePaused } from '@/use/useGamePause'
 import { INTRO_TIP, introBoot, introPlayable, introWake } from './state'
 import { setSfxGate } from '../audio/sfx'
+import { QUIET } from '../audio/bossSounds'
 import { buildFirstLevel, enterFirstLevel, startFirstLevel } from '../flow'
 import {
   BUILD_CAP_S, INTRO_ACTS, INTRO_BEAST, INTRO_DRAGON, INTRO_FOE_LEVEL, INTRO_LENGTH, INTRO_MAGE, INTRO_PACK, INTRO_SEED, INTRO_ZONE,
@@ -349,7 +350,7 @@ const play = (m: ZoneMode, c: Cast, t: number, act: IntroAct, who: 'beast' | 'ma
     case 'roar':
       // The drake rears and roars over the one in the snow: the picture shakes once.
       pose(d, 'slam', c.hero)
-      sim.emit({ t: 'fx', id: 'roar', x: d.x, z: d.z, r: 9, color: '#58e0d0' })
+      sim.emit({ t: 'fx', id: 'roar', x: d.x, z: d.z, r: 9, color: '#58e0d0', sfx: 'roarSkyfire' })
       shake(0.7)
       break
     case 'fire': {
@@ -359,7 +360,7 @@ const play = (m: ZoneMode, c: Cast, t: number, act: IntroAct, who: 'beast' | 'ma
       const from = jaws(d)
       const tx = h.x + h.vx * FIREBALL_FLIGHT
       const tz = h.z + h.vz * FIREBALL_FLIGHT
-      sim.emit({ t: 'fx', id: 'lob:fireball', x: from.x, z: from.z, x2: tx, z2: tz, dur: FIREBALL_FLIGHT, color: FIRE })
+      sim.emit({ t: 'fx', id: 'lob:fireball', x: from.x, z: from.z, x2: tx, z2: tz, dur: FIREBALL_FLIGHT, color: FIRE, sfx: 'skyBreath' })
       shake(0.25)
       const n = ++c.fires
       sim.after(FIREBALL_FLIGHT, () => strike(m, c, tx, tz, n >= FIREBALLS.length))
@@ -372,7 +373,7 @@ const play = (m: ZoneMode, c: Cast, t: number, act: IntroAct, who: 'beast' | 'ma
       const z0 = u.z
       pose(d, 'slam', u)
       const from = jaws(d)
-      sim.emit({ t: 'fx', id: 'lob:fireball', x: from.x, z: from.z, x2: x0, z2: z0, dur: 0.6, color: FIRE })
+      sim.emit({ t: 'fx', id: 'lob:fireball', x: from.x, z: from.z, x2: x0, z2: z0, dur: 0.6, color: FIRE, sfx: 'skyBreath' })
       shake(0.2)
       leap(c, u, x0 + (who === 'beast' ? 3 : -3), z0 + 1.4, t, 0.55, 2.4, 1, false)
       sim.after(0.6, () => burn(m, x0, z0, 0.5))
@@ -382,8 +383,8 @@ const play = (m: ZoneMode, c: Cast, t: number, act: IntroAct, who: 'beast' | 'ma
       // It rears and brings both feet down: the ground jumps under the two of them.
       d.anim = 'attack'
       d.animT = 0
-      sim.emit({ t: 'fx', id: 'quake', x: d.x, z: d.z, r: 8, color: '#cfe8ff' })
-      sim.emit({ t: 'fx', id: 'slam', x: d.x, z: d.z, r: 6, color: '#e8f4ff' })
+      sim.emit({ t: 'fx', id: 'quake', x: d.x, z: d.z, r: 8, color: '#cfe8ff', sfx: 'skyStomp' })
+      sim.emit({ t: 'fx', id: 'slam', x: d.x, z: d.z, r: 6, color: '#e8f4ff', sfx: QUIET })
       shake(0.9)
       break
     case 'summon': {

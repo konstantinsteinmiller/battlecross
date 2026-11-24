@@ -41,6 +41,7 @@ const FEEL = 2.8
 
 const STOMP: ChargeOpts = {
   speed: 12, max: 14, dmg: 1.8, pinDmg: 0, pinStun: 0, daze: 0, carry: false,
+  sfx: { prop: { beam: 'beamBreak' } },
   // Into a support beam: it breaks, the roof comes down, the eye opens. The rock only staggers it.
   wallDaze: (sim, x, z) => {
     if (shatterWallAt(sim, x, z) !== 'beam') return 0.6
@@ -53,7 +54,7 @@ const STOMP: ChargeOpts = {
       openEye(sim, s)
       warn(sim, s, { shape: 'circle', x, z, r: ROCKS_R, w: 0, a: 0, dur: ROCKS_WARN })
     }
-    sim.emit({ t: 'fx', id: 'burst:rock', x, z, r: 2.2, color: '#8a6a4a' })
+    sim.emit({ t: 'fx', id: 'burst:rock', x, z, r: 2.2, color: '#8a6a4a', sfx: '-' })
     return EYE_OPEN
   }
 }
@@ -166,8 +167,9 @@ const cyclops: BossScript = {
       s.boulderT = BOULDER_FLIGHT
       s.bx = act.x
       s.bz = act.z
-      sim.emit({ t: 'fx', id: 'lob:rock', x: u.x, z: u.z, x2: act.x, z2: act.z, dur: BOULDER_FLIGHT, color: '#8a7a6a' })
+      sim.emit({ t: 'fx', id: 'lob:rock', x: u.x, z: u.z, x2: act.x, z2: act.z, dur: BOULDER_FLIGHT, color: '#8a7a6a', sfx: 'boulderLob' })
     } else if (act.id === 'beam') {
+      sim.emit({ t: 'bossSfx', id: 'eyeBeam', x: u.x, z: u.z })
       s.sweepT = BEAM_SWEEP
       s.swept.length = 0
       s.beamFx = 0
@@ -175,12 +177,12 @@ const cyclops: BossScript = {
   },
   onPhase(sim, u, phase) {
     const b = u.boss!
-    sim.emit({ t: 'fx', id: 'roar', x: u.x, z: u.z, r: 8, color: COLOR })
+    sim.emit({ t: 'fx', id: 'roar', x: u.x, z: u.z, r: 8, color: COLOR, sfx: '-' })
     if (phase === 2) {
       move(sim, u, 'enrage', 0.8, 0.4, null)
       bark(sim, u, 'cyclops', 'cover')
     } else if (phase === 3) {
-      move(sim, u, 'enrage', 1, 0.5, null)
+      move(sim, u, 'enrage', 1, 0.5, null, u.x, u.z, 1, 'blindRage')
       b.marks.push('blind')
       const s = state(b)
       s.nx = s.lx = sim.hero.unit.x
@@ -204,7 +206,7 @@ const cyclops: BossScript = {
     if (s.boulderT > 0) {
       s.boulderT -= dt
       if (s.boulderT <= 0) {
-        sim.emit({ t: 'fx', id: 'quake', x: s.bx, z: s.bz, r: BOULDER_R + 0.6, color: '#8a7a6a' })
+        sim.emit({ t: 'fx', id: 'quake', x: s.bx, z: s.bz, r: BOULDER_R + 0.6, color: '#8a7a6a', sfx: 'boulderLand' })
         let hit = false
         for (const t of sim.inCircle(other(u), s.bx, s.bz, BOULDER_R, hitsBuf)) {
           strikeFor(sim, u, t, 2)
@@ -237,7 +239,7 @@ const cyclops: BossScript = {
       s.beamFx -= dt
       if (s.beamFx <= 0) {
         s.beamFx = 0.12
-        sim.emit({ t: 'fx', id: 'beam', x: u.x, z: u.z, x2: u.x + dx * BEAM_R, z2: u.z + dz * BEAM_R, r: BEAM_W, color: COLOR })
+        sim.emit({ t: 'fx', id: 'beam', x: u.x, z: u.z, x2: u.x + dx * BEAM_R, z2: u.z + dz * BEAM_R, r: BEAM_W, color: COLOR, sfx: '-' })
       }
       for (const t of sim.inCircle(other(u), u.x, u.z, BEAM_R + 1, hitsBuf)) {
         if (s.swept.includes(t.id)) continue

@@ -52,7 +52,7 @@ export const warn = (sim: Sim, u: Unit, t: Omit<Telegraph, 'team' | 'src'> & { t
  * 'charge', 'slam', 'cone', 'leap', 'lob', 'enrage' …) that lands after
  * `windup` through the script's `land`, and frees the unit after `recover`.
  */
-export const move = (sim: Sim, u: Unit, id: string, windup: number, recover: number, tgt: Unit | null, x = tgt?.x ?? u.x, z = tgt?.z ?? u.z, style = 1): Action => {
+export const move = (sim: Sim, u: Unit, id: string, windup: number, recover: number, tgt: Unit | null, x = tgt?.x ?? u.x, z = tgt?.z ?? u.z, style = 1, sfx?: string): Action => {
   stop(u)
   if (tgt) face(u, tgt.x, tgt.z)
   const act = newAction(u, id, windup, windup + recover, tgt?.id ?? 0, x, z, SCRIPTED)
@@ -60,7 +60,7 @@ export const move = (sim: Sim, u: Unit, id: string, windup: number, recover: num
   u.anim = 'cast'
   u.animT = 0
   u.animStyle = style
-  sim.emit({ t: 'cast', src: u.id, skill: 'enemy:' + id, x: u.x, z: u.z, tx: x, tz: z })
+  sim.emit({ t: 'cast', src: u.id, skill: 'enemy:' + id, x: u.x, z: u.z, tx: x, tz: z, sfx })
   return act
 }
 
@@ -105,6 +105,8 @@ export interface ChargeOpts {
   carry: boolean
   /** What ramming the wall at (x, z) does: seconds dazed (0: it just stops). Overrides `daze`. */
   wallDaze?: (sim: Sim, x: number, z: number) => number
+  /** The recorded sounds of the run (#249, `audio/bossSounds.ts`): the wind-up, the run, the pin on the wall, the ram that daze it, and by the kind of prop it rams (a pillar, an ice spike) instead. */
+  sfx?: { wind?: string; run?: string; pin?: string; daze?: string; prop?: Readonly<Record<string, string>> }
 }
 
 const charges = new WeakMap<BossState, ChargeOpts>()
@@ -124,7 +126,7 @@ export const windChargeAt = (sim: Sim, u: Unit, x: number, z: number, windup: nu
   // A lane that ends at rock is run all the way into it; one that ends in the open just stops.
   b.left = len < o.max - 0.4 ? len + 2 : len
   charges.set(b, o)
-  move(sim, u, 'charge', windup, 0, tgt, u.x + dx * len, u.z + dz * len, 3)
+  move(sim, u, 'charge', windup, 0, tgt, u.x + dx * len, u.z + dz * len, 3, o.sfx?.wind)
   if (!tgt) face(u, x, z)
   warn(sim, u, { shape: 'line', x: u.x, z: u.z, r: len + u.r, w: u.r * 0.9, a, dur: windup, wind: windup })
 }
@@ -140,7 +142,7 @@ export const runCharge = (sim: Sim, u: Unit): void => {
   b.carry = 0
   u.action = null
   u.anim = 'walk'
-  sim.emit({ t: 'fx', id: 'dash', x: u.x, z: u.z, x2: u.x + b.dx * b.left, z2: u.z + b.dz * b.left, color: ENEMY_BY_ID[u.kind]?.color })
+  sim.emit({ t: 'fx', id: 'dash', x: u.x, z: u.z, x2: u.x + b.dx * b.left, z2: u.z + b.dz * b.left, color: ENEMY_BY_ID[u.kind]?.color, sfx: o.sfx?.run })
 }
 
 const hitsBuf: Unit[] = []
@@ -215,7 +217,10 @@ export const stepCharge = (sim: Sim, u: Unit, dt: number): boolean => {
 const ram = (sim: Sim, u: Unit, o: ChargeOpts, carried: Unit | undefined): void => {
   const b = u.boss!
   const color = ENEMY_BY_ID[u.kind]?.color
-  sim.emit({ t: 'fx', id: 'quake', x: u.x + b.dx * u.r, z: u.z + b.dz * u.r, r: 2.2, color })
+  // Which sound the blow on the wall makes: the pin, or the prop it rams (a pillar, an ice spike), or the plain stop.
+  const prop = !carried && o.sfx?.prop ? propAt(sim, u.x + b.dx * (u.r + 0.4), u.z + b.dz * (u.r + 0.4)) : ''
+  const blow = carried ? o.sfx?.pin : (prop && o.sfx?.prop?.[prop]) || o.sfx?.daze
+  sim.emit({ t: 'fx', id: 'quake', x: u.x + b.dx * u.r, z: u.z + b.dz * u.r, r: 2.2, color, sfx: blow })
   b.mode = ''
   b.carry = 0
   if (carried && carried.alive) {

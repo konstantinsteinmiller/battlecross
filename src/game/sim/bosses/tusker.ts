@@ -32,10 +32,13 @@ const BEAM_DAZE = 5
 /** Tusker rams a rotten pillar: it breaks, the roof drops rock on the King, and the freed gnomes charge in. Plain rock only dazes him. */
 const GORE: ChargeOpts = {
   speed: 11, max: 20, dmg: 1.2, pinDmg: 2.6, pinStun: 2, daze: 3.5, carry: true,
+  // The recorded sounds (#249): the paw, the run, the pin on the wall, the ram into rock, and a pillar coming down.
+  sfx: { wind: 'tuskerPaw', run: 'tuskerCharge', pin: 'tuskerGore', daze: 'tuskerDaze', prop: { beam: 'pillarFall' } },
   wallDaze: (sim, x, z) => {
     if (shatterWallAt(sim, x, z) !== 'beam') return 3.5
-    sim.emit({ t: 'fx', id: 'burst:rock', x, z, r: 2.6, color: '#8a6a4a' })
-    sim.emit({ t: 'fx', id: 'quake', x, z, r: 3, color: '#8a6a4a' })
+    // (the ram's own blow carries the pillar's sound)
+    sim.emit({ t: 'fx', id: 'burst:rock', x, z, r: 2.6, color: '#8a6a4a', sfx: '-' })
+    sim.emit({ t: 'fx', id: 'quake', x, z, r: 3, color: '#8a6a4a', sfx: '-' })
     sim.emit({ t: 'tusker', id: 'crash', x, z })
     const victim = sim.units.find(q => q.alive && q.boss && Math.hypot(q.x - x, q.z - z) < 4.5)
     if (victim) {
@@ -45,7 +48,7 @@ const GORE: ChargeOpts = {
     return BEAM_DAZE
   }
 }
-const DASH: ChargeOpts = { speed: 15, max: 6.5, dmg: 1.3, pinDmg: 0, pinStun: 0, daze: 0, carry: false }
+const DASH: ChargeOpts = { speed: 15, max: 6.5, dmg: 1.3, pinDmg: 0, pinStun: 0, daze: 0, carry: false, sfx: { run: 'kingDash' } }
 const out2: [number, number] = [0, 0]
 
 /** A spot `d` metres from (x, z) away from the hero, on open ground. */
@@ -96,7 +99,8 @@ const tusker: BossScript = {
   },
   land(sim, u, act) {
     if (act.id === 'enrage') {
-      sim.emit({ t: 'fx', id: 'roar', x: u.x, z: u.z, r: 7, color: '#c9a24a' })
+      // The horn: its blast is the sound of the moment the goblins come running.
+      sim.emit({ t: 'fx', id: 'roar', x: u.x, z: u.z, r: 7, color: '#c9a24a', sfx: 'warHorn' })
       for (let i = 0; i < 2; i++) {
         const [x, z] = awayFromHero(sim, u.x, u.z, 4 + i)
         const m = spawnEnemy(sim, i === 1 ? 'goblinSlinger' : 'goblin', x, z, u.group, u)
@@ -115,7 +119,7 @@ const tusker: BossScript = {
       king.awake = true
       king.targetId = sim.hero.unit.id
       king.aiT = 1.2
-      sim.emit({ t: 'fx', id: 'slam', x, z, r: 3, color: '#58c23f' })
+      sim.emit({ t: 'fx', id: 'slam', x, z, r: 3, color: '#58c23f', sfx: 'kingLeap' })
       for (const t of sim.inCircle(other(king), x, z, 3, [])) knockback(t, x, z, 6)
       sim.emit({ t: 'bossPhase', unit: king.id, phase: 1 })
       bark(sim, king, 'goblinKing', 'dismount')
@@ -160,7 +164,8 @@ const kingAfoot: BossScript = {
     if (boar) {
       boar.awake = true
       boar.targetId = sim.hero.unit.id
-      sim.emit({ t: 'fx', id: 'roar', x, z, r: 4, color: '#8a5a3a' })
+      // (the phase change's own roar is the sound of this)
+      sim.emit({ t: 'fx', id: 'roar', x, z, r: 4, color: '#8a5a3a', sfx: '-' })
       bark(sim, u, 'goblinKing', 'return')
     }
   }

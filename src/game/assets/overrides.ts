@@ -9,6 +9,7 @@ import overrides from 'virtual:asset-overrides'
  * `art-todo.md` and `sound-todo.md`):
  *
  *   public/audio/sfx/<sfx name>.ogg         → that sound effect
+ *   public/audio/boss-sfx/<attack id>.ogg  → that boss attack's sound (`tools/boss-sfx-lab`)
  *   public/audio/music/<track id>.ogg       → that music track (or jingle)
  *   public/images/textures/ground.webp      → the ground's detail map
  *   public/images/items/<item id>.webp      → that item's icon
@@ -31,6 +32,8 @@ const byName = (files: string[] | undefined, dir: string): Map<string, string> =
 }
 
 export const SFX_FILES = byName(overrides.sfx, 'audio/sfx')
+/** The boss attacks' recorded sounds (#249), by attack id (`audio/synth.ts` `playBossSfx`). */
+export const BOSS_SFX_FILES = byName(overrides.bossSfx, 'audio/boss-sfx')
 export const MUSIC_FILES = byName(overrides.music, 'audio/music')
 export const TEXTURE_FILES = byName(overrides.textures, 'images/textures')
 export const ITEM_ART = byName(overrides.items, 'images/items')

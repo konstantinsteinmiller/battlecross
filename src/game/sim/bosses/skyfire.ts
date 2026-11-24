@@ -44,8 +44,9 @@ const takeOff = (sim: Sim, u: Unit, passes: number): void => {
   b.n = passes
   u.action = null
   u.anim = 'idle'
-  sim.emit({ t: 'fx', id: 'roar', x: u.x, z: u.z, r: 7, color: '#c87aff' })
-  sim.emit({ t: 'fx', id: 'slam', x: u.x, z: u.z, r: 4, color: '#c87aff' })
+  // The climb out of reach: its wingbeats and roar are one recorded sound.
+  sim.emit({ t: 'fx', id: 'roar', x: u.x, z: u.z, r: 7, color: '#c87aff', sfx: 'skyTakeoff' })
+  sim.emit({ t: 'fx', id: 'slam', x: u.x, z: u.z, r: 4, color: '#c87aff', sfx: '-' })
 }
 
 /** Plan the next run: a lane through where the hero stands, wall to wall. */
@@ -107,7 +108,8 @@ const skyfire: BossScript = {
       const ang = act.a - 0.8 + (1.6 * k) / 7
       sim.after(k * 0.2, () => {
         if (!u.alive || u.boss?.mode) return
-        sim.emit({ t: 'fx', id: 'breath', x: u.x, z: u.z, r: 9, a: ang, dur: 0.26, color: '#c87aff' })
+        // One recorded sound for the whole sweep, on its first burst.
+        sim.emit({ t: 'fx', id: 'breath', x: u.x, z: u.z, r: 9, a: ang, dur: 0.26, color: '#c87aff', sfx: k === 0 ? 'skyBreath' : '-' })
         for (const t of sim.inCone(other(u), u.x, u.z, ang, 9, 0.26, hitsBuf)) {
           const n = hitCount.get(t.id) ?? 0
           if (n >= 2) continue
@@ -123,7 +125,8 @@ const skyfire: BossScript = {
     if (phase === 2) { takeOff(sim, u, 3); bark(sim, u, 'dragon', 'takeoff') }
     if (phase === 3) {
       applyStatus(sim, u, 'enrage', 60, 0.3, u)
-      sim.emit({ t: 'fx', id: 'roar', x: u.x, z: u.z, r: 8, color: '#c87aff' })
+      // (the phase change's own roar is the sound of this)
+      sim.emit({ t: 'fx', id: 'roar', x: u.x, z: u.z, r: 8, color: '#c87aff', sfx: '-' })
     }
   },
   air(sim, u, dt) {
@@ -148,7 +151,13 @@ const skyfire: BossScript = {
       case 'warn':
         // Circling high while the lane flashes, then the dive.
         b.alt = HIGH
-        if (t >= WARN) { b.sub = 'pass'; b.modeT = 0; b.speed = DIVE; b.carry = 0 }
+        if (t >= WARN) {
+          b.sub = 'pass'
+          b.modeT = 0
+          b.speed = DIVE
+          b.carry = 0
+          sim.emit({ t: 'bossSfx', id: 'skyStrafe', x: u.x, z: u.z })
+        }
         return true
       case 'pass': {
         // Down to a low glide breathing fire along the lane.
@@ -161,7 +170,7 @@ const skyfire: BossScript = {
         if (b.carry >= TRAIL_EVERY) {
           b.carry = 0
           addField(sim, { fx: 'burning', kind: 'burnGround', src: u, x: u.x, z: u.z, r: TRAIL_R, dur: 6, every: 0.5, dmg: u.s.baseDmg * 0.22, type: 'shadow', color: '#c87aff' })
-          sim.emit({ t: 'fx', id: 'burst:ember', x: u.x, z: u.z, r: 1.4, color: '#c87aff' })
+          sim.emit({ t: 'fx', id: 'burst:ember', x: u.x, z: u.z, r: 1.4, color: '#c87aff', sfx: '-' })
         }
         // Whoever it passes over is caught in the breath (once a pass).
         for (const h of sim.inCircle(other(u), u.x, u.z, TRAIL_R + 0.3, hitsBuf)) {
@@ -200,7 +209,7 @@ const skyfire: BossScript = {
           b.alt = 0
           b.mode = ''
           b.sub = ''
-          sim.emit({ t: 'fx', id: 'quake', x: u.x, z: u.z, r: 4.5, color: '#c87aff' })
+          sim.emit({ t: 'fx', id: 'quake', x: u.x, z: u.z, r: 4.5, color: '#c87aff', sfx: 'skyCrash' })
           for (const h of sim.inCircle(other(u), u.x, u.z, 4.5, hitsBuf)) { strikeFor(sim, u, h, 1.4); knockback(h, u.x, u.z, 7) }
           // It hit the ground hard: down, dazed.
           daze(sim, u, 4, 0.5)

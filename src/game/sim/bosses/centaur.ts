@@ -33,8 +33,9 @@ const SPEAR_FAN = 0.28
 
 const TRAMPLE: ChargeOpts = {
   speed: 16, max: 18, dmg: 2, pinDmg: 0, pinStun: 0, daze: 0, carry: false,
+  sfx: { run: 'centTrample', prop: { wagon: 'wagonSmash' } },
   // A hay wagon in the way: smashed to straw, and the Warchief stands stunned.
-  wallDaze: (sim, x, z) => (shatterWallAt(sim, x, z) === 'wagon' ? (sim.emit({ t: 'fx', id: 'burst:rock', x, z, r: 2.4, color: '#e8c46a' }), WAGON_STUN) : 0)
+  wallDaze: (sim, x, z) => (shatterWallAt(sim, x, z) === 'wagon' ? (sim.emit({ t: 'fx', id: 'burst:rock', x, z, r: 2.4, color: '#e8c46a', sfx: '-' }), WAGON_STUN) : 0)
 }
 
 const hitsBuf: Unit[] = []
@@ -65,7 +66,7 @@ const centaur: BossScript = {
       b.next = 1.2
       if (b.phase >= 3) {
         // It rears up first: hooves high, a cry, then the run.
-        sim.emit({ t: 'fx', id: 'roar', x: u.x, z: u.z, r: 4, color: COLOR })
+        sim.emit({ t: 'fx', id: 'roar', x: u.x, z: u.z, r: 4, color: COLOR, sfx: 'centRear' })
         windCharge(sim, u, tgt, REAR, TRAMPLE)
       } else windCharge(sim, u, tgt, WARN, TRAMPLE)
       return true
@@ -89,7 +90,7 @@ const centaur: BossScript = {
       const la = a + k * SPEAR_FAN
       const dx = Math.sin(la)
       const dz = Math.cos(la)
-      sim.emit({ t: 'fx', id: 'dash', x: u.x, z: u.z, x2: u.x + dx * SPEAR_R, z2: u.z + dz * SPEAR_R, color: COLOR })
+      sim.emit({ t: 'fx', id: 'dash', x: u.x, z: u.z, x2: u.x + dx * SPEAR_R, z2: u.z + dz * SPEAR_R, color: COLOR, sfx: k === -1 ? 'centSpears' : '-' })
       for (const t of sim.inCircle(other(u), u.x, u.z, SPEAR_R + 1, hitsBuf)) {
         const along = (t.x - u.x) * dx + (t.z - u.z) * dz
         const across = Math.abs((t.x - u.x) * dz - (t.z - u.z) * dx)
@@ -103,7 +104,7 @@ const centaur: BossScript = {
     if (phase === 2) {
       // Two raiders ride in; it rides harder.
       move(sim, u, 'enrage', 0.8, 0.4, null)
-      sim.emit({ t: 'fx', id: 'roar', x: u.x, z: u.z, r: 8, color: COLOR })
+      sim.emit({ t: 'fx', id: 'roar', x: u.x, z: u.z, r: 8, color: COLOR, sfx: '-' })
       for (let i = 0; i < 2; i++) {
         const [x, z] = behind(sim, u, 4, i ? 1 : -1)
         const m = spawnEnemy(sim, 'centaurRaider', x, z, u.group, u)
@@ -117,7 +118,7 @@ const centaur: BossScript = {
       b.cd.spears = 2.5
       bark(sim, u, 'centaurWarchief', 'raiders')
     } else if (phase === 3) {
-      sim.emit({ t: 'fx', id: 'roar', x: u.x, z: u.z, r: 8, color: COLOR })
+      sim.emit({ t: 'fx', id: 'roar', x: u.x, z: u.z, r: 8, color: COLOR, sfx: '-' })
       b.cd.charge = 1.5
       bark(sim, u, 'centaurWarchief', 'rear')
     }

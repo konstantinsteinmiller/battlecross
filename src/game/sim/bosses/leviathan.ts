@@ -125,7 +125,7 @@ const planRise = (sim: Sim, u: Unit, s: LvState): void => {
   u.x = u.px = x
   u.z = u.pz = z
   warn(sim, u, { shape: 'circle', x, z, r: BITE_R, w: 0, a: 0, dur: BUBBLES })
-  sim.emit({ t: 'fx', id: 'burst:water', x, z, r: 1.4, color: COLOR })
+  sim.emit({ t: 'fx', id: 'burst:water', x, z, r: 1.4, color: COLOR, sfx: s.grab ? 'levGrab' : 'levSurface' })
 }
 
 /** Up it comes: the bite (or the grab), and it is open to blows. */
@@ -135,7 +135,7 @@ const surface = (sim: Sim, u: Unit, s: LvState): void => {
   removeStatus(u, 'stealth')
   removeStatus(u, 'invulnerable')
   u.boss!.guard = 1
-  sim.emit({ t: 'fx', id: 'quake', x: s.sx, z: s.sz, r: BITE_R + 0.4, color: COLOR })
+  sim.emit({ t: 'fx', id: 'quake', x: s.sx, z: s.sz, r: BITE_R + 0.4, color: COLOR, sfx: s.grab ? '-' : 'levBite' })
   for (const t of sim.inCircle(other(u), s.sx, s.sz, BITE_R, hitsBuf)) {
     strikeFor(sim, u, t, s.grab ? 1 : 1.7)
     if (s.grab && t.rank === 'hero') {
@@ -163,6 +163,8 @@ const tidal = (sim: Sim, u: Unit, s: LvState): void => {
   const gap = Math.max(-WAVE_SPAN + 3, Math.min(WAVE_SPAN - 3, across + (sim.rng() - 0.5) * 8))
   s.wave = { x, z, dx, dz, len, gap, run: len / WAVE_SPEED, warn: WAVE_WARN }
   s.hit.length = 0
+  // The wave's rush, as it sets off (after its warning).
+  sim.after(WAVE_WARN, () => { if (u.alive) sim.emit({ t: 'bossSfx', id: 'tidalWave', x: h.x, z: h.z }) })
   for (const [lo, hi] of [[-WAVE_SPAN, gap - WAVE_GAP], [gap + WAVE_GAP, WAVE_SPAN]] as const) {
     const mid = (lo + hi) / 2
     warn(sim, u, { shape: 'line', x: x + px * mid, z: z + pz * mid, r: len, w: (hi - lo) / 2, a, dur: WAVE_WARN })
@@ -196,7 +198,7 @@ const stepWave = (sim: Sim, u: Unit, s: LvState, dt: number): void => {
       if (Math.abs(k - w.gap) < WAVE_GAP) continue
       const x = cx + px * k
       const z = cz + pz * k
-      if (!isSolidAt(sim.grid, x, z)) sim.emit({ t: 'fx', id: 'burst:water', x, z, r: 1.5, color: COLOR })
+      if (!isSolidAt(sim.grid, x, z)) sim.emit({ t: 'fx', id: 'burst:water', x, z, r: 1.5, color: COLOR, sfx: '-' })
     }
   }
   for (const t of sim.inCircle(other(u), cx, cz, WAVE_SPAN + 1, hitsBuf)) {
@@ -227,7 +229,7 @@ const leviathan: BossScript = {
     return !(s.up && Math.hypot(tgt.x - u.x, tgt.z - u.z) < u.r + 2.6)
   },
   onPhase(sim, u, phase) {
-    sim.emit({ t: 'fx', id: 'roar', x: u.x, z: u.z, r: 8, color: COLOR })
+    sim.emit({ t: 'fx', id: 'roar', x: u.x, z: u.z, r: 8, color: COLOR, sfx: '-' })
     if (phase === 2) bark(sim, u, 'leviathan', 'sink')
     if (phase === 3) {
       bark(sim, u, 'leviathan', 'grab')
@@ -292,7 +294,7 @@ const leviathan: BossScript = {
           if (shatterWallAt(sim, x, z) === 'isle') {
             s.sunk.push(s.sinkCell)
             s.sunkT.push(SINK_DUR)
-            sim.emit({ t: 'fx', id: 'burst:water', x, z, r: 2, color: COLOR })
+            sim.emit({ t: 'fx', id: 'burst:water', x, z, r: 2, color: COLOR, sfx: 'islandSink' })
           }
           s.sinkCell = -1
         }

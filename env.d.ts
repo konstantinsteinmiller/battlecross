@@ -2,7 +2,7 @@
 
 /** Drop-in asset files present at build time (see `assetOverridesPlugin` in
  *  vite.config.ts): file names inside public/audio/sfx, public/audio/music and
- *  public/images/{textures,items,skills,portraits,ui,icons,logo,landmarks}; `voice` lists
+ *  public/images/{textures,items,skills,portraits,ui,icons,logo,landmarks}, public/audio/boss-sfx; `voice` lists
  *  `<lang>/<file>` under public/audio/voice. */
 declare module 'virtual:asset-overrides' {
   const overrides: {
@@ -16,6 +16,7 @@ declare module 'virtual:asset-overrides' {
     icons: string[]
     logo: string[]
     landmarks: string[]
+    bossSfx: string[]
     voice: string[]
   }
   export default overrides
