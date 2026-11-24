@@ -15,7 +15,7 @@ import type { ZoneId } from '../data/items'
 import { weekKey } from '../arenaWeek'
 import { ATTRS, ATTR_START, POINTS_PER_LEVEL, startAttrs, type Attr, type AttrBlock } from '../data/attributes'
 import { AFTER_MAX_LEVEL, MASTERY_MIN_SKILLS, MAX_SKILL_RANK, addXp, levelCap, masteryEarned, rankLevel, rankPrice, xpToNext, xpToReach } from '../data/progression'
-import { ACTIVE_SLOTS, MAX_PASSIVE_SLOTS, PASSIVE_SLOTS, SKILL_BY_ID, meetsSkill, priceOf as skillPriceOf, CLASSES, isPrestige } from '../data/skills'
+import { ACTIVE_SLOTS, MAX_PASSIVE_SLOTS, PASSIVE_SLOTS, SKILL_BY_ID, meetsSkill, slotLevel, slotOpenAt, slotsOpenAt, priceOf as skillPriceOf, CLASSES, isPrestige } from '../data/skills'
 import { knowsParents, prestigeDerived, trialPassed } from '../data/prestige'
 import { EQUIP_SLOTS, ITEM_BY_ID, noGear, priceOf as itemPriceOf, sellValue, sellable, slotOf, type EquipSlot } from '../data/items'
 import { FORGE_MAX, MAX_FORGE_LEVEL, clampForgeLevel, forgeCost } from '../data/forge'
@@ -75,6 +75,8 @@ export interface HeroSave {
    *  page (#108): the button pulses only for points beyond these, so it goes
    *  quiet once the page is opened and wakes again at the next level. */
   pointsSeen: number
+  /** How many slots of each kind the player has already seen open (the unlock reveal plays for the ones beyond). */
+  slotsSeen: { active: number; passive: number }
   /** Every skill the hero has learned. */
   learned: string[]
   /** The six active slots and the three passive slots ('' = empty). */
@@ -289,7 +291,7 @@ const defaultHero = (): HeroSave => {
   // first fight already has a button to press.
   const active = emptySlots(ACTIVE_SLOTS)
   active[0] = 'shieldSlam'
-  return { xp: 0, attrs: startAttrs(), points: 0, pointsSeen: 0, learned: ['shieldSlam'], active, passive: emptySlots(PASSIVE_SLOTS), gender: 'm', ranks: {}, mastered: [] }
+  return { xp: 0, attrs: startAttrs(), points: 0, pointsSeen: 0, slotsSeen: { active: slotsOpenAt('active', 1, ACTIVE_SLOTS), passive: slotsOpenAt('passive', 1, PASSIVE_SLOTS) }, learned: ['shieldSlam'], active, passive: emptySlots(PASSIVE_SLOTS), gender: 'm', ranks: {}, mastered: [] }
 }
 
 const defaultInv = (): InventorySave => ({
@@ -497,8 +499,14 @@ export const loadProfile = (): void => {
   world.afterplay = world.afterplay === true || world.cleared.includes(AFTERPLAY_NODE)
   profile.world = world
   profile.level = Math.min(profile.level, levelCap(world.afterplay))
-  // The fifth passive slot (the siege's Veteran's Instinct, afterplay §8.6).
+  // The fifth passive slot (the siege's Veteran's Instinct, afterplay §8.6); skills in slots the level has not opened yet move to open ones.
   syncPassiveSlots()
+  // A save from before the slots opened by level has seen them all open: the reveal is for the next ones.
+  const seen = obj(profile.hero.slotsSeen, {}) as { active?: unknown; passive?: unknown }
+  profile.hero.slotsSeen = {
+    active: seen.active === undefined ? slotsOpenAt('active', profile.level, ACTIVE_SLOTS) : Math.max(0, Math.min(ACTIVE_SLOTS, Math.round(num(seen.active, 0)))),
+    passive: seen.passive === undefined ? slotsOpenAt('passive', profile.level, profile.hero.passive.length) : Math.max(0, Math.min(MAX_PASSIVE_SLOTS, Math.round(num(seen.passive, 0))))
+  }
   reconcileStory()
 
   profile.stats = obj(stored(STATS_KEY), d.stats)
@@ -827,7 +835,7 @@ export const giftSkill = (id: string): boolean => {
   if (!s || profile.hero.learned.includes(id)) return false
   profile.hero.learned.push(id)
   const slots = s.kind === 'active' ? profile.hero.active : profile.hero.passive
-  const free = slots.indexOf('')
+  const free = freeSlot(s.kind)
   if (free >= 0) slots[free] = id
   saveProfile()
   return true
@@ -843,7 +851,7 @@ export const learnSkill = (id: string): boolean => {
   // Straight into the first free slot of its kind, so a new skill is usable
   // without a trip to the loadout screen.
   const slots = s.kind === 'active' ? profile.hero.active : profile.hero.passive
-  const free = slots.indexOf('')
+  const free = freeSlot(s.kind)
   if (free >= 0) slots[free] = id
   saveProfile()
   // A learned skill is written out at once: a tab closed in the next 2.5 s must not lose it.
@@ -937,6 +945,8 @@ export const masterSkill = (id: string): boolean => {
 export const setSlot = (kind: 'active' | 'passive', slot: number, id: string): boolean => {
   const slots = kind === 'active' ? profile.hero.active : profile.hero.passive
   if (slot < 0 || slot >= slots.length) return false
+  // A slot the hero's level has not opened takes nothing.
+  if (id && !slotOpen(kind, slot)) return false
   if (id) {
     const s = SKILL_BY_ID[id]
     if (!s || s.kind !== kind || !knows(id)) return false
@@ -951,6 +961,49 @@ export const setSlot = (kind: 'active' | 'passive', slot: number, id: string): b
   return true
 }
 
+/** Has the hero's level opened slot `i` of this kind? */
+export const slotOpen = (kind: 'active' | 'passive', i: number): boolean => slotOpenAt(kind, i, profile.level)
+
+/** The first empty slot of a kind that is open (-1: none). */
+export const freeSlot = (kind: 'active' | 'passive'): number => {
+  const slots = kind === 'active' ? profile.hero.active : profile.hero.passive
+  for (let i = 0; i < slots.length; i++) if (!slots[i] && slotOpen(kind, i)) return i
+  return -1
+}
+
+/** The level a slot opens at, for the lock's label. */
+export const slotOpensAt = (kind: 'active' | 'passive', i: number): number => slotLevel(kind, i)
+
+/** The unlock reveal: which slots opened since the player last looked, and the call that says he has now looked. */
+/** Is slot `i` one the hero has not seen open yet (it opened since he last looked at his skills)? */
+export const slotFresh = (kind: 'active' | 'passive', i: number): boolean => {
+  if (!slotOpen(kind, i)) return false
+  let rank = 0
+  for (let j = 0; j < i; j++) if (slotOpen(kind, j)) rank++
+  return rank >= profile.hero.slotsSeen[kind]
+}
+export const markSlotsSeen = (): void => {
+  const a = slotsOpenAt('active', profile.level, profile.hero.active.length)
+  const p = slotsOpenAt('passive', profile.level, profile.hero.passive.length)
+  if (profile.hero.slotsSeen.active === a && profile.hero.slotsSeen.passive === p) return
+  profile.hero.slotsSeen = { active: a, passive: p }
+  saveProfile()
+}
+
+/** Skills sitting in a slot the level has not opened (an old loadout, a preset, a lower level) go to an open empty one, else out. */
+export const fitSlots = (): void => {
+  for (const kind of ['active', 'passive'] as const) {
+    const slots = kind === 'active' ? profile.hero.active : profile.hero.passive
+    for (let i = 0; i < slots.length; i++) {
+      const id = slots[i]
+      if (!id || slotOpen(kind, i)) continue
+      slots[i] = ''
+      const to = freeSlot(kind)
+      if (to >= 0) slots[to] = id
+    }
+  }
+}
+
 /** The passive slots this hero has: four, five once the siege's Hard win earned Veteran's Instinct (afterplay §8.6). */
 export const passiveSlots = (): number => (hasFlag(FIFTH_PASSIVE_FLAG) ? MAX_PASSIVE_SLOTS : PASSIVE_SLOTS)
 
@@ -960,12 +1013,13 @@ export const syncPassiveSlots = (): void => {
   const n = passiveSlots()
   while (p.length < n) p.push('')
   if (p.length > n) p.length = n
+  fitSlots()
 }
 
 /** The active loadout for a zone visit: skills whose requirements still hold. */
 export const loadoutActive = (): string[] => {
   const attrs = totalAttrs()
-  return profile.hero.active.map(id => (id && SKILL_BY_ID[id] && meetsSkill(SKILL_BY_ID[id]!, profile.level, attrs) ? id : ''))
+  return profile.hero.active.map((id, i) => (id && SKILL_BY_ID[id] && slotOpen('active', i) && meetsSkill(SKILL_BY_ID[id]!, profile.level, attrs) ? id : ''))
 }
 
 // ─── Items ───────────────────────────────────────────────────────────────────
@@ -1223,6 +1277,7 @@ export const loadPreset = (i: number): string[] | null => {
   })
   profile.hero.active = fit(p.active)
   profile.hero.passive = fit(p.passive)
+  // (`syncPassiveSlots` also moves what a preset kept in a slot the level has not opened.)
   syncPassiveSlots()
   saveProfile()
   return skipped

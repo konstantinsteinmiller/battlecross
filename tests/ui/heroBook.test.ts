@@ -148,12 +148,17 @@ describe('the skills page', () => {
     await openBook('skills')
     expect($$('.loadout--active .slot')).toHaveLength(8)
     expect($$('.loadout--passive .slot')).toHaveLength(4)
+    // A new hero has three of the eight open (the rest wear a lock) and two of the four passive ones.
+    expect($$('.loadout--active .slot.is-locked')).toHaveLength(5)
+    expect($$('.loadout--passive .slot.is-locked')).toHaveLength(2)
     expect($$('.emblem')).toHaveLength(16)
     expect($$('.codex__path .node')).toHaveLength(12)
   })
 
   it('a learned skill tapped, then a slot tapped: it is slotted there', async () => {
     p.profile.gold = 10_000
+    // Level 6 opens the sixth active slot.
+    p.profile.level = 6
     p.learnSkill('fireball')
     // It went to the first free slot; move it to the sixth by hand.
     await openBook('skills')

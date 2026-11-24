@@ -84,6 +84,8 @@ describe('trainers and the loadout (GDD §4.2)', () => {
 
   it('a new skill drops into the first free slot of its kind; the ninth active waits', () => {
     p.profile.gold = 100_000
+    // (The level has opened all eight slots: at level 1 only three are open, see skillSlots.test.ts.)
+    p.profile.level = 12
     for (const id of ['fireball', 'shadowstep', 'royalGuard', 'temporalStasis', 'sanguineFlask', 'stoneSpike', 'aetherPistol']) p.learnSkill(id)
     expect(p.profile.hero.active).toEqual(['shieldSlam', 'fireball', 'shadowstep', 'royalGuard', 'temporalStasis', 'sanguineFlask', 'stoneSpike', 'aetherPistol'])
     // A ninth (there are eight first-level actives: a stronger hero learns one more).

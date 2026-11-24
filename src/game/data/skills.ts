@@ -616,6 +616,26 @@ export const PASSIVE_SLOTS = 4
 /** With the siege's "Veteran's Instinct" (afterplay §8.6, the `fifthPassive` flag): one more passive slot. */
 export const MAX_PASSIVE_SLOTS = PASSIVE_SLOTS + 1
 
+/**
+ * The hero level each slot opens at (a locked slot takes no skill): three actives from the start and one more at levels 2, 4, 6, 9
+ * and 12; two passives, then one at level 5 and one at level 10. The fifth passive is the siege's (a flag, never a level).
+ */
+export const ACTIVE_SLOT_LEVELS: readonly number[] = [1, 1, 1, 2, 4, 6, 9, 12]
+export const PASSIVE_SLOT_LEVELS: readonly number[] = [1, 1, 5, 10, 1]
+
+/** The level slot `i` of a kind opens at. */
+export const slotLevel = (kind: 'active' | 'passive', i: number): number => (kind === 'active' ? ACTIVE_SLOT_LEVELS : PASSIVE_SLOT_LEVELS)[i] ?? 1
+
+/** Is slot `i` of a kind open to a hero of this level? */
+export const slotOpenAt = (kind: 'active' | 'passive', i: number, level: number): boolean => level >= slotLevel(kind, i)
+
+/** How many slots of a kind a hero of this level has open (counted along the row: they open in order). */
+export const slotsOpenAt = (kind: 'active' | 'passive', level: number, total: number): number => {
+  let n = 0
+  for (let i = 0; i < total; i++) if (slotOpenAt(kind, i, level)) n++
+  return n
+}
+
 /** Does a hero of this level and these attribute totals meet a skill's bars? */
 export const meetsSkill = (s: SkillDef, level: number, attrs: AttrBlock): boolean => {
   if (level < s.level) return false

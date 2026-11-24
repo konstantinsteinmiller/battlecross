@@ -10,7 +10,7 @@
           type="button"
           :class="slotClass('active', i, id)"
           :data-drop="`active:${i}`"
-          :aria-label="id ? t(`skill.${id}.name`) : t('skills.emptySlot', { n: i + 1 })"
+          :aria-label="slotLabel('active', i, id)"
           v-on="id ? drag.handle({ id, from: `active:${i}` }) : {}"
           @click="tapSlot('active', i)"
         )
@@ -19,6 +19,7 @@
               SkillIcon(:id="id" :dim="!usable(id)")
             template(#badge)
               span.slot__n {{ i + 1 }}
+          SlotLock(kind="active" :i="i")
       h3.skills__cap {{ t('skills.passive') }}
       div.loadout.loadout--passive
         button.slot.slot--round(
@@ -27,13 +28,14 @@
           type="button"
           :class="slotClass('passive', i, id)"
           :data-drop="`passive:${i}`"
-          :aria-label="id ? t(`skill.${id}.name`) : t('skills.emptySlot', { n: i + 1 })"
+          :aria-label="slotLabel('passive', i, id)"
           v-on="id ? drag.handle({ id, from: `passive:${i}` }) : {}"
           @click="tapSlot('passive', i)"
         )
           FSocket(shape="round" metal="steel" :tint="id ? colorOf(id) : undefined" :empty="!id")
             span.slot__face(v-if="id")
               SkillIcon(:id="id" :dim="!usable(id)")
+          SlotLock(kind="passive" :i="i" round)
       p.skills__how {{ armed ? t('skills.howSlot') : t('skills.how') }}
       PresetBar
 
@@ -62,9 +64,7 @@
             :data-cls="c"
             @click="pickClass(c, $event)"
           )
-            span.emblem__disc
-              span.emblem__unknown(v-if="!metClass(c)" aria-hidden="true") ?
-              ArtIcon(v-else :glyph="`skill.${skillsOf(c)[0].id}`" :tint="CLASSES[c].color" :src="ICON_ART.get(`class-${c}`)" frame="none")
+            ClassDisc(:cls="c" :unmet="!metClass(c)")
             span.emblem__pips(aria-hidden="true")
               span.emblem__pip(v-for="s in skillsOf(c)" :key="s.id" :class="{ on: knows(s.id) }")
         header.codex__head(ref="headEl")
@@ -141,14 +141,14 @@ import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'v
 import { useI18n } from 'vue-i18n'
 import { CLASSES, CLASS_IDS, PRESTIGE_IDS, SKILL_BY_ID, meetsSkill, scalingOf, skillsOf, type ClassId, type SkillDef } from '@/game/data/skills'
 import { trialFlag } from '@/game/data/prestige'
-import { flagSet, knows, metClass, profile, setSlot, totalAttrs } from '@/game/state/profile'
+import { flagSet, freeSlot, knows, markSlotsSeen, metClass, profile, setSlot, slotOpen, slotOpensAt, totalAttrs } from '@/game/state/profile'
 import { sfx } from '@/game/audio/sfx'
 import FButton from '@/components/atoms/FButton.vue'
 import PresetBar from './PresetBar.vue'
 import SkillFilter, { type SkillFilterState } from '@/components/game/SkillFilter.vue'
 import FSocket from '@/components/atoms/FSocket.vue'
-import ArtIcon from '@/components/art/ArtIcon.vue'
-import { ICON_ART } from '@/game/assets/overrides'
+import SlotLock from '@/components/atoms/SlotLock.vue'
+import ClassDisc from '@/components/art/ClassDisc.vue'
 import SkillIcon from '@/components/art/SkillIcon.vue'
 import GameIcon from '@/components/icons/GameIcon.vue'
 import SkillCard from '@/components/game/SkillCard.vue'
@@ -211,13 +211,19 @@ const findTeacher = (): void => {
 }
 const place = computed(() => (picked.value && SKILL_BY_ID[picked.value] ? trainerPlace(SKILL_BY_ID[picked.value]!.cls) : null))
 
+const slotLabel = (kind: Kind, i: number, id: string): string => {
+  if (!slotOpen(kind, i)) return t('skills.slotLocked', { n: slotOpensAt(kind, i) })
+  return id ? t(`skill.${id}.name`) : t('skills.emptySlot', { n: i + 1 })
+}
+
 const slotClass = (kind: Kind, i: number, id: string): Record<string, boolean> => {
   const zone = `${kind}:${i}`
   const held = drag.state.active ? drag.state.payload?.id ?? '' : armed.value ? picked.value : ''
   return {
+    'is-locked': !slotOpen(kind, i),
     'is-empty': !id,
     'is-sel': (sel.kind === kind && sel.slot === i) || (!!id && id === picked.value),
-    'is-target': !!held && held !== id && kindOf(held) === kind && usable(held),
+    'is-target': !!held && held !== id && kindOf(held) === kind && usable(held) && slotOpen(kind, i),
     'is-over': drag.state.over === zone && drag.state.overOk,
     'is-refuse': drag.state.over === zone && !drag.state.overOk
   }
@@ -275,6 +281,8 @@ const toClasses = (): void => {
 
 let watched: HTMLElement | null = null
 onMounted(() => {
+  // The slots that opened since the last look have been shown now (their reveal reads the old state as it appears).
+  markSlotsSeen()
   watched = scrollerOf(codexEl.value)
   watched?.addEventListener('scroll', measure, { passive: true })
   window.addEventListener('resize', measure)
@@ -321,6 +329,8 @@ const tapNode = (id: string): void => {
 }
 
 const tapSlot = (kind: Kind, i: number): void => {
+  // A slot the level has not opened: nothing goes in.
+  if (!slotOpen(kind, i)) { armed.value = false; sfx('denied'); return }
   const id = slotsOf(kind)[i] ?? ''
   if (armed.value && picked.value && picked.value !== id && kindOf(picked.value) === kind) { putIn(picked.value, kind, i); return }
   armed.value = false
@@ -339,7 +349,7 @@ const equip = (): void => {
   if (!s) return
   const slots = slotsOf(s.kind)
   let slot = sel.kind === s.kind ? sel.slot : -1
-  if (slot < 0 || slots[slot] === s.id) slot = slots.indexOf('')
+  if (slot < 0 || slots[slot] === s.id) slot = freeSlot(s.kind)
   if (slot < 0) slot = 0
   putIn(s.id, s.kind, slot)
 }
@@ -361,7 +371,7 @@ const drag = useDrag<Held>({
   accepts: (p, zone) => {
     if (zone === 'tree') return p.from !== 'tree'
     const z = zoneOf(zone)
-    return !!z && zone !== p.from && kindOf(p.id) === z.kind && knows(p.id) && usable(p.id)
+    return !!z && zone !== p.from && kindOf(p.id) === z.kind && knows(p.id) && usable(p.id) && slotOpen(z.kind, z.slot)
   },
   onDrop: (p, zone) => {
     if (zone === 'tree') {
@@ -449,6 +459,11 @@ const drag = useDrag<Held>({
   justify-content: center
   padding-inline: 0.3em
   pointer-events: none
+.slot
+  position: relative
+.slot.is-locked :deep(.f-socket)
+  opacity: 0.5
+  filter: grayscale(0.6)
 .slot.is-sel :deep(.f-socket)
   filter: drop-shadow(0 0 0.5rem var(--bc-gold-hi))
 .slot.is-target :deep(.f-socket)
@@ -560,30 +575,10 @@ const drag = useDrag<Held>({
   &:active
     transition-duration: var(--bc-t-press)
     transform: scale(0.93)
-.emblem__disc
-  display: block
-  width: min(100%, 3.1rem)
-  aspect-ratio: 1
-  padding: 14%
-  border: var(--bc-ol) solid var(--bc-ink)
-  border-radius: 50%
-  background: linear-gradient(180deg, color-mix(in srgb, var(--tint) 60%, var(--bc-white)) 0, color-mix(in srgb, var(--tint) 60%, var(--bc-white)) 46%, var(--tint) 46%, var(--tint) 100%)
-  box-shadow: var(--bc-drop)
-.emblem.is-bare .emblem__disc
+.emblem.is-bare .class-disc
   filter: saturate(0.45)
-// A school not met yet (#181, D4): a dark disc with a question mark; its skills are still there to look at.
-.emblem.is-unmet .emblem__disc
-  display: flex
-  align-items: center
-  justify-content: center
-  background: linear-gradient(180deg, var(--bc-slate-hi) 0, var(--bc-slate-lo) 100%)
+.emblem.is-unmet .class-disc
   filter: none
-.emblem__unknown
-  font-family: var(--font-ui)
-  font-weight: 800
-  font-size: 1.4rem
-  line-height: 1
-  color: rgba(255, 255, 255, 0.55)
 .codex__bar
   display: flex
   align-items: center
@@ -595,7 +590,7 @@ const drag = useDrag<Held>({
   min-width: 0
   font-size: 0.8rem
   color: var(--bc-paper-ink-soft)
-.emblem.is-active .emblem__disc
+.emblem.is-active .class-disc
   +screen.chosen
 .emblem__pips
   display: flex

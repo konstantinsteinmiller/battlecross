@@ -135,16 +135,18 @@
                 small(v-if="needOf(a) > 0") / {{ needOf(a) }}
           h4.teach__cap {{ t('skills.active') }}
           div.teach__slots
-            span.teach__slot(v-for="(id, i) in profile.hero.active" :key="`a${i}`" :data-slot="`active:${i}`")
+            span.teach__slot(v-for="(id, i) in profile.hero.active" :key="`a${i}`" :data-slot="`active:${i}`" :class="{ 'is-locked': !slotOpen('active', i) }")
               FSocket(shape="square" :tint="id ? colorOf(id) : undefined" :empty="!id")
                 span.teach__face(v-if="id")
                   SkillIcon(:id="id")
+              SlotLock(kind="active" :i="i")
           h4.teach__cap {{ t('skills.passive') }}
           div.teach__slots
-            span.teach__slot(v-for="(id, i) in profile.hero.passive" :key="`p${i}`" :data-slot="`passive:${i}`")
+            span.teach__slot(v-for="(id, i) in profile.hero.passive" :key="`p${i}`" :data-slot="`passive:${i}`" :class="{ 'is-locked': !slotOpen('passive', i) }")
               FSocket(shape="round" metal="steel" :tint="id ? colorOf(id) : undefined" :empty="!id")
                 span.teach__face(v-if="id")
                   SkillIcon(:id="id")
+              SlotLock(kind="passive" :i="i" round)
 </template>
 
 <script setup lang="ts">
@@ -160,18 +162,19 @@
  * Any hero may learn from any trainer: the build is whatever the slots hold.
  * Charisma and a friendly faction lower the fee (the full price is struck).
  */
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ATTRS, ATTR_COLOR, type Attr } from '@/game/data/attributes'
 import { CLASSES, SKILL_BY_ID, capstoneOf, endgameOf, priceOf, skillsOf, type ClassId } from '@/game/data/skills'
 import { trialFlag } from '@/game/data/prestige'
 import { REP_FRIEND } from '@/game/data/quests'
-import { afterplayOpen, buyRank, flagSet, isMastered, knows, learnBlock, learnSkill, learnedIn, masterSkill, masteryBlock, masteryLeft, nextRankLevel, profile, rankBlock, rankCost, skillCost, skillRank, totalAttrs } from '@/game/state/profile'
+import { afterplayOpen, buyRank, flagSet, isMastered, knows, learnBlock, learnSkill, learnedIn, markSlotsSeen, masterSkill, masteryBlock, masteryLeft, nextRankLevel, profile, rankBlock, rankCost, skillCost, skillRank, slotOpen, totalAttrs } from '@/game/state/profile'
 import { MASTERY_MIN_SKILLS, rankCd, rankMul, rankPrice } from '@/game/data/progression'
 import { flow } from '@/game/flow'
 import { sfx } from '@/game/audio/sfx'
 import FButton from '@/components/atoms/FButton.vue'
 import FSocket from '@/components/atoms/FSocket.vue'
+import SlotLock from '@/components/atoms/SlotLock.vue'
 import SkillIcon from '@/components/art/SkillIcon.vue'
 import GameIcon from '@/components/icons/GameIcon.vue'
 import SkillCard from '@/components/game/SkillCard.vue'
@@ -182,6 +185,9 @@ import { burst, shake, thunk } from '@/components/game/fx'
 import { useMedia } from '@/components/game/useMedia'
 import { fmt2 } from '@/utils/format'
 import TradeFrame from './TradeFrame.vue'
+
+// The slots that opened since the hero last looked are shown to him now, here at the teacher as on the skills page.
+onMounted(() => markSlotsSeen())
 
 const { t } = useI18n()
 const npc = computed(() => flow.npc)
@@ -576,6 +582,10 @@ const learn = (): void => {
   gap: 0.3rem
 .teach__slot
   display: block
+  position: relative
+  &.is-locked :deep(.f-socket)
+    opacity: 0.5
+    filter: grayscale(0.6)
 .teach__face
   display: block
 
