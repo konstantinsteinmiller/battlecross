@@ -8,7 +8,7 @@
           p.arena-banner__next(v-if="shown.item")
             span.arena-banner__icon
               ItemIcon(:id="shown.item")
-            | {{ t('arena.next', { at: shown.at, item: t(`item.${shown.item}.name`) }) }}
+            | {{ shown.need ? t('arena.needLevel', { n: shown.need, item: t(`item.${shown.item}.name`) }) : t('arena.next', { at: shown.at, item: t(`item.${shown.item}.name`) }) }}
         template(v-else)
           p.arena-banner__big {{ t('arena.milestone', { n: shown.n }) }}
           p.arena-banner__prize(v-if="shown.kind === 'prize'")

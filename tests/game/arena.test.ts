@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { ITEMS, ITEM_BY_ID, MYTHICS, TIER_COLOR, sellValue, sellable } from '@/game/data/items'
 import { ZONE_LOOT } from '@/game/data/loot'
-import { ARENA_MILESTONES, milestoneAt, nextMilestone } from '@/game/data/arena'
+import { ARENA_MILESTONES, milestoneAt, nextMilestone, prizeOpen } from '@/game/data/arena'
 import { generateArena } from '@/game/sim/zoneGen'
 import { Sim } from '@/game/sim/world'
 import { applyPlan } from '@/game/sim/director'
@@ -50,11 +50,11 @@ describe('mythic gear', () => {
   })
 })
 
-const arenaSim = () => {
+const arenaSim = (level = 30) => {
   const plan = generateArena(7)
-  const sim = new Sim({ seed: 7, w: plan.w, h: plan.h, level: 30, difficulty: 1, mode: 'arena' })
+  const sim = new Sim({ seed: 7, w: plan.w, h: plan.h, level, difficulty: 1, mode: 'arena' })
   applyPlan(sim, plan)
-  const ref = referenceBuild({ level: 30, cls: 'aegis' })
+  const ref = referenceBuild({ level, cls: 'aegis' })
   createHero(sim, { build: ref.build, skills: ref.skills, x: plan.start.x, z: plan.start.z, xpInto: 0, potions: 3 })
   return { plan, sim }
 }
@@ -69,6 +69,24 @@ describe('the ladder\'s milestones', () => {
     expect(sim.hero.items).toContain('laurelOfTheVictor')
     expect(sim.events.some(e => e.t === 'milestone' && e.wave === 10 && e.fresh)).toBe(true)
     expect(sim.events.some(e => e.t === 'loot' && e.item === 'laurelOfTheVictor')).toBe(true)
+  })
+
+  it('a hero below the milestone level only has the wave: no mythic at wave 10 on level 10 (#240)', () => {
+    const { plan, sim } = arenaSim(10)
+    sim.wave.n = 10
+    sim.wave.cleared = 9
+    stepSim(sim, plan, 1 / 30)
+    expect(sim.hero.items).not.toContain('laurelOfTheVictor')
+    expect(sim.events.some(e => e.t === 'milestone' && e.wave === 10 && !e.fresh)).toBe(true)
+    expect(sim.events.some(e => e.t === 'loot' && e.item === 'laurelOfTheVictor')).toBe(false)
+  })
+
+  it('the levels climb with the waves, and the first one is the campaign cap or later', () => {
+    const levels = ARENA_MILESTONES.map(m => m.level)
+    expect(levels).toEqual([...levels].sort((a, b) => a - b))
+    expect(levels[0]).toBeGreaterThanOrEqual(30)
+    expect(prizeOpen(ARENA_MILESTONES[0]!, 29)).toBe(false)
+    expect(prizeOpen(ARENA_MILESTONES[0]!, 30)).toBe(true)
   })
 
   it('an owned prize is not given again (the milestone is still announced)', () => {

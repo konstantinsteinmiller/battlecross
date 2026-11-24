@@ -1,6 +1,6 @@
 import { coinMulFor } from '../data/difficulty'
 import { ARENA_WAVES, ZONES } from '../data/zones'
-import { milestoneAt } from '../data/arena'
+import { milestoneAt, prizeOpen } from '../data/arena'
 import { CELL } from './grid'
 import { armGate } from './gate'
 import { WEB_TRAIL_SLOW } from './bosses/brood'
@@ -322,7 +322,8 @@ const arenaMilestone = (sim: Sim, plan: ZonePlan, wave: number): void => {
   const h = sim.hero
   const x = (plan.w / 2) * CELL
   const z = (plan.h / 2) * CELL
-  const fresh = !sim.owned.has(m.item) && !h.items.includes(m.item)
+  // The piece is the mythic band's (#240): a hero below the milestone's level only has the wave.
+  const fresh = prizeOpen(m, sim.level) && !sim.owned.has(m.item) && !h.items.includes(m.item)
   if (fresh) {
     h.items.push(m.item)
     sim.emit({ t: 'loot', x, z, gold: 0, item: m.item })

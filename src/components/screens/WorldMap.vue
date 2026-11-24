@@ -103,7 +103,7 @@
                   | {{ t(`node.${n.id}.name`) }}
                   //- The zone's levels in the badge's corner, coloured against the hero's (#72).
                   span.node__lvl(v-if="n.zone" :class="`is-${n.tier}`" data-lvl)
-                    | {{ t('map.levels', { min: n.band!.min, max: n.band!.max }) }}
+                    | {{ t('map.levels', { min: n.band?.min ?? 0, max: n.band?.max ?? 0 }) }}
                     GameIcon.node__lvl-skull(v-if="n.tier === 'deadly'" name="skull")
               //- What was met instead of a fight: a chest at his feet, a merchant beside him.
               div.wmap__find(v-if="find" aria-hidden="true" :class="[`wmap__find--${find.kind}`, { 'is-open': find.open }]" :style="{ '--hx': find.x, '--hy': find.y }")
@@ -158,7 +158,7 @@
             span.card__meta(v-if="sel.kind === 'arena'" data-arena-week) {{ t('ladder.week', { mod: t(`ladder.mod.${arenaMod}`) }) }} · {{ t(`ladder.modDesc.${arenaMod}`) }}
             span.card__meta(v-if="sel.kind === 'arena' && arenaWeekBest() > 0") {{ t('ladder.weekBest', { n: arenaWeekBest() }) }}
             //- The ladder's next mythic prize (#117), or every one won.
-            span.card__meta(v-if="sel.kind === 'arena'" data-arena-prize) {{ arenaNext ? t('arena.next', { at: arenaNext.wave, item: t(`item.${arenaNext.item}.name`) }) : t('arena.allWon') }}
+            span.card__meta(v-if="sel.kind === 'arena'" data-arena-prize) {{ arenaNext ? (prizeOpen(arenaNext, profile.level) ? t('arena.next', { at: arenaNext.wave, item: t(`item.${arenaNext.item}.name`) }) : t('arena.needLevel', { n: arenaNext.level, item: t(`item.${arenaNext.item}.name`) })) : t('arena.allWon') }}
             span.card__meta(v-if="sel.kind === 'town'") {{ t('map.town') }}
           p.card__desc {{ t(`node.${sel.id}.desc`) }}
           p.card__invaded(v-if="sel.invaded" data-invaded-desc) {{ t('map.invadedDesc') }}
@@ -252,7 +252,7 @@ import { mapClock } from './map/session'
 import GoalTracker from '@/components/hud/GoalTracker.vue'
 import RestedNote from '@/components/hud/RestedNote.vue'
 import { arenaModOf } from '@/game/arenaWeek'
-import { nextMilestone } from '@/game/data/arena'
+import { nextMilestone, prizeOpen } from '@/game/data/arena'
 
 /** The place the goal chip names ("Travel to Sunford"): a new player gets the same bobbing arrow a sought teacher's place has, so the way on is one thing to look for on a busy map (#178). */
 const goalNode = computed(() => ((onboard.goal?.id === 'travel' || onboard.goal?.id === 'mara') && !isVeteran() ? onboard.goal.place ?? '' : ''))
