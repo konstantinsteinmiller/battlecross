@@ -607,6 +607,12 @@ const phaseMarks = computed(() => (props.marks ?? []).filter(m => m > 0.01 && m 
   --pad-b: calc(var(--u) * 0.5)
   &.f-bar--champion, &.f-bar--boss
     --pad-t: calc(var(--u) * 1.5)
+    --pad-b: calc(var(--u) * 1.3)
+  // The elite's painted stones stand a bar-height above and below the well: the box reserves that room, so the name above the bar
+  // (and what hangs under it) is never drawn over (they used to cut into the lettering).
+  &.f-bar--elite
+    --pad-t: calc(var(--u) * 1.5)
+    --pad-b: calc(var(--u) * 1.3)
   .f-bar__track
     border-color: transparent
     box-shadow: none
