@@ -11,7 +11,9 @@ export const celebrateHud = reactive({
   /** The title is up. */
   title: false,
   /** The film's progress, 0..1. */
-  t01: 0
+  t01: 0,
+  /** How black the picture is (0..1): a film that fades in from black and out to it (the descent, #248). */
+  veil: 0
 })
 
 /** The scene's hand for the HUD's skip button (set while the film is the live scene). */

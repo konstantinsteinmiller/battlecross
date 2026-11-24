@@ -5,8 +5,10 @@
     div.party__bar.party__bar--bottom(aria-hidden="true")
     Transition(name="party-fade")
       h2.party__title(v-if="v.title") {{ t('celebrate.title') }}
+    //- A film that fades from black and to it (the descent).
+    div.party__veil(v-if="v.veil > 0.001" :style="{ opacity: v.veil }" aria-hidden="true")
     div.party__skip
-      FButton(type="secondary" size="md" icon="fast-forward" icon-position="left" data-party-skip :label="t('intro.skip')" @click="skip")
+      SkipButton(data-party-skip @skip="skip")
     div.party__progress(aria-hidden="true")
       i(:style="{ transform: 'scaleX(' + v.t01 + ')' }")
 </template>
@@ -20,7 +22,7 @@
  */
 import { useI18n } from 'vue-i18n'
 import { celebrateActions, celebrateHud } from '@/game/state/celebrateHud'
-import FButton from '@/components/atoms/FButton.vue'
+import SkipButton from '@/components/atoms/SkipButton.vue'
 
 const { t } = useI18n()
 const v = celebrateHud
@@ -45,6 +47,10 @@ const skip = (): void => celebrateActions.skip()
     top: 0
   &--bottom
     bottom: 0
+.party__veil
+  position: absolute
+  inset: 0
+  background: #000
 .party__title
   position: absolute
   bottom: calc(var(--bar) * 0.5)

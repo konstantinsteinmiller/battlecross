@@ -100,6 +100,7 @@ const MODULES: Record<string, string> = {
   'gfx/arenaWaveProps.ts': 'audited: the colosseum war chariot, wheel, horse, leg, bomb, catapult, arm and stone',
   'gfx/assaultProps.ts': 'audited: the besieged gate tower, rubble, palisade, cave mouth, catapult, arm, lever, ram, log and banner',
   'gfx/siegeProps.ts':'audited: the siege\'s gate, bell, platforms, stands, ballista, ram and fire',
+  'gfx/descentProps.ts': 'the descent ground: loose rocks that are separate bodies, and flat painted decals laid in polygon-offset layers',
   'gfx/undercroftProps.ts': 'not audited yet (open item): the Undercroft\'s rails, barrels, braziers and cart are separate bodies on the ground',
   'gfx/townView.ts': 'composes houses and props it does not shape (audited as built)',
   'gfx/archKit.ts': 'the building mesher itself',
