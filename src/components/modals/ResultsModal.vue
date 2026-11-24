@@ -37,7 +37,8 @@
           @click="takePurse"
         )
         ul.results__loot(v-if="r.items.length")
-          li.loot(v-for="(it, i) in r.items" :key="i" :style="{ '--tier': TIER_COLOR[ITEM_BY_ID[it.id] ? ITEM_BY_ID[it.id].tier : 1], animationDelay: `${i * 90}ms` }")
+          li.loot(v-for="(it, i) in r.items" :key="i" :class="{ 'is-open': inspected === i && it.added }" :style="{ '--tier': TIER_COLOR[ITEM_BY_ID[it.id] ? ITEM_BY_ID[it.id].tier : 1], animationDelay: `${i * 90}ms` }")
+            //- Open or shut, the slip keeps its icon, name and buttons in one row (it saves height); the card below gives what the piece does.
             span.loot__icon
               ItemIcon(:id="it.id")
             span.loot__name {{ t(`item.${it.id}.name`) }}
@@ -69,7 +70,7 @@
                 @click="wear(it.id)"
               )
             div.loot__card(v-if="inspected === i && it.added" data-inspect-card)
-              ItemCard(:id="it.id" :against="equippedIn(it.id) ? null : wornAgainst(it.id)")
+              ItemCard(:id="it.id" flat headless :against="equippedIn(it.id) ? null : wornAgainst(it.id)")
         p.results__open(v-if="r.unlocked.length") {{ t('results.unlocked', { places: r.unlocked.map(n => t(`node.${n}.name`)).join(', ') }) }}
         p.results__tip(v-if="r.outcome === 'defeat'") {{ t('results.tip') }}
         FButton.results__spend(v-if="profile.hero.points > 0" :label="t('results.spend', { n: profile.hero.points })" type="warning" :size="compact ? 'sm' : 'md'" icon="up" data-spend-points @click="openCharacter")
@@ -209,8 +210,12 @@ const takePurse = async (): Promise<void> => { if (await triplePurse()) { sfx('c
   .loot
     padding: 0.15rem 0.4rem 0.15rem 0.2rem
     gap: 0.4rem
+  // The row keeps its height budget; what stands in it is a fifth smaller (more slips in the short window).
   .loot__icon
     width: 1.9rem
+    zoom: 0.8
+  .loot__name, .loot__act, .loot__up, .loot__dup
+    zoom: 0.8
   .results__levelup
     padding: 0.2em 0.9em
   .results__tip
@@ -344,6 +349,8 @@ const takePurse = async (): Promise<void> => { if (await triplePurse()) { sfx('c
 .loot__act
   gap: 0.35rem
 // The enlarged card under its slip.
+.loot.is-open
+  padding-bottom: 0.45rem
 .loot__card
   flex: 1 0 100%
   min-width: 0

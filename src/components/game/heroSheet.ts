@@ -80,6 +80,12 @@ export const slotFor = (id: string): EquipSlot | null => {
   return fits.find(s => eq[s] === id) ?? fits.find(s => !eq[s]) ?? fits[0] ?? null
 }
 
+/** The slot this item would take is empty (so wearing it is all gain), and the item is not worn itself. */
+export const slotEmpty = (id: string): boolean => {
+  const slot = slotFor(id)
+  return !!slot && !profile.inv.equipped[slot]
+}
+
 /** The worn piece an item is measured against: what is in the slot it would
  *  take (null: that slot is empty, or the item is the one worn there). */
 export const wornAgainst = (id: string): string | null => {

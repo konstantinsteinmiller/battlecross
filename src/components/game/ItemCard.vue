@@ -1,6 +1,8 @@
 <template lang="pug">
-  div.item-card(v-if="item" :style="{ '--tier': tint }")
-    div.item-card__head
+  div.item-card(v-if="item" :class="{ 'is-flat': flat }" :style="{ '--tier': tint }")
+    //- `headless`: the slip above already shows the icon and the name; only the kind (slot, tier) stays.
+    p.item-card__kind(v-if="headless") {{ t(`slot.${item.slot}`) }} · {{ t(`tier.${item.tier}`) }}
+    div.item-card__head(v-else)
       span.item-card__icon
         ItemIcon(:id="id")
       span.item-card__title
@@ -28,7 +30,7 @@
         :style="l.attr ? { '--dot': attrColor(l.id) } : undefined"
       )
         span(:class="{ 'is-gone': l.gone }") {{ t(l.key, { n: l.n }) }}
-        span.delta(v-if="worn && l.delta" :class="l.delta > 0 ? 'is-up' : 'is-down'") {{ signed(l.delta) }}
+        span.delta(v-if="compared && l.delta" :class="l.delta > 0 ? 'is-up' : 'is-down'") {{ signed(l.delta) }}
     //- One of a boss pair (afterplay §2.4): what wearing both adds.
     template(v-if="partner")
       p.item-card__set {{ t('relic.set', { item: t(`item.${partner}.name`) }) }}
@@ -58,14 +60,18 @@ import { heroicRank, upgradeLevel } from '@/game/state/profile'
 import { SET_BONUS } from '@/game/data/relics'
 import ItemIcon from '@/components/art/ItemIcon.vue'
 import { compareMods, modLines, signed, type ModCompare } from './modLines'
-import { weaponNumbers } from './heroSheet'
+import { slotEmpty, weaponNumbers } from './heroSheet'
 
 const props = withDefaults(defineProps<{
   id: string
   showSource?: boolean
   /** The worn piece to compare with ('' or null: no comparison). */
   against?: string | null
-}>(), { showSource: false, against: null })
+  /** Drawn bare, to sit inside a frame of its own (no border, page or shadow of its own). */
+  flat?: boolean
+  /** Without its icon and name (the row it opens from keeps them): the kind line and what it gives. */
+  headless?: boolean
+}>(), { showSource: false, against: null, flat: false, headless: false })
 const { t } = useI18n()
 const item = computed(() => ITEM_BY_ID[props.id])
 const worn = computed(() => (props.against && props.against !== props.id ? ITEM_BY_ID[props.against] : undefined))
@@ -85,7 +91,10 @@ const lines = computed<ModCompare[]>(() => compareMods(
   item.value ? forgedMods(item.value, plus.value, hero.value) : undefined,
   worn.value ? forgedMods(worn.value, wornPlus.value, wornHero.value) : undefined
 ))
-const armorDelta = computed(() => (worn.value ? r1(armorOf.value - wornArmor.value) : 0))
+// Nothing worn in its slot: every number it gives is a gain, and says so in green.
+const gainOnly = computed(() => !worn.value && slotEmpty(props.id))
+const compared = computed(() => !!worn.value || gainOnly.value)
+const armorDelta = computed(() => (worn.value ? r1(armorOf.value - wornArmor.value) : gainOnly.value ? armorOf.value : 0))
 const attrColor = (id: string): string => ATTR_COLOR[id as Attr]
 // The weapon's number for this hero, and how it differs from the weapon worn (#207).
 const dmg = computed(() => weaponNumbers(props.id))
@@ -116,6 +125,19 @@ const dmgDelta = computed(() => {
   text-align: start
   // Border-inset ornaments (roadmap #127).
   +cel.ornate-corners(clamp(0.95rem, 4vmin, 1.3rem), 0.18rem)
+// Inside a frame that is already there (the loot slip): no second border, page, shadow or corner ornaments.
+.item-card.is-flat
+  padding: 0.2rem 0 0
+  border: 0
+  border-radius: 0
+  background: none
+  box-shadow: none
+  &::before
+    display: none
+.item-card__kind
+  margin: 0
+  opacity: 0.8
+  font-size: 0.85em
 .item-card__head
   display: flex
   align-items: center

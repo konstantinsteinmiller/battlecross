@@ -88,6 +88,34 @@ describe('the result screen', () => {
     expect($('[data-inspect-card]')).toBeNull()
   })
 
+  it('an opened find is not shown twice: the slip keeps its icon, name and buttons in one row, the card has what it gives and no second frame', async () => {
+    p.profile.level = 6
+    await showResults(['ironBroadsword'])
+    const row = $$('.loot')[0]!
+    expect(row.querySelector('.loot__name')).toBeTruthy()
+    $<HTMLButtonElement>('.loot__act [data-inspect]')!.click()
+    await nextTick()
+    // The row does not change when it opens: the icon, the name and the buttons stay where they were.
+    expect(row.querySelector('.loot__name')).toBeTruthy()
+    expect(row.querySelector('.loot__icon')).toBeTruthy()
+    expect(row.querySelector('[data-inspect-card] .item-card__name')).toBeNull()
+    expect(row.querySelector('[data-inspect-card] .item-card__kind')).toBeTruthy()
+    expect(row.querySelector('[data-inspect-card] .item-card')!.classList.contains('is-flat')).toBe(true)
+    expect(row.querySelector('.loot__act [data-inspect]')).toBeTruthy()
+  })
+
+  it('a find for an empty slot shows each number it gives as a green gain', async () => {
+    p.profile.level = 6
+    const { ITEM_BY_ID } = await import('@/game/data/items')
+    const piece = Object.values(ITEM_BY_ID).find(i => i.slot === 'hands' && i.mods && Object.keys(i.mods).length >= 2)!
+    expect(p.profile.inv.equipped.hands).toBeFalsy()
+    await showResults([piece.id])
+    $<HTMLButtonElement>('.loot__act [data-inspect]')!.click()
+    await nextTick()
+    expect($$('[data-inspect-card] .delta.is-up').length).toBeGreaterThanOrEqual(2)
+    expect($$('[data-inspect-card] .delta.is-down')).toHaveLength(0)
+  })
+
   it('equips a find above the hero\'s level at once (#98)', async () => {
     p.profile.level = 1
     await showResults(['ironBroadsword'])
