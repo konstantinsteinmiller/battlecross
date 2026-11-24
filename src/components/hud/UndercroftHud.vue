@@ -65,7 +65,7 @@ const interactCode = DEFAULT_BINDINGS.interact[0]!
   padding: 8px 18px;
   border-radius: 14px;
   background: rgba(30, 22, 14, 0.82);
-  color: #ffe9b8;
+  color: var(--bc-stitch);
   font-weight: 700;
   text-align: center;
   box-shadow: 0 2px 0 rgba(0, 0, 0, 0.5);
@@ -88,7 +88,7 @@ const interactCode = DEFAULT_BINDINGS.interact[0]!
 }
 .under__ask b {
   font-weight: 900;
-  color: var(--bc-red-deep, #8f1f1f);
+  color: var(--bc-red-deep);
 }
 .under__ride-label {
   margin-inline-end: 0.5rem;
@@ -116,10 +116,10 @@ const interactCode = DEFAULT_BINDINGS.interact[0]!
   transition: background 0.15s, box-shadow 0.15s;
 }
 .lane.is-want {
-  box-shadow: inset 0 0 0 2px #ffd24a;
+  box-shadow: inset 0 0 0 2px var(--bc-gold);
 }
 .lane.is-on {
-  background: #ffd24a;
+  background: var(--bc-gold);
 }
 .under__skip {
   position: absolute;

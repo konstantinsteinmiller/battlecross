@@ -199,22 +199,22 @@ const skipSiege = (): void => assaultActions.skipSiege()
   stroke-linejoin: round
   stroke-linecap: round
 .assault__stone
-  fill: #b9b4a6
+  fill: var(--bc-off-hi)
 .assault__slit
   fill: var(--bc-ink)
   stroke: none
 .assault__door
   fill: var(--bc-leather)
 .assault__flag
-  fill: #d8322a
+  fill: var(--bc-red-lo)
 .assault__badge
-  fill: #3fbf5a
+  fill: var(--bc-green)
 .assault__tick
   fill: none
-  stroke: #fff
+  stroke: var(--bc-white)
   stroke-width: 2.2
 .assault__pip.is-down .assault__stone
-  fill: #7d786c
+  fill: var(--bc-off-lo)
 .assault__hint
   position: absolute
   left: 50%

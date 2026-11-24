@@ -50,7 +50,7 @@ const skip = (): void => celebrateActions.skip()
 .party__veil
   position: absolute
   inset: 0
-  background: #000
+  background: rgb(0, 0, 0)
 .party__title
   position: absolute
   bottom: calc(var(--bar) * 0.5)

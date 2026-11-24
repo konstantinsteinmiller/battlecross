@@ -36,6 +36,8 @@ const OWNED = [
   // The boot splash mirrors the static one in index.html rule for rule
   // (`splashLogo.test.ts`), before any stylesheet has loaded.
   'src/components/atoms/FLogoProgress.vue',
+  // The travel veil wears the same backdrop, gradient for gradient (`travelVeil.test.ts`).
+  'src/components/hud/TravelVeil.vue',
   // A developer overlay, not interface.
   'src/components/atoms/FPerfMeter.vue',
   // The control-lesson layer is on its own workstream.

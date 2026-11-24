@@ -85,7 +85,7 @@ onUnmounted(() => { if (timer) clearTimeout(timer) })
   height: 9.2%
   font-size: max(9px, 8.4cqw)
   letter-spacing: 0.06em
-  color: #8a1f12
+  color: var(--bc-red-deep)
 .wanted__name
   top: 75.2%
   height: 9.2%
@@ -93,7 +93,7 @@ onUnmounted(() => { if (timer) clearTimeout(timer) })
   white-space: nowrap
   overflow: hidden
   text-overflow: ellipsis
-  color: #2a1a0c
+  color: var(--bc-wood-deep)
 // What it pays, a ribbon hung under the sheet.
 .wanted__reward
   position: absolute

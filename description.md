@@ -1,11 +1,11 @@
 # Battlecross
 
-## Short description (141 / 150 chars)
+## Short description (142 / 150 chars)
 
 Fight goblins, demons and dragons in a cute action RPG. Mix skills from 16
 classes into your own hero and make choices that reshape the realm.
 
-## Description (482 / 500 chars)
+## Description (447 / 500 chars)
 
 In a world full of trouble, a hero can learn from any of the 16 class teachers. Combine a knight's shield with a pyromancer's fire, summon royal guards, stop time, or call a beam from the sky.
 Fight hordes or goblins, trent and demons, find weapons and equipment to become a 1-man army, and decide the fate of towns, kings and a dragon.
