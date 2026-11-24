@@ -1,6 +1,6 @@
 import {
   BREACH_S, CATAPULT_FLIGHT, CATAPULT_WIND, CRIES, CRY_FIRST_S, HINT_IDLE_S, LEVER_REACH, PANORAMA_S, RAM_BLOW_GAP, RAM_BLOWS, RAM_CREEP,
-  RAM_HALF_X, RAM_HALF_Z, RAM_PUSH, RAM_REACH, RAM_RIDE_Z, RAM_STOP, SALLY_CAP_S, SALLY_FLOOR, SALLY_SWING, SALLY_SWING_GAP, SALLY_WAVES,
+  RAM_HALF_X, RAM_HALF_Z, RAM_PUSH, RAM_REACH, RAM_RIDE_Z, RAM_STOP, SALLY_CAP_S, SALLY_FLOOR, SALLY_GNOMES, SALLY_GOBLINS, SALLY_SWING, SALLY_SWING_GAP, SALLY_WAVES,
   cryKey, cryPeriod, type Cry
 } from '../data/assault'
 import { ASSAULT_LAYOUT, BREACH_I0, BREACH_I1, PAL_J, SALLY_GATE_I0, SALLY_GATE_I1, palisadeCells } from './assaultMap'
@@ -79,6 +79,8 @@ export interface RebelState {
   spot: number
   /** Seconds to the next swing. */
   swing: number
+  /** One of the few who join the sally against the guards (the rest stay at the palisade and hack at it). */
+  sally?: boolean
 }
 
 /** The sally (#EXT-7): 'idle' until the first tower falls, 'on' while the guards fight, 'done' for good. */
@@ -396,6 +398,13 @@ const startSally = (sim: Sim): void => {
   a.sally.state = 'on'
   a.sally.t = 0
   a.idle = 0
+  // Only a few of the storming party go out to fight: two goblins and three gnomes. The rest stay at the walls, hacking at the palisade.
+  let goblins = SALLY_GOBLINS
+  let gnomes = SALLY_GNOMES
+  for (const r of a.rebels) {
+    if (r.mode === 'gone' || r.mode === 'charge') continue
+    if (r.who === 'goblin' && goblins > 0) { goblins--; r.sally = true } else if (r.who === 'gnome' && gnomes > 0) { gnomes--; r.sally = true }
+  }
   sim.emit({ t: 'assault', id: 'sally', n: 0, x: gateX(), z: ASSAULT_LAYOUT.wallZ })
 }
 
@@ -506,7 +515,7 @@ const stepRebels = (sim: Sim, dt: number): void => {
     if (!u || !u.alive || r.mode === 'gone') continue
     r.t += dt
     // The sally: the whole party turns on the guards.
-    if (a.sally.state === 'on' && r.mode !== 'charge') {
+    if (a.sally.state === 'on' && r.mode !== 'charge' && r.sally) {
       if (r.mode !== 'fight') { r.mode = 'fight'; r.swing = (r.unit % 4) * 0.2 }
       fightGuard(sim, a, r, u, dt)
       continue
@@ -528,7 +537,8 @@ const stepRebels = (sim: Sim, dt: number): void => {
       face(u, u.x, L.wallZ - 5)
       r.swing -= dt
       if (r.swing <= 0) { u.anim = 'attack'; u.animT = 0; r.swing = 0.62 + rng() * 0.3 }
-      if (r.t > 3.2 + rng() * 0.02 * 40) {
+      // While the sally is on, those who did not go out stay where they are, hacking at the palisade.
+      if (r.t > 3.2 + rng() * 0.02 * 40 && !(a.sally.state === 'on' && !r.sally)) {
         r.mode = 'back'
         r.t = 0
         const home = L.rally[(r.spot + Math.floor(rng() * 5)) % L.rally.length]!

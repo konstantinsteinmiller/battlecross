@@ -8,7 +8,7 @@ import { startAttrs } from '@/game/data/attributes'
 import { ASSAULT_LAYOUT, generateAssault, PAL_J, SALLY_GATE_I0, SALLY_GATE_I1 } from '@/game/sim/assaultMap'
 import { armAssault, sallyFoes, skipPanorama } from '@/game/sim/assault'
 import { isSolidCell } from '@/game/sim/grid'
-import { CATAPULT_FLIGHT, CATAPULT_WIND, SALLY_CAP_S, SALLY_WAVES, sallyPurse } from '@/game/data/assault'
+import { CATAPULT_FLIGHT, CATAPULT_WIND, SALLY_CAP_S, SALLY_GNOMES, SALLY_GOBLINS, SALLY_WAVES, sallyPurse } from '@/game/data/assault'
 
 /**
  * #EXT-7: when the first tower falls the gate swings open and the guards sally out in three waves; the party fights beside the hero.
@@ -46,6 +46,21 @@ describe('the sally (#EXT-7)', () => {
     expect(sim.assault!.sally.state).toBe('idle')
     expect(sim.assault!.sally.sent).toBe(0)
     expect(isSolidCell(sim.grid, SALLY_GATE_I0, PAL_J)).toBe(true)
+  })
+
+  it('only two goblins and three gnomes go out to fight; the rest stay at the palisade and hack at it', () => {
+    const { sim, plan } = scene()
+    fellFirstTower(sim, plan)
+    const out = sim.assault!.rebels.filter(r => r.sally)
+    expect(out.filter(r => r.who === 'goblin')).toHaveLength(SALLY_GOBLINS)
+    expect(out.filter(r => r.who === 'gnome')).toHaveLength(SALLY_GNOMES)
+    // The sally goes on for a while: the others never leave the walls (they hack, they do not turn on the guards).
+    run(sim, plan, 8)
+    expect(sim.assault!.sally.state).toBe('on')
+    const rest = sim.assault!.rebels.filter(r => !r.sally && r.mode !== 'gone' && r.mode !== 'charge')
+    expect(rest.length).toBeGreaterThan(0)
+    expect(rest.some(r => r.mode === 'fight')).toBe(false)
+    expect(rest.filter(r => r.mode === 'hack').length).toBeGreaterThan(rest.length / 2)
   })
 
   it('the first tower down opens the gate and sends the first wave', () => {

@@ -84,6 +84,9 @@ export const SALLY_WAVES: ReadonlyArray<{ at: number; kinds: readonly string[] }
 export const SALLY_KINDS: readonly string[] = [...new Set(SALLY_WAVES.flatMap(w => w.kinds))]
 /** The guards that are left after this long run away: the line did not hold, the purse is smaller. */
 export const SALLY_CAP_S = 40
+/** How many of the storming party join the sally: the rest stay at the palisade and hack at it. */
+export const SALLY_GOBLINS = 2
+export const SALLY_GNOMES = 3
 /** Enemy blows land this much lighter during the siege (the hero is a guest at somebody else's fight). */
 export const SALLY_FOE_MUL = 0.5
 /** The hero's health never drops below this share of his maximum while the sally lasts. */
