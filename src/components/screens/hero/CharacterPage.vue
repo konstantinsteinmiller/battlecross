@@ -97,7 +97,7 @@ const total = computed(() => totalAttrs())
 
 /** The attribute whose "+" is being considered. */
 const peek = ref<Attr | ''>('')
-/** The yellow arrow on the "+" buttons teaches where points go: it is gone once the player has put this many points in himself. */
+/** The pressing "+" buttons teach where points go: they stop once the player has put this many points in himself. */
 const HINT_UNTIL = 6
 const invested = computed(() => {
   const base = startAttrs()
@@ -354,35 +354,16 @@ const raise = (a: Attr): void => {
     height: 100%
     filter: drop-shadow(0 2px 0 var(--bc-ink))
 
-// Points to spend (#184): every "+" presses on a loop and a small yellow arrow points in at it from its top
-// right, on the sheet itself, so it is there with or without a lesson. The arrow is a clipped shape drawn
-// from one box (no aspect-ratio tricks), so it is the same at every size.
+// Points to spend (#184): every "+" presses on a loop (the game's attention bounce); no arrow beside it.
 .attr__plus.is-hint
   animation: attr-press 1.5s ease-in-out infinite
-  &::after
-    content: ''
-    position: absolute
-    right: -0.55rem
-    top: -0.65rem
-    width: 1.15rem
-    height: 1.15rem
-    background: var(--bc-gold-hi)
-    clip-path: polygon(8% 92%, 8% 42%, 25% 58%, 71% 12%, 88% 29%, 42% 75%, 58% 92%)
-    filter: drop-shadow(0 0 1px var(--bc-ink)) drop-shadow(0 1px 0 var(--bc-ink))
-    pointer-events: none
-    animation: attr-arrow 0.9s ease-in-out infinite alternate
 @keyframes attr-press
   0%, 55%, 100%
     transform: none
   70%
     transform: translateY(var(--bc-press-sm)) scale(1.04, 0.94)
-@keyframes attr-arrow
-  from
-    transform: translate(0, 0)
-  to
-    transform: translate(-0.22rem, 0.22rem)
 @media (prefers-reduced-motion: reduce)
-  .attr__plus.is-hint, .attr__plus.is-hint::after
+  .attr__plus.is-hint
     animation: none
 
 // ── The derived stats ────────────────────────────────────────────────────────

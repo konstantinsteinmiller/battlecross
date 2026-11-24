@@ -318,6 +318,9 @@ onUnmounted(() => clearTimeout(popTimer))
   left: -4%
   bottom: -8%
   z-index: 1
+  // Unspent attribute points: a small hop now and then, so the player notices them.
+  transform-origin: 50% 100%
+  animation: points-hop 2.6s ease-in-out 0.6s infinite
 .chip-enter-active
   animation: chip-in 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both
 .chip-leave-active
@@ -428,12 +431,24 @@ onUnmounted(() => clearTimeout(popTimer))
     transform: scale(0)
   to
     transform: scale(1)
+// Two quick hops with a squash on landing, then a rest until the next round.
+@keyframes points-hop
+  0%, 34%, 100%
+    transform: translateY(0) scale(1, 1)
+  6%
+    transform: translateY(-26%) scale(0.94, 1.08)
+  13%
+    transform: translateY(0) scale(1.1, 0.9)
+  19%
+    transform: translateY(-13%) scale(0.97, 1.04)
+  26%
+    transform: translateY(0) scale(1.05, 0.95)
 @keyframes heat-over
   from
     opacity: 1
   to
     opacity: 0.55
 @media (prefers-reduced-motion: reduce)
-  .hero-frame__heat.is-over, .hero-frame__level.is-pop, .hero-frame__level.is-pop::after, .chip-enter-active, .hero-frame__face.is-rested .xpring__band
+  .hero-frame__points, .hero-frame__heat.is-over, .hero-frame__level.is-pop, .hero-frame__level.is-pop::after, .chip-enter-active, .hero-frame__face.is-rested .xpring__band
     animation: none
 </style>
