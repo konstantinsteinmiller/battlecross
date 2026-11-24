@@ -39,7 +39,7 @@ describe('policy: the Playgama release is a clean build', () => {
     expect(resolvePlatformPolicy({ isPoki: false, isPlaygama: true })).toEqual({ freeOptionFirst: false, devTools: false })
   })
 
-  it('aliases exactly the two dev-tool modules to their stubs', () => {
+  it('aliases exactly the dev-tool modules to their stubs', () => {
     expect(devToolAliases(resolvePlatformPolicy({ isPoki: false, isPlaygama: true }))).toEqual({ ...DEV_TOOL_STUBS })
   })
 

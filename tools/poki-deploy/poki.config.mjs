@@ -52,6 +52,7 @@ export default {
     { text: '[CHEAT]', why: 'dev cheats, src/use/useCheats.ts' },
     { text: 'ctrl+shift+alt+', why: 'cheat shortcuts, src/game/cheats.ts' },
     { text: 'cmarc', why: 'typed debug-mode toggle, src/use/useCheats.ts' },
+    { text: 'cmonc', why: 'typed cheat-menu word, src/use/useCheatWord.ts' },
     // NOT the hidden 20-tap interstitial (src/use/useQaAdTrigger.ts): it ships
     // in the release on purpose (src/platforms/policy.ts).
   ],

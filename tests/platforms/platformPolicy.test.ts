@@ -45,10 +45,11 @@ describe('resolvePlatformPolicy', () => {
 })
 
 describe('dev tooling is aliased out of the Poki release', () => {
-  it('Poki release: both cheat modules resolve to their stubs', () => {
+  it('Poki release: the cheat modules and the cheat-menu doors resolve to their stubs', () => {
     expect(devToolAliases(resolvePlatformPolicy({ isPoki: true }))).toEqual({
       '@/use/useCheats': 'src/use/useCheats.stub.ts',
-      '@/game/cheats': 'src/game/cheats.stub.ts'
+      '@/game/cheats': 'src/game/cheats.stub.ts',
+      '@/use/useCheatWord': 'src/use/useCheatWord.stub.ts'
     })
   })
 
