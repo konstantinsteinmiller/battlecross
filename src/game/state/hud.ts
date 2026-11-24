@@ -178,6 +178,8 @@ export type HudEvent =
   /** `icon`: an item id (its icon, its tier-coloured name, the "better" arrow);
    *  `at`: where it dropped — its icon flies from there to the bag. */
   | { t: 'toast'; key: string; params?: Record<string, string | number>; icon?: string; at?: { x: number; y: number; z: number } }
+  /** Coins picked up in the world: they pop out where they lay and fly to the coins badge (`FloatLayer`). */
+  | { t: 'coins'; x: number; y: number; z: number; n: number }
   | { t: 'flash'; color: string; strength: number }
   | { t: 'hurt'; strength: number }
 

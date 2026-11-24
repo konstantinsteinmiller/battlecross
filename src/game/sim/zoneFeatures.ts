@@ -96,7 +96,7 @@ export interface DoorPlan {
   x: number
   z: number
   /** A palisade across the road (the first level's gate, `gate.ts`) instead of rocks over a pocket. */
-  style?: 'palisade'
+  style?: 'palisade' | 'cart' | 'nook'
 }
 
 export interface OptionalPackPlan {

@@ -1,0 +1,84 @@
+import { CART_REACH, CART_SLIDE_S } from '../data/altTutorial'
+import { PICK_REACH } from './herbs'
+import { openDoor } from './interact'
+import type { Sim } from './world'
+
+/**
+ * ─── The road between the ambush and the three goblins (the stretched tutorial) ───────────────────────────────
+ *
+ * A long, straight way: a few broken wheels to steer round (`wheelHeap` set pieces, `dressing.ts`), a leather purse with fifty
+ * coins in it that is picked up by walking over it, as a herb or a piece of the treasure map is, and, near the next clearing, a cart
+ * across the road. The cart gives way like the siege's ram does: the hero coming near is all it takes, and it slides aside into the
+ * niche cut beside it. Not while the raiders of the trapdoor are alive (if they were sprung at all: a hero who slipped past the
+ * hatch has nothing to wait for).
+ */
+
+/** The purse lying on the road (`taken`: it was picked up). */
+export interface PursePlan { x: number; z: number; gold: number }
+export interface PurseState extends PursePlan { taken: boolean }
+
+/** The cart across the road: the two doors (its own cells, the niche it slides into), where it stands and where it ends up. */
+export interface CartPlan {
+  /** The door of the cells the cart stands on (opened when it has slid aside). */
+  door: number
+  /** The door of the niche: never opened, the cart fills it. */
+  nook: number
+  x: number
+  z: number
+  /** The turn of the cart (radians; 0: its length runs along +Z), so that it lies across the road. */
+  a: number
+  /** The x it slides to (metres): the niche's middle. */
+  tx: number
+}
+export interface CartState extends CartPlan {
+  /** 0 shut, 1 slid aside: it moves from the moment the hero is let through. */
+  t: number
+  moving: boolean
+  open: boolean
+}
+
+export const cartOf = (plan: CartPlan | undefined): CartState | null => (plan ? { ...plan, t: 0, moving: false, open: false } : null)
+
+/** Is the way free for the cart to go: the raiders of the trapdoor are down, or were never sprung. */
+export const cartMayMove = (sim: Sim): boolean => {
+  for (const g of sim.groups) {
+    const a = g.ambush
+    if (!a || !a.sprung) continue
+    for (const id of g.members) if (sim.get(id)?.alive) return false
+  }
+  return true
+}
+
+/** Where the cart's middle is now (m): on its way to the niche. */
+export const cartX = (c: CartState): number => {
+  const u = Math.max(0, Math.min(1, c.t))
+  const e = u * u * (3 - 2 * u)
+  return c.x + (c.tx - c.x) * e
+}
+
+export const stepCorridor = (sim: Sim, dt: number): void => {
+  const h = sim.hero?.unit
+  // The purse: walked over, it is the hero's.
+  for (const p of sim.purses) {
+    if (p.taken || !h?.alive) continue
+    if (Math.hypot(h.x - p.x, h.z - p.z) > PICK_REACH) continue
+    p.taken = true
+    sim.hero.gold += p.gold
+    sim.emit({ t: 'purse', x: p.x, z: p.z, gold: p.gold })
+  }
+  const c = sim.cart
+  if (!c || c.open) return
+  if (!c.moving) {
+    if (!h?.alive || Math.hypot(h.x - c.x, h.z - c.z) > CART_REACH || !cartMayMove(sim)) return
+    c.moving = true
+    sim.emit({ t: 'cart', id: 'move', x: c.x, z: c.z })
+    return
+  }
+  c.t = Math.min(1, c.t + dt / CART_SLIDE_S)
+  if (c.t >= 1) {
+    c.open = true
+    c.moving = false
+    openDoor(sim, c.door)
+    sim.emit({ t: 'cart', id: 'open', x: c.tx, z: c.z })
+  }
+}

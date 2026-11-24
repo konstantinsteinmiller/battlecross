@@ -15,6 +15,7 @@ import { stepCamp, stepHelp } from './camp'
 import { stepRescue } from './rescue'
 import { stepWalk } from './autowalk'
 import { stepGate } from './gate'
+import { stepCorridor } from './corridor'
 import { stepAssault } from './assault'
 import { stepTricks } from './tricks'
 import { stepUndercroft } from './undercroft'
@@ -104,6 +105,7 @@ export const stepSim = (sim: Sim, plan: ZonePlan, dt: number): void => {
   stepPieceDrop(sim, dt)
   stepPickups(sim)
   if (sim.gate) stepGate(sim, dt)
+  if (sim.purses.length || sim.cart) stepCorridor(sim, dt)
   // The besieged gate before the Hollows (#204): the catapults, the ram, the storming rebels.
   if (sim.assault) stepAssault(sim, dt)
   if (sim.tricks) stepTricks(sim, dt)

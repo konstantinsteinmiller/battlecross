@@ -44,6 +44,7 @@ import ItemIcon from '@/components/art/ItemIcon.vue'
 import PlantIcon from '@/components/art/PlantIcon.vue'
 import OreIcon from '@/components/art/OreIcon.vue'
 import GameIcon from '@/components/icons/GameIcon.vue'
+import { flyCoins, thunk } from '@/components/game/fx'
 import { ITEM_BY_ID, TIER_COLOR } from '@/game/data/items'
 import { isUpgrade } from '@/game/data/upgrade'
 import { profile } from '@/game/state/profile'
@@ -66,6 +67,8 @@ const flies = ref<Fly[]>([])
  *  else the hero's own medallion — in a fight the hero carries them. */
 const BAG = '[data-coach="menu-inventory"]'
 const HERO = '.hero-frame__face'
+/** The coins badge on the hero's frame: where coins found in the world fly to. */
+const COINS = '[data-hud-coins]'
 const launch = (el: unknown, f: Fly): void => {
   if (!(el instanceof HTMLElement) || f.started) return
   f.started = true
@@ -195,6 +198,14 @@ onMounted(() => {
           toasts.value = toasts.value.filter(x => x.id !== id)
         }, 2800)
         timers.add(timer)
+      } else if (e.t === 'coins') {
+        // Coins found in the world: out of where they lay, over to the coins badge, which takes them with a bump.
+        const zone = currentZone()
+        const badge = document.querySelector<HTMLElement>(COINS)
+        const rect = host.value?.getBoundingClientRect()
+        if (zone && badge && rect && zone.project(e.x, e.y, e.z, at)) {
+          void flyCoins({ x: rect.left + at.x, y: rect.top + at.y }, badge, e.n).then(() => thunk(badge))
+        }
       } else if (e.t === 'flash') {
         pulse(flash.value, e.strength, 420, e.color)
       } else if (e.t === 'hurt') {

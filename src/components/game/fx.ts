@@ -105,9 +105,9 @@ export const burst = (el: Element | null | undefined, tint = 'var(--bc-gold-hi)'
  * purchase, the other way on a sale). Resolves as the first coin lands, which
  * is when the receiving purse should react.
  */
-export const flyCoins = (from: Element | null | undefined, to: Element | null | undefined, count = 6): Promise<void> => {
-  if (!from || !to || !canAnimate(from)) return Promise.resolve()
-  const a = centre(from)
+export const flyCoins = (from: Element | { x: number; y: number } | null | undefined, to: Element | null | undefined, count = 6): Promise<void> => {
+  if (!from || !to || !canAnimate(to)) return Promise.resolve()
+  const a = from instanceof Element ? centre(from) : from
   const b = centre(to)
   const n = Math.max(3, Math.min(9, count))
   const size = 20

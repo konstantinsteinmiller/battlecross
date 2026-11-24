@@ -251,7 +251,20 @@ const BASE_ENEMIES: readonly EnemyDef[] = [
     id: 'wolf', rank: 'normal', rig: 'beast', look: 'wolf', scale: 1, r: 0.48, h: 0.95,
     hp: 0.7, dmg: 0.95, armor: 0.3, speed: 5.1, style: 'melee', type: 'physical', range: 1.7, interval: 1.05, windup: 0.26,
     aggro: 10, reward: 0.9, color: '#9aa4b8',
-    abilities: [{ kind: 'leap', cd: 6, first: 1.5, range: 7, min: 3, windup: 0.5, recover: 0.4, dmg: 1.3, r: 1.5 }]
+    abilities: [{ kind: 'leap', cd: 6, first: 0.4, range: 7, min: 3, windup: 0.5, recover: 0.4, dmg: 1.3, r: 1.5 }]
+  }),
+  // The stretched first level's den (after the trapdoor and the cart): a pair of wolves, the sire a shade darker, and two pups. Every
+  // wolf pounces the moment it has the hero in reach; a pup does not (a third of a wolf's health, a nip, no leap).
+  D({
+    id: 'wolfSire', rank: 'normal', rig: 'beast', look: 'wolfSire', scale: 1.05, r: 0.5, h: 0.98,
+    hp: 0.7, dmg: 0.95, armor: 0.3, speed: 5.1, style: 'melee', type: 'physical', range: 1.7, interval: 1.05, windup: 0.26,
+    aggro: 10, reward: 0.9, color: '#6a7286',
+    abilities: [{ kind: 'leap', cd: 6, first: 0.4, range: 7, min: 3, windup: 0.5, recover: 0.4, dmg: 1.3, r: 1.5 }]
+  }),
+  D({
+    id: 'wolfPup', rank: 'weak', rig: 'beast', look: 'pup', scale: 0.6, r: 0.3, h: 0.6,
+    hp: 0.23, dmg: 0.5, armor: 0, speed: 5.4, style: 'melee', type: 'physical', range: 1.2, interval: 1.2, windup: 0.3,
+    aggro: 9, reward: 0.7, color: '#b4bccb', abilities: []
   }),
   // The whistle's helpers (#136): small, quick, nearly harmless, and gone in five seconds.
   D({

@@ -32,7 +32,8 @@ describe('the stretched first level', () => {
     for (const seed of [1, 2, 3, 5, 7, 11, 42, 99]) {
       const { plan } = start(seed)
       expect(plan.packs, `seed ${seed}`).toHaveLength(ALT_SECTIONS)
-      expect(plan.packs.map(p => p.kinds.length)).toEqual([2, 0, 3, OPENING.pack, plan.packs[4]!.kinds.length])
+      expect(plan.packs.map(p => p.kinds.length)).toEqual([2, 0, 4, OPENING.pack, plan.packs[4]!.kinds.length])
+      expect(plan.packs[2]!.kinds).toEqual(['wolf', 'wolfSire', 'wolfPup', 'wolfPup'])
       expect(plan.packs[1]!.ambush!.kinds).toEqual([...ALT_AMBUSH_KINDS])
       expect(plan.packs[4]!.finale).toBe(true)
       // The key pack is the one before the boss, as the gate has it.

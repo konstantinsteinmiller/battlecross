@@ -22,6 +22,7 @@ import type { Vfx } from './vfx'
 import { DummyProp } from './dummyProp'
 import { DEMO_DUMMY_KIND } from '../coach/dummy'
 import { PylonProps } from './pylonProp'
+import { RoadProps } from './roadProps'
 import { SCAR_R } from '../sim/invasion'
 import { mapPieceGeometry, plantGeometry } from './plants'
 import { PLANT_BY_ID, isPlant, type PlantId } from '../data/plants'
@@ -475,6 +476,8 @@ export class LevelProps {
   private plates: PlateView[] = []
   private glyphs: HintGlyph[] = []
   private doors: DoorView[] = []
+  /** The stretched first level's long road: the cart, the purse, the bait on the trapdoor (`roadProps.ts`). */
+  private road: RoadProps | null = null
   /** The first level's palisade gate: its two leaves, and how its opening goes (`buildGate`). */
   private gate: { door: number; leaves: Array<{ g: Group; shut: number; open: number }>; t: number; wait: number; x: number; z: number } | null = null
   /** Wet cell centres (motes rise from lava, pools and void-water). */
@@ -607,6 +610,10 @@ export class LevelProps {
     this.buildDoors(plan)
     this.buildGate(plan)
     this.buildTrapdoor(plan)
+    if (plan.cart || plan.purses || plan.packs.some(p => p.ambush)) {
+      this.road = new RoadProps(this.sim, this.vfx)
+      this.road.build(plan, scene)
+    }
     await slice()
     this.buildChests()
     this.buildDecals(plan)
@@ -1227,7 +1234,7 @@ export class LevelProps {
     this.owned.push(rockGeo)
     for (const d of plan.doors) {
       // The first level's gate is a palisade with a gate piece, not rocks (`buildGate`).
-      if (d.style === 'palisade') continue
+      if (d.style === 'palisade' || d.style === 'cart' || d.style === 'nook') continue
       const geo = rockGeo
       const rng = mulberry32((plan.seed ^ (0x51d0 + d.id)) >>> 0)
       const rocks: DoorView['rocks'] = []
@@ -1443,6 +1450,7 @@ export class LevelProps {
     const pts = [{ x: first.x - dx * 0.75, z: first.z - dz * 0.75 }, ...sorted, { x: last.x + dx * 0.75, z: last.z + dz * 0.75 }]
     const inGate = (x: number, z: number): boolean => Math.abs(along(x, z)) < GW + 0.12 && Math.hypot(x - gx, z - gz) < GW + 0.6
     const rng = mulberry32((plan.seed ^ 0x9a7e) >>> 0)
+    const stakes = mulberry32((plan.seed ^ 0x57a4) >>> 0)
     const parts: BufferGeometry[] = []
     const WOOD = ['#8a5a30', '#9a6a38', '#7a4c28', '#946236', '#84562e']
     const log = (x: number, z: number, hh: number, r: number, c: string): void => {
@@ -1467,6 +1475,13 @@ export class LevelProps {
         const z = p0.z + ((p1.z - p0.z) * t) / n
         if (inGate(x, z)) continue
         log(x + (rng() - 0.5) * 0.06, z + (rng() - 0.5) * 0.06, 1.75 + rng() * 0.45, 0.17 + rng() * 0.03, WOOD[Math.floor(rng() * WOOD.length)]!)
+        // A row of shorter stakes along each side of the wall, between the tall logs: the fence's cells stop a body by their whole width
+        // (a cell is 1.5 m), so what is drawn fills it (a wall a third of a cell thick would leave invisible walls either side of it).
+        for (const side of [-0.62, 0.62]) {
+          const sx = x - dz * side + dx * 0.25
+          const sz = z + dx * side + dz * 0.25
+          if (!inGate(sx, sz)) log(sx, sz, 1.0 + stakes() * 0.35, 0.15 + stakes() * 0.02, WOOD[Math.floor(stakes() * WOOD.length)]!)
+        }
       }
       if (!(inGate(p0.x, p0.z) && inGate(p1.x, p1.z))) {
         beam(p0.x, p0.z, p1.x, p1.z, 0.55, '#6a4424')
@@ -1895,6 +1910,7 @@ export class LevelProps {
     this.dummy?.onEvent(e)
     this.demoDummy?.onEvent(e)
     this.pylons?.onEvent(e)
+    this.road?.onEvent(e)
     switch (e.t) {
       case 'chest': this.onChest(e); break
       case 'mimic': this.onMimic(e); break
@@ -1968,6 +1984,8 @@ export class LevelProps {
       }
       case 'door': {
         // A light leaves the last plate for the wall; the wall gives way when it lands.
+        // The cart across the long road slides aside by itself: no light flies to it.
+        if (this.sim.cart && this.sim.cart.door === e.id) break
         const d = this.doors.find(v => v.id === e.id)
         if (d && d.t < 0 && d.wait < 0) d.wait = DOOR_WAIT
         if (this.gate && this.gate.door === e.id && this.gate.t < 0 && this.gate.wait < 0) this.gate.wait = DOOR_WAIT
@@ -2165,6 +2183,7 @@ export class LevelProps {
 
   update(dt: number, heroX: number, heroZ: number): void {
     this.time += dt
+    this.road?.update(dt)
     if (this.debris.length) this.stepDebris(dt)
     this.heroX = heroX
     this.heroZ = heroZ
@@ -2465,6 +2484,8 @@ export class LevelProps {
     this.dummy = null
     this.demoDummy?.dispose()
     this.demoDummy = null
+    this.road?.dispose()
+    this.road = null
     this.pylons?.dispose()
     this.pylons = null
     for (const g of this.owned) g.dispose()

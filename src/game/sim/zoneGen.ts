@@ -16,7 +16,8 @@ import { placeCage } from './cages'
 import { placeRebels, type RebelSite } from './rebelSite'
 import { CAMP_ROOM, dressCamp, placeCamp, type CampPlan } from './camp'
 import { placeGate, type GatePlan } from './gate'
-import { ALT_AMBUSH_KINDS, ALT_AMBUSH_SECTION, ALT_PACKS, ALT_SECTIONS } from '../data/altTutorial'
+import { ALT_AMBUSH_KINDS, ALT_AMBUSH_SECTION, ALT_GAP, ALT_PACKS, ALT_SECTIONS, CART_NOOK_CELLS, PURSE_GOLD } from '../data/altTutorial'
+import type { CartPlan, PursePlan } from './corridor'
 import { dressAmbush } from './ambush'
 import { LAID_SHAPES, carveDisc, carveLine, carveRect, layOut, layoutHeight, wallFace, type Chamber, type Fixture, type Guide, type Laid } from './layouts'
 import { dressPlace, makeDresser, type DressPlan } from './dressing'
@@ -150,6 +151,9 @@ export interface ZonePlan {
   rebels?: RebelSite
   /** The first visit's palisade gate before the boss and the pack that keeps its key (`gate.ts`). */
   gate?: GatePlan
+  /** The stretched first level's road after the ambush: the purse lying on it and the cart across it (`corridor.ts`). */
+  purses?: PursePlan[]
+  cart?: CartPlan
   /** The treasure map's pieces lying here (roadmap #89). */
   pieces?: PiecePlan[]
   /** The first visit's camp of rescued teachers past the finale (roadmap #156); its cage is a chest. */
@@ -318,11 +322,11 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
   const n = o.alt && o.tutorial ? ALT_SECTIONS : def.sections
   /** The main road holds a mini-boss's arena just before the finale (#241). */
   const hasMini = !!def.miniBoss && !o.tutorial && !o.bare && n >= 3
-  // The stretched tutorial's goblins after the ambush lie closer (10 cells, not 11): the fights come one after the other. (Only that
-  // gap: the gate before the boss needs the road's usual neck between its clearings.)
+  // The stretched tutorial's goblins after the ambush lie far (`ALT_GAP` cells, not 11): the raiders must not be pulled into their clearing,
+  // and the road between has its wheels, its purse and its cart. (Only that gap: the gate before the boss needs the road's usual neck.)
   const step = 11
-  const stepAt = (k: number): number => (o.alt && o.tutorial && k === ALT_AMBUSH_SECTION + 1 ? 10 : step)
-  const altCut = o.alt && o.tutorial ? 11 - 10 : 0
+  const stepAt = (k: number): number => (o.alt && o.tutorial && k === ALT_AMBUSH_SECTION + 1 ? ALT_GAP : step)
+  const altCut = o.alt && o.tutorial ? 11 - ALT_GAP : 0
   // The place's own layout (#103, #120); the first visit and a bare chain are always the chain.
   const shape: ZoneShape = o.tutorial || o.bare ? 'chain' : ZONE_SHAPE[def.id] ?? 'chain'
   // The first visit has room above its finale for the rescued teachers' camp (#156).
@@ -399,7 +403,9 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
         const wide = hasMini && k === n - 1
         const r = last ? (boss ? 7.4 : 6.4) : wide ? (rng(), 7) : 4.6 + rng() * 1.4
         cj -= stepAt(k) + (last && boss ? 2 : 0) + (wide ? 2 : 0) + Math.round(rng() * 1.5)
-        ci = Math.max(Math.ceil(r) + 3, Math.min(W - Math.ceil(r) - 4, ci + Math.round((rng() - 0.5) * 16)))
+        // The long road after the ambush runs straight up (the cart and its niche are cut into it).
+        const wob = Math.round((rng() - 0.5) * 16)
+        ci = Math.max(Math.ceil(r) + 3, Math.min(W - Math.ceil(r) - 4, ci + (o.alt && o.tutorial && k === ALT_AMBUSH_SECTION + 1 ? 0 : wob)))
         cs.push({ i: ci + M, j: cj, r })
       }
     }
@@ -552,7 +558,7 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
       kinds.push(kind)
     }
     // The Hollows' three set fights (#EXT-2/#EXT-3): each section has its own trick, set by who stands in the pack.
-    if (def.id === 'hollows' && !o.tutorial && !o.bare && !o.alt && HOLLOWS_TRICKS[k]) for (const [at, kind] of HOLLOWS_TRICKS[k]!) if (kinds.length > at) kinds[at] = kind
+    if (def.id === 'hollows' && !def.invaded && !o.tutorial && !o.bare && !o.alt && HOLLOWS_TRICKS[k]) for (const [at, kind] of HOLLOWS_TRICKS[k]!) if (kinds.length > at) kinds[at] = kind
     packs.push({ x: c.x, z: c.z, r: c.r, kinds, finale: false, boss: '' })
   }
   // The first level's opening pack stands a little further up its clearing: it sees the hero later, so the cry for help and the
@@ -667,6 +673,8 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
   for (const p of features.plates) keep.push({ x: p.x, z: p.z, r: 1.6 })
   if (features.puzzle) keep.push({ x: features.puzzle.hint.x, z: features.puzzle.hint.z, r: 2 })
   for (const p of packs) keep.push({ x: p.x, z: p.z, r: p.finale ? 3 : 2.3, pack: true })
+  // The trapdoor's pit (`TRAP_HOLE_R`) closes its ground when it opens: no wagon's cell may stand in it (a wagon is a pack's piece, but not here).
+  for (const p of packs) if (p.ambush) keep.push({ x: p.x, z: p.z, r: 2.4 })
   if (rebels) keep.push({ x: rebels.x, z: rebels.z, r: 4.6 })
   if (rebels?.more) keep.push({ x: rebels.more.x, z: rebels.more.z, r: 4.6 })
   for (const p of features.optionalPacks) keep.push({ x: p.x, z: p.z, r: 2.3, pack: true })
@@ -688,6 +696,19 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
   // (Before the camp: its room reshapes the ground the dresser has counted.)
   // The stretched first level's ambush: the broken-down wagons the raiders hide in, round the trapdoor.
   for (const p of packs) if (p.ambush) p.ambush.carts = dressAmbush(dresser, p, CELL)
+  // The long road after the ambush (stretched tutorial): where it runs, its wheels (alternately at one side and the other, a way two cells
+  // wide kept between them), the purse between the first two, the cart across it near the three goblins' clearing.
+  const altRoad = o.alt && o.tutorial && cs.length > ALT_AMBUSH_SECTION + 1
+    ? { i: cs[ALT_AMBUSH_SECTION]!.i, top: Math.ceil(cs[ALT_AMBUSH_SECTION + 1]!.j + cs[ALT_AMBUSH_SECTION + 1]!.r), bottom: Math.floor(cs[ALT_AMBUSH_SECTION]!.j - cs[ALT_AMBUSH_SECTION]!.r) }
+    : null
+  const altPurses: PursePlan[] = []
+  const NOOK_BUFFER = 2
+  if (altRoad) {
+    const rb = altRoad.top + 2
+    const rows = [rb + 4, rb + 7, rb + 10].filter(j => j <= altRoad.bottom - 2)
+    rows.forEach((j, q) => { dresser.stand('wheelHeap', altRoad.i + (q % 2 ? 1 : -1), j, ((q * 1.3) % 3) - 1.5, { clear: 0 }) })
+    altPurses.push({ x: (altRoad.i + 0.5) * CELL, z: (rb + 5.5 + 0.5) * CELL, gold: PURSE_GOLD })
+  }
   const camp = campCut ? dressCamp(dresser, { w: Wd, h, solid, kind, sealed, ...campCut }) : null
   for (const k of secretCells) masonry[k] = 0
   // The secret's pocket is a side place too: it lies a little above its clearing.
@@ -751,6 +772,33 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
   if (campCut && finalePack && packs.length >= 2) {
     const cut = placeGate({ w: Wd, h, solid, sealed, kind }, features.doors.length, { x: finalePack.x, z: finalePack.z, r: clearings[n]!.r }, { x: packs[packs.length - 2]!.x, z: packs[packs.length - 2]!.z, r: clearings[n - 1]!.r })
     if (cut) { features.doors.push(cut.door); gate = { door: cut.door.id, fence: cut.fence, pack: packs.length - 2, x: cut.door.x, z: cut.door.z } }
+  }
+  // The cart across that road, and the niche it slides into (cut after the ways were widened, so nothing widens round it): the road is three
+  // cells wide there with rock either side; the niche lies beside the cart's left cells, shut in by rock above and below, so there is
+  // no way round the cart into it, and nothing grows in it for the cart to clip. The cart's cells and the niche's are doors.
+  let cart: CartPlan | undefined
+  if (altRoad) {
+    const { i } = altRoad
+    const rb = altRoad.top + 2
+    const cartCells: number[] = []
+    const nookCells: number[] = []
+    // The road is three columns wide here; rock beyond on the right and round the niche. The niche is two rows for the cart and two more
+    // south of them, kept bare (the trees of the rock south of it would hang their crowns over the cart, seen from the south).
+    for (let j = rb - 1; j <= rb + 2 + NOOK_BUFFER; j++) {
+      for (let di = -(2 + CART_NOOK_CELLS); di <= -2; di++) solid[j * Wd + i + di] = 1
+      solid[j * Wd + i + 2] = 1
+    }
+    for (let j = rb; j <= rb + 1; j++) for (let di = -1; di <= 1; di++) cartCells.push(j * Wd + i + di)
+    for (let j = rb; j <= rb + 1 + NOOK_BUFFER; j++) {
+      for (let q = 2; q <= 1 + CART_NOOK_CELLS; q++) { solid[j * Wd + i - q] = 0; nookCells.push(j * Wd + i - q) }
+    }
+    const cartId = features.doors.length
+    const cx = (i + 0.5) * CELL
+    features.doors.push({ id: cartId, cells: cartCells, x: cx, z: (rb + 1) * CELL, style: 'cart' })
+    features.doors.push({ id: cartId + 1, cells: nookCells, x: cx - 3 * CELL, z: (rb + 1) * CELL, style: 'nook' })
+    for (const k of cartCells) sealed[k] = cartId + 1
+    for (const k of nookCells) sealed[k] = cartId + 2
+    cart = { door: cartId, nook: cartId + 1, x: cx, z: (rb + 1) * CELL, a: Math.PI / 2, tx: cx - 3 * CELL }
   }
   const height = buildRelief({
     seed, w: Wd, h, kind, trail, cs, lobes, ledges: features.ledges, dais: features.dais, rivers: features.rivers, crossings: features.crossings,
@@ -821,6 +869,8 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
     ...(camp ? { camp } : {}),
     ...(rebels ? { rebels } : {}),
     ...(gate ? { gate } : {}),
+    ...(cart ? { cart } : {}),
+    ...(altPurses.length ? { purses: altPurses } : {}),
     ...(webs.length ? { webs } : {}),
     pieces,
     // The first visit opens on a calm beat: a dummy to learn to fight on.

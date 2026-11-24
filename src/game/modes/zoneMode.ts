@@ -1504,6 +1504,13 @@ export class ZoneMode implements GameMode {
             sfx(tier >= 6 ? 'lootLegend' : tier >= 4 ? 'lootEpic' : tier >= 3 ? 'lootRare' : 'loot', this.pan(e.x))
           }
           break
+        case 'purse':
+          // A purse lying on the road: its coins pop up, a number floats, and they fly to the coins badge.
+          this.vfx.coins(e.x, e.z, Math.ceil(e.gold / 10))
+          pushHud({ t: 'num', x: e.x, y: 1.2, z: e.z, amount: e.gold, kind: 'gold' })
+          pushHud({ t: 'coins', x: e.x, y: 0.7, z: e.z, n: Math.ceil(e.gold / 10) })
+          sfx('coin', this.pan(e.x))
+          break
         case 'xp':
           break
         case 'levelUp':

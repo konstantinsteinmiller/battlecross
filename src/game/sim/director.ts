@@ -14,6 +14,7 @@ import { townSim } from './townHooks'
 import { fillGrid, type ZonePlan } from './zoneGen'
 import { SIDE_GROUP, type GroupState, type Sim } from './world'
 import { stepAmbush } from './ambush'
+import { cartOf } from './corridor'
 import { populateHerbs } from './herbs'
 import { populateOres } from './ores'
 import { populateCage } from './cages'
@@ -112,6 +113,9 @@ export const populateZone = (sim: Sim, plan: ZonePlan, zone: ZoneId, owned: Iter
   populateRebels(sim, plan.rebels)
   // The first visit's palisade gate and its key (`gate.ts`).
   sim.gate = armGate(plan.gate, plan.gate ? plan.packs[plan.gate.pack] : undefined, sim.grid)
+  // The stretched first level's long road: its purse and its cart.
+  sim.purses = (plan.purses ?? []).map(p => ({ ...p, taken: false }))
+  sim.cart = cartOf(plan.cart)
   // The trail of webs to the Brood Mother's arena (#241): ground that holds whoever walks on it, as the war web does, but lightly.
   for (const w of plan.webs ?? []) {
     sim.fields.push({

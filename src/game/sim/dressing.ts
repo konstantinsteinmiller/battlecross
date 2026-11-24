@@ -50,6 +50,8 @@ export type DressKind =
   | 'wagon'
   // What fell off it on the way (#177): a cartwheel and splintered spokes, laid along the camp's way in.
   | 'wheel' | 'spikes'
+  // The stretched first level's road after the ambush: two broken wheels propped on a snapped axle, in the way (one cell).
+  | 'wheelHeap'
 
 export interface DressPlan {
   kind: DressKind
@@ -72,7 +74,7 @@ export const DRESS_FOOT: Readonly<Record<DressKind, readonly [number, number]>> 
   floe: [0, 0],
   pylon: [1, 1], gateTower: [0, 0], warBanner: [1, 1], shard: [0, 0],
   ruin: [1, 1], scar: [0, 0],
-  wagon: [2, 3], wheel: [0, 0], spikes: [0, 0]
+  wagon: [2, 3], wheel: [0, 0], spikes: [0, 0], wheelHeap: [1, 1]
 }
 
 /**
@@ -91,7 +93,7 @@ export const DRESS_ROLE: Readonly<Record<DressKind, 'solid' | 'walk'>> = {
   floe: 'walk',
   pylon: 'solid', gateTower: 'solid', warBanner: 'solid', shard: 'solid',
   ruin: 'solid', scar: 'walk',
-  wagon: 'solid', wheel: 'walk', spikes: 'walk'
+  wagon: 'solid', wheel: 'walk', spikes: 'walk', wheelHeap: 'solid'
 }
 
 /** Tall pieces: never just in front of (down-screen of) a chest or a side place. */

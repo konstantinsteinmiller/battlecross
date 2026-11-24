@@ -421,6 +421,23 @@ const wheel = (seed: number): PieceGeo => {
   return { lit, glow: [] }
 }
 
+const wheelHeap = (seed: number): PieceGeo => {
+  // Two broken wheels on a snapped axle, in the way of a cart that did not get far: one leans on the other, its spokes gone but for a
+  // few; a plank of the bed under them. Every spoke and every piece a centimetre off the one before, so no two share a face.
+  const tilt = 0.5 + (seed % 3) * 0.1
+  const lit: BufferGeometry[] = [P(rbox(1.0, 0.1, 0.34, 0.3, 6, 4), '#6a4a2c', [0, 0.05, 0.05], [0, 0.35 + (seed % 4) * 0.15, 0])]
+  lit.push(P(torus(0.46, 0.07, 6, 16), '#5a3e26', [-0.12, 0.5, -0.05], [Math.PI / 2 - tilt, 0.3, 0]))
+  for (let k = 0; k < 3; k++) {
+    const t = 0.05 + k * 0.012
+    lit.push(P(rbox(0.86, t, t, 0.4, 4, 4), '#7a5634', [-0.12, 0.5, -0.05], [Math.PI / 2 - tilt, 0.3, (k * Math.PI) / 3 + 0.2]))
+  }
+  lit.push(P(rcyl(0.11, 0.18, 0.03, 10, 1), '#3a2a1a', [-0.12, 0.5, -0.05], [-tilt, 0.3, 0]))
+  lit.push(P(torus(0.4, 0.062, 6, 16), '#4e361f', [0.28, 0.3, 0.3], [1.35, -0.4, 0]))
+  lit.push(P(rcyl(0.06, 1.1, 0.02, 8, 1), '#6a4428', [0.1, 0.18, -0.3], [0.12, 0, Math.PI / 2 - 0.2]))
+  lit.push(P(rcone(0.05, 0.012, 0.5, 0.01, 6), '#7a5634', [0.55, 0.22, -0.2], [0.2, 0, -0.3]))
+  return { lit, glow: [] }
+}
+
 const spikes = (seed: number): PieceGeo => {
   // Splintered spokes and a snapped plank, stuck in the ground at all angles (#177).
   const lit: BufferGeometry[] = [P(rbox(0.8, 0.06, 0.18, 0.3, 4, 4), '#6a4a2c', [-0.05, 0.03, 0.05], [0, 0.4 + (seed % 5) * 0.2, 0])]
@@ -483,6 +500,7 @@ export const setPiece = (kind: DressKind, pal: PiecePalette, seed: number): Piec
     case 'ruin': return ruin(seed)
     case 'wagon': return wagon(seed)
     case 'wheel': return wheel(seed)
+    case 'wheelHeap': return wheelHeap(seed)
     case 'spikes': return spikes(seed)
     // Decals, drawn by `levelProps.ts` itself (never merged with what is opaque).
     case 'mist':

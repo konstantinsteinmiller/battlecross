@@ -16,6 +16,7 @@ import type { RebelState } from './rebels'
 import type { CelebrationState } from './celebrate'
 import type { DescentState } from './descent'
 import type { GateState } from './gate'
+import type { CartState, PurseState } from './corridor'
 import type { CaravanState } from './caravan'
 import type {
   Action, Danger, Field, Projectile, SimEvent, Status, StatusId, Team, TempWall, Unit, UnitStats, Rank
@@ -293,6 +294,9 @@ export class Sim {
   cageKey: CageKeyState | null = null
   /** The first visit's palisade gate and the key that opens it (`gate.ts`); null elsewhere. */
   gate: GateState | null = null
+  /** The stretched first level's road after the ambush: the purse lying on it and the cart across it (`corridor.ts`). */
+  purses: PurseState[] = []
+  cart: CartState | null = null
   /** The people in that cage, and once freed, on their way home (`cages.ts`). */
   captives: CaptiveState[] = []
   /** The first visit's camp of rescued teachers (`camp.ts`, roadmap #156); null elsewhere. */

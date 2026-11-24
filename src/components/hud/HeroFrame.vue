@@ -75,7 +75,7 @@
       div.hero-frame__row
         //- Twenty taps here inside thirty seconds request an interstitial (the
         //- portals' QA back door: see `useQaAdTrigger`). Silent on purpose.
-        span.gold(@pointerdown="registerQaAdTap()")
+        span.gold(data-hud-coins @pointerdown="registerQaAdTap()")
           IconCoin.gold__icon
           span {{ fmt(hud.gold) }}
         //- Rested (#9): kills pay double XP while the pool lasts.

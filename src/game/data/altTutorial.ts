@@ -7,7 +7,7 @@
  *   1. two goblins            (the dummy's graduates: move, target, strike on live foes)
  *   2. the ambush (#218)      three bandit raiders in broken-down wagons, sprung by a trapdoor: the lane charge teaches the dodge
  *                             roll, the cone the shield bash
- *   3. three goblins          (a breather with a slinger: the potion, the skill)
+ *   3. the den                (past the cart on the long road: two wolves, the sire a shade darker, and two pups; the wolves pounce, the pups do not)
  *   4. the four with the key  (as in the first level, the palisade gate)
  *   5. the Bandit Chief, then the cage and the teachers.
  *
@@ -20,12 +20,26 @@ export const ALT_SECTIONS = 5
 /** The kinds of the packs along the stretched road, section by section (the finale and the four with the key are the first level's own). */
 export const ALT_PACKS: Readonly<Record<number, readonly string[]>> = {
   1: ['goblin', 'goblin'],
-  3: ['goblin', 'goblin', 'goblinSlinger']
+  3: ['wolf', 'wolfSire', 'wolfPup', 'wolfPup']
 }
 
 /** The ambush's section and its raiders (#218). */
 export const ALT_AMBUSH_SECTION = 2
 export const ALT_AMBUSH_KINDS: readonly string[] = ['banditRaider', 'banditRaider', 'banditRaider']
+/**
+ * The road after the ambush is long (the raiders must not be pulled into the three goblins' clearing): this many cells between the
+ * two clearings' middles (the road's other steps are 11). On it: broken wheels, a purse, and a cart across the road near the goblins.
+ */
+export const ALT_GAP = 24
+/** The coins in the leather purse that lies on that road. */
+export const PURSE_GOLD = 50
+/** The hero this near the cart (m, from its middle) makes it slide aside, once the raiders are down; and how long it takes (s). */
+export const CART_REACH = 3.6
+export const CART_SLIDE_S = 1.8
+/** The niche cut beside the cart for it to slide into: as many cells as the road is wide (the cart lies across it). */
+export const CART_NOOK_CELLS = 3
+/** The coins lying on the trapdoor as bait: they vanish when it cracks. */
+export const TRAP_BAIT = 3
 /** The hero this close to the trapdoor's middle (on the hatch) makes it open, metres. */
 export const TRAP_RADIUS = 1.6
 /** The pit once open: nobody walks into it, metres from the middle. */
