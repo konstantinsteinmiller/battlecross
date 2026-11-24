@@ -638,7 +638,7 @@ describe('the voice manifest', () => {
     const by = (id: string) => manifest.find(m => m.id === id)!
     expect(by('dlg.hero.trade')).toMatchObject({ speaker: 'hero', scene: 'hero' })
     expect(by('dlg.sunfordSmith.hello.1')).toMatchObject({ speaker: 'sunfordSmith', look: 'smith', scene: 'sunfordSmith', emotion: 'gruff', name: 'npc.sunfordSmith.name' })
-    expect(by('dlg.ironArmor.hello.1')).toMatchObject({ speaker: 'ironArmor', look: 'smith' })
+    expect(by('dlg.ironArmor.hello.1')).toMatchObject({ speaker: 'ironArmor', look: 'ironArmor' })
     // One person, two conversations: Odo before and after the siege; Dorn in town and in the mines.
     expect(by('dlg.oakMasterArmorer.hello.1').speaker).toBe(by('dlg.oakArmorer.hello.1').speaker)
     expect(by('dlg.exiledSovereign.hello.1').speaker).toBe('trainerSovereign')

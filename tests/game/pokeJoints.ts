@@ -23,7 +23,6 @@ export const JOINTS: Joint[] = [
   { box: 'mill@setPieces.ts', part: 'mill@setPieces.ts', rule: 'deep', boxSize: '430x22x430', why: 'the mill\'s tower and its foot ring stand in the cobbled yard' },
   { box: 'Object.wheatClump@terrain.ts', part: 'Object.wheatClump@terrain.ts', rule: 'through', why: 'a wheat clump is two crossed cards' },
   { box: 'buildChest@terrain.ts', part: 'buildChest@terrain.ts', rule: 'deep', boxSize: '94x12x64', why: 'the reward chest\'s gold band round the top of its body' },
-  { box: 'new@arenaCrowd.ts', part: 'new@arenaCrowd.ts', rule: 'deep', boxSize: '120x190x6', partSize: '65x65x8', why: 'a banner\'s diamond badge shows on both its faces' },
   // ── Town props ──
   { box: 'draw@townProps.ts', part: 'draw@townProps.ts', rule: 'deep', boxSize: '156x12x110', partSize: '18x146x14', why: 'a hay cart\'s shafts are fixed under its bed' },
   { box: 'draw@townProps.ts', part: 'crate@townProps.ts', rule: 'through', boxSize: '135x2x50', why: 'the stall\'s cloth over its counter of crates, the top crate standing on it' },

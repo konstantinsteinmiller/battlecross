@@ -65,6 +65,9 @@ export default defineConfig({
     // and fail a test that is not actually slow. The work is transform time,
     // not test time, so the ceiling is raised rather than the tests split up.
     testTimeout: 30_000,
+    // The same cold import runs in a `beforeEach` in the UI suites (heroBook
+    // opens the whole hero book), and a hook has its own 10 s default.
+    hookTimeout: 30_000,
     // Vitest defaults to one worker per core — ~30 on this laptop, which
     // starves every other app and session on it, and two agents testing at
     // once doubled that. Four keeps a full run to about a minute. Raise it
