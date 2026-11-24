@@ -1,5 +1,7 @@
 <template lang="pug">
   div.intro(:class="{ 'is-touch': touch, 'is-ready': introView.ready, 'is-playable': introPlayable }")
+    //- What the heroes say: the same bubble over the head as a boss's shout, with its recording.
+    BossBarkLayer
     div.intro__veil(:style="{ opacity: introView.veil }" aria-hidden="true")
     //- "A few hours later…" rides on the last fade to black.
     p.intro__later(:style="{ opacity: introView.label }" aria-live="polite") {{ introView.label > 0.05 ? t('intro.later') : '' }}
@@ -26,6 +28,7 @@ import SkipButton from '@/components/atoms/SkipButton.vue'
 import { introView, skipIntro } from '@/game/intro/runner'
 import { introBoot, introPlayable } from '@/game/intro/state'
 import TouchStick from '@/components/hud/TouchStick.vue'
+import BossBarkLayer from '@/components/hud/BossBarkLayer.vue'
 import { touchFirst } from '@/game/engine/input'
 
 const { t } = useI18n()

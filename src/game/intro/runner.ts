@@ -29,7 +29,7 @@ import { QUIET } from '../audio/bossSounds'
 import { buildFirstLevel, enterFirstLevel, startFirstLevel } from '../flow'
 import {
   BUILD_CAP_S, INTRO_ACTS, INTRO_BEAST, INTRO_DRAGON, INTRO_FOE_LEVEL, INTRO_LENGTH, INTRO_MAGE, INTRO_PACK, INTRO_SEED, INTRO_ZONE,
-  ENTRY_AT, ENTRY_S, FIREBALLS, FIREBALL_FLIGHT, INTRO_ZOOMS, LABEL_AT, NO_SKIP_AT, PRE_S, SCENE_AT, createIntroClock, labelAt, veilAt, type IntroAct
+  ENTRY_AT, ENTRY_S, FIREBALLS, FIREBALL_FLIGHT, INTRO_BARKS, INTRO_ZOOMS, LABEL_AT, NO_SKIP_AT, PRE_S, SCENE_AT, createIntroClock, labelAt, veilAt, type IntroAct
 } from './script'
 
 /**
@@ -629,6 +629,7 @@ export const runIntro = (next: GameMode | null = null): Promise<void> => new Pro
   let last = performance.now()
   let wall = 0
   let beat = 0
+  let bark = 0
   let zoom = 0
   let started = false
 
@@ -750,6 +751,12 @@ export const runIntro = (next: GameMode | null = null): Promise<void> => new Pro
       }
       // The fight's cue belongs to the film, which starts when the player's part is over.
       if (!cueOn && t >= PRE_S) { cueOn = true; startIntroMusic(cueTime) }
+      // What they say: the hero's cries, then the beast caller's two lines once he has landed.
+      while (bark < INTRO_BARKS.length && t >= INTRO_BARKS[bark]!.at) {
+        const b = INTRO_BARKS[bark++]!
+        const who = b.who === 'hero' ? cast.hero : cast.beast
+        if (who.alive) m.sim.emit({ t: 'bark', unit: who.id, key: b.key })
+      }
       while (beat < INTRO_ACTS.length && t >= INTRO_ACTS[beat]!.at) {
         const b = INTRO_ACTS[beat++]!
         play(m, cast, t, b.act, b.who)

@@ -6424,11 +6424,12 @@ export default {
       }
     },
     bark: {
-      hero: { cage: { 1: 'Viče li netko upomoć?' }, hunt: { 1: 'Još netko lovi tu zvijer.' }, levelUp: { 1: 'Ojačao sam!' }, king: { 1: "Goblinski kralj mora se negdje ovdje skrivati!" }, gnomes: { 1: "Možda mogu pomoći nekima od pobunjenih gnomova." } },
+      hero: { cage: { 1: 'Viče li netko upomoć?' }, hunt: { 1: 'Još netko lovi tu zvijer.' }, levelUp: { 1: 'Ojačao sam!' }, king: { 1: "Goblinski kralj mora se negdje ovdje skrivati!" }, gnomes: { 1: "Možda mogu pomoći nekima od pobunjenih gnomova." }, introLeave: { 1: "Ostavi me na miru!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Upomoć, ima li koga!' }, clean: { 1: "Ni ogrebotine! Hvalisavče." } },
       sbMasterSoulwarden: { help: { 1: 'Otete su nas!' }, hit: { 1: "Au! Pazi na bačve!" } },
       sbMasterIronmonk: { help: { 1: 'Čudovišta! Upomoć!' }, cart: { 1: "Čvrsto se drži!" } },
       sbMasterAether: { fight: { 1: 'Bori se sa mnom, Noćna moro!' } },
+      sbMasterBeastcaller: { introHelp: { 1: "Ne brini, seljače, pobijedit ću ovo čudovište!" }, introSure: { 1: "Budi siguran!" } },
       sphinx: {
         intro: { '1': "Odgovori mi, mališa, ili će te zakopati moj pijesak." },
         riddle: { '1': "Zagonetka, dakle. Stani gdje pokažem, tim redom." },

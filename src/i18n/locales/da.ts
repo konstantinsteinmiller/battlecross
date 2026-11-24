@@ -6311,11 +6311,12 @@ export default {
       }
     },
     bark: {
-      hero: { cage: { 1: 'Er der nogen, der råber om hjælp?' }, hunt: { 1: 'En anden jager også det udyr.' }, levelUp: { 1: 'Jeg er blevet stærkere!' }, king: { 1: "Goblinkongen må gemme sig her et sted!" }, gnomes: { 1: "Måske kan jeg hjælpe nogle af de oprørske gnomer." } },
+      hero: { cage: { 1: 'Er der nogen, der råber om hjælp?' }, hunt: { 1: 'En anden jager også det udyr.' }, levelUp: { 1: 'Jeg er blevet stærkere!' }, king: { 1: "Goblinkongen må gemme sig her et sted!" }, gnomes: { 1: "Måske kan jeg hjælpe nogle af de oprørske gnomer." }, introLeave: { 1: "Lad mig være!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Hjælp, nogen!' }, clean: { 1: "Ikke en skramme! Pralhals." } },
       sbMasterSoulwarden: { help: { 1: 'Vi blev kidnappet!' }, hit: { 1: "Av! Pas på tønderne!" } },
       sbMasterIronmonk: { help: { 1: 'Monstre! Hjælp!' }, cart: { 1: "Hold godt fast!" } },
       sbMasterAether: { fight: { 1: 'Kæmp mod mig, Mareridt!' } },
+      sbMasterBeastcaller: { introHelp: { 1: "Frygt ikke, bonde, jeg besejrer dette monster!" }, introSure: { 1: "Vær ganske rolig!" } },
       sphinx: {
         intro: { '1': "Svar mig, lille du, eller bliv begravet i mit sand." },
         riddle: { '1': "En gåde, så. Træd hvor jeg viser, i den rækkefølge." },

@@ -6311,11 +6311,12 @@ export default {
       }
     },
     bark: {
-      hero: { cage: { 1: 'Är det någon som skriker på hjälp?' }, hunt: { 1: 'Någon annan jagar också det odjuret.' }, levelUp: { 1: 'Jag blev starkare!' }, king: { 1: "Goblinkungen måste gömma sig här någonstans!" }, gnomes: { 1: "Kanske kan jag hjälpa några av de upproriska gnomerna." } },
+      hero: { cage: { 1: 'Är det någon som skriker på hjälp?' }, hunt: { 1: 'Någon annan jagar också det odjuret.' }, levelUp: { 1: 'Jag blev starkare!' }, king: { 1: "Goblinkungen måste gömma sig här någonstans!" }, gnomes: { 1: "Kanske kan jag hjälpa några av de upproriska gnomerna." }, introLeave: { 1: "Lämna mig ifred!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Hjälp, någon!' }, clean: { 1: "Inte en skråma! Skrytmåns." } },
       sbMasterSoulwarden: { help: { 1: 'Vi blev kidnappade!' }, hit: { 1: "Aj! Se upp för tunnorna!" } },
       sbMasterIronmonk: { help: { 1: 'Monster! Hjälp!' }, cart: { 1: "Håll i dig!" } },
       sbMasterAether: { fight: { 1: 'Slåss mot mig, Mardröm!' } },
+      sbMasterBeastcaller: { introHelp: { 1: "Oroa dig inte, bonde, jag ska besegra det här monstret!" }, introSure: { 1: "Var lugn!" } },
       sphinx: {
         intro: { '1': "Svara mig, lilla du, eller begravs i min sand." },
         riddle: { '1': "En gåta då. Kliv där jag visar, i den ordningen." },

@@ -6311,11 +6311,12 @@ export default {
       }
     },
     bark: {
-      hero: { cage: { 1: 'Ada yang berteriak minta tolong?' }, hunt: { 1: 'Ada orang lain yang memburu binatang buas itu.' }, levelUp: { 1: 'Aku jadi lebih kuat!' }, king: { 1: "Raja Goblin pasti bersembunyi di sekitar sini!" }, gnomes: { 1: "Mungkin aku bisa membantu beberapa gnome yang memberontak." } },
+      hero: { cage: { 1: 'Ada yang berteriak minta tolong?' }, hunt: { 1: 'Ada orang lain yang memburu binatang buas itu.' }, levelUp: { 1: 'Aku jadi lebih kuat!' }, king: { 1: "Raja Goblin pasti bersembunyi di sekitar sini!" }, gnomes: { 1: "Mungkin aku bisa membantu beberapa gnome yang memberontak." }, introLeave: { 1: "Jangan ganggu aku!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Tolong, siapa saja!' }, clean: { 1: "Tak tergores sedikit pun! Sombong." } },
       sbMasterSoulwarden: { help: { 1: 'Kami diculik!' }, hit: { 1: "Aduh! Awas tong-tongnya!" } },
       sbMasterIronmonk: { help: { 1: 'Monster! Tolong!' }, cart: { 1: "Pegangan yang erat!" } },
       sbMasterAether: { fight: { 1: 'Lawan aku, Mimpi Buruk!' } },
+      sbMasterBeastcaller: { introHelp: { 1: "Jangan khawatir, orang desa, aku akan mengalahkan monster ini!" }, introSure: { 1: "Tenang saja!" } },
       sphinx: {
         intro: { '1': "Jawab aku, kecil, atau terkuburlah dalam pasirku." },
         riddle: { '1': "Kalau begitu, teka-teki. Injak tempat yang kutunjukkan, sesuai urutannya." },

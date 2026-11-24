@@ -6311,11 +6311,12 @@ export default {
       }
     },
     bark: {
-      hero: { cage: { 1: 'Có ai đang kêu cứu không?' }, hunt: { 1: 'Còn có người khác đang săn con quái thú đó.' }, levelUp: { 1: 'Mình mạnh hơn rồi!' }, king: { 1: "Vua Goblin hẳn đang trốn ở đâu đó quanh đây!" }, gnomes: { 1: "Có lẽ mình giúp được vài người gnome nổi loạn." } },
+      hero: { cage: { 1: 'Có ai đang kêu cứu không?' }, hunt: { 1: 'Còn có người khác đang săn con quái thú đó.' }, levelUp: { 1: 'Mình mạnh hơn rồi!' }, king: { 1: "Vua Goblin hẳn đang trốn ở đâu đó quanh đây!" }, gnomes: { 1: "Có lẽ mình giúp được vài người gnome nổi loạn." }, introLeave: { 1: "Để tôi yên!" }, introHit: { 1: "Áaaa!" } },
       trainerPyro: { help: { 1: 'Cứu với, có ai không!' }, clean: { 1: "Không một vết xước! Khoe mẽ." } },
       sbMasterSoulwarden: { help: { 1: 'Chúng tôi bị bắt cóc!' }, hit: { 1: "Ối! Coi chừng mấy cái thùng!" } },
       sbMasterIronmonk: { help: { 1: 'Quái vật! Cứu với!' }, cart: { 1: "Bám chắc vào!" } },
       sbMasterAether: { fight: { 1: 'Đấu với ta đi, Ác Mộng!' } },
+      sbMasterBeastcaller: { introHelp: { 1: "Đừng lo, anh nông dân, ta sẽ đánh bại con quái vật này!" }, introSure: { 1: "Cứ yên tâm!" } },
       sphinx: {
         intro: { '1': "Trả lời ta đi, nhóc con, nếu không cát của ta sẽ chôn vùi ngươi." },
         riddle: { '1': "Vậy thì một câu đố. Bước lên nơi ta chỉ, theo đúng thứ tự đó." },

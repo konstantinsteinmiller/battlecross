@@ -6361,11 +6361,12 @@ export default {
       }
     },
     bark: {
-      hero: { cage: { 1: '¿Alguien está pidiendo ayuda a gritos?' }, hunt: { 1: 'Alguien más está cazando a esa bestia.' }, levelUp: { 1: '¡Me he hecho más fuerte!' }, king: { 1: "¡El Rey Goblin debe de estar escondido por aquí!" }, gnomes: { 1: "Quizá pueda ayudar a algunos de los gnomos rebeldes." } },
+      hero: { cage: { 1: '¿Alguien está pidiendo ayuda a gritos?' }, hunt: { 1: 'Alguien más está cazando a esa bestia.' }, levelUp: { 1: '¡Me he hecho más fuerte!' }, king: { 1: "¡El Rey Goblin debe de estar escondido por aquí!" }, gnomes: { 1: "Quizá pueda ayudar a algunos de los gnomos rebeldes." }, introLeave: { 1: "¡Déjame en paz!" }, introHit: { 1: "¡Aaargh!" } },
       trainerPyro: { help: { 1: '¡Ayuda, alguien!' }, clean: { 1: "¡Ni un rasguño! Presumido." } },
       sbMasterSoulwarden: { help: { 1: '¡Nos han secuestrado!' }, hit: { 1: "¡Ay! ¡Cuidado con los barriles!" } },
       sbMasterIronmonk: { help: { 1: '¡Monstruos! ¡Socorro!' }, cart: { 1: "¡Agárrate fuerte!" } },
       sbMasterAether: { fight: { 1: '¡Pelea conmigo, Pesadilla!' } },
+      sbMasterBeastcaller: { introHelp: { 1: "¡No te preocupes, campesino, derrotaré a este monstruo!" }, introSure: { 1: "¡Ten por seguro!" } },
       sphinx: {
         intro: { '1': "Respóndeme, pequeño, o te enterrará mi arena." },
         riddle: { '1': "Un acertijo, entonces. Pisa donde te muestre, en ese orden." },

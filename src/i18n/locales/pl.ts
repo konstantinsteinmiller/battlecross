@@ -6410,11 +6410,12 @@ export default {
       }
     },
     bark: {
-      hero: { cage: { 1: 'Czy ktoś woła o pomoc?' }, hunt: { 1: 'Ktoś jeszcze poluje na tę bestię.' }, levelUp: { 1: 'Jestem silniejszy!' }, king: { 1: "Król Goblinów musi się tu gdzieś ukrywać!" }, gnomes: { 1: "Może uda mi się pomóc niektórym z buntujących się gnomów." } },
+      hero: { cage: { 1: 'Czy ktoś woła o pomoc?' }, hunt: { 1: 'Ktoś jeszcze poluje na tę bestię.' }, levelUp: { 1: 'Jestem silniejszy!' }, king: { 1: "Król Goblinów musi się tu gdzieś ukrywać!" }, gnomes: { 1: "Może uda mi się pomóc niektórym z buntujących się gnomów." }, introLeave: { 1: "Zostaw mnie w spokoju!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Pomocy, ktokolwiek!' }, clean: { 1: "Ani draśnięcia! Pyszałek." } },
       sbMasterSoulwarden: { help: { 1: 'Porwano nas!' }, hit: { 1: "Au! Uważaj na beczki!" } },
       sbMasterIronmonk: { help: { 1: 'Potwory! Pomocy!' }, cart: { 1: "Trzymaj się mocno!" } },
       sbMasterAether: { fight: { 1: 'Walcz ze mną, Koszmarze!' } },
+      sbMasterBeastcaller: { introHelp: { 1: "Nie bój się, wieśniaku, pokonam tego potwora!" }, introSure: { 1: "Bądź spokojny!" } },
       sphinx: {
         intro: { '1': "Odpowiedz mi, maleństwo, albo pogrzebie cię mój piasek." },
         riddle: { '1': "Zagadka, zatem. Stąpaj tam, gdzie pokażę, w tej kolejności." },

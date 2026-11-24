@@ -194,6 +194,26 @@
     "at": "2026-11-16",
     "hash": "6d31d66b61"
   },
+  "de/dlg.bark.hero.introHit.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "a3b774f1dc"
+  },
+  "de/dlg.bark.hero.introHit.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "a3b774f1dc"
+  },
+  "de/dlg.bark.hero.introLeave.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "f89d142eba"
+  },
+  "de/dlg.bark.hero.introLeave.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "f89d142eba"
+  },
   "de/dlg.bark.hero.king.1": {
     "engine": "elevenlabs",
     "at": "2026-11-18",
@@ -293,6 +313,16 @@
     "engine": "elevenlabs",
     "at": "2026-11-16",
     "hash": "9a07d502a2"
+  },
+  "de/dlg.bark.sbMasterBeastcaller.introHelp.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "1fcea007d1"
+  },
+  "de/dlg.bark.sbMasterBeastcaller.introSure.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "854b9850bf"
   },
   "de/dlg.bark.sbMasterIronmonk.cart.1": {
     "engine": "elevenlabs",
@@ -8314,6 +8344,26 @@
     "at": "2026-11-11",
     "hash": "24e8a8d86b"
   },
+  "en/dlg.bark.hero.introHit.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "06d0617b42"
+  },
+  "en/dlg.bark.hero.introHit.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "06d0617b42"
+  },
+  "en/dlg.bark.hero.introLeave.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "f9646bd34a"
+  },
+  "en/dlg.bark.hero.introLeave.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "f9646bd34a"
+  },
   "en/dlg.bark.hero.king.1": {
     "engine": "chatterbox",
     "at": "2026-11-18",
@@ -8413,6 +8463,16 @@
     "engine": "chatterbox",
     "at": "2026-11-13",
     "hash": "90be7031a7"
+  },
+  "en/dlg.bark.sbMasterBeastcaller.introHelp.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "8f3c787dfa"
+  },
+  "en/dlg.bark.sbMasterBeastcaller.introSure.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "a7030fe65a"
   },
   "en/dlg.bark.sbMasterIronmonk.cart.1": {
     "engine": "chatterbox",
@@ -16434,6 +16494,26 @@
     "at": "2026-11-11",
     "hash": "3dfbf55e63"
   },
+  "es/dlg.bark.hero.introHit.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "4b1f4ca4e0"
+  },
+  "es/dlg.bark.hero.introHit.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "4b1f4ca4e0"
+  },
+  "es/dlg.bark.hero.introLeave.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "6a7f77a774"
+  },
+  "es/dlg.bark.hero.introLeave.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "6a7f77a774"
+  },
   "es/dlg.bark.hero.king.1": {
     "engine": "chatterbox",
     "at": "2026-11-18",
@@ -16533,6 +16613,16 @@
     "engine": "chatterbox",
     "at": "2026-11-13",
     "hash": "7423c25ee8"
+  },
+  "es/dlg.bark.sbMasterBeastcaller.introHelp.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "1bac5edea2"
+  },
+  "es/dlg.bark.sbMasterBeastcaller.introSure.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "4834008db1"
   },
   "es/dlg.bark.sbMasterIronmonk.cart.1": {
     "engine": "chatterbox",
@@ -18314,6 +18404,26 @@
     "at": "2026-11-11",
     "hash": "9163c89ec7"
   },
+  "fr/dlg.bark.hero.introHit.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "7e075c8275"
+  },
+  "fr/dlg.bark.hero.introHit.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "7e075c8275"
+  },
+  "fr/dlg.bark.hero.introLeave.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "4d87d29ed5"
+  },
+  "fr/dlg.bark.hero.introLeave.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "4d87d29ed5"
+  },
   "fr/dlg.bark.hero.king.1": {
     "engine": "chatterbox",
     "at": "2026-11-18",
@@ -18408,6 +18518,16 @@
     "engine": "chatterbox",
     "at": "2026-11-13",
     "hash": "1294e3d0b6"
+  },
+  "fr/dlg.bark.sbMasterBeastcaller.introHelp.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "a885f6d287"
+  },
+  "fr/dlg.bark.sbMasterBeastcaller.introSure.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "c848db2096"
   },
   "fr/dlg.bark.sbMasterIronmonk.cart.1": {
     "engine": "chatterbox",
@@ -24414,6 +24534,26 @@
     "at": "2026-11-11",
     "hash": "efd43c649e"
   },
+  "ja/dlg.bark.hero.introHit.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "af35a3acbc"
+  },
+  "ja/dlg.bark.hero.introHit.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "af35a3acbc"
+  },
+  "ja/dlg.bark.hero.introLeave.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "a4ba1b47c9"
+  },
+  "ja/dlg.bark.hero.introLeave.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "a4ba1b47c9"
+  },
   "ja/dlg.bark.hero.king.1": {
     "engine": "chatterbox",
     "at": "2026-11-18",
@@ -24513,6 +24653,16 @@
     "engine": "chatterbox",
     "at": "2026-11-13",
     "hash": "88cfa9090d"
+  },
+  "ja/dlg.bark.sbMasterBeastcaller.introHelp.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "195368a0f4"
+  },
+  "ja/dlg.bark.sbMasterBeastcaller.introSure.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "1baff4f8c9"
   },
   "ja/dlg.bark.sbMasterIronmonk.help.1": {
     "engine": "chatterbox",
@@ -26284,6 +26434,26 @@
     "at": "2026-11-11",
     "hash": "4e4ef52239"
   },
+  "pt/dlg.bark.hero.introHit.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "a3b774f1dc"
+  },
+  "pt/dlg.bark.hero.introHit.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "a3b774f1dc"
+  },
+  "pt/dlg.bark.hero.introLeave.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "c106758a79"
+  },
+  "pt/dlg.bark.hero.introLeave.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "c106758a79"
+  },
   "pt/dlg.bark.hero.king.1": {
     "engine": "chatterbox",
     "at": "2026-11-18",
@@ -26378,6 +26548,16 @@
     "engine": "chatterbox",
     "at": "2026-11-13",
     "hash": "5ec675c56d"
+  },
+  "pt/dlg.bark.sbMasterBeastcaller.introHelp.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "2006b075fa"
+  },
+  "pt/dlg.bark.sbMasterBeastcaller.introSure.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "2b266d0944"
   },
   "pt/dlg.bark.sbMasterIronmonk.help.1": {
     "engine": "chatterbox",
@@ -28129,6 +28309,26 @@
     "at": "2026-11-11",
     "hash": "b32eb90ef4"
   },
+  "ru/dlg.bark.hero.introHit.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "cc511744e5"
+  },
+  "ru/dlg.bark.hero.introHit.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "cc511744e5"
+  },
+  "ru/dlg.bark.hero.introLeave.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "9e9cd5470d"
+  },
+  "ru/dlg.bark.hero.introLeave.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "9e9cd5470d"
+  },
   "ru/dlg.bark.hero.king.1": {
     "engine": "chatterbox",
     "at": "2026-11-18",
@@ -28228,6 +28428,16 @@
     "engine": "chatterbox",
     "at": "2026-11-13",
     "hash": "fffe4eee0f"
+  },
+  "ru/dlg.bark.sbMasterBeastcaller.introHelp.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "03d745e37f"
+  },
+  "ru/dlg.bark.sbMasterBeastcaller.introSure.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "4ee1cabf45"
   },
   "ru/dlg.bark.sbMasterIronmonk.cart.1": {
     "engine": "chatterbox",
@@ -30004,6 +30214,26 @@
     "at": "2026-11-11",
     "hash": "816f7f5d28"
   },
+  "zh/dlg.bark.hero.introHit.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "191304c079"
+  },
+  "zh/dlg.bark.hero.introHit.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "191304c079"
+  },
+  "zh/dlg.bark.hero.introLeave.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "f66248bb2c"
+  },
+  "zh/dlg.bark.hero.introLeave.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "f66248bb2c"
+  },
   "zh/dlg.bark.hero.king.1": {
     "engine": "chatterbox",
     "at": "2026-11-18",
@@ -30103,6 +30333,16 @@
     "engine": "chatterbox",
     "at": "2026-11-13",
     "hash": "1902de62b5"
+  },
+  "zh/dlg.bark.sbMasterBeastcaller.introHelp.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "57aa0e2f6d"
+  },
+  "zh/dlg.bark.sbMasterBeastcaller.introSure.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-24",
+    "hash": "ef3d553b4b"
   },
   "zh/dlg.bark.sbMasterIronmonk.cart.1": {
     "engine": "chatterbox",

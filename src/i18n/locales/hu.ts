@@ -6311,11 +6311,12 @@ export default {
       }
     },
     bark: {
-      hero: { cage: { 1: 'Valaki segítségért kiabál?' }, hunt: { 1: 'Valaki más is vadászik arra a fenevadra.' }, levelUp: { 1: 'Erősebb lettem!' }, king: { 1: "A Goblinkirály itt bujkálhat valahol!" }, gnomes: { 1: "Talán segíthetek néhány lázadó gnómnak." } },
+      hero: { cage: { 1: 'Valaki segítségért kiabál?' }, hunt: { 1: 'Valaki más is vadászik arra a fenevadra.' }, levelUp: { 1: 'Erősebb lettem!' }, king: { 1: "A Goblinkirály itt bujkálhat valahol!" }, gnomes: { 1: "Talán segíthetek néhány lázadó gnómnak." }, introLeave: { 1: "Hagyj békén!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Segítség, valaki!' }, clean: { 1: "Egy karcolás sincs! Dicsekvő." } },
       sbMasterSoulwarden: { help: { 1: 'Elraboltak minket!' }, hit: { 1: "Au! Vigyázz a hordókra!" } },
       sbMasterIronmonk: { help: { 1: 'Szörnyek! Segítség!' }, cart: { 1: "Kapaszkodj!" } },
       sbMasterAether: { fight: { 1: 'Harcolj velem, Rémálom!' } },
+      sbMasterBeastcaller: { introHelp: { 1: "Ne aggódj, parasztom, legyőzöm ezt a szörnyet!" }, introSure: { 1: "Légy nyugodt!" } },
       sphinx: {
         intro: { '1': "Felelj, kicsikém, vagy eltemet a homokom." },
         riddle: { '1': "Akkor egy talány. Lépj oda, ahová mutatom, ebben a sorrendben." },

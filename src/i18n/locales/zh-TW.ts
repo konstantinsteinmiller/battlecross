@@ -6311,11 +6311,12 @@ export default {
       }
     },
     bark: {
-      hero: { cage: { 1: '有人在喊救命嗎？' }, hunt: { 1: '還有別人在獵那頭野獸。' }, levelUp: { 1: '我變強了！' }, king: { 1: "哥布林國王一定就藏在這附近的某處！" }, gnomes: { 1: "也許我能幫幫那些造反的地精。" } },
+      hero: { cage: { 1: '有人在喊救命嗎？' }, hunt: { 1: '還有別人在獵那頭野獸。' }, levelUp: { 1: '我變強了！' }, king: { 1: "哥布林國王一定就藏在這附近的某處！" }, gnomes: { 1: "也許我能幫幫那些造反的地精。" }, introLeave: { 1: "別煩我！" }, introHit: { 1: "啊啊啊！" } },
       trainerPyro: { help: { 1: '救命，有人嗎！' }, clean: { 1: "一點擦傷都沒有！愛現。" } },
       sbMasterSoulwarden: { help: { 1: '我們被綁架了！' }, hit: { 1: "哎喲！小心木桶！" } },
       sbMasterIronmonk: { help: { 1: '有怪物！救命！' }, cart: { 1: "抓緊了！" } },
       sbMasterAether: { fight: { 1: '來戰吧，夢魘！' } },
+      sbMasterBeastcaller: { introHelp: { 1: "別擔心，農夫，我會打敗這隻怪物！" }, introSure: { 1: "放心吧！" } },
       sphinx: {
         intro: { '1': "回答我，小傢伙，否則就被我的沙子掩埋。" },
         riddle: { '1': "那就出個謎題。照我指示的順序，踩上去。" },

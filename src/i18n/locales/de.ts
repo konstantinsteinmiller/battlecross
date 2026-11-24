@@ -6331,11 +6331,12 @@ export default {
       }
     },
     bark: {
-      hero: { cage: { 1: 'Schreit da jemand um Hilfe?' }, hunt: { 1: 'Noch jemand jagt diese Bestie.' }, levelUp: { 1: 'Ich bin stärker geworden!' }, king: { 1: "Der Goblinkönig muss sich hier irgendwo verstecken!" }, gnomes: { 1: "Vielleicht kann ich einigen der rebellierenden Gnome helfen." } },
+      hero: { cage: { 1: 'Schreit da jemand um Hilfe?' }, hunt: { 1: 'Noch jemand jagt diese Bestie.' }, levelUp: { 1: 'Ich bin stärker geworden!' }, king: { 1: "Der Goblinkönig muss sich hier irgendwo verstecken!" }, gnomes: { 1: "Vielleicht kann ich einigen der rebellierenden Gnome helfen." }, introLeave: { 1: "Lass mich in Ruhe!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Hilfe, ist da jemand?' }, clean: { 1: "Kein Kratzer! Angeber." } },
       sbMasterSoulwarden: { help: { 1: 'Wir wurden entführt!' }, hit: { 1: "Autsch! Pass auf die Fässer auf!" } },
       sbMasterIronmonk: { help: { 1: 'Monster! Hilfe!' }, cart: { 1: "Halt dich fest!" } },
       sbMasterAether: { fight: { 1: 'Kämpf gegen mich, Albtraum!' } },
+      sbMasterBeastcaller: { introHelp: { 1: "Keine Sorge, Bauer, ich werde dieses Monster besiegen!" }, introSure: { 1: "Verlass dich drauf!" } },
       sphinx: {
         intro: { '1': "Antworte mir, Kleines, oder mein Sand begräbt dich." },
         riddle: { '1': "Ein Rätsel also. Tritt dorthin, wo ich es zeige, in dieser Reihenfolge." },

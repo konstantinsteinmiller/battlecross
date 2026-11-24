@@ -86,6 +86,18 @@ export const INTRO_ACTS: readonly IntroBeat[] = [
   ...FIREBALLS.map((at): IntroBeat => ({ at, who: 'dragon', act: 'fire' })),
   ...FILM.map(([at, who, act]): IntroBeat => ({ at: PRE_S + at, who, act }))
 ]
+/**
+ * What the two heroes say in the film (a bark: a bubble over the head, with its recording): the hero's two cries, the beast caller's two
+ * lines. The hero's second cry is a second before the fireball lands (it launches at `FIREBALLS[1]` and flies `FIREBALL_FLIGHT`), the beast
+ * caller's come as he lands, the second after the first has been said.
+ */
+export interface IntroBark { at: number; who: 'hero' | 'beast'; key: string }
+export const INTRO_BARKS: readonly IntroBark[] = [
+  { at: 0.9, who: 'hero', key: 'dlg.bark.hero.introLeave.1' },
+  { at: FIREBALLS[1] + FIREBALL_FLIGHT - 1, who: 'hero', key: 'dlg.bark.hero.introHit.1' },
+  { at: ENTRY_AT + ENTRY_S + 0.2, who: 'beast', key: 'dlg.bark.sbMasterBeastcaller.introHelp.1' },
+  { at: ENTRY_AT + ENTRY_S + 3.3, who: 'beast', key: 'dlg.bark.sbMasterBeastcaller.introSure.1' }
+]
 /** The camera: pulled well back (above 1 is farther), so the leaps, the flips and the dragon are all in the picture. */
 export const INTRO_ZOOMS = [{ at: 0, to: 1.3, dur: 0.01, hold: 40 }] as const
 /** "A few hours later…" fades in over the dark from here. */

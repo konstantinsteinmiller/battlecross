@@ -6353,11 +6353,12 @@ export default {
       }
     },
     bark: {
-      hero: { cage: { 1: 'Strigă cineva după ajutor?' }, hunt: { 1: 'Mai vânează cineva fiara aceea.' }, levelUp: { 1: 'M-am întărit!' }, king: { 1: "Regele Goblinilor trebuie să se ascundă pe aici pe undeva!" }, gnomes: { 1: "Poate pot ajuta câțiva dintre gnomii rebeli." } },
+      hero: { cage: { 1: 'Strigă cineva după ajutor?' }, hunt: { 1: 'Mai vânează cineva fiara aceea.' }, levelUp: { 1: 'M-am întărit!' }, king: { 1: "Regele Goblinilor trebuie să se ascundă pe aici pe undeva!" }, gnomes: { 1: "Poate pot ajuta câțiva dintre gnomii rebeli." }, introLeave: { 1: "Lasă-mă în pace!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Ajutor, cineva!' }, clean: { 1: "Nici o zgârietură! Fălosule." } },
       sbMasterSoulwarden: { help: { 1: 'Am fost răpiți!' }, hit: { 1: "Au! Ai grijă la butoaie!" } },
       sbMasterIronmonk: { help: { 1: 'Monștri! Ajutor!' }, cart: { 1: "Ține-te bine!" } },
       sbMasterAether: { fight: { 1: 'Luptă-te cu mine, Coșmarule!' } },
+      sbMasterBeastcaller: { introHelp: { 1: "Nu-ți face griji, țărane, voi învinge monstrul acesta!" }, introSure: { 1: "Fii pe pace!" } },
       sphinx: {
         intro: { '1': "Răspunde-mi, micuțule, sau fii îngropat în nisipul meu." },
         riddle: { '1': "O ghicitoare, deci. Calcă unde îți arăt, în ordinea aceea." },

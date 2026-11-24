@@ -6383,11 +6383,12 @@ export default {
       }
     },
     bark: {
-      hero: { cage: { 1: 'Vai kāds sauc palīgā?' }, hunt: { 1: 'Vēl kāds medī to zvēru.' }, levelUp: { 1: 'Es kļuvu stiprāks!' }, king: { 1: "Goblinu karalim jābūt paslēpušamies kaut kur šeit!" }, gnomes: { 1: "Varbūt es varu palīdzēt dažiem dumpīgajiem rūķiem." } },
+      hero: { cage: { 1: 'Vai kāds sauc palīgā?' }, hunt: { 1: 'Vēl kāds medī to zvēru.' }, levelUp: { 1: 'Es kļuvu stiprāks!' }, king: { 1: "Goblinu karalim jābūt paslēpušamies kaut kur šeit!" }, gnomes: { 1: "Varbūt es varu palīdzēt dažiem dumpīgajiem rūķiem." }, introLeave: { 1: "Liec mani mierā!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Palīgā, vai kāds ir!' }, clean: { 1: "Ne skrāpējuma! Plātīgais." } },
       sbMasterSoulwarden: { help: { 1: 'Mūs nolaupīja!' }, hit: { 1: "Au! Uzmanies no mucām!" } },
       sbMasterIronmonk: { help: { 1: 'Briesmoņi! Palīgā!' }, cart: { 1: "Turies cieši!" } },
       sbMasterAether: { fight: { 1: 'Cīnies ar mani, Murg!' } },
+      sbMasterBeastcaller: { introHelp: { 1: "Neuztraucies, zemniek, es uzvarēšu šo briesmoni!" }, introSure: { 1: "Esi drošs!" } },
       sphinx: {
         intro: { '1': "Atbildi man, mazulīt, vai tevi apraks manas smiltis." },
         riddle: { '1': "Tad mīkla. Kāp tur, kur rādu, tādā secībā." },

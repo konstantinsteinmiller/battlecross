@@ -16,7 +16,7 @@ rewrites it, and a test fails when it is stale. Do not edit by hand.
 
 | Voice | Lines | EN voiced |
 | --- | --- | --- |
-| hero | 215 | 215 |
+| hero | 217 | 217 |
 | freedPeddler | 9 | 9 |
 | lightDisciple | 14 | 14 |
 | sfShadow | 18 | 18 |
@@ -74,7 +74,7 @@ rewrites it, and a test fails when it is stale. Do not edit by hand.
 | sbMasterWindrunner | 19 | 19 |
 | sbMasterFrostwarden | 18 | 18 |
 | sbMasterLightbringer | 18 | 18 |
-| sbMasterBeastcaller | 20 | 20 |
+| sbMasterBeastcaller | 22 | 22 |
 | sbMasterElementalist | 13 | 13 |
 | sbMasterSoulwarden | 15 | 15 |
 | sbMasterIronmonk | 15 | 15 |
@@ -109,8 +109,8 @@ rewrites it, and a test fails when it is stale. Do not edit by hand.
 | rebelGoblin | 3 | 3 |
 | rebelGnome | 3 | 3 |
 | pyroCry | 2 | 2 |
-| heroine | 215 | 215 |
-| **All** | **1624** | **1624** |
+| heroine | 217 | 217 |
+| **All** | **1630** | **1630** |
 
 ## Other languages voiced in full
 
@@ -118,22 +118,22 @@ English and German voice every line. A line with no file there is a silent bubbl
 
 | Language | Voiced | Lines |
 | --- | --- | --- |
-| de | 1624 | 1624 |
+| de | 1630 | 1630 |
 
 ## Other languages: the core lines only
 
-English and German are voiced in full. Every other voiced language ships only the **core**: 378 of 1624 lines (74 of them the girl hero's `__f` twins, limit 378), set in data/voice-core.json by id pattern plus an explicit list. Core: the hero's "Will you teach me?" and goodbye lines, the main quest decisions with their boss monologues (Goblin King, Krag, the Colossus core, the oracle, the dragon, the Arch-Demon's throne), the five endings, the story beats of Elder Mara, Captain Hale, Mayor Brenna, Madam Ash and the exiled Sovereign, the intro, the first visit's road teacher (Nettle) and the camp's thanks, every bark (bosses, the siege, freed captives), the afterplay's story (its beats, Scout Wren, the fort's Hale and Mara, the seal decision and its epilogue) and the Wanderer's greeting. Not core: smalltalk, shops, gamblers, the fair's barkers, trainer and master Q&A, trade and heal chatter. A non-core line is a silent bubble; a test fails when a language folder holds a file outside the core.
+English and German are voiced in full. Every other voiced language ships only the **core**: 384 of 1630 lines (76 of them the girl hero's `__f` twins, limit 384), set in data/voice-core.json by id pattern plus an explicit list. Core: the hero's "Will you teach me?" and goodbye lines, the main quest decisions with their boss monologues (Goblin King, Krag, the Colossus core, the oracle, the dragon, the Arch-Demon's throne), the five endings, the story beats of Elder Mara, Captain Hale, Mayor Brenna, Madam Ash and the exiled Sovereign, the intro, the first visit's road teacher (Nettle) and the camp's thanks, every bark (bosses, the siege, freed captives), the afterplay's story (its beats, Scout Wren, the fort's Hale and Mara, the seal decision and its epilogue) and the Wanderer's greeting. Not core: smalltalk, shops, gamblers, the fair's barkers, trainer and master Q&A, trade and heal chatter. A non-core line is a silent bubble; a test fails when a language folder holds a file outside the core.
 Make them with `voice:gen --engine chatterbox --lang <code>` (then `--retry 2`); `voice:collect` builds jobs for the core lines only.
 Indonesian (id) and Vietnamese (vi) are not voiced: Chatterbox cannot speak them. pt-PT keeps English too.
 
 | Language | Core voiced | Core lines |
 | --- | --- | --- |
-| fr | 371 | 378 |
-| es | 376 | 378 |
-| ru | 374 | 378 |
-| ja | 372 | 378 |
-| pt | 369 | 378 |
-| zh | 378 | 378 |
+| fr | 377 | 384 |
+| es | 382 | 384 |
+| ru | 380 | 384 |
+| ja | 378 | 384 |
+| pt | 375 | 384 |
+| zh | 384 | 384 |
 
 ## Parked takes (decision 2026-10-18)
 
@@ -144,7 +144,7 @@ To widen a language beyond the core, change data/voice-core.json and settle the 
 
 Nothing: every line has its recording.
 
-## Every line (1624)
+## Every line (1630)
 
 | File | Who | Scene | English | EN |
 | --- | --- | --- | --- | --- |
@@ -1514,7 +1514,11 @@ Nothing: every line has its recording.
 | `dlg.bark.hero.king.1` | The hero (hero) | bark.hero | The Goblin King must be hiding here somewhere! | chatterbox |
 | `dlg.bark.hero.gnomes.1` | The hero (hero) | bark.hero | Maybe I can help some of the rebelling gnomes. | chatterbox |
 | `dlg.bark.hero.levelUp.1` | The hero (hero) | bark.hero | I got stronger! | chatterbox |
+| `dlg.bark.hero.introLeave.1` | The hero (hero) | bark.hero | Leave me alone! | chatterbox |
+| `dlg.bark.hero.introHit.1` | The hero (hero) | bark.hero | Aarghh! | chatterbox |
 | `dlg.bark.sbMasterAether.fight.1` | Professor Quint Sprocket (sbMasterAether) | bark.sbMasterAether | Fight me, Nightmare! | chatterbox |
+| `dlg.bark.sbMasterBeastcaller.introHelp.1` | Old Rowan Thistlefoot (sbMasterBeastcaller) | bark.sbMasterBeastcaller | Don't worry, peasant, I will defeat this monster! | chatterbox |
+| `dlg.bark.sbMasterBeastcaller.introSure.1` | Old Rowan Thistlefoot (sbMasterBeastcaller) | bark.sbMasterBeastcaller | Be rest assured! | chatterbox |
 | `dlg.bark.trainerPyro.help.1` | Ember Wren (pyroCry) | bark.trainerPyro | Help! Anybody! | chatterbox |
 | `dlg.bark.trainerPyro.clean.1` | Ember Wren (pyroCry) | bark.trainerPyro | Not a scratch! Show-off. | chatterbox |
 | `dlg.bark.sbMasterSoulwarden.help.1` | Warden Odalys Lanternlight (sbMasterSoulwarden) | bark.sbMasterSoulwarden | We were kidnapped! | chatterbox |
@@ -1754,6 +1758,8 @@ Nothing: every line has its recording.
 | `dlg.bark.hero.king.1__f` | The girl hero (heroine) | bark.hero | The Goblin King must be hiding here somewhere! | chatterbox |
 | `dlg.bark.hero.gnomes.1__f` | The girl hero (heroine) | bark.hero | Maybe I can help some of the rebelling gnomes. | chatterbox |
 | `dlg.bark.hero.levelUp.1__f` | The girl hero (heroine) | bark.hero | I got stronger! | chatterbox |
+| `dlg.bark.hero.introLeave.1__f` | The girl hero (heroine) | bark.hero | Leave me alone! | chatterbox |
+| `dlg.bark.hero.introHit.1__f` | The girl hero (heroine) | bark.hero | Aarghh! | chatterbox |
 | `ending.order.text__f` | The girl hero, telling the story (heroine) | ending | Banners of the Iron Order fly over the Dread Fortress. The roads are safe, the laws are many, and your name is carved above the gate. | chatterbox |
 | `ending.syndicate.text__f` | The girl hero, telling the story (heroine) | ending | The Syndicate rules from the shadows of the fortress. Nothing in the realm is forbidden any more. It is only expensive. | chatterbox |
 | `ending.circle.text__f` | The girl hero, telling the story (heroine) | ending | The Circle lights the fortress with captured void-fire. Wonders pour out of its gates, and no one asks what they cost. | chatterbox |

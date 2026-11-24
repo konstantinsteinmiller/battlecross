@@ -6311,11 +6311,12 @@ export default {
       }
     },
     bark: {
-      hero: { cage: { 1: 'Ĉu iu krias pri helpo?' }, hunt: { 1: 'Iu alia ankaŭ ĉasas tiun beston.' }, levelUp: { 1: 'Mi plifortiĝis!' }, king: { 1: "La Koboldreĝo certe kaŝas sin ie ĉi tie!" }, gnomes: { 1: "Eble mi povas helpi kelkajn el la ribelantaj gnomoj." } },
+      hero: { cage: { 1: 'Ĉu iu krias pri helpo?' }, hunt: { 1: 'Iu alia ankaŭ ĉasas tiun beston.' }, levelUp: { 1: 'Mi plifortiĝis!' }, king: { 1: "La Koboldreĝo certe kaŝas sin ie ĉi tie!" }, gnomes: { 1: "Eble mi povas helpi kelkajn el la ribelantaj gnomoj." }, introLeave: { 1: "Lasu min trankvila!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Helpon, ĉu iu!' }, clean: { 1: "Eĉ ne grataĵo! Fanfaronulo." } },
       sbMasterSoulwarden: { help: { 1: 'Ni estis kidnapitaj!' }, hit: { 1: "Aj! Atentu la barelojn!" } },
       sbMasterIronmonk: { help: { 1: 'Monstroj! Helpon!' }, cart: { 1: "Tenu vin forte!" } },
       sbMasterAether: { fight: { 1: 'Batalu kontraŭ mi, Koŝmaro!' } },
+      sbMasterBeastcaller: { introHelp: { 1: "Ne maltrankviliĝu, kamparano, mi venkos ĉi tiun monstron!" }, introSure: { 1: "Estu certa!" } },
       sphinx: {
         intro: { '1': "Respondu al mi, etulo, aŭ mia sablo entombigos vin." },
         riddle: { '1': "Enigmo do. Paŝu, kien mi montras, en tiu ordo." },

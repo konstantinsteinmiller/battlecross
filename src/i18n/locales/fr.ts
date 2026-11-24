@@ -6360,11 +6360,12 @@ export default {
       }
     },
     bark: {
-      hero: { cage: { 1: 'Quelqu’un crie à l’aide ?' }, hunt: { 1: 'Quelqu’un d’autre traque cette bête.' }, levelUp: { 1: 'Je suis devenu plus fort !' }, king: { 1: "Le Roi Gobelin doit se cacher quelque part par ici !" }, gnomes: { 1: "Je peux peut-être aider quelques-uns des gnomes rebelles." } },
+      hero: { cage: { 1: 'Quelqu’un crie à l’aide ?' }, hunt: { 1: 'Quelqu’un d’autre traque cette bête.' }, levelUp: { 1: 'Je suis devenu plus fort !' }, king: { 1: "Le Roi Gobelin doit se cacher quelque part par ici !" }, gnomes: { 1: "Je peux peut-être aider quelques-uns des gnomes rebelles." }, introLeave: { 1: "Laisse-moi tranquille !" }, introHit: { 1: "Aaargh !" } },
       trainerPyro: { help: { 1: 'À l’aide, quelqu’un !' }, clean: { 1: "Pas une égratignure ! Frimeur." } },
       sbMasterSoulwarden: { help: { 1: 'On nous a enlevés !' }, hit: { 1: "Aïe ! Attention aux tonneaux !" } },
       sbMasterIronmonk: { help: { 1: 'Des monstres ! Au secours !' }, cart: { 1: "Accroche-toi !" } },
       sbMasterAether: { fight: { 1: 'Affronte-moi, Cauchemar !' } },
+      sbMasterBeastcaller: { introHelp: { 1: "Ne t'inquiète pas, paysan, je vais vaincre ce monstre !" }, introSure: { 1: "Sois-en assuré !" } },
       sphinx: {
         intro: { '1': "Réponds-moi, petit, ou sois enseveli sous mon sable." },
         riddle: { '1': "Une énigme, donc. Marche là où je te montre, dans cet ordre." },

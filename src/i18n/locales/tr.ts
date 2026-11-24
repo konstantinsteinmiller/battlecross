@@ -6311,11 +6311,12 @@ export default {
       }
     },
     bark: {
-      hero: { cage: { 1: 'Biri yardım için mi bağırıyor?' }, hunt: { 1: 'O canavarı başka biri de avlıyor.' }, levelUp: { 1: 'Güçlendim!' }, king: { 1: "Goblin Kral burada bir yerlerde saklanıyor olmalı!" }, gnomes: { 1: "Belki isyan eden cücelerden bazılarına yardım edebilirim." } },
+      hero: { cage: { 1: 'Biri yardım için mi bağırıyor?' }, hunt: { 1: 'O canavarı başka biri de avlıyor.' }, levelUp: { 1: 'Güçlendim!' }, king: { 1: "Goblin Kral burada bir yerlerde saklanıyor olmalı!" }, gnomes: { 1: "Belki isyan eden cücelerden bazılarına yardım edebilirim." }, introLeave: { 1: "Beni rahat bırak!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'İmdat, kimse yok mu!' }, clean: { 1: "Bir çizik bile yok! Gösteriş meraklısı." } },
       sbMasterSoulwarden: { help: { 1: 'Kaçırıldık!' }, hit: { 1: "Ay! Fıçılara dikkat!" } },
       sbMasterIronmonk: { help: { 1: 'Canavarlar! İmdat!' }, cart: { 1: "Sıkı tutun!" } },
       sbMasterAether: { fight: { 1: 'Benimle dövüş, Kâbus!' } },
+      sbMasterBeastcaller: { introHelp: { 1: "Merak etme, köylü, bu canavarı ben yeneceğim!" }, introSure: { 1: "İçin rahat olsun!" } },
       sphinx: {
         intro: { '1': "Cevap ver bana küçük şey, yoksa kumuma gömülürsün." },
         riddle: { '1': "Öyleyse bir bilmece. Gösterdiğim yerlere, o sırayla bas." },

@@ -6391,11 +6391,12 @@ export default {
       }
     },
     bark: {
-      hero: { cage: { 1: 'Qualcuno sta gridando aiuto?' }, hunt: { 1: 'Qualcun altro sta dando la caccia a quella bestia.' }, levelUp: { 1: 'Sono diventato più forte!' }, king: { 1: "Il Re dei Goblin deve nascondersi qui da qualche parte!" }, gnomes: { 1: "Forse posso aiutare alcuni dei gnomi ribelli." } },
+      hero: { cage: { 1: 'Qualcuno sta gridando aiuto?' }, hunt: { 1: 'Qualcun altro sta dando la caccia a quella bestia.' }, levelUp: { 1: 'Sono diventato più forte!' }, king: { 1: "Il Re dei Goblin deve nascondersi qui da qualche parte!" }, gnomes: { 1: "Forse posso aiutare alcuni dei gnomi ribelli." }, introLeave: { 1: "Lasciami in pace!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Aiuto, c’è qualcuno?' }, clean: { 1: "Nemmeno un graffio! Sbruffone." } },
       sbMasterSoulwarden: { help: { 1: 'Siamo stati rapiti!' }, hit: { 1: "Ahi! Attento ai barili!" } },
       sbMasterIronmonk: { help: { 1: 'Mostri! Aiuto!' }, cart: { 1: "Tieniti forte!" } },
       sbMasterAether: { fight: { 1: 'Affrontami, Incubo!' } },
+      sbMasterBeastcaller: { introHelp: { 1: "Non temere, contadino, sconfiggerò questo mostro!" }, introSure: { 1: "Stanne certo!" } },
       sphinx: {
         intro: { '1': "Rispondimi, piccolo, o sarai sepolto nella mia sabbia." },
         riddle: { '1': "Un indovinello, allora. Calpesta dove ti mostro, in quell'ordine." },

@@ -6364,11 +6364,12 @@ export default {
       }
     },
     bark: {
-      hero: { cage: { 1: 'Alguém está a gritar por ajuda?' }, hunt: { 1: 'Mais alguém anda a caçar aquela besta.' }, levelUp: { 1: 'Fiquei mais forte!' }, king: { 1: "O Rei Goblin deve estar escondido por aqui!" }, gnomes: { 1: "Talvez eu possa ajudar alguns dos gnomos rebeldes." } },
+      hero: { cage: { 1: 'Alguém está a gritar por ajuda?' }, hunt: { 1: 'Mais alguém anda a caçar aquela besta.' }, levelUp: { 1: 'Fiquei mais forte!' }, king: { 1: "O Rei Goblin deve estar escondido por aqui!" }, gnomes: { 1: "Talvez eu possa ajudar alguns dos gnomos rebeldes." }, introLeave: { 1: "Deixa-me em paz!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Socorro, alguém!' }, clean: { 1: "Nem um arranhão! Exibido." } },
       sbMasterSoulwarden: { help: { 1: 'Fomos raptados!' }, hit: { 1: "Ai! Cuidado com os barris!" } },
       sbMasterIronmonk: { help: { 1: 'Monstros! Socorro!' }, cart: { 1: "Agarra-te bem!" } },
       sbMasterAether: { fight: { 1: 'Luta comigo, Pesadelo!' } },
+      sbMasterBeastcaller: { introHelp: { 1: "Não te preocupes, camponês, vou derrotar este monstro!" }, introSure: { 1: "Podes ter a certeza!" } },
       sphinx: {
         intro: { '1': "Responde-me, pequenino, ou sê enterrado na minha areia." },
         riddle: { '1': "Um enigma, então. Pisa onde eu mostrar, por essa ordem." },

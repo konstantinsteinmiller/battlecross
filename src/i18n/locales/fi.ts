@@ -6311,11 +6311,12 @@ export default {
       }
     },
     bark: {
-      hero: { cage: { 1: 'Huutaako joku apua?' }, hunt: { 1: 'Joku muukin metsästää tuota petoa.' }, levelUp: { 1: 'Vahvistuin!' }, king: { 1: "Hiisikuninkaan täytyy piileskellä täällä jossakin!" }, gnomes: { 1: "Ehkä voin auttaa joitakin kapinoivista kääpiöistä." } },
+      hero: { cage: { 1: 'Huutaako joku apua?' }, hunt: { 1: 'Joku muukin metsästää tuota petoa.' }, levelUp: { 1: 'Vahvistuin!' }, king: { 1: "Hiisikuninkaan täytyy piileskellä täällä jossakin!" }, gnomes: { 1: "Ehkä voin auttaa joitakin kapinoivista kääpiöistä." }, introLeave: { 1: "Jätä minut rauhaan!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Apua, joku!' }, clean: { 1: "Ei naarmuakaan! Ylpistelijä." } },
       sbMasterSoulwarden: { help: { 1: 'Meidät kidnapattiin!' }, hit: { 1: "Au! Varo tynnyreitä!" } },
       sbMasterIronmonk: { help: { 1: 'Hirviöitä! Apua!' }, cart: { 1: "Pidä kiinni!" } },
       sbMasterAether: { fight: { 1: 'Taistele minua vastaan, Painajainen!' } },
+      sbMasterBeastcaller: { introHelp: { 1: "Älä huoli, talonpoika, minä voitan tämän hirviön!" }, introSure: { 1: "Voit olla varma!" } },
       sphinx: {
         intro: { '1': "Vastaa minulle, pienokainen, tai hiekkani hautaa sinut." },
         riddle: { '1': "Arvoitus siis. Astu sinne, minne näytän, siinä järjestyksessä." },

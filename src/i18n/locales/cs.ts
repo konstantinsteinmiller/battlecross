@@ -6410,11 +6410,12 @@ export default {
       }
     },
     bark: {
-      hero: { cage: { 1: 'Volá tam někdo o pomoc?' }, hunt: { 1: 'Tu bestii loví ještě někdo jiný.' }, levelUp: { 1: 'Zesílil jsem!' }, king: { 1: "Goblinský král se tu musí někde skrývat!" }, gnomes: { 1: "Možná můžu pomoct některým vzbouřeným skřítkům." } },
+      hero: { cage: { 1: 'Volá tam někdo o pomoc?' }, hunt: { 1: 'Tu bestii loví ještě někdo jiný.' }, levelUp: { 1: 'Zesílil jsem!' }, king: { 1: "Goblinský král se tu musí někde skrývat!" }, gnomes: { 1: "Možná můžu pomoct některým vzbouřeným skřítkům." }, introLeave: { 1: "Nech mě být!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Pomoc, je tu někdo!' }, clean: { 1: "Ani škrábnutí! Chvástal." } },
       sbMasterSoulwarden: { help: { 1: 'Byli jsme unesení!' }, hit: { 1: "Au! Pozor na sudy!" } },
       sbMasterIronmonk: { help: { 1: 'Příšery! Pomoc!' }, cart: { 1: "Drž se pevně!" } },
       sbMasterAether: { fight: { 1: 'Bojuj se mnou, Noční můro!' } },
+      sbMasterBeastcaller: { introHelp: { 1: "Neboj se, sedláku, tohle monstrum porazím!" }, introSure: { 1: "Buď si jistý!" } },
       sphinx: {
         intro: { '1': "Odpověz mi, maličký, nebo tě pohřbí můj písek." },
         riddle: { '1': "Tedy hádanka. Šlápni tam, kam ukážu, v tomto pořadí." },

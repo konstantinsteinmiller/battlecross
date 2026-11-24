@@ -6311,11 +6311,12 @@ export default {
       }
     },
     bark: {
-      hero: { cage: { 1: '누가 도와달라고 소리치고 있나?' }, hunt: { 1: '저 짐승을 쫓는 사람이 또 있구나.' }, levelUp: { 1: '더 강해졌어!' }, king: { 1: "고블린 왕이 이 근처 어딘가에 숨어 있을 거야!" }, gnomes: { 1: "반란을 일으킨 노움들을 좀 도울 수 있을지도 몰라." } },
+      hero: { cage: { 1: '누가 도와달라고 소리치고 있나?' }, hunt: { 1: '저 짐승을 쫓는 사람이 또 있구나.' }, levelUp: { 1: '더 강해졌어!' }, king: { 1: "고블린 왕이 이 근처 어딘가에 숨어 있을 거야!" }, gnomes: { 1: "반란을 일으킨 노움들을 좀 도울 수 있을지도 몰라." }, introLeave: { 1: "날 내버려 둬!" }, introHit: { 1: "으아악!" } },
       trainerPyro: { help: { 1: '도와주세요, 아무나!' }, clean: { 1: "흠집 하나 없네! 잘난 척하기는." } },
       sbMasterSoulwarden: { help: { 1: '우리는 납치당했어요!' }, hit: { 1: "아야! 통을 조심해!" } },
       sbMasterIronmonk: { help: { 1: '괴물이에요! 도와줘요!' }, cart: { 1: "꽉 잡아!" } },
       sbMasterAether: { fight: { 1: '덤벼라, 나이트메어!' } },
+      sbMasterBeastcaller: { introHelp: { 1: "걱정 마라, 농부여, 이 괴물은 내가 처치하마!" }, introSure: { 1: "안심해라!" } },
       sphinx: {
         intro: { '1': "대답하거라, 작은 것아. 아니면 내 모래에 묻히리라." },
         riddle: { '1': "그럼 수수께끼다. 내가 보여 주는 곳을, 그 순서대로 밟아라." },

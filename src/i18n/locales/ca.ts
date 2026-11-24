@@ -6358,11 +6358,12 @@ export default {
       }
     },
     bark: {
-      hero: { cage: { 1: 'Algú crida demanant ajuda?' }, hunt: { 1: 'Algú altre també caça aquesta bèstia.' }, levelUp: { 1: "M'he fet més fort!" }, king: { 1: "El Rei Goblin deu estar amagat per aquí!" }, gnomes: { 1: "Potser puc ajudar alguns dels gnoms rebels." } },
+      hero: { cage: { 1: 'Algú crida demanant ajuda?' }, hunt: { 1: 'Algú altre també caça aquesta bèstia.' }, levelUp: { 1: "M'he fet més fort!" }, king: { 1: "El Rei Goblin deu estar amagat per aquí!" }, gnomes: { 1: "Potser puc ajudar alguns dels gnoms rebels." }, introLeave: { 1: "Deixa'm en pau!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Ajuda, algú!' }, clean: { 1: "Ni una rascada! Presumit." } },
       sbMasterSoulwarden: { help: { 1: 'Ens han segrestat!' }, hit: { 1: "Ai! Compte amb els barrils!" } },
       sbMasterIronmonk: { help: { 1: 'Monstres! Ajuda!' }, cart: { 1: "Agafa't fort!" } },
       sbMasterAether: { fight: { 1: 'Lluita amb mi, Malson!' } },
+      sbMasterBeastcaller: { introHelp: { 1: "No et preocupis, pagès, derrotaré aquest monstre!" }, introSure: { 1: "Pots estar-ne segur!" } },
       sphinx: {
         intro: { '1': "Respon-me, petit, o la meva sorra t'enterrarà." },
         riddle: { '1': "Un endevinall, doncs. Trepitja on t'indiqui, en aquest ordre." },

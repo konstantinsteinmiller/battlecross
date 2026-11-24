@@ -6322,11 +6322,12 @@ export default {
       }
     },
     bark: {
-      hero: { cage: { 1: 'Schreeuwt daar iemand om hulp?' }, hunt: { 1: 'Iemand anders jaagt ook op dat beest.' }, levelUp: { 1: 'Ik ben sterker geworden!' }, king: { 1: "De Goblinkoning moet zich hier ergens verstoppen!" }, gnomes: { 1: "Misschien kan ik een paar van de opstandige gnomen helpen." } },
+      hero: { cage: { 1: 'Schreeuwt daar iemand om hulp?' }, hunt: { 1: 'Iemand anders jaagt ook op dat beest.' }, levelUp: { 1: 'Ik ben sterker geworden!' }, king: { 1: "De Goblinkoning moet zich hier ergens verstoppen!" }, gnomes: { 1: "Misschien kan ik een paar van de opstandige gnomen helpen." }, introLeave: { 1: "Laat me met rust!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Help, is daar iemand!' }, clean: { 1: "Geen schrammetje! Opschepper." } },
       sbMasterSoulwarden: { help: { 1: 'We zijn ontvoerd!' }, hit: { 1: "Au! Pas op voor de vaten!" } },
       sbMasterIronmonk: { help: { 1: 'Monsters! Help!' }, cart: { 1: "Hou je vast!" } },
       sbMasterAether: { fight: { 1: 'Vecht tegen me, Nachtmerrie!' } },
+      sbMasterBeastcaller: { introHelp: { 1: "Maak je geen zorgen, boer, ik versla dit monster!" }, introSure: { 1: "Wees gerust!" } },
       sphinx: {
         intro: { '1': "Antwoord me, kleintje, of word begraven in mijn zand." },
         riddle: { '1': "Een raadsel dan. Stap waar ik het toon, in die volgorde." },

@@ -3880,11 +3880,12 @@ export default {
       }
     },
     'bark': {
-      'hero': { 'cage': { '1': 'Is there somebody screaming for help?' }, 'hunt': { '1': 'Someone else is hunting that beast.' }, 'levelUp': { '1': 'I got stronger!' }, 'king': { '1': "The Goblin King must be hiding here somewhere!" }, 'gnomes': { '1': "Maybe I can help some of the rebelling gnomes." } },
+      'hero': { 'cage': { '1': 'Is there somebody screaming for help?' }, 'hunt': { '1': 'Someone else is hunting that beast.' }, 'levelUp': { '1': 'I got stronger!' }, 'king': { '1': "The Goblin King must be hiding here somewhere!" }, 'gnomes': { '1': "Maybe I can help some of the rebelling gnomes." }, 'introLeave': { '1': "Leave me alone!" }, 'introHit': { '1': "Aarghh!" } },
       'trainerPyro': { 'help': { '1': 'Help! Anybody!' }, 'clean': { '1': "Not a scratch! Show-off." } },
       'sbMasterSoulwarden': { 'help': { '1': 'We were kidnapped!' }, 'hit': { '1': "Ouch! Watch the barrels!" } },
       'sbMasterIronmonk': { 'help': { '1': 'Monsters! Help!' }, 'cart': { '1': "Hold on tight!" } },
       'sbMasterAether': { 'fight': { '1': 'Fight me, Nightmare!' } },
+      'sbMasterBeastcaller': { 'introHelp': { '1': "Don't worry, peasant, I will defeat this monster!" }, 'introSure': { '1': "Be rest assured!" } },
       sphinx: {
         intro: { '1': "Answer me, little one, or be buried in my sand." },
         riddle: { '1': "A riddle, then. Step where I show you, in that order." },

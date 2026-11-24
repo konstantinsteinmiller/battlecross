@@ -42,7 +42,10 @@ const heroThought: ConversationDef = {
     { id: 'hunt', lines: [{ id: 'dlg.bark.hero.hunt.1', by: 'hero', emotion: 'neutral' }] },
     { id: 'king', lines: [{ id: 'dlg.bark.hero.king.1', by: 'hero', emotion: 'neutral' }] },
     { id: 'gnomes', lines: [{ id: 'dlg.bark.hero.gnomes.1', by: 'hero', emotion: 'warm' }] },
-    { id: 'levelUp', lines: [{ id: 'dlg.bark.hero.levelUp.1', by: 'hero', emotion: 'warm' }] }
+    { id: 'levelUp', lines: [{ id: 'dlg.bark.hero.levelUp.1', by: 'hero', emotion: 'warm' }] },
+    // The intro film: the hero in the snow before the drake, and the cry as its second fireball finds him (`intro/script.ts` INTRO_BARKS).
+    { id: 'introLeave', lines: [{ id: 'dlg.bark.hero.introLeave.1', by: 'hero', emotion: 'angry' }] },
+    { id: 'introHit', lines: [{ id: 'dlg.bark.hero.introHit.1', by: 'hero', emotion: 'shout' }] }
   ],
   nodes: {},
   back: {},
@@ -55,9 +58,13 @@ const heroThought: ConversationDef = {
  */
 const gunslinger = freed('sbMasterAether', 'cameoGunslinger', 'shout', ['fight'])
 
+/** The intro film's beast caller (Rowan Thistlefoot, mythic gear) lands beside the fallen hero and says two lines (`intro/script.ts`). */
+const introBeast = freed('sbMasterBeastcaller', 'sbMasterBeastcaller', 'proud', ['introHelp', 'introSure'])
+
 export const CAPTIVE_BARKS: readonly ConversationDef[] = [
   heroThought,
   gunslinger,
+  introBeast,
   freed('trainerPyro', 'trainerPyro', 'excited', ['help', 'clean'], 'pyroCry'),
   freed('sbMasterSoulwarden', 'sbMasterSoulwarden', 'grave', ['help', 'hit']),
   freed('sbMasterIronmonk', 'sbMasterIronmonk', 'excited', ['help', 'cart']),
