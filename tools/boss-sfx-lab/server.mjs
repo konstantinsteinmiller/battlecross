@@ -84,7 +84,7 @@ const serve = (res, file) => {
 }
 const inside = (root, p) => { const f = normalize(join(root, p)); return f.startsWith(root + sep) ? f : null }
 
-createServer(async (req, res) => {
+const server = createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x')
   const p = decodeURIComponent(url.pathname)
   if (req.method === 'GET' && p === '/api/state') return json(res, 200, state())
@@ -118,4 +118,12 @@ createServer(async (req, res) => {
     if (p.startsWith(pre)) { const f = inside(root, p.slice(pre.length)); return f ? serve(res, f) : (res.writeHead(400), res.end()) }
   }
   res.writeHead(404); res.end('not found')
-}).listen(PORT, '127.0.0.1', () => console.log(`${CFG.meta.title} report  http://127.0.0.1:${PORT}/`))
+})
+server.on('error', (e) => {
+  if (e.code === 'EADDRINUSE') {
+    console.error(`Port ${PORT} is taken: the report is probably already running at http://127.0.0.1:${PORT}/ (open it), or set BOSS_SFX_PORT to another port.`)
+    process.exit(1)
+  }
+  throw e
+})
+server.listen(PORT, '127.0.0.1', () => console.log(`${CFG.meta.title} report  http://127.0.0.1:${PORT}/`))
