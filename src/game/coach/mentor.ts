@@ -3,6 +3,7 @@ import { ENEMY_BY_ID } from '../data/enemies'
 import { CELL, isSolidAt, nearestOpen } from '../sim/grid'
 import { face, setGoal, walk } from '../sim/actors'
 import { mulberry32 } from '../sim/rng'
+import { heroPastDummy } from './dummy'
 import { plainStats } from '../sim/stats'
 import type { Sim } from '../sim/world'
 import type { Unit } from '../sim/types'
@@ -170,6 +171,8 @@ export const stepMentor = (sim: Sim, dt: number): MentorBeat | null => {
       return s.beat
     }
     if (!sim.groups[0]?.cleared || sim.ended || !hero.alive) return null
+    // Not before the hero is past the training dummy's line: she comes to a hero who has walked on, not one still at the start.
+    if (!heroPastDummy(sim)) return null
     s.t += dt
     if (s.t < MENTOR_DELAY) return null
     const spot = placeOf(sim)

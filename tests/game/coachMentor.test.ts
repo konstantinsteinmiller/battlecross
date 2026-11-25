@@ -14,6 +14,7 @@ import { conversationOf } from '@/game/data/dialogs'
 import { DialogRunner } from '@/game/dialog/runner'
 import type { DialogHost, DialogWorld } from '@/game/dialog/types'
 import { MENTOR_DELAY, MENTOR_ENTRY, armMentor, mentorBeat, mentorCue, mentorUnit, stepMentor, syncHeroSkills } from '@/game/coach/mentor'
+import { spawnDummy } from '@/game/coach/dummy'
 import { nextGoal, type GoalCtx } from '@/game/coach/goal'
 import { objectiveOf } from '@/game/coach/world'
 import { learnBlock, learnSkill, lesson, profile, skillCost } from '@/game/state/profile'
@@ -79,6 +80,28 @@ describe('the road teacher: when she comes', () => {
     expect(mentorUnit(sim)).toBeNull()
     for (let t = 0; t < 0.6; t += DT) tick(sim, plan)
     expect(mentorUnit(sim)).not.toBeNull()
+  })
+})
+
+describe('the road teacher: not before the hero is past the training dummy', () => {
+  it('waits while the hero is still level with or behind the dummy, comes once he has walked past its line', () => {
+    for (const seed of SEEDS) {
+      const { sim, plan } = visit(seed)
+      const d = plan.dummy
+      if (!d) continue
+      spawnDummy(sim, plan)
+      const dir = plan.start.z >= d.z ? 1 : -1
+      for (const u of sim.units) if (u.team === 1 && u.group === 0) { u.hp = 0; u.alive = false }
+      // Back at the dummy's line: the pack is down, and she does not come.
+      sim.hero.unit.x = sim.hero.unit.px = d.x
+      sim.hero.unit.z = sim.hero.unit.pz = d.z + dir * 0.5
+      for (let i = 0; i < 30 * 5; i++) tick(sim, plan)
+      expect(mentorUnit(sim), `#${seed} waits`).toBeNull()
+      // Past it: she comes after her beat.
+      sim.hero.unit.z = sim.hero.unit.pz = d.z - dir * 1.5
+      for (let i = 0; i < 30 * 3; i++) tick(sim, plan)
+      expect(mentorUnit(sim), `#${seed} comes`).not.toBeNull()
+    }
   })
 })
 

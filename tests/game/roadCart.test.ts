@@ -6,7 +6,7 @@ import { generateZone, type ZonePlan } from '@/game/sim/zoneGen'
 import { applyPlan, populateZone } from '@/game/sim/director'
 import { referenceBuild } from '@/game/sim/bot'
 import { OPENING, ZONES } from '@/game/data/zones'
-import { ALT_AMBUSH_SECTION, ALT_GAP, CART_NOOK_CELLS, CART_REACH, PURSE_GOLD, TRAP_BAIT } from '@/game/data/altTutorial'
+import { ALT_AMBUSH_SECTION, ALT_GAP, CART_HALF_Z, CART_NOOK_CELLS, CART_TOUCH, PURSE_GOLD, TRAP_BAIT } from '@/game/data/altTutorial'
 import { CELL, isSolidAt } from '@/game/sim/grid'
 import { cartMayMove, cartX } from '@/game/sim/corridor'
 import { captureBaseline, restoreSim, snapshotSim } from '@/game/sim/snapshot'
@@ -124,13 +124,17 @@ describe('the long road after the ambush', () => {
     put(sim, c.x, c.z + 12)
     run(sim, plan, 0.5)
     expect(c.moving).toBe(false)
+    // Close but not leaning on it (a body's length off): it waits for him to walk up.
+    put(sim, c.x, c.z + CART_HALF_Z + CART_TOUCH + 1.2)
+    run(sim, plan, 0.5)
+    expect(c.moving).toBe(false)
     // The ambush sprung with raiders alive: near, the cart stays.
     const g = sim.groups[ALT_AMBUSH_SECTION - 1]!
     expect(g.ambush).toBeTruthy()
     g.ambush!.sprung = true
     const ids = [0, 1, 2].map(k => { const u = spawnEnemy(sim, 'banditRaider', c.x + k, c.z + 12, g.id)!; u.awake = true; g.members.push(u.id); return u.id })
     expect(cartMayMove(sim)).toBe(false)
-    put(sim, c.x, c.z + CART_REACH - 1)
+    put(sim, c.x, c.z + CART_HALF_Z + 0.5)
     run(sim, plan, 0.5)
     expect(c.moving).toBe(false)
     expect(c.t).toBe(0)
@@ -138,7 +142,7 @@ describe('the long road after the ambush', () => {
     for (const id of ids) kill(sim, sim.get(id)!, sim.hero.unit)
     expect(cartMayMove(sim)).toBe(true)
     const seen: SimEvent[] = []
-    put(sim, c.x, c.z + CART_REACH - 1)
+    put(sim, c.x, c.z + CART_HALF_Z + 0.5)
     run(sim, plan, 0.3, seen)
     expect(c.moving).toBe(true)
     expect(seen.some(e => e.t === 'cart' && e.id === 'move')).toBe(true)
@@ -157,7 +161,7 @@ describe('the long road after the ambush', () => {
     const { sim, plan } = start(7)
     const c = sim.cart!
     expect(cartMayMove(sim)).toBe(true)
-    put(sim, c.x, c.z + CART_REACH - 1)
+    put(sim, c.x, c.z + CART_HALF_Z + 0.5)
     run(sim, plan, 3)
     expect(c.open).toBe(true)
   })
@@ -168,7 +172,7 @@ describe('the long road after the ambush', () => {
     const p = plan.purses![0]!
     put(sim, p.x, p.z)
     run(sim, plan, 0.2)
-    put(sim, sim.cart!.x, sim.cart!.z + CART_REACH - 1)
+    put(sim, sim.cart!.x, sim.cart!.z + CART_HALF_Z + 0.5)
     run(sim, plan, 3)
     expect(sim.cart!.open).toBe(true)
     const snap = JSON.parse(JSON.stringify(snapshotSim(sim, base)))

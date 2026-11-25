@@ -1,4 +1,4 @@
-import { CART_REACH, CART_SLIDE_S } from '../data/altTutorial'
+import { CART_HALF_X, CART_HALF_Z, CART_SLIDE_S, CART_TOUCH } from '../data/altTutorial'
 import { PICK_REACH } from './herbs'
 import { openDoor } from './interact'
 import type { Sim } from './world'
@@ -49,6 +49,13 @@ export const cartMayMove = (sim: Sim): boolean => {
   return true
 }
 
+/** The hero at (x, z) is leaning on the cart: within `CART_TOUCH` of its body (a walked-up-to hero, not one merely near). */
+export const cartTouched = (c: CartPlan, x: number, z: number): boolean => {
+  const dx = Math.max(0, Math.abs(x - c.x) - CART_HALF_X)
+  const dz = Math.max(0, Math.abs(z - c.z) - CART_HALF_Z)
+  return Math.hypot(dx, dz) <= CART_TOUCH
+}
+
 /** Where the cart's middle is now (m): on its way to the niche. */
 export const cartX = (c: CartState): number => {
   const u = Math.max(0, Math.min(1, c.t))
@@ -69,7 +76,7 @@ export const stepCorridor = (sim: Sim, dt: number): void => {
   const c = sim.cart
   if (!c || c.open) return
   if (!c.moving) {
-    if (!h?.alive || Math.hypot(h.x - c.x, h.z - c.z) > CART_REACH || !cartMayMove(sim)) return
+    if (!h?.alive || !cartTouched(c, h.x, h.z) || !cartMayMove(sim)) return
     c.moving = true
     sim.emit({ t: 'cart', id: 'move', x: c.x, z: c.z })
     return

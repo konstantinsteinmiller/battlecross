@@ -37,6 +37,8 @@ interface DummyState {
   /** The coins have been paid. */
   paid: boolean
   beat: DummyBeat
+  /** Which way the hero began from its post along z (+1: from greater z, so "past" is smaller z). */
+  side: 1 | -1
 }
 
 const states = new WeakMap<Sim, DummyState>()
@@ -55,8 +57,18 @@ export const spawnDummy = (sim: Sim, plan: ZonePlan): Unit | null => {
     // It faces the hero's way in, so the painted target is seen.
     s: plainStats({ hp, dmg: 0, speed: 0 }), facing: Math.atan2(plan.start.x - at.x, plan.start.z - at.z)
   })
-  states.set(sim, { id: u.id, x: u.x, z: u.z, paid: false, beat: 'on' })
+  states.set(sim, { id: u.id, x: u.x, z: u.z, paid: false, beat: 'on', side: plan.start.z >= at.z ? 1 : -1 })
   return u
+}
+
+/**
+ * The hero has walked past the dummy's line (the horizontal line across the screen through its post, seen from where he began):
+ * the road teacher waits for this before she comes (`mentor.ts`). True when there is no dummy in the visit.
+ */
+export const heroPastDummy = (sim: Sim): boolean => {
+  const s = states.get(sim)
+  if (!s) return true
+  return (sim.hero.unit.z - s.z) * s.side < 0
 }
 
 /** The dummy of this visit, while it stands. */

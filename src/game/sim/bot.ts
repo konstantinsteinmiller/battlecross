@@ -1,5 +1,5 @@
 import { gateGoal } from './gate'
-import { CART_REACH } from '../data/altTutorial'
+import { CART_HALF_Z } from '../data/altTutorial'
 import { startAttrs, ATTRS, type Attr, type AttrBlock } from '../data/attributes'
 import { POINTS_PER_LEVEL } from '../data/attributes'
 import { ACTIVE_SLOTS, CLASSES, PASSIVE_SLOTS, PRESTIGE_SKILLS, SKILLS, SKILL_BY_ID, meetsSkill, type ClassId } from '../data/skills'
@@ -212,7 +212,7 @@ export const botThink = (sim: Sim, explore = false): void => {
     const cart = sim.cart
     if (next && cart && !cart.open && next.z < cart.z) {
       const cx = cart.x
-      const cz = cart.z + CART_REACH * 0.8
+      const cz = cart.z + CART_HALF_Z + 0.45
       if (Math.hypot(cx - u.x, cz - u.z) > 0.6 && (h.order.kind !== 'move' || Math.hypot(h.order.x - cx, h.order.z - cz) > 0.3)) orderMove(sim, cx, cz)
       return
     }

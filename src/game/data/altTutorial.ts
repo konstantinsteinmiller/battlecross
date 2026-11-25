@@ -33,8 +33,14 @@ export const ALT_AMBUSH_KINDS: readonly string[] = ['banditRaider', 'banditRaide
 export const ALT_GAP = 24
 /** The coins in the leather purse that lies on that road. */
 export const PURSE_GOLD = 50
-/** The hero this near the cart (m, from its middle) makes it slide aside, once the raiders are down; and how long it takes (s). */
-export const CART_REACH = 3.6
+/**
+ * The cart waits until the hero walks up to it and leans on it: he is within `CART_TOUCH` metres of its body (a box of
+ * `CART_HALF_X` by `CART_HALF_Z` round its middle: three cells by two), once the raiders are down. Then it slides aside to the
+ * left, into the open niche, in `CART_SLIDE_S` seconds.
+ */
+export const CART_HALF_X = 2.25
+export const CART_HALF_Z = 1.5
+export const CART_TOUCH = 0.75
 export const CART_SLIDE_S = 1.8
 /** The niche cut beside the cart for it to slide into: as many cells as the road is wide (the cart lies across it). */
 export const CART_NOOK_CELLS = 3
