@@ -11,64 +11,94 @@ import { daze, move, warn } from './kit'
 /**
  * ─── The Bore Mole (the Smugglers' Undercroft, #251) ─────────────────────────
  *
- * A mole the size of a wagon, a steel drill on its forehead and razor claws. Three moves, in turn:
+ * A mole the size of a wagon, a steel drill on its forehead and razor claws. Three moves, no walking up to the hero (it never charges or
+ * chases: what it does, it does from where it stands):
  *
  *   drills   a cone of five bore heads (seven below half health), the middle one on the hero's own spot when it lands: step out of the fan
- *   dive     it sinks into the floor, a mound running under the stone toward the hero; the last moment the place shows on the floor and it
- *            comes up there with the drill first (a wide blow). It lies open a moment after: that is the window to hit it
- *   slam     it pounds the ground at the hero's feet: a quarter second later, whoever stands there is shut in a ring of stone for three
- *            seconds, and the mole is already under the floor: the dive comes up in the middle of the cage
+ *   dive     it points the drill at the floor and bores a hole, goes in head first (the hole stays open three seconds, with its cracks), a mound
+ *            running under the stone toward the hero; the last moment the place shows on the floor, a second hole breaks open there, and
+ *            it comes up out of it drill first (a wide blow). It lies open a moment after: that is the window to hit it
+ *   cage     it pounds the ground: a second later, whoever stands in the circle is shut in a ring of stone for three seconds, and the mole is
+ *            already under the floor: the dive comes up in the middle of the cage. A hero who runs from it is not let off: the pound finds
+ *            him far off too (a crack runs across the ground to his feet), and the dive follows whether it caught him or not
  *
- * Roll out of the slam's circle and there is no cage.
+ * Roll out of the cage's circle and there is no cage.
  */
 
 interface MoleState {
-  /** Under the floor: 'dig' (running toward the hero), 'lock' (the spot is shown), '' (up). */
-  stage: '' | 'dig' | 'lock'
+  /** Under the floor: 'bore' (drilling in), 'dig' (running toward the hero), 'lock' (the spot is shown), 'up' (coming up), '' (up and about). */
+  stage: '' | 'bore' | 'dig' | 'lock' | 'up'
   t: number
   tx: number
   tz: number
-  /** A slam that caught him: seconds until the dive that follows it (0: none coming). */
+  /** Where the hole it goes in by is, and where it was when it began. */
+  hx: number
+  hz: number
+  sx: number
+  sz: number
+  /** A cage that caught him, or a pound from afar: seconds until the dive that follows it (0: none coming). */
   follow: number
   mound: number
+  /** The pound in flight is the far one (the dive follows it either way). */
+  far: boolean
 }
 const states = new WeakMap<BossState, MoleState>()
 const state = (b: BossState): MoleState => {
   let s = states.get(b)
-  if (!s) { s = { stage: '', t: 0, tx: 0, tz: 0, follow: 0, mound: 0 }; states.set(b, s) }
+  if (!s) { s = { stage: '', t: 0, tx: 0, tz: 0, hx: 0, hz: 0, sx: 0, sz: 0, follow: 0, mound: 0, far: false }; states.set(b, s) }
   return s
 }
 
 const COLOR = '#9a8aa0'
 const open2: [number, number] = [0, 0]
-/** How long the dive takes to sink in, and to come up (s). */
-const SINK_S = 0.35
+/** How far in front of it the hole is bored (m), and how steeply it noses down going in (rad). */
+const HEAD_REACH = 1.9
+const NOSE_DOWN = 1.32
+const NOSE_UP = -1.3
+const easeOut = (k: number): number => 1 - (1 - k) * (1 - k)
+const ease = (k: number): number => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k))
 
 const aimAt = (u: Unit, x: number, z: number): number => Math.atan2(x - u.x, z - u.z)
 
-/** Under it goes: out of reach, a burst of rock where it was. */
+/** The body's pitch for the picture (+: nose down). */
+const pose = (u: Unit, pitch: number): void => { u.stunt = pitch ? { lift: 0, flip: 0, pitch } : undefined }
+
+/** A hole breaks open in the floor for `MOLE.dive.hole` seconds. */
+const hole = (sim: Sim, x: number, z: number): void => {
+  sim.emit({ t: 'fx', id: 'hole', x, z, r: MOLE.dive.holeR, dur: MOLE.dive.hole, sfx: '-' })
+}
+
+/** The dive begins: it faces the hero, points the drill at the floor and bores. */
 const dive = (sim: Sim, u: Unit, s: MoleState, tgt: Unit | null): void => {
   const b = u.boss!
-  s.stage = 'dig'
+  s.stage = 'bore'
   s.t = 0
   s.mound = 0
   s.tx = tgt?.x ?? u.x
   s.tz = tgt?.z ?? u.z
+  if (tgt) u.facing = aimAt(u, tgt.x, tgt.z)
+  s.sx = u.x
+  s.sz = u.z
+  // The hole is bored a body's length in front of it (on its own spot where the floor in front is rock).
+  let hx = u.x + Math.sin(u.facing) * HEAD_REACH
+  let hz = u.z + Math.cos(u.facing) * HEAD_REACH
+  if (isSolidAt(sim.grid, hx, hz)) { hx = u.x; hz = u.z }
+  s.hx = hx
+  s.hz = hz
   b.mode = 'air'
   b.modeT = 0
   u.action = null
   u.anim = 'idle'
   applyStatus(sim, u, 'invulnerable', 99, 1, u, { quiet: true })
-  sim.emit({ t: 'fx', id: 'burst:rock', x: u.x, z: u.z, r: 2.4, color: COLOR, sfx: 'rockfall' })
-  sim.emit({ t: 'fx', id: 'quake', x: u.x, z: u.z, r: 3.2, color: COLOR, sfx: 'drillRun' })
+  hole(sim, hx, hz)
+  sim.emit({ t: 'fx', id: 'burst:rock', x: hx, z: hz, r: 2.2, color: COLOR, sfx: 'drillWind' })
 }
 
-/** Up it comes under the shown spot: the blow, then it lies open. */
+/** Up it comes under the shown place, drill first: the blow lands as it breaks out, then it lies open. */
 const rise = (sim: Sim, u: Unit, s: MoleState): void => {
   const b = u.boss!
-  s.stage = ''
-  b.alt = 0
-  b.mode = ''
+  s.stage = 'up'
+  s.t = 0
   removeStatus(u, 'invulnerable')
   u.x = u.px = s.tx
   u.z = u.pz = s.tz
@@ -80,7 +110,6 @@ const rise = (sim: Sim, u: Unit, s: MoleState): void => {
     knockback(h, s.tx, s.tz, 9)
   }
   b.cd.dive = b.phase >= 2 ? 8 : 11
-  daze(sim, u, MOLE.dive.open, 0.5)
 }
 
 /** The stone cage: a ring of spires two cells out round the cell the hero stands in, for `hold` seconds. */
@@ -104,12 +133,13 @@ const cage = (sim: Sim, x: number, z: number): void => {
 
 const boreMole: BossScript = {
   phases: [0.5],
-  // It opens with the drills; the slam and the dive come after a few seconds.
+  // It opens with the drills; the cage and the dive come after a few seconds.
   arena(_sim, u) {
     const b = u.boss!
     b.cd.volley = 0
     b.cd.slam = 5
     b.cd.dive = 8
+    b.cd.run = 4
   },
   // Half way it is angrier: the cone is wider and denser, the dive comes sooner.
   onPhase(sim, u, phase) {
@@ -119,69 +149,111 @@ const boreMole: BossScript = {
   },
   tick(sim, u, dt) {
     const s = state(u.boss!)
-    // The dive that follows a cage: it goes under a moment after the slam landed.
+    // The dive that follows a pound: it goes down a moment after the stone has risen.
     if (s.follow > 0 && u.alive) {
       s.follow -= dt
       if (s.follow <= 0 && !s.stage) dive(sim, u, s, sim.hero.unit)
     }
   },
-  /** Under the floor: running to the hero, then the place shown, then up. */
+  /** Under the floor: boring in, running to the hero, the place shown, then up. */
   air(sim, u, dt) {
     const b = u.boss!
     const s = state(b)
-    if (!s.stage) { b.mode = ''; b.alt = 0; return false }
+    if (!s.stage) { b.mode = ''; b.alt = 0; pose(u, 0); return false }
     s.t += dt
-    // Sinking in, and rising at the end.
-    b.alt = s.t < SINK_S ? MOLE.dive.sink * (s.t / SINK_S) : MOLE.dive.sink
     const h = sim.hero.unit
-    const dig = MOLE.dive.under - MOLE.dive.lock
+    const D = MOLE.dive
+    if (s.stage === 'bore') {
+      // The drill goes down first: the nose tips toward the floor, the body slides forward into the hole and out of sight.
+      const k = s.t / D.bore
+      pose(u, NOSE_DOWN * ease(k / 0.65))
+      const into = ease((k - 0.3) / 0.7)
+      b.alt = D.sink * into
+      u.x = u.px = s.sx + (s.hx - s.sx) * into
+      u.z = u.pz = s.sz + (s.hz - s.sz) * into
+      s.mound -= dt
+      if (s.mound <= 0) {
+        s.mound = 0.09
+        sim.emit({ t: 'fx', id: 'burst:rock', x: s.hx, z: s.hz, r: 0.9, color: COLOR, sfx: '-' })
+      }
+      if (s.t >= D.bore) {
+        s.stage = 'dig'
+        s.t = 0
+        s.mound = 0
+        pose(u, 0)
+        // Off it goes under the stone, boring.
+        sim.emit({ t: 'fx', id: 'burst:rock', x: u.x, z: u.z, r: 1.6, color: COLOR, sfx: 'drillRun' })
+      }
+      return true
+    }
+    b.alt = D.sink
     if (s.stage === 'dig') {
       // Toward where he stands now, through the rock: the mound shows the way.
       const dx = h.x - u.x
       const dz = h.z - u.z
       const d = Math.hypot(dx, dz) || 1
-      const step = Math.min(d, MOLE.dive.speed * dt)
+      const step = Math.min(d, D.speed * dt)
       u.x = u.px = u.x + (dx / d) * step
       u.z = u.pz = u.z + (dz / d) * step
       s.mound -= dt
       if (s.mound <= 0) {
-        s.mound = 0.22
+        s.mound = 0.2
         sim.emit({ t: 'fx', id: 'burst:rock', x: u.x, z: u.z, r: 0.9, color: COLOR, sfx: '-' })
       }
-      if (s.t >= dig) {
-        // Its place is fixed here, and shown on the floor.
+      if (s.t >= D.under - D.bore - D.lock) {
+        // Its place is fixed here, and shown on the floor: a second hole breaks open there.
         s.stage = 'lock'
+        s.t = 0
         s.tx = h.x
         s.tz = h.z
         if (isSolidAt(sim.grid, s.tx, s.tz) && nearestOpen(sim.grid, s.tx, s.tz, open2, 3)) { s.tx = open2[0]; s.tz = open2[1] }
         u.x = u.px = s.tx
         u.z = u.pz = s.tz
-        warn(sim, u, { shape: 'circle', x: s.tx, z: s.tz, r: MOLE.dive.radius, w: 0, a: 0, dur: MOLE.dive.lock })
+        warn(sim, u, { shape: 'circle', x: s.tx, z: s.tz, r: MOLE.dive.radius, w: 0, a: 0, dur: D.lock })
+        hole(sim, s.tx, s.tz)
         sim.emit({ t: 'fx', id: 'burst:rock', x: s.tx, z: s.tz, r: 1.6, color: COLOR, sfx: 'drillWind' })
       }
       return true
     }
-    // Locked: the mound shakes the floor in the place until the time is up.
-    s.mound -= dt
-    if (s.mound <= 0) {
-      s.mound = 0.18
-      sim.emit({ t: 'fx', id: 'burst:rock', x: s.tx, z: s.tz, r: 1.1, color: COLOR, sfx: '-' })
+    if (s.stage === 'lock') {
+      // The mound shakes the floor in the place until the time is up.
+      s.mound -= dt
+      if (s.mound <= 0) {
+        s.mound = 0.16
+        sim.emit({ t: 'fx', id: 'burst:rock', x: s.tx, z: s.tz, r: 1.1, color: COLOR, sfx: '-' })
+      }
+      if (s.t >= D.lock) rise(sim, u, s)
+      return true
     }
-    if (s.t >= MOLE.dive.under) rise(sim, u, s)
+    // 'up': out of the hole drill first, a little above the ground, then down on all fours.
+    const k = Math.min(1, s.t / D.up)
+    pose(u, NOSE_UP * (1 - ease(k)))
+    b.alt = D.sink * (1 - easeOut(Math.min(1, k * 1.7))) + 1.3 * Math.sin(Math.min(1, Math.max(0, (k - 0.25) / 0.75)) * Math.PI)
+    if (k >= 1) {
+      s.stage = ''
+      b.alt = 0
+      pose(u, 0)
+      daze(sim, u, D.open, 0.5)
+    }
     return true
   },
   think(sim, u, tgt) {
     const b = u.boss!
     const s = state(b)
-    // A cage's dive is on its way: nothing else begins.
+    // A pound's dive is on its way: nothing else begins.
     if (s.follow > 0) return true
     const d = Math.hypot(tgt.x - u.x, tgt.z - u.z)
     const two = b.phase >= 2
-    // The slam, close by: the circle shows on the hero's feet.
-    if ((b.cd.slam ?? 0) <= 0 && d < 8) {
+    const far = d > MOLE.slam.far
+    // The cage, close by; and from afar when he runs (every few seconds: he is not left alone, and not hammered either).
+    if (((b.cd.slam ?? 0) <= 0 && d < 8) || (far && (b.cd.run ?? 0) <= 0)) {
       b.cd.slam = two ? 11 : 14
+      b.cd.run = MOLE.slam.farEvery
+      s.far = far
       const act = move(sim, u, 'slam', 1.0, 0.7, tgt, tgt.x, tgt.z)
       warn(sim, u, { shape: 'circle', x: act.x, z: act.z, r: MOLE.slam.radius, w: 0, a: 0, dur: 1.0, wind: 1.0 })
+      // The ground splits all the way to him.
+      if (far) sim.emit({ t: 'fx', id: 'crackLine', x: u.x, z: u.z, x2: act.x, z2: act.z, dur: 1.0, sfx: '-' })
       return true
     }
     if ((b.cd.dive ?? 0) <= 0) {
@@ -189,13 +261,14 @@ const boreMole: BossScript = {
       dive(sim, u, s, tgt)
       return true
     }
-    if ((b.cd.volley ?? 0) <= 0 && d >= 2.5 && hasLineOfSight(sim.grid, u.x, u.z, tgt.x, tgt.z)) {
+    if ((b.cd.volley ?? 0) <= 0 && hasLineOfSight(sim.grid, u.x, u.z, tgt.x, tgt.z)) {
       b.cd.volley = two ? 3.8 : 5
       const act = move(sim, u, 'volley', 0.9, 0.6, tgt, tgt.x, tgt.z, 1, 'drillWind')
       warn(sim, u, { shape: 'cone', x: u.x, z: u.z, r: MOLE.cone.range, w: MOLE.cone.half, a: aimAt(u, act.x, act.z), dur: 0.9, wind: 0.9 })
       return true
     }
-    return false
+    // Nothing is ready: it waits, drill up, where it stands (it never charges or claws its way over to him).
+    return true
   },
   land(sim, u, act) {
     const b = u.boss!
@@ -213,14 +286,18 @@ const boreMole: BossScript = {
       }
       sim.emit({ t: 'fx', id: 'slam', x: u.x + Math.sin(mid) * 1.8, z: u.z + Math.cos(mid) * 1.8, r: 1.4, color: COLOR, sfx: '-' })
     } else if (act.id === 'slam') {
+      const s = state(b)
       sim.emit({ t: 'fx', id: 'slam', x: act.x, z: act.z, r: MOLE.slam.radius, color: COLOR, sfx: 'wardenSlam' })
       sim.emit({ t: 'fx', id: 'quake', x: act.x, z: act.z, r: MOLE.slam.radius + 1, color: COLOR, sfx: '-' })
-      if (h.alive && Math.hypot(h.x - act.x, h.z - act.z) < MOLE.slam.radius + h.r) {
+      const caught = h.alive && Math.hypot(h.x - act.x, h.z - act.z) < MOLE.slam.radius + h.r
+      if (caught) {
         dealDamage(sim, u, h, u.s.baseDmg * 1.2, { type: 'physical', heavy: true, canCrit: false })
         // Caught: the stone rises round him, and the dive comes up in the middle of it.
         cage(sim, h.x, h.z)
-        state(b).follow = 0.6
       }
+      // Far off, the dive follows whether the stone caught him or not.
+      if (caught || s.far) s.follow = 0.6
+      s.far = false
     }
   }
 }

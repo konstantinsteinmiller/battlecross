@@ -40,6 +40,8 @@ const fight = () => {
   const a = scene()
   const u = a.sim.under!
   u.phase = 'stash'
+  // (Its peek is a different test's.)
+  u.peek.done = true
   const h = a.sim.hero.unit
   h.x = h.px = UNDER_LAYOUT.warden.x
   h.z = h.pz = UNDER_LAYOUT.warden.z + 12
@@ -47,7 +49,7 @@ const fight = () => {
   // One step at a time until it stands, so that no move has begun when its cooldowns are set.
   for (let i = 0; i < 60 && u.warden < 0; i++) step(a.sim, a.plan, DT)
   const boss = a.sim.get(u.warden)!
-  for (const k of ['slam', 'dive', 'volley']) boss.boss!.cd[k] = 99
+  for (const k of ['slam', 'dive', 'volley', 'run']) boss.boss!.cd[k] = 99
   step(a.sim, a.plan, 0.5)
   return { ...a, boss, h }
 }
@@ -80,8 +82,11 @@ describe('the Bore Mole', () => {
     expect(m.x).toBeLessThan(x0)
     expect(m.stunt!.lift).toBeGreaterThan(0)
     // Down into the floor at the corridor's mouth.
-    step(sim, plan, PEEK.hop)
+    step(sim, plan, 0.45, seen)
     expect(m.stunt!.lift).toBeLessThan(0)
+    // The drill bored a hole where it went in: the floor opened for three seconds, and the body went in nose first.
+    expect(seen.some(e => e.t === 'fx' && e.id === 'hole' && e.dur === MOLE.dive.hole)).toBe(true)
+    expect(m.stunt!.pitch).toBeGreaterThan(1)
     // Its mound runs on up the corridor (north: z falls), then it is gone.
     const z0 = m.z
     step(sim, plan, 1)
@@ -137,9 +142,13 @@ describe('the Bore Mole', () => {
     let underAt = -1
     let shown = -1
     let up = -1
-    for (let t = 0; t < 4; t += DT) {
+    let nose = 0
+    let noseUp = 0
+    for (let t = 0; t < 5.5; t += DT) {
       stepSim(sim, plan, DT)
       for (const e of sim.events) if (e.t === 'tele' && e.tele.shape === 'circle' && Math.abs(e.tele.r - MOLE.dive.radius) < 1e-6) { shown = shown < 0 ? t : shown }
+      nose = Math.max(nose, boss.stunt?.pitch ?? 0)
+      noseUp = Math.min(noseUp, boss.stunt?.pitch ?? 0)
       seen.push(...sim.events); sim.events.length = 0
       if (underAt < 0 && b.alt < UNDER_REACH) underAt = t
       if (underAt >= 0 && up < 0 && b.alt === 0 && b.mode === 'dazed') up = t
@@ -151,6 +160,14 @@ describe('the Bore Mole', () => {
     expect(h.hp).toBeLessThan(hp0)
     expect(b.mode === 'dazed' || b.mode === '').toBe(true)
     expect(seen.some(e => e.t === 'fx' && e.id === 'quake')).toBe(true)
+    // The drill went in first (nose down) and came out first (nose up); a hole broke open at each end, each for three seconds.
+    expect(nose).toBeGreaterThan(1)
+    expect(noseUp).toBeLessThan(-0.5)
+    const holes = seen.filter(e => e.t === 'fx' && e.id === 'hole')
+    expect(holes).toHaveLength(2)
+    expect(holes.every(e => e.t === 'fx' && e.dur === MOLE.dive.hole)).toBe(true)
+    // It is out of sight right down under the floor, and never walks: it came up where the hero stood.
+    expect(boss.stunt).toBeUndefined()
   })
 
   it('the slam shuts the hero in stone for three seconds when it catches him, and the dive comes up in the cage; a hero who rolls clear is not caged', () => {
@@ -165,7 +182,7 @@ describe('the Bore Mole', () => {
     let caged = 0
     let hp1 = 0
     let burst = false
-    for (let t = 0; t < 5; t += DT) {
+    for (let t = 0; t < 7; t += DT) {
       stepSim(sim, plan, DT)
       for (const e of sim.events) if (e.t === 'fx' && e.id === 'quake' && e.r === MOLE.dive.radius) burst = true
       sim.events.length = 0
@@ -194,6 +211,52 @@ describe('the Bore Mole', () => {
       rose = Math.max(rose, b2.sim.walls.filter(w => w.fx === 'spire').length)
     }
     expect(rose).toBe(0)
+  })
+
+  it('never charges or claws its way over: with nothing ready it stays where it stands', () => {
+    const { sim, plan, boss, h } = fight()
+    const x0 = boss.x
+    const z0 = boss.z
+    h.x = h.px = boss.x
+    h.z = h.pz = boss.z + 6
+    sim.hero.order = { kind: 'none', targetId: 0, x: h.x, z: h.z }
+    let acted = ''
+    for (let t = 0; t < 6; t += DT) {
+      stepSim(sim, plan, DT)
+      sim.events.length = 0
+      if (boss.action && !['volley', 'slam'].includes(boss.action.id)) acted = boss.action.id
+    }
+    expect(acted).toBe('')
+    expect(Math.hypot(boss.x - x0, boss.z - z0)).toBeLessThan(0.01)
+  })
+
+  it('a hero who runs off is not left alone: the pound finds him far away along a crack in the floor, and the dive follows even when he is out of the circle', () => {
+    const { sim, plan, boss, h } = fight()
+    const b = boss.boss!
+    b.cd.dive = 99
+    b.cd.volley = 99
+    b.cd.slam = 99
+    b.cd.run = 0
+    h.x = h.px = boss.x
+    h.z = h.pz = boss.z + MOLE.slam.far + 3
+    const seen: SimEvent[] = []
+    let dived = false
+    let caged = 0
+    let poundAt = -1
+    for (let t = 0; t < 7; t += DT) {
+      // He runs on while the stone comes: the circle on his feet at the pound misses him.
+      if (poundAt < 0 && boss.action?.id === 'slam') poundAt = t
+      if (poundAt >= 0 && t > poundAt + 0.2) { h.x = h.px = boss.x + 14; h.z = h.pz = boss.z + 6 }
+      stepSim(sim, plan, DT)
+      seen.push(...sim.events); sim.events.length = 0
+      if (b.alt < UNDER_REACH) dived = true
+      caged = Math.max(caged, sim.walls.filter(w => w.fx === 'spire' && w.t < w.dur).length)
+    }
+    expect(seen.some(e => e.t === 'fx' && e.id === 'crackLine')).toBe(true)
+    expect(seen.some(e => e.t === 'tele' && e.tele.shape === 'circle' && e.tele.r === MOLE.slam.radius)).toBe(true)
+    expect(poundAt).toBeGreaterThanOrEqual(0)
+    expect(caged).toBe(0)
+    expect(dived).toBe(true)
   })
 
   it('never leaves the arena: its dive stays on open ground', () => {

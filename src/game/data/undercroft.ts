@@ -82,6 +82,9 @@ export const UNDER_GIFT_SKILL = 'fireball'
  */
 export const MOLE = {
   cone: { count: 5, count2: 7, half: 0.42, speed: 14, range: 15 },
-  dive: { under: 2.1, lock: 0.95, radius: 3.4, sink: -2.7, speed: 9, open: 1.8 },
-  slam: { radius: 3.2, cage: 2, hold: 3 }
+  // bore: the drill into the floor (the hole opens, the body goes in head first), then the run under the floor, then the place shown (lock), then
+  // it comes up (`up` seconds, head first). `hole`: how long each hole stays open (the one it went in by and the one it comes up by).
+  dive: { under: 2.6, lock: 0.95, bore: 0.7, up: 0.55, radius: 3.4, sink: -4.2, speed: 9, open: 1.8, hole: 3, holeR: 1.9 },
+  // far: a hero this far off (m) is not left alone: the slam finds him there and the dive always follows.
+  slam: { radius: 3.2, cage: 2, hold: 3, far: 9, farEvery: 6 }
 } as const

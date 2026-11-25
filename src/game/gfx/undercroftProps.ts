@@ -1,3 +1,4 @@
+import { GroundBreaks } from './groundBreak'
 import {
   AdditiveBlending, BoxGeometry, DataTexture, DoubleSide, ExtrudeGeometry, Group, LinearFilter, Mesh, MeshBasicMaterial, PlaneGeometry, RGBAFormat, Shape,
   type BufferGeometry, type Scene
@@ -235,7 +236,12 @@ export class UndercroftProps {
   private spin = 0
   private lastStage = ''
 
-  constructor(private sim: Sim, private vfx: Vfx, private trauma: (n: number) => void) {}
+  /** The holes the Bore Mole breaks in the floor and the cracks it sends (`groundBreak.ts`). */
+  private breaks: GroundBreaks
+
+  constructor(private sim: Sim, private vfx: Vfx, private trauma: (n: number) => void) {
+    this.breaks = new GroundBreaks(vfx, sim.seed)
+  }
 
   private mesh(geo: BufferGeometry, mat = celVC(), outline = true): Group {
     const g = new Group()
@@ -322,6 +328,7 @@ export class UndercroftProps {
   }
 
   build(scene: Scene): void {
+    this.breaks.build(scene)
     const u = this.sim.under
     if (!u) return
     const rails = this.buildRails()
@@ -471,6 +478,7 @@ export class UndercroftProps {
   }
 
   onEvent(e: SimEvent): void {
+    this.breaks.onEvent(e)
     if (e.t !== 'under') return
     switch (e.id) {
       case 'drop':
@@ -563,6 +571,7 @@ export class UndercroftProps {
   update(dt: number, alpha = 1): void {
     const u = this.sim.under
     if (!u) return
+    this.breaks.update(dt)
     this.pulse += dt
     const hero = this.sim.hero.unit
     // The flames.
@@ -631,6 +640,7 @@ export class UndercroftProps {
   }
 
   dispose(): void {
+    this.breaks.dispose()
     this.root.parent?.remove(this.root)
     for (const g of this.geos) g.dispose()
     for (const m of this.pits) m.dispose()

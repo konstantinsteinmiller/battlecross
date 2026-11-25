@@ -950,7 +950,8 @@ The teachers' five comments in the Undercroft (`trainerAegis.under` / `.won`, `t
 - The travel veil keeps its hex gradient (it mirrors the boot splash gradient for gradient); `themeTokens.test.ts` skips it, as it skips the splash.
 - The intro: the hero says "Leave me alone!" at 0.9 s and "Aarghh!" a second before the second fireball lands; the beast caller (Old Rowan's voice, whose lines are "Don't worry, peasant, I will defeat this monster!" and "Be rest assured!") speaks after he lands. Recorded with Chatterbox in the 8 voiced languages (the girl hero has her own takes); the German "Verlass dich drauf!" and the others are my translations.
 
-## Voices still missing after the retry round (11 lines)
+## Voices still missing (3 lines)
 
-- Chatterbox could not make a passing take in 12 tries each for: ru `sfShadowRoad.hello.1` (too long), fr `quest.dragon.ask.1`, `bark.hydra.rage.1`, the girl hero's French `elderMara.quest.say__f`, `quest.goblinKing.slay.2__f`, `quest.throne.claim.2__f`, `fortMara.town.say__f` (Whisper cannot read the place and people names back), pt `quest.seal.seal.say` and its twin, `bark.elderDragon.death.1`, and ru `bark.freedFarmers.freed.1`. They stay text-paced (a silent bubble), as a line without a file always is.
-- Ways on: a RESPELL entry per name in `tools/voice/normalize.mjs`, a shorter text for the long Russian lines, or one line at a time through ElevenLabs. Say which you want.
+- After the respells, a shorter Russian farmers line and a lower-exaggeration retry, 37 of 40 lines shipped. Chatterbox still cannot make a take Whisper reads back for: fr `elderMara.quest.say__f` and `quest.goblinKing.slay.2__f` (the girl hero's French, with Sunford and the Eldor names), and es `elderMara.quest.say__f`. They stay text-paced (a silent bubble), as a line without a file always is.
+- Ways on: one line at a time through ElevenLabs, or an English-sounding respelling of the names for those three only. Say which you want.
+- The retry also made new takes for the same lines in the other languages; they passed the read-back and replaced the old ones.

@@ -20,25 +20,25 @@ import type { Vfx } from './vfx'
  */
 
 const SEAMS = 9
-const STEPS = 10
+export const STEPS = 10
 /** Indices per step of a three-vertex-wide ribbon: two quads. */
-const PER_STEP = 12
+export const PER_STEP = 12
 const PEBBLES = 16
 const CHUNKS = 14
 
-const ease = (k: number): number => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k))
+export const ease = (k: number): number => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k))
 
 interface Crack { meshes: Mesh[]; at: number; dur: number }
 interface Piece { m: Group; x: number; z: number; y: number; vx: number; vy: number; vz: number; spin: number; out: number; live: boolean; fell: boolean }
 
-const rgba = (hex: string, a: number): [number, number, number, number] => { const c = new Color(hex); return [c.r, c.g, c.b, a] }
+export const rgba = (hex: string, a: number): [number, number, number, number] => { const c = new Color(hex); return [c.r, c.g, c.b, a] }
 
 /**
  * A crack as a soft painted ribbon from (x, z) along `a`, `len` long, `w0` half-wide at the root and tapering: three vertices across,
  * the middle `mid` (opaque), the two edges `edge` (transparent: a soft edge, torn a little by the dice). Revealed by draw range.
  * Returns its geometry and the points of its spine (side cracks start on those).
  */
-const ribbon = (x: number, z: number, a: number, len: number, w0: number, rng: () => number, y: number, mid: [number, number, number, number], edge: [number, number, number, number], spine?: Array<[number, number, number]>): BufferGeometry => {
+export const ribbon = (x: number, z: number, a: number, len: number, w0: number, rng: () => number, y: number, mid: [number, number, number, number], edge: [number, number, number, number], spine?: Array<[number, number, number]>, wander = 0.85): BufferGeometry => {
   const pos: number[] = []
   const col: number[] = []
   const idx: number[] = []
@@ -57,7 +57,7 @@ const ribbon = (x: number, z: number, a: number, len: number, w0: number, rng: (
     spine?.push([px, pz, dir])
     if (i < STEPS) {
       // Each step wanders off its line: a crack is never straight.
-      dir += (rng() - 0.5) * 0.85
+      dir += (rng() - 0.5) * wander
       px += Math.cos(dir) * (len / STEPS)
       pz += Math.sin(dir) * (len / STEPS)
     }
@@ -77,7 +77,7 @@ const ribbon = (x: number, z: number, a: number, len: number, w0: number, rng: (
  * A disc (or a ring, `inner` > 0) flat in the x–z plane, radius ~1, its outline wavering (`jag`): painted from `c0` at its inner
  * edge (the middle for a disc) to `c1` at its outer edge.
  */
-const discGeo = (rng: () => number, jag: number, c0: [number, number, number, number], c1: [number, number, number, number], outer = 1, inner = 0): BufferGeometry => {
+export const discGeo = (rng: () => number, jag: number, c0: [number, number, number, number], c1: [number, number, number, number], outer = 1, inner = 0): BufferGeometry => {
   const n = 36
   const pos: number[] = []
   const col: number[] = []
@@ -105,7 +105,7 @@ const discGeo = (rng: () => number, jag: number, c0: [number, number, number, nu
   return g
 }
 
-const decal = (factor: number): MeshBasicMaterial =>
+export const decal = (factor: number): MeshBasicMaterial =>
   new MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: factor, polygonOffsetUnits: factor, side: 2 })
 
 export class DescentProps {

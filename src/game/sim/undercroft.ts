@@ -1,5 +1,5 @@
 import {
-  ALIGHT_S, BARREL_HIT, BOARD_S, BRAZIER_R, CARS_BEHIND, CART_ACCEL, CART_GRACE, CART_SPEED, CART_STUMBLE, GAP_HIT, GAP_LEN, HOP_GAP, HOP_S, LANE_OFFS, RIDE_R, SEGMENTS, STRETCHES, stashGold
+  ALIGHT_S, BARREL_HIT, BOARD_S, BRAZIER_R, CARS_BEHIND, CART_ACCEL, CART_GRACE, CART_SPEED, CART_STUMBLE, GAP_HIT, GAP_LEN, HOP_GAP, HOP_S, LANE_OFFS, MOLE, RIDE_R, SEGMENTS, STRETCHES, stashGold
 } from '../data/undercroft'
 import { stop } from './actors'
 import { followStep, resetFollower } from './party'
@@ -78,7 +78,7 @@ export interface UnderState {
   /** The bat flights already started (index into the layout's `bats`). */
   bats: boolean[]
   /** The Bore Mole's peek as they land (#251): the staged mole (unit id, -1: not yet) and the seconds since it broke out. */
-  peek: { id: number; t: number; done: boolean; mound: number }
+  peek: { id: number; t: number; done: boolean; mound: number; /** The hole it went in by has been opened. */ hole: boolean }
 }
 
 /** The teachers' comments (#EXT-12): who says it (index in `teachers`), the key of the line, and the seconds before it may be said again (0: once). */
@@ -149,7 +149,7 @@ export const armUndercroft = (sim: Sim): void => {
   })
   sim.hero.unit.stunt = { lift: DROP_H, flip: 0 }
   sim.under = {
-    teachers, tFrom: teachers.map(() => ({ x: 0, z: 0 })), arrive: 0, said: {}, bats: L.bats.map(() => false), peek: { id: -1, t: 0, done: false, mound: 0 },
+    teachers, tFrom: teachers.map(() => ({ x: 0, z: 0 })), arrive: 0, said: {}, bats: L.bats.map(() => false), peek: { id: -1, t: 0, done: false, mound: 0, hole: false },
     phase: 'corridor', t: 0,
     braziers: L.braziers.map(b => ({ ...b, lit: false })),
     cart: {
@@ -216,7 +216,8 @@ const stepPeek = (sim: Sim, u: UnderState, dt: number): void => {
     const f = at / PEEK.hop
     m.x = m.px = L.from.x + (L.dive.x - L.from.x) * f
     m.z = m.pz = L.from.z + (L.dive.z - L.from.z) * f
-    m.stunt = { lift: Math.sin(f * Math.PI) * 1.3, flip: 0 }
+    // Over the hall in an arc, the drill tipping toward the floor where it will go in.
+    m.stunt = { lift: Math.sin(f * Math.PI) * 1.3, flip: 0, pitch: 1.32 * Math.max(0, (f - 0.55) / 0.45) }
     m.facing = Math.atan2(L.dive.x - L.from.x, L.dive.z - L.from.z)
     m.anim = 'walk'
     return
@@ -226,14 +227,19 @@ const stepPeek = (sim: Sim, u: UnderState, dt: number): void => {
     // Into the floor.
     m.x = m.px = L.dive.x
     m.z = m.pz = L.dive.z
-    m.stunt = { lift: -2.7 * (a / PEEK.sink), flip: 0 }
-    if (a < dt * 1.5) sim.emit({ t: 'fx', id: 'burst:rock', x: m.x, z: m.z, r: 2.6, color: '#8a7a70', sfx: 'rockfall' })
+    m.stunt = { lift: -3.2 * (a / PEEK.sink), flip: 0, pitch: 1.32 }
+    if (!k.hole) {
+      // The drill bores it: a hole breaks open in the floor, cracks running out of it, and it stays three seconds.
+      k.hole = true
+      sim.emit({ t: 'fx', id: 'hole', x: m.x, z: m.z, r: MOLE.dive.holeR * 1.15, dur: MOLE.dive.hole, sfx: '-' })
+      sim.emit({ t: 'fx', id: 'burst:rock', x: m.x, z: m.z, r: 2.6, color: '#8a7a70', sfx: 'rockfall' })
+    }
     return
   }
   const r = a - PEEK.sink
   if (r < PEEK.run) {
     // The mound runs up the corridor, rock bursting over it, and goes.
-    m.stunt = { lift: -2.7, flip: 0 }
+    m.stunt = { lift: -3.2, flip: 0 }
     const f = Math.min(1, (r * PEEK.speed) / Math.max(1, Math.abs(L.dive.z - L.trail.z)))
     m.x = m.px = L.dive.x + (L.trail.x - L.dive.x) * f
     m.z = m.pz = L.dive.z + (L.trail.z - L.dive.z) * f

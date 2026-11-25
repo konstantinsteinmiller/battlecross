@@ -11,7 +11,7 @@ export const STYLE = 'One isolated game sound effect, foley style, close microph
 /** A boss: who it is, where it is met, and the material its sounds are made of (so one boss's attacks sound related). */
 export const BOSSES = {
   tusker: { name: 'Goblin King and Tusker', where: 'Goldfield Hollows', palette: 'wood, bone, leather and a heavy tusked boar' },
-  warden: { name: 'Tunnel Warden', where: 'Smugglers’ Undercroft', palette: 'grinding iron, a boring drill and cave stone' },
+  warden: { name: 'Bore Mole (was the Tunnel Warden)', where: 'Smugglers’ Undercroft', palette: 'a huge mole with a steel drill: grinding steel, loose earth and cave stone' },
   skyfire: { name: 'Skyfire, the Void Dragon', where: 'Dragonspine Peak', palette: 'a huge dragon, leathery wings, roaring flame and dark void energy' },
   hellgate: { name: 'Hellgate, the Arch-Demon', where: 'Dread Fortress', palette: 'a demon’s huge iron blade, brimstone and roaring hellfire' },
   shatterlake: { name: 'Frost Jarl', where: 'Frostpeak Tundra', palette: 'a giant armoured warrior, ice, frozen lake and a heavy war hammer' },
@@ -52,6 +52,12 @@ export const ATTACKS = {
   wardenSlam: ['warden', 'Ground slam', 'Between runs he slams the floor round him.', 1.2, 'A massive iron fist hammering a stone floor: a sub-bass boom, cracking stone and debris skittering, short tail', 'quake'],
   rockfall: ['warden', 'Rockfall from the roof', 'Below half health the roof sheds rock.', 1.6, 'Chunks of rock and dust falling from a cave ceiling and crashing onto stone: crumbling, then several heavy thuds', 'explode'],
   pillarFall: ['warden', 'Rotten pillar topples', 'Also in Tusker’s fight: the pillar breaks, the roof comes down.', 2.0, 'A rotten stone pillar toppling and breaking apart: groaning stone, a loud crack, a heavy crash and rubble rolling', 'quake'],
+  // The Bore Mole's own five (#251): its dive, the tunnelling under the floor, the rise, the stone cage and the cone of drills.
+  moleBore: ['warden', 'Bore opens the hole', 'The mole points its drill at the floor and bores a hole to dive into (each dive).', 1.6, 'A huge steel drill boring down into packed earth: a rising grinding whine, cracking rock, dirt pouring away, ending in a deep gulping thud as a heavy body drops in', 'quake'],
+  moleBurrow: ['warden', 'Tunnelling under the floor', 'The mound runs under the stone toward the hero.', 1.8, 'A big animal tunnelling fast under the ground: a deep rolling rumble, earth heaving and crumbling, small stones skittering above, steady and heavy', 'quake'],
+  moleRise: ['warden', 'Rises under the hero', 'The mole breaks up out of the floor, drill first (the wide blow).', 1.5, 'A giant drill bursting up out of the ground: a violent eruption of earth and stone, a shrieking steel whirr, debris raining down and a deep boom', 'explode'],
+  moleCage: ['warden', 'Stone cage', 'The slam raises a ring of stone spires round the hero for three seconds.', 1.6, 'A ring of jagged stone spires thrusting up out of the ground one after another: sharp cracking rock, a deep rumble, heavy stone knocks, then still', 'quake'],
+  moleDrills: ['warden', 'Cone of drills', 'The mole fires five bore heads in a cone.', 1.3, 'Several small steel drill bits fired at once and spinning through the air: a burst of sharp whirring whooshes with a metallic zing, fanning out and fading', 'shoot'],
   roarWarden: ['warden', 'Roar (phase change)', 'The Warden rages.', 1.7, 'A huge brute bellowing, a deep chesty growl with a metallic rattle from heavy armour', 'roar'],
 
   // ── Skyfire, the Void Dragon ─────────────────────────────────────────────────

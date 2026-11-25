@@ -229,7 +229,7 @@ export interface Unit {
   /** A scripted boss's state (`sim/bosses`): its phase, the move it is in, its height. */
   boss?: BossState
   /** A staged jump (the intro's heroes, #188): metres off the ground, and a forward flip in turns (0..1). Drawn only; nothing in the sim reads them. */
-  stunt?: { lift: number; flip: number; /** A roll of the body in radians (the mine cart's lean). */ lean?: number }
+  stunt?: { lift: number; flip: number; /** A roll of the body in radians (the mine cart's lean). */ lean?: number; /** A pitch of the body in radians (+: the nose down: the Bore Mole boring into the floor, -: coming up out of it). */ pitch?: number }
   /** In a conversation (the hero, roadmap #153, `sim/truce.ts`): nothing hurts or picks him. */
   truce?: boolean
   /** A scene's actor (#210's cameo): its poses run on the scene's own clock (`coach/cameo.ts`), the sim does not tick them. */

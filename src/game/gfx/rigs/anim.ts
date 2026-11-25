@@ -1210,6 +1210,7 @@ export const animate = (v: RigView, u: Unit, x: number, z: number, time: number,
   let roll = v.roll
   // A mine cart's lean rolls the rider with it.
   if (u.stunt?.lean) roll += u.stunt.lean
+  if (u.stunt?.pitch) tilt += u.stunt.pitch
   if (v.air > 0.01) tilt -= 0.5 * v.air
   if (v.down > 0.001) {
     // Thrown onto its back, a small bounce, and up again.
@@ -1270,7 +1271,9 @@ export const animate = (v: RigView, u: Unit, x: number, z: number, time: number,
   setCelOpacity(rig.material, opacity)
   // The shared outline cannot fade per rig: it simply leaves with the body.
   if (rig.outline) rig.outline.visible = opacity > 0.6
-  rig.root.visible = !v.gone
+  // Right down under the floor (the Bore Mole's dive): nothing of it shows through the ground.
+  const deep = (u.boss && u.boss.alt < -3) || (u.stunt && u.stunt.lift < -2.5)
+  rig.root.visible = !v.gone && !deep
 }
 
 /** A body with nobody in it: arms out, head back, the weapon let go. */
