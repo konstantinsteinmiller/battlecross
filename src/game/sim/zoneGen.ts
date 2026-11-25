@@ -18,7 +18,7 @@ import { CAMP_ROOM, dressCamp, placeCamp, type CampPlan } from './camp'
 import { placeGate, type GatePlan } from './gate'
 import { ALT_AMBUSH_KINDS, ALT_AMBUSH_SECTION, ALT_GAP, ALT_PACKS, ALT_SECTIONS, CART_NOOK_CELLS, PURSE_GOLD } from '../data/altTutorial'
 import type { CartPlan, PursePlan } from './corridor'
-import { dressAmbush } from './ambush'
+import { buildWall } from './ambush'
 import { LAID_SHAPES, carveDisc, carveLine, carveRect, layOut, layoutHeight, wallFace, type Chamber, type Fixture, type Guide, type Laid } from './layouts'
 import { dressPlace, makeDresser, type DressPlan } from './dressing'
 import { widenWays, type Target } from './widen'
@@ -693,8 +693,7 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
   const invasion = def.invaded ? { ruins: INVASION[def.id].ruins, scars: INVASION[def.id].scars } : undefined
   if (!o.tutorial && !o.bare) dressPlace(dresser, { shape, rng: mulberry32((seed ^ DRESS_SALT) >>> 0), w: Wd, kind, cs, chambers, fixtures, ...(invasion ? { invasion } : {}) })
   // (Before the camp: its room reshapes the ground the dresser has counted.)
-  // The stretched first level's ambush: the broken-down wagons the raiders hide in, round the trapdoor.
-  for (const p of packs) if (p.ambush) p.ambush.carts = dressAmbush(dresser, p, CELL)
+  // (The stretched first level's ambush has its wall of wagons across the clearing after the ways are widened: see below.)
   // The long road after the ambush (stretched tutorial): where it runs, its wheels (alternately at one side and the other, a way two cells
   // wide kept between them), the purse between the first two, the cart across it near the three goblins' clearing.
   const altRoad = o.alt && o.tutorial && cs.length > ALT_AMBUSH_SECTION + 1
@@ -765,6 +764,32 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
   const cageKey = cage?.key ?? campCut?.key
   widenWays({ w: Wd, h, solid, kind, sealed, masonry, doors: features.doors, pieces: dresser.pieces, crossings: features.crossings, anchored: ores.map(q => Math.floor(q.z / CELL) * Wd + Math.floor(q.x / CELL)) }, start,
     [...waysTo({ ...features, packs, herbs, pieces, ores, ...(cageKey ? { cageKey } : {}) }), ...(camp ? camp.spots : []), ...(rebels ? [{ x: rebels.x, z: rebels.z }] : [])])
+  let smashPiece: DressPlan | undefined
+  // The stretched first level's ambush: the clearing is shut across by a wall of wagons from rock to rock with the hatch for its gap, so that
+  // the only way on is over it (`buildWall`); the broken cart beside the gap is the way on once the hatch has given way.
+  if (o.alt && o.tutorial && cs.length > ALT_AMBUSH_SECTION + 1) {
+    const q = packs.find(v => v.ambush)
+    const a0 = cs[ALT_AMBUSH_SECTION - 1]!
+    const a1 = cs[ALT_AMBUSH_SECTION + 1]!
+    if (q?.ambush) {
+      const sctx = { w: Wd, h, solid, kind, sealed, from: { i: Math.floor(a0.i), j: Math.floor(a0.j) }, to: { i: Math.floor(a1.i), j: Math.floor(a1.j) } }
+      // The hatch's four cells meet at a corner: the corners nearest the clearing's middle, nearest first.
+      const ci = q.x / CELL
+      const cj = q.z / CELL
+      const corners: Array<[number, number]> = []
+      for (let dj = -2; dj <= 2; dj++) for (let di = -2; di <= 2; di++) corners.push([Math.round(ci) + di, Math.round(cj) + dj])
+      corners.sort((x, y) => Math.hypot(x[0] - ci, x[1] - cj) - Math.hypot(y[0] - ci, y[1] - cj))
+      for (const [hi, hj] of corners) {
+        const wall = buildWall(dresser.pieces, sctx, hi, hj, CELL)
+        if (!wall) continue
+        q.ambush.x = hi * CELL
+        q.ambush.z = hj * CELL
+        q.ambush.carts = wall.carts
+        smashPiece = wall.smash
+        break
+      }
+    }
+  }
   // The first visit (#194): a wooden palisade across the road walls the boss's floor off from the pack before it. Cut after the
   // ways are widened (a widening beside it would open a way round).
   let gate: GatePlan | undefined
@@ -845,7 +870,8 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
     p.ambush.carts = p.ambush.carts.filter(c => dresser.pieces.some(q => q.kind === 'wagon' && q.x === c.x && q.z === c.z))
     // The cart on the left breaks up when the raiders jump out: its cells open and it lies about in small pieces.
     const left = p.ambush.carts.slice().sort((a, b) => a.x - b.x)[0]
-    const wp = left ? dresser.pieces.find(q => q.kind === 'wagon' && q.x === left.x && q.z === left.z) : undefined
+    const chosen = smashPiece && p.ambush.carts.some(c => c.x === smashPiece!.x && c.z === smashPiece!.z) ? smashPiece : undefined
+    const wp = chosen ?? (left ? dresser.pieces.find(q => q.kind === 'wagon' && q.x === left.x && q.z === left.z) : undefined)
     if (wp) p.ambush.smash = { x: wp.x, z: wp.z, a: wp.a, cells: [...wp.cells] }
   }
   return {

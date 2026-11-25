@@ -30,7 +30,7 @@ import { ORE_LOOK, isOre } from '../data/ores'
 import { cageOf } from '../data/cages'
 import { markStill, splitByTile } from './cull'
 import type { Slice } from '../engine/slicer'
-import { piecePalette, setPiece, type PieceGeo, type PiecePalette } from './setPieces'
+import { piecePalette, setPiece, wagonBase, type PieceGeo, type PiecePalette } from './setPieces'
 import { BODY_H, GROUND_H, LEVEL_PROP_ROLE, SOLID_TOL, type LevelPropKind, type PropRole } from './propRoles'
 import { footOf, footPoints, spillOf } from './footprint'
 import { DRESS_ROLE, type DressKind, type DressPlan } from '../sim/dressing'
@@ -573,7 +573,7 @@ export class LevelProps {
       const pal = piecePalette(this.theme.ground[1], this.theme.rim)
       const smash = plan.packs.find(q => q.ambush)?.ambush?.smash
       for (const { d, g } of piecesOf(plan, pal, walk)) {
-        const y = groundAt(d.x, d.z)
+        const y = d.kind === 'wagon' ? wagonBase(d.x, d.z, d.a, groundAt) : groundAt(d.x, d.z)
         if (smash && d.kind === 'wagon' && d.x === smash.x && d.z === smash.z) { this.buildCart(d, g.lit, y, plan.seed); continue }
         const l0 = lit.length
         const g0 = glow.length

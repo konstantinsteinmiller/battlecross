@@ -8,7 +8,7 @@ import { sfx } from '../audio/sfx'
 import { celVC, outlineMat } from './cel'
 import { groundAt } from './ground'
 import { ell, merge, paint, rcyl, sph, torus, xform } from './kit'
-import { piecePalette, setPiece } from './setPieces'
+import { piecePalette, setPiece, wagonBase } from './setPieces'
 import type { Vfx } from './vfx'
 
 /**
@@ -67,7 +67,7 @@ export class RoadProps {
       const geo = merge(setPiece('wagon', piecePalette('#557744', '#223322'), plan.seed).lit)
       this.owned.push(geo)
       const g = mesh(geo)
-      const y = groundAt(c.x, c.z)
+      const y = wagonBase(c.x, c.z, c.a, groundAt, 1.1)
       g.position.set(c.x, y, c.z)
       g.rotation.y = c.a
       g.scale.set(1, 1, 1.1)

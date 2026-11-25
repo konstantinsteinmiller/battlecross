@@ -1,8 +1,8 @@
-import { ALT_AMBUSH_KINDS, TRAP_CRACK_S, TRAP_HOLE_R, TRAP_CART_REACH, TRAP_RADIUS, TRAP_ROW_REACH, TRAP_SIZE } from '../data/altTutorial'
+import { ALT_AMBUSH_KINDS, TRAP_AVOID_R, TRAP_CRACK_S, TRAP_HOLE_R, TRAP_RADIUS, TRAP_SIZE } from '../data/altTutorial'
+import { K_BLOCK, K_CLIFF, K_GROUND, K_WATER } from './zoneFeatures'
 import { CELL, SOLID_LOW, SOLID_ROUND, isSolidAt, setCellBit } from './grid'
 import { spawnEnemy } from './spawn'
-import type { Dresser } from './dressing'
-import type { PackPlan } from './zoneGen'
+import type { DressPlan } from './dressing'
 import type { Sim } from './world'
 
 /**
@@ -13,39 +13,6 @@ import type { Sim } from './world'
  * a lane charge (the dodge roll's lesson) and a cone (the shield bash's). Nobody exists before that: the group is empty and
  * uncleared, so the road does not count it done, the chevrons lead into it and the palisade gate waits for it.
  */
-
-/** The wagons the raiders hide in: round the clearing's middle, off the road, as many as fit (up to three). Their centres. */
-export const dressAmbush = (d: Dresser, p: PackPlan, cell: number = CELL): Array<{ x: number; z: number }> => {
-  const out: Array<{ x: number; z: number }> = []
-  const want = ALT_AMBUSH_KINDS.length
-  const base = Math.atan2(1, 0.4)
-  for (const rad of [0.62, 0.78, 0.5, 0.9, 0.38]) {
-    for (let q = 0; q < 24 && out.length < want; q++) {
-      const a = base + (q / 24) * Math.PI * 2
-      const x = p.x + Math.cos(a) * p.r * rad
-      const z = p.z + Math.sin(a) * p.r * rad
-      // The trapdoor's own ground and each other's stay clear.
-      if (Math.hypot(x - p.x, z - p.z) < 3.4) continue
-      if (out.some(o => Math.hypot(o.x - x, o.z - z) < 5)) continue
-      const before = d.pieces.length
-      if (d.stand('wagon', Math.floor(x / cell), Math.floor(z / cell), a + Math.PI / 2, { clear: 0, byPack: true }) && d.pieces.length > before) {
-        const w = d.pieces[d.pieces.length - 1]!
-        out.push({ x: w.x, z: w.z })
-      }
-    }
-  }
-  return out
-}
-
-/**
- * What sets the hatch off: standing on it, coming near one of the wagons the raiders lie in, or walking on past its row (north of it, within
- * the clearing): the hatch is in the way of the road, and a hero who skirts it has no way on that does not trip one of these.
- */
-const tripped = (a: { x: number; z: number; carts: Array<{ x: number; z: number }> }, hero: { x: number; z: number }): boolean => {
-  if (Math.hypot(hero.x - a.x, hero.z - a.z) <= TRAP_RADIUS) return true
-  if (a.carts.some(c => Math.hypot(hero.x - c.x, hero.z - c.z) <= TRAP_CART_REACH)) return true
-  return hero.z < a.z - 1 && Math.hypot(hero.x - a.x, hero.z - a.z) <= TRAP_ROW_REACH
-}
 
 /** Each step: the hero near the trapdoor makes it crack; a moment later it gives way (the raiders jump out) and the pit stays shut to every foot. */
 export const stepAmbush = (sim: Sim): void => {
@@ -58,7 +25,7 @@ export const stepAmbush = (sim: Sim): void => {
     }
     if (!hero?.alive) continue
     if (a.crackAt === undefined) {
-      if (!tripped(a, hero)) continue
+      if (Math.hypot(hero.x - a.x, hero.z - a.z) > TRAP_RADIUS) continue
       a.crackAt = sim.time
       // The way out: straight away from the middle (the way the hero came in when he stands on it).
       let dx = hero.x - a.x
@@ -117,4 +84,207 @@ const closePit = (sim: Sim, x: number, z: number, open: ReadonlySet<number> = ne
     // Out along the line from the middle until the ground is open again.
     for (let step = 0; step < 24 && isSolidAt(g, u.x, u.z); step++) { u.x = u.px = u.x + dx * 0.25; u.z = u.pz = u.z + dz * 0.25 }
   }
+}
+
+/**
+ * Close the clearing: the ground a hero may walk without setting the hatch off (the cells further than `TRAP_AVOID_R` from its middle, on
+ * open ground) must not lead from the road he comes by to the road he leaves by. While it does, a wagon (or a heap of wheels where no wagon
+ * fits) is stood across the way round, where it is narrowest: the nearest of the way's cells to the hatch that lies off the hatch.
+ */
+export interface SealCtx { w: number; h: number; solid: Uint8Array; kind: Uint8Array; sealed?: Uint8Array; /** The ground of the cart that breaks up when the hatch gives way: the way on once it has. */ smash?: ReadonlySet<number>; from: { i: number; j: number }; to: { i: number; j: number } }
+
+/**
+ * ─── The wall of wagons ───────────────────────────────────────────────────────
+ *
+ * The clearing is shut across its width by a row of wagons, two cells deep, from rock to rock, with one gap: the hatch, two cells wide
+ * (the hatch's square is exactly those four cells: `TRAP_SIZE` is two cells, its middle on their common corner). Nobody gets from the
+ * road in to the road out but over the hatch, and a body on it sets it off. The wagon beside the gap on the left (or the right, where the
+ * left is rock) is the one that breaks up when the hatch gives way: the pit shuts its ring to every foot, and that cart's ground is the
+ * way on. Where a wagon does not fit, a heap of broken wheels fills the cell.
+ */
+
+export interface SealCtx {
+  w: number
+  h: number
+  solid: Uint8Array
+  kind: Uint8Array
+  sealed?: Uint8Array
+  /** The ground of the cart that breaks up when the hatch gives way: the way on once it has. */
+  smash?: ReadonlySet<number>
+  from: { i: number; j: number }
+  to: { i: number; j: number }
+}
+
+/** Open ground a body walks on (as the dresser's walk judges it: doors not counted). */
+const walks = (c: SealCtx, k: number): boolean => !c.solid[k] && c.kind[k] !== K_WATER && c.kind[k] !== K_BLOCK && c.kind[k] !== K_CLIFF
+
+/** A way from `from` to `to` that keeps `avoid` metres off the hatch's middle (4-way); null: there is none. `open`: ground that counts as walkable. */
+export const wayRound = (c: SealCtx, hatch: { x: number; z: number }, avoid: number = TRAP_AVOID_R, open?: ReadonlySet<number>): number[] | null => {
+  const { w, h, solid, kind } = c
+  const ok = (i: number, j: number): boolean => {
+    if (i < 1 || j < 1 || i >= w - 1 || j >= h - 1) return false
+    const k = j * w + i
+    if (open?.has(k)) return true
+    if (solid[k] || kind[k] === K_BLOCK || kind[k] === K_WATER || kind[k] === K_CLIFF) return false
+    return Math.hypot((i + 0.5) * CELL - hatch.x, (j + 0.5) * CELL - hatch.z) >= avoid
+  }
+  const s = c.from.j * w + c.from.i
+  const t = c.to.j * w + c.to.i
+  const from = new Int32Array(w * h).fill(-2)
+  const q = [s]
+  from[s] = -1
+  for (let n = 0; n < q.length; n++) {
+    const k = q[n]!
+    if (k === t) {
+      const path: number[] = []
+      for (let at = t; at >= 0; at = from[at]!) path.push(at)
+      return path
+    }
+    const i = k % w
+    const j = (k - i) / w
+    for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+      const ni = i + di
+      const nj = j + dj
+      if (!ok(ni, nj) || from[nj * w + ni] !== -2) continue
+      from[nj * w + ni] = k
+      q.push(nj * w + ni)
+    }
+  }
+  return null
+}
+
+/**
+ * Ground that only the hatch leads to: open now, but cut off once the pit has shut its ring (a hero set on its rim could be set down there
+ * with no way out). The walkable cells within a few metres of the hatch that the road does not reach with the pit shut and the broken
+ * cart's ground open.
+ */
+export const pockets = (c: SealCtx, p: { x: number; z: number }, cell: number = CELL): number[] => {
+  const { w, h } = c
+  const dist = (i: number, j: number): number => Math.hypot((i + 0.5) * cell - p.x, (j + 0.5) * cell - p.z)
+  const ok = (i: number, j: number): boolean => {
+    if (i < 1 || j < 1 || i >= w - 1 || j >= h - 1) return false
+    const k = j * w + i
+    if (c.smash?.has(k)) return true
+    return walks(c, k) && dist(i, j) > TRAP_HOLE_R
+  }
+  const s = c.from.j * w + c.from.i
+  const seen = new Uint8Array(w * h)
+  const q = [s]
+  seen[s] = 1
+  for (let n = 0; n < q.length; n++) {
+    const k = q[n]!
+    const i = k % w
+    const j = (k - i) / w
+    for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+      const nk = (j + dj) * w + i + di
+      if (!ok(i + di, j + dj) || seen[nk]) continue
+      seen[nk] = 1
+      q.push(nk)
+    }
+  }
+  const out: number[] = []
+  const R = 10
+  const ci = Math.floor(p.x / cell)
+  const cj = Math.floor(p.z / cell)
+  for (let j = cj - R; j <= cj + R; j++) {
+    for (let i = ci - R; i <= ci + R; i++) {
+      const k = j * w + i
+      if (ok(i, j) && !seen[k] && c.kind[k] === K_GROUND && !c.sealed?.[k]) out.push(k)
+    }
+  }
+  return out
+}
+
+/** What the wall is made of, and which of its wagons the raiders hide in and which breaks up. */
+export interface Wall {
+  carts: Array<{ x: number; z: number }>
+  smash: DressPlan
+}
+
+/** The ground of the clearing's two rows at the hatch, between the rock on either side and the gap, nearest the gap first. */
+const bandSide = (c: SealCtx, hi: number, rows: [number, number], side: -1 | 1): number[] => {
+  const out: number[] = []
+  for (let n = 0; n < 14; n++) {
+    const i = side < 0 ? hi - 2 - n : hi + 1 + n
+    const a = rows[0] * c.w + i
+    const b = rows[1] * c.w + i
+    const ok = (k: number): boolean => walks(c, k) && c.kind[k] === K_GROUND
+    if (!ok(a) && !ok(b)) break
+    out.push(i)
+  }
+  return out
+}
+
+/**
+ * Build the wall across the hatch's rows (`hi`, `hj`: the common corner of the four cells of the hatch's square), from rock to rock.
+ * Null (and nothing changed) where the clearing does not allow it: no wagon beside the gap has ground open on either side of it, or a way
+ * round is left.
+ */
+export const buildWall = (pieces: DressPlan[], c: SealCtx, hi: number, hj: number, cell: number = CELL): Wall | null => {
+  const rows: [number, number] = [hj - 1, hj]
+  const p = { x: hi * cell, z: hj * cell }
+  const kinds0 = c.kind.slice()
+  const n0 = pieces.length
+  const undo = (): null => { c.kind.set(kinds0); pieces.length = n0; return null }
+  // The gap is open ground both sides of the row, and the road in reaches it.
+  const gapCells = [rows[0] * c.w + hi - 1, rows[0] * c.w + hi, rows[1] * c.w + hi - 1, rows[1] * c.w + hi]
+  if (gapCells.some(k => !walks(c, k))) return null
+  const wagons: Array<{ side: -1 | 1; t: number; piece: DressPlan }> = []
+  for (const side of [-1, 1] as const) {
+    const cols = bandSide(c, hi, rows, side)
+    let t = 0
+    while (t < cols.length) {
+      // A wagon, three cells along the row and two deep, where all six cells are open ground; else the one column with heaps.
+      const cs = [cols[t], cols[t + 1], cols[t + 2]]
+      const six = cs.every(i => i !== undefined) ? cs.flatMap(i => [rows[0] * c.w + i!, rows[1] * c.w + i!]) : []
+      if (six.length === 6 && six.every(k => walks(c, k) && c.kind[k] === K_GROUND && !c.sealed?.[k])) {
+        for (const k of six) c.kind[k] = K_BLOCK
+        const lo = Math.min(cs[0]!, cs[2]!)
+        const piece: DressPlan = { kind: 'wagon', x: (lo + 1.5) * cell, z: hj * cell, a: Math.PI / 2, cells: six }
+        pieces.push(piece)
+        wagons.push({ side, t, piece })
+        t += 3
+        continue
+      }
+      // Or one standing across the row (two cells along it, three deep, a row more above or below), where that fits.
+      const pair = [cols[t], cols[t + 1]]
+      if (pair.every(i => i !== undefined)) {
+        const lo = Math.min(pair[0]!, pair[1]!)
+        const rs = [hj - 2, hj - 1].find(r0 => [r0, r0 + 1, r0 + 2].every(j => pair.every(i => { const k = j * c.w + i!; return walks(c, k) && c.kind[k] === K_GROUND && !c.sealed?.[k] })))
+        if (rs !== undefined) {
+          const ks = [rs, rs + 1, rs + 2].flatMap(j => pair.map(i => j * c.w + i!))
+          for (const k of ks) c.kind[k] = K_BLOCK
+          const piece: DressPlan = { kind: 'wagon', x: (lo + 1) * cell, z: (rs + 1.5) * cell, a: 0, cells: ks }
+          pieces.push(piece)
+          wagons.push({ side, t, piece })
+          t += 2
+          continue
+        }
+      }
+      for (const i of [cols[t]!]) {
+        for (const j of rows) {
+          const k = j * c.w + i
+          if (!walks(c, k) || c.kind[k] !== K_GROUND || c.sealed?.[k]) continue
+          c.kind[k] = K_BLOCK
+          pieces.push({ kind: 'wheelHeap', x: (i + 0.5) * cell, z: (j + 0.5) * cell, a: ((k * 0.37) % 3) - 1.5, cells: [k] })
+        }
+      }
+      t += 1
+    }
+  }
+  // The wagons beside the gap are the ones the raiders hide in first; the one that breaks up is the nearest to the gap whose ground is a way on.
+  const near = wagons.filter(v => v.t === 0).sort((a, b) => a.side - b.side)
+  const order = [...near, ...wagons.filter(v => v.t !== 0).sort((a, b) => a.t - b.t || a.side - b.side)]
+  if (!near.length) return undo()
+  const smash = near.find(v => wayRound({ ...c, smash: new Set(v.piece.cells) }, p, TRAP_HOLE_R + 0.01, new Set(v.piece.cells)) !== null)
+  if (!smash) return undo()
+  const ctx: SealCtx = { ...c, smash: new Set(smash.piece.cells) }
+  if (wayRound(c, p) !== null) return undo()
+  // Ground the shut pit would cut off from the road is filled with wheels, so that nobody is set down in a pocket.
+  for (const k of pockets(ctx, p, cell)) {
+    c.kind[k] = K_BLOCK
+    pieces.push({ kind: 'wheelHeap', x: ((k % c.w) + 0.5) * cell, z: (Math.floor(k / c.w) + 0.5) * cell, a: ((k * 0.37) % 3) - 1.5, cells: [k] })
+  }
+  if (pockets(ctx, p, cell).length) return undo()
+  return { carts: order.slice(0, 3).map(v => ({ x: v.piece.x, z: v.piece.z })), smash: smash.piece }
 }

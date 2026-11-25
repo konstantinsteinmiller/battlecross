@@ -382,6 +382,22 @@ const ruin = (seed: number): PieceGeo => {
   return { lit, glow }
 }
 
+/**
+ * The height a wagon stands at: the highest ground under any of its wheels and its middle (the ground is not flat, and a wagon set on the
+ * height of its middle sinks its wheels into the rise beside it), turned by `a` and stretched by `len` along its length.
+ */
+export const wagonBase = (x: number, z: number, a: number, ground: (x: number, z: number) => number, len = 1): number => {
+  const s = Math.sin(a)
+  const c = Math.cos(a)
+  let y = ground(x, z)
+  for (const [wx, wz] of [[-1.32, 1.25], [1.32, 1.25], [-1.32, -1.25], [1.32, -1.25], [0.45, -1.6]] as const) {
+    const lz = wz * len
+    y = Math.max(y, ground(x + wx * c + lz * s, z - wx * s + lz * c))
+  }
+  // A hand's breadth more: the rims rest on the ground, not in it.
+  return y + 0.05
+}
+
 const wagon = (seed: number): PieceGeo => {
   // The teachers' caravan, broken down in the bandits' camp (#156): a heavy
   // bed on three wheels, the fourth fallen flat beside it and a stone propping

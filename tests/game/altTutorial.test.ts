@@ -6,7 +6,8 @@ import { generateZone } from '@/game/sim/zoneGen'
 import { applyPlan, populateZone } from '@/game/sim/director'
 import { botThink, referenceBuild } from '@/game/sim/bot'
 import { OPENING, ZONES } from '@/game/data/zones'
-import { ALT_AMBUSH_KINDS, ALT_SECTIONS, TRAP_HOLE_R } from '@/game/data/altTutorial'
+import { ALT_AMBUSH_KINDS, ALT_SECTIONS, TRAP_HOLE_R, TRAP_RADIUS, TRAP_SIZE } from '@/game/data/altTutorial'
+import { pockets, wayRound } from '@/game/sim/ambush'
 import { CELL, isSolidAt } from '@/game/sim/grid'
 import { ENEMY_BY_ID } from '@/game/data/enemies'
 import type { SimEvent } from '@/game/sim/types'
@@ -89,26 +90,40 @@ describe('the stretched first level', () => {
     }
   })
 
-  it('the hatch cannot be skirted: a hero near a wagon, or on past its row, sets it off; one who stays well clear of both does not', () => {
-    for (const seed of [1, 2, 3, 5, 7, 11, 42, 99]) {
-      const crackAt = (x: number, z: number): boolean => {
-        const { sim, plan } = start(seed)
-        const hero = sim.hero.unit
-        hero.x = hero.px = x
-        hero.z = hero.pz = z
-        stepSim(sim, plan, 1 / 30)
-        return sim.events.some(e => e.t === 'trapCrack')
+  it('the hatch cannot be skirted: no way keeps clear of it from the road in to the road out, no wagon stands on it, and it only opens for a hero on it', () => {
+    for (const seed of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 42, 99]) {
+      const plan = generateZone(ZONES.plains, seed, { tutorial: true, alt: true, openingPack: OPENING.pack })
+      const a = plan.packs[1]!.ambush!
+      const cs = plan.clearings
+      const cell = (c: { x: number; z: number }) => ({ i: Math.floor(c.x / CELL), j: Math.floor(c.z / CELL) })
+      // The plan's own solid and blocks (a wagon's cells are blocks), as the sealing judged them.
+      const way = wayRound({ w: plan.w, h: plan.h, solid: plan.solid, kind: plan.kind, from: cell(cs[1]!), to: cell(cs[3]!) }, a)
+      expect(way, `seed ${seed}: a way round the hatch`).toBeNull()
+      // ... and once it has given way, the broken cart's ground is a way on past the pit.
+      const sm = a.smash ? new Set(a.smash.cells) : undefined
+      expect(sm, `seed ${seed}: a cart that breaks up`).toBeTruthy()
+      expect(wayRound({ w: plan.w, h: plan.h, solid: plan.solid, kind: plan.kind, from: cell(cs[1]!), to: cell(cs[3]!) }, a, TRAP_HOLE_R + 0.01, sm), `seed ${seed}: a way on after the pit`).not.toBeNull()
+      // Nothing walkable near the hatch is cut off from the road by the shut pit (nobody is set down in a pocket).
+      expect(pockets({ w: plan.w, h: plan.h, solid: plan.solid, kind: plan.kind, ...(sm ? { smash: sm } : {}), from: cell(cs[1]!), to: cell(cs[3]!) }, a), `seed ${seed}: pockets`).toEqual([])
+      // No wagon's ground lies on the hatch's square.
+      for (const d of plan.dressing ?? []) {
+        if (d.kind !== 'wagon') continue
+        for (const k of d.cells) {
+          const x = ((k % plan.w) + 0.5) * CELL
+          const z = (Math.floor(k / plan.w) + 0.5) * CELL
+          const on = Math.abs(x - a.x) < TRAP_SIZE / 2 + CELL / 2 - 0.01 && Math.abs(z - a.z) < TRAP_SIZE / 2 + CELL / 2 - 0.01
+          expect(on, `seed ${seed}: a wagon on the hatch`).toBe(false)
+        }
       }
-      const { sim } = start(seed)
-      const a = sim.groups[1]!.ambush!
-      // Beside each wagon, and level with the hatch's row far off to either side, and well north of it.
-      for (const c of a.carts) expect(crackAt(c.x + 2.5, c.z), `seed ${seed}: by a wagon`).toBe(true)
-      expect(crackAt(a.x + 9, a.z - 3), `seed ${seed}: past the row, east`).toBe(true)
-      expect(crackAt(a.x - 9, a.z - 3), `seed ${seed}: past the row, west`).toBe(true)
-      // Clear of the hatch, the wagons and the row: nothing happens.
-      const far = [a.x, a.z + 9.5]
-      if (!a.carts.some(c => Math.hypot(c.x - far[0]!, c.z - far[1]!) <= 3.4)) expect(crackAt(far[0]!, far[1]!), `seed ${seed}: south, clear`).toBe(false)
     }
+    // The hatch gives way for a hero on it only: not for one a few metres off.
+    const { sim, plan } = start(5)
+    const g = sim.groups[1]!
+    const hero = sim.hero.unit
+    hero.x = hero.px = g.ambush!.x
+    hero.z = hero.pz = g.ambush!.z + TRAP_RADIUS + 1.2
+    stepSim(sim, plan, 1 / 30)
+    expect(sim.events.some(e => e.t === 'trapCrack')).toBe(false)
   })
 
   it('the raiders teach both lessons: a lane charge (the dodge) and a cone (the shield bash)', () => {
