@@ -105,6 +105,8 @@ const unshout = (w) => w[0] + w.slice(1).toLowerCase()
 export const normalize = (text, lang) => {
   const emphasis = []
   let t = respell(text, lang)
+    // A typographic apostrophe makes a French model read "qu’est-ce" as English; the straight one is read right.
+    .replace(/’/g, "'")
     .replace(/…|\.{3}/g, '...')
     .replace(/(\d+)\s*%/g, (_, n) => (lang === 'zh' ? `百分之${numberWords(+n, lang)}` : `${numberWords(+n, lang)} ${PERCENT[lang]}`))
     .replace(/\d+/g, (n) => numberWords(+n, lang))

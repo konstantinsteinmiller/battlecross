@@ -105,8 +105,8 @@
     "hash": "bfa60e5dd3"
   },
   "de/dlg.bark.freedFarmers.freed.1": {
-    "engine": "elevenlabs",
-    "at": "2026-11-16",
+    "engine": "chatterbox",
+    "at": "2026-11-25",
     "hash": "74099a6864"
   },
   "de/dlg.bark.freedHerbalist.freed.1": {
@@ -815,8 +815,8 @@
     "hash": "b22ac94621"
   },
   "de/dlg.elderMara.quest.say__f": {
-    "engine": "elevenlabs",
-    "at": "2026-11-16",
+    "engine": "chatterbox",
+    "at": "2026-11-25",
     "hash": "b22ac94621"
   },
   "de/dlg.elderMara.ransom.1": {
@@ -1390,8 +1390,8 @@
     "hash": "16f567805f"
   },
   "de/dlg.fortMara.town.say__f": {
-    "engine": "elevenlabs",
-    "at": "2026-11-16",
+    "engine": "chatterbox",
+    "at": "2026-11-25",
     "hash": "16f567805f"
   },
   "de/dlg.freedFarmers.again.1": {
@@ -3230,8 +3230,8 @@
     "hash": "b6a42c8d19"
   },
   "de/dlg.quest.goblinKing.slay.2__f": {
-    "engine": "elevenlabs",
-    "at": "2026-11-16",
+    "engine": "chatterbox",
+    "at": "2026-11-25",
     "hash": "b6a42c8d19"
   },
   "de/dlg.quest.goblinKing.slay.3": {
@@ -3505,8 +3505,8 @@
     "hash": "48d560399a"
   },
   "de/dlg.quest.throne.claim.2__f": {
-    "engine": "elevenlabs",
-    "at": "2026-11-16",
+    "engine": "chatterbox",
+    "at": "2026-11-25",
     "hash": "48d560399a"
   },
   "de/dlg.quest.throne.claim.say": {
@@ -8256,7 +8256,7 @@
   },
   "en/dlg.bark.freedFarmers.freed.1": {
     "engine": "chatterbox",
-    "at": "2026-10-12",
+    "at": "2026-11-25",
     "hash": "c089dbaa99"
   },
   "en/dlg.bark.freedHerbalist.freed.1": {
@@ -8966,7 +8966,7 @@
   },
   "en/dlg.elderMara.quest.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-04",
+    "at": "2026-11-25",
     "hash": "941e73cbba"
   },
   "en/dlg.elderMara.ransom.1": {
@@ -9541,7 +9541,7 @@
   },
   "en/dlg.fortMara.town.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-11-25",
     "hash": "e723de93db"
   },
   "en/dlg.freedFarmers.again.1": {
@@ -11381,7 +11381,7 @@
   },
   "en/dlg.quest.goblinKing.slay.2__f": {
     "engine": "chatterbox",
-    "at": "2026-10-04",
+    "at": "2026-11-25",
     "hash": "71e770bd26"
   },
   "en/dlg.quest.goblinKing.slay.3": {
@@ -11656,7 +11656,7 @@
   },
   "en/dlg.quest.throne.claim.2__f": {
     "engine": "chatterbox",
-    "at": "2026-10-04",
+    "at": "2026-11-25",
     "hash": "d11e66c4e8"
   },
   "en/dlg.quest.throne.claim.say": {
@@ -16406,7 +16406,7 @@
   },
   "es/dlg.bark.freedFarmers.freed.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-11-25",
     "hash": "3d6a1626d0"
   },
   "es/dlg.bark.freedHerbalist.freed.1": {
@@ -17116,7 +17116,7 @@
   },
   "es/dlg.fortMara.town.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-11-25",
     "hash": "dcd5b261f1"
   },
   "es/dlg.hero.bye": {
@@ -17576,7 +17576,7 @@
   },
   "es/dlg.quest.goblinKing.slay.2__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-11-25",
     "hash": "67f6568cbe"
   },
   "es/dlg.quest.goblinKing.slay.3": {
@@ -17851,7 +17851,7 @@
   },
   "es/dlg.quest.throne.claim.2__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-11-25",
     "hash": "c20be04bb1"
   },
   "es/dlg.quest.throne.claim.say": {
@@ -18326,7 +18326,7 @@
   },
   "fr/dlg.bark.freedFarmers.freed.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-11-25",
     "hash": "79d8a6f3cf"
   },
   "fr/dlg.bark.freedHerbalist.freed.1": {
@@ -18468,6 +18468,11 @@
     "engine": "chatterbox",
     "at": "2026-10-20",
     "hash": "363e6dec88"
+  },
+  "fr/dlg.bark.hydra.rage.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-25",
+    "hash": "824773cab9"
   },
   "fr/dlg.bark.leviathan.death.1": {
     "engine": "chatterbox",
@@ -19337,6 +19342,11 @@
   "fr/dlg.fortMara.town.say": {
     "engine": "chatterbox",
     "at": "2026-10-20",
+    "hash": "29d7284915"
+  },
+  "fr/dlg.fortMara.town.say__f": {
+    "engine": "chatterbox",
+    "at": "2026-11-25",
     "hash": "29d7284915"
   },
   "fr/dlg.freedFarmers.again.1": {
@@ -20544,6 +20554,11 @@
     "at": "2026-10-18",
     "hash": "3154029bdc"
   },
+  "fr/dlg.quest.dragon.ask.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-25",
+    "hash": "14a250b374"
+  },
   "fr/dlg.quest.dragon.ask.2": {
     "engine": "chatterbox",
     "at": "2026-10-18",
@@ -20967,6 +20982,11 @@
   "fr/dlg.quest.throne.claim.2": {
     "engine": "chatterbox",
     "at": "2026-10-18",
+    "hash": "8eb5310ebe"
+  },
+  "fr/dlg.quest.throne.claim.2__f": {
+    "engine": "chatterbox",
+    "at": "2026-11-25",
     "hash": "8eb5310ebe"
   },
   "fr/dlg.quest.throne.claim.say": {
@@ -24461,7 +24481,7 @@
   },
   "ja/dlg.bark.freedFarmers.freed.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-11-25",
     "hash": "afb36aac7a"
   },
   "ja/dlg.bark.freedHerbalist.freed.1": {
@@ -24971,7 +24991,7 @@
   },
   "ja/dlg.elderMara.quest.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-11-25",
     "hash": "6e71866e27"
   },
   "ja/dlg.elderMara.ransom.1": {
@@ -25171,7 +25191,7 @@
   },
   "ja/dlg.fortMara.town.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-11-25",
     "hash": "61c56dee0a"
   },
   "ja/dlg.goblinTrader.town.1": {
@@ -25646,7 +25666,7 @@
   },
   "ja/dlg.quest.goblinKing.slay.2__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-11-25",
     "hash": "34e2e328dd"
   },
   "ja/dlg.quest.goblinKing.slay.3": {
@@ -25921,7 +25941,7 @@
   },
   "ja/dlg.quest.throne.claim.2__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-11-25",
     "hash": "00af9be5cd"
   },
   "ja/dlg.quest.throne.claim.say": {
@@ -26374,6 +26394,11 @@
     "at": "2026-10-18",
     "hash": "16a140ae66"
   },
+  "pt/dlg.bark.elderDragon.death.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-25",
+    "hash": "b4f05e1c4c"
+  },
   "pt/dlg.bark.elderDragon.flight.1": {
     "engine": "chatterbox",
     "at": "2026-10-20",
@@ -26391,7 +26416,7 @@
   },
   "pt/dlg.bark.freedFarmers.freed.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-11-25",
     "hash": "045b678219"
   },
   "pt/dlg.bark.freedHerbalist.freed.1": {
@@ -26901,7 +26926,7 @@
   },
   "pt/dlg.elderMara.quest.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-11-25",
     "hash": "96eba59bb7"
   },
   "pt/dlg.elderMara.ransom.1": {
@@ -27101,7 +27126,7 @@
   },
   "pt/dlg.fortMara.town.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-11-25",
     "hash": "8c4d30bfb8"
   },
   "pt/dlg.hero.bye": {
@@ -27561,7 +27586,7 @@
   },
   "pt/dlg.quest.goblinKing.slay.2__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-11-25",
     "hash": "58d89b45e8"
   },
   "pt/dlg.quest.goblinKing.slay.3": {
@@ -27688,6 +27713,16 @@
     "engine": "chatterbox",
     "at": "2026-10-20",
     "hash": "b145572c94"
+  },
+  "pt/dlg.quest.seal.seal.say": {
+    "engine": "chatterbox",
+    "at": "2026-11-25",
+    "hash": "b10379d342"
+  },
+  "pt/dlg.quest.seal.seal.say__f": {
+    "engine": "chatterbox",
+    "at": "2026-11-25",
+    "hash": "b10379d342"
   },
   "pt/dlg.quest.siege.ask.1": {
     "engine": "chatterbox",
@@ -27826,7 +27861,7 @@
   },
   "pt/dlg.quest.throne.claim.2__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-11-25",
     "hash": "aa140f08dc"
   },
   "pt/dlg.quest.throne.claim.say": {
@@ -28298,6 +28333,11 @@
     "engine": "chatterbox",
     "at": "2026-10-20",
     "hash": "2224985952"
+  },
+  "ru/dlg.bark.freedFarmers.freed.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-25",
+    "hash": "d7ac838d42"
   },
   "ru/dlg.bark.freedHerbalist.freed.1": {
     "engine": "chatterbox",
@@ -28806,7 +28846,7 @@
   },
   "ru/dlg.elderMara.quest.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-11-25",
     "hash": "beb02b7535"
   },
   "ru/dlg.elderMara.ransom.1": {
@@ -29006,7 +29046,7 @@
   },
   "ru/dlg.fortMara.town.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-11-25",
     "hash": "ff8a171ff3"
   },
   "ru/dlg.hero.bye": {
@@ -29466,7 +29506,7 @@
   },
   "ru/dlg.quest.goblinKing.slay.2__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-11-25",
     "hash": "11224b417d"
   },
   "ru/dlg.quest.goblinKing.slay.3": {
@@ -29741,7 +29781,7 @@
   },
   "ru/dlg.quest.throne.claim.2__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-11-25",
     "hash": "53061853a9"
   },
   "ru/dlg.quest.throne.claim.say": {
@@ -29913,6 +29953,11 @@
     "engine": "chatterbox",
     "at": "2026-10-21",
     "hash": "c1f82966ae"
+  },
+  "ru/dlg.sfShadowRoad.hello.1": {
+    "engine": "chatterbox",
+    "at": "2026-11-25",
+    "hash": "9068b34af5"
   },
   "ru/dlg.sfShadowRoad.train.1": {
     "engine": "chatterbox",
@@ -30211,7 +30256,7 @@
   },
   "zh/dlg.bark.freedFarmers.freed.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-11-25",
     "hash": "859f5bee3b"
   },
   "zh/dlg.bark.freedHerbalist.freed.1": {
@@ -30721,7 +30766,7 @@
   },
   "zh/dlg.elderMara.quest.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-11-25",
     "hash": "6f3c67d11c"
   },
   "zh/dlg.elderMara.ransom.1": {
@@ -30921,7 +30966,7 @@
   },
   "zh/dlg.fortMara.town.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-11-25",
     "hash": "ff9263f8d5"
   },
   "zh/dlg.goblinTrader.town.1": {
@@ -31396,7 +31441,7 @@
   },
   "zh/dlg.quest.goblinKing.slay.2__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-11-25",
     "hash": "b64a6ede92"
   },
   "zh/dlg.quest.goblinKing.slay.3": {
@@ -31671,7 +31716,7 @@
   },
   "zh/dlg.quest.throne.claim.2__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-11-25",
     "hash": "314ef0a8f7"
   },
   "zh/dlg.quest.throne.claim.say": {

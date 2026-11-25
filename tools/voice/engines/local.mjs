@@ -58,7 +58,10 @@ export const makeLocal = ({ name, label, designer = name, shortStyle = false, re
   async synth(items) {
     const jobs = items.map(it => ({
       id: it.id, mode: 'clone', lang: it.lang, text: it.text, style: shortStyle ? it.direction : it.style, tone: it.tone,
-      ref_wav: it.voice.ref, ref_text: it.voice.refText, seed: it.seed, out: it.raw
+      ref_wav: it.voice.ref, ref_text: it.voice.refText, seed: it.seed, out: it.raw,
+      // VOICE_CFG=0 (Chatterbox): the reference's English accent is not carried into the line's language: what a French girl-hero line needs.
+      ...(process.env.VOICE_CFG ? { cfg_weight: +process.env.VOICE_CFG } : {}),
+      ...(process.env.VOICE_EXAG ? { exaggeration: +process.env.VOICE_EXAG } : {})
     }))
     const r = await runPython(name, `run_${name}.py`, { jobs }, { label: name })
     const by = Object.fromEntries(r.results.map(x => [x.id, x]))

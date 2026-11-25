@@ -38,7 +38,7 @@ const SAY = {
   'en/dlg.goblinTrader.town.1': 'People still stare. But the baker gives me pie... I like the pie.',
   // French: the model slid into English around the names and the short words; pauses and
   // French spellings of the names keep it French.
-  'fr/dlg.quest.dragon.ask.1': 'Assez... Tu as des crocs... petite créature.',
+  'fr/dlg.quest.dragon.ask.1': 'Assez... Tu as des dents... petite créature.',
   'fr/dlg.quest.throne.circle.say': 'Que le Cercle de l’Éther... l’aie.',
   'fr/dlg.quest.throne.circle.say__f': 'Que le Cercle de l’Éther... l’aie.',
   'fr/dlg.bark.goblinKing.charge.1': 'Écrase-les... Tusker !',
@@ -49,7 +49,7 @@ const SAY = {
   'fr/dlg.quest.throne.claim.2__f': 'Trois factions... découvrent qu’elles ont... un ennemi commun.',
   // Russian: the names were mangled ("Естрел", "Баукхевен"); stress-friendly spellings and pauses.
   'ru/dlg.elderMara.quest.4': 'Норы сразу за равни́нами. Пожалуйста, будь осторо́жен.',
-  'ru/dlg.bark.freedFarmers.freed.1': 'Спасены! Мы Толлеры, фермеры. Найди нас в Оукхэйвене. Дома беда.',
+  'ru/dlg.bark.freedFarmers.freed.1': 'Спасены! Мы То́ллеры. Ищи нас в Оукхэ́йвене. До́ма беда́.',
   'ru/dlg.bark.windDisciple.freed.1': 'Наконец-то свободен! Кестрел Вэйн, с пути Ветробега. Найди меня в Оукхэйвене, и я тебя научу.',
   // Chinese: 教教 came out 叫叫, and the faction names ran into the verb; a particle and a pause.
   'zh/dlg.hero.train': '教教我吧。',
