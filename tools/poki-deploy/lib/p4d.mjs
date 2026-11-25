@@ -146,8 +146,30 @@ const selectUpdateTypes = async (cdp, types, log) => {
  * Upload one zip as a new version.
  * Returns the new version's id — the handle everything downstream needs.
  */
-export const uploadVersion = async (cdp, {
-  zipPath, name, notes = '', updateTypes = ['Bug Fixes'], optimizeImages = true, pollMs = 5000, processingTimeoutMs = 900000, log,
+/** The transfer stopped moving (a dropped connection leaves the modal at "Uploading… 67 MB / 93 MB" for ever). */
+class UploadStalled extends Error {}
+
+/**
+ * Upload one zip as a new version, trying again when the transfer stalls: the page is reloaded (which drops the dead request) and the
+ * form filled in afresh, up to `retries` more times.
+ */
+export const uploadVersion = async (cdp, opts) => {
+  const retries = opts.retries ?? 2
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await uploadOnce(cdp, opts)
+    } catch (e) {
+      if (!(e instanceof UploadStalled) || attempt >= retries) throw e
+      opts.log?.(`${e.message} — reloading and trying again (${attempt + 1}/${retries})`)
+      await cdp.eval('location.reload()')
+      await sleep(8000)
+      await readVersions(cdp)
+    }
+  }
+}
+
+const uploadOnce = async (cdp, {
+  zipPath, name, notes = '', updateTypes = ['Bug Fixes'], optimizeImages = true, pollMs = 5000, processingTimeoutMs = 900000, transferTimeoutMs = 7200000, stallMs = 180000, log,
 }) => {
   const zip = resolve(zipPath)
   const before = await readVersions(cdp)
@@ -205,6 +227,26 @@ export const uploadVersion = async (cdp, {
   })()`)
   if (!submitted) throw new Error('the modal\'s Upload button was missing or disabled — the zip or the name was not accepted')
   log?.('uploading…')
+
+  // ── the transfer itself: the modal counts "Uploading… 67 MB / 93 MB" up. A big zip on a slow line takes longer than the processing
+  // window below, which must not start until the last byte is up (the first version of this wait gave up at 72% and called it a failure).
+  const PROGRESS = /Uploading\.\.\.\s*([\d.]+)\s*MB\s*\/\s*([\d.]+)\s*MB/
+  const xferEnd = Date.now() + transferTimeoutMs
+  let lastLog = 0
+  let sawTransfer = false
+  let lastSeen = ''
+  let lastMoved = Date.now()
+  while (Date.now() < xferEnd) {
+    const text = await cdp.eval('document.body.innerText')
+    const m = PROGRESS.exec(String(text ?? ''))
+    if (!m) break
+    sawTransfer = true
+    if (m[1] !== lastSeen) { lastSeen = m[1]; lastMoved = Date.now() }
+    else if (Date.now() - lastMoved > stallMs) throw new UploadStalled(`the upload stalled at ${m[1]} / ${m[2]} MB for ${Math.round(stallMs / 1000)} s`)
+    if (Date.now() - lastLog > 30000) { lastLog = Date.now(); log?.(`transferring ${m[1]} / ${m[2]} MB`) }
+    await sleep(2000)
+  }
+  if (sawTransfer) log?.('transferred; waiting for Poki to process it')
 
   // ── wait for the new row, then for it to finish processing ───────────────
   const knownIds = new Set(before.map(v => v.id))
