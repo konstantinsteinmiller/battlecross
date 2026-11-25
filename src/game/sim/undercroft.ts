@@ -244,7 +244,7 @@ const stepPeek = (sim: Sim, u: UnderState, dt: number): void => {
     m.x = m.px = L.dive.x + (L.trail.x - L.dive.x) * f
     m.z = m.pz = L.dive.z + (L.trail.z - L.dive.z) * f
     k.mound -= dt
-    if (k.mound <= 0) { k.mound = 0.2; sim.emit({ t: 'fx', id: 'burst:rock', x: m.x, z: m.z, r: 1, color: '#8a7a70', sfx: '-' }) }
+    if (k.mound <= 0) { k.mound = 0.11; sim.emit({ t: 'fx', id: 'mound', x: m.x, z: m.z, r: 0.9, dur: 1.0, sfx: '-' }) }
     return
   }
   despawn(sim, m)

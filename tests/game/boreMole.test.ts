@@ -14,6 +14,7 @@ import { isSolidAt, CELL } from '@/game/sim/grid'
 import type { SimEvent } from '@/game/sim/types'
 import type { Unit } from '@/game/sim/types'
 import { UNDER_REACH, outOfReach } from '@/game/sim/world'
+import { separate } from '@/game/sim/actors'
 
 /**
  * #251: the Bore Mole replaces the Tunnel Warden. It peeks as they land (breaks out of the wall, dives, its mound runs up the corridor), is
@@ -257,6 +258,39 @@ describe('the Bore Mole', () => {
     expect(poundAt).toBeGreaterThanOrEqual(0)
     expect(caged).toBe(0)
     expect(dived).toBe(true)
+  })
+
+  it('under the floor it shoves nobody: a hero over its mound is not pushed apart (above ground he is), and the mound shows as an earth swell', () => {
+    const { sim, boss, h } = fight()
+    const b = boss.boss!
+    // The same overlap, once on the ground and once below it.
+    const overlap = (alt: number): number => {
+      b.alt = alt
+      h.x = h.px = boss.x + 0.4
+      h.z = h.pz = boss.z
+      h.kx = h.kz = 0
+      separate(sim, DT)
+      return Math.hypot(h.x - (boss.x + 0.4), h.z - boss.z)
+    }
+    expect(overlap(0)).toBeGreaterThan(0.01)
+    expect(overlap(MOLE.dive.sink)).toBe(0)
+    expect(overlap(1.2)).toBe(0)
+  })
+
+  it('its path shows as earth swells (small mounds along it), not as rock bursts that shake the camera', () => {
+    const { sim, plan, boss, h } = fight()
+    const b = boss.boss!
+    b.cd.slam = 99
+    b.cd.volley = 99
+    b.cd.run = 99
+    b.cd.dive = 0
+    h.x = h.px = boss.x
+    h.z = h.pz = boss.z + 8
+    sim.hero.order = { kind: 'none', targetId: 0, x: h.x, z: h.z }
+    const seen: SimEvent[] = []
+    for (let t = 0; t < 4; t += DT) { stepSim(sim, plan, DT); seen.push(...sim.events); sim.events.length = 0 }
+    expect(seen.filter(e => e.t === 'fx' && e.id === 'mound').length).toBeGreaterThan(8)
+    expect(seen.filter(e => e.t === 'fx' && e.id === 'burst:rock' && e.r === 0.9).length).toBe(0)
   })
 
   it('never leaves the arena: its dive stays on open ground', () => {

@@ -17,6 +17,7 @@ import type { Vfx } from './vfx'
  */
 
 const HOLES = 4
+const MOUNDS = 14
 const SEAMS = 6
 /** The pit's life: the opening, and the last stretch it closes in (s). */
 const OPEN_S = 0.4
@@ -46,12 +47,16 @@ interface Hole {
   live: boolean
   dust: number
 }
+/** A small swelling of the earth where the mole passes under it: a soft dark patch with a lighter rim of turned soil, growing and sinking. */
+interface Mound { g: Group; mats: MeshBasicMaterial[]; geos: BufferGeometry[]; t: number; dur: number; r: number; live: boolean }
 interface Line { g: Group; meshes: Mesh[]; geos: BufferGeometry[]; mats: MeshBasicMaterial[]; t: number; dur: number; hold: number }
 
 export class GroundBreaks {
   private root = new Group()
   private holes: Hole[] = []
   private lines: Line[] = []
+  private mounds: Mound[] = []
+  private nextMound = 0
   private low = sceneQuality() === 'low'
   private next = 0
 
@@ -60,6 +65,7 @@ export class GroundBreaks {
   build(scene: Scene): void {
     const rng = mulberry32((this.seed ^ 0x6b0e51) >>> 0)
     for (let q = 0; q < HOLES; q++) this.holes.push(this.makeHole(rng))
+    for (let q = 0; q < MOUNDS; q++) this.mounds.push(this.makeMound(rng))
     scene.add(this.root)
   }
 
@@ -105,10 +111,48 @@ export class GroundBreaks {
     return { g, seams, halo, rim, pit, well, mats, geos, t: 0, dur: 0, r: 1, live: false, dust: 0 }
   }
 
+  private makeMound(rng: () => number): Mound {
+    const g = new Group()
+    g.visible = false
+    const mats: MeshBasicMaterial[] = []
+    const geos: BufferGeometry[] = []
+    const mk = (geo: BufferGeometry, f: number, order: number): void => {
+      const m = decal(f)
+      mats.push(m)
+      geos.push(geo)
+      const mesh = new Mesh(geo, m)
+      mesh.frustumCulled = false
+      mesh.renderOrder = order
+      g.add(mesh)
+    }
+    mk(discGeo(rng, 0.22, rgba('#4a3a26', 0.55), rgba('#4a3a26', 0), 1.5), -1, 8)
+    mk(discGeo(rng, 0.25, rgba('#8c7048', 0.8), rgba('#b69a68', 0), 1.1, 0.35), -2, 9)
+    mk(discGeo(rng, 0.2, rgba('#3a2c1c', 0.9), rgba('#5a4630', 0.5), 0.55), -3, 10)
+    this.root.add(g)
+    return { g, mats, geos, t: 0, dur: 1, r: 1, live: false }
+  }
+
   onEvent(e: SimEvent): void {
     if (e.t !== 'fx') return
-    if (e.id === 'hole') this.open(e.x, e.z, e.r ?? 1.8, e.dur ?? 3)
+    if (e.id === 'mound') this.mound(e.x, e.z, e.r ?? 0.8, e.dur ?? 1)
+    else if (e.id === 'hole') this.open(e.x, e.z, e.r ?? 1.8, e.dur ?? 3)
     else if (e.id === 'crackLine' && e.x2 !== undefined && e.z2 !== undefined) this.line(e.x, e.z, e.x2, e.z2, e.dur ?? 1)
+  }
+
+  /** The earth swells at (x, z) for `dur` seconds: a small pile of turned soil that sinks back. */
+  mound(x: number, z: number, r: number, dur: number): void {
+    const m = this.mounds.find(v => !v.live) ?? this.mounds[this.nextMound++ % MOUNDS]!
+    m.live = true
+    m.t = 0
+    m.dur = dur
+    m.r = r
+    m.g.visible = true
+    m.g.position.set(x, groundAt(x, z) + 0.035, z)
+    m.g.rotation.y = Math.random() * Math.PI * 2
+    for (const mt of m.mats) mt.opacity = 1
+    if (!this.low) {
+      this.vfx.particles.emit({ x, y: 0.12, z, vx: (Math.random() - 0.5) * 0.6, vy: 0.7 + Math.random() * 0.5, vz: (Math.random() - 0.5) * 0.6, color: '#8a7860', size: 0.16, sizeEnd: 0.4, life: 0.7, gravity: -0.2, drag: 1 })
+    }
   }
 
   /** A hole breaks open at (x, z), `r` wide, and is shut again after `dur` seconds. */
@@ -196,6 +240,17 @@ export class GroundBreaks {
         this.vfx.particles.emit({ x: h.g.position.x + Math.cos(a) * d, y: 0.1, z: h.g.position.z + Math.sin(a) * d, vx: 0, vy: 0.7, vz: 0, color: '#8a7860', size: 0.22, sizeEnd: 0.6, life: 0.9, gravity: -0.3, drag: 1 })
       }
     }
+    for (const m of this.mounds) {
+      if (!m.live) continue
+      m.t += dt
+      if (m.t >= m.dur) { m.live = false; m.g.visible = false; continue }
+      const k = m.t / m.dur
+      // Up quickly, a moment at its height, then sinking back and fading.
+      const swell = ease(Math.min(1, k / 0.25))
+      const fade = k > 0.55 ? 1 - (k - 0.55) / 0.45 : 1
+      m.g.scale.setScalar(Math.max(0.01, m.r * (0.4 + 0.6 * swell)))
+      for (const mt of m.mats) mt.opacity = fade
+    }
     for (let q = this.lines.length - 1; q >= 0; q--) {
       const l = this.lines[q]!
       l.t += dt
@@ -216,7 +271,9 @@ export class GroundBreaks {
     this.root.parent?.remove(this.root)
     for (const h of this.holes) { for (const g of h.geos) g.dispose(); for (const m of h.mats) m.dispose() }
     for (const l of this.lines) { for (const g of l.geos) g.dispose(); for (const m of l.mats) m.dispose() }
+    for (const m of this.mounds) { for (const g of m.geos) g.dispose(); for (const mt of m.mats) mt.dispose() }
     this.holes.length = 0
     this.lines.length = 0
+    this.mounds.length = 0
   }
 }

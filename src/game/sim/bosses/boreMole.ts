@@ -173,8 +173,8 @@ const boreMole: BossScript = {
       u.z = u.pz = s.sz + (s.hz - s.sz) * into
       s.mound -= dt
       if (s.mound <= 0) {
-        s.mound = 0.09
-        sim.emit({ t: 'fx', id: 'burst:rock', x: s.hx, z: s.hz, r: 0.9, color: COLOR, sfx: '-' })
+        s.mound = 0.12
+        sim.emit({ t: 'fx', id: 'mound', x: s.hx, z: s.hz, r: 0.9, dur: 1.0, sfx: '-' })
       }
       if (s.t >= D.bore) {
         s.stage = 'dig'
@@ -195,10 +195,11 @@ const boreMole: BossScript = {
       const step = Math.min(d, D.speed * dt)
       u.x = u.px = u.x + (dx / d) * step
       u.z = u.pz = u.z + (dz / d) * step
+      // The earth swells over it as it goes: a small pile of soil that sinks back behind it (where it is, a body's length ahead of the dodge).
       s.mound -= dt
       if (s.mound <= 0) {
-        s.mound = 0.2
-        sim.emit({ t: 'fx', id: 'burst:rock', x: u.x, z: u.z, r: 0.9, color: COLOR, sfx: '-' })
+        s.mound = 0.11
+        sim.emit({ t: 'fx', id: 'mound', x: u.x, z: u.z, r: 0.8, dur: 1.0, sfx: '-' })
       }
       if (s.t >= D.under - D.bore - D.lock) {
         // Its place is fixed here, and shown on the floor: a second hole breaks open there.
@@ -219,8 +220,8 @@ const boreMole: BossScript = {
       // The mound shakes the floor in the place until the time is up.
       s.mound -= dt
       if (s.mound <= 0) {
-        s.mound = 0.16
-        sim.emit({ t: 'fx', id: 'burst:rock', x: s.tx, z: s.tz, r: 1.1, color: COLOR, sfx: '-' })
+        s.mound = 0.14
+        sim.emit({ t: 'fx', id: 'mound', x: s.tx + Math.sin(s.t * 37) * 0.7, z: s.tz + Math.cos(s.t * 29) * 0.7, r: 1.1, dur: 0.9, sfx: '-' })
       }
       if (s.t >= D.lock) rise(sim, u, s)
       return true

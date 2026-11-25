@@ -139,6 +139,8 @@ export const separate = (sim: Sim, dt: number): void => {
     for (let j = i + 1; j < us.length; j++) {
       const b = us[j]!
       if (!b.alive) continue
+      // The Bore Mole under the floor (or coming up out of it) shoves nobody: its mound only shows where it goes (#251).
+      if ((a.boss?.script === 'boreMole' && a.boss.alt !== 0) || (b.boss?.script === 'boreMole' && b.boss.alt !== 0)) continue
       const dx = b.x - a.x
       const dz = b.z - a.z
       // A crowd of NPCs (the siege's party) keeps its bodies apart at full radius; everyone else at 0.9.
