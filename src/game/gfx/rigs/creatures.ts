@@ -123,6 +123,75 @@ const BEAST: Record<BeastVariant, { fur: string; back: string; belly: string; ey
   sphinx: { fur: '#e0b868', back: '#a8823a', belly: '#f6e6c0', eye: '#7fe8d0', accent: '#2a5ab8', nose: '#3a2a1a' }
 }
 
+/**
+ * The Chimera's head: a goat's, not a wolf's. A narrow skull running out into a long face and a small blunt muzzle, a chin beard,
+ * ears held out sideways, eyes at the sides with a bar of a pupil, and two great ridged horns sweeping up and back. On the `head`
+ * bone, so its bite and roar drive it as the wolf's do.
+ */
+const goatHead = (b: RigBuilder, P: { fur: string; back: string; belly: string; eye: string; nose: string }): void => {
+  const HAIR = '#e6dcc6'
+  const HAIR_LO = '#b8a888'
+  const HAIR_HI = '#f6f0e2'
+  const HORN = '#d8c9a0'
+  const HORN_LO = '#8e7e58'
+  b.painted('head', coat(ell(0.13, 0.145, 0.16, 12, 9), HAIR_HI, HAIR, HAIR_LO), { p: [0, 0.09, 0.04] })
+  b.painted('head', coat(ell(0.085, 0.1, 0.21, 10, 7), HAIR_HI, HAIR, HAIR_LO), { p: [0, 0.0, 0.22], r: [0.35, 0, 0] })
+  b.painted('head', coat(ell(0.07, 0.065, 0.085, 9, 6), HAIR_HI, HAIR, HAIR_LO), { p: [0, -0.1, 0.37] })
+  b.part('head', ell(0.05, 0.035, 0.04, 8, 5), P.nose, { p: [0, -0.095, 0.44] })
+  b.painted('head', shade(ell(0.055, 0.04, 0.12, 8, 5), HAIR, 0.8, 1), { p: [0, -0.15, 0.3] })
+  b.part('head', lens(0.06, 0.014, 0.03, 8, 3), DARK, { p: [0, -0.125, 0.4], outline: false })
+  // The beard: a tuft hanging from the chin.
+  b.part('head', spike(0.04, 0.22, 5), HAIR_LO, { p: [0, -0.27, 0.3], r: [Math.PI + 0.12, 0, 0] })
+  b.part('head', spike(0.028, 0.14, 5), tone(HAIR_LO, 0.85), { p: [0, -0.22, 0.34], r: [Math.PI + 0.3, 0, 0], outline: false })
+  b.mirror((s) => {
+    // Ears out to the sides, a little drooped; a brow ridge; the eye at the side with its bar of a pupil.
+    b.painted('head', shade(ell(0.12, 0.028, 0.055, 8, 5), HAIR, 0.8, 1), { p: [s * 0.22, 0.08, -0.01], r: [0, 0, -s * 0.35] })
+    b.part('head', ell(0.045, 0.018, 0.04, 6, 4), tone(P.nose, 1.6), { p: [s * 0.21, 0.075, 0.005], r: [0, 0, -s * 0.35], outline: false })
+    b.part('head', ell(0.06, 0.02, 0.055, 6, 4), HAIR_LO, { p: [s * 0.1, 0.19, 0.13], r: [0, 0, -s * 0.3] })
+    b.part('head', sph(0.036, 8, 6), P.eye, { p: [s * 0.115, 0.13, 0.15], glow: true, outline: false })
+    b.part('head', lens(0.032, 0.011, 0.012, 6, 3), DARK, { p: [s * 0.146, 0.13, 0.15], r: [0, s * 1.35, 0], outline: false })
+    // The horns: ridged cones in a chain, up from the brow, out and back, the points turned down.
+    const pts: V3[] = [[0.06, 0.2, 0.0], [0.095, 0.33, -0.03], [0.125, 0.42, -0.11], [0.14, 0.45, -0.23], [0.135, 0.42, -0.35], [0.115, 0.35, -0.44]]
+    for (let k = 0; k < pts.length - 1; k++) {
+      const a = pts[k]!
+      const c = pts[k + 1]!
+      const w = 0.052 - k * 0.009
+      b.part('head', between(rcone(w, w - 0.008, Math.hypot(c[0] - a[0], c[1] - a[1], c[2] - a[2]) * 1.06, 0.008, 5), [s * a[0], a[1], a[2]], [s * c[0], c[1], c[2]]), k % 2 ? HORN_LO : HORN)
+    }
+  })
+}
+
+/**
+ * The Chimera's tail is only a serpent: a scaled green body rising from the rump in an S and curving forward over the back, a wedge of a
+ * head with two lit eyes, fangs and a forked tongue. (No wolf's brush under it.) On the `tail` bone: its lash is drawn back high and
+ * whipped forward (`anim.ts`).
+ */
+const serpentTail = (b: RigBuilder): void => {
+  const GREEN = '#4a9a3a'
+  const GREEN_HI = '#6ad84a'
+  const BELLY = '#d8e89a'
+  const pts: Array<[V3, number]> = [
+    [[0, -0.02, -0.04], 0.082], [[0, 0.07, -0.15], 0.075], [[0, 0.2, -0.22], 0.069], [[0, 0.34, -0.22], 0.062],
+    [[0, 0.46, -0.16], 0.054], [[0, 0.54, -0.07], 0.047]
+  ]
+  for (let k = 0; k < pts.length - 1; k++) {
+    const [a, ra] = pts[k]!
+    const [c, rc] = pts[k + 1]!
+    b.part('tail', between(rcone(ra, rc, Math.hypot(c[0] - a[0], c[1] - a[1], c[2] - a[2]) * 1.08, 0.01, 6), a, c), k % 2 ? GREEN_HI : GREEN)
+    // A pale belly strip on the inside of the curve, every other ring.
+    if (k % 2 === 0) b.part('tail', spike(rc * 0.5, rc * 1.4, 4), BELLY, { p: [0, c[1] - rc * 0.1, c[2] + rc * 0.8], r: [0.6, 0, 0], outline: false })
+  }
+  const h: V3 = [0, 0.57, 0.03]
+  b.part('tail', ell(0.062, 0.048, 0.11, 9, 6), GREEN_HI, { p: h, r: [0.5, 0, 0] })
+  b.part('tail', ell(0.045, 0.03, 0.06, 7, 5), tone(GREEN_HI, 1.1), { p: [0, h[1] - 0.04, h[2] + 0.09], r: [0.7, 0, 0] })
+  b.mirror((s) => {
+    b.part('tail', sph(0.018, 6, 5), '#d8ff7a', { p: [s * 0.045, h[1] + 0.025, h[2] + 0.045], glow: true, outline: false })
+    b.part('tail', spike(0.009, 0.05, 4), BONE_WHITE, { p: [s * 0.02, h[1] - 0.085, h[2] + 0.12], r: [Math.PI - 0.2, 0, 0], outline: false })
+  })
+  // The forked tongue.
+  for (const s of [-1, 1] as const) b.part('tail', spike(0.006, 0.07, 3), '#d8283a', { p: [s * 0.012, h[1] - 0.115, h[2] + 0.17], r: [1.2, 0, s * -0.3], outline: false })
+}
+
 export const buildBeast = (variant: BeastVariant): Rig => {
   if (variant === 'spiritBear') return buildBear()
   if (variant === 'sphinx') return buildSphinx()
@@ -161,6 +230,8 @@ export const buildBeast = (variant: BeastVariant): Rig => {
     b.painted(n, shade(ell(0.075, 0.048, 0.1, 8, 5), P.back, 0.6, 0.9), { p: [0, -0.33, 0.05] })
     for (let t = -1; t <= 1; t++) b.part(n, spike(0.016, 0.06, 4), BONE_WHITE, { p: [t * 0.035, -0.35, 0.14], r: [1.6, 0, 0], outline: false })
   }
+  if (variant === 'chimera') goatHead(b, P)
+  else {
   // ── The head: a skull, a long muzzle, a jaw with fangs, ears laid back a little ──
   b.painted('head', coat(sph(0.2, 12, 9), P.belly, P.fur, P.back), { p: [0, 0.08, 0.04] })
   b.painted('head', coat(ell(0.1, 0.085, 0.18, 10, 6), P.belly, P.fur, P.back), { p: [0, 0.01, 0.25] })
@@ -174,8 +245,11 @@ export const buildBeast = (variant: BeastVariant): Rig => {
     b.part('head', rcone(0.05, 0.008, 0.15, 0.008, 6), variant === 'stalker' ? P.accent : '#6a4a5a', { p: [s * 0.122, 0.27, 0.005], r: [-0.35, 0, -s * 0.3], outline: false })
   })
   glare(b, 'head', 0.085, 0.12, 0.2, 0.045, P.eye, { brow: tone(P.back, 0.9) })
+  }
   // ── The tail ──
-  if (variant === 'stalker') {
+  if (variant === 'chimera') {
+    serpentTail(b)
+  } else if (variant === 'stalker') {
     // A whip of segments tipped with void light.
     for (let k = 0; k < 4; k++) b.part('body', spike(0.06, 0.22, 5), P.accent, { p: [0, 0.3, 0.24 - k * 0.15], r: [-0.5, 0, 0] })
     b.painted('tail', shade(rcone(0.06, 0.02, 0.5, 0.012, 7), P.fur), { p: [0, 0.05, -0.26], r: [-1.3, 0, 0] })
@@ -194,16 +268,6 @@ export const buildBeast = (variant: BeastVariant): Rig => {
       const a = -1.6 + (3.2 * k) / 6
       b.part('head', spike(0.08, 0.26, 5), k % 2 ? P.accent : tone(P.accent, 0.8), { p: [Math.sin(a) * 0.2, 0.1 + Math.cos(a) * 0.16, -0.1], r: [-1.1, 0, -a] })
     }
-    // The goat's head on the left shoulder: a blue-grey skull, two curled horns, a beard.
-    b.part('body', ell(0.1, 0.11, 0.15, 9, 6), '#8a9ab8', { p: [-0.2, 0.34, 0.3], r: [0.3, 0.4, 0] })
-    b.part('body', ell(0.06, 0.06, 0.08, 7, 5), '#6a7a98', { p: [-0.24, 0.3, 0.43], r: [0.3, 0.4, 0] })
-    b.part('body', spike(0.03, 0.1, 4), '#dfe6f2', { p: [-0.25, 0.22, 0.42], r: [Math.PI, 0, 0] })
-    b.mirror((s) => { b.part('body', torus(0.06, 0.018, 5, 10, Math.PI * 1.3), '#6fc8ff', { p: [-0.2 + s * 0.07, 0.46, 0.26], r: [0, Math.PI / 2, 0.4] }) })
-    b.part('body', sph(0.022, 5, 4), '#6fc8ff', { p: [-0.29, 0.36, 0.38], glow: true, outline: false })
-    // The serpent tail: a green neck rising over the back, a head with a glowing eye.
-    b.part('tail', rcone(0.07, 0.045, 0.5, 0.02, 7), '#4a9a3a', { p: [0, 0.2, -0.12], r: [-0.5, 0, 0] })
-    b.part('tail', ell(0.08, 0.06, 0.12, 8, 5), '#6ad84a', { p: [0, 0.45, 0.02], r: [0.4, 0, 0] })
-    b.part('tail', sph(0.02, 5, 4), '#d8ff7a', { p: [0, 0.5, 0.1], glow: true, outline: false })
   } else if (variant === 'centaur') {
     // A dark mane down the neck and a horse's long tail.
     for (let k = 0; k < 4; k++) b.part('body', spike(0.06, 0.2, 5), P.back, { p: [0, 0.27, 0.34 - k * 0.07], r: [-0.9, 0, 0] })
