@@ -303,15 +303,12 @@ const BASE_ENEMIES: readonly EnemyDef[] = [
     hp: 0.45, dmg: 0.22, armor: 0, speed: 3.1, style: 'melee', type: 'physical', range: 1.2, interval: 1.5, windup: 0.4,
     aggro: 9, reward: 0.3, color: '#8a6e58', abilities: []
   }),
-  // The Smugglers' Undercroft's warden (#EXT-1, `sim/bosses/warden.ts`): a drill-armed brute; lure his run into the rotten pillars.
+  // The Smugglers' Undercroft's boss (#EXT-1, #251, `sim/bosses/boreMole.ts`): a mole with a drill on its forehead and razor claws. It fires drills in
+  // a cone at the hero, dives and comes up under him, and slams the ground into a stone cage with the dive to follow.
   D({
-    id: 'tunnelWarden', rank: 'boss', rig: 'humanoid', look: 'tunnelWarden', scale: 1.7, r: 0.9, h: 2.3,
-    hp: 5 * KING_HP_MUL, dmg: 1.2, armor: 2, speed: 3.4, style: 'melee', type: 'physical', range: 2.8, interval: 1.5, windup: 0.5, heavy: true,
-    aggro: 30, reward: 1, color: '#c98a4a', script: 'warden',
-    abilities: [
-      // The roof sheds rock once he is hurt.
-      { kind: 'barrage', cd: 9, first: 4, range: 13, windup: 0.9, recover: 0.5, dmg: 1.1, r: 1.8, count: 4, fx: 'rock', type: 'physical', below: 0.5 }
-    ]
+    id: 'boreMole', rank: 'boss', rig: 'beast', look: 'boreMole', scale: 2.3, r: 0.95, h: 1.7,
+    hp: 5 * KING_HP_MUL, dmg: 1.2, armor: 2, speed: 3.6, style: 'melee', type: 'physical', range: 2.6, interval: 1.4, windup: 0.5, heavy: true,
+    aggro: 30, reward: 1, color: '#9a8aa0', script: 'boreMole', abilities: []
   }),
   D({
     id: 'goblinKing', rank: 'boss', rig: 'humanoid', look: 'goblinKing', scale: 1.6, r: 0.85, h: 2.2,

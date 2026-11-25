@@ -469,7 +469,7 @@ export default {
   },
   wanted: { title: "Gezocht" },
   tricks: { pot: "De pot van de kok geneest de bende. Breng eerst de kok tot zwijgen!", lever: "Een hendel! Trek eraan en de rotsblokken rollen op de bende af.", gallery: "Slingeraars op de steiger, buiten bereik! Kap de touwpaal door en ze storten neer." },
-  under: { goal: { corridor: "Volg de tunnel en steek de vuurschalen aan.", ride: "Stap in de voorste kar en druk op Rijden!", cart: "Hou je vast! Leun naar links of rechts om bij de volgende wissel een spoor te kiezen, en spring over tonnen en gaten.", stash: "De schuilplaats van de smokkelaars. Pas op voor de drukplaat!", thieves: "Dieven! Ze willen hun schuilplaats terug. Sla ze af!", warden: "De Tunnelwachter! Lok zijn boor in een verrotte pilaar.", done: "De uitgang is open." }, ride: "Rijden", skip: "Overslaan", skipAsk: "Wil je het gevecht met de {boss} en de buit echt overslaan?", skipBoss: "baas", toast: { drop: "De vloer van de kooi geeft mee: een tweede valluik!", purse: "De buidel van de smokkelaars: +{gold} goud", out: "De tunnel komt uit onder de smederij in Sunford." } },
+  under: { goal: { corridor: "Volg de tunnel en steek de vuurschalen aan.", ride: "Stap in de voorste kar en druk op Rijden!", cart: "Hou je vast! Leun naar links of rechts om bij de volgende wissel een spoor te kiezen, en spring over tonnen en gaten.", stash: "De schuilplaats van de smokkelaars. Pas op voor de drukplaat!", thieves: "Dieven! Ze willen hun schuilplaats terug. Sla ze af!", warden: "De boormol! Ontwijk zijn boren, blijf uit de stenen kooi en sla toe als hij boven komt.", done: "De uitgang is open." }, ride: "Rijden", toast: { drop: "De vloer van de kooi geeft mee: een tweede valluik!", purse: "De buidel van de smokkelaars: +{gold} goud", out: "De tunnel komt uit onder de smederij in Sunford." } },
   tusker: { hint: "Lok Tuskers aanval in een verrotte pilaar!", crash: "Het plafond stort op de Koning neer!" },
   assault: {
     title: 'Belegering van de poort van de Holen',
@@ -7665,7 +7665,7 @@ export default {
     goblinShaman: "Goblinsjamaan",
     bombGoblin: "Bomgoblin",
     shieldBrute: "Schildbeul",
-    tunnelWarden: "Tunnelwachter",
+    boreMole: "Boormol",
     cragMole: "Rotsmol",
     mimic: "Mimic",
     bandit: 'Bandiet',

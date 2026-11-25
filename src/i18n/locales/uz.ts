@@ -468,7 +468,7 @@ export default {
   },
   wanted: { title: "Qidirilmoqda" },
   tricks: { pot: "Oshpazning qozoni to‘dani davolaydi. Avval oshpazni jim qiling!", lever: "Dasta! Torting, toshlar to‘daning ustiga dumalaydi.", gallery: "Iskala ustidagi sopqonchilar yetib bo‘lmas! Ularni tushirish uchun arqon ustunini kesing." },
-  under: { goal: { corridor: "Tunnel bo‘ylab yuring va mash‘al qozonlarini yoqing.", ride: "Oldingi vagonetkaga chiq va «Minish» tugmasini bos!", cart: "Mahkam ushla! Keyingi strelkada yo‘lni tanlash uchun chapga yoki o‘ngga egil, bochkalar va oraliqlardan sakra.", stash: "Kontrabandachilar yashirinma joyi. Bosim plitasidan ehtiyot bo‘ling!", thieves: "O‘g‘rilar! Ular o‘z yashirin joyini qaytarib olmoqchi. Ularni daf qil!", warden: "Tunnel qo‘riqchisi! Uning parmasini chirigan ustunga yo‘naltiring.", done: "Chiqish yo‘li ochiq." }, ride: "Minish", skip: "O‘tkazib yuborish", skipAsk: "Haqiqatan ham {boss} jangi va o‘ljani o‘tkazib yubormoqchimisan?", skipBoss: "boss", toast: { drop: "Qafasning poli qulaydi: ikkinchi lyuk!", purse: "Kontrabandachilar hamyoni: +{gold} oltin", out: "Tunnel Sanfordning temirchilik ustaxonasi ostidan chiqadi." } },
+  under: { goal: { corridor: "Tunnel bo‘ylab yuring va mash‘al qozonlarini yoqing.", ride: "Oldingi vagonetkaga chiq va «Minish» tugmasini bos!", cart: "Mahkam ushla! Keyingi strelkada yo‘lni tanlash uchun chapga yoki o‘ngga egil, bochkalar va oraliqlardan sakra.", stash: "Kontrabandachilar yashirinma joyi. Bosim plitasidan ehtiyot bo‘ling!", thieves: "O‘g‘rilar! Ular o‘z yashirin joyini qaytarib olmoqchi. Ularni daf qil!", warden: "Parmali Mol! Parmalaridan qoch, tosh qafasga tushma va yerdan chiqqanda ur.", done: "Chiqish yo‘li ochiq." }, ride: "Minish", toast: { drop: "Qafasning poli qulaydi: ikkinchi lyuk!", purse: "Kontrabandachilar hamyoni: +{gold} oltin", out: "Tunnel Sanfordning temirchilik ustaxonasi ostidan chiqadi." } },
   tusker: { hint: "Tuskerning hujumini chirigan ustunga yo‘naltiring!", crash: "Shift Qirolning ustiga qulaydi!" },
   assault: {
     title: 'G\'orlar darvozasini qamal qilish',
@@ -7654,7 +7654,7 @@ export default {
     goblinShaman: "Goblin shamani",
     bombGoblin: "Bombali goblin",
     shieldBrute: "Qalqonli vahshiy",
-    tunnelWarden: "Tunnel qo‘riqchisi",
+    boreMole: "Parmali Mol",
     cragMole: "Qoya ko‘rsichqoni",
     mimic: "Mimik",
     bandit: 'Qaroqchi',

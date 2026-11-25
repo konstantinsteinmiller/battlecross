@@ -433,7 +433,7 @@ export default {
   },
   'wanted': { 'title': "Wanted" },
   'tricks': { 'pot': "The cook's stew pot mends the pack. Silence the cook first!", 'lever': "A lever! Pull it to roll the boulders onto the pack.", 'gallery': "Slingers on the scaffold, out of reach! Cut its rope post to bring them down." },
-  'under': { 'goal': { 'corridor': "Follow the tunnel and light the braziers.", 'ride': "Climb into the front cart and press Ride!", 'cart': "Hold on! Lean left or right to pick a track at the next switch, and hop over barrels and gaps.", 'stash': "The smugglers' stash. Mind the pressure plate!", 'thieves': "Thieves! They want their stash back. Fight them off!", 'warden': "The Tunnel Warden! Lure his drill into a rotten pillar.", 'done': "The way out is open." }, 'ride': "Ride", 'skip': "Skip", 'skipAsk': "Do you really want to skip the {boss} fight and loot?", 'skipBoss': "boss", 'toast': { 'drop': "The cage's floor gives way: a second trapdoor!", 'purse': "The smugglers' purse: +{gold} gold", 'out': "The tunnel comes out under the smithy in Sunford." } },
+  'under': { 'goal': { 'corridor': "Follow the tunnel and light the braziers.", 'ride': "Climb into the front cart and press Ride!", 'cart': "Hold on! Lean left or right to pick a track at the next switch, and hop over barrels and gaps.", 'stash': "The smugglers' stash. Mind the pressure plate!", 'thieves': "Thieves! They want their stash back. Fight them off!", 'warden': "The Bore Mole! Dodge its drills, stay out of the stone cage, and strike when it comes up.", 'done': "The way out is open." }, 'ride': "Ride", 'toast': { 'drop': "The cage's floor gives way: a second trapdoor!", 'purse': "The smugglers' purse: +{gold} gold", 'out': "The tunnel comes out under the smithy in Sunford." } },
   'tusker': { 'hint': "Lure Tusker's charge into a rotten pillar!", 'crash': "The roof falls on the King!" },
   'assault': {
     'title': 'Siege of the Hollows\' Gate',
@@ -4112,7 +4112,7 @@ export default {
     'goblinShaman': "Goblin Shaman",
     'bombGoblin': "Bomb Goblin",
     'shieldBrute': "Shield Brute",
-    'tunnelWarden': "Tunnel Warden",
+    'boreMole': "Bore Mole",
     'cragMole': "Crag Mole",
     'mimic': "Mimic",
     'bandit': 'Bandit',

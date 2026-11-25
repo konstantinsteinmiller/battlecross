@@ -469,7 +469,7 @@ export default {
   },
   wanted: { title: "Búscase" },
   tricks: { pot: "A pota do cociñeiro cura a manda. Cala primeiro o cociñeiro!", lever: "Unha panca! Tira dela para rolar as penas sobre a manda.", gallery: "Fondeiros no andamio, fóra de alcance! Corta a corda do poste para derrubalos." },
-  under: { goal: { corridor: "Segue o túnel e acende os braseiros.", ride: "Sobe ao vagón dianteiro e preme Subir!", cart: "Agárrate! Inclínate á esquerda ou á dereita para escoller vía no seguinte desvío e salta barrís e ocos.", stash: "O alixo dos contrabandistas. Coidado coa placa de presión!", thieves: "Ladróns! Queren recuperar o seu agocho. Rexéitaos!", warden: "O Garda do Túnel! Atrae o seu trade contra un piar podre.", done: "A saída está aberta." }, ride: "Subir", skip: "Omitir", skipAsk: "Seguro que queres saltar o combate contra o {boss} e o botín?", skipBoss: "xefe", toast: { drop: "O chan da gaiola cede: unha segunda trampilla!", purse: "A bolsa dos contrabandistas: +{gold} de ouro", out: "O túnel sae baixo a ferrería de Sunford." } },
+  under: { goal: { corridor: "Segue o túnel e acende os braseiros.", ride: "Sobe ao vagón dianteiro e preme Subir!", cart: "Agárrate! Inclínate á esquerda ou á dereita para escoller vía no seguinte desvío e salta barrís e ocos.", stash: "O alixo dos contrabandistas. Coidado coa placa de presión!", thieves: "Ladróns! Queren recuperar o seu agocho. Rexéitaos!", warden: "A toupa perforadora! Esquiva os seus trebellos, evita a gaiola de pedra e golpea cando saia.", done: "A saída está aberta." }, ride: "Subir", toast: { drop: "O chan da gaiola cede: unha segunda trampilla!", purse: "A bolsa dos contrabandistas: +{gold} de ouro", out: "O túnel sae baixo a ferrería de Sunford." } },
   tusker: { hint: "Atrae a carga de Tusker cara a un piar podre!", crash: "O teito desprómase sobre o Rei!" },
   assault: {
     title: 'Cerco á porta das Covas',
@@ -7706,7 +7706,7 @@ export default {
     goblinShaman: "Xamán goblin",
     bombGoblin: "Goblin bomba",
     shieldBrute: "Bruto do escudo",
-    tunnelWarden: "Garda do Túnel",
+    boreMole: "Toupa perforadora",
     cragMole: "Toupa das rochas",
     mimic: "Mímico",
     bandit: 'Bandido',

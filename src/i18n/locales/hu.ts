@@ -468,7 +468,7 @@ export default {
   },
   wanted: { title: "Körözött" },
   tricks: { pot: "A szakács fazeka gyógyítja a bandát. Előbb a szakácsot hallgattasd el!", lever: "Egy kar! Húzd meg, és a sziklák a bandára gördülnek.", gallery: "Parittyások az állványon, elérhetetlenül! Vágd el a kötéloszlopot, hogy leessenek." },
-  under: { goal: { corridor: "Kövesd az alagutat, és gyújtsd meg a parázstartókat.", ride: "Szállj be az első csillébe, és nyomd meg az Indulás gombot!", cart: "Kapaszkodj! Dőlj balra vagy jobbra, hogy a következő váltónál vágányt válassz, és ugord át a hordókat és a réseket.", stash: "A csempészek rejtekhelye. Vigyázz a nyomólapra!", thieves: "Tolvajok! Vissza akarják a rejtekhelyüket. Verd vissza őket!", warden: "Az Alagútőr! Csalogasd fúróját egy korhadt oszlopba.", done: "A kijárat nyitva áll." }, ride: "Indulás", skip: "Kihagyás", skipAsk: "Tényleg ki akarod hagyni a {boss} elleni harcot és a zsákmányt?", skipBoss: "főellenség", toast: { drop: "A kalitka padlója beszakad: egy második csapóajtó!", purse: "A csempészek erszénye: +{gold} arany", out: "Az alagút a sunfordi kovácsműhely alatt jön fel." } },
+  under: { goal: { corridor: "Kövesd az alagutat, és gyújtsd meg a parázstartókat.", ride: "Szállj be az első csillébe, és nyomd meg az Indulás gombot!", cart: "Kapaszkodj! Dőlj balra vagy jobbra, hogy a következő váltónál vágányt válassz, és ugord át a hordókat és a réseket.", stash: "A csempészek rejtekhelye. Vigyázz a nyomólapra!", thieves: "Tolvajok! Vissza akarják a rejtekhelyüket. Verd vissza őket!", warden: "A fúrókrtya! Hajolj ki a fúrói elől, kerüld el a kőketrecet, és üss, amikor előbukkan.", done: "A kijárat nyitva áll." }, ride: "Indulás", toast: { drop: "A kalitka padlója beszakad: egy második csapóajtó!", purse: "A csempészek erszénye: +{gold} arany", out: "Az alagút a sunfordi kovácsműhely alatt jön fel." } },
   tusker: { hint: "Csalogasd Tusker rohamát egy korhadt oszlopnak!", crash: "A tető rázuhan a Királyra!" },
   assault: {
     title: 'A Barlangok kapujának ostroma',
@@ -7654,7 +7654,7 @@ export default {
     goblinShaman: "Goblin sámán",
     bombGoblin: "Bombagoblin",
     shieldBrute: "Pajzsos nyers",
-    tunnelWarden: "Alagútőr",
+    boreMole: "Fúrókrtya",
     cragMole: "Szikla-vakond",
     mimic: "Mimik",
     bandit: 'Bandita',

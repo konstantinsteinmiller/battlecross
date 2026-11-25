@@ -5,6 +5,7 @@ import { stop } from './actors'
 import { followStep, resetFollower } from './party'
 import { dealDamage } from './combat'
 import { plainStats } from './stats'
+import { despawn } from './bosses/kit'
 import { spawnEnemy } from './spawn'
 import { LANE_X, ROOMS, UNDER_LAYOUT } from './undercroftMap'
 import { BRAKE_Z, STOP_Z, TRAIN_Z, carPose, railAt, stretchZ, xoverStart } from './mineTrack'
@@ -76,6 +77,8 @@ export interface UnderState {
   said: Record<string, number>
   /** The bat flights already started (index into the layout's `bats`). */
   bats: boolean[]
+  /** The Bore Mole's peek as they land (#251): the staged mole (unit id, -1: not yet) and the seconds since it broke out. */
+  peek: { id: number; t: number; done: boolean; mound: number }
 }
 
 /** The teachers' comments (#EXT-12): who says it (index in `teachers`), the key of the line, and the seconds before it may be said again (0: once). */
@@ -146,7 +149,7 @@ export const armUndercroft = (sim: Sim): void => {
   })
   sim.hero.unit.stunt = { lift: DROP_H, flip: 0 }
   sim.under = {
-    teachers, tFrom: teachers.map(() => ({ x: 0, z: 0 })), arrive: 0, said: {}, bats: L.bats.map(() => false),
+    teachers, tFrom: teachers.map(() => ({ x: 0, z: 0 })), arrive: 0, said: {}, bats: L.bats.map(() => false), peek: { id: -1, t: 0, done: false, mound: 0 },
     phase: 'corridor', t: 0,
     braziers: L.braziers.map(b => ({ ...b, lit: false })),
     cart: {
@@ -182,17 +185,91 @@ const sendThieves = (sim: Sim): void => {
   })
 }
 
-export const underOver = (sim: Sim): boolean => !!sim.under && sim.under.phase === 'done'
+/**
+ * The Bore Mole shows itself (#251): half a second after they land it breaks out of the entry hall's east wall, hops across the hall to the
+ * corridor's mouth and dives, its mound running on up the corridor: the reason for the hole they fell through, and a way to follow. Not a
+ * film: the hero walks all through it, and may be looking the other way. The mole is a staged unit on the hero's side that nobody can touch.
+ */
+export const PEEK = { at: 0.6, hop: 1.3, sink: 0.45, run: 2.6, speed: 9 } as const
 
-/** Skip the whole Undercroft: the tunnel leads straight out. */
-export const skipUndercroft = (sim: Sim): void => {
-  const u = sim.under
-  // The warden is down: the visit is a won one (its purse and experience are paid), and a skip now would only change which way it pays.
-  if (!u || u.phase === 'done' || u.won >= 0) return
-  u.outcome = 'skipped'
-  u.phase = 'done'
-  u.t = 0
+const stepPeek = (sim: Sim, u: UnderState, dt: number): void => {
+  const k = u.peek
+  if (k.done) return
+  const L = UNDER_LAYOUT.peek
+  const t = u.t - DROP_S - PEEK.at
+  if (t < 0) return
+  let m = k.id >= 0 ? sim.get(k.id) : undefined
+  if (!m) {
+    m = sim.addUnit({ kind: 'boreMole', team: 0, rank: 'npc', level: 1, x: L.from.x, z: L.from.z, r: 0.9, h: 1.7, s: plainStats({ hp: 1e6, dmg: 0, speed: 0 }), facing: -Math.PI / 2 })
+    m.crowd = true
+    m.truce = true
+    k.id = m.id
+    k.t = 0
+    sim.emit({ t: 'fx', id: 'burst:rock', x: L.from.x - 1.5, z: L.from.z, r: 3.4, color: '#8a7a70', sfx: 'rockfall' })
+    sim.emit({ t: 'fx', id: 'quake', x: L.from.x - 1.5, z: L.from.z, r: 5, color: '#8a7a70', sfx: 'wardenSlam' })
+    sim.emit({ t: 'under', id: 'peek', n: 0, x: L.from.x, z: L.from.z })
+  }
+  k.t += dt
+  const at = k.t
+  if (at < PEEK.hop) {
+    // Out of the wall in an arc, across the hall.
+    const f = at / PEEK.hop
+    m.x = m.px = L.from.x + (L.dive.x - L.from.x) * f
+    m.z = m.pz = L.from.z + (L.dive.z - L.from.z) * f
+    m.stunt = { lift: Math.sin(f * Math.PI) * 1.3, flip: 0 }
+    m.facing = Math.atan2(L.dive.x - L.from.x, L.dive.z - L.from.z)
+    m.anim = 'walk'
+    return
+  }
+  const a = at - PEEK.hop
+  if (a < PEEK.sink) {
+    // Into the floor.
+    m.x = m.px = L.dive.x
+    m.z = m.pz = L.dive.z
+    m.stunt = { lift: -2.7 * (a / PEEK.sink), flip: 0 }
+    if (a < dt * 1.5) sim.emit({ t: 'fx', id: 'burst:rock', x: m.x, z: m.z, r: 2.6, color: '#8a7a70', sfx: 'rockfall' })
+    return
+  }
+  const r = a - PEEK.sink
+  if (r < PEEK.run) {
+    // The mound runs up the corridor, rock bursting over it, and goes.
+    m.stunt = { lift: -2.7, flip: 0 }
+    const f = Math.min(1, (r * PEEK.speed) / Math.max(1, Math.abs(L.dive.z - L.trail.z)))
+    m.x = m.px = L.dive.x + (L.trail.x - L.dive.x) * f
+    m.z = m.pz = L.dive.z + (L.trail.z - L.dive.z) * f
+    k.mound -= dt
+    if (k.mound <= 0) { k.mound = 0.2; sim.emit({ t: 'fx', id: 'burst:rock', x: m.x, z: m.z, r: 1, color: '#8a7a70', sfx: '-' }) }
+    return
+  }
+  despawn(sim, m)
+  k.done = true
 }
+
+/**
+ * Where the world map's chevrons lead on the Undercroft's way (#251), so nobody is left alone in the dark: the front car of the waiting
+ * train, then the stash's chests that are still shut, then the arena's door. Null: nothing to point at (the ride, the fight).
+ */
+export const underTarget = (sim: Sim): { x: number; z: number } | null => {
+  const u = sim.under
+  if (!u || u.cart.on || u.phase === 'done' || u.phase === 'warden' || u.phase === 'cart' && u.cart.stage !== 'done') return null
+  const h = sim.hero.unit
+  const L = UNDER_LAYOUT
+  if (u.cart.stage === 'wait') return { x: carPose(u.cart.route, TRAIN_Z, 0, 0).x, z: TRAIN_Z }
+  if (u.phase === 'stash' || u.cart.stage === 'done' || u.cart.stage === 'alight') {
+    let best: { x: number; z: number } | null = null
+    let bd = Infinity
+    for (const c of sim.chests) {
+      if (c.state === 'open' || c.tier === 'wood') continue
+      const d = Math.hypot(c.sx - h.x, c.sz - h.z)
+      if (d < bd) { bd = d; best = { x: c.sx, z: c.sz } }
+    }
+    if (best) return best
+    return { x: L.exit.x, z: (ROOMS.warden.j1 + 2) * CELL }
+  }
+  return null
+}
+
+export const underOver = (sim: Sim): boolean => !!sim.under && sim.under.phase === 'done'
 
 const hurt = (sim: Sim, share: number): void => {
   const h = sim.hero.unit
@@ -458,6 +535,7 @@ export const stepUndercroft = (sim: Sim, dt: number): void => {
     return
   }
   if (u.t < DROP_S + 2.5 && u.phase === 'corridor') say(sim, 'arrive')
+  stepPeek(sim, u, dt)
   const c = u.cart
   h.noFight = c.on
   // The braziers catch as he passes.
@@ -487,7 +565,7 @@ export const stepUndercroft = (sim: Sim, dt: number): void => {
     if (u.stash.opened >= STASH_CHESTS && u.stash.thieves.length === 0) sendThieves(sim)
     if (h.z < (ROOMS.warden.j1 + 1) * CELL) {
       u.phase = 'warden'
-      const w = spawnEnemy(sim, 'tunnelWarden', L.warden.x, L.warden.z, -1)
+      const w = spawnEnemy(sim, 'boreMole', L.warden.x, L.warden.z, -1)
       if (w) {
         w.awake = true
         w.targetId = sim.hero.unit.id

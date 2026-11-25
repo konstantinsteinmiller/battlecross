@@ -468,7 +468,7 @@ export default {
   },
   wanted: { title: "Etterlyst" },
   tricks: { pot: "Kokkens gryte leger flokken. Ta kokken først!", lever: "En spak! Trekk i den, så ruller steinblokkene ned på flokken.", gallery: "Slyngekastere på stillaset, utenfor rekkevidde! Kutt tauet ved stolpen, så faller de ned." },
-  under: { goal: { corridor: "Følg tunnelen og tenn kullbekkene.", ride: "Klatre opp i den fremste vognen og trykk Kjør!", cart: "Hold deg fast! Len deg til venstre eller høyre for å velge spor ved neste sporveksel, og hopp over tønner og hull.", stash: "Smuglernes gjemmested. Pass deg for trykkplaten!", thieves: "Tyver! De vil ha gjemmestedet sitt tilbake. Slå dem tilbake!", warden: "Tunnelvokteren! Lokk boret hans inn i en råtten påle.", done: "Veien ut er åpen." }, ride: "Kjør", skip: "Hopp over", skipAsk: "Vil du virkelig hoppe over kampen mot {boss} og byttet?", skipBoss: "bossen", toast: { drop: "Burets gulv gir etter: en andre fallem!", purse: "Smuglernes pung: +{gold} gull", out: "Tunnelen kommer opp under smia i Sunford." } },
+  under: { goal: { corridor: "Følg tunnelen og tenn kullbekkene.", ride: "Klatre opp i den fremste vognen og trykk Kjør!", cart: "Hold deg fast! Len deg til venstre eller høyre for å velge spor ved neste sporveksel, og hopp over tønner og hull.", stash: "Smuglernes gjemmested. Pass deg for trykkplaten!", thieves: "Tyver! De vil ha gjemmestedet sitt tilbake. Slå dem tilbake!", warden: "Borremulvarpen! Unngå borene, hold deg unna steinburet og slå når den kommer opp.", done: "Veien ut er åpen." }, ride: "Kjør", toast: { drop: "Burets gulv gir etter: en andre fallem!", purse: "Smuglernes pung: +{gold} gull", out: "Tunnelen kommer opp under smia i Sunford." } },
   tusker: { hint: "Lokk Tuskers anløp inn i en råtten påle!", crash: "Taket styrter ned over Kongen!" },
   assault: {
     title: 'Beleiringen av Hulenes port',
@@ -7654,7 +7654,7 @@ export default {
     goblinShaman: "Goblinsjaman",
     bombGoblin: "Bombegoblin",
     shieldBrute: "Skjoldbrute",
-    tunnelWarden: "Tunnelvokter",
+    boreMole: "Borremulvarp",
     cragMole: "Bergmolle",
     mimic: "Mimic",
     bandit: 'Banditt',

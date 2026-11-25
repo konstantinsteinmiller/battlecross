@@ -31,6 +31,5 @@ export const underHud = reactive({
 })
 
 export const underActions = {
-  skip: (): void => {},
   ride: (): void => {}
 }

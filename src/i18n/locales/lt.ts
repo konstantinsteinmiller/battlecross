@@ -468,7 +468,7 @@ export default {
   },
   wanted: { title: "Ieškomas" },
   tricks: { pot: "Virėjo puodas gydo gaują. Pirmiausia nutildyk virėją!", lever: "Svirtis! Patraukk, ir riedulių ritinys nusirita ant gaujos.", gallery: "Svaidytuvininkai ant pastolių, nepasiekiami! Perpjauk virvės stulpą, kad jie nukristų." },
-  under: { goal: { corridor: "Sek tunelį ir uždek žarijų dubenis.", ride: "Įlipk į priekinį vagonėlį ir spausk „Važiuoti“!", cart: "Laikykis! Palinkęs į kairę ar dešinę, ties kita rodykle pasirink kelią ir peršok statines bei properšas.", stash: "Kontrabandininkų slėptuvė. Saugokis spaudimo plokštės!", thieves: "Vagys! Jie nori atsiimti savo slėptuvę. Atrėmk juos!", warden: "Tunelio sargas! Privilioti jo grąžtą į supuvusį stulpą.", done: "Kelias laukan atviras." }, ride: "Važiuoti", skip: "Praleisti", skipAsk: "Ar tikrai nori praleisti kovą su {boss} ir grobį?", skipBoss: "bosu", toast: { drop: "Narvo grindys įlūžta: antras liukas!", purse: "Kontrabandininkų piniginė: +{gold} aukso", out: "Tunelis išeina po Sunfordo kalve." } },
+  under: { goal: { corridor: "Sek tunelį ir uždek žarijų dubenis.", ride: "Įlipk į priekinį vagonėlį ir spausk „Važiuoti“!", cart: "Laikykis! Palinkęs į kairę ar dešinę, ties kita rodykle pasirink kelią ir peršok statines bei properšas.", stash: "Kontrabandininkų slėptuvė. Saugokis spaudimo plokštės!", thieves: "Vagys! Jie nori atsiimti savo slėptuvę. Atrėmk juos!", warden: "Grąžto kurmis! Venk jo grąžtų, nepakliūk į akmeninį narvą ir smok, kai jis iškils.", done: "Kelias laukan atviras." }, ride: "Važiuoti", toast: { drop: "Narvo grindys įlūžta: antras liukas!", purse: "Kontrabandininkų piniginė: +{gold} aukso", out: "Tunelis išeina po Sunfordo kalve." } },
   tusker: { hint: "Privilioti Tuskerio šuolį į supuvusį stulpą!", crash: "Lubos griūva ant Karaliaus!" },
   assault: {
     title: 'Urvų vartų apgultis',
@@ -7716,7 +7716,7 @@ export default {
     goblinShaman: "Goblinų šamanas",
     bombGoblin: "Goblinas bombonešis",
     shieldBrute: "Skydo brutas",
-    tunnelWarden: "Tunelio sargas",
+    boreMole: "Grąžto kurmis",
     cragMole: "Uolų kurmis",
     mimic: "Mimikas",
     bandit: 'Banditas',

@@ -177,7 +177,7 @@ const specFor = (rig: string, look: string, foe = false): Spec => {
     case 'beast': {
       if (look === 'boar') return { key: 'beast:boar', family: 'beast', build: buildBoar, float: 0, held: 'none', ghost: false }
       // The Beastcaller's companions (#86) have looks of their own: a green spirit wolf, a bear.
-      const v = look === 'stalker' || look === 'mole' || look === 'wolfSire' || look === 'pup' || look === 'howler' || look === 'spiritWolf' || look === 'spiritBear' ||
+      const v = look === 'stalker' || look === 'mole' || look === 'boreMole' || look === 'wolfSire' || look === 'pup' || look === 'howler' || look === 'spiritWolf' || look === 'spiritBear' ||
         look === 'hellhound' || look === 'frostHound' || look === 'acolyte' || look === 'chimera' || look === 'centaur' || look === 'sphinx' ? look : 'wolf'
       return { key: 'beast:' + v, family: 'beast', build: () => buildBeast(v), float: 0, held: 'none', ghost: false }
     }

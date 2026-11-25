@@ -469,7 +469,7 @@ export default {
   },
   wanted: { title: "Procurado" },
   tricks: { pot: "A panela do cozinheiro cura o bando. Cale primeiro o cozinheiro!", lever: "Uma alavanca! Puxe-a para rolar os rochedos sobre o bando.", gallery: "Fundeiros no andaime, fora de alcance! Corte a corda do poste para derrubá-los." },
-  under: { goal: { corridor: "Siga o túnel e acenda os braseiros.", ride: "Suba no vagão da frente e aperte Subir!", cart: "Segure firme! Incline para a esquerda ou direita para escolher o trilho no próximo desvio e pule barris e buracos.", stash: "O esconderijo dos contrabandistas. Cuidado com a placa de pressão!", thieves: "Ladrões! Eles querem o esconderijo de volta. Afaste-os!", warden: "O Guarda do Túnel! Atraia a broca dele para um pilar podre.", done: "A saída está aberta." }, ride: "Subir", skip: "Pular", skipAsk: "Quer mesmo pular a luta contra o {boss} e o saque?", skipBoss: "chefe", toast: { drop: "O chão da jaula cede: um segundo alçapão!", purse: "A bolsa dos contrabandistas: +{gold} de ouro", out: "O túnel sai debaixo da forja de Sunford." } },
+  under: { goal: { corridor: "Siga o túnel e acenda os braseiros.", ride: "Suba no vagão da frente e aperte Subir!", cart: "Segure firme! Incline para a esquerda ou direita para escolher o trilho no próximo desvio e pule barris e buracos.", stash: "O esconderijo dos contrabandistas. Cuidado com a placa de pressão!", thieves: "Ladrões! Eles querem o esconderijo de volta. Afaste-os!", warden: "A Toupeira Perfuradora! Desvie das brocas, fuja da jaula de pedra e ataque quando ela emergir.", done: "A saída está aberta." }, ride: "Subir", toast: { drop: "O chão da jaula cede: um segundo alçapão!", purse: "A bolsa dos contrabandistas: +{gold} de ouro", out: "O túnel sai debaixo da forja de Sunford." } },
   tusker: { hint: "Atraia a investida de Tusker para um pilar podre!", crash: "O teto desaba sobre o Rei!" },
   assault: {
     title: 'Cerco ao portão das Cavernas',
@@ -6227,7 +6227,7 @@ export default {
     quest: {
       seal: {
         ask: { '1': "O Dragão Ancestral está morto, e a fenda se abre diante de você.", '2': "Você pode selá-la agora, para sempre. As feras voltariam a dormir.", '3': "Ou pode deixá-la entreaberta, e deixar os mais bravos se testarem contra o que passar por ela." },
-        seal: { say: "Sele-a. Para sempre.", '1': "A fenda se fecha como uma ferida que cicatriza, e o céu silencia." },
+        seal: { say: "Sele isso. Para sempre.", '1': "A fenda se fecha como uma ferida que cicatriza, e o céu silencia." },
         ajar: { say: "Deixe-a entreaberta. Estaremos prontos.", '1': "A fenda fica aberta uma fresta, e algo atrás dela ri." },
       },
       goblinKing: {
@@ -6395,7 +6395,7 @@ export default {
         intro: { '1': "Eu dormia sob o mundo antes de sua gente conhecer o fogo." },
         flight: { '1': "Então se esconda atrás das suas pedrinhas." },
         rift: { '1': "A fenda está me puxando de volta. Ainda não!" },
-        death: { '1': "Sele-a, então. Estou cansado do escuro." },
+        death: { '1': "Sele isso, então. Estou cansado do escuro." },
       },
       'siegeHale': {
         'start': {
@@ -7711,7 +7711,7 @@ export default {
     goblinShaman: "Xamã goblin",
     bombGoblin: "Goblin bomba",
     shieldBrute: "Bruto do escudo",
-    tunnelWarden: "Guarda do Túnel",
+    boreMole: "Toupeira Perfuradora",
     cragMole: "Toupeira das rochas",
     mimic: "Mímico",
     bandit: 'Bandido',

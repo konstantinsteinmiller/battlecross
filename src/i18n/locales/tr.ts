@@ -468,7 +468,7 @@ export default {
   },
   wanted: { title: "Aranıyor" },
   tricks: { pot: "Aşçının kazanı çeteyi iyileştiriyor. Önce aşçıyı sustur!", lever: "Bir kol! Çek, kayalar çetenin üstüne yuvarlansın.", gallery: "Askıdaki sapancılar ulaşılmaz! Onları düşürmek için ip direğini kes." },
-  under: { goal: { corridor: "Tüneli izle ve mangalları yak.", ride: "Öndeki vagona bin ve Bin düğmesine bas!", cart: "Sıkı tutun! Bir sonraki makasta hattı seçmek için sola ya da sağa yaslan, fıçıların ve boşlukların üzerinden zıpla.", stash: "Kaçakçıların deposu. Basınç plakasına dikkat!", thieves: "Hırsızlar! Saklandıkları yeri geri istiyorlar. Onları püskürt!", warden: "Tünel Bekçisi! Matkabını çürük bir direğe çek.", done: "Çıkış yolu açık." }, ride: "Bin", skip: "Atla", skipAsk: "{boss} savaşını ve ganimeti gerçekten atlamak istiyor musun?", skipBoss: "Boss", toast: { drop: "Kafesin zemini çöküyor: ikinci tuzak kapağı!", purse: "Kaçakçıların kesesi: +{gold} altın", out: "Tünel, Sunford'daki demirci dükkânının altından çıkıyor." } },
+  under: { goal: { corridor: "Tüneli izle ve mangalları yak.", ride: "Öndeki vagona bin ve Bin düğmesine bas!", cart: "Sıkı tutun! Bir sonraki makasta hattı seçmek için sola ya da sağa yaslan, fıçıların ve boşlukların üzerinden zıpla.", stash: "Kaçakçıların deposu. Basınç plakasına dikkat!", thieves: "Hırsızlar! Saklandıkları yeri geri istiyorlar. Onları püskürt!", warden: "Matkap Köstebeği! Matkaplarından kaç, taş kafese düşme ve yerden çıkınca vur.", done: "Çıkış yolu açık." }, ride: "Bin", toast: { drop: "Kafesin zemini çöküyor: ikinci tuzak kapağı!", purse: "Kaçakçıların kesesi: +{gold} altın", out: "Tünel, Sunford'daki demirci dükkânının altından çıkıyor." } },
   tusker: { hint: "Tusker’ın hücumunu çürük bir direğe çek!", crash: "Tavan Kral’ın üstüne çöküyor!" },
   assault: {
     title: 'Mağaraların kapısının kuşatması',
@@ -7654,7 +7654,7 @@ export default {
     goblinShaman: "Goblin Şaman",
     bombGoblin: "Bombacı Goblin",
     shieldBrute: "Kalkanlı Canavar",
-    tunnelWarden: "Tünel Bekçisi",
+    boreMole: "Matkap Köstebeği",
     cragMole: "Kaya Köstebeği",
     mimic: "Mimik",
     bandit: 'Haydut',

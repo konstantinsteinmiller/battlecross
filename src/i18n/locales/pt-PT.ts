@@ -469,7 +469,7 @@ export default {
   },
   wanted: { title: "Procurado" },
   tricks: { pot: "O tacho do cozinheiro cura o bando. Cala primeiro o cozinheiro!", lever: "Uma alavanca! Puxa-a para rolar os rochedos sobre o bando.", gallery: "Fundibulários no andaime, fora de alcance! Corta a corda do poste para os derrubar." },
-  under: { goal: { corridor: "Segue o túnel e acende os braseiros.", ride: "Sobe para a vagoneta da frente e carrega em Subir!", cart: "Agarra-te! Inclina-te para a esquerda ou direita para escolher a via na próxima agulha e salta barris e buracos.", stash: "O esconderijo dos contrabandistas. Cuidado com a placa de pressão!", thieves: "Ladrões! Querem o esconderijo de volta. Afasta-os!", warden: "O Guarda do Túnel! Atrai a sua broca para um pilar podre.", done: "A saída está aberta." }, ride: "Subir", skip: "Saltar", skipAsk: "Queres mesmo saltar o combate contra o {boss} e o saque?", skipBoss: "chefe", toast: { drop: "O chão da jaula cede: um segundo alçapão!", purse: "A bolsa dos contrabandistas: +{gold} de ouro", out: "O túnel sai debaixo da forja de Sunford." } },
+  under: { goal: { corridor: "Segue o túnel e acende os braseiros.", ride: "Sobe para a vagoneta da frente e carrega em Subir!", cart: "Agarra-te! Inclina-te para a esquerda ou direita para escolher a via na próxima agulha e salta barris e buracos.", stash: "O esconderijo dos contrabandistas. Cuidado com a placa de pressão!", thieves: "Ladrões! Querem o esconderijo de volta. Afasta-os!", warden: "A Toupeira Perfuradora! Desvia-te das brocas, foge da jaula de pedra e ataca quando ela emergir.", done: "A saída está aberta." }, ride: "Subir", toast: { drop: "O chão da jaula cede: um segundo alçapão!", purse: "A bolsa dos contrabandistas: +{gold} de ouro", out: "O túnel sai debaixo da forja de Sunford." } },
   tusker: { hint: "Atrai a investida de Tusker para um pilar podre!", crash: "O teto desaba sobre o Rei!" },
   assault: {
     title: 'Cerco ao portão das Grutas',
@@ -7709,7 +7709,7 @@ export default {
     goblinShaman: "Xamã goblin",
     bombGoblin: "Goblin bomba",
     shieldBrute: "Bruto do escudo",
-    tunnelWarden: "Guarda do Túnel",
+    boreMole: "Toupeira Perfuradora",
     cragMole: "Toupeira das rochas",
     mimic: "Mímico",
     bandit: 'Bandido',

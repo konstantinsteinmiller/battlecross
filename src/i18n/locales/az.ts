@@ -468,7 +468,7 @@ export default {
   },
   wanted: { title: "Axtarılır" },
   tricks: { pot: "Aşpazın qazanı dəstəni sağaldır. Əvvəlcə aşpazı susdur!", lever: "Qol! Onu çək, qayalar dəstənin üstünə yuvarlansın.", gallery: "Sapançılar iskelədə, əlçatmazdır! Onları endirmək üçün ip dirəyini kəs." },
-  under: { goal: { corridor: "Tuneli izlə və manqalları yandır.", ride: "Ön vaqona min və «Min» düyməsini bas!", cart: "Möhkəm tut! Növbəti strelkada yolu seçmək üçün sola və ya sağa əyil, çəlləklərin və boşluqların üstündən tullan.", stash: "Qaçaqmalçıların gizlətməsi. Təzyiq lövhəsinə diqqət!", thieves: "Oğrular! Gizlətdikləri yeri geri istəyirlər. Onları qov!", warden: "Tunel Gözətçisi! Onun buruğunu çürük sütuna yönəlt.", done: "Çıxış açıqdır." }, ride: "Min", skip: "Keç", skipAsk: "Həqiqətən {boss} döyüşünü və qənimətləri keçmək istəyirsən?", skipBoss: "boss", toast: { drop: "Qəfəsin döşəməsi çökür: ikinci lyuk!", purse: "Qaçaqmalçıların kisəsi: +{gold} qızıl", out: "Tunel Sanfordun dəmirçixanasının altından çıxır." } },
+  under: { goal: { corridor: "Tuneli izlə və manqalları yandır.", ride: "Ön vaqona min və «Min» düyməsini bas!", cart: "Möhkəm tut! Növbəti strelkada yolu seçmək üçün sola və ya sağa əyil, çəlləklərin və boşluqların üstündən tullan.", stash: "Qaçaqmalçıların gizlətməsi. Təzyiq lövhəsinə diqqət!", thieves: "Oğrular! Gizlətdikləri yeri geri istəyirlər. Onları qov!", warden: "Qazıcı Köstəbək! Buruqlardan yayın, daş qəfəsə düşmə və yerdən çıxanda vur.", done: "Çıxış açıqdır." }, ride: "Min", toast: { drop: "Qəfəsin döşəməsi çökür: ikinci lyuk!", purse: "Qaçaqmalçıların kisəsi: +{gold} qızıl", out: "Tunel Sanfordun dəmirçixanasının altından çıxır." } },
   tusker: { hint: "Tuskerin hücumunu çürük sütuna yönəlt!", crash: "Tavan Kralın üstünə çökür!" },
   assault: {
     title: 'Mağaralar qapısının mühasirəsi',
@@ -7654,7 +7654,7 @@ export default {
     goblinShaman: "Goblin Şamanı",
     bombGoblin: "Bomba Qoblini",
     shieldBrute: "Qalxanlı Cəllad",
-    tunnelWarden: "Tunel Gözətçisi",
+    boreMole: "Qazıcı Köstəbək",
     cragMole: "Qaya köstəbəyi",
     mimic: "Mimik",
     bandit: 'Quldur',

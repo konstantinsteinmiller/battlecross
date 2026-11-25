@@ -476,7 +476,7 @@ export type SimEvent =
   | { t: 'mimic'; id: 'wake' | 'fall'; chest: number; unit: number; x: number; z: number; tier?: string }
   /** The Undercroft's beats (#EXT-1): a brazier catches, the cart starts, a barrel or a rail gap hits, the cart ends, the warden wakes, he falls. */
   | { t: 'descent'; id: 'quake' | 'crack' | 'open' | 'fall'; n: number; x: number; z: number }
-  | { t: 'under'; id: 'brazier' | 'board' | 'cartStart' | 'switch' | 'hop' | 'hopLand' | 'bats' | 'barrel' | 'gap' | 'cartEnd' | 'warden' | 'won' | 'drop' | 'land'; n: number; x: number; z: number }
+  | { t: 'under'; id: 'brazier' | 'board' | 'cartStart' | 'switch' | 'hop' | 'hopLand' | 'bats' | 'peek' | 'barrel' | 'gap' | 'cartEnd' | 'warden' | 'won' | 'drop' | 'land'; n: number; x: number; z: number }
   | { t: 'tusker'; id: 'beams' | 'crash'; x: number; z: number }
   | { t: 'rebel'; id: 'snap' | 'flee' | 'stab' | 'guarded'; n: number; x: number; z: number }
   | { t: 'overheat'; on: boolean }

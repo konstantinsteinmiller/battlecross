@@ -468,7 +468,7 @@ export default {
   },
   wanted: { title: "Truy nã" },
   tricks: { pot: "Nồi của đầu bếp chữa lành cả bầy. Hãy hạ đầu bếp trước!", lever: "Một cần gạt! Kéo nó để lăn những tảng đá vào bầy.", gallery: "Xạ thủ ná cao su trên giàn giáo, ngoài tầm với! Cắt dây ở cột để hạ họ xuống." },
-  under: { goal: { corridor: "Đi theo đường hầm và thắp các chậu lửa.", ride: "Leo lên toa xe đầu và nhấn Lên xe!", cart: "Bám chắc! Nghiêng trái hoặc phải để chọn đường ray ở ghi tiếp theo, và nhảy qua thùng và chỗ hở.", stash: "Kho giấu của bọn buôn lậu. Coi chừng tấm áp lực!", thieves: "Trộm! Chúng muốn lấy lại chỗ cất giấu. Đánh lui chúng!", warden: "Người Gác Hầm! Dụ mũi khoan của hắn vào một cột mục.", done: "Lối ra đã mở." }, ride: "Lên xe", skip: "Bỏ qua", skipAsk: "Bạn thật sự muốn bỏ qua trận đấu với {boss} và chiến lợi phẩm?", skipBoss: "trùm", toast: { drop: "Sàn lồng sập xuống: cửa sập thứ hai!", purse: "Túi tiền của bọn buôn lậu: +{gold} vàng", out: "Đường hầm thông ra dưới lò rèn ở Sunford." } },
+  under: { goal: { corridor: "Đi theo đường hầm và thắp các chậu lửa.", ride: "Leo lên toa xe đầu và nhấn Lên xe!", cart: "Bám chắc! Nghiêng trái hoặc phải để chọn đường ray ở ghi tiếp theo, và nhảy qua thùng và chỗ hở.", stash: "Kho giấu của bọn buôn lậu. Coi chừng tấm áp lực!", thieves: "Trộm! Chúng muốn lấy lại chỗ cất giấu. Đánh lui chúng!", warden: "Chuột chũi khoan! Né mũi khoan của nó, đừng để bị nhốt trong lồng đá và ra đòn khi nó trồi lên.", done: "Lối ra đã mở." }, ride: "Lên xe", toast: { drop: "Sàn lồng sập xuống: cửa sập thứ hai!", purse: "Túi tiền của bọn buôn lậu: +{gold} vàng", out: "Đường hầm thông ra dưới lò rèn ở Sunford." } },
   tusker: { hint: "Dụ cú húc của Tusker vào một cột mục!", crash: "Mái nhà sập xuống đầu Nhà Vua!" },
   assault: {
     title: 'Vây hãm cổng Hang động',
@@ -7654,7 +7654,7 @@ export default {
     goblinShaman: "Pháp sư Goblin",
     bombGoblin: "Goblin bom",
     shieldBrute: "Lực sĩ khiên",
-    tunnelWarden: "Người Gác Hầm",
+    boreMole: "Chuột chũi khoan",
     cragMole: "Chuột chũi đá",
     mimic: "Mimic",
     bandit: 'Thổ Phỉ',

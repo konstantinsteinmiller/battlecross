@@ -14,7 +14,6 @@ export const QUIET = '-'
 export const BOSS_ABILITY_SFX: Readonly<Record<string, string>> = {
   'goblinKing:slam': 'kingSpin',
   'goblinKing:barrage': 'kingBombRing',
-  'tunnelWarden:barrage': 'rockfall',
   'voidDragon:slam': 'skyStomp',
   'tusker:barrage': 'kingBombs',
   'centaurWarchief:volley': 'centVolley',
@@ -38,7 +37,7 @@ export const BOSS_SWING_SFX: Readonly<Record<string, string>> = { voidDragon: 's
 export const bossPhaseSfx = (script: string | undefined, phase: number): string => {
   switch (script) {
     case 'tusker': case 'kingAfoot': return 'roarTusker'
-    case 'warden': return 'roarWarden'
+    case 'boreMole': return 'roarWarden'
     // The first phase line is the take-off, which has its own roar; the later ones are the enrage.
     case 'skyfire': return phase === 2 ? '-' : 'roarSkyfire'
     case 'hellgate': return 'roarHellgate'

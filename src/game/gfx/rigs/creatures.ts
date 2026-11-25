@@ -94,11 +94,13 @@ const glare = (b: RigBuilder, bone: string, x: number, y: number, z: number, r: 
 
 // ─── Four legs: wolf, void stalker, frost howler ─────────────────────────────
 
-type BeastVariant = 'mole' | 'wolf' | 'wolfSire' | 'pup' | 'stalker' | 'howler' | 'spiritWolf' | 'spiritBear' | 'hellhound' | 'frostHound' | 'acolyte' | 'chimera' | 'centaur' | 'sphinx'
+type BeastVariant = 'mole' | 'boreMole' | 'wolf' | 'wolfSire' | 'pup' | 'stalker' | 'howler' | 'spiritWolf' | 'spiritBear' | 'hellhound' | 'frostHound' | 'acolyte' | 'chimera' | 'centaur' | 'sphinx'
 
 const BEAST: Record<BeastVariant, { fur: string; back: string; belly: string; eye: string; accent: string; nose: string }> = {
   // The Undercroft's moles: velvet grey-brown, a rosy nose, eyes like pinheads (`buildMole`).
   mole: { fur: '#7a6a5e', back: '#4e433b', belly: '#a89a8a', eye: '#1b1626', accent: '#e8a0a8', nose: '#f0a0aa' },
+  // The Undercroft's Bore Mole (#251): a steel-grey, scarred hide, a pale belly, eyes like coals (`buildBoreMole`).
+  boreMole: { fur: '#6a6470', back: '#3e3a46', belly: '#9a8f98', eye: '#ff8a2a', accent: '#d8dce8', nose: '#f0a0aa' },
   wolf: { fur: '#8e98ac', back: '#58627a', belly: '#e4e8f0', eye: '#ffb02a', accent: '#c8ced8', nose: '#2a2430' },
   // The den's sire: the same wolf a shade darker (he is the male); its pups lighter and softer than the grown wolves.
   wolfSire: { fur: '#6c758a', back: '#39415a', belly: '#c4cad8', eye: '#ffb02a', accent: '#a8afbf', nose: '#241e2a' },
@@ -125,6 +127,7 @@ export const buildBeast = (variant: BeastVariant): Rig => {
   if (variant === 'spiritBear') return buildBear()
   if (variant === 'sphinx') return buildSphinx()
   if (variant === 'mole') return buildMole()
+  if (variant === 'boreMole') return buildBoreMole()
   const P = BEAST[variant]
   const b = new RigBuilder()
   b.bone('root', null, [0, 0, 0])
@@ -254,6 +257,65 @@ const buildMole = (): Rig => {
   b.mirror((s) => { b.part('head', spike(0.014, 0.05, 4), BONE_WHITE, { p: [s * 0.03, -0.07, 0.42], r: [Math.PI, 0, 0], outline: false }) })
   b.painted('tail', shade(rcone(0.05, 0.025, 0.2, 0.012, 6), '#c89a98'), { p: [0, 0.03, -0.14], r: [-1.2, 0, 0] })
   return b.build({ height: 0.6 })
+}
+
+// ─── The Bore Mole (#251) ────────────────────────────────────────────────────
+
+/**
+ * The Undercroft's boss: the mole grown to the size of a wagon and armed. A heavy grey barrel of a body with a ridge of stone plates down its
+ * back, enormous shovel hands each ending in four long razor claws of steel, small coal-red eyes, and on its forehead a steel bore: a collar,
+ * a cone ringed with cutting bands and a point, aimed where it looks. The beast's bone names, so its gait and bite drive it (the bore is part
+ * of the head: it leads every lunge).
+ */
+const buildBoreMole = (): Rig => {
+  const P = BEAST.boreMole
+  const STEEL = '#c4c8d4'
+  const STEEL_LO = '#868a98'
+  const b = new RigBuilder()
+  b.bone('root', null, [0, 0, 0])
+  b.bone('body', 'root', [0, 0.34, 0])
+  b.bone('head', 'body', [0, 0.06, 0.4])
+  b.bone('tail', 'body', [0, 0.02, -0.42])
+  b.painted('body', coat(ell(0.34, 0.33, 0.46, 14, 10), P.belly, P.fur, P.back), { p: [0, 0.02, 0] })
+  b.painted('body', coat(ell(0.25, 0.25, 0.22, 12, 8), P.belly, P.fur, P.back), { p: [0, 0.0, -0.34] })
+  // A ridge of stone plates down the back, each a little smaller than the one before, overlapping its neighbour.
+  for (let k = 0; k < 4; k++) {
+    b.part('body', rbox(0.3 - k * 0.03, 0.1, 0.22, 0.4, 6, 4), k % 2 ? '#6e6874' : '#7c7684', { p: [0, 0.31 - k * 0.012, 0.22 - k * 0.19], r: [-0.12 + k * 0.05, 0, 0] })
+  }
+  // The great shovel hands in front, each with four razor claws; the hind feet small.
+  for (const [n, x, z] of [['legFL', -0.3, 0.24], ['legFR', 0.3, 0.24], ['legBL', -0.19, -0.3], ['legBR', 0.19, -0.3]] as const) {
+    b.bone(n, 'body', [x, -0.14, z])
+    if (n[3] === 'F') {
+      b.painted(n, shade(limb(0.11, 0.09, 0.16, 8, 2), P.fur, 0.78, 1.05), { p: [0, -0.04, 0.0] })
+      b.painted(n, shade(ell(0.18, 0.06, 0.2, 10, 6), '#7a6e78', 0.8, 1.05), { p: [0, -0.17, 0.1] })
+      for (let t = -2; t <= 1; t++) {
+        const s = t + 0.5
+        b.part(n, spike(0.03, 0.42, 4), STEEL, { p: [s * 0.075, -0.17, 0.3 - Math.abs(s) * 0.025], r: [1.45, 0, s * 0.14], outline: false })
+        b.part(n, spike(0.012, 0.3, 3), STEEL_LO, { p: [s * 0.075 + 0.02, -0.17, 0.32 - Math.abs(s) * 0.025], r: [1.45, 0, s * 0.14], outline: false })
+      }
+    } else {
+      b.painted(n, shade(limb(0.08, 0.06, 0.13, 7, 2), P.fur, 0.75, 1), { p: [0, -0.04, 0] })
+      b.painted(n, shade(ell(0.08, 0.045, 0.11, 8, 5), '#7a6e78', 0.8, 1), { p: [0, -0.15, 0.05] })
+    }
+  }
+  // The head: a round skull with the bore on its forehead, pointing where it looks.
+  b.painted('head', coat(sph(0.2, 12, 9), P.belly, P.fur, P.back), { p: [0, 0.03, 0.02] })
+  b.part('head', ell(0.09, 0.08, 0.2, 10, 6), P.nose, { p: [0, -0.06, 0.24] })
+  b.mirror((s) => {
+    b.part('head', sph(0.03, 6, 5), P.eye, { p: [s * 0.12, 0.1, 0.13], outline: false })
+    b.part('head', sph(0.012, 4, 3), '#fff2c0', { p: [s * 0.12, 0.11, 0.155], glow: true, outline: false })
+    b.part('head', rcone(0.06, 0.014, 0.08, 0.01, 5), P.fur, { p: [s * 0.16, 0.16, -0.04], r: [-0.3, 0, -s * 0.5] })
+  })
+  // The bore: a collar, a cone ringed with cutting bands, and a point.
+  b.part('head', rcyl(0.15, 0.1, 0.02, 12, 1), STEEL_LO, { p: [0, 0.13, 0.2], r: [Math.PI / 2, 0, 0] })
+  b.part('head', rcone(0.13, 0.03, 0.5, 0.02, 12), STEEL, { p: [0, 0.14, 0.5], r: [Math.PI / 2, 0, 0] })
+  for (let k = 0; k < 4; k++) {
+    const rr = 0.125 - k * 0.026
+    b.part('head', torus(rr, 0.02 + k * 0.001, 6, 14), k % 2 ? STEEL_LO : '#e8ecf4', { p: [0, 0.14, 0.34 + k * 0.1], r: [Math.PI / 2, 0, 0], outline: false })
+  }
+  b.part('head', spike(0.03, 0.14, 6), '#f4f6fb', { p: [0, 0.14, 0.77], r: [Math.PI / 2, 0, 0], outline: false })
+  b.painted('tail', shade(rcone(0.06, 0.03, 0.24, 0.012, 6), '#8a7e86'), { p: [0, 0.03, -0.16], r: [-1.2, 0, 0] })
+  return b.build({ height: 0.8 })
 }
 
 // ─── The Sphinx (#229) ───────────────────────────────────────────────────────

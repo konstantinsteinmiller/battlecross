@@ -655,10 +655,12 @@ export class Sim {
 
 /** How high (metres) a boss must be before nothing on the ground reaches it. */
 export const AIR_REACH = 1.2
+/** A boss sunk this far into the ground (the Bore Mole's dive) cannot be touched. */
+export const UNDER_REACH = -0.6
 
 /** Out of everyone's reach: a boss in the air, or one that has left the field
  *  (`sim/bosses`), or the hero in a conversation (`sim/truce.ts`). */
-export const outOfReach = (u: Unit): boolean => !!u.truce || (!!u.boss && (u.boss.alt > AIR_REACH || u.boss.mode === 'gone'))
+export const outOfReach = (u: Unit): boolean => !!u.truce || (!!u.boss && (u.boss.alt > AIR_REACH || u.boss.alt < UNDER_REACH || u.boss.mode === 'gone'))
 
 export const findStatus = (u: Unit, id: StatusId): Status | undefined => {
   const st = u.statuses

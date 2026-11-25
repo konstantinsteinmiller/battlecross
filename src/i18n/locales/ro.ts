@@ -468,7 +468,7 @@ export default {
   },
   wanted: { title: "Căutat" },
   tricks: { pot: "Oala bucătarului vindecă ceata. Redu mai întâi bucătarul la tăcere!", lever: "O pârghie! Trage-o ca să rostogolești bolovanii peste ceată.", gallery: "Praștieri pe schelă, la distanță! Taie coarda stâlpului ca să cadă." },
-  under: { goal: { corridor: "Urmează tunelul și aprinde jarurile.", ride: "Urcă în vagonetul din față și apasă Urcă!", cart: "Ține-te bine! Înclină-te la stânga sau la dreapta ca să alegi linia la următoarea macaz și sari peste butoaie și goluri.", stash: "Ascunzătoarea contrabandiștilor. Atenție la placa de presiune!", thieves: "Hoți! Vor să-și recapete ascunzătoarea. Respinge-i!", warden: "Paznicul Tunelului! Atrage burghiul lui într-un stâlp putred.", done: "Calea afară este deschisă." }, ride: "Urcă", skip: "Sari peste", skipAsk: "Chiar vrei să sari peste lupta cu {boss} și prada?", skipBoss: "șeful", toast: { drop: "Podeaua cuștii cedează: a doua trapă!", purse: "Punga contrabandiștilor: +{gold} aur", out: "Tunelul iese sub fierăria din Sunford." } },
+  under: { goal: { corridor: "Urmează tunelul și aprinde jarurile.", ride: "Urcă în vagonetul din față și apasă Urcă!", cart: "Ține-te bine! Înclină-te la stânga sau la dreapta ca să alegi linia la următoarea macaz și sari peste butoaie și goluri.", stash: "Ascunzătoarea contrabandiștilor. Atenție la placa de presiune!", thieves: "Hoți! Vor să-și recapete ascunzătoarea. Respinge-i!", warden: "Cârtița burghiu! Ferește-te de burghiele ei, evită cușca de piatră și lovește când iese la suprafață.", done: "Calea afară este deschisă." }, ride: "Urcă", toast: { drop: "Podeaua cuștii cedează: a doua trapă!", purse: "Punga contrabandiștilor: +{gold} aur", out: "Tunelul iese sub fierăria din Sunford." } },
   tusker: { hint: "Atrage atacul lui Tusker într-un stâlp putred!", crash: "Tavanul se prăbușește peste Rege!" },
   assault: {
     title: 'Asediul porții Peșterilor',
@@ -7698,7 +7698,7 @@ export default {
     goblinShaman: "Șamanul goblin",
     bombGoblin: "Goblin cu bombă",
     shieldBrute: "Brutul cu scut",
-    tunnelWarden: "Paznicul Tunelului",
+    boreMole: "Cârtiță burghiu",
     cragMole: "Cârtița de stâncă",
     mimic: "Mimic",
     bandit: 'Bandit',

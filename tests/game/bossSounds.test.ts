@@ -33,7 +33,7 @@ const asked = (): Set<string> => {
     for (const m of src.matchAll(/t: 'bossSfx', id: '([A-Za-z]+)'/g)) ids.add(m[1]!)
   }
   for (const v of [...Object.values(BOSS_ABILITY_SFX), ...Object.values(BOSS_SWING_SFX)]) ids.add(v)
-  for (const s of ['tusker', 'kingAfoot', 'warden', 'skyfire', 'hellgate', 'shatterlake', 'chimera', 'centaur', 'cyclops', 'sphinx', 'leviathan', 'hydra', 'elderDragon', 'grove', 'brood']) for (const p of [2, 3, 4]) ids.add(bossPhaseSfx(s, p))
+  for (const s of ['tusker', 'kingAfoot', 'boreMole', 'skyfire', 'hellgate', 'shatterlake', 'chimera', 'centaur', 'cyclops', 'sphinx', 'leviathan', 'hydra', 'elderDragon', 'grove', 'brood']) for (const p of [2, 3, 4]) ids.add(bossPhaseSfx(s, p))
   ids.delete(QUIET)
   ids.delete('')
   return ids

@@ -1194,7 +1194,7 @@ export const animate = (v: RigView, u: Unit, x: number, z: number, time: number,
   if (up) y += Math.sin(clamp01(1 - up.t / up.dur) * Math.PI) * 1.3
   y += (v.hopY + v.rootY) * v.scale
   // A boss in the air (#74): its script's height, in metres.
-  if (u.boss && u.boss.alt > 0) y += u.boss.alt
+  if (u.boss && u.boss.alt !== 0) y += u.boss.alt
   if (u.stunt) y += u.stunt.lift
   // A leap is drawn travelling: the sim moves the body at the landing.
   const a = u.action

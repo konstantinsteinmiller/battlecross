@@ -468,7 +468,7 @@ export default {
   },
   wanted: { title: "Eftersøgt" },
   tricks: { pot: "Kokkens gryde heler flokken. Tag kokken først!", lever: "En arm! Træk i den, så vælter klipperne ned over flokken.", gallery: "Slyngekastere på stilladset, uden for rækkevidde! Skær rebstolpen over, så de falder ned." },
-  under: { goal: { corridor: "Følg tunnelen og tænd bækkenerne.", ride: "Kravl op i den forreste vogn og tryk på Kør!", cart: "Hold fast! Læn dig til venstre eller højre for at vælge spor ved næste sporskifte, og hop over tønder og huller.", stash: "Smuglernes gemmested. Pas på trykpladen!", thieves: "Tyve! De vil have deres gemmested tilbage. Slå dem tilbage!", warden: "Tunnelvogteren! Lok hans bor ind i en rådden pille.", done: "Vejen ud er åben." }, ride: "Kør", skip: "Spring over", skipAsk: "Vil du virkelig springe kampen mod {boss} og byttet over?", skipBoss: "bossen", toast: { drop: "Burets gulv giver efter: endnu en faldlem!", purse: "Smuglernes pung: +{gold} guld", out: "Tunnelen kommer op under smedjen i Sunford." } },
+  under: { goal: { corridor: "Følg tunnelen og tænd bækkenerne.", ride: "Kravl op i den forreste vogn og tryk på Kør!", cart: "Hold fast! Læn dig til venstre eller højre for at vælge spor ved næste sporskifte, og hop over tønder og huller.", stash: "Smuglernes gemmested. Pas på trykpladen!", thieves: "Tyve! De vil have deres gemmested tilbage. Slå dem tilbage!", warden: "Borremuldvarpen! Undvig dens bor, hold dig ude af stenburet og slå, når den kommer op.", done: "Vejen ud er åben." }, ride: "Kør", toast: { drop: "Burets gulv giver efter: endnu en faldlem!", purse: "Smuglernes pung: +{gold} guld", out: "Tunnelen kommer op under smedjen i Sunford." } },
   tusker: { hint: "Lok Tuskers anstormning ind i en rådden pille!", crash: "Loftet styrter ned over Kongen!" },
   assault: {
     title: 'Belejringen af Hulernes port',
@@ -7654,7 +7654,7 @@ export default {
     goblinShaman: "Goblinshaman",
     bombGoblin: "Bombegoblin",
     shieldBrute: "Skjoldbrutalist",
-    tunnelWarden: "Tunnelvogter",
+    boreMole: "Borremuldvarp",
     cragMole: "Klippemuldvarp",
     mimic: "Mimic",
     bandit: 'Bandit',

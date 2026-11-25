@@ -7,7 +7,7 @@ import { spawnEnemy } from '@/game/sim/spawn'
 import { startAttrs } from '@/game/data/attributes'
 import { noGear } from '@/game/data/items'
 import { generateUndercroft, UNDER_LAYOUT, CART_END_Z, CART_START_Z, LANE_X, ROOMS } from '@/game/sim/undercroftMap'
-import { armUndercroft, boardCart, canRide, cartHop, laneObstacles, skipUndercroft } from '@/game/sim/undercroft'
+import { armUndercroft, boardCart, canRide, cartHop, laneObstacles } from '@/game/sim/undercroft'
 import { TRAIN_Z, carPose, railAt, stretchZ, xoverEnd, xoverStart } from '@/game/sim/mineTrack'
 import { CART_SPEED, LANE_OFFS, SEGMENTS, STRETCHES } from '@/game/data/undercroft'
 import { isSolidAt } from '@/game/sim/grid'
@@ -238,7 +238,7 @@ describe('the Undercroft (#EXT-1)', () => {
     for (const id of sim.under!.teachers) expect(sim.get(id)!.stunt).toBeUndefined()
   })
 
-  it('the stash has three chests, the last behind a plate that drops the floor, then the warden wakes in the arena', () => {
+  it('the stash has three chests, the last behind a plate that drops the floor, then the Bore Mole wakes in the arena', () => {
     const { sim, plan } = scene()
     expect(sim.chests.filter(c => c.tier !== 'wood')).toHaveLength(3)
     expect(sim.tricks!.traps).toHaveLength(1)
@@ -250,7 +250,7 @@ describe('the Undercroft (#EXT-1)', () => {
     run(sim, plan, 1.6)
     expect(u.phase).toBe('warden')
     const w = sim.get(u.warden)!
-    expect(w.kind).toBe('tunnelWarden')
+    expect(w.kind).toBe('boreMole')
     expect(w.rank).toBe('boss')
     // He falls: the tunnel opens.
     w.hp = 0
@@ -284,7 +284,7 @@ describe('the Undercroft (#EXT-1)', () => {
     expect(keys).not.toContain('dlg.bark.trainerPyro.clean.1')
     // The warden falls.
     u.phase = 'warden'
-    const w = spawnEnemy(sim, 'tunnelWarden', UNDER_LAYOUT.warden.x, UNDER_LAYOUT.warden.z)!
+    const w = spawnEnemy(sim, 'boreMole', UNDER_LAYOUT.warden.x, UNDER_LAYOUT.warden.z)!
     u.warden = w.id
     w.hp = 0
     w.alive = false
@@ -292,12 +292,6 @@ describe('the Undercroft (#EXT-1)', () => {
     expect(keys).toContain('dlg.bark.trainerAegis.won.1')
   })
 
-  it('can be skipped', () => {
-    const { sim } = scene()
-    skipUndercroft(sim)
-    expect(sim.under!.phase).toBe('done')
-    expect(sim.under!.outcome).toBe('skipped')
-  })
 })
 
 describe('the rails never share a plane', () => {

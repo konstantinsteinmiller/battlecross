@@ -469,7 +469,7 @@ export default {
   },
   wanted: { title: "Poszukiwany" },
   tricks: { pot: "Garnek kucharza leczy bandę. Najpierw uciszaj kucharza!", lever: "Dźwignia! Pociągnij, a głazy stoczą się na bandę.", gallery: "Procarze na rusztowaniu, poza zasięgiem! Przetnij linę przy słupie, a spadną." },
-  under: { goal: { corridor: "Idź tunelem i rozpal kosze z ogniem.", ride: "Wsiądź do przedniego wagonika i naciśnij Jedź!", cart: "Trzymaj się! Przechyl się w lewo lub w prawo, by na następnej zwrotnicy wybrać tor, i przeskakuj beczki oraz luki.", stash: "Kryjówka przemytników. Uważaj na płytę naciskową!", thieves: "Złodzieje! Chcą odzyskać swoją skrytkę. Odeprzyj ich!", warden: "Strażnik tunelu! Zwab jego wiertło na zbutwiały filar.", done: "Droga na zewnątrz jest wolna." }, ride: "Jedź", skip: "Pomiń", skipAsk: "Naprawdę chcesz pominąć walkę z {boss} i łupy?", skipBoss: "bossem", toast: { drop: "Podłoga klatki się zapada: drugi właz!", purse: "Sakiewka przemytników: +{gold} złota", out: "Tunel wychodzi pod kuźnią w Sunford." } },
+  under: { goal: { corridor: "Idź tunelem i rozpal kosze z ogniem.", ride: "Wsiądź do przedniego wagonika i naciśnij Jedź!", cart: "Trzymaj się! Przechyl się w lewo lub w prawo, by na następnej zwrotnicy wybrać tor, i przeskakuj beczki oraz luki.", stash: "Kryjówka przemytników. Uważaj na płytę naciskową!", thieves: "Złodzieje! Chcą odzyskać swoją skrytkę. Odeprzyj ich!", warden: "Kret Wiertło! Unikaj jego wierteł, nie daj się zamknąć w kamiennej klatce i uderz, gdy wyskoczy.", done: "Droga na zewnątrz jest wolna." }, ride: "Jedź", toast: { drop: "Podłoga klatki się zapada: drugi właz!", purse: "Sakiewka przemytników: +{gold} złota", out: "Tunel wychodzi pod kuźnią w Sunford." } },
   tusker: { hint: "Zwab szarżę Tuskera na zbutwiały filar!", crash: "Strop wali się na Króla!" },
   assault: {
     title: 'Oblężenie bramy Jaskiń',
@@ -7755,7 +7755,7 @@ export default {
     goblinShaman: "Goblinia szamanka",
     bombGoblin: "Goblin bombowy",
     shieldBrute: "Tarczowy osiłek",
-    tunnelWarden: "Strażnik tunelu",
+    boreMole: "Kret Wiertło",
     cragMole: "Skalny kret",
     mimic: "Mimik",
     bandit: 'Bandyta',

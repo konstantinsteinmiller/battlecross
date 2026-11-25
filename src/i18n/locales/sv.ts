@@ -468,7 +468,7 @@ export default {
   },
   wanted: { title: "Efterlyst" },
   tricks: { pot: "Kockens gryta läker gänget. Tysta kocken först!", lever: "En spak! Dra i den så rullar stenblocken ner över gänget.", gallery: "Slungare på ställningen, utom räckhåll! Kapa repstolpen så faller de ner." },
-  under: { goal: { corridor: "Följ tunneln och tänd eldskålarna.", ride: "Kliv upp i den främsta vagnen och tryck på Åk!", cart: "Håll i dig! Luta dig åt vänster eller höger för att välja spår vid nästa växel, och hoppa över tunnor och hål.", stash: "Smugglarnas gömställe. Se upp för tryckplattan!", thieves: "Tjuvar! De vill ha tillbaka sitt gömställe. Slå tillbaka dem!", warden: "Tunnelvakten! Locka hans borr in i en murken pelare.", done: "Vägen ut är öppen." }, ride: "Åk", skip: "Hoppa över", skipAsk: "Vill du verkligen hoppa över striden mot {boss} och bytet?", skipBoss: "bossen", toast: { drop: "Burens golv ger vika: en andra lucka!", purse: "Smugglarnas pung: +{gold} guld", out: "Tunneln kommer upp under smedjan i Sunford." } },
+  under: { goal: { corridor: "Följ tunneln och tänd eldskålarna.", ride: "Kliv upp i den främsta vagnen och tryck på Åk!", cart: "Håll i dig! Luta dig åt vänster eller höger för att välja spår vid nästa växel, och hoppa över tunnor och hål.", stash: "Smugglarnas gömställe. Se upp för tryckplattan!", thieves: "Tjuvar! De vill ha tillbaka sitt gömställe. Slå tillbaka dem!", warden: "Borrmullvaden! Undvik borrarna, håll dig ur stenburen och slå när den kommer upp.", done: "Vägen ut är öppen." }, ride: "Åk", toast: { drop: "Burens golv ger vika: en andra lucka!", purse: "Smugglarnas pung: +{gold} guld", out: "Tunneln kommer upp under smedjan i Sunford." } },
   tusker: { hint: "Locka Tuskers anfall in i en murken pelare!", crash: "Taket störtar ner över kungen!" },
   assault: {
     title: 'Belägringen av Grottornas port',
@@ -7654,7 +7654,7 @@ export default {
     goblinShaman: "Goblinshaman",
     bombGoblin: "Bombgoblin",
     shieldBrute: "Sköldbrutus",
-    tunnelWarden: "Tunnelvakt",
+    boreMole: "Borrmullvad",
     cragMole: "Klippmullvad",
     mimic: "Mimic",
     bandit: 'Bandit',

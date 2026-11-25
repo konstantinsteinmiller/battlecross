@@ -75,7 +75,13 @@ export const UNDER_XP = 0.45
 /** The skill the teachers give the hero for freeing them: the pyromancer's first, a fire he can throw (#EXT-1). */
 export const UNDER_GIFT_SKILL = 'fireball'
 
-/** The Tunnel Warden's charged pillar blow: a share of his health the roof takes off him, and the stun. */
-export const WARDEN_CRUSH = 0.1
-export const WARDEN_STUN = 4
-export const WARDEN_PILLARS = 4
+/**
+ * The Bore Mole (#251): the drills of its cone (how many, the cone's half angle in radians, their speed and reach), the dive (seconds under the
+ * ground, the last of them with the place shown on the floor; the blow's radius), the ground slam (its radius, the cage of stone's radius in cells
+ * and how long it holds) and how long it lies open after coming up.
+ */
+export const MOLE = {
+  cone: { count: 5, count2: 7, half: 0.42, speed: 14, range: 15 },
+  dive: { under: 2.1, lock: 0.95, radius: 3.4, sink: -2.7, speed: 9, open: 1.8 },
+  slam: { radius: 3.2, cage: 2, hold: 3 }
+} as const

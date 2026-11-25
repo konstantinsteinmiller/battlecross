@@ -46,9 +46,11 @@ export interface UnderLayout {
   train: number[]
   /** The pressure plate before the trapped chest (the third). */
   plate: { x: number; z: number }
-  /** The warden's spot, and the arena's rotten pillars. */
+  /** The boss's spot, and the arena's rotten pillars (none stand now: the Bore Mole digs). */
   warden: { x: number; z: number }
   pillars: Array<{ x: number; z: number }>
+  /** The Bore Mole's peek as the hero lands (#251): where it breaks out of the wall, where it dives, and the way its mound runs on up the corridor. */
+  peek: { from: { x: number; z: number }; dive: { x: number; z: number }; trail: { x: number; z: number } }
   /** The way out, past the arena's far wall. */
   exit: { x: number; z: number }
 }
@@ -72,7 +74,12 @@ const layoutOf = (): UnderLayout => {
     plate: { x: chests[2]!.sx, z: chests[2]!.sz + 0.6 },
     warden: { x: mid(11), z: mid(ROOMS.warden.j0 + 4) },
     pillars: [[5, 10], [17, 10], [5, 18], [17, 18]].map(([i, j]) => ({ x: mid(i!), z: mid(j!) })),
-    exit: { x: mid(11), z: mid(ROOMS.warden.j0 + 1) }
+    exit: { x: mid(11), z: mid(ROOMS.warden.j0 + 1) },
+    peek: {
+      from: { x: mid(ROOMS.entry.i1 + 1), z: mid(ROOMS.entry.j0 + 6) },
+      dive: { x: mid(11), z: mid(ROOMS.entry.j0 + 4) },
+      trail: { x: mid(11), z: mid(ROOMS.corridor.j1 - 14) }
+    }
   }
 }
 

@@ -468,7 +468,7 @@ export default {
   },
   wanted: { title: "通缉" },
   tricks: { pot: "厨子的汤锅会给整群怪物疗伤。先让厨子闭嘴！", lever: "有个拉杆！拉下去，让巨石滚向怪群。", gallery: "弹弓手站在脚手架上，够不着！砍断绳柱就能让他们摔下来。" },
-  under: { goal: { corridor: "沿着隧道前进，点燃火盆。", ride: "爬上最前面的矿车并按下“乘坐”！", cart: "抓紧了！向左或向右倾身，在下一个道岔选择轨道，并跳过木桶和缺口。", stash: "走私客的藏宝室。小心压力板！", thieves: "盗贼来了！他们想夺回藏宝。击退他们！", warden: "隧道守卫！引诱他的钻头撞上腐朽的柱子。", done: "出路已开启。" }, ride: "乘坐", skip: "跳过", skipAsk: "真的要跳过{boss}战和战利品吗？", skipBoss: "首领", toast: { drop: "笼子的地板塌了：第二道活板门！", purse: "走私客的钱袋：+{gold} 金币", out: "隧道在桑福德的铁匠铺下方出口。" } },
+  under: { goal: { corridor: "沿着隧道前进，点燃火盆。", ride: "爬上最前面的矿车并按下“乘坐”！", cart: "抓紧了！向左或向右倾身，在下一个道岔选择轨道，并跳过木桶和缺口。", stash: "走私客的藏宝室。小心压力板！", thieves: "盗贼来了！他们想夺回藏宝。击退他们！", warden: "钻头鼹鼠！躲开它的钻头，别被困进石笼，趁它钻出地面时攻击。", done: "出路已开启。" }, ride: "乘坐", toast: { drop: "笼子的地板塌了：第二道活板门！", purse: "走私客的钱袋：+{gold} 金币", out: "隧道在桑福德的铁匠铺下方出口。" } },
   tusker: { hint: "引诱塔斯克的冲撞撞上腐朽的柱子！", crash: "屋顶砸在国王身上！" },
   assault: {
     title: '洞窟城门攻防战',
@@ -7654,7 +7654,7 @@ export default {
     goblinShaman: "哥布林萨满",
     bombGoblin: "炸弹哥布林",
     shieldBrute: "盾牌蛮汉",
-    tunnelWarden: "隧道守卫",
+    boreMole: "钻头鼹鼠",
     cragMole: "岩鼹",
     mimic: "拟态怪",
     bandit: '强盗',

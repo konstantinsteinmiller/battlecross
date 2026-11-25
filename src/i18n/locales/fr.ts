@@ -469,7 +469,7 @@ export default {
   },
   wanted: { title: "Recherché" },
   tricks: { pot: "La marmite du cuisinier soigne la bande. Fais d’abord taire le cuisinier !", lever: "Un levier ! Tire-le pour faire rouler les rochers sur la bande.", gallery: "Frondeurs sur l’échafaudage, hors de portée ! Coupe la corde du poteau pour les faire tomber." },
-  under: { goal: { corridor: "Suis le tunnel et allume les braseros.", ride: "Monte dans le wagon de tête et appuie sur Monter !", cart: "Accroche-toi ! Penche-toi à gauche ou à droite pour choisir la voie à la prochaine aiguille, et saute par-dessus tonneaux et trous.", stash: "La planque des contrebandiers. Attention à la plaque de pression !", thieves: "Des voleurs ! Ils veulent reprendre leur cache. Repousse-les !", warden: "Le Gardien du Tunnel ! Attire sa foreuse dans un pilier pourri.", done: "La sortie est ouverte." }, ride: "Monter", skip: "Passer", skipAsk: "Veux-tu vraiment passer le combat contre le {boss} et le butin ?", skipBoss: "boss", toast: { drop: "Le sol de la cage cède : une seconde trappe !", purse: "La bourse des contrebandiers : +{gold} or", out: "Le tunnel débouche sous la forge de Sunford." } },
+  under: { goal: { corridor: "Suis le tunnel et allume les braseros.", ride: "Monte dans le wagon de tête et appuie sur Monter !", cart: "Accroche-toi ! Penche-toi à gauche ou à droite pour choisir la voie à la prochaine aiguille, et saute par-dessus tonneaux et trous.", stash: "La planque des contrebandiers. Attention à la plaque de pression !", thieves: "Des voleurs ! Ils veulent reprendre leur cache. Repousse-les !", warden: "La taupe-foreuse ! Esquive ses forets, évite la cage de pierre et frappe quand elle remonte.", done: "La sortie est ouverte." }, ride: "Monter", toast: { drop: "Le sol de la cage cède : une seconde trappe !", purse: "La bourse des contrebandiers : +{gold} or", out: "Le tunnel débouche sous la forge de Sunford." } },
   tusker: { hint: "Attire la charge de Tusker dans un pilier pourri !", crash: "Le plafond s’effondre sur le Roi !" },
   assault: {
     title: 'Siège de la porte des Cavernes',
@@ -6312,7 +6312,7 @@ export default {
       },
       dragon: {
         ask: {
-          '1': 'Assez. Tu as des crocs, petite créature.',
+          '1': 'Assez. Tu as des dents, petite créature.',
           '2': 'Le démon de la forteresse a enchaîné les miens. Je veux le voir brûler.',
           '3': 'Tue-moi, ou laisse-moi t’aider à le faire.'
         },
@@ -6382,7 +6382,7 @@ export default {
       hydra: {
         intro: { '1': "Tranche une tête, et deux repousseront !" },
         heads: { '1': "Plus de têtes, plus de crocs !" },
-        rage: { '1': "Nous brûler ? Alors brûle avec nous !" },
+        rage: { '1': "Tu veux nous brûler ? Alors brûle avec nous !" },
         death: { '1': "Plus de têtes. Plus jamais." },
       },
       elderDragon: {
@@ -7705,7 +7705,7 @@ export default {
     goblinShaman: "Chaman gobelin",
     bombGoblin: "Gobelin bombe",
     shieldBrute: "Brute au bouclier",
-    tunnelWarden: "Gardien du Tunnel",
+    boreMole: "Taupe-foreuse",
     cragMole: "Taupe des roches",
     mimic: "Mimique",
     bandit: 'Bandit',

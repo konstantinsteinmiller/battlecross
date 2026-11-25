@@ -471,7 +471,7 @@ export default {
   },
   wanted: { title: "Hledá se" },
   tricks: { pot: "Kuchařův hrnec léčí smečku. Nejdřív umlč kuchaře!", lever: "Páka! Zatáhni a valouny se skutálejí na smečku.", gallery: "Prakovníci na lešení, mimo dosah! Přeřízni lano u sloupku a srazíš je dolů." },
-  under: { goal: { corridor: "Následuj tunel a zapal ohniště.", ride: "Nastup do předního vozíku a stiskni Jet!", cart: "Drž se! Nakloň se doleva nebo doprava a vyber si kolej na další výhybce, barely a mezery přeskoč.", stash: "Pašerácká skrýš. Pozor na tlakovou desku!", thieves: "Zloději! Chtějí zpět svou skrýš. Odrazte je!", warden: "Strážce tunelu! Nalákej jeho vrták do shnilého sloupu.", done: "Cesta ven je volná." }, ride: "Jet", skip: "Přeskočit", skipAsk: "Opravdu chceš přeskočit souboj s {boss} a kořist?", skipBoss: "bossem", toast: { drop: "Podlaha klece se propadá: druhý padací poklop!", purse: "Pašerácká měna: +{gold} zlata", out: "Tunel ústí pod kovárnou v Sunfordu." } },
+  under: { goal: { corridor: "Následuj tunel a zapal ohniště.", ride: "Nastup do předního vozíku a stiskni Jet!", cart: "Drž se! Nakloň se doleva nebo doprava a vyber si kolej na další výhybce, barely a mezery přeskoč.", stash: "Pašerácká skrýš. Pozor na tlakovou desku!", thieves: "Zloději! Chtějí zpět svou skrýš. Odrazte je!", warden: "Vrtný krtek! Uhýbej jeho vrtákům, nenech se zavřít do kamenné klece a udeř, když vyskočí.", done: "Cesta ven je volná." }, ride: "Jet", toast: { drop: "Podlaha klece se propadá: druhý padací poklop!", purse: "Pašerácká měna: +{gold} zlata", out: "Tunel ústí pod kovárnou v Sunfordu." } },
   tusker: { hint: "Nalákej Tuskerův nájezd do shnilého sloupu!", crash: "Strop se zřítil na Krále!" },
   assault: {
     title: 'Obléhání brány Jeskyní',
@@ -7755,7 +7755,7 @@ export default {
     goblinShaman: "Goblinský šaman",
     bombGoblin: "Goblin s bombou",
     shieldBrute: "Štítový surovec",
-    tunnelWarden: "Strážce tunelu",
+    boreMole: "Vrtný krtek",
     cragMole: "Skalní krtek",
     mimic: "Mimik",
     bandit: 'Bandita',

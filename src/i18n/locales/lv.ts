@@ -468,7 +468,7 @@ export default {
   },
   wanted: { title: "Meklēts" },
   tricks: { pot: "Pavāra katls dziedē bariņu. Vispirms apklusini pavāru!", lever: "Svira! Pavelc to, lai laukakmeņi ripo bariņam virsū.", gallery: "Katapultētāji uz sastatnēm, nesasniedzami! Pārgriez virves stabu, lai viņi nokristu." },
-  under: { goal: { corridor: "Seko tunelim un aizdedzini ugunskurus.", ride: "Kāp priekšējā vagonetē un spied «Braukt»!", cart: "Turies! Sasveries pa kreisi vai pa labi, lai nākamajā pārmijā izvēlētos sliedi, un pārlec mucām un spraugām.", stash: "Kontrabandistu slēptuve. Uzmanies no spiediena plātnes!", thieves: "Zagļi! Viņi grib atgūt savu slēptuvi. Atvaldi tos!", warden: "Tuneļa sargs! Pievilini viņa urbi pie satrunējuša staba.", done: "Izeja ir vaļā." }, ride: "Braukt", skip: "Izlaist", skipAsk: "Vai tiešām vēlies izlaist cīņu ar {boss} un laupījumu?", skipBoss: "bosu", toast: { drop: "Būra grīda iebrūk: otrs lūkas!", purse: "Kontrabandistu maks: +{gold} zelta", out: "Tunelis iznāk zem Sanfordas kalēja darbnīcas." } },
+  under: { goal: { corridor: "Seko tunelim un aizdedzini ugunskurus.", ride: "Kāp priekšējā vagonetē un spied «Braukt»!", cart: "Turies! Sasveries pa kreisi vai pa labi, lai nākamajā pārmijā izvēlētos sliedi, un pārlec mucām un spraugām.", stash: "Kontrabandistu slēptuve. Uzmanies no spiediena plātnes!", thieves: "Zagļi! Viņi grib atgūt savu slēptuvi. Atvaldi tos!", warden: "Urbjkurmis! Izvairies no tā urbjiem, netiec akmens būrī un sit, kad tas uznirst.", done: "Izeja ir vaļā." }, ride: "Braukt", toast: { drop: "Būra grīda iebrūk: otrs lūkas!", purse: "Kontrabandistu maks: +{gold} zelta", out: "Tunelis iznāk zem Sanfordas kalēja darbnīcas." } },
   tusker: { hint: "Ievilini Taskera triecienu satrunējušā stabā!", crash: "Griesti sabrūk uz Karali!" },
   assault: {
     title: 'Alu vārtu aplenkums',
@@ -7729,7 +7729,7 @@ export default {
     goblinShaman: "Goblinu šamanis",
     bombGoblin: "Bumbu goblins",
     shieldBrute: "Vairoga brutālis",
-    tunnelWarden: "Tuneļa sargs",
+    boreMole: "Urbjkurmis",
     cragMole: "Klinšu kurmis",
     mimic: "Mimiks",
     bandit: 'Laupītājs',

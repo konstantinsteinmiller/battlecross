@@ -18,6 +18,7 @@ import type { ClassId } from './data/skills'
 import { campPending, campTarget } from './sim/camp'
 import { gateGoal } from './sim/gate'
 import { campLessonPending, nearestTeacher } from './coach/campLesson'
+import { underTarget } from './sim/undercroft'
 
 /**
  * ─── The wordless coach ──────────────────────────────────────────────────────
@@ -262,6 +263,10 @@ class Coach {
       // The teachers are out: the chevrons lead to the nearest, to learn their free lesson (#180).
       const t = nearestTeacher(sim, u.x, u.z)
       if (t && Math.hypot(t.x - u.x, t.z - u.z) > 3) { findWay(sim, u, t, dt); hintPath.lead = wayWorld.length > 0 }
+    } else if (u.alive && sim.under && !sim.ended) {
+      // The Undercroft's way (#251): chevrons lead on through the dark, so nobody is left alone in it (the train, the chests, the arena's door).
+      const to = underTarget(sim)
+      if (to) { findWay(sim, u, { id: -5, ...to }, dt); hintPath.lead = wayWorld.length > 0 }
     } else if (u.alive && !sim.ended && !sim.leaving && !nearFoe(sim, u)) {
       // The pack before the boss is down (#194): the chevrons lead to its silver key, then to the palisade gate it opens.
       const to = gateGoal(sim)

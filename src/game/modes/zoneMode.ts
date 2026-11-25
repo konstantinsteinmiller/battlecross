@@ -62,7 +62,7 @@ import { AssaultProps } from '../gfx/assaultProps'
 import { UndercroftProps } from '../gfx/undercroftProps'
 import { generateUndercroft } from '../sim/undercroftMap'
 import { railAt } from '../sim/mineTrack'
-import { armUndercroft, boardCart, cartHop, cartLean, skipUndercroft } from '../sim/undercroft'
+import { armUndercroft, boardCart, cartHop, cartLean, underTarget } from '../sim/undercroft'
 import { underActions, underHud } from '../state/underHud'
 import { HollowsTricks } from '../gfx/hollowsTricks'
 import { RebelProps } from '../gfx/rebelProps'
@@ -708,7 +708,7 @@ export class ZoneMode implements GameMode {
     // The cameo's three rigs are built now, not on the frame they leap in.
     if (m.cameo) for (const k of [CAMEO_HERO, CAMEO_BEAST, CAMEO_TOWER]) kinds.add(k)
     if (setup.kind === 'zone' && setup.assault) for (const id of SALLY_KINDS) kinds.add(id)
-    if (setup.kind === 'zone' && setup.undercroft) { kinds.add('tunnelWarden'); kinds.add('cragMole') }
+    if (setup.kind === 'zone' && setup.undercroft) { kinds.add('boreMole'); kinds.add('cragMole') }
     if (setup.siege) for (const id of [...siegeKinds(setup.siege.tier), 'guard']) kinds.add(id)
     else if (setup.kind === 'arena') for (const id of arenaKinds(setup.level)) kinds.add(id)
     const jobs = prewarmKinds(kinds)
@@ -1063,7 +1063,7 @@ export class ZoneMode implements GameMode {
       this.syncDescent()
     }
     underHud.active = !!this.sim.under
-    if (this.sim.under) { underActions.skip = () => skipUndercroft(this.sim); underActions.ride = () => { if (boardCart(this.sim)) sfx('uiClick') } }
+    if (this.sim.under) { underActions.ride = () => { if (boardCart(this.sim)) sfx('uiClick') } }
     assaultHud.active = !!this.sim.assault
     if (this.sim.assault) {
       assaultActions.skipCut = () => skipPanorama(this.sim)
@@ -1827,7 +1827,8 @@ export class ZoneMode implements GameMode {
     const v = underHud
     v.phase = u.phase
     // Dark in the corridor; the rails' room has its own light.
-    v.dark = u.phase === 'corridor' && !u.cart.station
+    // (The Bore Mole's peek is seen in the light: the dark waits until it has gone, #251.)
+    v.dark = u.phase === 'corridor' && !u.cart.station && !(u.peek.id >= 0 && !u.peek.done)
     v.station = u.phase === 'corridor' && u.cart.station
     v.canRide = u.cart.ready
     v.riding = u.cart.stage === 'ride'
@@ -2829,7 +2830,7 @@ export class ZoneMode implements GameMode {
       assaultActions.skipCut = () => {}
       assaultActions.skipSiege = () => {}
     }
-    if (this.sim.under) { underHud.active = false; underActions.skip = () => {}; underActions.ride = () => {} }
+    if (this.sim.under) { underHud.active = false; underActions.ride = () => {} }
     this.underProps?.dispose()
     this.assaultProps?.dispose()
     this.tricksFx?.dispose()

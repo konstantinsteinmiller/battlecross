@@ -468,7 +468,7 @@ export default {
   },
   wanted: { title: "Dicari" },
   tricks: { pot: "Panci sang juru masak menyembuhkan gerombolan. Bungkam dulu juru masaknya!", lever: "Tuas! Tarik agar batu-batu besar menggelinding ke gerombolan.", gallery: "Penembak ketapel di perancah, di luar jangkauan! Putuskan tiang talinya agar mereka jatuh." },
-  under: { goal: { corridor: "Ikuti terowongan dan nyalakan tungku api.", ride: "Naiki gerbong terdepan dan tekan Naik!", cart: "Pegangan! Condongkan badan ke kiri atau kanan untuk memilih jalur di wesel berikutnya, dan lompati tong serta celah.", stash: "Gudang rahasia para penyelundup. Awas pelat tekan!", thieves: "Pencuri! Mereka ingin persembunyiannya kembali. Usir mereka!", warden: "Penjaga Terowongan! Pancing bornya ke tiang yang lapuk.", done: "Jalan keluar terbuka." }, ride: "Naik", skip: "Lewati", skipAsk: "Yakin ingin melewati pertarungan {boss} dan jarahan?", skipBoss: "bos", toast: { drop: "Lantai sangkar runtuh: pintu jebakan kedua!", purse: "Kantong para penyelundup: +{gold} emas", out: "Terowongan keluar di bawah pandai besi Sunford." } },
+  under: { goal: { corridor: "Ikuti terowongan dan nyalakan tungku api.", ride: "Naiki gerbong terdepan dan tekan Naik!", cart: "Pegangan! Condongkan badan ke kiri atau kanan untuk memilih jalur di wesel berikutnya, dan lompati tong serta celah.", stash: "Gudang rahasia para penyelundup. Awas pelat tekan!", thieves: "Pencuri! Mereka ingin persembunyiannya kembali. Usir mereka!", warden: "Tikus Tanah Bor! Hindari bor-bornya, jangan terkurung dalam sangkar batu, dan serang saat ia muncul.", done: "Jalan keluar terbuka." }, ride: "Naik", toast: { drop: "Lantai sangkar runtuh: pintu jebakan kedua!", purse: "Kantong para penyelundup: +{gold} emas", out: "Terowongan keluar di bawah pandai besi Sunford." } },
   tusker: { hint: "Pancing serudukan Tusker ke tiang yang lapuk!", crash: "Atap runtuh menimpa Sang Raja!" },
   assault: {
     title: 'Pengepungan gerbang Gua',
@@ -7654,7 +7654,7 @@ export default {
     goblinShaman: "Dukun Goblin",
     bombGoblin: "Goblin Bom",
     shieldBrute: "Brutal Berperisai",
-    tunnelWarden: "Penjaga Terowongan",
+    boreMole: "Tikus Tanah Bor",
     cragMole: "Tikus Tanah Karang",
     mimic: "Mimik",
     bandit: 'Bandit',

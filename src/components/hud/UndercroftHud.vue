@@ -2,7 +2,8 @@
   div.under(aria-live="polite")
     //- The dark corridor: only a lit radius shows, the braziers widen it.
     div.under__veil(v-if="underHud.dark" :style="{ '--lit': underHud.lit }" aria-hidden="true")
-    div.under__goal {{ t(`under.goal.${underHud.thieves ? 'thieves' : underHud.station && !underHud.riding ? 'ride' : underHud.phase}`) }}
+    //- (Not in the fight: the boss's plate and chip are the goal then, and the telegraphs say the rest.)
+    div.under__goal(v-if="underHud.phase !== 'warden'") {{ t(`under.goal.${underHud.thieves ? 'thieves' : underHud.station && !underHud.riding ? 'ride' : underHud.phase}`) }}
     //- The waiting train: the Ride button shows when he stands by the front cart.
     //- The standard button: the wheel glyph, the word, and on a keyboard the key that does the same.
     div.under__ride(v-if="underHud.canRide")
@@ -12,34 +13,18 @@
     //- The three rails while he rides: the one he is on, and the one his lean has asked for at the next crossover.
     div.under__lanes(v-if="underHud.riding" aria-hidden="true")
       span.lane(v-for="n in 3" :key="n" :class="{ 'is-on': underHud.lane === n - 1, 'is-want': underHud.want === n - 1 }")
-    div.under__skip(v-if="!underHud.won")
-      SkipButton(data-under-skip @skip="askSkip = true")
-    //- Skipping gives up the boss fight and the loot (a big share of the early experience): asked first.
-    FModal(v-if="askSkip && !underHud.won" :model-value="true" :title="t('intro.skip')" surface="parchment" tone="red" @update:model-value="askSkip = false")
-      p.under__ask(data-under-ask)
-        I18nT(keypath="under.skipAsk" tag="span" scope="global")
-          template(#boss)
-            b {{ t('under.skipBoss') }}
-      template(#footer)
-        FButton(:label="t('cancel')" type="secondary" size="md" data-under-keep @click="askSkip = false")
-        FButton(:label="t('intro.skip')" type="danger" size="md" icon="fast-forward" icon-position="left" data-under-skip-yes @click="confirmSkip")
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import { Translation as I18nT, useI18n } from 'vue-i18n'
+import { useI18n } from 'vue-i18n'
 import { underActions, underHud } from '@/game/state/underHud'
 import { hud } from '@/game/state/hud'
 import { DEFAULT_BINDINGS } from '@/game/engine/keyBindings'
 import FButton from '@/components/atoms/FButton.vue'
-import SkipButton from '@/components/atoms/SkipButton.vue'
-import FModal from '@/components/molecules/FModal.vue'
 import KeyCap from '@/components/glyphs/KeyCap.vue'
 
-/** The Smugglers' Undercroft's overlay (#EXT-1): the dark veil, one line saying what to do, the Ride button, the lane marks and the Skip button. */
+/** The Smugglers' Undercroft's overlay (#EXT-1): the dark veil, one line saying what to do, the Ride button and the lane marks. There is no skip: the fight and the loot are the point (#251). */
 const { t } = useI18n()
-const askSkip = ref(false)
-const confirmSkip = (): void => { askSkip.value = false; underActions.skip() }
 const interactCode = DEFAULT_BINDINGS.interact[0]!
 </script>
 
@@ -77,19 +62,6 @@ const interactCode = DEFAULT_BINDINGS.interact[0]!
   transform: translateX(-50%);
   pointer-events: auto;
 }
-.under__ask {
-  margin: 0 auto;
-  max-width: 22rem;
-  text-align: center;
-  font-size: clamp(0.95rem, 4vmin, 1.2rem);
-  font-weight: 700;
-  line-height: 1.3;
-  color: var(--bc-on);
-}
-.under__ask b {
-  font-weight: 900;
-  color: var(--bc-red-deep);
-}
 .under__ride-label {
   margin-inline-end: 0.5rem;
 }
@@ -120,12 +92,5 @@ const interactCode = DEFAULT_BINDINGS.interact[0]!
 }
 .lane.is-on {
   background: var(--bc-gold);
-}
-.under__skip {
-  position: absolute;
-  /* Clear of the top button row (pause, speaker, help: a button's height plus the HUD's own margin), with a gap a thumb can tell apart. */
-  top: calc(env(safe-area-inset-top, 0px) + 0.5rem + max(46px, 3.1rem) + 1.4rem);
-  right: calc(env(safe-area-inset-right, 0px) + 0.5rem);
-  pointer-events: auto;
 }
 </style>

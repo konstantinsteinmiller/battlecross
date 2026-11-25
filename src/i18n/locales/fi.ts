@@ -468,7 +468,7 @@ export default {
   },
   wanted: { title: "Etsintäkuulutettu" },
   tricks: { pot: "Kokin pata parantaa lauman. Vaienna ensin kokki!", lever: "Vipu! Vedä siitä, niin kivenlohkareet vyöryvät lauman päälle.", gallery: "Linkoilijat rakennustelineillä, ulottumattomissa! Katkaise köysipylväs, niin he putoavat." },
-  under: { goal: { corridor: "Seuraa tunnelia ja sytytä hiillokset.", ride: "Nouse etumaiseen vaunuun ja paina Kyytiin!", cart: "Pidä kiinni! Nojaa vasemmalle tai oikealle valitaksesi raiteen seuraavalla vaihteella ja hyppää tynnyrien ja aukkojen yli.", stash: "Salakuljettajien kätkö. Varo painelaattaa!", thieves: "Varkaita! He haluavat kätkönsä takaisin. Torju heidät!", warden: "Tunnelinvartija! Houkuttele hänen poransa lahoon pylvääseen.", done: "Ulospääsy on auki." }, ride: "Kyytiin", skip: "Ohita", skipAsk: "Haluatko todella ohittaa taistelun {boss} vastaan ja saaliin?", skipBoss: "pomoa", toast: { drop: "Häkin lattia pettää: toinen luukku!", purse: "Salakuljettajien kukkaro: +{gold} kultaa", out: "Tunneli tulee ulos Sunfordin sepän alta." } },
+  under: { goal: { corridor: "Seuraa tunnelia ja sytytä hiillokset.", ride: "Nouse etumaiseen vaunuun ja paina Kyytiin!", cart: "Pidä kiinni! Nojaa vasemmalle tai oikealle valitaksesi raiteen seuraavalla vaihteella ja hyppää tynnyrien ja aukkojen yli.", stash: "Salakuljettajien kätkö. Varo painelaattaa!", thieves: "Varkaita! He haluavat kätkönsä takaisin. Torju heidät!", warden: "Poramaamyyrä! Väistä sen porat, vältä kivihäkki ja iske, kun se nousee esiin.", done: "Ulospääsy on auki." }, ride: "Kyytiin", toast: { drop: "Häkin lattia pettää: toinen luukku!", purse: "Salakuljettajien kukkaro: +{gold} kultaa", out: "Tunneli tulee ulos Sunfordin sepän alta." } },
   tusker: { hint: "Houkuttele Tuskerin rynnäkkö lahoon pylvääseen!", crash: "Katto romahtaa kuninkaan niskaan!" },
   assault: {
     title: 'Luolien portin piiritys',
@@ -7654,7 +7654,7 @@ export default {
     goblinShaman: "Hiisishamaani",
     bombGoblin: "Pommihiisi",
     shieldBrute: "Kilpiraakki",
-    tunnelWarden: "Tunnelinvartija",
+    boreMole: "Poramaamyyrä",
     cragMole: "Kalliomyyrä",
     mimic: "Jäljitelmä",
     bandit: 'Rosvo',
