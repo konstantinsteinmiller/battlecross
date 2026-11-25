@@ -1,4 +1,5 @@
 import { gateGoal } from './gate'
+import { CART_REACH } from '../data/altTutorial'
 import { startAttrs, ATTRS, type Attr, type AttrBlock } from '../data/attributes'
 import { POINTS_PER_LEVEL } from '../data/attributes'
 import { ACTIVE_SLOTS, CLASSES, PASSIVE_SLOTS, PRESTIGE_SKILLS, SKILLS, SKILL_BY_ID, meetsSkill, type ClassId } from '../data/skills'
@@ -207,6 +208,14 @@ export const botThink = (sim: Sim, explore = false): void => {
     }
     // The main chain only: side packs are a player's choice, not the yardstick's.
     const next = sim.groups.find(g => !g.cleared)
+    // The cart across the long road gives way to whoever comes near it: walk up to it first (the way past is shut until then).
+    const cart = sim.cart
+    if (next && cart && !cart.open && next.z < cart.z) {
+      const cx = cart.x
+      const cz = cart.z + CART_REACH * 0.8
+      if (Math.hypot(cx - u.x, cz - u.z) > 0.6 && (h.order.kind !== 'move' || Math.hypot(h.order.x - cx, h.order.z - cz) > 0.3)) orderMove(sim, cx, cz)
+      return
+    }
     if (next && (h.order.kind !== 'move' || Math.hypot(h.order.x - next.x, h.order.z - next.z) > 1)) orderMove(sim, next.x, next.z)
     return
   }

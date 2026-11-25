@@ -674,7 +674,6 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
   if (features.puzzle) keep.push({ x: features.puzzle.hint.x, z: features.puzzle.hint.z, r: 2 })
   for (const p of packs) keep.push({ x: p.x, z: p.z, r: p.finale ? 3 : 2.3, pack: true })
   // The trapdoor's pit (`TRAP_HOLE_R`) closes its ground when it opens: no wagon's cell may stand in it (a wagon is a pack's piece, but not here).
-  for (const p of packs) if (p.ambush) keep.push({ x: p.x, z: p.z, r: 2.4 })
   if (rebels) keep.push({ x: rebels.x, z: rebels.z, r: 4.6 })
   if (rebels?.more) keep.push({ x: rebels.more.x, z: rebels.more.z, r: 4.6 })
   for (const p of features.optionalPacks) keep.push({ x: p.x, z: p.z, r: 2.3, pack: true })

@@ -42,6 +42,12 @@ export const CART_NOOK_CELLS = 3
 export const TRAP_BAIT = 3
 /** The hero this close to the trapdoor's middle (on the hatch) makes it open, metres. */
 export const TRAP_RADIUS = 1.6
+/**
+ * The ambush is not to be walked round: the raiders in the wagons notice a hero this near a wagon's middle (m), and one who has got past the
+ * hatch's row within this reach of it (m) has passed the whole clearing, so the hatch gives way for him too.
+ */
+export const TRAP_CART_REACH = 3.4
+export const TRAP_ROW_REACH = 12
 /** The pit once open: nobody walks into it, metres from the middle. */
 export const TRAP_HOLE_R = 2.5
 /** From the first crack to the hatch giving way, seconds (the dodge roll gets the hero out in this time). */

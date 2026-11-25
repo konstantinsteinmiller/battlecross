@@ -1,4 +1,4 @@
-import { ALT_AMBUSH_KINDS, TRAP_CRACK_S, TRAP_HOLE_R, TRAP_RADIUS, TRAP_SIZE } from '../data/altTutorial'
+import { ALT_AMBUSH_KINDS, TRAP_CRACK_S, TRAP_HOLE_R, TRAP_CART_REACH, TRAP_RADIUS, TRAP_ROW_REACH, TRAP_SIZE } from '../data/altTutorial'
 import { CELL, SOLID_LOW, SOLID_ROUND, isSolidAt, setCellBit } from './grid'
 import { spawnEnemy } from './spawn'
 import type { Dresser } from './dressing'
@@ -37,6 +37,16 @@ export const dressAmbush = (d: Dresser, p: PackPlan, cell: number = CELL): Array
   return out
 }
 
+/**
+ * What sets the hatch off: standing on it, coming near one of the wagons the raiders lie in, or walking on past its row (north of it, within
+ * the clearing): the hatch is in the way of the road, and a hero who skirts it has no way on that does not trip one of these.
+ */
+const tripped = (a: { x: number; z: number; carts: Array<{ x: number; z: number }> }, hero: { x: number; z: number }): boolean => {
+  if (Math.hypot(hero.x - a.x, hero.z - a.z) <= TRAP_RADIUS) return true
+  if (a.carts.some(c => Math.hypot(hero.x - c.x, hero.z - c.z) <= TRAP_CART_REACH)) return true
+  return hero.z < a.z - 1 && Math.hypot(hero.x - a.x, hero.z - a.z) <= TRAP_ROW_REACH
+}
+
 /** Each step: the hero near the trapdoor makes it crack; a moment later it gives way (the raiders jump out) and the pit stays shut to every foot. */
 export const stepAmbush = (sim: Sim): void => {
   const hero = sim.hero?.unit
@@ -48,7 +58,7 @@ export const stepAmbush = (sim: Sim): void => {
     }
     if (!hero?.alive) continue
     if (a.crackAt === undefined) {
-      if (Math.hypot(hero.x - a.x, hero.z - a.z) > TRAP_RADIUS) continue
+      if (!tripped(a, hero)) continue
       a.crackAt = sim.time
       // The way out: straight away from the middle (the way the hero came in when he stands on it).
       let dx = hero.x - a.x
@@ -81,18 +91,20 @@ export const stepAmbush = (sim: Sim): void => {
     const w = sim.grid.w
     if (a.smash) for (const k of a.smash.cells) { const i = k % w; const j = (k - i) / w; setCellBit(sim.grid, i, j, SOLID_LOW | SOLID_ROUND, false) }
     sim.emit({ t: 'trapSprung', x: a.x, z: a.z, ids })
-    closePit(sim, a.x, a.z)
+    // (The broken cart's ground stays open even where it lies in the pit's ring: the wagons stand tight round the hatch.)
+    closePit(sim, a.x, a.z, new Set(a.smash?.cells))
   }
 }
 
 /** The open pit is not ground: its cells stop every body (the paths go round it), and whoever stands over it is set on its rim. */
-const closePit = (sim: Sim, x: number, z: number): void => {
+const closePit = (sim: Sim, x: number, z: number, open: ReadonlySet<number> = new Set()): void => {
   const g = sim.grid
   const r = Math.ceil(TRAP_HOLE_R / CELL) + 1
   const ci = Math.floor(x / CELL)
   const cj = Math.floor(z / CELL)
   for (let j = cj - r; j <= cj + r; j++) {
     for (let i = ci - r; i <= ci + r; i++) {
+      if (open.has(j * g.w + i)) continue
       if (Math.hypot((i + 0.5) * CELL - x, (j + 0.5) * CELL - z) <= TRAP_HOLE_R) setCellBit(g, i, j, SOLID_LOW, true)
     }
   }

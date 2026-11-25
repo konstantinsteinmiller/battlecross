@@ -89,6 +89,28 @@ describe('the stretched first level', () => {
     }
   })
 
+  it('the hatch cannot be skirted: a hero near a wagon, or on past its row, sets it off; one who stays well clear of both does not', () => {
+    for (const seed of [1, 2, 3, 5, 7, 11, 42, 99]) {
+      const crackAt = (x: number, z: number): boolean => {
+        const { sim, plan } = start(seed)
+        const hero = sim.hero.unit
+        hero.x = hero.px = x
+        hero.z = hero.pz = z
+        stepSim(sim, plan, 1 / 30)
+        return sim.events.some(e => e.t === 'trapCrack')
+      }
+      const { sim } = start(seed)
+      const a = sim.groups[1]!.ambush!
+      // Beside each wagon, and level with the hatch's row far off to either side, and well north of it.
+      for (const c of a.carts) expect(crackAt(c.x + 2.5, c.z), `seed ${seed}: by a wagon`).toBe(true)
+      expect(crackAt(a.x + 9, a.z - 3), `seed ${seed}: past the row, east`).toBe(true)
+      expect(crackAt(a.x - 9, a.z - 3), `seed ${seed}: past the row, west`).toBe(true)
+      // Clear of the hatch, the wagons and the row: nothing happens.
+      const far = [a.x, a.z + 9.5]
+      if (!a.carts.some(c => Math.hypot(c.x - far[0]!, c.z - far[1]!) <= 3.4)) expect(crackAt(far[0]!, far[1]!), `seed ${seed}: south, clear`).toBe(false)
+    }
+  })
+
   it('the raiders teach both lessons: a lane charge (the dodge) and a cone (the shield bash)', () => {
     const kinds = ENEMY_BY_ID.banditRaider!.abilities.map(a => a.kind)
     expect(kinds).toContain('charge')
