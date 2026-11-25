@@ -1,5 +1,311 @@
 {
+ "tuskerPaw": {
+  "take": "r0-3.mp3"
+ },
+ "tuskerCharge": {
+  "take": "r0-1.mp3"
+ },
+ "tuskerGore": {
+  "take": "r0-2.mp3"
+ },
+ "tuskerDaze": {
+  "take": "r0-1.mp3"
+ },
+ "warHorn": {
+  "take": "r0-1.mp3"
+ },
  "kingBombs": {
+  "take": "r0-2.mp3"
+ },
+ "kingLeap": {
+  "take": "r0-2.mp3"
+ },
+ "kingDash": {
+  "take": "r0-3.mp3"
+ },
+ "kingSpin": {
+  "take": "r0-3.mp3"
+ },
+ "kingBombRing": {
+  "take": "r0-2.mp3"
+ },
+ "roarTusker": {
+  "take": "r0-1.mp3"
+ },
+ "drillWind": {
+  "take": "r0-2.mp3"
+ },
+ "drillRun": {
+  "take": "r0-2.mp3"
+ },
+ "drillJam": {
+  "take": "r0-3.mp3"
+ },
+ "wardenSlam": {
+  "take": "r0-3.mp3"
+ },
+ "rockfall": {
+  "take": "r0-1.mp3"
+ },
+ "pillarFall": {
+  "take": "r0-2.mp3"
+ },
+ "roarWarden": {
+  "take": "r0-2.mp3"
+ },
+ "skyBreath": {
+  "take": "r0-3.mp3"
+ },
+ "skyStomp": {
+  "take": "r0-3.mp3"
+ },
+ "skyBite": {
+  "take": "r0-3.mp3"
+ },
+ "skyTakeoff": {
+  "take": "r0-2.mp3"
+ },
+ "skyStrafe": {
+  "take": "r0-2.mp3"
+ },
+ "skyCrash": {
+  "take": "r0-2.mp3"
+ },
+ "roarSkyfire": {
+  "take": "r0-2.mp3"
+ },
+ "swordWave": {
+  "take": "r0-2.mp3"
+ },
+ "hellPillars": {
+  "take": "r0-3.mp3"
+ },
+ "diveLeap": {
+  "take": "r0-2.mp3"
+ },
+ "diveCrash": {
+  "take": "r0-2.mp3"
+ },
+ "hellGate": {
+  "take": "r0-3.mp3"
+ },
+ "impsThrough": {
+  "take": "r0-3.mp3"
+ },
+ "roarHellgate": {
+  "take": "r0-2.mp3"
+ },
+ "hammerfall": {
+  "take": "r0-2.mp3"
+ },
+ "iceSpikes": {
+  "take": "r0-1.mp3"
+ },
+ "shoulderCharge": {
+  "take": "r0-3.mp3"
+ },
+ "spikeShatter": {
+  "take": "r0-1.mp3"
+ },
+ "lakeBreak": {
+  "take": "r0-3.mp3"
+ },
+ "glacier": {
+  "take": "r0-1.mp3"
+ },
+ "roarShatterlake": {
+  "take": "r0-3.mp3"
+ },
+ "chimGlow": {
+  "take": "r0-3.mp3"
+ },
+ "chimPounce": {
+  "take": "r0-2.mp3"
+ },
+ "chimFrost": {
+  "take": "r0-3.mp3"
+ },
+ "chimSpit": {
+  "take": "r0-2.mp3"
+ },
+ "chimTail": {
+  "take": "r0-1.mp3"
+ },
+ "roarChimera": {
+  "take": "r0-2.mp3"
+ },
+ "centVolley": {
+  "take": "r0-3.mp3"
+ },
+ "centRain": {
+  "take": "r0-2.mp3"
+ },
+ "centTrample": {
+  "take": "r0-3.mp3"
+ },
+ "centSpears": {
+  "take": "r0-2.mp3"
+ },
+ "centRear": {
+  "take": "r0-3.mp3"
+ },
+ "wagonSmash": {
+  "take": "r0-2.mp3"
+ },
+ "roarCentaur": {
+  "take": "r0-3.mp3"
+ },
+ "boulderLob": {
+  "take": "r0-3.mp3"
+ },
+ "boulderLand": {
+  "take": "r0-3.mp3"
+ },
+ "eyeBeam": {
+  "take": "r0-2.mp3"
+ },
+ "beamBreak": {
+  "take": "r0-2.mp3"
+ },
+ "blindRage": {
+  "take": "r0-3.mp3"
+ },
+ "roarCyclops": {
+  "take": "r0-1.mp3"
+ },
+ "sphClaw": {
+  "take": "r0-2.mp3"
+ },
+ "sphSand": {
+  "take": "r0-2.mp3"
+ },
+ "sphAcolytes": {
+  "take": "r0-3.mp3"
+ },
+ "roarSphinx": {
+  "take": "r0-2.mp3"
+ },
+ "levSurface": {
+  "take": "r0-2.mp3"
+ },
+ "levBite": {
+  "take": "r0-3.mp3"
+ },
+ "tidalWave": {
+  "take": "r0-2.mp3"
+ },
+ "islandSink": {
+  "take": "r0-1.mp3"
+ },
+ "levGrab": {
+  "take": "r0-2.mp3"
+ },
+ "roarLeviathan": {
+  "take": "r0-1.mp3"
+ },
+ "hydraSlam": {
+  "take": "r0-2.mp3"
+ },
+ "hydraVenom": {
+  "take": "r0-1.mp3"
+ },
+ "hydraFire": {
+  "take": "r0-2.mp3"
+ },
+ "hydraCut": {
+  "take": "r0-3.mp3"
+ },
+ "hydraRegrow": {
+  "take": "r0-3.mp3"
+ },
+ "hydraSear": {
+  "take": "r0-3.mp3"
+ },
+ "brazierSpill": {
+  "take": "r0-2.mp3"
+ },
+ "roarHydra": {
+  "take": "r0-3.mp3"
+ },
+ "edBreath": {
+  "take": "r0-1.mp3"
+ },
+ "edTail": {
+  "take": "r0-3.mp3"
+ },
+ "edGust": {
+  "take": "r0-3.mp3"
+ },
+ "edRuneBreak": {
+  "take": "r0-2.mp3"
+ },
+ "edMeteor": {
+  "take": "r0-3.mp3"
+ },
+ "edVoidRing": {
+  "take": "r0-3.mp3"
+ },
+ "edRiftPull": {
+  "take": "r0-3.mp3"
+ },
+ "edVoidShards": {
+  "take": "r0-2.mp3"
+ },
+ "roarElderDragon": {
+  "take": "r0-1.mp3"
+ },
+ "treantSlam": {
+  "take": "r0-2.mp3"
+ },
+ "treantRoots": {
+  "take": "r0-3.mp3"
+ },
+ "treantMend": {
+  "take": "r0-3.mp3"
+ },
+ "roarTreant": {
+  "take": "r0-2.mp3"
+ },
+ "broodJump": {
+  "take": "r0-1.mp3"
+ },
+ "broodRun": {
+  "take": "r0-3.mp3"
+ },
+ "webLay": {
+  "take": "r0-2.mp3"
+ },
+ "broodCall": {
+  "take": "r0-2.mp3"
+ },
+ "spiderlingPounce": {
+  "take": "r0-3.mp3"
+ },
+ "roarBrood": {
+  "take": "r0-1.mp3"
+ },
+ "mimicHop": {
+  "take": "r0-1.mp3"
+ },
+ "mimicBigHop": {
+  "take": "r0-2.mp3"
+ },
+ "mimicCrash": {
+  "take": "r0-3.mp3"
+ },
+ "moleBore": {
+  "take": "r0-3.mp3"
+ },
+ "moleBurrow": {
+  "take": "r0-2.mp3"
+ },
+ "moleRise": {
+  "take": "r0-1.mp3"
+ },
+ "moleCage": {
+  "take": "r0-3.mp3"
+ },
+ "moleDrills": {
   "take": "r0-2.mp3"
  }
 }

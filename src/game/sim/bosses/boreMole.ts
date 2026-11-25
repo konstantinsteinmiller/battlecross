@@ -91,7 +91,7 @@ const dive = (sim: Sim, u: Unit, s: MoleState, tgt: Unit | null): void => {
   u.anim = 'idle'
   applyStatus(sim, u, 'invulnerable', 99, 1, u, { quiet: true })
   hole(sim, hx, hz)
-  sim.emit({ t: 'fx', id: 'burst:rock', x: hx, z: hz, r: 2.2, color: COLOR, sfx: 'drillWind' })
+  sim.emit({ t: 'fx', id: 'burst:rock', x: hx, z: hz, r: 2.2, color: COLOR, sfx: 'moleBore' })
 }
 
 /** Up it comes under the shown place, drill first: the blow lands as it breaks out, then it lies open. */
@@ -102,7 +102,7 @@ const rise = (sim: Sim, u: Unit, s: MoleState): void => {
   removeStatus(u, 'invulnerable')
   u.x = u.px = s.tx
   u.z = u.pz = s.tz
-  sim.emit({ t: 'fx', id: 'quake', x: s.tx, z: s.tz, r: MOLE.dive.radius, color: COLOR, sfx: 'wardenSlam' })
+  sim.emit({ t: 'fx', id: 'quake', x: s.tx, z: s.tz, r: MOLE.dive.radius, color: COLOR, sfx: 'moleRise' })
   sim.emit({ t: 'fx', id: 'burst:rock', x: s.tx, z: s.tz, r: MOLE.dive.radius * 0.8, color: COLOR, sfx: 'drillJam' })
   const h = sim.hero.unit
   if (h.alive && Math.hypot(h.x - s.tx, h.z - s.tz) < MOLE.dive.radius + h.r) {
@@ -182,7 +182,8 @@ const boreMole: BossScript = {
         s.mound = 0
         pose(u, 0)
         // Off it goes under the stone, boring.
-        sim.emit({ t: 'fx', id: 'burst:rock', x: u.x, z: u.z, r: 1.6, color: COLOR, sfx: 'drillRun' })
+        sim.emit({ t: 'fx', id: 'burst:rock', x: u.x, z: u.z, r: 1.6, color: COLOR, sfx: 'moleBurrow' })
+        sim.emit({ t: 'bossSfx', id: 'drillRun', x: u.x, z: u.z })
       }
       return true
     }
@@ -264,7 +265,7 @@ const boreMole: BossScript = {
     }
     if ((b.cd.volley ?? 0) <= 0 && hasLineOfSight(sim.grid, u.x, u.z, tgt.x, tgt.z)) {
       b.cd.volley = two ? 3.8 : 5
-      const act = move(sim, u, 'volley', 0.9, 0.6, tgt, tgt.x, tgt.z, 1, 'drillWind')
+      const act = move(sim, u, 'volley', 0.9, 0.6, tgt, tgt.x, tgt.z, 1, 'moleDrills')
       warn(sim, u, { shape: 'cone', x: u.x, z: u.z, r: MOLE.cone.range, w: MOLE.cone.half, a: aimAt(u, act.x, act.z), dur: 0.9, wind: 0.9 })
       return true
     }
@@ -288,8 +289,8 @@ const boreMole: BossScript = {
       sim.emit({ t: 'fx', id: 'slam', x: u.x + Math.sin(mid) * 1.8, z: u.z + Math.cos(mid) * 1.8, r: 1.4, color: COLOR, sfx: '-' })
     } else if (act.id === 'slam') {
       const s = state(b)
-      sim.emit({ t: 'fx', id: 'slam', x: act.x, z: act.z, r: MOLE.slam.radius, color: COLOR, sfx: 'wardenSlam' })
-      sim.emit({ t: 'fx', id: 'quake', x: act.x, z: act.z, r: MOLE.slam.radius + 1, color: COLOR, sfx: '-' })
+      sim.emit({ t: 'fx', id: 'slam', x: act.x, z: act.z, r: MOLE.slam.radius, color: COLOR, sfx: 'moleCage' })
+      sim.emit({ t: 'fx', id: 'quake', x: act.x, z: act.z, r: MOLE.slam.radius + 1, color: COLOR, sfx: 'wardenSlam' })
       const caught = h.alive && Math.hypot(h.x - act.x, h.z - act.z) < MOLE.slam.radius + h.r
       if (caught) {
         dealDamage(sim, u, h, u.s.baseDmg * 1.2, { type: 'physical', heavy: true, canCrit: false })
