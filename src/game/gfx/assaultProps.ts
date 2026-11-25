@@ -315,14 +315,12 @@ export class AssaultProps {
   private landed = [false, false]
   private ringT = 0
   private breachT = -1
-  /** The great gate: its two leaves on their hinges, seconds since it began to open (-1: shut) and since it was wrecked. */
-  private leaves: Group[] = []
-  private gateT = -1
-  private gateWreckT = -1
-  /** The gate's loose parts: each leaf's planks and bands, then the frame. */
-  private gateTimbers: Timber[][] = [[], [], []]
-  private gateHost: Group | null = null
-  private gateCreaked = false
+  /**
+   * The two great gates (the first wall's, which swings open for the sally, and the cave's own behind it, which stays shut until the breach):
+   * each with its two leaves on their hinges, seconds since it began to open (-1: shut) and since it was wrecked, and its loose parts (each
+   * leaf's planks and bands, then the frame).
+   */
+  private gates: Array<{ host: Group; leaves: Group[]; timbers: Timber[][]; t: number; wreckT: number; creaked: boolean; z: number }> = []
   private pulse = 0
 
   /** One loose timber's step (its host's origin in the world at `ox`, `oz` for the dust): hang and shudder, fall and bounce, lie, sink and go. */
@@ -380,7 +378,8 @@ export class AssaultProps {
     const host = new Group()
     host.position.set(x, y, z)
     this.root.add(host)
-    this.gateHost = host
+    const gate = { host, leaves: [] as Group[], timbers: [[], [], []] as Timber[][], t: -1, wreckT: -1, creaked: false, z }
+    this.gates.push(gate)
     const rnd = (n: number, k: number): number => ((Math.sin((n + 1) * 12.9898 + k * 78.233 + x) * 43758.5453) % 1 + 1) % 1
     const loose = (into: Timber[], parent: Group, p: TowerPart, n: number): void => {
       const tg = this.piece({ lit: p.geos, glow: [] }, p.c)
@@ -394,40 +393,41 @@ export class AssaultProps {
         rest: p.long ? 0.16 : 0.28, yaw: rnd(n, 7) * Math.PI, bounces: 0, state: 'hang', lieT: 0
       })
     }
-    gateFrameParts().forEach((p, n) => loose(this.gateTimbers[2]!, host, p, n))
+    gateFrameParts().forEach((p, n) => loose(gate.timbers[2]!, host, p, n))
     ;([1, -1] as const).forEach((s, side) => {
       const leaf = new Group()
       leaf.position.set(-s * (GATE_HALF - 0.05), 0.0, 0)
       host.add(leaf)
-      this.leaves.push(leaf)
-      gateLeafParts(s).forEach((p, n) => loose(this.gateTimbers[side]!, leaf, p, 10 + side * 10 + n))
+      gate.leaves.push(leaf)
+      gateLeafParts(s).forEach((p, n) => loose(gate.timbers[side]!, leaf, p, 10 + side * 10 + n))
     })
   }
 
   /** The gate's life: the bar lifts and the leaves swing in (with a lurch and a settle), then, when the siege is broken, every part comes away. */
   private stepGate(dt: number): void {
-    if (!this.gateHost) return
-    const gx = this.gateHost.position.x
-    if (this.gateT >= 0) {
-      this.gateT += dt
-      // A shudder as the bar goes up, then the leaves swing (ease-out with a small overshoot and settle).
-      const k = Math.min(1, Math.max(0, (this.gateT - 0.3) / 1.2))
-      const over = k < 1 ? 1 - Math.pow(1 - k, 3) + Math.sin(k * Math.PI) * 0.06 : 1
-      const shake = this.gateT < 0.3 ? Math.sin(this.gateT * 90) * 0.012 : 0
-      if (!this.gateCreaked && this.gateT >= 0.3) {
-        this.gateCreaked = true
-        sfx('chest', 0, 0.8)
-        this.dust(gx, ASSAULT_LAYOUT.wallZ + 0.4, this.low ? 4 : 9, 2.4)
+    for (const gate of this.gates) {
+      const gx = gate.host.position.x
+      if (gate.t >= 0) {
+        gate.t += dt
+        // A shudder as the bar goes up, then the leaves swing (ease-out with a small overshoot and settle).
+        const k = Math.min(1, Math.max(0, (gate.t - 0.3) / 1.2))
+        const over = k < 1 ? 1 - Math.pow(1 - k, 3) + Math.sin(k * Math.PI) * 0.06 : 1
+        const shake = gate.t < 0.3 ? Math.sin(gate.t * 90) * 0.012 : 0
+        if (!gate.creaked && gate.t >= 0.3) {
+          gate.creaked = true
+          sfx('chest', 0, 0.8)
+          this.dust(gx, gate.z + 0.4, this.low ? 4 : 9, 2.4)
+        }
+        if (gate.wreckT < 0) {
+          gate.leaves[0]!.rotation.y = GATE_OPEN * over + shake
+          gate.leaves[1]!.rotation.y = -GATE_OPEN * over - shake
+        }
       }
-      if (this.gateWreckT < 0) {
-        this.leaves[0]!.rotation.y = GATE_OPEN * over + shake
-        this.leaves[1]!.rotation.y = -GATE_OPEN * over - shake
+      if (gate.wreckT >= 0) {
+        gate.wreckT += dt
+        const ct = gate.wreckT
+        for (let side = 0; side < 3; side++) for (const m of gate.timbers[side]!) this.stepTimber(m, ct, dt, gx + (side === 0 ? -GATE_HALF : side === 1 ? GATE_HALF : 0), gate.z)
       }
-    }
-    if (this.gateWreckT >= 0) {
-      this.gateWreckT += dt
-      const ct = this.gateWreckT
-      for (let side = 0; side < 3; side++) for (const m of this.gateTimbers[side]!) this.stepTimber(m, ct, dt, gx + (side === 0 ? -GATE_HALF : side === 1 ? GATE_HALF : 0), ASSAULT_LAYOUT.wallZ)
     }
   }
 
@@ -461,20 +461,23 @@ export class AssaultProps {
     // The palisade: the stakes outside the breach are one still piece; the chunks between the towers each tip over later.
     const z = L.wallZ
     // The great gate stands in the middle of the wall, shut, until the first tower falls.
-    this.buildGate(((SALLY_GATE_I0 + SALLY_GATE_I1 + 1) / 2) * CELL, z)
-    for (let i = PAL_I0; i <= PAL_I1; i += 2) {
+    const gx = ((SALLY_GATE_I0 + SALLY_GATE_I1 + 1) / 2) * CELL
+    this.buildGate(gx, z)
+    // ... and the cave's own gate in a second wall behind it, the box between them holding the guards: shut until the breach.
+    this.buildGate(gx, L.wall2Z)
+    for (const wz of [z, L.wall2Z]) for (let i = PAL_I0; i <= PAL_I1; i += 2) {
       const x = (i + 1) * CELL
       const inBreach = i >= BREACH_I0 && i + 1 <= BREACH_I1
       // The gate is built whole in the gap.
       if (i >= SALLY_GATE_I0 && i + 1 <= SALLY_GATE_I1) continue
       // A tower stands in the wall where a chunk would be.
-      if (L.towers.some(t => Math.abs(t.x - x) < 0.1)) continue
-      if (!inBreach) { this.piece(palisadeChunk(i), [x, groundAt(x, z), z + 0.0]); continue }
+      if (wz === z && L.towers.some(t => Math.abs(t.x - x) < 0.1)) continue
+      if (!inBreach) { this.piece(palisadeChunk(i + (wz === z ? 0 : 3)), [x, groundAt(x, wz), wz]); continue }
       // The breach is made of single stakes and half rails: each splinters away on its own.
       const mid = (BREACH_I0 + BREACH_I1 + 1) / 2 * CELL
-      const rnd = (n: number): number => ((Math.sin(i * 12.9898 + n * 78.233) * 43758.5453) % 1 + 1) % 1
+      const rnd = (n: number): number => ((Math.sin((i + (wz === z ? 0 : 5)) * 12.9898 + n * 78.233) * 43758.5453) % 1 + 1) % 1
       const add = (geo: AssaultPieceGeo, px: number, n: number): void => {
-        const g = this.piece(geo, [px, groundAt(px, z), z])
+        const g = this.piece(geo, [px, groundAt(px, wz), wz])
         this.chunks.push({ g, t: -1, delay: Math.abs(px - mid) * 0.05 + rnd(n) * 0.35, tip: 1.05 + rnd(n + 3) * 0.5, twist: (rnd(n + 7) - 0.5) * 1.1, y0: g.position.y })
       }
       for (let q = 0; q < 6; q++) {
@@ -625,7 +628,8 @@ export class AssaultProps {
         this.trauma(0.5)
         break
       case 'sally':
-        this.gateT = 0
+        // The first gate only: the cave's own stays shut.
+        this.gates[0]!.t = 0
         sfx('bossIntro', 0, 0.8)
         sfx('crowdRoar', 0, 0.6)
         this.trauma(0.55)
@@ -637,7 +641,7 @@ export class AssaultProps {
       case 'breach':
         this.breachT = 0
         // The gate is wrecked with the rest of the wall: every board and post lets go.
-        this.gateWreckT = 0
+        for (const gate of this.gates) gate.wreckT = 0
         this.dust(e.x, L.wallZ + 0.5, this.low ? 6 : 16, 3.2)
         sfx('crowdRoar', 0, 1)
         this.trauma(0.7)
@@ -718,11 +722,11 @@ export class AssaultProps {
         c.g.position.y = c.y0 - (k >= 1 ? Math.min(1, (bt - c.delay - 0.7) / 1.5) * 0.5 : 0)
         if (k > 0 && c.t < 0) {
           c.t = 0
-          this.dust(c.g.position.x, L.wallZ, 2, 0.6)
+          this.dust(c.g.position.x, c.g.position.z, 2, 0.6)
           // Splinters off the break.
           for (let q = 0; q < (this.low ? 2 : 5); q++) {
             this.vfx.particles.emit({
-              x: c.g.position.x, y: 0.8 + Math.random() * 1.6, z: L.wallZ, vx: (Math.random() - 0.5) * 3, vy: 1.5 + Math.random() * 2.5, vz: -Math.random() * 3,
+              x: c.g.position.x, y: 0.8 + Math.random() * 1.6, z: c.g.position.z, vx: (Math.random() - 0.5) * 3, vy: 1.5 + Math.random() * 2.5, vz: -Math.random() * 3,
               color: q % 2 ? '#8c6540' : '#5d3e24', size: 0.07 + Math.random() * 0.06, sizeEnd: 0.03, life: 0.8 + Math.random() * 0.5, gravity: 9, drag: 0.4
             })
           }

@@ -3,7 +3,7 @@ import {
   RAM_HALF_X, RAM_HALF_Z, RAM_PUSH, RAM_REACH, RAM_RIDE_Z, RAM_STOP, SALLY_CAP_S, SALLY_FLOOR, SALLY_GNOMES, SALLY_GOBLINS, SALLY_SWING, SALLY_SWING_GAP, SALLY_WAVES,
   cryKey, cryPeriod, type Cry
 } from '../data/assault'
-import { ASSAULT_LAYOUT, BREACH_I0, BREACH_I1, PAL_J, SALLY_GATE_I0, SALLY_GATE_I1, palisadeCells } from './assaultMap'
+import { ASSAULT_LAYOUT, BREACH_I0, BREACH_I1, PAL2_J, PAL_J, SALLY_GATE_I0, SALLY_GATE_I1, palisade2Cells, palisadeCells } from './assaultMap'
 import { CELL } from './grid'
 import { dealDamage } from './combat'
 import { spawnEnemy } from './spawn'
@@ -137,7 +137,7 @@ export const armAssault = (sim: Sim, o: { low?: boolean } = {}): void => {
   const rng = mulberry32((sim.seed ^ SALT) >>> 0)
   // The palisade stands until the second tower falls.
   const g = sim.grid
-  for (const k of palisadeCells()) setTempSolid(g, k % g.w, Math.floor(k / g.w), true)
+  for (const k of [...palisadeCells(), ...palisade2Cells()]) setTempSolid(g, k % g.w, Math.floor(k / g.w), true)
   const towers: TowerState[] = L.towers.map((t, q) => {
     const archers: number[] = []
     for (let a = 0; a < (o.low ? 1 : 2); a++) {
@@ -415,8 +415,8 @@ const sendWave = (sim: Sim, a: AssaultState): void => {
   const hero = sim.hero.unit
   kinds.forEach((kind, k) => {
     const x = gateX() + (k - (kinds.length - 1) / 2) * 1.1
-    // Behind the doors, far enough back that they are swung wide before the first guard reaches them.
-    const z = (PAL_J - 3.6) * CELL + (k % 2) * 0.6
+    // In the box between the two gates, far enough back that the first one is swung wide before the first guard reaches it.
+    const z = (PAL_J - 2.4) * CELL + (k % 2) * 0.6
     const u = spawnEnemy(sim, kind, x, z, -1)
     if (!u) return
     u.awake = true
@@ -617,7 +617,8 @@ const stepCries = (sim: Sim, dt: number): void => {
 const breach = (sim: Sim): void => {
   const a = sim.assault!
   const g = sim.grid
-  for (let i = BREACH_I0; i <= BREACH_I1; i++) setTempSolid(g, i, PAL_J, false)
+  // Both walls and both gates go: the cave's own gate too.
+  for (let i = BREACH_I0; i <= BREACH_I1; i++) { setTempSolid(g, i, PAL_J, false); setTempSolid(g, i, PAL2_J, false) }
   if (a.sally.state === 'on') endSally(sim, a, false)
   a.phase = 'breach'
   a.t = 0

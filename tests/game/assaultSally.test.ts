@@ -5,7 +5,7 @@ import { createHero } from '@/game/sim/hero'
 import { stepSim } from '@/game/sim/step'
 import { noGear } from '@/game/data/items'
 import { startAttrs } from '@/game/data/attributes'
-import { ASSAULT_LAYOUT, generateAssault, PAL_J, SALLY_GATE_I0, SALLY_GATE_I1 } from '@/game/sim/assaultMap'
+import { ASSAULT_LAYOUT, BREACH_I0, BREACH_I1, generateAssault, PAL2_J, PAL_J, SALLY_GATE_I0, SALLY_GATE_I1 } from '@/game/sim/assaultMap'
 import { armAssault, sallyFoes, skipPanorama } from '@/game/sim/assault'
 import { isSolidCell } from '@/game/sim/grid'
 import { CATAPULT_FLIGHT, CATAPULT_WIND, SALLY_CAP_S, SALLY_GNOMES, SALLY_GOBLINS, SALLY_WAVES, sallyPurse } from '@/game/data/assault'
@@ -74,6 +74,32 @@ describe('the sally (#EXT-7)', () => {
     // The rest of the palisade holds.
     expect(isSolidCell(sim.grid, SALLY_GATE_I0 - 2, PAL_J)).toBe(true)
     expect(sallyFoes(sim, sim.assault!)).toBeGreaterThan(0)
+  })
+
+  it('the cave has its own gate behind the first: shut while the sally goes on, the guards stand in the box between the two', () => {
+    const { sim, plan } = scene()
+    // Both walls and both gates stand from the start.
+    for (let i = SALLY_GATE_I0; i <= SALLY_GATE_I1; i++) { expect(isSolidCell(sim.grid, i, PAL_J)).toBe(true); expect(isSolidCell(sim.grid, i, PAL2_J)).toBe(true) }
+    fellFirstTower(sim, plan)
+    // The first gate is open; the second stays shut, along the whole of the second wall.
+    for (let i = SALLY_GATE_I0; i <= SALLY_GATE_I1; i++) { expect(isSolidCell(sim.grid, i, PAL_J)).toBe(false); expect(isSolidCell(sim.grid, i, PAL2_J)).toBe(true) }
+    run(sim, plan, 20)
+    for (let i = SALLY_GATE_I0; i <= SALLY_GATE_I1; i++) expect(isSolidCell(sim.grid, i, PAL2_J)).toBe(true)
+    // The guards came out of the box between the walls (rows between them), and nobody got into the cave.
+    const L = ASSAULT_LAYOUT
+    for (const g of guards(sim)) expect(g!.z).toBeGreaterThan(L.wall2Z)
+    expect(sim.hero.unit.z).toBeGreaterThan(L.wall2Z)
+  })
+
+  it('the second tower brings both walls and the cave gate down together, so the party can enter', () => {
+    const { sim, plan } = scene()
+    fellFirstTower(sim, plan)
+    const c = ASSAULT_LAYOUT.catapults[1]!
+    const u = sim.hero.unit
+    u.x = u.px = c.lever.x
+    u.z = u.pz = c.lever.z
+    run(sim, plan, 0.5 + CATAPULT_WIND + CATAPULT_FLIGHT + 2)
+    for (let i = BREACH_I0; i <= BREACH_I1; i++) { expect(isSolidCell(sim.grid, i, PAL_J)).toBe(false); expect(isSolidCell(sim.grid, i, PAL2_J)).toBe(false) }
   })
 
   it('the three waves come, the party fights, and the line holds', () => {

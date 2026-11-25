@@ -37,6 +37,11 @@ export const BREACH_I1 = 23
 /** The great gate that swings open for the sally (#EXT-7): four cells (6 m) in the middle of the wall, on the cave mouth's axis. */
 export const SALLY_GATE_I0 = 16
 export const SALLY_GATE_I1 = 19
+/**
+ * The second wall, across the yard behind the first: the box between the two walls holds the gate's guards; its own gate (the same columns as the
+ * first) stays shut when the first one opens, and the whole of it falls with the palisade when the second tower does.
+ */
+export const PAL2_J = 6
 /** The cave mouth's columns and rows (behind the palisade). */
 const MOUTH_I0 = 15
 const MOUTH_I1 = 20
@@ -74,6 +79,8 @@ export interface AssaultLayout {
   mouth: { x: number; z: number }
   /** The palisade, front and back (m). */
   wallZ: number
+  /** The second wall's middle line (m): the cave's own gate. */
+  wall2Z: number
   /** Where the rebels storm: spots along the wall's foot, and the ground they fall back to. */
   storm: Array<{ x: number; z: number }>
   rally: Array<{ x: number; z: number }>
@@ -103,7 +110,7 @@ const layoutOf = (): AssaultLayout => {
   const rally: Array<{ x: number; z: number }> = []
   for (let i = 7; i <= 28; i += 3) rally.push({ x: mid(i), z: (PAL_J + 6.5) * CELL })
   const behind: Array<{ x: number; z: number }> = []
-  for (let i = 8; i <= 27; i += 4) behind.push({ x: mid(i), z: (PAL_J - 3) * CELL })
+  for (let i = 8; i <= 27; i += 4) behind.push({ x: mid(i), z: (PAL2_J + 2) * CELL })
   return {
     towers,
     catapults,
@@ -112,6 +119,7 @@ const layoutOf = (): AssaultLayout => {
     start: { x: mid(17), z: mid(29) },
     mouth: { x: ((MOUTH_I0 + MOUTH_I1 + 1) / 2) * CELL, z: mid(MOUTH_J0 + 1) },
     wallZ: (PAL_J + 0.5) * CELL,
+    wall2Z: (PAL2_J + 0.5) * CELL,
     storm,
     rally,
     behind
@@ -125,6 +133,12 @@ export const ASSAULT_LAYOUT: AssaultLayout = layoutOf()
 export const palisadeCells = (): number[] => {
   const out: number[] = []
   for (let i = PAL_I0; i <= PAL_I1; i++) out.push(PAL_J * ASSAULT_W + i)
+  return out
+}
+/** The second wall's cells (the temporary blocker): the same columns as the first. */
+export const palisade2Cells = (): number[] => {
+  const out: number[] = []
+  for (let i = PAL_I0; i <= PAL_I1; i++) out.push(PAL2_J * ASSAULT_W + i)
   return out
 }
 export const breachCells = (): number[] => {
