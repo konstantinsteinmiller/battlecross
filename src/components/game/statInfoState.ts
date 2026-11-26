@@ -17,7 +17,15 @@ export interface StatInfoState {
 export const statInfo = reactive<StatInfoState>({ id: '', rect: null, modal: false })
 
 let timer = 0
-const HOVER_MS = 140
+/** A mouse has to rest on a row this long before its card appears: the card can cover most of a small window. */
+export const HOVER_MS = 2500
+
+/** Whether the pointer is over a button inside the row (the "+" that raises the stat): that is not a request to read about it. */
+const overButton = (e: Event): boolean => {
+  const p = e as PointerEvent
+  const hit = typeof p.clientX === 'number' ? document.elementFromPoint(p.clientX, p.clientY) : (e.target as Element | null)
+  return !!hit?.closest('button')
+}
 
 const open = (id: StatInfoId, el: Element, modal: boolean): void => {
   const r = el.getBoundingClientRect()
@@ -39,7 +47,21 @@ export const statInfoOn = (id: StatInfoId): Record<string, (e: Event) => void> =
     if ((e as PointerEvent).pointerType !== 'mouse' || statInfo.modal) return
     const el = e.currentTarget as Element
     window.clearTimeout(timer)
+    if (overButton(e)) return
     timer = window.setTimeout(() => open(id, el, false), HOVER_MS)
+  },
+  // Moving between the row and its "+" button (the pointer stays inside the row): over the button the card never comes
+  // and one already up goes; back on the row the wait starts again.
+  pointerover: (e: Event) => {
+    if ((e as PointerEvent).pointerType !== 'mouse' || statInfo.modal) return
+    const el = e.currentTarget as Element
+    if (overButton(e)) {
+      window.clearTimeout(timer)
+      if (statInfo.id === id) closeStatInfo()
+    } else if (statInfo.id !== id) {
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => open(id, el, false), HOVER_MS)
+    }
   },
   pointerleave: (e: Event) => {
     if ((e as PointerEvent).pointerType !== 'mouse' || statInfo.modal) return
@@ -55,6 +77,8 @@ export const statInfoOn = (id: StatInfoId): Record<string, (e: Event) => void> =
   keydown: (e: Event) => {
     const k = (e as KeyboardEvent).key
     if (k !== 'Enter' && k !== ' ') return
+    // Enter or Space on the "+" inside the row presses that button, it does not open the card.
+    if ((e.target as Element | null)?.closest('button')) return
     e.preventDefault()
     if (statInfo.modal && statInfo.id === id) closeStatInfo()
     else open(id, e.currentTarget as Element, true)
