@@ -1,8 +1,8 @@
 {
   "source": "https://battlecross-leaderboard.rodent-race.workers.dev",
-  "fetchedAt": 1795619168199,
-  "updatedAt": 1795619167225,
-  "total": 133,
+  "fetchedAt": 1795711669126,
+  "updatedAt": 1795711668892,
+  "total": 137,
   "entries": [
     {
       "rank": 1,
@@ -180,428 +180,428 @@
     },
     {
       "rank": 30,
+      "name": "Dynamo547297",
+      "score": 2754,
+      "flair": 7
+    },
+    {
+      "rank": 31,
       "name": "Blaster808190",
       "score": 2426,
       "flair": 6
     },
     {
-      "rank": 31,
+      "rank": 32,
       "name": "Rivet958992",
       "score": 2378,
       "flair": 6
     },
     {
-      "rank": 32,
+      "rank": 33,
+      "name": "Circuit687991",
+      "score": 2323,
+      "flair": 6
+    },
+    {
+      "rank": 34,
       "name": "Sprocket348667",
       "score": 1805,
       "flair": 6
     },
     {
-      "rank": 33,
+      "rank": 35,
       "name": "Gizmo798062",
       "score": 1597,
       "flair": 5
     },
     {
-      "rank": 34,
+      "rank": 36,
       "name": "Servo773028",
       "score": 1580,
       "flair": 5
     },
     {
-      "rank": 35,
+      "rank": 37,
       "name": "Piston756419",
       "score": 1551,
       "flair": 5
     },
     {
-      "rank": 36,
-      "name": "Circuit687991",
-      "score": 1507,
-      "flair": 5
-    },
-    {
-      "rank": 37,
+      "rank": 38,
       "name": "Piston973924",
       "score": 1372,
       "flair": 5
     },
     {
-      "rank": 38,
+      "rank": 39,
       "name": "Circuit431114",
       "score": 1229,
       "flair": 5
     },
     {
-      "rank": 39,
+      "rank": 40,
       "name": "Android697809",
       "score": 1208,
       "flair": 5
     },
     {
-      "rank": 40,
+      "rank": 41,
       "name": "Servo410092",
       "score": 1176,
       "flair": 5
     },
     {
-      "rank": 41,
+      "rank": 42,
       "name": "Blaster269961",
       "score": 1055,
       "flair": 4
     },
     {
-      "rank": 42,
+      "rank": 43,
       "name": "Dynamo928649",
       "score": 1029,
       "flair": 4
     },
     {
-      "rank": 43,
+      "rank": 44,
       "name": "Android504014",
       "score": 939,
       "flair": 4
     },
     {
-      "rank": 44,
+      "rank": 45,
       "name": "Circuit128613",
       "score": 938,
       "flair": 4
     },
     {
-      "rank": 45,
+      "rank": 46,
       "name": "Servo744462",
       "score": 905,
       "flair": 4
     },
     {
-      "rank": 46,
+      "rank": 47,
       "name": "Piston656697",
       "score": 904,
       "flair": 4
     },
     {
-      "rank": 47,
+      "rank": 48,
       "name": "Blaster183617",
       "score": 869,
       "flair": 4
     },
     {
-      "rank": 48,
+      "rank": 49,
       "name": "Dynamo780267",
       "score": 803,
       "flair": 4
     },
     {
-      "rank": 49,
+      "rank": 50,
       "name": "Sprocket384630",
       "score": 747,
       "flair": 4
     },
     {
-      "rank": 50,
+      "rank": 51,
       "name": "Servo380983",
       "score": 742,
       "flair": 4
     },
     {
-      "rank": 51,
+      "rank": 52,
       "name": "Circuit859703",
       "score": 691,
       "flair": 4
     },
     {
-      "rank": 52,
+      "rank": 53,
+      "name": "Cannon666287",
+      "score": 598,
+      "flair": 3
+    },
+    {
+      "rank": 54,
       "name": "Servo286061",
       "score": 550,
       "flair": 3
     },
     {
-      "rank": 53,
+      "rank": 55,
       "name": "Dynamo965161",
       "score": 522,
       "flair": 3
     },
     {
-      "rank": 54,
+      "rank": 56,
       "name": "Sprocket682518",
       "score": 494,
       "flair": 3
     },
     {
-      "rank": 55,
+      "rank": 57,
       "name": "Cannon931788",
       "score": 488,
       "flair": 3
     },
     {
-      "rank": 55,
+      "rank": 57,
       "name": "Cannon242945",
       "score": 488,
       "flair": 3
     },
     {
-      "rank": 57,
+      "rank": 59,
       "name": "Rivet243807",
       "score": 455,
       "flair": 3
     },
     {
-      "rank": 58,
+      "rank": 60,
       "name": "Gizmo452947",
       "score": 446,
       "flair": 3
     },
     {
-      "rank": 59,
+      "rank": 61,
       "name": "Servo832412",
       "score": 365,
       "flair": 3
     },
     {
-      "rank": 60,
+      "rank": 62,
       "name": "Rivet893701",
       "score": 364,
       "flair": 3
     },
     {
-      "rank": 61,
+      "rank": 63,
       "name": "Servo309560",
       "score": 308,
       "flair": 3
     },
     {
-      "rank": 61,
+      "rank": 63,
       "name": "Dynamo300800",
       "score": 308,
       "flair": 3
     },
     {
-      "rank": 61,
+      "rank": 63,
       "name": "Android595284",
       "score": 308,
       "flair": 3
     },
     {
-      "rank": 61,
+      "rank": 63,
       "name": "左懿",
       "score": 308,
       "flair": 3
     },
     {
-      "rank": 61,
+      "rank": 63,
       "name": "Dynamo727881",
       "score": 308,
       "flair": 3
     },
     {
-      "rank": 61,
+      "rank": 63,
       "name": "Servo193997",
       "score": 308,
       "flair": 3
     },
     {
-      "rank": 67,
+      "rank": 69,
       "name": "Servo988899",
       "score": 286,
       "flair": 3
     },
     {
-      "rank": 67,
+      "rank": 69,
       "name": "Circuit527479",
       "score": 286,
       "flair": 3
     },
     {
-      "rank": 69,
+      "rank": 71,
       "name": "Gizmo890666",
       "score": 268,
       "flair": 3
     },
     {
-      "rank": 70,
+      "rank": 72,
       "name": "Cannon483132",
       "score": 245,
       "flair": 2
     },
     {
-      "rank": 71,
+      "rank": 73,
       "name": "Rivet773417",
       "score": 240,
       "flair": 2
     },
     {
-      "rank": 72,
+      "rank": 74,
       "name": "Cannon505976",
       "score": 219,
       "flair": 2
     },
     {
-      "rank": 73,
+      "rank": 75,
       "name": "Gizmo222536",
       "score": 198,
       "flair": 2
     },
     {
-      "rank": 74,
+      "rank": 76,
       "name": "Circuit471802",
       "score": 197,
       "flair": 2
     },
     {
-      "rank": 75,
+      "rank": 77,
       "name": "Servo359091",
       "score": 185,
       "flair": 2
     },
     {
-      "rank": 76,
+      "rank": 78,
+      "name": "Sprocket134532",
+      "score": 184,
+      "flair": 2
+    },
+    {
+      "rank": 78,
+      "name": "Rivet431568",
+      "score": 184,
+      "flair": 2
+    },
+    {
+      "rank": 80,
       "name": "Piston744420",
       "score": 154,
       "flair": 2
     },
     {
-      "rank": 76,
+      "rank": 80,
       "name": "Cannon860010",
       "score": 154,
       "flair": 2
     },
     {
-      "rank": 76,
+      "rank": 80,
       "name": "Rivet157562",
       "score": 154,
       "flair": 2
     },
     {
-      "rank": 76,
+      "rank": 80,
       "name": "Rivet968230",
       "score": 154,
       "flair": 2
     },
     {
-      "rank": 76,
+      "rank": 80,
       "name": "Circuit860890",
       "score": 154,
       "flair": 2
     },
     {
-      "rank": 76,
+      "rank": 80,
       "name": "Circuit375559",
       "score": 154,
       "flair": 2
     },
     {
-      "rank": 76,
+      "rank": 80,
       "name": "Rivet148635",
       "score": 154,
       "flair": 2
     },
     {
-      "rank": 76,
+      "rank": 80,
       "name": "Servo154923",
       "score": 154,
       "flair": 2
     },
     {
-      "rank": 76,
+      "rank": 80,
       "name": "Blaster424666",
       "score": 154,
       "flair": 2
     },
     {
-      "rank": 76,
+      "rank": 80,
       "name": "Sprocket788938",
       "score": 154,
       "flair": 2
     },
     {
-      "rank": 76,
+      "rank": 80,
       "name": "Cannon479276",
       "score": 154,
       "flair": 2
     },
     {
-      "rank": 76,
+      "rank": 80,
       "name": "Blaster334060",
       "score": 154,
       "flair": 2
     },
     {
-      "rank": 76,
+      "rank": 80,
       "name": "Android642504",
       "score": 154,
       "flair": 2
     },
     {
-      "rank": 76,
+      "rank": 80,
       "name": "Servo256530",
       "score": 154,
       "flair": 2
     },
     {
-      "rank": 76,
+      "rank": 80,
       "name": "Servo342298",
       "score": 154,
       "flair": 2
     },
     {
-      "rank": 76,
+      "rank": 80,
       "name": "Cannon919852",
       "score": 154,
       "flair": 2
     },
     {
-      "rank": 76,
+      "rank": 80,
       "name": "Sprocket729980",
       "score": 154,
       "flair": 2
     },
     {
-      "rank": 76,
+      "rank": 80,
       "name": "Dynamo636050",
       "score": 154,
       "flair": 2
     },
     {
-      "rank": 76,
+      "rank": 80,
       "name": "Android907117",
       "score": 154,
       "flair": 2
     },
     {
-      "rank": 76,
+      "rank": 80,
       "name": "Circuit105857",
       "score": 154,
       "flair": 2
     },
     {
-      "rank": 76,
+      "rank": 80,
       "name": "Dynamo917714",
       "score": 154,
-      "flair": 2
-    },
-    {
-      "rank": 97,
-      "name": "Android197194",
-      "score": 151,
-      "flair": 2
-    },
-    {
-      "rank": 98,
-      "name": "Gizmo511158",
-      "score": 144,
-      "flair": 2
-    },
-    {
-      "rank": 99,
-      "name": "Cannon813952",
-      "score": 143,
-      "flair": 2
-    },
-    {
-      "rank": 99,
-      "name": "Piston577469",
-      "score": 143,
       "flair": 2
     }
   ],
@@ -723,11 +723,19 @@
       1
     ],
     [
+      2754,
+      1
+    ],
+    [
       2426,
       1
     ],
     [
       2378,
+      1
+    ],
+    [
+      2323,
       1
     ],
     [
@@ -744,10 +752,6 @@
     ],
     [
       1551,
-      1
-    ],
-    [
-      1507,
       1
     ],
     [
@@ -808,6 +812,10 @@
     ],
     [
       691,
+      1
+    ],
+    [
+      598,
       1
     ],
     [
@@ -877,6 +885,10 @@
     [
       185,
       1
+    ],
+    [
+      184,
+      2
     ],
     [
       154,
