@@ -602,6 +602,9 @@ export const kill = (sim: Sim, u: Unit, by: Unit | null): void => {
   sim.emit({ t: 'death', unit: u.id, x: u.x, z: u.z, kind: u.kind, rank: u.rank, team: u.team })
   const h = sim.hero
   if (u === h?.unit) {
+    // Who did it, for the play stats: an enemy by its rank; anything with no hand behind it (a trap, a lingering pool, a blast) is a hazard.
+    const foe = by && by.team === 1 ? by : null
+    h.downBy = { cause: !foe ? 'hazard' : foe.rank === 'boss' ? 'boss' : foe.rank === 'elite' || foe.champion ? 'elite' : 'foe', kind: foe?.kind ?? '' }
     if (!sim.ended) {
       sim.ended = 'defeat'
       sim.emit({ t: 'defeat' })

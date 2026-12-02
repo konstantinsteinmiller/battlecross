@@ -1089,6 +1089,11 @@ export default defineConfig(({ mode, command }) => {
         ...(env.VITE_APP_PLAYGAMA === 'true' || env.VITE_APP_GAME_MONETIZE === 'true' ? {
           '@/use/analyticsSink': fileURLToPath(new URL('./src/use/analyticsSink.stub.ts', import.meta.url))
         } : {}),
+        // The play stats' leave hook (#Analytics-1) listens for `visibilitychange` and `pagehide`, which YouTube
+        // Playables forbids outright: the Playgama archive (its submission) gets the no-op, so neither name is in it.
+        ...(env.VITE_APP_PLAYGAMA === 'true' ? {
+          '@/use/pageLeave': fileURLToPath(new URL('./src/use/pageLeave.stub.ts', import.meta.url))
+        } : {}),
         // The iOS free demo's unlock (`plugin:iap|…` command strings, the
         // product id) belongs in the iOS store build only.
         ...(env.VITE_APP_IAP_UNLOCK === 'true' ? {} : {

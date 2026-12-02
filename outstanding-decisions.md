@@ -955,3 +955,14 @@ The teachers' five comments in the Undercroft (`trainerAegis.under` / `.won`, `t
 - After the respells, a shorter Russian farmers line and a lower-exaggeration retry, 37 of 40 lines shipped. Chatterbox still cannot make a take Whisper reads back for: fr `elderMara.quest.say__f` and `quest.goblinKing.slay.2__f` (the girl hero's French, with Sunford and the Eldor names), and es `elderMara.quest.say__f`. They stay text-paced (a silent bubble), as a line without a file always is.
 - Ways on: one line at a time through ElevenLabs, or an English-sounding respelling of the names for those three only. Say which you want.
 - The retry also made new takes for the same lines in the other languages; they passed the read-back and replaced the old ones.
+
+## #Analytics-1: the Poki play stats, defaults chosen
+
+The guide to reading the rows is `docs/poki-play-stats.md`.
+
+- **"Capsules connected %"** and **"deaths from falling below the world's edge"** do not exist in Battlecross: there are no capsules, and no edge to fall off. In their place, the share of the level's main packs beaten when it ended (`level_cleared`) and what killed the hero (`death_cause`: boss / elite / foe / hazard). Change: name what you want counted instead.
+- **"Level"** is a scene, not just a map node. The descent film, the Undercroft, the gate assault and the celebration used to be counted in the old `level` funnel as `hollows`: a finished Undercroft showed up as a Hollows *fail*. Each now has its own name, so `level · hollows` in this build's tables cannot be compared with older builds' rows.
+- **Hero level vs. place.** "Highest level reached per session" is reported both ways: `quit_peak` gives the furthest story scene, `hero_level` the hero levels gained in the session.
+- **Teardown.** The leave is handed to `PokiSDK.measure` during `pagehide` and on the hide that comes before it on phones (checked in a real browser). Whether Poki's SDK sends it before the frame dies is on Poki's side: compare the `quit` rows' Gameplays with the test's player count after the first test.
+- **Volume.** About 4–5 measures per scene, 3 per death, 7 per leave: a 10-minute session sends a few dozen. Say so if Poki objects.
+- The Playgama / YouTube Playables archive gets a no-op leave hook (aliased like the analytics sink), because Playables forbids the Page Visibility API. Seen on the way, and older than this task: the Playgama archive already carries `visibilitychange` / `pagehide` from `engine/lostInput.ts`, which releases held keys on a hide, and from Playgama's own bridge. If a Playables review flags it, `lostInput` needs the same alias.

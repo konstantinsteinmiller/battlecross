@@ -16,6 +16,8 @@ vi.mock('@/use/useAds', () => ({ showMidgameAd: async () => { ads.shown++ } }))
 vi.mock('@/use/useAdGate', () => ({ canShowInterstitial: () => false, markInterstitialShown: () => {}, canOfferReward: { value: false }, isRewardGated: false, adInFlight: { value: false }, claimReward: async () => false }))
 vi.mock('@/use/useCrazyGames', () => ({ triggerHappytime: () => {} }))
 const funnel = vi.hoisted(() => ({ events: [] as string[] }))
+/** The per-level funnel's rows only (the play stats send more categories beside it, `playStats.ts`). */
+const levels = (): string[] => funnel.events.filter(e => e.startsWith('level:'))
 vi.mock('@/game/engine/app', () => ({ app: { mode: null, setMode() {}, setWanted() {}, setSuspended() {}, renderOnce() {} } }))
 vi.mock('@/utils/pokiPlugin', () => ({ pokiMeasure: (c: string, w: string, a: string) => { funnel.events.push(`${c}:${w}:${a}`) } }))
 
@@ -69,7 +71,7 @@ describe('an encounter, start to end', () => {
     expect(p.profile.world.at).toBe('woods')
     expect(p.profile.world.pos).toEqual(spot)
     // The funnel: an encounter is a "level" of its own.
-    expect(funnel.events).toEqual(['level:encounter:start'])
+    expect(levels()).toEqual(['level:encounter:start'])
   })
 
   it('a win pays, clears nothing, and Continue lands on the map at the same spot', async () => {
@@ -86,7 +88,7 @@ describe('an encounter, start to end', () => {
     expect(f.flow.quest).toBe('')
     expect(p.profile.gold).toBe(gold + 30)
     expect(Object.keys(p.profile.world.cleared)).toEqual(opened)
-    expect(funnel.events).toEqual(['level:encounter:start', 'level:encounter:complete'])
+    expect(levels()).toEqual(['level:encounter:start', 'level:encounter:complete'])
     await f.leaveResults()
     expect(f.flow.screen).toBe('map')
     expect(f.flow.encounter).toBeNull()
@@ -106,7 +108,7 @@ describe('an encounter, start to end', () => {
     f.afterVisit()
     expect(f.flow.screen).toBe('map')
     expect(p.profile.world.pos).toEqual(spot)
-    expect(funnel.events.at(-1)).toBe('level:encounter:fail')
+    expect(levels().at(-1)).toBe('level:encounter:fail')
   })
 
   it('a fall costs the usual tenth of the purse, and he is back where he fell', async () => {

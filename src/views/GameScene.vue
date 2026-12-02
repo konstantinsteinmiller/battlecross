@@ -27,7 +27,7 @@ import { app } from '@/game/engine/app'
 import { attachInput, consumeEdges } from '@/game/engine/input'
 import { loadKeyboardLayout } from '@/game/engine/keyLabels'
 import { input, adoptBootMode, currentZone } from '@/game/boot'
-import { flow, travel, openMap, talkTo, visitHiddenTrainer } from '@/game/flow'
+import { flow, travel, openMap, talkTo, visitHiddenTrainer, startPlayStats } from '@/game/flow'
 import { hud } from '@/game/state/hud'
 import { celebrateHud } from '@/game/state/celebrateHud'
 import { isFreshProfile, needsHeroChoice, profile } from '@/game/state/profile'
@@ -214,6 +214,8 @@ onMounted(async () => {
   setIdleHold(() => app.running && app.frameMs > IDLE_HOLD_MS)
   startIdleQueue()
   exposePerf()
+  // Where the session goes, and where it ends (#Analytics-1: the Poki playtests' per-level data).
+  startPlayStats()
 })
 
 /** The recordings of the place on screen, fetched and decoded in the background (#211). Not under the intro or a build. */

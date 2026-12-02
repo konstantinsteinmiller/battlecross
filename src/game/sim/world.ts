@@ -121,6 +121,8 @@ export interface HeroState {
   killKinds: Record<string, number>
   /** Times the hero fell and got up again (Second wind; the Dragoon's trial, afterplay §10). */
   falls?: number
+  /** What felled the hero last (the play stats, #Analytics-1): its class and the killer's kind ('' for a hazard). */
+  downBy?: { cause: 'boss' | 'elite' | 'foe' | 'hazard'; kind: string }
   /** Herbs picked this visit, by plant (roadmap #88). */
   herbs: Record<string, number>
   /** Ore mined this visit, nuggets by metal (roadmap #99). */

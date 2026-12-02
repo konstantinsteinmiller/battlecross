@@ -32,7 +32,8 @@ import { inCamp } from './sim/camp'
 import { playJingle } from './audio/music'
 import { flushSaveNow } from '@/use/useSaveStatus'
 import { resumeMusicAfterAd, setMusicTrack, startGameMusic } from '@/use/useSound'
-import { pokiMeasure } from '@/utils/pokiPlugin'
+import { exposeAnalytics } from '@/use/useAnalytics'
+import { beginScene, currentScene, endScene, installPlayStats, noteHeroLevel, setQuitProbe, type QuitPoint } from './playStats'
 import { showMidgameAd } from '@/use/useAds'
 import { canOfferReward, canShowInterstitial, claimReward, isRewardGated, markInterstitialShown } from '@/use/useAdGate'
 import { breakAllowed } from '@/game/adPacing'
@@ -311,6 +312,7 @@ export const startDescent = async (then: () => void): Promise<void> => {
 
 /** The film is over (watched or skipped): the Undercroft follows. */
 export const finishDescent = (): void => {
+  endScene('descent', 'won')
   const then = descentThen
   descentThen = null
   if (then) then()
@@ -345,6 +347,7 @@ export const startUndercroft = async (): Promise<void> => {
 export const finishUndercroft = async (how: 'won' | 'skipped'): Promise<void> => {
   if (flow.loading) return
   if (!hasFlag(UNDER_FLAG)) { profile.world.flags.push(UNDER_FLAG); saveProfile() }
+  endScene('undercroft', how === 'won' ? 'won' : 'left')
   const out = async (): Promise<void> => {
     await travel('sunford')
     if (how === 'won') pushHud({ t: 'toast', key: 'under.toast.out' })
@@ -642,23 +645,68 @@ export const enterPlace = (node: NodeId, mode: BuiltPlace): void => enter(node, 
 export const setNodeBuilder = (fn: NodeBuilder | null): void => { buildNode = fn ?? buildZone }
 
 /**
- * Poki's per-level funnel (the Player Fit table): a zone visit is a "level".
- * A `start` is always closed by exactly one `complete` or `fail`, so the
- * open one is remembered here. A no-op on every other portal (stub alias).
+ * The scene the player is in, for the play stats (`playStats.ts`, #Analytics-1) and Poki's per-level
+ * funnel: the place, except where the place is built for one of the story's set pieces (the descent
+ * film, the Undercroft, the besieged gate, the celebration all stand in the Hollows' name) or for a
+ * fight on the road.
  */
-let measuring = ''
-/** An encounter's "level" in the funnel: one name for all of them. */
 const ENCOUNTER_LEVEL = 'encounter'
-const measureStart = (node: string): void => {
-  if (NODE_BY_ID[node]?.kind === 'town') return
-  if (measuring) pokiMeasure('level', measuring, 'fail')
-  measuring = node
-  pokiMeasure('level', node, 'start')
+const sceneKeyOf = (node: string, setup?: Partial<ZoneSetup>, encounter: EncounterSpec | null = flow.encounter): string => {
+  if (encounter) return encounter.siege ? 'siege' : ENCOUNTER_LEVEL
+  if (setup?.descent) return 'descent'
+  if (setup?.undercroft) return 'undercroft'
+  if (setup?.assault) return 'assault'
+  if (setup?.celebrate) return 'party'
+  return node
 }
-const measureEnd = (node: string, won: boolean): void => {
-  if (measuring !== node) return
-  measuring = ''
-  pokiMeasure('level', node, won ? 'complete' : 'fail')
+/** A level of the funnel: a fight that is won or lost (not a town, not a film). */
+const FILM_SCENES: ReadonlySet<string> = new Set(['descent', 'party', 'intro'])
+/** The share of the main chain's packs beaten so far (null: a place without packs). */
+const clearedOf = (mode: BuiltPlace): (() => number | null) => () => {
+  const groups = mode instanceof ZoneMode ? mode.sim.groups.filter(g => !g.optional) : []
+  return groups.length ? groups.filter(g => g.cleared).length / groups.length : null
+}
+const startScene = (node: string, mode?: BuiltPlace, encounter: EncounterSpec | null = flow.encounter): void => {
+  const key = sceneKeyOf(node, (mode as { setup?: Partial<ZoneSetup> } | undefined)?.setup, encounter)
+  const town = !encounter && NODE_BY_ID[node]?.kind === 'town'
+  beginScene(key, { level: !town && !FILM_SCENES.has(key), ...(mode ? { cleared: clearedOf(mode) } : {}) })
+}
+
+/** Where the session is when the page is left (`playStats.reportLeave`): what is on screen, and in a zone the pack the hero is nearest. */
+const quitPoint = (): QuitPoint => {
+  if (isAdShowing.value) return { phase: 'ad' }
+  if (flow.loading) return { phase: 'loading' }
+  if (flow.screen === 'map') return { phase: flow.modal ? `map_${flow.modal}` : flow.talk ? 'map_talk' : 'map' }
+  const z = liveZone()
+  if (!z) return { phase: introBoot.value ? 'film' : flow.screen }
+  const sim = z.sim
+  const u = sim.hero.unit
+  const main = sim.groups.filter(g => !g.optional)
+  let near = -1
+  let best = Infinity
+  main.forEach((g, i) => { const d = Math.hypot(g.x - u.x, g.z - u.z); if (d < best) { best = d; near = i } })
+  const where = { x: Math.round(u.x), z: Math.round(u.z), ...(near >= 0 && z.setup.kind === 'zone' ? { spot: `c${near + 1}of${main.length}` } : {}) }
+  if (flow.modal) return { phase: flow.modal === 'results' ? 'results' : flow.modal === 'secondWind' ? 'second_wind' : `menu_${flow.modal}`, ...where }
+  if (flow.talk) return { phase: 'talk', ...where }
+  if (sim.descent || sim.celebrate) return { phase: 'film', ...where }
+  if (z.setup.kind === 'town') return { phase: 'town', ...where }
+  if (sim.ended === 'victory') return { phase: 'won', ...where }
+  if (!u.alive || sim.ended === 'defeat') return { phase: 'down', ...where }
+  if (hud.bossKey) return { phase: 'boss', ...where }
+  if (main.some(g => g.awake && !g.cleared) || sim.wave?.alive) return { phase: 'fight', ...where }
+  return { phase: 'explore', ...where }
+}
+
+let statsOn = false
+/** The play stats for the session (#Analytics-1): the page's leave hooked, the quit probe set, the hero's levels watched. Once, from the scene's mount. */
+export const startPlayStats = (): void => {
+  if (statsOn) return
+  statsOn = true
+  installPlayStats()
+  // A dev session reads the record as `window.__analytics()`.
+  if (import.meta.env.DEV) exposeAnalytics()
+  setQuitProbe(quitPoint)
+  watch(() => profile.level, noteHeroLevel, { immediate: true })
 }
 
 const enter = (node: NodeId, mode: BuiltPlace): void => {
@@ -681,7 +729,7 @@ const enter = (node: NodeId, mode: BuiltPlace): void => {
   startGameMusic()
   app.setMode(mode)
   app.setWanted(true)
-  measureStart(node)
+  startScene(node, mode)
 }
 
 /** The first scene (no main menu): the opening fight, or the last town. */
@@ -703,7 +751,7 @@ export const createBootMode = async (onProgress: (p01: number) => void = () => {
       flow.screen = def.kind === 'town' && !saved.encounter ? 'town' : 'zone'
       if (!saved.encounter) profile.world.at = saved.node
       setMusicTrack(trackForTheme(mode.setup.theme))
-      measureStart(saved.encounter ? ENCOUNTER_LEVEL : saved.node)
+      startScene(saved.node, mode, saved.encounter)
       return mode
     } catch (e) {
       // A save from a game version that builds this place differently: the
@@ -721,6 +769,7 @@ export const createBootMode = async (onProgress: (p01: number) => void = () => {
       introBoot.value = true
       flow.node = 'plains'
       flow.screen = 'zone'
+      beginScene('intro', { level: false })
       return mode
     } catch (e) {
       console.warn('[flow] the intro scene could not be prepared; the opening level instead', e)
@@ -734,7 +783,7 @@ export const createBootMode = async (onProgress: (p01: number) => void = () => {
   flow.screen = def.kind === 'town' ? 'town' : 'zone'
   profile.world.at = node
   setMusicTrack(trackForTheme(mode.setup.theme))
-  measureStart(node)
+  startScene(node, mode)
   return mode
 }
 
@@ -817,7 +866,7 @@ export const finishAssault = async (how: 'won' | 'skipped', held = false): Promi
   if (!hasFlag(ASSAULT_FLAG)) profile.world.flags.push(ASSAULT_FLAG)
   saveProfile()
   assaultSkipped = how === 'skipped'
-  measureEnd('hollows', how === 'won')
+  endScene('assault', how === 'won' ? 'won' : 'left')
   // Holding the gate to the end is paid in experience (a skip is not).
   const levelBefore = profile.level
   if (how === 'won') grantXp(siegeXp(profile.level, profile.hero.xp))
@@ -861,7 +910,7 @@ export const startEncounter = async (e: EncounterSpec): Promise<void> => {
     startGameMusic()
     app.setMode(mode)
     app.setWanted(true)
-    measureStart(ENCOUNTER_LEVEL)
+    startScene(e.zone, mode, e)
   } catch (err) {
     console.error('[flow] encounter failed', err)
     flow.encounter = null
@@ -1075,7 +1124,8 @@ export const bankVisit = async (outcome: 'victory' | 'defeat' | 'retreat', node:
   // An encounter is a fight on the road: it pays, it may cost, but it clears
   // no place and brings no decision.
   const encounter = !!flow.encounter
-  measureEnd(encounter ? ENCOUNTER_LEVEL : node, outcome === 'victory')
+  // The live scene is the one decided (an encounter, the Undercroft, the colosseum … whatever stands in this node's name).
+  endScene(currentScene(), outcome === 'victory' ? 'won' : outcome === 'defeat' ? 'lost' : 'left')
   // The level the visit began at (the profile has leveled on the way, XP being paid as it is earned).
   const levelBefore = h.levelStart ?? profile.level
   // Read before the run counter moves: the first visit ever is the opening fight.
@@ -1324,7 +1374,7 @@ export const finishCelebration = (): void => {
   const then = partyThen
   partyThen = null
   markTip(PARTY_TIP)
-  measureEnd('hollows', true)
+  endScene('party', 'won')
   if (then) then()
   else { flow.modal = ''; openMap(); startGameMusic() }
 }
@@ -1432,7 +1482,7 @@ export const retreatVisit = async (): Promise<void> => {
   if (flow.screen !== 'zone' || flow.results) return
   flow.modal = ''
   // The besieged gate is no visit to bank: back to the map, and the next entry plays it again (#204).
-  if (liveZone()?.sim.assault) { measureEnd('hollows', false); openMap(); return }
+  if (liveZone()?.sim.assault) { endScene('assault', 'left'); openMap(); return }
   // The celebration is a film, not a visit: leaving it is skipping it.
   if (liveZone()?.sim.celebrate) { finishCelebration(); return }
   // The descent is a film too: leaving it is skipping it, and the Undercroft follows.

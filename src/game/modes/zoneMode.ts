@@ -117,6 +117,7 @@ import { markRevealUsed } from '../coach/reveal'
 import { PREVIEW_FEED } from '../previewFlags'
 import { endSceneCue, holdSceneCue, setBossMusic, startSceneCue } from '@/use/useSound'
 import { heroStatusView, sameChips, targetStackView } from '../state/statusView'
+import { noteFirstInput, noteHeroDown, sceneHasInput } from '../playStats'
 
 /**
  * ─── A zone visit ────────────────────────────────────────────────────────────
@@ -524,6 +525,9 @@ export class ZoneMode implements GameMode {
   private cameoWall = 0
   /** Skills the hero knew when the loadout was last copied into the scene. */
   private learnedN = profile.hero.learned.length
+  /** The play stats (#Analytics-1): the scene clock's zero (a restored visit does not start at 0), and the hero alive last frame. */
+  private statsT0 = -1
+  private statsAlive = true
 
   private constructor(setup: ZoneSetup, plan: ZonePlan, input: Input, cb: ZoneCallbacks) {
     this.setup = setup
@@ -1639,6 +1643,8 @@ export class ZoneMode implements GameMode {
   // ─── The step ──────────────────────────────────────────────────────────────
 
   update(dt: number, first: boolean): void {
+    // Before anything reads (and drains) this frame's input.
+    if (first) this.notePlay()
     // A lesson that stops the world stops the cameo and its music with it (they go on together after).
     if (cameoPlaying(this.cameo)) {
       holdSceneCue(this.potionStop || this.dodgeStop || this.bashStop)
@@ -2472,6 +2478,22 @@ export class ZoneMode implements GameMode {
     }
     hud.chestsLeft = left
     hud.finaleOpen = finaleOpen
+  }
+
+  /** The play stats (`playStats.ts`): the scene's first input, and every fall of the hero with what felled him. */
+  private notePlay(): void {
+    const sim = this.sim
+    if (this.statsT0 < 0) this.statsT0 = sim.time
+    const i = this.input
+    if (!sceneHasInput() && (i.anyPressed || i.moveX !== 0 || i.moveY !== 0 || i.taps.length > 0 || i.skillTap >= 0 || i.aimLive || i.held)) {
+      noteFirstInput(sim.time - this.statsT0)
+    }
+    const u = sim.hero.unit
+    if (this.statsAlive && !u.alive) {
+      const d = sim.hero.downBy
+      noteHeroDown(d?.cause ?? 'hazard', { by: d?.kind || undefined, t: Math.round(sim.time - this.statsT0), x: Math.round(u.x), z: Math.round(u.z) })
+    }
+    this.statsAlive = u.alive
   }
 
   // ─── The besieged gate (roadmap #204) ─────────────────────────────────────

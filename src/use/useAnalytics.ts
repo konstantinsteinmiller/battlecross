@@ -60,6 +60,13 @@ export type AnalyticsEvent =
   | 'perf_sample'
   /** The first visit's funnel (#178): each step once, with the seconds of fight so far (`trackFtue`). */
   | 'ftue_step'
+  /** The play stats (#Analytics-1, `game/playStats.ts`): scenes, the first input, the hero's falls, his levels, the leave. */
+  | 'scene_start'
+  | 'scene_end'
+  | 'first_input'
+  | 'hero_down'
+  | 'level_up'
+  | 'quit'
 
 export type AnalyticsValue = string | number | boolean
 export type AnalyticsProps = Record<string, AnalyticsValue | undefined>

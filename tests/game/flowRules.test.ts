@@ -19,6 +19,8 @@ vi.mock('@/use/useAdGate', () => {
 })
 vi.mock('@/use/useCrazyGames', () => ({ triggerHappytime: () => {} }))
 const funnel = vi.hoisted(() => ({ events: [] as string[] }))
+/** The per-level funnel's rows only (the play stats send more categories beside it, `playStats.ts`). */
+const levels = (): string[] => funnel.events.filter(e => e.startsWith('level:'))
 // No GPU in the test: the loop is a stand-in (travel would start the renderer).
 vi.mock('@/game/engine/app', () => ({ app: { mode: null, setMode() {}, setWanted() {}, setSuspended() {}, renderOnce() {} } }))
 vi.mock('@/utils/pokiPlugin', () => ({ pokiMeasure: (c: string, w: string, a: string) => { funnel.events.push(`${c}:${w}:${a}`) } }))
@@ -255,26 +257,34 @@ describe('the per-zone funnel (Poki measure)', () => {
     f.setNodeBuilder(async () => fake)
     p.clearNode('plains')
     await f.travel('hollows')
-    expect(funnel.events).toEqual(['level:hollows:start'])
+    expect(levels()).toEqual(['level:hollows:start'])
     await f.bankVisit('victory', 'hollows', tally())
-    expect(funnel.events).toEqual(['level:hollows:start', 'level:hollows:complete'])
+    expect(levels()).toEqual(['level:hollows:start', 'level:hollows:complete'])
 
     await f.travel('plains')
     await f.bankVisit('defeat', 'plains', tally())
-    expect(funnel.events.slice(2)).toEqual(['level:plains:start', 'level:plains:fail'])
+    expect(levels().slice(2)).toEqual(['level:plains:start', 'level:plains:fail'])
     f.setNodeBuilder(null)
   })
 
   it('a retreat is a fail; a town is not a level; a result without a start reports nothing', async () => {
     f.setNodeBuilder(async () => fake)
     await f.bankVisit('victory', 'plains', tally())
-    expect(funnel.events).toEqual([])
+    expect(levels()).toEqual([])
     await f.travel('sunford')
-    expect(funnel.events).toEqual([])
+    expect(levels()).toEqual([])
     await f.travel('plains')
     await f.bankVisit('retreat', 'plains', tally())
-    expect(funnel.events).toEqual(['level:plains:start', 'level:plains:fail'])
+    expect(levels()).toEqual(['level:plains:start', 'level:plains:fail'])
     f.setNodeBuilder(null)
+  })
+
+  it('a set piece built in the Hollows name is its own scene: the Undercroft a level, the descent film none', () => {
+    f.enterPlace('hollows', { setup: { theme: 'cave', undercroft: true } } as never)
+    f.enterPlace('hollows', { setup: { theme: 'plains', descent: true } } as never)
+    f.enterPlace('hollows', { setup: { theme: 'forest', assault: true } } as never)
+    expect(levels()).toEqual(['level:undercroft:start', 'level:undercroft:fail', 'level:assault:start'])
+    expect(funnel.events).toContain('scene:descent:start')
   })
 })
 
