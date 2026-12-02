@@ -18,4 +18,9 @@ describe('music files', () => {
     expect(readFileSync('src/views/GameScene.vue', 'utf8')).toContain('m.warmMusicFiles()')
     expect(src).toMatch(/\.catch\(\(\) => url\)/)
   })
+
+  it('a refused object URL (a policy without blob:) falls back to the file itself, for this song and later ones', () => {
+    const start = src.slice(src.indexOf('const startFile = '), src.indexOf('const stopFile = '))
+    expect(start).toMatch(/addEventListener\('error'[\s\S]*wholeFiles\.set\(url, Promise\.resolve\(url\)\)[\s\S]*el\.src = url/)
+  })
 })

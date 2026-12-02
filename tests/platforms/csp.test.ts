@@ -331,6 +331,22 @@ describe('buildCsp', () => {
     })
   })
 
+  // Music files play from object URLs of their own fetched bytes (audio/music.ts). A build whose media-src lacked
+  // `blob:` played no dropped-in song at all: the plain web build, itch, Glitch, Wavedash.
+  describe('media-src', () => {
+    it('allows blob: on every build', () => {
+      for (const env of [baseEnv(), { VITE_APP_GLITCH: 'true' }, { VITE_APP_WAVEDASH: 'true' }, { VITE_APP_CRAZY_WEB: 'true' }, { VITE_APP_YANDEX: 'true' }, { VITE_APP_PLAYGAMA: 'true' }]) {
+        const mediaSrc = buildCsp(env).match(/media-src ([^;]+)/)![1]!
+        expect(mediaSrc.split(/\s+/)).toContain('blob:')
+      }
+    })
+
+    it('stays closed to https: outside the ad builds', () => {
+      const mediaSrc = buildCsp(baseEnv()).match(/media-src ([^;]+)/)![1]!
+      expect(mediaSrc.split(/\s+/)).not.toContain('https:')
+    })
+  })
+
   describe('directive ordering and shape', () => {
     it('emits all 8 standard directives separated by "; "', () => {
       const csp = buildCsp(baseEnv())

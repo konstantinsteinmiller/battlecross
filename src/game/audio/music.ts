@@ -266,6 +266,17 @@ const startFile = (url: string, loop: boolean, fadeIn = 0.35): { el: HTMLAudioEl
   // Playing starts once the whole file is in (at once when it was fetched ahead).
   void wholeFile(url).then((src) => {
     if (el.dataset.stopped) return
+    // An object URL the page may not play (a media-src policy without `blob:`) falls back to streaming the file:
+    // this song and every later one, so a refused blob never silences the music.
+    if (src !== url) {
+      el.addEventListener('error', () => {
+        if (el.dataset.stopped || el.src !== src) return
+        wholeFiles.set(url, Promise.resolve(url))
+        URL.revokeObjectURL(src)
+        el.src = url
+        el.play().catch(() => { /* blocked or failed — the gates retry the start */ })
+      }, { once: true })
+    }
     el.src = src
     el.play().catch(() => { /* blocked or failed — the gates retry the start */ })
   })

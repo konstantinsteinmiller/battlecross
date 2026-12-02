@@ -304,8 +304,10 @@ export const buildCsp = (env: Record<string, string>, inlineScriptHashes: readon
     // from partner domains; CG specifically pulls TheTradeDesk/2mdn
     // creatives into nested frames.
     'frame-src': adWaterfallBuild || isCrazyWeb ? ['https:'] : [],
-    // CG / Playgama video ads (IMA / partner stitchers) render via blob URLs.
-    'media-src': adWaterfallBuild || isCrazyWeb ? ['https:', 'blob:'] : [],
+    // CG / Playgama video ads (IMA / partner stitchers) render via blob URLs. Every build needs `blob:` for itself: a
+    // music file is fetched whole and played from an object URL of its own bytes (audio/music.ts), and a policy
+    // without it silenced every dropped-in song and jingle.
+    'media-src': adWaterfallBuild || isCrazyWeb ? ['https:', 'blob:'] : ['blob:'],
     // The consent wall + many partner CDNs serve webfonts.
     'font-src': adWaterfallBuild ? ['https:', 'data:'] : ['data:']
   }
