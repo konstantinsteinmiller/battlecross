@@ -294,6 +294,12 @@ export class Gemini {
         throw fail('QUOTA', `Gemini has fallen back to ${model}: the account's image limit is spent, and generation resumes when the limit resets`)
       }
 
+      // The picker reads "Auto" since Dec 2026 (Auto / Everyday help / Deeper
+      // analysis / Code & complex work), and an Auto chat answered every image
+      // request with a bare "something went wrong". Ask for the Create image
+      // tool outright (Upload & tools → More tools → Create image); best effort.
+      await this.pickImageTool(page)
+
       // Finish references first, the layout reference LAST: the model takes
       // its shape and grid from the last image it was given.
       const files = [...styleFiles, refFile].filter(Boolean)
@@ -333,6 +339,28 @@ export class Gemini {
       throw e
     } finally {
       await this.detach()
+    }
+  }
+
+  async pickImageTool(page) {
+    const menuItem = '[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], .mat-mdc-menu-item'
+    try {
+      await page.locator('button[aria-label="Upload & tools"]').first().click({ timeout: 3000 })
+      await sleep(500)
+      const direct = page.locator(menuItem).filter({ hasText: /^\s*Create image\s*$/ }).first()
+      if (!(await direct.isVisible().catch(() => false))) {
+        await page.locator(menuItem).filter({ hasText: 'More tools' }).first().click({ timeout: 3000 })
+        await sleep(600)
+      }
+      await page.locator(menuItem).filter({ hasText: /^\s*Create image\s*$/ }).first().click({ timeout: 3000 })
+      await sleep(600)
+      this.log('picked the Create image tool')
+      return true
+    } catch (e) {
+      await page.keyboard.press('Escape').catch(() => {})
+      await page.keyboard.press('Escape').catch(() => {})
+      this.log(`no Create image tool to pick: ${String(e.message).split('\n')[0]}`, 'err')
+      return false
     }
   }
 
