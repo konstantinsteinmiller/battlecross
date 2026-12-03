@@ -7,10 +7,10 @@
         span.plate__label {{ t(hud.bossKey) }}
       FBar.plate__bar(:value="hud.bossHp01" tone="boss" frame="boss" :label="`${t(hud.bossKey)} · ${t('hud.level', { n: hud.bossLevel })}`" :level="hud.bossLevel" :tier="hud.bossTier" :marks="hud.bossPhases")
     //- The next goal: under the boss's bar while it lives, else on top (the place is the zone badge, top left).
-    GoalTracker(v-if="hud.bossKey")
+    GoalTracker(v-if="hud.bossKey" breathe)
     template(v-else)
       //- A town shows its goal above the town map instead (GameHud).
-      GoalTracker(v-if="flow.screen !== 'town'")
+      GoalTracker(v-if="flow.screen !== 'town'" breathe)
       div.plate(v-if="hud.targetKey" :class="{ 'plate--elite': hud.targetElite }")
         span.plate__name
           span.plate__label {{ t(hud.targetKey) }}

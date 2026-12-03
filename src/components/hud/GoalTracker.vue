@@ -4,7 +4,7 @@
   button.goal(
     v-if="visible && goal"
     type="button"
-    :class="[`goal--${goal.id}`, { 'is-done': flashing, 'is-attn': attn }]"
+    :class="[`goal--${goal.id}`, { 'is-done': flashing, 'is-attn': attn, 'is-dim': dim }]"
     :aria-label="t('goal.show', { goal: text })"
     @click="show"
   )
@@ -37,7 +37,7 @@
  * It steps aside for conversations, windows, ads and the result screen, and
  * it is for everybody: a returning player sees it too (but no lessons).
  */
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { flow, askLeave, rescueTeachers, walkToObjective } from '@/game/flow'
 import { onboard } from '@/game/coach/state'
@@ -51,7 +51,17 @@ import type { GameIconName } from '@/components/icons/iconNames'
 import KeyCap from '@/components/glyphs/KeyCap.vue'
 import { hud } from '@/game/state/hud'
 
+const props = defineProps<{
+  /** The badge at the top of a level ("Quest UI is blocking the view", players on phones): it shows at full strength for
+   *  `BRIGHT_MS`, then fades to 0.3 for `DIM_MS`, and so on. A new goal, a goal reached, a count that moves on, or the chip
+   *  coming back after a window brings it back to full strength at once; so does a hover or keyboard focus. */
+  breathe?: boolean
+}>()
+
 const { t } = useI18n()
+
+const BRIGHT_MS = 3000
+const DIM_MS = 12000
 
 const ICON: Record<GoalId, GameIconName> = {
   dummy: 'sword', clear: 'sword', boss: 'skull', rescue: 'unlock', campLesson: 'book', choice: 'map', exit: 'forward', accompany: 'forward', wave: 'trophy', fight: 'sword', escort: 'shield',
@@ -123,6 +133,22 @@ watch(() => onboard.goalN, () => {
   })
 })
 
+/** The top badge's breathing (`breathe`): bright for BRIGHT_MS, dim for DIM_MS, round again. */
+const dim = ref(false)
+let breathTimer = 0
+const wake = (): void => {
+  dim.value = false
+  window.clearTimeout(breathTimer)
+  if (!props.breathe) return
+  breathTimer = window.setTimeout(() => {
+    dim.value = true
+    breathTimer = window.setTimeout(wake, DIM_MS)
+  }, BRIGHT_MS)
+}
+watch([() => onboard.goalN, () => onboard.goalDoneN, count, () => visible.value && !!goal.value], wake)
+onMounted(wake)
+onBeforeUnmount(() => { window.clearTimeout(breathTimer); window.clearTimeout(timer); window.clearTimeout(attnTimer) })
+
 const show = (): void => {
   sfx('uiClick')
   // A goal that is a screen ("spend your points") opens that screen: a tap is a
@@ -174,7 +200,12 @@ const show = (): void => {
   -webkit-tap-highlight-color: transparent
   user-select: none
   -webkit-user-select: none
-  transition: transform var(--bc-t-release) var(--bc-ease-bounce)
+  transition: transform var(--bc-t-release) var(--bc-ease-bounce), opacity 450ms ease
+  // Dimmed between its bright spells (the top badge): most of the screen stays clear; a hover or focus brings it back.
+  &.is-dim
+    opacity: 0.3
+    &:hover, &:focus-visible
+      opacity: 1
   // The tap area is a little larger than the chip (44 px on a phone).
   &::before
     content: ''

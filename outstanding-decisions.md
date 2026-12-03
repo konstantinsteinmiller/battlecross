@@ -1176,3 +1176,9 @@ The guide to reading the rows is `docs/poki-play-stats.md`.
 - **They join a fight with an awake foe within 9 m of the hero**, leave it if it gets more than 12 m from him, and leave sleeping foes and bosses alone.
 - **Nobody aims at them:** a foe they hit does not turn on them. This now holds for every NPC that hits a foe (the camp's teachers, the siege's storming party), which matches the rule written there ("nothing aims at an NPC"); before, such a hit could pull the foe onto the NPC. They keep their 1000 health in any case.
 - **The Bore Mole is the hero's alone:** from the moment he steps into its arena the teachers walk back to the north end of the rails' room, about 37–40 m behind him (they used to wait in the stash, watching), and never strike it. They stay there through the 3 s after the win, until the Undercroft ends.
+
+## The top goal badge breathes ("Quest UI is blocking the view"): defaults chosen
+
+- **On every device, not only phones:** the badge at the top of a level is at full strength for 3 s, then at 0.3 for 12 s, round and round (a 0.45 s fade between). Desktop players asked nothing, but the badge covers the same part of the field there. Change: phones and tablets only.
+- **It comes back at full strength at once** for a new goal, a goal reached, a count that moves on ("1/3" to "2/3"), and when it reappears after a window, a conversation or an ad; a hover or keyboard focus shows it fully too. A tap on the dimmed badge works as before.
+- **Only the badge at the top of a level breathes.** The town's copy above the town map and the world map's stay at full strength, since they cover no fight. The special scenes' own goal lines (the Undercroft's, the siege's, the chase's, the assault's) are unchanged (the Undercroft's already fades after its first seconds); say if they should breathe the same way.
