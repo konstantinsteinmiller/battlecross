@@ -8,12 +8,12 @@ import { createHero } from '@/game/sim/hero'
 import { stepSim } from '@/game/sim/step'
 import { referenceBuild } from '@/game/sim/bot'
 import { dealDamage } from '@/game/sim/combat'
-import { startStampede } from '@/game/sim/rebels'
+import { REBEL_FOLLOW_LINE, startStampede } from '@/game/sim/rebels'
 import { gnomeSpot, REBEL_FAR } from '@/game/sim/rebelSite'
 import { spawnEnemy, spawnMinion } from '@/game/sim/spawn'
 import { ENEMY_BY_ID, MINIONS } from '@/game/data/enemies'
 import { CRIES, CRIER, cryKey } from '@/game/data/assault'
-import { KING_HP_MUL, LEAP_RUNNERS, REBEL_COUNT, REBEL_COUNT_MORE, REBEL_FLOOR, STAMPEDE_MAX, STAMPEDE_MIN, rebellionDue, stampedeShare } from '@/game/data/rebellion'
+import { KING_HP_MUL, LEAP_RUNNERS, REBEL_COUNT, REBEL_COUNT_MORE, REBEL_FLOOR, REBEL_MIGHT, STAMPEDE_FULL, STAMPEDE_MAX, STAMPEDE_MIN, rebellionDue, stampedeShare } from '@/game/data/rebellion'
 import { TUSKER_SCRIPTS } from '@/game/sim/bosses/tusker'
 
 /**
@@ -132,6 +132,26 @@ describe('the gnomes in chains', () => {
     }
   })
 
+  it('the hero calls each gang once as its chains come off: "Follow me, if you want revenge!"', () => {
+    const sc = scene()
+    const { sim, plan } = sc
+    const calls: string[] = []
+    const emit = sim.emit.bind(sim)
+    sim.emit = (e) => { if (e.t === 'bark' && e.unit === sim.hero.unit.id) calls.push(e.key); emit(e) }
+    free(sc)
+    run(sim, plan, 3)
+    expect(calls.filter(k => k === REBEL_FOLLOW_LINE)).toHaveLength(1)
+    // The second gang, freed later, gets its own call, and only one.
+    const r = sim.rebels!
+    if (r.extra) {
+      const g = r.gnomes.find(q => q.grp === 1)!
+      sim.hero.unit.x = sim.hero.unit.px = g.x0
+      sim.hero.unit.z = sim.hero.unit.pz = g.z0 + 1.2
+      run(sim, plan, 5)
+      expect(calls.filter(k => k === REBEL_FOLLOW_LINE)).toHaveLength(2)
+    }
+  })
+
   it('they do not count against the hero\'s own band of six', () => {
     const sc = scene()
     free(sc)
@@ -199,7 +219,10 @@ describe('the King\'s fight', () => {
   it('the first stampede: every freed gnome stabs once, together 5 % to 10 % of his health by how many were freed, one scream', () => {
     expect(stampedeShare(0)).toBe(0)
     expect(stampedeShare(1)).toBeCloseTo(STAMPEDE_MIN, 9)
-    expect(stampedeShare(REBEL_COUNT)).toBeCloseTo(STAMPEDE_MAX, 9)
+    expect(stampedeShare(STAMPEDE_FULL)).toBeCloseTo(STAMPEDE_MAX, 9)
+    // The whole first gang (five now, six before #playtest-weakspots #12) brings the full share, as it did.
+    expect(stampedeShare(REBEL_COUNT * REBEL_MIGHT[0])).toBeCloseTo(STAMPEDE_MAX, 9)
+    expect(REBEL_COUNT_MORE * REBEL_MIGHT[1]).toBeCloseTo(3, 9)
     expect(stampedeShare(3)).toBeGreaterThan(STAMPEDE_MIN)
     expect(stampedeShare(3)).toBeLessThan(STAMPEDE_MAX)
     const sc = scene()

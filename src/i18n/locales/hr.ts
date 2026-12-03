@@ -166,6 +166,10 @@ export default {
     },
   },
   // ─── The intro (#130): its skip, and its narrator's name ───
+  chapter: {
+    prologue: "Prolog",
+    n: "Poglavlje {n}"
+  },
   intro: {
     narrator: 'Kroničar',
     skip: 'Preskoči',
@@ -267,6 +271,7 @@ export default {
     potionStop: 'Popij napitak zdravlja za nastavak',
     rollStop: 'Izbjegni opasnu zonu!',
     rollStopKey: 'Razmaknica',
+    bagHintFirst: "Otvori torbu i opremu preko svog portreta!",
     bagHint: 'Otvori torbu i opremu preko svog portreta, baš kao u gradu!',
     bashStop: 'Zaustavi napad s {skill}!',
     minimap: 'Karta grada: učitelji, trgovci, kovači i iscjelitelji',
@@ -302,7 +307,7 @@ export default {
     inventory: 'Torba',
     journal: 'Dnevnik'
   },
-  combat: {
+  combat: { guardBreak: "Gard je probijen!", bruteTip: "Njegov štit zaustavlja udarce sprijeda. Nastavi udarati da ga probiješ, udari straga ili ga omami!",
     dodge: 'Izmak',
     block: 'Blok',
     immune: 'Imunost'
@@ -454,7 +459,7 @@ export default {
     sealed: 'Još {n} otključava se nakon demonskog kralja',
     met: 'Upoznate škole: {n}/{total}',
     pick: {
-      title: 'Odaberi prvu vještinu',
+      title: "Odaberi besplatnu lekciju",
       lead: 'Besplatna je. Svaki od ovih učitelja ima drukčiji stil, a kasnije možeš učiti od svih.',
       learn: 'Nauči besplatno',
       go: 'Idi do: {name}',
@@ -466,7 +471,7 @@ export default {
       }
     }
   },
-  celebrate: {
+  celebrate: { kept: "Pljačke su gotove!",
     title: 'Špilje su slobodne!'
   },
   rebels: {
@@ -477,7 +482,7 @@ export default {
   },
   wanted: { title: "Traži se" },
   tricks: { pot: "Kuharov kotao liječi skupinu. Prvo ušutkaj kuhara!", lever: "Poluga! Povuci je da se gromade otkotrljaju na skupinu.", gallery: "Praćkaši na skeli, izvan dosega! Prereži uže na stupu da ih srušiš." },
-  under: { hop: "Skok", hopStop: "Bačva ispred! Preskoči je!", goal: { corridor: "Slijedi tunel i zapali žarišta.", ride: "Uđi u prednji vagon i pritisni Vozi!", cart: "Drži se! Nagni se ulijevo ili udesno da odabereš kolosijek na idućoj skretnici i preskoči bačve i rupe.", stash: "Krijumčarska skrovišta. Pazi na tlačnu ploču!", thieves: "Lopovi! Žele natrag svoje skrovište. Odbij ih!", warden: "Krtica bušilica! Izbjegavaj njezine svrdla, kloni se kamenog kaveza i udari kad izroni.", done: "Izlaz je otvoren." }, ride: "Vozi", toast: { drop: "Pod kaveza popušta: druga zamka!", purse: "Krijumčarska kesa: +{gold} zlata", out: "Tunel izlazi ispod kovačnice u Sunfordu." } },
+  under: { place: "Podzemlje", hop: "Skok", hopStop: "Bačva ispred! Preskoči je!", goal: { corridor: "Slijedi tunel i zapali žarišta.", ride: "Uđi u prednji vagon i pritisni Vozi!", cart: "Drži se! Nagni se ulijevo ili udesno da odabereš kolosijek na idućoj skretnici i preskoči bačve i rupe.", stash: "Krijumčarska skrovišta. Pazi na tlačnu ploču!", thieves: "Lopovi! Žele natrag svoje skrovište. Odbij ih!", warden: "Krtica bušilica! Izbjegavaj njezine svrdla, kloni se kamenog kaveza i udari kad izroni.", done: "Izlaz je otvoren." }, ride: "Vozi", toast: { drop: "Pod kaveza popušta: druga zamka!", purse: "Krijumčarska kesa: +{gold} zlata", out: "Tunel izlazi ispod kovačnice u Sunfordu." } },
   tusker: { hint: "Namami Tuskerov juriš u trulo stupište!", crash: "Strop se ruši na Kralja!" },
   chase: {
     title: "Razbojnici na cesti!",
@@ -509,7 +514,7 @@ export default {
       purse: "Škrinja stražara: +{gold} zlata"
     }
   },
-  hoard: {
+  hoard: { under: "Blago krijumčara",
     title: 'Kraljevo blago',
     lead: 'Odaberi jedan komad opreme koji ćeš zadržati.',
     best: 'Najbolji izbor',
@@ -6454,7 +6459,7 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Pljačkaši… na sjever…" } },
       woodsTrader: { hopOn: { 1: "Razbojnici, uskoči!" }, thanks: { 1: "Spasio si mi život, kola i mazgu! Evo, to je sve što imam kod sebe." } },
-      hero: { cage: { 1: 'Viče li netko upomoć?' }, hunt: { 1: 'Još netko lovi tu zvijer.' }, levelUp: { 1: 'Ojačao sam!' }, king: { 1: "Goblinski kralj mora se negdje ovdje skrivati!" }, gnomes: { 1: "Možda mogu pomoći nekima od pobunjenih gnomova." }, introLeave: { 1: "Ostavi me na miru!" }, introHit: { 1: "Aaargh!" } },
+      hero: { follow: { 1: "Slijedite me, ako želite osvetu!" }, bags: { 1: "Moram provjeriti torbe. Možda ima nešto bolje za opremiti se." }, cage: { 1: 'Viče li netko upomoć?' }, hunt: { 1: 'Još netko lovi tu zvijer.' }, levelUp: { 1: 'Ojačao sam!' }, king: { 1: "Goblinski kralj mora se negdje ovdje skrivati!" }, gnomes: { 1: "Možda mogu pomoći nekima od pobunjenih gnomova." }, introLeave: { 1: "Ostavi me na miru!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Upomoć, ima li koga!' }, clean: { 1: "Ni ogrebotine! Hvalisavče." }, tally: { 1: "Crtice za brojanje. Brojali su karavane." }, crown: { 1: "Kruna! Dakle, razbojnici služe Kralju goblina." } },
       sbMasterSoulwarden: { help: { 1: 'Otete su nas!' }, hit: { 1: "Au! Pazi na bačve!" }, trapdoor: { 1: "Zaklopna vrata ispod kola. Dakle, tako su nas uhvatili." } },
       sbMasterIronmonk: { help: { 1: 'Čudovišta! Upomoć!' }, cart: { 1: "Čvrsto se drži!" }, hoard: { 1: "Sve što ukradu završi ovdje dolje." } },

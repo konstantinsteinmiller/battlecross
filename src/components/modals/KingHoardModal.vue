@@ -13,9 +13,9 @@
         i(v-for="n in 14" :key="n" :style="{ '--n': n }")
       header.hoard__head
         h2#hoard-title.hoard__title
-          span.hoard__title-text {{ t('hoard.title') }}
+          span.hoard__title-text {{ t(hoard.under ? 'hoard.under' : 'hoard.title') }}
         p.hoard__lead {{ t('hoard.lead') }}
-      ul.hoard__cards(role="radiogroup" :aria-label="t('hoard.title')")
+      ul.hoard__cards(role="radiogroup" :aria-label="t(hoard.under ? 'hoard.under' : 'hoard.title')")
         li.hoard__slot(v-for="(p, i) in picks" :key="p.id" :style="slotStyle(i)")
           button.card(
             ref="cardEls"

@@ -166,6 +166,10 @@ export default {
     },
   },
   // ─── The intro (#130): its skip, and its narrator's name ───
+  chapter: {
+    prologue: "Prologas",
+    n: "{n} skyrius"
+  },
   intro: {
     narrator: 'Metraštininkas',
     skip: 'Praleisti',
@@ -267,6 +271,7 @@ export default {
     potionStop: 'Išgerk gyvybės eliksyrą, kad tęstum',
     rollStop: 'Išsisuk iš pavojaus zonos!',
     rollStopKey: 'Tarpas',
+    bagHintFirst: "Atidaryk kuprinę ir įrangą per savo portretą!",
     bagHint: 'Atidaryk kuprinę ir įrangą per savo portretą, kaip mieste!',
     bashStop: 'Sustabdyk ataką su {skill}!',
     minimap: 'Miesto žemėlapis: mokytojai, pirkliai, kalviai ir gydytojai',
@@ -302,7 +307,7 @@ export default {
     inventory: 'Krepšys',
     journal: 'Dienoraštis'
   },
-  combat: {
+  combat: { guardBreak: "Gynyba pralaužta!", bruteTip: "Jo skydas sulaiko smūgius iš priekio. Toliau kirsk, kad jį pralaužtum, smok iš nugaros arba apsvaigink jį!",
     dodge: 'Išsisukta',
     block: 'Atremta',
     immune: 'Imunitetas'
@@ -451,7 +456,7 @@ export default {
     sealed: 'Dar {n} atsidarys po demonų karaliaus',
     met: 'Sutiktos mokyklos: {n}/{total}',
     pick: {
-      title: 'Pasirink pirmąjį įgūdį',
+      title: "Pasirink nemokamą pamoką",
       lead: 'Nemokamas. Kiekvienas šių mokytojų turi savo stilių, o vėliau galėsi mokytis iš visų.',
       learn: 'Išmokti nemokamai',
       go: 'Eiti pas {name}',
@@ -463,7 +468,7 @@ export default {
       }
     }
   },
-  celebrate: {
+  celebrate: { kept: "Antpuoliai baigėsi!",
     title: 'Urvai laisvi!'
   },
   rebels: {
@@ -474,7 +479,7 @@ export default {
   },
   wanted: { title: "Ieškomas" },
   tricks: { pot: "Virėjo puodas gydo gaują. Pirmiausia nutildyk virėją!", lever: "Svirtis! Patraukk, ir riedulių ritinys nusirita ant gaujos.", gallery: "Svaidytuvininkai ant pastolių, nepasiekiami! Perpjauk virvės stulpą, kad jie nukristų." },
-  under: { hop: "Šokti", hopStop: "Priekyje statinė! Peršok ją!", goal: { corridor: "Sek tunelį ir uždek žarijų dubenis.", ride: "Įlipk į priekinį vagonėlį ir spausk „Važiuoti“!", cart: "Laikykis! Palinkęs į kairę ar dešinę, ties kita rodykle pasirink kelią ir peršok statines bei properšas.", stash: "Kontrabandininkų slėptuvė. Saugokis spaudimo plokštės!", thieves: "Vagys! Jie nori atsiimti savo slėptuvę. Atrėmk juos!", warden: "Grąžto kurmis! Venk jo grąžtų, nepakliūk į akmeninį narvą ir smok, kai jis iškils.", done: "Kelias laukan atviras." }, ride: "Važiuoti", toast: { drop: "Narvo grindys įlūžta: antras liukas!", purse: "Kontrabandininkų piniginė: +{gold} aukso", out: "Tunelis išeina po Sunfordo kalve." } },
+  under: { place: "Požemis", hop: "Šokti", hopStop: "Priekyje statinė! Peršok ją!", goal: { corridor: "Sek tunelį ir uždek žarijų dubenis.", ride: "Įlipk į priekinį vagonėlį ir spausk „Važiuoti“!", cart: "Laikykis! Palinkęs į kairę ar dešinę, ties kita rodykle pasirink kelią ir peršok statines bei properšas.", stash: "Kontrabandininkų slėptuvė. Saugokis spaudimo plokštės!", thieves: "Vagys! Jie nori atsiimti savo slėptuvę. Atrėmk juos!", warden: "Grąžto kurmis! Venk jo grąžtų, nepakliūk į akmeninį narvą ir smok, kai jis iškils.", done: "Kelias laukan atviras." }, ride: "Važiuoti", toast: { drop: "Narvo grindys įlūžta: antras liukas!", purse: "Kontrabandininkų piniginė: +{gold} aukso", out: "Tunelis išeina po Sunfordo kalve." } },
   tusker: { hint: "Privilioti Tuskerio šuolį į supuvusį stulpą!", crash: "Lubos griūva ant Karaliaus!" },
   chase: {
     title: "Plėšikai kelyje!",
@@ -506,7 +511,7 @@ export default {
       purse: "Sargybinių skrynia: +{gold} aukso"
     }
   },
-  hoard: {
+  hoard: { under: "Kontrabandininkų lobis",
     title: 'Karaliaus lobis',
     lead: 'Pasirink vieną daiktą, kurį pasiliksi.',
     best: 'Tinkamiausia',
@@ -6400,7 +6405,7 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Plėšikai… į šiaurę…" } },
       woodsTrader: { hopOn: { 1: "Plėšikai, šok į vežimą!" }, thanks: { 1: "Išgelbėjai mano gyvybę, vežimą ir mulą! Še, tai viskas, ką turiu prie savęs." } },
-      hero: { cage: { 1: 'Ar kažkas šaukia pagalbos?' }, hunt: { 1: 'Kažkas kitas taip pat medžioja tą žvėrį.' }, levelUp: { 1: 'Sustiprėjau!' }, king: { 1: "Goblinų karalius turi slėptis kažkur čia!" }, gnomes: { 1: "Gal galėčiau padėti kai kuriems sukilėlių gnomams." }, introLeave: { 1: "Palik mane ramybėje!" }, introHit: { 1: "Aaargh!" } },
+      hero: { follow: { 1: "Sekite mane, jei norite keršto!" }, bags: { 1: "Turėčiau patikrinti krepšius. Gal ten yra kažkas geresnio apsivilkti." }, cage: { 1: 'Ar kažkas šaukia pagalbos?' }, hunt: { 1: 'Kažkas kitas taip pat medžioja tą žvėrį.' }, levelUp: { 1: 'Sustiprėjau!' }, king: { 1: "Goblinų karalius turi slėptis kažkur čia!" }, gnomes: { 1: "Gal galėčiau padėti kai kuriems sukilėlių gnomams." }, introLeave: { 1: "Palik mane ramybėje!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Padėkite, kas nors!' }, clean: { 1: "Nė įbrėžimo! Puikuolis." }, tally: { 1: "Skaičiavimo brūkšniai. Jie skaičiavo karavanus." }, crown: { 1: "Karūna! Vadinasi, plėšikai klauso Goblinų karaliaus." } },
       sbMasterSoulwarden: { help: { 1: 'Mus pagrobė!' }, hit: { 1: "Au! Saugokis statinių!" }, trapdoor: { 1: "Liukas po vežimu. Tai štai kaip jie mus pagavo." } },
       sbMasterIronmonk: { help: { 1: 'Pabaisos! Padėkite!' }, cart: { 1: "Tvirtai laikykis!" }, hoard: { 1: "Viskas, ką jie pavagia, atsiduria čia, apačioje." } },

@@ -162,6 +162,9 @@ export const face = (u: Unit, x: number, z: number): void => {
   if (Math.abs(x - u.x) + Math.abs(z - u.z) > 1e-4) u.facing = angleTo(u.x, u.z, x, z)
 }
 
+/** How far apart (in summed radii) two of the hero's allies keep. */
+export const ALLY_SPACE = 1.15
+
 /** Keep bodies from standing inside each other, and apply knockback. */
 export const separate = (sim: Sim, dt: number): void => {
   const us = sim.units
@@ -186,8 +189,10 @@ export const separate = (sim: Sim, dt: number): void => {
       if ((a.boss?.script === 'boreMole' && a.boss.alt !== 0) || (b.boss?.script === 'boreMole' && b.boss.alt !== 0)) continue
       const dx = b.x - a.x
       const dz = b.z - a.z
-      // A crowd of NPCs (the siege's party) keeps its bodies apart at full radius; everyone else at 0.9.
-      const rr = (a.r + b.r) * (a.crowd && b.crowd ? 1 : 0.9)
+      // A crowd of NPCs (the siege's party) keeps its bodies apart at full radius; the hero's allies a little more than that, so a
+      // band round one foe stands side by side and never in one heap (#playtest-weakspots #12); everyone else at 0.9.
+      const allies = a.team === 0 && b.team === 0 && a.rank !== 'hero' && b.rank !== 'hero' && !a.crowd && !b.crowd
+      const rr = (a.r + b.r) * (a.crowd && b.crowd ? 1 : allies ? ALLY_SPACE : 0.9)
       const d2 = dx * dx + dz * dz
       if (d2 >= rr * rr || d2 < 1e-6) continue
       const d = Math.sqrt(d2)

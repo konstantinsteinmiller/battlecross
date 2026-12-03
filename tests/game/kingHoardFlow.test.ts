@@ -102,6 +102,22 @@ describe('the Goblin King\'s hoard', () => {
     expect(f.flow.modal).toBe('')
   })
 
+  it('the hoard taken, the King\'s decision opens right there on the field, before any results (#playtest-weakspots #11)', async () => {
+    sim.ended = 'victory'
+    f.offerKingHoard()
+    f.claimKingHoard(f.hoard.picks[0]!.id)
+    await new Promise(r => setTimeout(r, 0))
+    expect(f.flow.talk).toBe('decision')
+    expect(f.flow.results).toBeFalsy()
+  })
+
+  it('no decision on the field while the fight is not won', async () => {
+    f.offerKingHoard()
+    f.claimKingHoard(f.hoard.picks[0]!.id)
+    await new Promise(r => setTimeout(r, 0))
+    expect(f.flow.talk).toBe('')
+  })
+
   it('not due in the invaded Hollows', async () => {
     await liveScene(true)
     expect(f.offerKingHoard()).toBe(true)

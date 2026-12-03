@@ -4,6 +4,27 @@ import { SALLY_FOE_MUL } from '../data/assault'
 import { GROUND_FOE_MUL } from '../data/woodsChase'
 /** What lands of a blow on the shield brute's raised shield (#EXT-3). */
 export const SHIELD_GUARD = 0.2
+/**
+ * The shield brute's guard meter (#playtest-weakspots #7: 20 to 30 s of "Blocked" with no way through shown): `GUARD_HITS` blows
+ * stopped in a row (none more than `GUARD_WINDOW` s apart) break it; so does Shield Slam at once. A broken guard staggers the brute
+ * for `GUARD_STAGGER_S` and leaves it open to full blows from the front for `GUARD_OPEN_S`.
+ */
+export const GUARD_HITS = 4
+export const GUARD_WINDOW = 3
+export const GUARD_STAGGER_S = 1.5
+export const GUARD_OPEN_S = 3
+/** The most of the hero's health one mimic bite takes. */
+export const MIMIC_BITE_CAP = 0.15
+/** The skill that breaks a guard with one blow. */
+export const GUARD_BREAKER = 'shieldSlam'
+
+/** The brute's guard gives: a stagger, the shield open, and the word over it. */
+const breakGuard = (sim: Sim, u: Unit): void => {
+  u.guard = 0
+  u.icd.guardOpen = GUARD_OPEN_S
+  applyStatus(sim, u, 'stun', GUARD_STAGGER_S, 1, null, { quiet: true })
+  sim.emit({ t: 'miss', tgt: u.id, x: u.x, z: u.z, h: u.h, why: 'guardBreak' })
+}
 import { DEATH_BARKS, barkKey } from '../data/dialogs/bosses'
 import { ENEMY_BY_ID, RANK_REWARD } from '../data/enemies'
 import { SOUL_RISE_LIFE, isSpirit, spawnEnemy, spawnSpirit } from './spawn'
@@ -263,6 +284,9 @@ export const dealDamage = (sim: Sim, src: Unit | null, tgt: Unit, base: number, 
   // A boss in the air or gone from the field is out of reach of anything.
   if (outOfReach(tgt)) return 0
   if (!tgt.alive || base <= 0) return 0
+  // Allies never hurt allies (#playtest-weakspots #12: the gnome army hit the hero's own risen spirit). The hero's own blows and a
+  // charmed ally's are not this rule's.
+  if (src && src !== tgt && src.team === 0 && tgt.team === 0 && src.rank !== 'hero' && !hasStatus(src, 'confuse')) return 0
   // The opening boss's mercy (#155): every enemy blow lands lighter.
   if (src && src.team === 1 && tgt.team !== 1) base *= sim.foeHitMul * sim.reliefMul
   // The siege's sally (#EXT-7): the gate guards hit the hero lighter.
@@ -347,9 +371,16 @@ export const dealDamage = (sim: Sim, src: Unit | null, tgt: Unit, base: number, 
   }
   // The shield brute's guard (#EXT-3): blows from the front glance off its shield (a fifth lands) unless it is stunned or
   // knocked down (the first skill's shield bash does it) or the blow comes from behind.
-  if (tgt.kind === 'shieldBrute' && src && src.team === 0 && !o.dot && !o.echo && !isControlled(tgt) && !isBehind(src, tgt)) {
-    amount *= SHIELD_GUARD
-    sim.emit({ t: 'miss', tgt: tgt.id, x: tgt.x, z: tgt.z, h: tgt.h, why: 'block' })
+  if (tgt.kind === 'shieldBrute' && src && src.team === 0 && !o.dot && !o.echo && !isControlled(tgt) && !isBehind(src, tgt) && !((tgt.icd.guardOpen ?? 0) > 0)) {
+    // Shield Slam breaks the guard and lands whole; any other blow glances off and wears the guard down.
+    if (o.skill === GUARD_BREAKER) breakGuard(sim, tgt)
+    else {
+      amount *= SHIELD_GUARD
+      sim.emit({ t: 'miss', tgt: tgt.id, x: tgt.x, z: tgt.z, h: tgt.h, why: 'block' })
+      tgt.guard = (tgt.icd.guardWin ?? 0) > 0 ? (tgt.guard ?? 0) + 1 : 1
+      tgt.icd.guardWin = GUARD_WINDOW
+      if (tgt.guard >= GUARD_HITS) breakGuard(sim, tgt)
+    }
   }
   // A hero at his pickaxe takes no harm (#99): the swing is his whole world.
   const invulnerable = hasStatus(tgt, 'invulnerable') || tgt.action?.id === 'mine'
@@ -413,6 +444,8 @@ export const dealDamage = (sim: Sim, src: Unit | null, tgt: Unit, base: number, 
     const cap = tgt.s.maxHp * (o.capHp !== undefined ? HIT_CAP_CHARGED : HIT_CAP)
     if (amount > cap) amount = cap
   }
+  // A mimic's bite: at most `MIMIC_BITE_CAP` of his health, wherever it is (it is a scare, not a wall).
+  if (toHero && src && src.kind === 'mimic' && o.attack && amount > tgt.s.maxHp * MIMIC_BITE_CAP) amount = tgt.s.maxHp * MIMIC_BITE_CAP
   if (amount < 0.5 && !o.dot) amount = 0.5
   // The hard-fight ramp (#157) measures a boss's, champion's or elite's own blows.
   if (toHero && src && !o.dot && !o.echo) noteBossHit(sim, src, amount, !!o.attack)

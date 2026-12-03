@@ -8,11 +8,11 @@
     @click="emit('skip')"
   )
     span.skip__label {{ label }}
-    KeyCap.skip__key(v-if="keyCode && !touch" :code="keyCode")
+    KeyCap.skip__key(v-if="(keyCode || space) && !touch" :code="keyCode || 'Space'")
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import FButton from '@/components/atoms/FButton.vue'
 import KeyCap from '@/components/glyphs/KeyCap.vue'
@@ -23,8 +23,18 @@ import { hud } from '@/game/state/hud'
  * Every cutscene and every skippable scene uses this one, so a skip looks the same wherever it stands. Where it sits on the
  * screen is the parent's.
  */
-withDefaults(defineProps<{ size?: 'sm' | 'md'; keyCode?: string }>(), { size: 'md', keyCode: '' })
+const props = withDefaults(defineProps<{ size?: 'sm' | 'md'; keyCode?: string; space?: boolean }>(), { size: 'md', keyCode: '', space: false })
 const emit = defineEmits<{ skip: [] }>()
+/** `space`: Space skips too, while the button is up (the films after the intro; the intro keeps its own key). It is taken
+ *  before the game sees it, so it never dodges or hops behind the film. */
+const onKey = (e: KeyboardEvent): void => {
+  if (!props.space || e.code !== 'Space') return
+  e.preventDefault()
+  e.stopImmediatePropagation()
+  if (!e.repeat) emit('skip')
+}
+onMounted(() => window.addEventListener('keydown', onKey, true))
+onUnmounted(() => window.removeEventListener('keydown', onKey, true))
 const { t } = useI18n()
 const label = computed(() => t('intro.skip'))
 const touch = computed(() => hud.device !== 'mouse')

@@ -166,6 +166,10 @@ export default {
     },
   },
   // ─── The intro (#130): its skip, and its narrator's name ───
+  chapter: {
+    prologue: "Prolog",
+    n: "Kapitel {n}"
+  },
   intro: {
     narrator: 'Der Chronist',
     skip: 'Überspringen',
@@ -267,6 +271,7 @@ export default {
     potionStop: 'Trink einen Heiltrank, um weiterzumachen',
     rollStop: 'Weiche aus der Gefahrenzone aus!',
     rollStopKey: 'Leertaste',
+    bagHintFirst: "Öffne Tasche und Ausrüstung über dein Porträt!",
     bagHint: 'Öffne Tasche und Ausrüstung über dein Porträt, genau wie in der Stadt!',
     bashStop: 'Stoppe den Angriff mit {skill}!',
     minimap: 'Stadtplan: Lehrer, Händler, Schmiede und Heiler',
@@ -302,7 +307,7 @@ export default {
     inventory: 'Tasche',
     journal: 'Tagebuch'
   },
-  combat: {
+  combat: { guardBreak: "Deckung gebrochen!", bruteTip: "Sein Schild hält Schläge von vorn ab. Schlag weiter, um ihn zu brechen, triff ihn von hinten oder betäube ihn!",
     dodge: 'Ausgewichen',
     block: 'Geblockt',
     immune: 'Immun'
@@ -452,7 +457,7 @@ export default {
     sealed: '{n} weitere schalten sich nach dem Dämonenkönig frei',
     met: 'Schulen getroffen: {n}/{total}',
     pick: {
-      title: 'Wähle deine erste Fähigkeit',
+      title: "Wähle eine Gratis-Lektion",
       lead: 'Sie ist gratis. Jeder dieser Lehrmeister hat einen anderen Stil, und von allen kannst du später lernen.',
       learn: 'Gratis lernen',
       go: 'Zu {name} gehen',
@@ -464,7 +469,7 @@ export default {
       }
     }
   },
-  celebrate: {
+  celebrate: { kept: "Die Raubzüge sind vorbei!",
     title: 'Die Höhlen sind frei!'
   },
   rebels: {
@@ -475,7 +480,7 @@ export default {
   },
   wanted: { title: "Gesucht" },
   tricks: { pot: "Der Eintopf des Kochs heilt das Rudel. Erst den Koch zum Schweigen bringen!", lever: "Ein Hebel! Zieh ihn, und die Felsbrocken rollen ins Rudel.", gallery: "Schleuderer auf dem Gerüst, außer Reichweite! Kappe den Seilpfosten, dann stürzen sie ab." },
-  under: { hop: "Hüpfen", hopStop: "Ein Fass voraus! Spring drüber!", goal: { corridor: "Folge dem Tunnel und entzünde die Feuerschalen.", ride: "Steig in den vorderen Wagen und drücke Fahren!", cart: "Festhalten! Lehne dich nach links oder rechts, um an der nächsten Weiche das Gleis zu wählen, und hüpfe über Fässer und Lücken.", stash: "Das Schmugglerlager. Vorsicht vor der Druckplatte!", thieves: "Diebe! Sie wollen ihr Versteck zurück. Wehr sie ab!", warden: "Der Bohrmaulwurf! Weiche den Bohrern aus, lass dich nicht einmauern und schlage zu, wenn er auftaucht.", done: "Der Weg nach draußen ist frei." }, ride: "Fahren", toast: { drop: "Der Käfigboden gibt nach: eine zweite Falltür!", purse: "Die Schmugglerbeute: +{gold} Gold", out: "Der Tunnel kommt unter der Schmiede in Sunford heraus." } },
+  under: { place: "Das Untergewölbe", hop: "Hüpfen", hopStop: "Ein Fass voraus! Spring drüber!", goal: { corridor: "Folge dem Tunnel und entzünde die Feuerschalen.", ride: "Steig in den vorderen Wagen und drücke Fahren!", cart: "Festhalten! Lehne dich nach links oder rechts, um an der nächsten Weiche das Gleis zu wählen, und hüpfe über Fässer und Lücken.", stash: "Das Schmugglerlager. Vorsicht vor der Druckplatte!", thieves: "Diebe! Sie wollen ihr Versteck zurück. Wehr sie ab!", warden: "Der Bohrmaulwurf! Weiche den Bohrern aus, lass dich nicht einmauern und schlage zu, wenn er auftaucht.", done: "Der Weg nach draußen ist frei." }, ride: "Fahren", toast: { drop: "Der Käfigboden gibt nach: eine zweite Falltür!", purse: "Die Schmugglerbeute: +{gold} Gold", out: "Der Tunnel kommt unter der Schmiede in Sunford heraus." } },
   tusker: { hint: "Lock Tuskers Ansturm in einen morschen Pfeiler!", crash: "Die Decke stürzt auf den König!" },
   chase: {
     title: "Banditen auf der Straße!",
@@ -507,7 +512,7 @@ export default {
       purse: "Die Truhe der Wachen: +{gold} Gold"
     }
   },
-  hoard: {
+  hoard: { under: "Der Hort der Schmuggler",
     title: 'Der Hort des Königs',
     lead: 'Wähle ein Ausrüstungsstück, das du behältst.',
     best: 'Beste Wahl',
@@ -6361,7 +6366,7 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Räuber… Norden…" } },
       woodsTrader: { hopOn: { 1: "Banditen, spring auf!" }, thanks: { 1: "Du hast mein Leben gerettet, meinen Wagen und mein Maultier! Hier, mehr hab ich nicht dabei." } },
-      hero: { cage: { 1: 'Schreit da jemand um Hilfe?' }, hunt: { 1: 'Noch jemand jagt diese Bestie.' }, levelUp: { 1: 'Ich bin stärker geworden!' }, king: { 1: "Der Goblinkönig muss sich hier irgendwo verstecken!" }, gnomes: { 1: "Vielleicht kann ich einigen der rebellierenden Gnome helfen." }, introLeave: { 1: "Lass mich in Ruhe!" }, introHit: { 1: "Aaargh!" } },
+      hero: { follow: { 1: "Mir nach, wenn ihr euch rächen wollt!" }, bags: { 1: "Ich sollte mal in meine Taschen schauen. Vielleicht ist da etwas Besseres zum Ausrüsten." }, cage: { 1: 'Schreit da jemand um Hilfe?' }, hunt: { 1: 'Noch jemand jagt diese Bestie.' }, levelUp: { 1: 'Ich bin stärker geworden!' }, king: { 1: "Der Goblinkönig muss sich hier irgendwo verstecken!" }, gnomes: { 1: "Vielleicht kann ich einigen der rebellierenden Gnome helfen." }, introLeave: { 1: "Lass mich in Ruhe!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Hilfe, ist da jemand?' }, clean: { 1: "Kein Kratzer! Angeber." }, tally: { 1: "Strichlisten. Die haben Karawanen gezählt." }, crown: { 1: "Eine Krone! Die Banditen dienen also dem Goblinkönig." } },
       sbMasterSoulwarden: { help: { 1: 'Wir wurden entführt!' }, hit: { 1: "Autsch! Pass auf die Fässer auf!" }, trapdoor: { 1: "Eine Falltür unter einem Wagen. So haben sie uns also gefangen." } },
       sbMasterIronmonk: { help: { 1: 'Monster! Hilfe!' }, cart: { 1: "Halt dich fest!" }, hoard: { 1: "Alles, was sie stehlen, landet hier unten." } },

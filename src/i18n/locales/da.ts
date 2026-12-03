@@ -166,6 +166,10 @@ export default {
     },
   },
   // ─── The intro (#130): its skip, and its narrator's name ───
+  chapter: {
+    prologue: "Prolog",
+    n: "Kapitel {n}"
+  },
   intro: {
     narrator: 'Krønikeskriveren',
     skip: 'Spring over',
@@ -267,6 +271,7 @@ export default {
     potionStop: 'Drik en helbredseliksir for at fortsætte',
     rollStop: 'Rul ud af farezonen!',
     rollStopKey: 'Mellemrum',
+    bagHintFirst: "Åbn din taske og udrustning fra dit portræt!",
     bagHint: 'Åbn din taske og udrustning fra dit portræt, ligesom i byen!',
     bashStop: 'Stop angrebet med {skill}!',
     minimap: 'Bykort: lærere, handlende, smede og healere',
@@ -302,7 +307,7 @@ export default {
     inventory: 'Taske',
     journal: 'Dagbog'
   },
-  combat: {
+  combat: { guardBreak: "Garden brudt!", bruteTip: "Skjoldet stopper slag forfra. Bliv ved med at slå for at bryde det, slå bagfra, eller lam den!",
     dodge: 'Undveget',
     block: 'Blokeret',
     immune: 'Immun'
@@ -451,7 +456,7 @@ export default {
     sealed: '{n} mere låses op efter dæmonkongen',
     met: 'Skoler mødt: {n}/{total}',
     pick: {
-      title: 'Vælg din første evne',
+      title: "Vælg en gratis lektion",
       lead: 'Den er gratis. Hver af disse lærere har sin egen stil, og senere kan du lære af dem alle.',
       learn: 'Lær den gratis',
       go: 'Gå hen til {name}',
@@ -463,7 +468,7 @@ export default {
       }
     }
   },
-  celebrate: {
+  celebrate: { kept: "Plyndringerne er forbi!",
     title: 'Hulerne er frie!'
   },
   rebels: {
@@ -474,7 +479,7 @@ export default {
   },
   wanted: { title: "Eftersøgt" },
   tricks: { pot: "Kokkens gryde heler flokken. Tag kokken først!", lever: "En arm! Træk i den, så vælter klipperne ned over flokken.", gallery: "Slyngekastere på stilladset, uden for rækkevidde! Skær rebstolpen over, så de falder ned." },
-  under: { hop: "Hop", hopStop: "En tønde forude! Hop over den!", goal: { corridor: "Følg tunnelen og tænd bækkenerne.", ride: "Kravl op i den forreste vogn og tryk på Kør!", cart: "Hold fast! Læn dig til venstre eller højre for at vælge spor ved næste sporskifte, og hop over tønder og huller.", stash: "Smuglernes gemmested. Pas på trykpladen!", thieves: "Tyve! De vil have deres gemmested tilbage. Slå dem tilbage!", warden: "Borremuldvarpen! Undvig dens bor, hold dig ude af stenburet og slå, når den kommer op.", done: "Vejen ud er åben." }, ride: "Kør", toast: { drop: "Burets gulv giver efter: endnu en faldlem!", purse: "Smuglernes pung: +{gold} guld", out: "Tunnelen kommer op under smedjen i Sunford." } },
+  under: { place: "Underhvælvingen", hop: "Hop", hopStop: "En tønde forude! Hop over den!", goal: { corridor: "Følg tunnelen og tænd bækkenerne.", ride: "Kravl op i den forreste vogn og tryk på Kør!", cart: "Hold fast! Læn dig til venstre eller højre for at vælge spor ved næste sporskifte, og hop over tønder og huller.", stash: "Smuglernes gemmested. Pas på trykpladen!", thieves: "Tyve! De vil have deres gemmested tilbage. Slå dem tilbage!", warden: "Borremuldvarpen! Undvig dens bor, hold dig ude af stenburet og slå, når den kommer op.", done: "Vejen ud er åben." }, ride: "Kør", toast: { drop: "Burets gulv giver efter: endnu en faldlem!", purse: "Smuglernes pung: +{gold} guld", out: "Tunnelen kommer op under smedjen i Sunford." } },
   tusker: { hint: "Lok Tuskers anstormning ind i en rådden pille!", crash: "Loftet styrter ned over Kongen!" },
   chase: {
     title: "Banditter på vejen!",
@@ -506,7 +511,7 @@ export default {
       purse: "Vagternes pengekiste: +{gold} guld"
     }
   },
-  hoard: {
+  hoard: { under: "Smuglernes skat",
     title: 'Kongens skat',
     lead: 'Vælg ét stykke udstyr, du vil beholde.',
     best: 'Bedste match',
@@ -6341,7 +6346,7 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Røvere… mod nord…" } },
       woodsTrader: { hopOn: { 1: "Banditter, hop op!" }, thanks: { 1: "Du reddede mit liv, min vogn og mit muldyr! Her, det er alt, hvad jeg har på mig." } },
-      hero: { cage: { 1: 'Er der nogen, der råber om hjælp?' }, hunt: { 1: 'En anden jager også det udyr.' }, levelUp: { 1: 'Jeg er blevet stærkere!' }, king: { 1: "Goblinkongen må gemme sig her et sted!" }, gnomes: { 1: "Måske kan jeg hjælpe nogle af de oprørske gnomer." }, introLeave: { 1: "Lad mig være!" }, introHit: { 1: "Aaargh!" } },
+      hero: { follow: { 1: "Følg mig, hvis I vil have hævn!" }, bags: { 1: "Jeg burde kigge i mine tasker. Måske er der noget bedre at udstyre mig med." }, cage: { 1: 'Er der nogen, der råber om hjælp?' }, hunt: { 1: 'En anden jager også det udyr.' }, levelUp: { 1: 'Jeg er blevet stærkere!' }, king: { 1: "Goblinkongen må gemme sig her et sted!" }, gnomes: { 1: "Måske kan jeg hjælpe nogle af de oprørske gnomer." }, introLeave: { 1: "Lad mig være!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Hjælp, nogen!' }, clean: { 1: "Ikke en skramme! Pralhals." }, tally: { 1: "Tællestreger. De har talt karavaner." }, crown: { 1: "En krone! Så banditterne adlyder Goblinkongen." } },
       sbMasterSoulwarden: { help: { 1: 'Vi blev kidnappet!' }, hit: { 1: "Av! Pas på tønderne!" }, trapdoor: { 1: "En faldlem under en vogn. Så det var sådan, de fangede os." } },
       sbMasterIronmonk: { help: { 1: 'Monstre! Hjælp!' }, cart: { 1: "Hold godt fast!" }, hoard: { 1: "Alt, hvad de stjæler, ender hernede." } },

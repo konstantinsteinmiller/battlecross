@@ -166,6 +166,10 @@ export default {
     },
   },
   // ─── The intro (#130): its skip, and its narrator's name ───
+  chapter: {
+    prologue: "Prolog",
+    n: "Capitolul {n}"
+  },
   intro: {
     narrator: 'Cronicarul',
     skip: 'Sari peste',
@@ -267,6 +271,7 @@ export default {
     potionStop: 'Bea o poțiune de viață ca să continui',
     rollStop: 'Ferește-te din zona de pericol!',
     rollStopKey: 'Spațiu',
+    bagHintFirst: "Deschide rucsacul și echipamentul din portretul tău!",
     bagHint: 'Deschide rucsacul și echipamentul din portretul tău, ca în oraș!',
     bashStop: 'Oprește atacul cu {skill}!',
     minimap: 'Harta orașului: maeștri, negustori, fierari și vindecători',
@@ -302,7 +307,7 @@ export default {
     inventory: 'Rucsac',
     journal: 'Jurnal'
   },
-  combat: {
+  combat: { guardBreak: "Garda spartă!", bruteTip: "Scutul lui oprește loviturile din față. Lovește în continuare ca să-l spargi, atacă din spate sau amețește-l!",
     dodge: 'Eschivă',
     block: 'Blocat',
     immune: 'Imun'
@@ -451,7 +456,7 @@ export default {
     sealed: 'Încă {n} se deblochează după regele demon',
     met: 'Școli întâlnite: {n}/{total}',
     pick: {
-      title: 'Alege prima ta abilitate',
+      title: "Alege o lecție gratuită",
       lead: 'Este gratuită. Fiecare dintre acești profesori are alt stil, iar mai târziu poți învăța de la toți.',
       learn: 'Învaț-o gratis',
       go: 'Mergi la {name}',
@@ -463,7 +468,7 @@ export default {
       }
     }
   },
-  celebrate: {
+  celebrate: { kept: "Raidurile s-au terminat!",
     title: 'Peșterile sunt libere!'
   },
   rebels: {
@@ -474,7 +479,7 @@ export default {
   },
   wanted: { title: "Căutat" },
   tricks: { pot: "Oala bucătarului vindecă ceata. Redu mai întâi bucătarul la tăcere!", lever: "O pârghie! Trage-o ca să rostogolești bolovanii peste ceată.", gallery: "Praștieri pe schelă, la distanță! Taie coarda stâlpului ca să cadă." },
-  under: { hop: "Sari", hopStop: "Un butoi în față! Sari peste el!", goal: { corridor: "Urmează tunelul și aprinde jarurile.", ride: "Urcă în vagonetul din față și apasă Urcă!", cart: "Ține-te bine! Înclină-te la stânga sau la dreapta ca să alegi linia la următoarea macaz și sari peste butoaie și goluri.", stash: "Ascunzătoarea contrabandiștilor. Atenție la placa de presiune!", thieves: "Hoți! Vor să-și recapete ascunzătoarea. Respinge-i!", warden: "Cârtița burghiu! Ferește-te de burghiele ei, evită cușca de piatră și lovește când iese la suprafață.", done: "Calea afară este deschisă." }, ride: "Urcă", toast: { drop: "Podeaua cuștii cedează: a doua trapă!", purse: "Punga contrabandiștilor: +{gold} aur", out: "Tunelul iese sub fierăria din Sunford." } },
+  under: { place: "Cripta", hop: "Sari", hopStop: "Un butoi în față! Sari peste el!", goal: { corridor: "Urmează tunelul și aprinde jarurile.", ride: "Urcă în vagonetul din față și apasă Urcă!", cart: "Ține-te bine! Înclină-te la stânga sau la dreapta ca să alegi linia la următoarea macaz și sari peste butoaie și goluri.", stash: "Ascunzătoarea contrabandiștilor. Atenție la placa de presiune!", thieves: "Hoți! Vor să-și recapete ascunzătoarea. Respinge-i!", warden: "Cârtița burghiu! Ferește-te de burghiele ei, evită cușca de piatră și lovește când iese la suprafață.", done: "Calea afară este deschisă." }, ride: "Urcă", toast: { drop: "Podeaua cuștii cedează: a doua trapă!", purse: "Punga contrabandiștilor: +{gold} aur", out: "Tunelul iese sub fierăria din Sunford." } },
   tusker: { hint: "Atrage atacul lui Tusker într-un stâlp putred!", crash: "Tavanul se prăbușește peste Rege!" },
   chase: {
     title: "Bandiți pe drum!",
@@ -506,7 +511,7 @@ export default {
       purse: "Lada gărzilor: +{gold} aur"
     }
   },
-  hoard: {
+  hoard: { under: "Comoara contrabandiștilor",
     title: 'Comoara regelui',
     lead: 'Alege o piesă de echipament pe care s-o păstrezi.',
     best: 'Cea mai potrivită',
@@ -6383,7 +6388,7 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Jefuitori… spre nord…" } },
       woodsTrader: { hopOn: { 1: "Bandiți, sari sus!" }, thanks: { 1: "Mi-ai salvat viața, căruța și catârul! Poftim, e tot ce am la mine." } },
-      hero: { cage: { 1: 'Strigă cineva după ajutor?' }, hunt: { 1: 'Mai vânează cineva fiara aceea.' }, levelUp: { 1: 'M-am întărit!' }, king: { 1: "Regele Goblinilor trebuie să se ascundă pe aici pe undeva!" }, gnomes: { 1: "Poate pot ajuta câțiva dintre gnomii rebeli." }, introLeave: { 1: "Lasă-mă în pace!" }, introHit: { 1: "Aaargh!" } },
+      hero: { follow: { 1: "Urmați-mă, dacă vreți răzbunare!" }, bags: { 1: "Ar trebui să mă uit în genți. Poate am ceva mai bun de echipat." }, cage: { 1: 'Strigă cineva după ajutor?' }, hunt: { 1: 'Mai vânează cineva fiara aceea.' }, levelUp: { 1: 'M-am întărit!' }, king: { 1: "Regele Goblinilor trebuie să se ascundă pe aici pe undeva!" }, gnomes: { 1: "Poate pot ajuta câțiva dintre gnomii rebeli." }, introLeave: { 1: "Lasă-mă în pace!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Ajutor, cineva!' }, clean: { 1: "Nici o zgârietură! Fălosule." }, tally: { 1: "Linii de numărat. Au numărat caravane." }, crown: { 1: "O coroană! Deci bandiții ascultă de Regele Goblin." } },
       sbMasterSoulwarden: { help: { 1: 'Am fost răpiți!' }, hit: { 1: "Au! Ai grijă la butoaie!" }, trapdoor: { 1: "O trapă sub o căruță. Deci așa ne-au prins." } },
       sbMasterIronmonk: { help: { 1: 'Monștri! Ajutor!' }, cart: { 1: "Ține-te bine!" }, hoard: { 1: "Tot ce fură ajunge aici, jos." } },

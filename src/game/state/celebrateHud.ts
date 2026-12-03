@@ -10,6 +10,8 @@ export const celebrateHud = reactive({
   active: false,
   /** The title is up. */
   title: false,
+  /** The King kept his crown (a pact or a ransom): the title is "The raids are over!", not "The Hollows are free!". */
+  kept: false,
   /** The film's progress, 0..1. */
   t01: 0,
   /** How black the picture is (0..1): a film that fades in from black and out to it (the descent, #248). */

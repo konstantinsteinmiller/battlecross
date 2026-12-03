@@ -1,7 +1,7 @@
 import { CRIES, cryKey } from '../data/assault'
 import {
   FLEE_KEEP, FREE_GAP, FREE_REACH, GUARD_HINT_GAP, GUARD_RADIUS, GUARDS_NEAR, RELEASE_DELAY, LEAP_RUNNERS, LEAP_STAB, LOITER_FAR, LOITER_NEAR,
-  RUN_GAP, RUN_MAX, RUN_SPEED, STAB_REACH, STAB_S, stampedeShare
+  REBEL_MIGHT, RUN_GAP, RUN_MAX, RUN_SPEED, STAB_REACH, STAB_S, stampedeShare
 } from '../data/rebellion'
 import { face, setGoal, stop, stride, walk } from './actors'
 import { dealDamage, grantXp } from './combat'
@@ -53,15 +53,22 @@ export interface RebelGang {
   guards?: number[]
   /** Seconds the calm after the fight has lasted (the chains are let go `RELEASE_DELAY` after it begins). */
   calm?: number
+  /** The hero has called this gang to follow him (`REBEL_FOLLOW_LINE`, once per gang). */
+  called?: boolean
 }
+
+/** The hero's call as a gang's chains come off, in his own voice: "Follow me, if you want revenge!" */
+export const REBEL_FOLLOW_LINE = 'dlg.bark.hero.follow.1'
 
 export interface RebelState {
   site: RebelSite
   /** The second, smaller gang (#215), freed on its own. */
   extra?: RebelGang | null
   gnomes: RebelGnome[]
-  /** How many chains have snapped this visit (the stampede's size). */
+  /** How many chains have snapped this visit. */
   freed: number
+  /** What they are worth to the King's fight, in gnomes of the old, bigger gangs (`REBEL_MIGHT`): the stampedes' size. */
+  might?: number
   /** Seconds the freeing has run (-1: not started), and until the next "guarded" hint. */
   freeing: number
   guardT: number
@@ -125,6 +132,7 @@ const snap = (sim: Sim, r: RebelState, g: RebelGnome): void => {
   g.mode = 'follow'
   g.t = 0
   r.freed++
+  r.might = (r.might ?? 0) + REBEL_MIGHT[g.grp ?? 0]
   // Every gnome freed is worth a little experience, paid at once.
   grantXp(sim, Math.max(1, Math.round(xpToNext(sim.hero.level) * 0.03)))
   sim.emit({ t: 'rebel', id: 'snap', n: g.q, x: at.x, z: at.z })
@@ -209,7 +217,11 @@ export const startStampede = (sim: Sim, kind: 'first' | 'second', target: Unit):
   // The frightened first: the ones still fighting stay at the hero's side a moment longer.
   pool.sort((a, b) => (a.mode === 'fled' ? 0 : 1) - (b.mode === 'fled' ? 0 : 1))
   const runners = kind === 'first' ? pool : pool.slice(0, LEAP_RUNNERS)
-  const each = kind === 'first' ? (stampedeShare(r.freed) * target.s.maxHp) / runners.length : LEAP_STAB * target.s.maxHp
+  // The same harm as the old, bigger gangs did (#playtest-weakspots #12): fewer gnomes, each one stabbing harder.
+  const might = r.might ?? r.freed
+  const each = kind === 'first'
+    ? (stampedeShare(might) * target.s.maxHp) / runners.length
+    : (LEAP_STAB * Math.min(LEAP_RUNNERS, might) * target.s.maxHp) / runners.length
   runners.forEach((g, i) => {
     const u = sim.get(g.unit)
     if (!u) return
@@ -261,6 +273,8 @@ export const stepRebels = (sim: Sim, dt: number): void => {
       }
     }
     if (gang.freeing >= 0) {
+      // The chains come off: he calls the gang to him, once for each gang (the big one and the small one).
+      if (!gang.called) { gang.called = true; sim.emit({ t: 'bark', unit: hero.id, key: REBEL_FOLLOW_LINE }) }
       gang.freeing += dt
       chained.forEach((g, i) => { if (gang.freeing >= i * FREE_GAP) snap(sim, r, g) })
     }

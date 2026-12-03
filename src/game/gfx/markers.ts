@@ -185,6 +185,9 @@ const uni = (m: Mesh): ShaderMaterial['uniforms'] => (m.material as ShaderMateri
 /** A target's frame, by how special it is. */
 export type MarkRank = 0 | 1 | 2 | 3
 
+/** The most ally rings drawn at once. */
+export const ALLY_RINGS_MAX = 16
+
 export class Markers {
   readonly root = new Group()
   // Fine enough to follow a hill under a 10 m range ring.
@@ -199,6 +202,8 @@ export class Markers {
   private aimDisc: Mesh
   private aimLine: Mesh
   private all: Mesh[]
+  /** The storming party's rings (#playtest-weakspots #10): friend and foe goblins look alike, the friends stand on green. Made as needed. */
+  private allyRings: Mesh[] = []
   private time = 0
   private wayMarks = new WayMarks()
 
@@ -243,6 +248,26 @@ export class Markers {
     u.uRank!.value = rank
     const pulse = 1 + Math.sin(this.time * 7) * 0.04
     this.round(this.targetRing, x, z, (r + 0.32) * pulse, rank > 0 ? 0.42 : 0.14)
+  }
+
+/**
+   * A thin green ring under each of these allies (the siege's goblins and gnomes, who look like the foes they storm); the rest of the
+   * pool is hidden. One small draw each, at most `ALLY_RINGS_MAX`.
+   */
+  allies(list: ReadonlyArray<{ x: number; z: number; r: number }>): void {
+    const n = Math.min(list.length, ALLY_RINGS_MAX)
+    while (this.allyRings.length < n) {
+      const m = mark(this.quad, 0, '#7dff8a', 0.03)
+      uni(m).uOpacity!.value = 0.8
+      this.allyRings.push(m)
+      this.root.add(m)
+    }
+    for (let i = 0; i < this.allyRings.length; i++) {
+      const m = this.allyRings[i]!
+      const p = i < n ? list[i] : undefined
+      m.visible = !!p
+      if (p) this.round(m, p.x, p.z, p.r * 1.35, 0.08)
+    }
   }
 
   /** A move order landed here: a ring that closes and fades. */

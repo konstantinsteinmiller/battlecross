@@ -4,7 +4,7 @@
     div.under__veil(v-if="underHud.dark" :style="{ '--lit': underHud.lit }" aria-hidden="true")
     //- (Not in the fight: the boss's plate and chip are the goal then, and the telegraphs say the rest.)
     //- On the cart the line sits low, under the train: the rails ahead (up the picture) stay clear (#playtest-weakspots #6).
-    div.under__goal(v-if="underHud.phase !== 'warden' && !underHud.hopStop" :class="{ 'is-low': underHud.riding }") {{ t(`under.goal.${underHud.thieves ? 'thieves' : underHud.station && !underHud.riding ? 'ride' : underHud.phase}`) }}
+    div.under__goal(v-if="underHud.phase !== 'warden' && !underHud.hopStop" :key="goalKey" :class="{ 'is-low': underHud.riding }") {{ t(`under.goal.${goalKey}`) }}
     //- The waiting train: the Ride button shows when he stands by the front cart.
     //- The standard button: the wheel glyph, the word, and on a keyboard the key that does the same.
     div.under__ride(v-if="underHud.canRide")
@@ -24,6 +24,7 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { underActions, underHud } from '@/game/state/underHud'
 import { hud } from '@/game/state/hud'
@@ -35,6 +36,8 @@ import KeyCap from '@/components/glyphs/KeyCap.vue'
 const { t } = useI18n()
 const interactCode = DEFAULT_BINDINGS.interact[0]!
 const rollCode = DEFAULT_BINDINGS.roll[0]!
+/** The line's key: a new line is a new element, so its fade starts again. */
+const goalKey = computed(() => (underHud.thieves ? 'thieves' : underHud.station && !underHud.riding ? 'ride' : underHud.phase))
 </script>
 
 <style scoped lang="scss">
@@ -51,6 +54,7 @@ const rollCode = DEFAULT_BINDINGS.roll[0]!
   transition: background 0.4s;
 }
 .under__goal {
+  animation: under-step-back 0.6s ease 2s forwards;
   position: absolute;
   top: 14%;
   left: 50%;
@@ -132,5 +136,9 @@ const rollCode = DEFAULT_BINDINGS.roll[0]!
 }
 .lane.is-on {
   background: var(--bc-gold);
+}
+/* A set piece's line steps back after two seconds (#playtest-weakspots #5). */
+@keyframes under-step-back {
+  to { opacity: 0.4; }
 }
 </style>

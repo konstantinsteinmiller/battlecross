@@ -166,6 +166,10 @@ export default {
     },
   },
   // ─── The intro (#130): its skip, and its narrator's name ───
+  chapter: {
+    prologue: "Prologs",
+    n: "{n}. nodaļa"
+  },
   intro: {
     narrator: 'Hronists',
     skip: 'Izlaist',
@@ -267,6 +271,7 @@ export default {
     potionStop: 'Izdzer veselības dziru, lai turpinātu',
     rollStop: 'Izvairies no bīstamās zonas!',
     rollStopKey: 'Atstarpe',
+    bagHintFirst: "Atver somu un ekipējumu no sava portreta!",
     bagHint: 'Atver somu un ekipējumu no sava portreta, tāpat kā pilsētā!',
     bashStop: 'Aptur uzbrukumu ar {skill}!',
     minimap: 'Pilsētas karte: skolotāji, tirgotāji, kalēji un dziednieki',
@@ -302,7 +307,7 @@ export default {
     inventory: 'Soma',
     journal: 'Dienasgrāmata'
   },
-  combat: {
+  combat: { guardBreak: "Aizsardzība pārrauta!", bruteTip: "Tā vairogs aptur sitienus no priekšas. Turpini sist, lai to pārrautu, sit no mugurpuses vai apdullini to!",
     dodge: 'Izvairās',
     block: 'Bloķēts',
     immune: 'Imūns'
@@ -451,7 +456,7 @@ export default {
     sealed: 'Vēl {n} atvērsies pēc dēmonu karaļa',
     met: 'Satiktās skolas: {n}/{total}',
     pick: {
-      title: 'Izvēlies pirmo prasmi',
+      title: "Izvēlies bezmaksas nodarbību",
       lead: 'Tā ir bezmaksas. Katram no šiem skolotājiem ir sava stila, un vēlāk vari mācīties no visiem.',
       learn: 'Apgūt bez maksas',
       go: 'Doties pie {name}',
@@ -463,7 +468,7 @@ export default {
       }
     }
   },
-  celebrate: {
+  celebrate: { kept: "Uzbrukumi ir beigušies!",
     title: 'Alas ir brīvas!'
   },
   rebels: {
@@ -474,7 +479,7 @@ export default {
   },
   wanted: { title: "Meklēts" },
   tricks: { pot: "Pavāra katls dziedē bariņu. Vispirms apklusini pavāru!", lever: "Svira! Pavelc to, lai laukakmeņi ripo bariņam virsū.", gallery: "Katapultētāji uz sastatnēm, nesasniedzami! Pārgriez virves stabu, lai viņi nokristu." },
-  under: { hop: "Lēkt", hopStop: "Priekšā muca! Pārlec tai pāri!", goal: { corridor: "Seko tunelim un aizdedzini ugunskurus.", ride: "Kāp priekšējā vagonetē un spied «Braukt»!", cart: "Turies! Sasveries pa kreisi vai pa labi, lai nākamajā pārmijā izvēlētos sliedi, un pārlec mucām un spraugām.", stash: "Kontrabandistu slēptuve. Uzmanies no spiediena plātnes!", thieves: "Zagļi! Viņi grib atgūt savu slēptuvi. Atvaldi tos!", warden: "Urbjkurmis! Izvairies no tā urbjiem, netiec akmens būrī un sit, kad tas uznirst.", done: "Izeja ir vaļā." }, ride: "Braukt", toast: { drop: "Būra grīda iebrūk: otrs lūkas!", purse: "Kontrabandistu maks: +{gold} zelta", out: "Tunelis iznāk zem Sanfordas kalēja darbnīcas." } },
+  under: { place: "Pazemes velves", hop: "Lēkt", hopStop: "Priekšā muca! Pārlec tai pāri!", goal: { corridor: "Seko tunelim un aizdedzini ugunskurus.", ride: "Kāp priekšējā vagonetē un spied «Braukt»!", cart: "Turies! Sasveries pa kreisi vai pa labi, lai nākamajā pārmijā izvēlētos sliedi, un pārlec mucām un spraugām.", stash: "Kontrabandistu slēptuve. Uzmanies no spiediena plātnes!", thieves: "Zagļi! Viņi grib atgūt savu slēptuvi. Atvaldi tos!", warden: "Urbjkurmis! Izvairies no tā urbjiem, netiec akmens būrī un sit, kad tas uznirst.", done: "Izeja ir vaļā." }, ride: "Braukt", toast: { drop: "Būra grīda iebrūk: otrs lūkas!", purse: "Kontrabandistu maks: +{gold} zelta", out: "Tunelis iznāk zem Sanfordas kalēja darbnīcas." } },
   tusker: { hint: "Ievilini Taskera triecienu satrunējušā stabā!", crash: "Griesti sabrūk uz Karali!" },
   chase: {
     title: "Laupītāji uz ceļa!",
@@ -506,7 +511,7 @@ export default {
       purse: "Sargu lāde: +{gold} zelta"
     }
   },
-  hoard: {
+  hoard: { under: "Kontrabandistu dārgumi",
     title: 'Karaļa dārgumi',
     lead: 'Izvēlies vienu ekipējuma gabalu, ko paturēt.',
     best: 'Piemērotākais',
@@ -6413,7 +6418,7 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Laupītāji… uz ziemeļiem…" } },
       woodsTrader: { hopOn: { 1: "Laupītāji, lec augšā!" }, thanks: { 1: "Tu izglābi manu dzīvību, ratus un mūli! Še, tas ir viss, kas man ir līdzi." } },
-      hero: { cage: { 1: 'Vai kāds sauc palīgā?' }, hunt: { 1: 'Vēl kāds medī to zvēru.' }, levelUp: { 1: 'Es kļuvu stiprāks!' }, king: { 1: "Goblinu karalim jābūt paslēpušamies kaut kur šeit!" }, gnomes: { 1: "Varbūt es varu palīdzēt dažiem dumpīgajiem rūķiem." }, introLeave: { 1: "Liec mani mierā!" }, introHit: { 1: "Aaargh!" } },
+      hero: { follow: { 1: "Sekojiet man, ja gribat atriebties!" }, bags: { 1: "Man vajadzētu apskatīt somas. Varbūt tur ir kaut kas labāks, ko uzvilkt." }, cage: { 1: 'Vai kāds sauc palīgā?' }, hunt: { 1: 'Vēl kāds medī to zvēru.' }, levelUp: { 1: 'Es kļuvu stiprāks!' }, king: { 1: "Goblinu karalim jābūt paslēpušamies kaut kur šeit!" }, gnomes: { 1: "Varbūt es varu palīdzēt dažiem dumpīgajiem rūķiem." }, introLeave: { 1: "Liec mani mierā!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Palīgā, vai kāds ir!' }, clean: { 1: "Ne skrāpējuma! Plātīgais." }, tally: { 1: "Skaitīšanas svītras. Viņi skaitīja karavānas." }, crown: { 1: "Kronis! Tātad laupītāji klausa Goblinu karalim." } },
       sbMasterSoulwarden: { help: { 1: 'Mūs nolaupīja!' }, hit: { 1: "Au! Uzmanies no mucām!" }, trapdoor: { 1: "Lūka zem ratiem. Tātad tā viņi mūs noķēra." } },
       sbMasterIronmonk: { help: { 1: 'Briesmoņi! Palīgā!' }, cart: { 1: "Turies cieši!" }, hoard: { 1: "Viss, ko viņi nozog, nonāk šeit lejā." } },

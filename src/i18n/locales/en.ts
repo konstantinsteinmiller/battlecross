@@ -173,6 +173,11 @@ export default {
     },
   },
   // ─── The intro (#130): its skip, and its narrator's name ───
+  // The chapter cards: their gold titles ("Prologue" over the intro's "A few hours later…", then "Chapter 1" …).
+  'chapter': {
+    'prologue': "Prologue",
+    'n': "Chapter {n}"
+  },
   'intro': {
     'narrator': 'The Chronicler',
     'skip': 'Skip',
@@ -220,6 +225,7 @@ export default {
     'potionStop': 'Drink a health potion to go on',
     'rollStop': 'Dodge out of the danger zone!',
     'rollStopKey': 'Space',
+    'bagHintFirst': "Open your bag and loadout from your portrait!",
     'bagHint': 'Open your bag and loadout from your portrait, just like in town!',
     'bashStop': 'Stun the attack with {skill}!',
     'minimap': 'Town map: teachers, traders, smiths and healers',
@@ -257,7 +263,7 @@ export default {
   },
 
   // ─── Floating combat text: short, they pop for under a second ─────────────
-  'combat': {
+  'combat': { 'guardBreak': "Guard broken!", 'bruteTip': "Its shield stops blows from the front. Keep hitting to break it, strike from behind, or stun it!",
     'dodge': 'Dodge',
     'block': 'Blocked',
     'immune': 'Immune'
@@ -416,7 +422,7 @@ export default {
     'sealed': '{n} more unlock after the demon king',
     'met': 'Schools met: {n}/{total}',
     'pick': {
-      'title': 'Choose your first skill',
+      'title': "Choose a free lesson",
       'lead': 'It is free. Each of these teachers has a different style, and you can learn from all of them later.',
       'learn': 'Learn it free',
       'go': 'Go to {name}',
@@ -428,7 +434,7 @@ export default {
       }
     }
   },
-  'celebrate': {
+  'celebrate': { 'kept': "The raids are over!",
     'title': 'The Hollows are free!'
   },
   'rebels': {
@@ -439,7 +445,7 @@ export default {
   },
   'wanted': { 'title': "Wanted" },
   'tricks': { 'pot': "The cook's stew pot mends the pack. Silence the cook first!", 'lever': "A lever! Pull it to roll the boulders onto the pack.", 'gallery': "Slingers on the scaffold, out of reach! Cut its rope post to bring them down." },
-  'under': { 'hop': "Hop", 'hopStop': "A barrel ahead! Hop over it!", 'goal': { 'corridor': "Follow the tunnel and light the braziers.", 'ride': "Climb into the front cart and press Ride!", 'cart': "Hold on! Lean left or right to pick a track at the next switch, and hop over barrels and gaps.", 'stash': "The smugglers' stash. Mind the pressure plate!", 'thieves': "Thieves! They want their stash back. Fight them off!", 'warden': "The Bore Mole! Dodge its drills, stay out of the stone cage, and strike when it comes up.", 'done': "The way out is open." }, 'ride': "Ride", 'toast': { 'drop': "The cage's floor gives way: a second trapdoor!", 'purse': "The smugglers' purse: +{gold} gold", 'out': "The tunnel comes out under the smithy in Sunford." } },
+  'under': { 'place': "The Undercroft", 'hop': "Hop", 'hopStop': "A barrel ahead! Hop over it!", 'goal': { 'corridor': "Follow the tunnel and light the braziers.", 'ride': "Climb into the front cart and press Ride!", 'cart': "Hold on! Lean left or right to pick a track at the next switch, and hop over barrels and gaps.", 'stash': "The smugglers' stash. Mind the pressure plate!", 'thieves': "Thieves! They want their stash back. Fight them off!", 'warden': "The Bore Mole! Dodge its drills, stay out of the stone cage, and strike when it comes up.", 'done': "The way out is open." }, 'ride': "Ride", 'toast': { 'drop': "The cage's floor gives way: a second trapdoor!", 'purse': "The smugglers' purse: +{gold} gold", 'out': "The tunnel comes out under the smithy in Sunford." } },
   'tusker': { 'hint': "Lure Tusker's charge into a rotten pillar!", 'crash': "The roof falls on the King!" },
   'chase': {
     'title': "Bandits on the Road!",
@@ -471,7 +477,7 @@ export default {
       'purse': "The guards' strongbox: +{gold} gold"
     }
   },
-  'hoard': {
+  'hoard': { 'under': "The Smugglers' Hoard",
     'title': 'The King\'s Hoard',
     'lead': 'Pick one piece of gear to keep.',
     'best': 'Best fit',
@@ -3910,7 +3916,7 @@ export default {
     'bark': {
       'caravanGuard': { 'raiders': { '1': "Raiders… north…" } },
       'woodsTrader': { 'hopOn': { '1': "Bandits, hop on!" }, 'thanks': { '1': "You saved my life, my wagon and my mule! Here, it's all I have on me." } },
-      'hero': { 'cage': { '1': 'Is there somebody screaming for help?' }, 'hunt': { '1': 'Someone else is hunting that beast.' }, 'levelUp': { '1': 'I got stronger!' }, 'king': { '1': "The Goblin King must be hiding here somewhere!" }, 'gnomes': { '1': "Maybe I can help some of the rebelling gnomes." }, 'introLeave': { '1': "Leave me alone!" }, 'introHit': { '1': "Aarghh!" } },
+      'hero': { 'follow': { '1': "Follow me, if you want revenge!" }, 'bags': { '1': "I should check my bags. Maybe there is something better to equip." }, 'cage': { '1': 'Is there somebody screaming for help?' }, 'hunt': { '1': 'Someone else is hunting that beast.' }, 'levelUp': { '1': 'I got stronger!' }, 'king': { '1': "The Goblin King must be hiding here somewhere!" }, 'gnomes': { '1': "Maybe I can help some of the rebelling gnomes." }, 'introLeave': { '1': "Leave me alone!" }, 'introHit': { '1': "Aarghh!" } },
       'trainerPyro': { 'help': { '1': 'Help! Anybody!' }, 'clean': { '1': "Not a scratch! Show-off." }, 'tally': { '1': "Tally marks. They've been counting caravans." }, 'crown': { '1': "A crown! So the bandits answer to the Goblin King." } },
       'sbMasterSoulwarden': { 'help': { '1': 'We were kidnapped!' }, 'hit': { '1': "Ouch! Watch the barrels!" }, 'trapdoor': { '1': "A trapdoor under a wagon. So that's how they caught us." } },
       'sbMasterIronmonk': { 'help': { '1': 'Monsters! Help!' }, 'cart': { '1': "Hold on tight!" }, 'hoard': { '1': "Everything they steal ends up down here." } },

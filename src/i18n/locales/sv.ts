@@ -166,6 +166,10 @@ export default {
     },
   },
   // ─── The intro (#130): its skip, and its narrator's name ───
+  chapter: {
+    prologue: "Prolog",
+    n: "Kapitel {n}"
+  },
   intro: {
     narrator: 'Krönikören',
     skip: 'Hoppa över',
@@ -267,6 +271,7 @@ export default {
     potionStop: 'Drick en hälsodryck för att fortsätta',
     rollStop: 'Rulla ut ur farozonen!',
     rollStopKey: 'Mellanslag',
+    bagHintFirst: "Öppna väskan och utrustningen från ditt porträtt!",
     bagHint: 'Öppna väskan och utrustningen från ditt porträtt, precis som i staden!',
     bashStop: 'Stoppa attacken med {skill}!',
     minimap: 'Stadskarta: lärare, handlare, smeder och helare',
@@ -302,7 +307,7 @@ export default {
     inventory: 'Väska',
     journal: 'Dagbok'
   },
-  combat: {
+  combat: { guardBreak: "Garden bruten!", bruteTip: "Skölden stoppar slag framifrån. Fortsätt slå för att bryta den, slå bakifrån eller bedöva den!",
     dodge: 'Undvek',
     block: 'Blockerat',
     immune: 'Immun'
@@ -451,7 +456,7 @@ export default {
     sealed: '{n} till låses upp efter demonkungen',
     met: 'Skolor mötta: {n}/{total}',
     pick: {
-      title: 'Välj din första färdighet',
+      title: "Välj en gratis lektion",
       lead: 'Den är gratis. Varje lärare här har sin egen stil, och senare kan du lära dig av alla.',
       learn: 'Lär dig gratis',
       go: 'Gå till {name}',
@@ -463,7 +468,7 @@ export default {
       }
     }
   },
-  celebrate: {
+  celebrate: { kept: "Plundringarna är över!",
     title: 'Grottorna är fria!'
   },
   rebels: {
@@ -474,7 +479,7 @@ export default {
   },
   wanted: { title: "Efterlyst" },
   tricks: { pot: "Kockens gryta läker gänget. Tysta kocken först!", lever: "En spak! Dra i den så rullar stenblocken ner över gänget.", gallery: "Slungare på ställningen, utom räckhåll! Kapa repstolpen så faller de ner." },
-  under: { hop: "Hoppa", hopStop: "En tunna framför! Hoppa över den!", goal: { corridor: "Följ tunneln och tänd eldskålarna.", ride: "Kliv upp i den främsta vagnen och tryck på Åk!", cart: "Håll i dig! Luta dig åt vänster eller höger för att välja spår vid nästa växel, och hoppa över tunnor och hål.", stash: "Smugglarnas gömställe. Se upp för tryckplattan!", thieves: "Tjuvar! De vill ha tillbaka sitt gömställe. Slå tillbaka dem!", warden: "Borrmullvaden! Undvik borrarna, håll dig ur stenburen och slå när den kommer upp.", done: "Vägen ut är öppen." }, ride: "Åk", toast: { drop: "Burens golv ger vika: en andra lucka!", purse: "Smugglarnas pung: +{gold} guld", out: "Tunneln kommer upp under smedjan i Sunford." } },
+  under: { place: "Undervalvet", hop: "Hoppa", hopStop: "En tunna framför! Hoppa över den!", goal: { corridor: "Följ tunneln och tänd eldskålarna.", ride: "Kliv upp i den främsta vagnen och tryck på Åk!", cart: "Håll i dig! Luta dig åt vänster eller höger för att välja spår vid nästa växel, och hoppa över tunnor och hål.", stash: "Smugglarnas gömställe. Se upp för tryckplattan!", thieves: "Tjuvar! De vill ha tillbaka sitt gömställe. Slå tillbaka dem!", warden: "Borrmullvaden! Undvik borrarna, håll dig ur stenburen och slå när den kommer upp.", done: "Vägen ut är öppen." }, ride: "Åk", toast: { drop: "Burens golv ger vika: en andra lucka!", purse: "Smugglarnas pung: +{gold} guld", out: "Tunneln kommer upp under smedjan i Sunford." } },
   tusker: { hint: "Locka Tuskers anfall in i en murken pelare!", crash: "Taket störtar ner över kungen!" },
   chase: {
     title: "Banditer på vägen!",
@@ -506,7 +511,7 @@ export default {
       purse: "Vakternas kista: +{gold} guld"
     }
   },
-  hoard: {
+  hoard: { under: "Smugglarnas skatt",
     title: 'Kungens skatt',
     lead: 'Välj en utrustningsdel att behålla.',
     best: 'Bäst match',
@@ -6341,7 +6346,7 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Plundrare… norrut…" } },
       woodsTrader: { hopOn: { 1: "Banditer, hoppa upp!" }, thanks: { 1: "Du räddade mitt liv, min vagn och min mula! Här, det är allt jag har på mig." } },
-      hero: { cage: { 1: 'Är det någon som skriker på hjälp?' }, hunt: { 1: 'Någon annan jagar också det odjuret.' }, levelUp: { 1: 'Jag blev starkare!' }, king: { 1: "Goblinkungen måste gömma sig här någonstans!" }, gnomes: { 1: "Kanske kan jag hjälpa några av de upproriska gnomerna." }, introLeave: { 1: "Lämna mig ifred!" }, introHit: { 1: "Aaargh!" } },
+      hero: { follow: { 1: "Följ mig, om ni vill ha hämnd!" }, bags: { 1: "Jag borde kolla i väskorna. Kanske finns det något bättre att utrusta mig med." }, cage: { 1: 'Är det någon som skriker på hjälp?' }, hunt: { 1: 'Någon annan jagar också det odjuret.' }, levelUp: { 1: 'Jag blev starkare!' }, king: { 1: "Goblinkungen måste gömma sig här någonstans!" }, gnomes: { 1: "Kanske kan jag hjälpa några av de upproriska gnomerna." }, introLeave: { 1: "Lämna mig ifred!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Hjälp, någon!' }, clean: { 1: "Inte en skråma! Skrytmåns." }, tally: { 1: "Räknestreck. De har räknat karavaner." }, crown: { 1: "En krona! Så banditerna lyder under Goblinkungen." } },
       sbMasterSoulwarden: { help: { 1: 'Vi blev kidnappade!' }, hit: { 1: "Aj! Se upp för tunnorna!" }, trapdoor: { 1: "En fallucka under en vagn. Så det var så de fångade oss." } },
       sbMasterIronmonk: { help: { 1: 'Monster! Hjälp!' }, cart: { 1: "Håll i dig!" }, hoard: { 1: "Allt de stjäl hamnar här nere." } },

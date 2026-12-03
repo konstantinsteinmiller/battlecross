@@ -15,10 +15,17 @@ import { KING_DONE_FLAG } from './assault'
 /** The gang is laid while the King lives. */
 export const rebellionDue = (has: (flag: string) => boolean): boolean => !has(KING_DONE_FLAG)
 
-/** Diggers in the chain gang. */
-export const REBEL_COUNT = 6
-/** A second, smaller group chained elsewhere in the Hollows (#215), freed on its own. */
-export const REBEL_COUNT_MORE = 3
+/** Diggers in the chain gang (six until #playtest-weakspots #12: a gnome army of six to twelve filled the screen). */
+export const REBEL_COUNT = 5
+/** A second, smaller group chained elsewhere in the Hollows (#215), freed on its own (three until #playtest-weakspots #12). */
+export const REBEL_COUNT_MORE = 2
+/**
+ * What one freed gnome is worth to the King's fight, in gnomes of the old gangs (six and three): fewer gnomes, the same stampedes.
+ * A whole gang freed brings exactly what it brought before (the first 6, the second 3).
+ */
+export const REBEL_MIGHT: readonly [number, number] = [6 / REBEL_COUNT, 3 / REBEL_COUNT_MORE]
+/** The might (old gnomes) at which the first stampede takes its full share. */
+export const STAMPEDE_FULL = 6
 /** The share of its health a gnome keeps once it runs (a blow that would take it under `REBEL_FLEE` leaves it here). */
 export const REBEL_FLEE = 0.1
 export const REBEL_FLOOR = 0.09
@@ -55,9 +62,9 @@ export const RUN_MAX = 9
 /** Seconds the stab's pose lasts before the gnome turns and runs. */
 export const STAB_S = 0.4
 
-/** The share of the King's health the first stampede takes for `freed` gnomes (5 % for one, 10 % for the whole gang). */
-export const stampedeShare = (freed: number): number =>
-  freed <= 0 ? 0 : STAMPEDE_MIN + (STAMPEDE_MAX - STAMPEDE_MIN) * Math.min(1, (freed - 1) / Math.max(1, REBEL_COUNT - 1))
+/** The share of the King's health the first stampede takes for `might` (old gnomes, `REBEL_MIGHT`): 5 % for one, 10 % for the whole first gang. */
+export const stampedeShare = (might: number): number =>
+  might <= 0 ? 0 : STAMPEDE_MIN + (STAMPEDE_MAX - STAMPEDE_MIN) * Math.min(1, Math.max(0, might - 1) / Math.max(1, STAMPEDE_FULL - 1))
 
 /** The King's added health (Tusker's and his own): the stampede's help is paid for. */
 export const KING_HP_MUL = 1.14

@@ -30,4 +30,12 @@ describe('the bag in a level (#221)', () => {
     expect(zone).toContain("this.setup.zone === 'hollows' && !profile.tips[BAG_TIP]")
     expect(zone).toContain('BAG_HINT_AT_S = 10')
   })
+
+  it('as the portrait lights up, the hero says it aloud: "I should check my bags…" (voiced), in both the hint and the lesson', () => {
+    const zone = read('game/modes/zoneMode.ts')
+    expect(zone).toContain("export const BAG_LINE = 'dlg.bark.hero.bags.1'")
+    expect(zone).toContain('if (!hud.bagHint) sayBark(this.sim.hero.unit.id, BAG_LINE)')
+    expect(zone).toContain('markTip(BAG_TIP); sayBark(this.sim.hero.unit.id, BAG_LINE)')
+    expect(read('game/data/dialogs/captives.ts')).toContain("{ id: 'bags', lines: [{ id: 'dlg.bark.hero.bags.1', by: 'hero'")
+  })
 })

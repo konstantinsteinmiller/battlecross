@@ -10,6 +10,8 @@
     //- Mounted once first opened: its chunk is not on the first frame (#142).
     OptionsModal(v-if="optionsMounted" :is-open="optionsOpen" @close="optionsOpen = false" @intro="replayIntro")
     TravelVeil
+    //- A chapter opens: black, its name in gold, a chime (over the veil too).
+    ChapterCard
     //- The feature lessons, over every screen (and the pacing that picks them).
     LessonLayer(v-if="!introOn && !celebrateHud.active")
     //- A new save picks the boy or the girl hero over the opening fight.
@@ -53,6 +55,7 @@ import useUser from '@/use/useUser'
 import { setI18nLocale } from '@/i18n'
 import GameModals from '@/components/modals/GameModals.vue'
 import TravelVeil from '@/components/hud/TravelVeil.vue'
+import ChapterCard from '@/components/hud/ChapterCard.vue'
 import LessonLayer from '@/components/onboarding/LessonLayer.vue'
 import HeroChoice from '@/components/screens/hero/HeroChoice.vue'
 import { recallHere } from '@/game/coach/onboarding'

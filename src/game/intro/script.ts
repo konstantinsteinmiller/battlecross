@@ -9,13 +9,15 @@
  *
  *   0.0  the field: the PLAYER's hero stands before a dragon he cannot beat
  *        (he may walk about and strike at it)
- *   2.0  its first fireball, from the jaws; 4.4 the second: he is knocked out
+ *   0.8  its first fireball, from the jaws; 1.8 the second: he is knocked out (about twice as fast as
+ *        before: watching it was a drag)
  *        (`PRE_S`, the part the player plays, is over)
  *  +0.4  two heroes, far above this one's level, ride in on the fight: a beast
  *        caller (wolves, a bear, a hawk) and an elementalist. The camera is on
  *        the dragon, which fights back (fire, a stomp) and loses
  *  +8.4  the dragon falls
- *  +9.0  they leave, not once looking at the one in the grass
+ *  +9.0  they leave, not once looking at the one in the grass; one of the wolves takes him by the coat and
+ *        drags him off the picture's right edge after its mistress (he wakes somewhere else: that is why)
  * +10.4  black, and "A few hours later…"
  * +12.0  the game (the opening level: he wakes up in it)
  *
@@ -28,9 +30,9 @@
  */
 
 /** The part the player plays: the dragon's two fireballs, the second knocking him out; the two heroes come after. */
-export const PRE_S = 6.4
+export const PRE_S = 3.8
 /** The dragon's fireballs (launch times, seconds), and how long each flies. */
-export const FIREBALLS = [2.0, 4.4] as const
+export const FIREBALLS = [0.8, 1.8] as const
 export const FIREBALL_FLIGHT = 0.85
 /** The whole intro, seconds: the player's fight, then the film (12 s as it was before #217). */
 export const INTRO_LENGTH = PRE_S + 12
@@ -57,7 +59,7 @@ export const ENTRY_AT = PRE_S + 0.4
 export const ENTRY_S = 1.3
 
 /** What happens when: who does it and what. The runner plays them in order. */
-export type IntroAct = 'roar' | 'fire' | 'summon' | 'close' | 'slap' | 'counter' | 'stomp' | 'slay' | 'flee' | 'rise' | 'load'
+export type IntroAct = 'roar' | 'fire' | 'summon' | 'close' | 'slap' | 'counter' | 'stomp' | 'slay' | 'drag' | 'flee' | 'rise' | 'load'
 /** `who` is the one acting; for a `counter` the one the dragon strikes at (`dragon`: the dragon itself). */
 export interface IntroBeat { at: number; who: 'beast' | 'mage' | 'both' | 'dragon'; act: IntroAct }
 /** The film's beats, counted from the second the two heroes arrive. */
@@ -76,13 +78,15 @@ const FILM: ReadonlyArray<[number, IntroBeat['who'], IntroAct]> = [
   [5.7, 'both', 'stomp'],
   [5.95, 'beast', 'slap'],
   [6.5, 'both', 'slay'],
+  // A wolf of the pack runs to the one in the snow and takes him by the coat (`runner.ts`, `stepDrag`).
+  [6.6, 'beast', 'drag'],
   [7.0, 'both', 'flee'],
   [8.2, 'both', 'rise'],
   [9.6, 'both', 'load']
 ]
 export const INTRO_ACTS: readonly IntroBeat[] = [
   // What the player plays: the dragon roars, then its two fireballs.
-  { at: 0.5, who: 'dragon', act: 'roar' },
+  { at: 0.3, who: 'dragon', act: 'roar' },
   ...FIREBALLS.map((at): IntroBeat => ({ at, who: 'dragon', act: 'fire' })),
   ...FILM.map(([at, who, act]): IntroBeat => ({ at: PRE_S + at, who, act }))
 ]
@@ -93,7 +97,7 @@ export const INTRO_ACTS: readonly IntroBeat[] = [
  */
 export interface IntroBark { at: number; who: 'hero' | 'beast'; key: string }
 export const INTRO_BARKS: readonly IntroBark[] = [
-  { at: 0.9, who: 'hero', key: 'dlg.bark.hero.introLeave.1' },
+  { at: 0.4, who: 'hero', key: 'dlg.bark.hero.introLeave.1' },
   { at: FIREBALLS[1] + FIREBALL_FLIGHT - 1, who: 'hero', key: 'dlg.bark.hero.introHit.1' },
   { at: ENTRY_AT + ENTRY_S + 0.2, who: 'beast', key: 'dlg.bark.sbMasterBeastcaller.introHelp.1' },
   { at: ENTRY_AT + ENTRY_S + 3.3, who: 'beast', key: 'dlg.bark.sbMasterBeastcaller.introSure.1' }

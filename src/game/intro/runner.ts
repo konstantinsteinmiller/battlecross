@@ -24,7 +24,7 @@ import { setMusicTrack, startGameMusic, startIntroMusic, stopIntroMusic } from '
 import { INTRO_FIGHT_AT } from '../audio/songs'
 import { isGamePaused } from '@/use/useGamePause'
 import { INTRO_TIP, introBoot, introPlayable, introWake } from './state'
-import { setSfxGate } from '../audio/sfx'
+import { setSfxGate, sfx } from '../audio/sfx'
 import { QUIET } from '../audio/bossSounds'
 import { buildFirstLevel, enterFirstLevel, startFirstLevel } from '../flow'
 import {
@@ -167,7 +167,21 @@ interface Cast {
   fires: number
   /** The two heroes have leapt in (before that `mage` and `beast` are placeholders). */
   entered: boolean
+  /** The wolf that drags the hero off by the coat (`stepDrag`), once the dragon is down. */
+  drag?: { wolf: Unit; t0: number; grabbed: number; dir: { x: number; z: number } }
+  /** The camera's spot, held once the drag starts: the hero leaves the picture, the picture does not follow him. */
+  camHold?: { x: number; z: number }
 }
+
+/**
+ * The drag (m, m/s): the wolf's run to him, how far its middle stands from his feet (he lies a body's length toward it, so
+ * its jaws are at his collar), and its backward pace with him: he is off the picture's right edge before the black.
+ */
+const DRAG_RUN = 10
+const DRAG_GAP = 2.0
+const DRAG_PACE = 6
+/** Which way the wolf drags him: the right edge of the picture, a little toward the camera, as its mistress walks off. */
+const DRAG_DIR = { x: 0.96, z: 0.28 }
 
 /** How far (m) each walks off, sideways and toward the camera (the stage is cut clear along it). */
 const FLEE_X = 14
@@ -444,6 +458,14 @@ const play = (m: ZoneMode, c: Cast, t: number, act: IntroAct, who: 'beast' | 'ma
       shake(0.8)
       dealDamage(sim, null, d, 1e12, { type: 'true', canCrit: false } as Parameters<typeof dealDamage>[4])
       break
+    case 'drag': {
+      // A wolf of the pack breaks off and runs to the one in the snow; it drags him off the way its mistress goes (`stepDrag`).
+      const wolf = c.pack.find(mn => mn.alive && mn.kind === 'packWolf')
+      if (!wolf) break
+      c.drag = { wolf, t0: t, grabbed: -1, dir: { ...DRAG_DIR } }
+      c.camHold = frameBoth(c.hero, d)
+      break
+    }
     case 'flee':
       // They walk off calmly, one each way, the pack at the beast caller's heels, not one look at the hero in the snow.
       c.fled = true
@@ -507,7 +529,7 @@ const stepPack = (m: ZoneMode, c: Cast, t: number, dt: number): void => {
   const sim = m.sim
   const d = c.dragon
   c.pack.forEach((mn, i) => {
-    if (!mn.alive) return
+    if (!mn.alive || mn === c.drag?.wolf) return
     if (!d.alive) {
       // The drake is down. Until she sets off they stand about her, turned the way she is; then they trot with her, each
       // from where it stood into its place behind her, all facing the way she walks (never at the one in the snow).
@@ -565,6 +587,43 @@ const stepPack = (m: ZoneMode, c: Cast, t: number, dt: number): void => {
   })
 }
 
+/**
+ * The wolf that drags him off: it runs to his collar (the side he will be dragged toward), takes the coat in its jaws and backs
+ * away with him the way its mistress walks, tugging (its pace swells and slackens), until both are off the picture's edge.
+ */
+const stepDrag = (c: Cast, t: number, dt: number): void => {
+  const g = c.drag
+  if (!g) return
+  const w = g.wolf
+  const h = c.hero
+  // His collar: a body's length from his feet, on the side he goes.
+  const cx = h.x + g.dir.x * DRAG_GAP
+  const cz = h.z + g.dir.z * DRAG_GAP
+  if (g.grabbed < 0) {
+    const dx = cx - w.x
+    const dz = cz - w.z
+    const dist = Math.hypot(dx, dz)
+    const step = Math.min(dist, DRAG_RUN * dt)
+    if (dist > 0.001) { w.x = w.px = w.x + (dx / dist) * step; w.z = w.pz = w.z + (dz / dist) * step }
+    w.facing = dist > 0.6 ? Math.atan2(dx, dz) : Math.atan2(h.x - w.x, h.z - w.z)
+    w.anim = 'walk'
+    if (dist < 0.08) { g.grabbed = t; w.anim = 'attack'; w.animT = 0 }
+    return
+  }
+  // Backing off with him: a tug at a time (the pace swells and slackens), facing him, the coat in its jaws.
+  const k = Math.min(1, (t - g.grabbed) / 0.5)
+  const pace = DRAG_PACE * k * (0.72 + 0.28 * Math.sin((t - g.grabbed) * 9))
+  w.x = w.px = w.x + g.dir.x * pace * dt
+  w.z = w.pz = w.z + g.dir.z * pace * dt
+  w.facing = Math.atan2(-g.dir.x, -g.dir.z)
+  w.anim = 'walk'
+  w.action = null
+  // He follows, lying, head first: his head is at the wolf's jaws (a body lying down falls back from the way it faces).
+  h.x = h.px = w.x - g.dir.x * DRAG_GAP
+  h.z = h.pz = w.z - g.dir.z * DRAG_GAP
+  h.facing = Math.atan2(-g.dir.x, -g.dir.z)
+}
+
 /** Build and stage the film's scene now (the boot's first mode); `runIntro` takes it. */
 export const prepareIntro = async (onProgress: (p01: number) => void = () => {}): Promise<ZoneMode> => {
   onProgress(0.05)
@@ -576,7 +635,7 @@ export const prepareIntro = async (onProgress: (p01: number) => void = () => {})
   return m
 }
 
-const FILM_SOUNDS: ReadonlySet<string> = new Set(['roar', 'summon', 'hit', 'hitHeavy', 'hitBlunt', 'deathBig'])
+const FILM_SOUNDS: ReadonlySet<string> = new Set(['roar', 'summon', 'hit', 'hitHeavy', 'hitBlunt', 'deathBig', 'chapter'])
 
 /** At most a few sounds at once, and one of a kind at a time: a film of spells is not a wall of noise. */
 const soundGate = (): ((name: string) => boolean) => {
@@ -689,6 +748,7 @@ export const runIntro = (next: GameMode | null = null): Promise<void> => new Pro
   /** Where the picture is in the fight's cue (seconds; its first 16th is a little after the film's start). */
   const cueTime = (): number => clock.t - PRE_S - INTRO_FIGHT_AT
   let cueOn = false
+  let chimed = false
   if (pre) { startGameMusic(); app.setWanted(true); introView.ready = true; introPlayable.value = true }
   else {
     build().then((m) => {
@@ -751,6 +811,8 @@ export const runIntro = (next: GameMode | null = null): Promise<void> => new Pro
       }
       // The fight's cue belongs to the film, which starts when the player's part is over.
       if (!cueOn && t >= PRE_S) { cueOn = true; startIntroMusic(cueTime) }
+      // "Prologue" comes up on the black with the chapters' chime (`ChapterCard.vue` plays the same one for the others).
+      if (!chimed && t >= LABEL_AT) { chimed = true; sfx('chapter') }
       // The player's part is over: the stick goes with it (#playtest-weakspots #3: never drawn over a film it cannot steer).
       if (t >= PRE_S && introPlayable.value) introPlayable.value = false
       // What they say: the hero's cries, then the beast caller's two lines once he has landed.
@@ -764,9 +826,11 @@ export const runIntro = (next: GameMode | null = null): Promise<void> => new Pro
         play(m, cast, t, b.act, b.who)
       }
       // The picture holds the dragon and the hero on the ground, never one at the edge: no cut when the two arrive.
-      m.camShot = frameBoth(cast.hero, cast.dragon)
+      // (Held still once the wolf has him: he leaves the picture, the picture does not follow him.)
+      m.camShot = cast.camHold ?? frameBoth(cast.hero, cast.dragon)
       stepLeaps(m, cast, t)
       stepPack(m, cast, t, dt)
+      stepDrag(cast, t, dt)
       // …and the drake eases back to its place after a blow.
       if (cast.dragon.alive && cast.settle > 0) {
         const d = cast.dragon

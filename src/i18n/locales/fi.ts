@@ -166,6 +166,10 @@ export default {
     },
   },
   // ─── The intro (#130): its skip, and its narrator's name ───
+  chapter: {
+    prologue: "Prologi",
+    n: "Luku {n}"
+  },
   intro: {
     narrator: 'Kronikoitsija',
     skip: 'Ohita',
@@ -267,6 +271,7 @@ export default {
     potionStop: 'Juo terveysjuoma jatkaaksesi',
     rollStop: 'Väistä pois vaaravyöhykkeeltä!',
     rollStopKey: 'Välilyönti',
+    bagHintFirst: "Avaa laukkusi ja varusteesi muotokuvastasi!",
     bagHint: 'Avaa laukkusi ja varusteesi muotokuvastasi, aivan kuten kaupungissa!',
     bashStop: 'Pysäytä isku taidolla {skill}!',
     minimap: 'Kaupungin kartta: opettajat, kauppiaat, sepät ja parantajat',
@@ -302,7 +307,7 @@ export default {
     inventory: 'Laukku',
     journal: 'Päiväkirja'
   },
-  combat: {
+  combat: { guardBreak: "Suojaus murtui!", bruteTip: "Sen kilpi pysäyttää iskut edestä. Jatka lyömistä murtaaksesi sen, iske takaa tai tainnuta se!",
     dodge: 'Väistö',
     block: 'Torjuttu',
     immune: 'Immuuni'
@@ -451,7 +456,7 @@ export default {
     sealed: '{n} lisää avautuu demonikuninkaan jälkeen',
     met: 'Koulukuntia tavattu: {n}/{total}',
     pick: {
-      title: 'Valitse ensimmäinen taitosi',
+      title: "Valitse ilmainen oppitunti",
       lead: 'Se on ilmainen. Jokaisella näistä opettajista on oma tyylinsä, ja myöhemmin voit oppia kaikilta.',
       learn: 'Opi ilmaiseksi',
       go: 'Mene luo: {name}',
@@ -463,7 +468,7 @@ export default {
       }
     }
   },
-  celebrate: {
+  celebrate: { kept: "Ryöstöretket ovat ohi!",
     title: 'Luolat ovat vapaat!'
   },
   rebels: {
@@ -474,7 +479,7 @@ export default {
   },
   wanted: { title: "Etsintäkuulutettu" },
   tricks: { pot: "Kokin pata parantaa lauman. Vaienna ensin kokki!", lever: "Vipu! Vedä siitä, niin kivenlohkareet vyöryvät lauman päälle.", gallery: "Linkoilijat rakennustelineillä, ulottumattomissa! Katkaise köysipylväs, niin he putoavat." },
-  under: { hop: "Hyppää", hopStop: "Tynnyri edessä! Hyppää sen yli!", goal: { corridor: "Seuraa tunnelia ja sytytä hiillokset.", ride: "Nouse etumaiseen vaunuun ja paina Kyytiin!", cart: "Pidä kiinni! Nojaa vasemmalle tai oikealle valitaksesi raiteen seuraavalla vaihteella ja hyppää tynnyrien ja aukkojen yli.", stash: "Salakuljettajien kätkö. Varo painelaattaa!", thieves: "Varkaita! He haluavat kätkönsä takaisin. Torju heidät!", warden: "Poramaamyyrä! Väistä sen porat, vältä kivihäkki ja iske, kun se nousee esiin.", done: "Ulospääsy on auki." }, ride: "Kyytiin", toast: { drop: "Häkin lattia pettää: toinen luukku!", purse: "Salakuljettajien kukkaro: +{gold} kultaa", out: "Tunneli tulee ulos Sunfordin sepän alta." } },
+  under: { place: "Holvikellari", hop: "Hyppää", hopStop: "Tynnyri edessä! Hyppää sen yli!", goal: { corridor: "Seuraa tunnelia ja sytytä hiillokset.", ride: "Nouse etumaiseen vaunuun ja paina Kyytiin!", cart: "Pidä kiinni! Nojaa vasemmalle tai oikealle valitaksesi raiteen seuraavalla vaihteella ja hyppää tynnyrien ja aukkojen yli.", stash: "Salakuljettajien kätkö. Varo painelaattaa!", thieves: "Varkaita! He haluavat kätkönsä takaisin. Torju heidät!", warden: "Poramaamyyrä! Väistä sen porat, vältä kivihäkki ja iske, kun se nousee esiin.", done: "Ulospääsy on auki." }, ride: "Kyytiin", toast: { drop: "Häkin lattia pettää: toinen luukku!", purse: "Salakuljettajien kukkaro: +{gold} kultaa", out: "Tunneli tulee ulos Sunfordin sepän alta." } },
   tusker: { hint: "Houkuttele Tuskerin rynnäkkö lahoon pylvääseen!", crash: "Katto romahtaa kuninkaan niskaan!" },
   chase: {
     title: "Rosvoja tiellä!",
@@ -506,7 +511,7 @@ export default {
       purse: "Vartijoiden aarrearkku: +{gold} kultaa"
     }
   },
-  hoard: {
+  hoard: { under: "Salakuljettajien aarre",
     title: 'Kuninkaan aarre',
     lead: 'Valitse yksi varuste, jonka pidät.',
     best: 'Paras valinta',
@@ -6341,7 +6346,7 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Ryöstäjät… pohjoiseen…" } },
       woodsTrader: { hopOn: { 1: "Rosvoja, hyppää kyytiin!" }, thanks: { 1: "Pelastit henkeni, vaununi ja muulini! Tässä, tämä on kaikki mitä minulla on mukana." } },
-      hero: { cage: { 1: 'Huutaako joku apua?' }, hunt: { 1: 'Joku muukin metsästää tuota petoa.' }, levelUp: { 1: 'Vahvistuin!' }, king: { 1: "Hiisikuninkaan täytyy piileskellä täällä jossakin!" }, gnomes: { 1: "Ehkä voin auttaa joitakin kapinoivista kääpiöistä." }, introLeave: { 1: "Jätä minut rauhaan!" }, introHit: { 1: "Aaargh!" } },
+      hero: { follow: { 1: "Seuratkaa minua, jos haluatte kostaa!" }, bags: { 1: "Minun pitäisi katsoa laukkuihini. Ehkä siellä on jotain parempaa varustettavaksi." }, cage: { 1: 'Huutaako joku apua?' }, hunt: { 1: 'Joku muukin metsästää tuota petoa.' }, levelUp: { 1: 'Vahvistuin!' }, king: { 1: "Hiisikuninkaan täytyy piileskellä täällä jossakin!" }, gnomes: { 1: "Ehkä voin auttaa joitakin kapinoivista kääpiöistä." }, introLeave: { 1: "Jätä minut rauhaan!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Apua, joku!' }, clean: { 1: "Ei naarmuakaan! Ylpistelijä." }, tally: { 1: "Laskuviivoja. He ovat laskeneet karavaaneja." }, crown: { 1: "Kruunu! Rosvot siis palvelevat Hiisikuningasta." } },
       sbMasterSoulwarden: { help: { 1: 'Meidät kidnapattiin!' }, hit: { 1: "Au! Varo tynnyreitä!" }, trapdoor: { 1: "Lattialuukku vaunun alla. Niin he siis saivat meidät kiinni." } },
       sbMasterIronmonk: { help: { 1: 'Hirviöitä! Apua!' }, cart: { 1: "Pidä kiinni!" }, hoard: { 1: "Kaikki, mitä he varastavat, päätyy tänne alas." } },

@@ -14,7 +14,7 @@
     span.zone__slot(aria-hidden="true")
       GameIcon(name="map")
     span.zone__info
-      span.zone__name {{ t(`node.${hud.zoneKey}.name`) }}
+      span.zone__name {{ hud.zoneKey === 'undercroft' ? t('under.place') : t(`node.${hud.zoneKey}.name`) }}
       span.zone__level(v-if="!isTown") {{ t('hud.level', { n: hud.zoneLevel }) }}
       //- The colosseum's week (#10): its modifier, always on show.
       span.zone__mod(v-if="hud.zoneKey === 'arena' && hud.arenaMod" data-arena-mod) {{ t(`ladder.mod.${hud.arenaMod}`) }}

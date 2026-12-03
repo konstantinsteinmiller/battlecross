@@ -1,8 +1,9 @@
 <template lang="pug">
   div.assault(v-if="v.active" data-assault-hud :class="{ 'is-cut': v.phase === 'panorama' }")
-    //- The one skip button, top right under the menu buttons: the film in the panorama, the whole siege in the play.
-    div.assault__btn.assault__btn--skip
-      SkipButton(:data-assault-skip="v.phase === 'panorama' ? null : ''" :data-assault-skip-cut="v.phase === 'panorama' ? '' : null" @skip="v.phase === 'panorama' ? skipCut() : skipSiege()")
+    //- The skip, top right under the menu buttons: the panorama's film only. Once the hero has control it is gone: the
+    //- assault is the zone's set piece, not a film (#playtest-weakspots #10: a skip there skipped the towers and their bosses).
+    div.assault__btn.assault__btn--skip(v-if="v.phase === 'panorama'")
+      SkipButton(data-assault-skip-cut space @skip="skipCut()")
     //- The panorama: letterbox bars slide in, the skip button waits at the corner.
     div.assault__bar.assault__bar--top(aria-hidden="true")
     div.assault__bar.assault__bar--bottom(aria-hidden="true")
@@ -63,7 +64,6 @@ const hint = computed(() => {
   return ''
 })
 const skipCut = (): void => assaultActions.skipCut()
-const skipSiege = (): void => assaultActions.skipSiege()
 </script>
 
 <style scoped lang="sass">
@@ -216,6 +216,8 @@ const skipSiege = (): void => assaultActions.skipSiege()
 .assault__pip.is-down .assault__stone
   fill: var(--bc-off-lo)
 .assault__hint
+  // It says its piece, then steps back (#playtest-weakspots #5); a new hint is a new element and comes in whole.
+  animation: assault-step-back 0.6s ease 2s forwards
   position: absolute
   left: 50%
   bottom: calc(env(safe-area-inset-bottom, 0px) + clamp(5.5rem, 17vmin, 9rem))
@@ -249,4 +251,7 @@ const skipSiege = (): void => assaultActions.skipSiege()
     transition: none
   .assault__hint.is-urgent
     animation: none
+@keyframes assault-step-back
+  to
+    opacity: 0.4
 </style>

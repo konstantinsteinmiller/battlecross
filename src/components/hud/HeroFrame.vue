@@ -45,7 +45,8 @@
       div.bag-spot(v-if="hud.bagHint && spot" data-bag-spot aria-hidden="true")
         span.bag-spot__hole(:style="spot")
         span.bag-spot__text(ref="spotText")
-          | {{ hud.bagHintText ? t(hud.bagHintText, hud.bagHintArgs) : t('hud.bagHint') }}
+          //- "Just like in town" only once he has been to one (the Undercroft's lesson comes before Sunford).
+          | {{ hud.bagHintText ? t(hud.bagHintText, hud.bagHintArgs) : t(profile.world.cleared.includes('sunford') ? 'hud.bagHint' : 'hud.bagHintFirst') }}
           //- On a keyboard, the key that opens the same page (the layout's own letter).
           span.bag-spot__key(v-if="hud.device === 'mouse'")
             | {{ keyLine[0] }}

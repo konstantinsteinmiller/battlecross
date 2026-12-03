@@ -7,7 +7,7 @@ import { stepFallen } from '../sim/fallen'
 import { stepDig } from '../sim/digging'
 import { stepMule } from '../sim/roadStory'
 import { trackFtue } from '@/use/useAnalytics'
-import { AmbientLight, Color, Frustum, Matrix4, Scene, Sphere, Vector2, Vector3, Vector4, type Group, type InstancedMesh, type Line, type Material, type Mesh, type Object3D, type Points, type ShaderMaterial, type SkinnedMesh } from 'three'
+import { AmbientLight, Color, Frustum, Matrix4, Scene, Sphere, Vector2, Vector3, Vector4, type Group, type InstancedMesh, type Line, type Material, type Mesh, type Object3D, type Points, type ShaderMaterial, type SkinnedMesh, type WebGLRenderer } from 'three'
 import { ArenaCrowd } from '../gfx/arenaCrowd'
 import { ArenaWaveProps } from '../gfx/arenaWaveProps'
 import { nextMilestone, prizeOpen } from '../data/arena'
@@ -33,16 +33,18 @@ import { applyPlan, populateTown, populateZone, summonDragonAlly } from '../sim/
 import { arenaKinds, leaveLadder, leaveVisit } from '../sim/director'
 import { waveKind } from '../sim/arenaWaves'
 import type { ArenaMod } from '../arenaWeek'
-import { cellOf, hasLineOfSight, isSolidAt } from '../sim/grid'
+import { CELL, cellOf, hasLineOfSight, isSolidAt } from '../sim/grid'
 import { armBossCheckpoint } from '../sim/bossCheckpoint'
 import { preloadBossHead } from '../assets/bossHeads'
 import { castSkill, createHero, cycleTarget, orderAttack, orderMove, setStick, slotState, usePotion } from '../sim/hero'
 import { stepSim } from '../sim/step'
 import { giveReviveFlasks, grantXp, reviveHero } from '../sim/combat'
 import { generateArena, generateEncounter, generateZone, type ZonePlan } from '../sim/zoneGen'
-import { Sim } from '../sim/world'
+import { Sim, outOfReach } from '../sim/world'
 import { captureBaseline, restoreSim, snapshotSim, type SimBaseline, type SimSnapshot } from '../sim/snapshot'
 import type { DamageType, SimEvent, Unit } from '../sim/types'
+import { REBEL_KIND } from '../sim/rebelHurt'
+import { Xray } from '../gfx/xray'
 import { setCelMood, updateCelFrame, updateSeeThrough } from '../gfx/cel'
 import { fxLevel } from '../engine/effectsLadder'
 import { BAR_RANK, HealthBars, Markers, barBadge, makeBlobShadow, placeBlobShadow, type BarRank } from '../gfx/markers'
@@ -182,7 +184,7 @@ export interface ZoneSetup {
   /** The Hollows' chain gang of gnome diggers (#205): laid while the Goblin King lives. */
   rebels?: boolean
   /** The Hollows' celebration after the Goblin King's answer (#206): how many gnomes the hero freed. */
-  celebrate?: { freed: number }
+  celebrate?: { freed: number; kept?: boolean }
   /** The film between the first level and the Undercroft (roadmap #248, `sim/descent.ts`). */
   descent?: boolean
   /** The colosseum's weekly modifier (roadmap #10). */
@@ -300,6 +302,8 @@ const BAG_TIP = 'bagLesson'
 /** #224: after the bag lesson, walking the Hollows, the hero thinks aloud twice (once per save). */
 const MONO_TIP = 'hollowsMonologue'
 const MONO_LINES = ['dlg.bark.hero.king.1', 'dlg.bark.hero.gnomes.1'] as const
+/** The hero's thought, in his own voice, each time the bag lightbox comes up (the lesson and Weapony's "put it on"). */
+export const BAG_LINE = 'dlg.bark.hero.bags.1'
 const MONO_FIRST_S = 2
 const MONO_GAP_S = 5.5
 const BAG_HINT_AT_S = 10
@@ -356,6 +360,19 @@ const TALK_ZOOM_SOLO = 0.9
  *  same breakpoint): the camera leaves that part of the picture free. */
 const TALK_SIDE_MAX_H = 480
 
+/** The tip (in `profile.tips`) that the shield brute's way through has been told, and after how many stopped blows. */
+const BRUTE_TIP = 'bruteGuard'
+const BRUTE_LESSON_AT = 3
+
+/** The view's lean toward a boss: from how far (m), what share of the way, more when the boss is below the hero, and at most (m). */
+const BOSS_LEAN_R = 16
+const BOSS_LEAN_SHARE = 0.25
+const BOSS_LEAN_BELOW = 0.45
+const BOSS_LEAN_MAX = 3.2
+
+/** Seconds the freed gnomes' blows on one foe are summed into one number (#playtest-weakspots #12: their numbers buried the fight). */
+const GNOME_NUM_S = 0.9
+
 /** How an enemy's bar (and its target ring) is framed: by rank, a champion above an elite. */
 const barRank = (u: Unit): BarRank =>
   u.rank === 'boss' ? BAR_RANK.boss : u.champion ? BAR_RANK.champion : u.rank === 'elite' ? BAR_RANK.elite : u.rank === 'weak' ? BAR_RANK.minion : BAR_RANK.normal
@@ -409,6 +426,8 @@ export class ZoneMode implements GameMode {
   private orbs!: StackOrbs
   private critShakes = new ShakeBudget()
   private markers!: Markers
+  /** The hero, his foe, a boss and the nearest chest, seen through whatever covers them (#playtest-weakspots #5). */
+  private xray = new Xray()
   private bars!: HealthBars
   /** The ground's theme (the intro re-sets the haze for its pulled-back camera). */
   terrainTheme(): Terrain['theme'] { return this.terrain.theme }
@@ -527,6 +546,9 @@ export class ZoneMode implements GameMode {
   private truceWatch = { t: 0 }
   /** The opening fight's potion stop (#154): the world waits until the hero drinks. */
   private potionStop = false
+  /** The siege's allies under rings this frame (reused), and whether any ring is up. */
+  private allyMarks: Unit[] = []
+  private allyMarksOn = false
   /** The dodge lesson (tutorial level): seconds of the first boss charge's wind-up left before the world stops (-1: not running). */
   private dodgeT = -1
   /** The world waits for the dodge roll. */
@@ -669,7 +691,7 @@ export class ZoneMode implements GameMode {
     if (setup.kind === 'zone' && !setup.tutorial && !setup.assault && !setup.chase && !setup.celebrate && !setup.descent && !setup.undercroft) sim.pressure = newPressure(sessionPressure(), sessionRampPool())
     // An invaded zone or an encounter in its wilds (the afterplay): kills pay more, pylons and scars stand.
     if (setup.kind === 'zone' && setup.invaded) armInvasion(sim)
-    if (setup.kind === 'zone' && setup.celebrate) armCelebration(sim, { freed: setup.celebrate.freed })
+    if (setup.kind === 'zone' && setup.celebrate) armCelebration(sim, { freed: setup.celebrate.freed, kept: !!setup.celebrate.kept })
     else if (setup.kind === 'zone' && setup.descent) armDescent(sim)
     else if (setup.kind === 'zone' && setup.undercroft) armUndercroft(sim)
     else if (setup.kind === 'zone' && setup.assault) armAssault(sim, { low: m.low })
@@ -1445,7 +1467,9 @@ export class ZoneMode implements GameMode {
         case 'hit': {
           const y = e.h * 0.6
           const from = sim.get(e.src)
-          const mine = e.src === hero.id || from?.ownerId === hero.id
+          // A freed gnome fights beside him, but its blows are not his: one summed number now and then, no freeze, no shake (#playtest-weakspots #12).
+          const gnome = !!from && from.team === 0 && from.kind === REBEL_KIND
+          const mine = !gnome && (e.src === hero.id || from?.ownerId === hero.id)
           // The blow's way on the ground, from whoever dealt it: the impact is
           // thrown along it, and the body rocks (or falls) away from it.
           let bx = 0
@@ -1470,7 +1494,9 @@ export class ZoneMode implements GameMode {
           }
           const kind: TextKind = e.toHero ? 'hurt' : e.crit ? 'crit' : 'normal'
           // Every blow the hero deals or takes is counted; the minions' own are not.
-          if (e.toHero || mine || e.src === 0) pushHud({ t: 'num', x: e.x, y: e.h + 0.3, z: e.z, amount: e.amount, kind })
+          // (A tick with no source on one of his allies is its own slow fade, a spirit's or a summon's: no number, it was a steady stream of 2s.)
+          if (gnome) this.gnomeNum(e.tgt, e.amount, e.x, e.h + 0.3, e.z)
+          else if (e.toHero || mine || (e.src === 0 && !(e.dot && hit && hit.team === 0))) pushHud({ t: 'num', x: e.x, y: e.h + 0.3, z: e.z, amount: e.amount, kind })
           // A tick of damage over time is a number and a small mark: no freeze, no shake.
           if (e.dot) break
           if (e.toHero) {
@@ -1526,7 +1552,8 @@ export class ZoneMode implements GameMode {
         }
         case 'miss':
           pushHud({ t: 'word', x: e.x, y: e.h + 0.3, z: e.z, key: 'combat.' + e.why, kind: 'status' })
-          sfx(e.why === 'block' ? 'block' : 'dodge', this.pan(e.x))
+          sfx(e.why === 'block' ? 'block' : e.why === 'guardBreak' ? 'hitHeavy' : 'dodge', this.pan(e.x))
+          if (e.why === 'block') this.bruteLesson(e.tgt)
           break
         case 'heal':
           pushHud({ t: 'num', x: e.x, y: e.h + 0.3, z: e.z, amount: e.amount, kind: 'heal' })
@@ -1721,6 +1748,38 @@ export class ZoneMode implements GameMode {
       }
     }
     ev.length = 0
+    this.flushGnomeNums(false)
+  }
+
+  /**
+   * The shield brute's lesson (#playtest-weakspots #7), once per save: three of the hero's blows stopped by its shield in a row, and he
+   * is told how through (keep hitting and the guard breaks, strike from behind, or stun it).
+   */
+  private bruteBlocks = 0
+  private bruteLesson(tgt: number): void {
+    if (profile.tips[BRUTE_TIP]) return
+    const u = this.sim.get(tgt)
+    if (!u || u.kind !== 'shieldBrute') return
+    this.bruteBlocks++
+    if (this.bruteBlocks < BRUTE_LESSON_AT) return
+    markTip(BRUTE_TIP)
+    pushHud({ t: 'toast', key: 'combat.bruteTip' })
+  }
+
+  /** The freed gnomes' blows on one foe, summed until `GNOME_NUM_S` has passed since the first: one number for the lot. */
+  private gnomeNums = new Map<number, { amount: number; t: number; x: number; y: number; z: number }>()
+  private gnomeNum(tgt: number, amount: number, x: number, y: number, z: number): void {
+    const n = this.gnomeNums.get(tgt)
+    if (n) { n.amount += amount; n.x = x; n.y = y; n.z = z; return }
+    this.gnomeNums.set(tgt, { amount, t: this.sim.time, x, y, z })
+  }
+  private flushGnomeNums(all: boolean): void {
+    if (!this.gnomeNums.size) return
+    for (const [k, n] of this.gnomeNums) {
+      if (!all && this.sim.time - n.t < GNOME_NUM_S) continue
+      pushHud({ t: 'num', x: n.x, y: n.y, z: n.z, amount: Math.round(n.amount), kind: 'normal' })
+      this.gnomeNums.delete(k)
+    }
   }
 
   /**
@@ -2016,6 +2075,7 @@ export class ZoneMode implements GameMode {
     if (hint) {
       hud.bagHintText = hint.key
       hud.bagHintArgs = hint.args
+      if (!hud.bagHint) sayBark(this.sim.hero.unit.id, BAG_LINE)
       hud.bagHint = true
       this.weaponyHintT = 0
       return
@@ -2048,7 +2108,7 @@ export class ZoneMode implements GameMode {
     const foes = this.sim.units.some(e => e.alive && e.team === 1 && e.rank !== 'npc' && e.awake && Math.hypot(e.x - this.sim.hero.unit.x, e.z - this.sim.hero.unit.z) < BAG_CLEAR_R)
     if (foes) { hud.bagHint = false; if (this.bagShown) this.bagT = -1; return }
     this.bagT += dt
-    if (this.bagT >= BAG_HINT_AT_S && !this.bagShown) { this.bagShown = true; this.bagShownT = this.bagT; hud.bagHint = true; markTip(BAG_TIP) }
+    if (this.bagT >= BAG_HINT_AT_S && !this.bagShown) { this.bagShown = true; this.bagShownT = this.bagT; hud.bagHint = true; markTip(BAG_TIP); sayBark(this.sim.hero.unit.id, BAG_LINE) }
     if (this.bagShown && this.bagT >= this.bagShownT + BAG_HINT_FOR_S) { hud.bagHint = false; this.bagT = -1 }
   }
 
@@ -2355,7 +2415,10 @@ export class ZoneMode implements GameMode {
     const peek = peekOffset(dt, hx, hz)
     const shot = this.camShot ?? this.descentShot() ?? this.celebrateShot(dt) ?? this.assaultShot(hx, hz, dt) ?? this.chaseShot(dt) ?? this.helpShot(dt)
     if (shot) this.cam.follow(shot.x, shot.z, 0, 0, dt, groundAt(shot.x, shot.z))
-    else this.cam.follow(hx + this.talkDx * tk + peek.x, hz + this.talkDz * tk + peek.z, hero.vx, hero.vz, dt, groundAt(hx, hz))
+    else {
+      const lean = this.bossLean(hx, hz, dt, tk)
+      this.cam.follow(hx + this.talkDx * tk + peek.x + lean.x, hz + this.talkDz * tk + peek.z + lean.z, hero.vx, hero.vz, dt, groundAt(hx, hz))
+    }
     if (shot && !this.camShot) this.cam.zoom = this.sim.descent ? this.descentZoom : this.sim.celebrate ? this.celebrateZoom : this.sim.chase ? this.chaseZoom : this.helpShotT >= 0 ? HELP_SHOT_ZOOM : this.assaultZoom
     this.cam.update(dt)
     updateCelFrame(this.camera, this.cam.refDepth)
@@ -2443,6 +2506,14 @@ export class ZoneMode implements GameMode {
     const tgt = sim.live(sim.hero.order.targetId) ?? sim.live(this.hoverId)
     if (tgt && tgt.rank !== 'hero') this.markers.target(tgt.px + (tgt.x - tgt.px) * a, tgt.pz + (tgt.z - tgt.pz) * a, tgt.r, true, tgt.team === 1, tgt.team === 1 ? Math.max(0, barRank(tgt) - 1) as 0 | 1 | 2 | 3 : 0)
     else this.markers.target(0, 0, 1, false)
+    // The siege's storming party on green rings: they look like the goblins they storm (#playtest-weakspots #10).
+    const asl = sim.assault
+    if (asl && asl.phase !== 'panorama' && asl.phase !== 'done') {
+      this.allyMarks.length = 0
+      for (const r of asl.rebels) { const u = sim.get(r.unit); if (u && u.alive) this.allyMarks.push(u) }
+      this.markers.allies(this.allyMarks)
+      this.allyMarksOn = true
+    } else if (this.allyMarksOn) { this.allyMarks.length = 0; this.markers.allies(this.allyMarks); this.allyMarksOn = false }
     const i = this.input
     if (live && i.held && i.dragging && this.cam.screenToGround(i.ptrX, i.ptrY, ground)) {
       const snap = sim.live(this.hoverId)
@@ -2505,10 +2576,12 @@ export class ZoneMode implements GameMode {
       if (k > 0.3 && k < 0.36) this.vfx.levelUp(this.chest.root.position.x, this.chest.root.position.z)
     }
     this.ambient(fxDt)
+    this.markRotten(fxDt)
 
     const r = getRenderer()
     r.clear()
     r.render(this.scene, this.camera)
+    this.renderXray(r, tgt)
 
     // ── HUD ──
     if (this.project(hx, 1.6, hz, screen)) { hudLive.heroX = screen.x; hudLive.heroY = screen.y }
@@ -2528,6 +2601,100 @@ export class ZoneMode implements GameMode {
     hudLive.manaPotionCd = h.manaPotionCd
     hudLive.manaPotionCdMax = POTION_CD
     tickHud(dt)
+  }
+
+  /**
+   * The rotten pillars of Tusker's hall (#EXT-4) named by his hint, shown for what they are (#playtest-weakspots #9: nobody found
+   * one): while Tusker fights, a ring of crumbling amber opens round each one now and then, dust falling off it.
+   */
+  private rotT = 0
+  private markRotten(dt: number): void {
+    const sim = this.sim
+    if (!sim.walls.length) return
+    this.rotT -= dt
+    if (this.rotT > 0) return
+    this.rotT = 1.7
+    if (!sim.units.some(u => u.alive && u.awake && u.kind === 'tusker')) return
+    const w = sim.grid.w
+    for (const wall of sim.walls) {
+      if (wall.fx !== 'beam') continue
+      const k = wall.cells[0]
+      if (k === undefined) continue
+      const x = ((k % w) + 0.5) * CELL
+      const z = (Math.floor(k / w) + 0.5) * CELL
+      this.vfx.ring(x, z, 0.35, 1.5, '#d9963a', 0.75)
+      if (!this.low) this.vfx.particles.emit({ x, y: 2.6, z, vx: 0, vy: -0.4, vz: 0, color: '#b39a7a', size: 0.22, sizeEnd: 0.05, life: 1.1, gravity: 2 })
+    }
+  }
+
+  /**
+   * The lean toward a boss (#playtest-weakspots #5): with an awake boss (or an elite he is on) within `BOSS_LEAN_R`, the view's middle
+   * moves a share of the way from the hero toward it, at most `BOSS_LEAN_MAX`, and the most when the boss is below him (the skill bar's
+   * side); eased in and out. Not in a talk or while a lesson holds the scene (the view never moves under a lesson, #playtest-weakspots #3).
+   */
+  private leanX = 0
+  private leanZ = 0
+  private readonly leanOut = { x: 0, z: 0 }
+  private bossLean(hx: number, hz: number, dt: number, talk: number): { x: number; z: number } {
+    const sim = this.sim
+    let tx = 0
+    let tz = 0
+    const still = talk > 0.01 || this.potionStop || this.dodgeStop || this.bashStop || sim.ended || !sim.hero.unit.alive
+    if (!still) {
+      const on = sim.live(sim.hero.order.targetId)
+      let best: Unit | null = null
+      let bd = BOSS_LEAN_R
+      for (const u of sim.units) {
+        if (!u.alive || u.team !== 1 || !u.awake || outOfReach(u)) continue
+        if (u.rank !== 'boss' && !(u === on && (u.rank === 'elite' || u.champion))) continue
+        const d = Math.hypot(u.x - hx, u.z - hz)
+        if (d < bd) { bd = d; best = u }
+      }
+      if (best) {
+        const dx = best.x - hx
+        const dz = best.z - hz
+        // Below him (toward the camera) it leans further: that is where the skill bar covers the picture.
+        const k = dz > 0 ? BOSS_LEAN_BELOW : BOSS_LEAN_SHARE
+        tx = dx * k
+        tz = dz * k
+        const l = Math.hypot(tx, tz)
+        if (l > BOSS_LEAN_MAX) { tx *= BOSS_LEAN_MAX / l; tz *= BOSS_LEAN_MAX / l }
+      }
+    }
+    const e = 1 - Math.exp(-dt * 1.6)
+    this.leanX += (tx - this.leanX) * e
+    this.leanZ += (tz - this.leanZ) * e
+    this.leanOut.x = this.leanX
+    this.leanOut.z = this.leanZ
+    return this.leanOut
+  }
+
+  /**
+   * The silhouettes over the frame (#playtest-weakspots #5): the hero (gold), the foe he is on and every awake boss near (red),
+   * and the nearest closed chest (gold), wherever something stands between them and the camera. Not in a film.
+   */
+  private renderXray(r: WebGLRenderer, tgt: Unit | undefined): void {
+    const sim = this.sim
+    const x = this.xray
+    x.begin()
+    const film = !!(sim.celebrate || sim.descent || (sim.assault && sim.assault.phase === 'panorama') || this.camShot)
+    const hero = sim.hero?.unit
+    if (!film && hero?.alive) {
+      const hv = this.views.get(hero.id)
+      if (hv) x.add(hv.v.rig.root, 'ally')
+      if (tgt && tgt.alive && tgt.team === 1) {
+        const tv = this.views.get(tgt.id)
+        if (tv) x.add(tv.v.rig.root, 'foe')
+      }
+      for (const u of sim.units) {
+        if (!u.alive || u.rank !== 'boss' || !u.awake || u === tgt || Math.hypot(u.x - hero.x, u.z - hero.z) > 24) continue
+        const bv = this.views.get(u.id)
+        if (bv) x.add(bv.v.rig.root, 'foe')
+      }
+      const chest = this.props?.nearChest(hero.x, hero.z, 13)
+      if (chest) x.add(chest, 'ally')
+    }
+    x.render(r, this.camera)
   }
 
   /** What every unit is under, shown on its body (`Vfx.statusTells`), and the hero's footfalls. */
@@ -2698,7 +2865,8 @@ export class ZoneMode implements GameMode {
     hud.groupsTotal = sim.groups.length
     hud.wave = sim.wave.n
     hud.arenaMod = sim.arenaMod
-    hud.zoneKey = this.setup.siege ? 'bastion' : this.setup.zone ?? this.setup.town ?? 'arena'
+    // The descent and the Undercroft are staged on the Hollows' node, but they are not the Hollows (#playtest-weakspots #9).
+    hud.zoneKey = this.setup.siege ? 'bastion' : this.setup.undercroft || this.setup.descent ? 'undercroft' : this.setup.zone ?? this.setup.town ?? 'arena'
     hud.zoneLevel = sim.level
     if (sim.siege) this.syncSiege()
     if (sim.assault) this.syncAssault()
@@ -3014,6 +3182,7 @@ export class ZoneMode implements GameMode {
     const c = this.sim.celebrate!
     celebrateHud.active = true
     celebrateHud.title = c.t >= PARTY_TITLE_AT && c.t < PARTY_S - 2.5
+    celebrateHud.kept = !!c.kept
     celebrateHud.t01 = Math.min(1, c.t / PARTY_S)
   }
 
@@ -3264,6 +3433,7 @@ export class ZoneMode implements GameMode {
     this.vfx.dispose()
     this.orbs.dispose()
     this.markers.dispose()
+    this.xray.dispose()
     this.bars.dispose()
     this.walls.dispose()
     this.props?.dispose()

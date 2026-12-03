@@ -334,7 +334,7 @@ const VARY: ReadonlySet<SfxName> = new Set<SfxName>([
 ])
 
 /** The big stings: the music steps back under them (seconds). */
-const DUCK_FOR: Partial<Record<SfxName, number>> = { bossIntro: 1.8, levelUp: 1.6, chest: 1.2, deathBig: 1.2, lootEpic: 1.2, lootLegend: 1.9, crowdRoar: 2.2, arenaCall: 1.5, arenaTriumph: 1.8 }
+const DUCK_FOR: Partial<Record<SfxName, number>> = { chapter: 2.2, bossIntro: 1.8, levelUp: 1.6, chest: 1.2, deathBig: 1.2, lootEpic: 1.2, lootLegend: 1.9, crowdRoar: 2.2, arenaCall: 1.5, arenaTriumph: 1.8 }
 
 /** The loudest hits, trimmed 2–3 dB under the frequent ones. */
 const TRIM: Partial<Record<SfxName, number>> = {
@@ -356,7 +356,7 @@ const CAP = 22
 const CAP_WINDOW = 0.25
 const recent: number[] = []
 const NEVER_DROP: ReadonlySet<SfxName> = new Set<SfxName>([
-  'hurt', 'bossIntro', 'levelUp', 'denied', 'uiClick', 'uiOpen', 'uiClose', 'uiEquip', 'uiBuy', 'uiLearn', 'uiPoint',
+  'hurt', 'bossIntro', 'levelUp', 'chapter', 'denied', 'uiClick', 'uiOpen', 'uiClose', 'uiEquip', 'uiBuy', 'uiLearn', 'uiPoint',
   'uiChoice', 'forgeStrike', 'forgePerfect', 'forgeMiss', 'potion', 'chest', 'loot', 'lootRare', 'lootEpic', 'lootLegend', 'deathBig', 'overheat',
   // The cameo's few story beats (#210): rare, one of each, and the scene reads by them.
   'cameoLand', 'cameoRoar', 'cameoTower', 'cameoShield', 'cameoBreath',
@@ -1000,6 +1000,20 @@ const RECIPES: Record<SfxName, (pan: number, g: number) => void> = {
     burst({ dur: 0.16, vol: 0.16 * g, type: 'bandpass', f0: 500, f1: 1400, q: 1.4 })
     arp([D4, A4, D5, F5, A5, D6], 0.07, 'tri', 0.16 * g, 0.24, 0.1)
     bell(D6 + 12, 0.12 * g, 0.7, 0.55)
+  },
+  // A chapter opens (the title card on the black): a soft low swell, three struck bells climbing D major, and a high pair ringing
+  // out over a long room. Clean and short: no drum, no brass, nothing that could be a fight.
+  chapter: (_p, g) => {
+    space(0.55)
+    for (const n of [D4 - 12, A4 - 12, D4]) tone({ wave: 'sine', f0: midiHz(n), dur: 2.1, vol: 0.05 * g, attack: 0.5, vib: 2, vibRate: 4.6 })
+    tone({ wave: 'tri', f0: midiHz(D4 - 24), dur: 1.6, vol: 0.05 * g, attack: 0.3 })
+    bell(D5, 0.13 * g, 1.3, 0.04, -0.15)
+    bell(A5, 0.12 * g, 1.3, 0.2, 0.15)
+    bell(D6, 0.13 * g, 1.7, 0.38)
+    // The major third and the fifth on top, together: the lift.
+    bell(D6 + 4, 0.06 * g, 1.9, 0.62, -0.2)
+    bell(D6 + 7, 0.06 * g, 1.9, 0.62, 0.2)
+    burst({ dur: 1.2, vol: 0.03 * g, type: 'highpass', f0: 7000, attack: 0.4, at: 0.3 })
   },
   // The level-up fanfare: a timpani roll-up, a harp running up the chord, a string pad blooming under it, glockenspiel and bells on top.
   levelUp: (_p, g) => {

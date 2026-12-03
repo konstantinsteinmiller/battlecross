@@ -39,6 +39,8 @@ export interface CelebrationState {
   /** Shouts so far, and the clock of the next. */
   shouts: number
   next: number
+  /** The King kept his crown (a pact or a ransom): nobody shouts "No king!" or "Down with the king!", only "For freedom!". */
+  kept?: boolean
 }
 
 /** What a celebrant's unit is called in the rig tables. */
@@ -49,7 +51,7 @@ const SALT = 0x2f9be6a1
 /** How fast the dancers circle the fire (rad/s). */
 export const DANCE_SPEED = 0.55
 
-export const armCelebration = (sim: Sim, o: { freed?: number } = {}): void => {
+export const armCelebration = (sim: Sim, o: { freed?: number; kept?: boolean } = {}): void => {
   const rng = mulberry32((sim.seed ^ SALT) >>> 0)
   const F = PARTY_LAYOUT.fire
   const left: Record<PartyKind, number> = { goblin: PARTY_GOBLINS, dwarf: PARTY_DWARFS, gnome: partyGnomes(o.freed ?? 0) }
@@ -78,7 +80,7 @@ export const armCelebration = (sim: Sim, o: { freed?: number } = {}): void => {
     face(u, F.x, F.z)
     celebrants.push({ unit: u.id, kind, role, r, a, off: rng() * CHEER_EVERY, up: 0 })
   })
-  sim.celebrate = { t: 0, phase: 'play', outcome: '', celebrants, shouts: 0, next: SHOUT_FIRST }
+  sim.celebrate = { t: 0, phase: 'play', outcome: '', celebrants, shouts: 0, next: SHOUT_FIRST, kept: !!o.kept }
 }
 
 /** The cheer's envelope at clock `t` for a celebrant: 0 at rest, up and down once each period. */
@@ -133,7 +135,7 @@ export const stepCelebration = (sim: Sim, dt: number): void => {
     const who = c.shouts % 2 === 0 ? 'goblin' : 'gnome'
     const pool = c.celebrants.filter(p => p.kind === who)
     const p = pool[Math.floor(c.shouts / 2) % Math.max(1, pool.length)]
-    if (p) sim.emit({ t: 'bark', unit: p.unit, key: cryKey(who, CRIES[c.shouts % CRIES.length]!) })
+    if (p) sim.emit({ t: 'bark', unit: p.unit, key: cryKey(who, c.kept ? 'free' : CRIES[c.shouts % CRIES.length]!) })
     c.shouts++
   }
   if (c.t >= PARTY_S) { c.phase = 'done'; c.outcome = 'watched' }

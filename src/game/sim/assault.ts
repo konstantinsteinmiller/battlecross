@@ -585,6 +585,15 @@ const stepArchers = (sim: Sim, dt: number): void => {
   a.arrowT = 0.5 + ((Math.floor(sim.time * 10) * 2654435761) >>> 0) % 600 / 1000
   const live = a.towers.map((t, q) => ({ t, q })).filter(o => !o.t.down)
   if (!live.length) return
+  // A ram on its way (or at its blows): its own tower turns its bows on it, every other shot.
+  const ram = a.rams.find(r => r.riding && !a.towers[r.target]!.down)
+  if (ram && Math.floor(sim.time * 7) % 2 === 0) {
+    const tw = L.towers[ram.target]!
+    const j = (((Math.floor(sim.time * 13) * 2654435761) >>> 0) % 1000) / 1000
+    sim.emit({ t: 'assault', id: 'arrow', n: ram.target, x: tw.x, z: tw.z, tx: ram.x + (j - 0.5) * 1.6, tz: ram.z + (j - 0.5) * 2.2 })
+    a.arrowT *= 0.6
+    return
+  }
   const from = live[Math.floor(sim.time * 3) % live.length]!
   const hit = a.rebels.filter(r => r.mode === 'hack' || r.mode === 'run')
   const target = hit.length ? sim.get(hit[Math.floor(sim.time * 5) % hit.length]!.unit) : null

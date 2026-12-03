@@ -166,6 +166,10 @@ export default {
     },
   },
   // ─── The intro (#130): its skip, and its narrator's name ───
+  chapter: {
+    prologue: "Önsöz",
+    n: "{n}. Bölüm"
+  },
   intro: {
     narrator: 'Vakanüvis',
     skip: 'Geç',
@@ -267,6 +271,7 @@ export default {
     potionStop: 'Devam etmek için bir can iksiri iç',
     rollStop: 'Tehlike bölgesinden yuvarlanarak kaç!',
     rollStopKey: 'Boşluk',
+    bagHintFirst: "Çantanı ve teçhizatını portrenden aç!",
     bagHint: 'Çantanı ve teçhizatını portrenden aç, tıpkı şehirdeki gibi!',
     bashStop: 'Saldırıyı {skill} ile durdur!',
     minimap: 'Kasaba haritası: ustalar, tüccarlar, demirciler ve şifacılar',
@@ -302,7 +307,7 @@ export default {
     inventory: 'Çanta',
     journal: 'Günlük'
   },
-  combat: {
+  combat: { guardBreak: "Savunma kırıldı!", bruteTip: "Kalkanı önden gelen darbeleri durdurur. Kırmak için vurmaya devam et, arkadan vur ya da onu sersemlet!",
     dodge: 'Kaçındı',
     block: 'Blok',
     immune: 'Bağışık'
@@ -451,7 +456,7 @@ export default {
     sealed: '{n} tanesi daha iblis kralından sonra açılır',
     met: 'Tanışılan okullar: {n}/{total}',
     pick: {
-      title: 'İlk yeteneğini seç',
+      title: "Ücretsiz bir ders seç",
       lead: 'Bedava. Bu öğretmenlerin her birinin farklı bir tarzı var, sonra hepsinden öğrenebilirsin.',
       learn: 'Bedava öğren',
       go: '{name} yanına git',
@@ -463,7 +468,7 @@ export default {
       }
     }
   },
-  celebrate: {
+  celebrate: { kept: "Yağmalar sona erdi!",
     title: 'Mağaralar özgür!'
   },
   rebels: {
@@ -474,7 +479,7 @@ export default {
   },
   wanted: { title: "Aranıyor" },
   tricks: { pot: "Aşçının kazanı çeteyi iyileştiriyor. Önce aşçıyı sustur!", lever: "Bir kol! Çek, kayalar çetenin üstüne yuvarlansın.", gallery: "Askıdaki sapancılar ulaşılmaz! Onları düşürmek için ip direğini kes." },
-  under: { hop: "Zıpla", hopStop: "Önünde bir fıçı var! Üstünden zıpla!", goal: { corridor: "Tüneli izle ve mangalları yak.", ride: "Öndeki vagona bin ve Bin düğmesine bas!", cart: "Sıkı tutun! Bir sonraki makasta hattı seçmek için sola ya da sağa yaslan, fıçıların ve boşlukların üzerinden zıpla.", stash: "Kaçakçıların deposu. Basınç plakasına dikkat!", thieves: "Hırsızlar! Saklandıkları yeri geri istiyorlar. Onları püskürt!", warden: "Matkap Köstebeği! Matkaplarından kaç, taş kafese düşme ve yerden çıkınca vur.", done: "Çıkış yolu açık." }, ride: "Bin", toast: { drop: "Kafesin zemini çöküyor: ikinci tuzak kapağı!", purse: "Kaçakçıların kesesi: +{gold} altın", out: "Tünel, Sunford'daki demirci dükkânının altından çıkıyor." } },
+  under: { place: "Yeraltı Mahzeni", hop: "Zıpla", hopStop: "Önünde bir fıçı var! Üstünden zıpla!", goal: { corridor: "Tüneli izle ve mangalları yak.", ride: "Öndeki vagona bin ve Bin düğmesine bas!", cart: "Sıkı tutun! Bir sonraki makasta hattı seçmek için sola ya da sağa yaslan, fıçıların ve boşlukların üzerinden zıpla.", stash: "Kaçakçıların deposu. Basınç plakasına dikkat!", thieves: "Hırsızlar! Saklandıkları yeri geri istiyorlar. Onları püskürt!", warden: "Matkap Köstebeği! Matkaplarından kaç, taş kafese düşme ve yerden çıkınca vur.", done: "Çıkış yolu açık." }, ride: "Bin", toast: { drop: "Kafesin zemini çöküyor: ikinci tuzak kapağı!", purse: "Kaçakçıların kesesi: +{gold} altın", out: "Tünel, Sunford'daki demirci dükkânının altından çıkıyor." } },
   tusker: { hint: "Tusker’ın hücumunu çürük bir direğe çek!", crash: "Tavan Kral’ın üstüne çöküyor!" },
   chase: {
     title: "Yolda haydutlar!",
@@ -506,7 +511,7 @@ export default {
       purse: "Muhafızların sandığı: +{gold} altın"
     }
   },
-  hoard: {
+  hoard: { under: "Kaçakçıların hazinesi",
     title: 'Kralın hazinesi',
     lead: 'Saklamak için tek bir ekipman seç.',
     best: 'En uygunu',
@@ -6341,7 +6346,7 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Yağmacılar… kuzeye…" } },
       woodsTrader: { hopOn: { 1: "Haydutlar, atla!" }, thanks: { 1: "Hayatımı, arabamı ve katırımı kurtardın! Al, üzerimde olan her şey bu." } },
-      hero: { cage: { 1: 'Biri yardım için mi bağırıyor?' }, hunt: { 1: 'O canavarı başka biri de avlıyor.' }, levelUp: { 1: 'Güçlendim!' }, king: { 1: "Goblin Kral burada bir yerlerde saklanıyor olmalı!" }, gnomes: { 1: "Belki isyan eden cücelerden bazılarına yardım edebilirim." }, introLeave: { 1: "Beni rahat bırak!" }, introHit: { 1: "Aaargh!" } },
+      hero: { follow: { 1: "İntikam istiyorsanız, beni takip edin!" }, bags: { 1: "Çantalarıma bakmalıyım. Belki kuşanacak daha iyi bir şey vardır." }, cage: { 1: 'Biri yardım için mi bağırıyor?' }, hunt: { 1: 'O canavarı başka biri de avlıyor.' }, levelUp: { 1: 'Güçlendim!' }, king: { 1: "Goblin Kral burada bir yerlerde saklanıyor olmalı!" }, gnomes: { 1: "Belki isyan eden cücelerden bazılarına yardım edebilirim." }, introLeave: { 1: "Beni rahat bırak!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'İmdat, kimse yok mu!' }, clean: { 1: "Bir çizik bile yok! Gösteriş meraklısı." }, tally: { 1: "Sayım çizgileri. Kervanları sayıyorlarmış." }, crown: { 1: "Bir taç! Demek haydutlar Goblin Kralı'na hizmet ediyor." } },
       sbMasterSoulwarden: { help: { 1: 'Kaçırıldık!' }, hit: { 1: "Ay! Fıçılara dikkat!" }, trapdoor: { 1: "Bir arabanın altında gizli kapak. Demek bizi böyle yakaladılar." } },
       sbMasterIronmonk: { help: { 1: 'Canavarlar! İmdat!' }, cart: { 1: "Sıkı tutun!" }, hoard: { 1: "Çaldıkları her şey burada, aşağıda son buluyor." } },

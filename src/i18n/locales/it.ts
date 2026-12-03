@@ -166,6 +166,10 @@ export default {
     },
   },
   // ─── The intro (#130): its skip, and its narrator's name ───
+  chapter: {
+    prologue: "Prologo",
+    n: "Capitolo {n}"
+  },
   intro: {
     narrator: 'Il Cronista',
     skip: 'Salta',
@@ -267,6 +271,7 @@ export default {
     potionStop: 'Bevi una pozione di salute per continuare',
     rollStop: 'Schiva fuori dalla zona di pericolo!',
     rollStopKey: 'Spazio',
+    bagHintFirst: "Apri zaino ed equipaggiamento dal tuo ritratto!",
     bagHint: 'Apri zaino ed equipaggiamento dal tuo ritratto, proprio come in città!',
     bashStop: "Interrompi l'attacco con {skill}!",
     minimap: 'Mappa della città: maestri, mercanti, fabbri e guaritori',
@@ -302,7 +307,7 @@ export default {
     inventory: 'Borsa',
     journal: 'Diario'
   },
-  combat: {
+  combat: { guardBreak: "Guardia spezzata!", bruteTip: "Il suo scudo ferma i colpi frontali. Continua a colpire per spezzarlo, attaccalo alle spalle o stordiscilo!",
     dodge: 'Schivata',
     block: 'Parato',
     immune: 'Immune'
@@ -452,7 +457,7 @@ export default {
     sealed: 'Altre {n} si sbloccano dopo il re demone',
     met: 'Scuole incontrate: {n}/{total}',
     pick: {
-      title: 'Scegli la tua prima abilità',
+      title: "Scegli una lezione gratuita",
       lead: 'È gratis. Ognuno di questi maestri ha uno stile diverso e potrai imparare da tutti più avanti.',
       learn: 'Impara gratis',
       go: 'Vai da {name}',
@@ -464,7 +469,7 @@ export default {
       }
     }
   },
-  celebrate: {
+  celebrate: { kept: "Le razzie sono finite!",
     title: 'Le Grotte sono libere!'
   },
   rebels: {
@@ -475,7 +480,7 @@ export default {
   },
   wanted: { title: "Ricercato" },
   tricks: { pot: "Il pentolone del cuoco cura il branco. Zittisci prima il cuoco!", lever: "Una leva! Tirala per far rotolare i massi sul branco.", gallery: "Frombolieri sull’impalcatura, fuori portata! Taglia la corda del palo per farli cadere." },
-  under: { hop: "Salta", hopStop: "Un barile davanti! Saltalo!", goal: { corridor: "Segui il tunnel e accendi i bracieri.", ride: "Sali sul vagone di testa e premi Sali!", cart: "Tieniti forte! Inclinati a sinistra o a destra per scegliere il binario al prossimo scambio e salta botti e buchi.", stash: "Il nascondiglio dei contrabbandieri. Attento alla placca a pressione!", thieves: "Ladri! Rivogliono il loro nascondiglio. Respingili!", warden: "La talpa trivella! Schiva le sue trivelle, evita la gabbia di pietra e colpisci quando riemerge.", done: "La via d'uscita è aperta." }, ride: "Sali", toast: { drop: "Il pavimento della gabbia cede: una seconda botola!", purse: "La borsa dei contrabbandieri: +{gold} oro", out: "Il tunnel esce sotto la fucina di Sunford." } },
+  under: { place: "La Cripta", hop: "Salta", hopStop: "Un barile davanti! Saltalo!", goal: { corridor: "Segui il tunnel e accendi i bracieri.", ride: "Sali sul vagone di testa e premi Sali!", cart: "Tieniti forte! Inclinati a sinistra o a destra per scegliere il binario al prossimo scambio e salta botti e buchi.", stash: "Il nascondiglio dei contrabbandieri. Attento alla placca a pressione!", thieves: "Ladri! Rivogliono il loro nascondiglio. Respingili!", warden: "La talpa trivella! Schiva le sue trivelle, evita la gabbia di pietra e colpisci quando riemerge.", done: "La via d'uscita è aperta." }, ride: "Sali", toast: { drop: "Il pavimento della gabbia cede: una seconda botola!", purse: "La borsa dei contrabbandieri: +{gold} oro", out: "Il tunnel esce sotto la fucina di Sunford." } },
   tusker: { hint: "Attira la carica di Tusker contro un pilastro marcio!", crash: "Il soffitto crolla sul Re!" },
   chase: {
     title: "Banditi sulla strada!",
@@ -507,7 +512,7 @@ export default {
       purse: "Lo scrigno delle guardie: +{gold} oro"
     }
   },
-  hoard: {
+  hoard: { under: "Il tesoro dei contrabbandieri",
     title: 'Il tesoro del re',
     lead: 'Scegli un pezzo di equipaggiamento da tenere.',
     best: 'Il più adatto',
@@ -6421,7 +6426,7 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Predoni… a nord…" } },
       woodsTrader: { hopOn: { 1: "Banditi, salta su!" }, thanks: { 1: "Mi hai salvato la vita, il carro e il mulo! Tieni, è tutto quello che ho con me." } },
-      hero: { cage: { 1: 'Qualcuno sta gridando aiuto?' }, hunt: { 1: 'Qualcun altro sta dando la caccia a quella bestia.' }, levelUp: { 1: 'Sono diventato più forte!' }, king: { 1: "Il Re dei Goblin deve nascondersi qui da qualche parte!" }, gnomes: { 1: "Forse posso aiutare alcuni dei gnomi ribelli." }, introLeave: { 1: "Lasciami in pace!" }, introHit: { 1: "Aaargh!" } },
+      hero: { follow: { 1: "Seguitemi, se volete vendetta!" }, bags: { 1: "Dovrei controllare le borse. Forse c'è qualcosa di meglio da equipaggiare." }, cage: { 1: 'Qualcuno sta gridando aiuto?' }, hunt: { 1: 'Qualcun altro sta dando la caccia a quella bestia.' }, levelUp: { 1: 'Sono diventato più forte!' }, king: { 1: "Il Re dei Goblin deve nascondersi qui da qualche parte!" }, gnomes: { 1: "Forse posso aiutare alcuni dei gnomi ribelli." }, introLeave: { 1: "Lasciami in pace!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Aiuto, c’è qualcuno?' }, clean: { 1: "Nemmeno un graffio! Sbruffone." }, tally: { 1: "Tacche di conteggio. Contavano le carovane." }, crown: { 1: "Una corona! Quindi i banditi obbediscono al Re dei Goblin." } },
       sbMasterSoulwarden: { help: { 1: 'Siamo stati rapiti!' }, hit: { 1: "Ahi! Attento ai barili!" }, trapdoor: { 1: "Una botola sotto un carro. Ecco come ci hanno presi." } },
       sbMasterIronmonk: { help: { 1: 'Mostri! Aiuto!' }, cart: { 1: "Tieniti forte!" }, hoard: { 1: "Tutto ciò che rubano finisce quaggiù." } },

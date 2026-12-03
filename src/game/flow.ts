@@ -16,6 +16,7 @@ import { MENTOR_MET_TIP, MENTOR_NPC, MENTOR_SKILL, ROAD_NPCS } from './data/ment
 import type { ConversationDef } from './dialog/types'
 import { abortTalk, beginTalk, endTalk, conversationOf, decisionOf, talkCodeReady, talkResume, talkWaiting, type TalkStage } from './talk'
 import { loadTalk } from './talkLoader'
+import { chapterDue, playChapter } from './state/chapter'
 import {
   claimAfterplayDues, clearNode, flagSet, gainItem, grantXp, hasFlag, isFreshProfile, isNodeOpen, isNodeReachable, lifetimeXp, profile, saveProfile, totalAttrs,
   beginMapBeat, rescuesIn, storyArrive, storyMapBeat, storyZoneWon
@@ -264,9 +265,12 @@ export const buildAssaultPlace = (onProgress: (p01: number) => void): ReturnType
 let partyNext = false
 let partyThen: (() => void) | null = null
 let rebelsFreed = 0
+/** The Goblin King was answered and kept his crown (a pact or a ransom): the film after him does not cheer "No king!". */
+const kingKept = (): boolean => { const c = profile.quests.done.goblinKing; return !!c && c !== 'slay' }
+
 const partySetup = (): ZoneSetup => ({
   kind: 'zone', zone: 'hollows', theme: ZONES.woods.theme, seed: hashSeed('party', profile.stats.runs), level: visitLevel(ZONES.hollows, profile.level),
-  difficulty: 1, celebrate: { freed: rebelsFreed }, flags: flagSet()
+  difficulty: 1, celebrate: { freed: rebelsFreed, kept: kingKept() }, flags: flagSet()
 })
 
 /** Build the celebration without showing it (the recorder and the browser probes cut to it). */
@@ -386,6 +390,8 @@ export const finishUndercroft = async (how: 'won' | 'skipped'): Promise<void> =>
     const picks = kingHoardPicks({ level: profile.level, attrs: totalAttrs(), equipped: profile.inv.equipped, owned: [...profile.inv.items], ups: profile.inv.upgrades })
     if (picks.length) {
       hoard.picks = picks
+      // The Bore Mole's room holds the smugglers' stash: its title says so (#playtest-weakspots #9).
+      hoard.under = true
       hoardOnClaim = (id) => { gainItem(id); saveProfile(); void out() }
       flow.modal = 'kingHoard'
       return
@@ -658,7 +664,13 @@ const buildZone = async (node: NodeId, onProgress: (p01: number) => void, encoun
     onPause: () => { if (!flow.modal && !flow.talk && !flow.loading && flow.screen !== 'map') flow.modal = 'pause' },
     onPanel: openPanel,
     menuOpen: () => !!flow.talk || !!flow.modal,
-    onFinaleWon: () => { noteRebels(); return offerKingHoard() }
+    onFinaleWon: () => {
+      noteRebels()
+      if (!offerKingHoard()) return false
+      // No hoard window went up (none due, or nothing left to offer): the decision now. Else it follows the hoard's pick.
+      if (flow.modal !== 'kingHoard') offerFieldDecision()
+      return true
+    }
   }, p => onProgress(p * 0.82), saved?.resume)
   performance.mark('zone:compile-start')
   await precompile(mode, f => onProgress(0.82 + f * 0.12))
@@ -867,6 +879,8 @@ export const travel = async (node: NodeId): Promise<void> => {
     if (offer) { flow.arenaOffer = offer; flow.modal = 'arenaStart'; return }
   }
   if (node === 'arena' && arenaStartPick === 0) arenaStartPick = 1
+  // Chapter 4 opens before the first steps into the Demon King's seat.
+  if (node === 'fortress' && chapterDue(4) && !(profile.world.visits.fortress ?? 0) && !PREVIEW_ON) await playChapter(4)
   flow.loading = true
   flow.loadProgress = 0
   flow.loadingNode = node
@@ -1224,8 +1238,11 @@ export const bankVisit = async (outcome: 'victory' | 'defeat' | 'retreat', node:
   let firstClear = false
   const unlocked: NodeId[] = []
   if (outcome === 'victory' && !encounter) {
-    const before = new Set(Object.keys(NODE_BY_ID).filter(n => isNodeOpen(n as NodeId)))
+    const before = fieldOpenBefore ?? new Set(Object.keys(NODE_BY_ID).filter(n => isNodeOpen(n as NodeId)))
+    fieldOpenBefore = null
     firstClear = clearNode(node)
+    // Chapter 1 opens as the first level is left, Chapter 3 as the Outskirts' warlord is beaten (their results closed).
+    chapterAfter = firstClear && node === TUTORIAL_NODE ? 1 : firstClear && node === 'outskirts' ? 3 : 0
     // An invaded zone's first win (afterplay §4): the next one in the
     // invasion's order opens; on the result screen it is a first clear.
     // Every invaded clear brings the siege bell nearer (§8.4).
@@ -1239,7 +1256,8 @@ export const bankVisit = async (outcome: 'victory' | 'defeat' | 'retreat', node:
     profile.questsDone++
     // A finale that carries a quest brings its decision (once).
     const q = questOfNode(node)
-    if (q && !profile.quests.done[q.id]) flow.quest = q.id
+    if (q && (!profile.quests.done[q.id] || fieldAnswered === q.id)) flow.quest = q.id
+    fieldAnswered = ''
     // The afterplay (the Breaking): the zone is purged, whoever was held on
     // its road goes to the fort, and the story moves on.
     if (node in ZONES) {
@@ -1303,7 +1321,8 @@ let leaving = false
 export const leaveResults = async (): Promise<void> => {
   if (leaving) return
   const decisionNext = !!flow.quest && !profile.quests.done[flow.quest]
-  await adBreak(decisionNext)
+  // (Answered on the field: the film and the Colosseum follow, and no ad comes between them and the answer.)
+  await adBreak(!!flow.quest)
   // The conversations' code is a lazy chunk (roadmap #142), long since loaded
   // on the idle queue as a rule.
   if (decisionNext) await loadTalk().catch(() => {})
@@ -1429,6 +1448,15 @@ export const finishCelebration = (): void => {
 }
 
 /** Past the results (and the decision): the celebration once, the ending once, else the map. */
+/** A chapter that opens as this visit's results close (set by `finishVisit` on a first clear): 1 the first level, 3 the Outskirts. */
+let chapterAfter = 0
+
+/** Show chapter `n`'s card (once per save), then go on. */
+const chapterThen = (n: number, then: () => void): void => {
+  if (!chapterDue(n) || PREVIEW_ON) { then(); return }
+  void playChapter(n).then(then)
+}
+
 export const afterVisit = (): void => {
   // The Goblin King's answer opens the colosseum (#201): said once, right here.
   const kingAnswered = flow.quest === 'goblinKing'
@@ -1436,7 +1464,12 @@ export const afterVisit = (): void => {
   // Back from an encounter: on the map, where he was walking.
   flow.encounter = null
   // The Hollows celebrate (#206), once, before anything else follows.
-  if (partyDue(kingAnswered, !!profile.tips[PARTY_TIP]) && !PREVIEW_ON) { void startCelebration(() => afterKing(kingAnswered)); return }
+  // …and Chapter 2 opens as it ends.
+  if (partyDue(kingAnswered, !!profile.tips[PARTY_TIP]) && !PREVIEW_ON) { void startCelebration(() => chapterThen(2, () => afterKing(kingAnswered))); return }
+  // The first level left, or the Outskirts' warlord beaten: their chapter opens first.
+  const ch = chapterAfter
+  chapterAfter = 0
+  if (ch) { chapterThen(ch, () => afterKing(kingAnswered)); return }
   afterKing(kingAnswered)
 }
 
@@ -1462,7 +1495,7 @@ const afterKing = (kingAnswered: boolean): void => {
 export const KING_HOARD_TIP = 'kingHoard'
 
 /** The three cards on offer (set while the window is up). */
-export const hoard = reactive({ picks: [] as HoardPick[] })
+export const hoard = reactive({ picks: [] as HoardPick[], under: false })
 
 /** Is the first-clear hoard due? The Goblin King's own finale, the first time, in the old world. */
 const hoardDue = (mode: ZoneMode): boolean =>
@@ -1481,6 +1514,7 @@ export const offerKingHoard = (): boolean => {
   // Nothing left to offer (a hero who owns the whole early game): the chest pays as it always did.
   if (!picks.length) return true
   hoard.picks = picks
+  hoard.under = false
   flow.modal = 'kingHoard'
   return true
 }
@@ -1502,6 +1536,44 @@ export const claimKingHoard = (id: string): void => {
   markTip(KING_HOARD_TIP)
   hoard.picks = []
   flow.modal = ''
+  offerFieldDecision()
+}
+
+// ─── A finale's decision on the field (#playtest-weakspots #11) ─────────────
+
+/** The quests whose decision is made where the finale fell, with the foe still in the picture, before the Victory panel. */
+const FIELD_DECISIONS: ReadonlySet<string> = new Set(['goblinKing'])
+
+/** The quest answered on the field in this visit (its result screen and its Continue know it was answered here). */
+let fieldAnswered = ''
+/** The places that were open before that answer (an answer can open one: the result screen still lists it as new). */
+let fieldOpenBefore: Set<string> | null = null
+/** A field decision's talk is open (its end leaves the hero on the field, not on the map). */
+let fieldTalk = false
+
+/** Is a field decision due now? The visit's own finale, won, in the old world, its quest not yet answered. */
+const fieldDecisionDue = (mode: ZoneMode): string => {
+  const q = questOfNode(flow.node)
+  if (!q || !FIELD_DECISIONS.has(q.id) || profile.quests.done[q.id]) return ''
+  if (flow.encounter || mode.setup.invaded || mode.sim.ended !== 'victory' || !mode.sim.hero.unit.alive) return ''
+  return q.id
+}
+
+/** The hoard is closed (or was never due): the King's answer, right here (the talk's code may still be on its way). */
+export const offerFieldDecision = (): void => {
+  const mode = app.mode instanceof ZoneMode ? app.mode : null
+  if (!mode) return
+  const id = fieldDecisionDue(mode)
+  if (!id) return
+  const go = (): void => {
+    if (app.mode !== mode || flow.loading || flow.modal || flow.talk || !fieldDecisionDue(mode)) return
+    fieldOpenBefore = new Set(Object.keys(NODE_BY_ID).filter(n => isNodeOpen(n as NodeId)))
+    fieldAnswered = id
+    fieldTalk = true
+    if (!startDecision(id)) { fieldAnswered = ''; fieldOpenBefore = null; fieldTalk = false }
+  }
+  if (talkCodeReady()) go()
+  else void loadTalk().then(go, () => {})
 }
 
 /** The colosseum-unlocked window (#201): to the colosseum, into the Woods, or (not offered) the map. */
@@ -1647,7 +1719,7 @@ const startTalk = (kind: Exclude<Talk, ''>, conv: ConversationDef, stage: TalkSt
       lesson.free = ''
       flow.talk = ''
       liveZone()?.setTalk(false)
-      if (kind === 'decision') afterVisit()
+      if (kind === 'decision') { if (fieldTalk) fieldTalk = false; else afterVisit() }
       else flow.npc = null
       // The next beat of the story, if one is waiting on the map.
       if (kind === 'map') playMapBeat()
@@ -1782,6 +1854,7 @@ export const closeModal = (): void => {
 watch(() => flow.loading, (on) => {
   if (!on || !flow.talk) return
   abortTalk()
+  fieldTalk = false
   lesson.free = ''
   lesson.camp = false
   flow.talk = ''

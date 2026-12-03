@@ -115,7 +115,7 @@ const layoutOf = (): AssaultLayout => {
     towers,
     catapults,
     ram: { x: mid(17), z: mid(25), cells: [] },
-    rams: [{ x: mid(17), z: mid(25) }, { x: towers[1]!.foot.x, z: towers[1]!.foot.z + 5 }],
+    rams: [{ x: mid(15.4), z: mid(22.5) }, { x: towers[1]!.foot.x, z: towers[1]!.foot.z + 5 }],
     start: { x: mid(17), z: mid(29) },
     mouth: { x: ((MOUTH_I0 + MOUTH_I1 + 1) / 2) * CELL, z: mid(MOUTH_J0 + 1) },
     wallZ: (PAL_J + 0.5) * CELL,

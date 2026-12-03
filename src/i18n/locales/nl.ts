@@ -166,6 +166,10 @@ export default {
     },
   },
   // ─── The intro (#130): its skip, and its narrator's name ───
+  chapter: {
+    prologue: "Proloog",
+    n: "Hoofdstuk {n}"
+  },
   intro: {
     narrator: 'De Kroniekschrijver',
     skip: 'Overslaan',
@@ -267,6 +271,7 @@ export default {
     potionStop: 'Drink een genezingsdrankje om verder te gaan',
     rollStop: 'Rol weg uit de gevarenzone!',
     rollStopKey: 'Spatiebalk',
+    bagHintFirst: "Open je tas en uitrusting via je portret!",
     bagHint: 'Open je tas en uitrusting via je portret, net als in de stad!',
     bashStop: 'Stop de aanval met {skill}!',
     minimap: 'Stadskaart: leraren, handelaars, smeden en genezers',
@@ -302,7 +307,7 @@ export default {
     inventory: 'Tas',
     journal: 'Dagboek'
   },
-  combat: {
+  combat: { guardBreak: "Dekking gebroken!", bruteTip: "Zijn schild houdt klappen van voren tegen. Blijf slaan om het te breken, sla van achteren of verdoof hem!",
     dodge: 'Ontweken',
     block: 'Geblokt',
     immune: 'Immuun'
@@ -452,7 +457,7 @@ export default {
     sealed: 'Nog {n} ontgrendelen na de demonenkoning',
     met: 'Scholen ontmoet: {n}/{total}',
     pick: {
-      title: 'Kies je eerste vaardigheid',
+      title: "Kies een gratis les",
       lead: 'Het is gratis. Elk van deze leraren heeft een andere stijl, en later kun je van allemaal leren.',
       learn: 'Gratis leren',
       go: 'Ga naar {name}',
@@ -464,7 +469,7 @@ export default {
       }
     }
   },
-  celebrate: {
+  celebrate: { kept: "De rooftochten zijn voorbij!",
     title: 'De Holen zijn vrij!'
   },
   rebels: {
@@ -475,7 +480,7 @@ export default {
   },
   wanted: { title: "Gezocht" },
   tricks: { pot: "De pot van de kok geneest de bende. Breng eerst de kok tot zwijgen!", lever: "Een hendel! Trek eraan en de rotsblokken rollen op de bende af.", gallery: "Slingeraars op de steiger, buiten bereik! Kap de touwpaal door en ze storten neer." },
-  under: { hop: "Spring", hopStop: "Een ton vooruit! Spring eroverheen!", goal: { corridor: "Volg de tunnel en steek de vuurschalen aan.", ride: "Stap in de voorste kar en druk op Rijden!", cart: "Hou je vast! Leun naar links of rechts om bij de volgende wissel een spoor te kiezen, en spring over tonnen en gaten.", stash: "De schuilplaats van de smokkelaars. Pas op voor de drukplaat!", thieves: "Dieven! Ze willen hun schuilplaats terug. Sla ze af!", warden: "De boormol! Ontwijk zijn boren, blijf uit de stenen kooi en sla toe als hij boven komt.", done: "De uitgang is open." }, ride: "Rijden", toast: { drop: "De vloer van de kooi geeft mee: een tweede valluik!", purse: "De buidel van de smokkelaars: +{gold} goud", out: "De tunnel komt uit onder de smederij in Sunford." } },
+  under: { place: "Het Ondergewelf", hop: "Spring", hopStop: "Een ton vooruit! Spring eroverheen!", goal: { corridor: "Volg de tunnel en steek de vuurschalen aan.", ride: "Stap in de voorste kar en druk op Rijden!", cart: "Hou je vast! Leun naar links of rechts om bij de volgende wissel een spoor te kiezen, en spring over tonnen en gaten.", stash: "De schuilplaats van de smokkelaars. Pas op voor de drukplaat!", thieves: "Dieven! Ze willen hun schuilplaats terug. Sla ze af!", warden: "De boormol! Ontwijk zijn boren, blijf uit de stenen kooi en sla toe als hij boven komt.", done: "De uitgang is open." }, ride: "Rijden", toast: { drop: "De vloer van de kooi geeft mee: een tweede valluik!", purse: "De buidel van de smokkelaars: +{gold} goud", out: "De tunnel komt uit onder de smederij in Sunford." } },
   tusker: { hint: "Lok Tuskers aanval in een verrotte pilaar!", crash: "Het plafond stort op de Koning neer!" },
   chase: {
     title: "Bandieten op de weg!",
@@ -507,7 +512,7 @@ export default {
       purse: "De kist van de wachters: +{gold} goud"
     }
   },
-  hoard: {
+  hoard: { under: "De schat van de smokkelaars",
     title: 'De schat van de koning',
     lead: 'Kies één uitrustingsstuk om te houden.',
     best: 'Beste keuze',
@@ -6352,7 +6357,7 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Rovers… noorden…" } },
       woodsTrader: { hopOn: { 1: "Bandieten, spring erop!" }, thanks: { 1: "Je hebt mijn leven gered, mijn wagen en mijn muilezel! Hier, meer heb ik niet bij me." } },
-      hero: { cage: { 1: 'Schreeuwt daar iemand om hulp?' }, hunt: { 1: 'Iemand anders jaagt ook op dat beest.' }, levelUp: { 1: 'Ik ben sterker geworden!' }, king: { 1: "De Goblinkoning moet zich hier ergens verstoppen!" }, gnomes: { 1: "Misschien kan ik een paar van de opstandige gnomen helpen." }, introLeave: { 1: "Laat me met rust!" }, introHit: { 1: "Aaargh!" } },
+      hero: { follow: { 1: "Volg mij, als jullie wraak willen!" }, bags: { 1: "Ik moet even in mijn tassen kijken. Misschien zit er iets beters in om aan te trekken." }, cage: { 1: 'Schreeuwt daar iemand om hulp?' }, hunt: { 1: 'Iemand anders jaagt ook op dat beest.' }, levelUp: { 1: 'Ik ben sterker geworden!' }, king: { 1: "De Goblinkoning moet zich hier ergens verstoppen!" }, gnomes: { 1: "Misschien kan ik een paar van de opstandige gnomen helpen." }, introLeave: { 1: "Laat me met rust!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Help, is daar iemand!' }, clean: { 1: "Geen schrammetje! Opschepper." }, tally: { 1: "Turfstreepjes. Ze hebben karavanen geteld." }, crown: { 1: "Een kroon! Dus de bandieten gehoorzamen de Goblinkoning." } },
       sbMasterSoulwarden: { help: { 1: 'We zijn ontvoerd!' }, hit: { 1: "Au! Pas op voor de vaten!" }, trapdoor: { 1: "Een valluik onder een wagen. Zo hebben ze ons dus gevangen." } },
       sbMasterIronmonk: { help: { 1: 'Monsters! Help!' }, cart: { 1: "Hou je vast!" }, hoard: { 1: "Alles wat ze stelen, belandt hier beneden." } },

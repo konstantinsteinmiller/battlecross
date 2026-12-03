@@ -42,12 +42,30 @@ export const rollMimics = (sim: Sim, zone: string): void => {
 
 export const mimicable = (c: ChestState): boolean => !NEVER.has(c.role) && !c.special
 
+/** How near (m) a shield brute, an elite or a boss may stand to a chest for the owed mimic to hide in it, and how near the hero comes
+ *  before the chest gives itself away (it breathes and its lid twitches: `gfx/levelProps.ts`). */
+export const MIMIC_CLEAR_R = 11
+export const MIMIC_TELL_R = 3.2
+
+/** Would this chest be the mimic, were it opened now? One is owed, it may hide in it, and no brute, elite or boss stands near. */
+export const mimicWaits = (sim: Sim, c: ChestState): boolean => {
+  if (sim.mimicLeft <= 0 || !mimicable(c) || c.state !== 'closed') return false
+  for (const u of sim.units) {
+    if (!u.alive || u.team !== 1 || u.rank === 'npc') continue
+    if (u.kind !== 'shieldBrute' && u.rank !== 'boss' && u.rank !== 'elite' && !u.champion) continue
+    if (Math.hypot(u.x - c.x, u.z - c.z) < MIMIC_CLEAR_R) return false
+  }
+  return true
+}
+
 /**
  * The lid has lifted on `c`: if a mimic is owed, it springs out instead of the loot. Returns true when it did (the caller then
  * pays nothing).
  */
 export const maybeMimic = (sim: Sim, c: ChestState): boolean => {
   if (sim.mimicLeft <= 0 || !mimicable(c)) return false
+  // (The chest's lid is already lifting: `closed` is past. The rest of `mimicWaits` is asked as it was a moment ago.)
+  if (!mimicWaits(sim, { ...c, state: 'closed' })) return false
   const hero = sim.hero.unit
   const u = spawnEnemy(sim, 'mimic', c.x, c.z, -1)
   if (!u) return false

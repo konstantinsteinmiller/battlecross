@@ -212,6 +212,8 @@ export interface Unit {
   npc?: string
   /** Fortitude / fatal-save style internal cooldowns, by name. */
   icd: Record<string, number>
+  /** A shield brute's guard meter (#playtest-weakspots #7): the blows its shield has stopped in a row. */
+  guard?: number
   /** An optional champion: an elite levels above the zone (its bar is framed). */
   champion?: boolean
   /** Stands where it was put whatever pushes it (a demon pylon): bodies walk round it. */
@@ -417,7 +419,7 @@ export type SimEvent =
   | { t: 'hit'; src: number; tgt: number; x: number; z: number; h: number; amount: number; crit: boolean; type: DamageType; heavy: boolean; toHero: boolean; killed: boolean; dot: boolean
     /** The skill it came from ('' for an attack, an ability, a reflection). */
     skill?: string }
-  | { t: 'miss'; tgt: number; x: number; z: number; h: number; why: 'dodge' | 'block' | 'immune' }
+  | { t: 'miss'; tgt: number; x: number; z: number; h: number; why: 'dodge' | 'block' | 'immune' | 'guardBreak' }
   | { t: 'heal'; tgt: number; x: number; z: number; h: number; amount: number }
   | { t: 'mana'; tgt: number; x: number; z: number; h: number; amount: number }
   | { t: 'status'; tgt: number; id: StatusId; x: number; z: number; h: number }

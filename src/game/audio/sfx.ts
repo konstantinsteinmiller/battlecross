@@ -44,6 +44,8 @@ export type SfxName =
   | 'batScreech' | 'batFlutter' | 'cartClack' | 'cartLand'
   // The caravan's mule on the first level's road (#254): one bray at the hero
   | 'muleBray'
+  // A chapter's title card on the black ("Prologue", "Chapter 1" …): one clean, short chime
+  | 'chapter'
   | 'denied' | 'uiClick' | 'uiOpen' | 'uiClose' | 'uiEquip' | 'uiBuy' | 'uiLearn' | 'uiPoint' | 'uiChoice' | 'mapMove'
 
 export const SFX_NAMES: readonly SfxName[] = [
@@ -61,7 +63,8 @@ export const SFX_NAMES: readonly SfxName[] = [
   'cameoBreath', 'cameoLash',
   'mimicBurst', 'mimicHop', 'mimicChomp', 'mimicLeap', 'mimicLid',
   'batScreech', 'batFlutter', 'cartClack', 'cartLand',
-  'muleBray'
+  'muleBray',
+  'chapter'
 ]
 
 type Player = (name: SfxName, pan: number, gain: number, muffle: number) => void

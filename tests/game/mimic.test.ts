@@ -8,7 +8,7 @@ import { startAttrs } from '@/game/data/attributes'
 import { ZONES } from '@/game/data/zones'
 import { finishOpen } from '@/game/sim/interact'
 import { spawnEnemy } from '@/game/sim/spawn'
-import { mimicCount, mimicable } from '@/game/sim/mimic'
+import { mimicCount, mimicable, mimicWaits } from '@/game/sim/mimic'
 
 /** #225: the first ordinary chest opened is a mimic; it pays the chest's loot when it falls. */
 
@@ -33,7 +33,8 @@ describe('the mimic (#225)', () => {
 
   it('the first ordinary chest opened springs alive, and pays its loot when the mimic falls', () => {
     const { sim, plan } = scene()
-    const c = sim.chests.find(q => mimicable(q) && q.state === 'closed')
+    // (One with no brute, elite or boss near it: a mimic never springs beside them, #playtest-weakspots #7.)
+    const c = sim.chests.find(q => mimicWaits(sim, q))
     expect(c).toBeDefined()
     expect(sim.mimicLeft).toBe(1)
     const h = sim.hero
@@ -66,6 +67,13 @@ describe('the mimic (#225)', () => {
     stepSim(sim, plan, DT)
     expect(sim.mimics[0]!.paid).toBe(true)
     expect(c!.state).toBe('open')
+  })
+
+  it('every Hollows map has a chest a mimic can spring from, with no brute or boss beside it', () => {
+    for (const seed of [3, 7, 11, 19, 23, 42]) {
+      const { sim } = scene(seed)
+      expect(sim.chests.some(q => mimicWaits(sim, q))).toBe(true)
+    }
   })
 
   it('the cage, the finale and the tutorial chests are never mimics', () => {

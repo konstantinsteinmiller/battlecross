@@ -166,6 +166,10 @@ export default {
     },
   },
   // ─── The intro (#130): its skip, and its narrator's name ───
+  chapter: {
+    prologue: "프롤로그",
+    n: "제{n}장"
+  },
   intro: {
     narrator: '이야기꾼',
     skip: '건너뛰기',
@@ -267,6 +271,7 @@ export default {
     potionStop: '계속하려면 체력 물약을 마시세요',
     rollStop: '위험 구역에서 구르며 벗어나세요!',
     rollStopKey: '스페이스',
+    bagHintFirst: "초상화로 가방과 장비를 열 수 있어요!",
     bagHint: '마을에서처럼 초상화로 가방과 장비를 열 수 있어요!',
     bashStop: '{skill}(으)로 공격을 끊어라!',
     minimap: '마을 지도: 스승, 상인, 대장장이, 치유사',
@@ -302,7 +307,7 @@ export default {
     inventory: '가방',
     journal: '일지'
   },
-  combat: {
+  combat: { guardBreak: "방어 붕괴!", bruteTip: "방패가 정면 공격을 막아요. 계속 때려서 부수거나, 뒤에서 치거나, 기절시키세요!",
     dodge: '회피',
     block: '막음',
     immune: '면역'
@@ -451,7 +456,7 @@ export default {
     sealed: '마왕을 쓰러뜨리면 {n}개가 더 열립니다',
     met: '만난 유파: {n}/{total}',
     pick: {
-      title: '첫 스킬을 고르세요',
+      title: "무료 수업을 고르세요",
       lead: '무료입니다. 이 스승들은 각자 다른 방식이 있고, 나중에 모두에게 배울 수 있습니다.',
       learn: '무료로 배우기',
       go: '{name}에게 가기',
@@ -463,7 +468,7 @@ export default {
       }
     }
   },
-  celebrate: {
+  celebrate: { kept: "약탈은 끝났다!",
     title: '동굴이 자유를 되찾았다!'
   },
   rebels: {
@@ -474,7 +479,7 @@ export default {
   },
   wanted: { title: "현상 수배" },
   tricks: { pot: "요리사의 솥이 무리를 치유한다. 먼저 요리사를 조용히 시켜라!", lever: "레버다! 당기면 바위가 무리 위로 굴러간다.", gallery: "비계 위의 투석병은 닿지 않는다! 밧줄 기둥을 끊어 떨어뜨려라." },
-  under: { hop: "점프", hopStop: "앞에 통이 있어요! 뛰어넘으세요!", goal: { corridor: "터널을 따라가며 화로에 불을 붙여라.", ride: "맨 앞 수레에 올라타 «탑승»을 눌러라!", cart: "꽉 잡아라! 좌우로 기울여 다음 분기점에서 선로를 고르고, 통과 선로의 틈은 뛰어넘어라.", stash: "밀수업자의 은신처. 압력판을 조심해!", thieves: "도둑이다! 숨겨둔 보물을 되찾으러 왔다. 물리쳐라!", warden: "드릴 두더지다! 드릴을 피하고, 돌 우리에 갇히지 말고, 땅에서 올라올 때 공격하라.", done: "출구가 열렸다." }, ride: "탑승", toast: { drop: "우리 바닥이 꺼진다: 두 번째 함정 문이다!", purse: "밀수업자의 주머니: +{gold} 골드", out: "터널은 선퍼드의 대장간 아래로 이어진다." } },
+  under: { place: "지하 묘실", hop: "점프", hopStop: "앞에 통이 있어요! 뛰어넘으세요!", goal: { corridor: "터널을 따라가며 화로에 불을 붙여라.", ride: "맨 앞 수레에 올라타 «탑승»을 눌러라!", cart: "꽉 잡아라! 좌우로 기울여 다음 분기점에서 선로를 고르고, 통과 선로의 틈은 뛰어넘어라.", stash: "밀수업자의 은신처. 압력판을 조심해!", thieves: "도둑이다! 숨겨둔 보물을 되찾으러 왔다. 물리쳐라!", warden: "드릴 두더지다! 드릴을 피하고, 돌 우리에 갇히지 말고, 땅에서 올라올 때 공격하라.", done: "출구가 열렸다." }, ride: "탑승", toast: { drop: "우리 바닥이 꺼진다: 두 번째 함정 문이다!", purse: "밀수업자의 주머니: +{gold} 골드", out: "터널은 선퍼드의 대장간 아래로 이어진다." } },
   tusker: { hint: "터스커의 돌진을 썩은 기둥으로 유인하라!", crash: "천장이 왕 위로 무너진다!" },
   chase: {
     title: "길 위의 산적!",
@@ -506,7 +511,7 @@ export default {
       purse: "경비병의 보물 상자: +{gold} 골드"
     }
   },
-  hoard: {
+  hoard: { under: "밀수꾼의 보물",
     title: '왕의 보물',
     lead: '가져갈 장비를 하나 고르세요.',
     best: '최적의 선택',
@@ -6341,7 +6346,7 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "약탈자들이… 북쪽…" } },
       woodsTrader: { hopOn: { 1: "산적이다, 올라타!" }, thanks: { 1: "내 목숨도, 마차도, 노새도 구해 줬구나! 자, 지금 가진 건 이게 전부야." } },
-      hero: { cage: { 1: '누가 도와달라고 소리치고 있나?' }, hunt: { 1: '저 짐승을 쫓는 사람이 또 있구나.' }, levelUp: { 1: '더 강해졌어!' }, king: { 1: "고블린 왕이 이 근처 어딘가에 숨어 있을 거야!" }, gnomes: { 1: "반란을 일으킨 노움들을 좀 도울 수 있을지도 몰라." }, introLeave: { 1: "날 내버려 둬!" }, introHit: { 1: "으아악!" } },
+      hero: { follow: { 1: "복수하고 싶다면 나를 따라와!" }, bags: { 1: "가방을 확인해 봐야겠어. 더 좋은 장비가 있을지도 몰라." }, cage: { 1: '누가 도와달라고 소리치고 있나?' }, hunt: { 1: '저 짐승을 쫓는 사람이 또 있구나.' }, levelUp: { 1: '더 강해졌어!' }, king: { 1: "고블린 왕이 이 근처 어딘가에 숨어 있을 거야!" }, gnomes: { 1: "반란을 일으킨 노움들을 좀 도울 수 있을지도 몰라." }, introLeave: { 1: "날 내버려 둬!" }, introHit: { 1: "으아악!" } },
       trainerPyro: { help: { 1: '도와주세요, 아무나!' }, clean: { 1: "흠집 하나 없네! 잘난 척하기는." }, tally: { 1: "숫자를 센 표시야. 캐러밴을 세고 있었던 거야." }, crown: { 1: "왕관이야! 산적들은 고블린 왕의 부하였던 거야." } },
       sbMasterSoulwarden: { help: { 1: '우리는 납치당했어요!' }, hit: { 1: "아야! 통을 조심해!" }, trapdoor: { 1: "마차 밑에 함정 문이라니. 그렇게 우리를 잡은 거군요." } },
       sbMasterIronmonk: { help: { 1: '괴물이에요! 도와줘요!' }, cart: { 1: "꽉 잡아!" }, hoard: { 1: "놈들이 훔친 건 전부 이 아래로 모인다." } },

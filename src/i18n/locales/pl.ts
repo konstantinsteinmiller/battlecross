@@ -166,6 +166,10 @@ export default {
     },
   },
   // ─── The intro (#130): its skip, and its narrator's name ───
+  chapter: {
+    prologue: "Prolog",
+    n: "Rozdział {n}"
+  },
   intro: {
     narrator: 'Kronikarz',
     skip: 'Pomiń',
@@ -267,6 +271,7 @@ export default {
     potionStop: 'Wypij miksturę zdrowia, aby kontynuować',
     rollStop: 'Zrób unik i wyjdź ze strefy zagrożenia!',
     rollStopKey: 'Spacja',
+    bagHintFirst: "Otwórz plecak i ekwipunek z portretu!",
     bagHint: 'Otwórz plecak i ekwipunek z portretu, tak samo jak w mieście!',
     bashStop: 'Przerwij atak za pomocą {skill}!',
     minimap: 'Mapa miasta: nauczyciele, kupcy, kowale i uzdrowiciele',
@@ -302,7 +307,7 @@ export default {
     inventory: 'Torba',
     journal: 'Dziennik'
   },
-  combat: {
+  combat: { guardBreak: "Garda przełamana!", bruteTip: "Jego tarcza zatrzymuje ciosy z przodu. Bij dalej, by ją przełamać, uderz od tyłu albo go ogłusz!",
     dodge: 'Unik',
     block: 'Blok',
     immune: 'Odporność'
@@ -452,7 +457,7 @@ export default {
     sealed: 'Kolejne {n} odblokują się po królu demonów',
     met: 'Poznane szkoły: {n}/{total}',
     pick: {
-      title: 'Wybierz pierwszą umiejętność',
+      title: "Wybierz darmową lekcję",
       lead: 'Jest darmowa. Każdy z tych nauczycieli ma inny styl, a później nauczysz się od wszystkich.',
       learn: 'Naucz się za darmo',
       go: 'Idź do: {name}',
@@ -464,7 +469,7 @@ export default {
       }
     }
   },
-  celebrate: {
+  celebrate: { kept: "Koniec z najazdami!",
     title: 'Jaskinie są wolne!'
   },
   rebels: {
@@ -475,7 +480,7 @@ export default {
   },
   wanted: { title: "Poszukiwany" },
   tricks: { pot: "Garnek kucharza leczy bandę. Najpierw uciszaj kucharza!", lever: "Dźwignia! Pociągnij, a głazy stoczą się na bandę.", gallery: "Procarze na rusztowaniu, poza zasięgiem! Przetnij linę przy słupie, a spadną." },
-  under: { hop: "Skok", hopStop: "Beczka przed tobą! Przeskocz ją!", goal: { corridor: "Idź tunelem i rozpal kosze z ogniem.", ride: "Wsiądź do przedniego wagonika i naciśnij Jedź!", cart: "Trzymaj się! Przechyl się w lewo lub w prawo, by na następnej zwrotnicy wybrać tor, i przeskakuj beczki oraz luki.", stash: "Kryjówka przemytników. Uważaj na płytę naciskową!", thieves: "Złodzieje! Chcą odzyskać swoją skrytkę. Odeprzyj ich!", warden: "Kret Wiertło! Unikaj jego wierteł, nie daj się zamknąć w kamiennej klatce i uderz, gdy wyskoczy.", done: "Droga na zewnątrz jest wolna." }, ride: "Jedź", toast: { drop: "Podłoga klatki się zapada: drugi właz!", purse: "Sakiewka przemytników: +{gold} złota", out: "Tunel wychodzi pod kuźnią w Sunford." } },
+  under: { place: "Podziemia", hop: "Skok", hopStop: "Beczka przed tobą! Przeskocz ją!", goal: { corridor: "Idź tunelem i rozpal kosze z ogniem.", ride: "Wsiądź do przedniego wagonika i naciśnij Jedź!", cart: "Trzymaj się! Przechyl się w lewo lub w prawo, by na następnej zwrotnicy wybrać tor, i przeskakuj beczki oraz luki.", stash: "Kryjówka przemytników. Uważaj na płytę naciskową!", thieves: "Złodzieje! Chcą odzyskać swoją skrytkę. Odeprzyj ich!", warden: "Kret Wiertło! Unikaj jego wierteł, nie daj się zamknąć w kamiennej klatce i uderz, gdy wyskoczy.", done: "Droga na zewnątrz jest wolna." }, ride: "Jedź", toast: { drop: "Podłoga klatki się zapada: drugi właz!", purse: "Sakiewka przemytników: +{gold} złota", out: "Tunel wychodzi pod kuźnią w Sunford." } },
   tusker: { hint: "Zwab szarżę Tuskera na zbutwiały filar!", crash: "Strop wali się na Króla!" },
   chase: {
     title: "Bandyci na drodze!",
@@ -507,7 +512,7 @@ export default {
       purse: "Skrzynia strażników: +{gold} złota"
     }
   },
-  hoard: {
+  hoard: { under: "Skarb przemytników",
     title: 'Skarb króla',
     lead: 'Wybierz jeden element ekwipunku, który zatrzymasz.',
     best: 'Najlepszy wybór',
@@ -6440,7 +6445,7 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Rabusie… na północ…" } },
       woodsTrader: { hopOn: { 1: "Bandyci, wskakuj!" }, thanks: { 1: "Uratowałeś mi życie, wóz i muła! Masz, to wszystko, co mam przy sobie." } },
-      hero: { cage: { 1: 'Czy ktoś woła o pomoc?' }, hunt: { 1: 'Ktoś jeszcze poluje na tę bestię.' }, levelUp: { 1: 'Jestem silniejszy!' }, king: { 1: "Król Goblinów musi się tu gdzieś ukrywać!" }, gnomes: { 1: "Może uda mi się pomóc niektórym z buntujących się gnomów." }, introLeave: { 1: "Zostaw mnie w spokoju!" }, introHit: { 1: "Aaargh!" } },
+      hero: { follow: { 1: "Za mną, jeśli chcecie zemsty!" }, bags: { 1: "Zajrzę do toreb. Może znajdę coś lepszego do założenia." }, cage: { 1: 'Czy ktoś woła o pomoc?' }, hunt: { 1: 'Ktoś jeszcze poluje na tę bestię.' }, levelUp: { 1: 'Jestem silniejszy!' }, king: { 1: "Król Goblinów musi się tu gdzieś ukrywać!" }, gnomes: { 1: "Może uda mi się pomóc niektórym z buntujących się gnomów." }, introLeave: { 1: "Zostaw mnie w spokoju!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Pomocy, ktokolwiek!' }, clean: { 1: "Ani draśnięcia! Pyszałek." }, tally: { 1: "Kreski do liczenia. Liczyli karawany." }, crown: { 1: "Korona! Więc bandyci służą Królowi Goblinów." } },
       sbMasterSoulwarden: { help: { 1: 'Porwano nas!' }, hit: { 1: "Au! Uważaj na beczki!" }, trapdoor: { 1: "Zapadnia pod wozem. Więc tak nas złapali." } },
       sbMasterIronmonk: { help: { 1: 'Potwory! Pomocy!' }, cart: { 1: "Trzymaj się mocno!" }, hoard: { 1: "Wszystko, co ukradną, trafia tutaj, na dół." } },

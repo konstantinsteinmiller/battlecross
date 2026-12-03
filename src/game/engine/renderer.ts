@@ -111,7 +111,8 @@ export const getRenderer = (): WebGLRenderer => {
     antialias: wantsMsaa(dpr, deviceClass() === 'weak'),
     alpha: false,
     powerPreference: 'high-performance',
-    stencil: false,
+    // The silhouettes seen through what covers them (`gfx/xray.ts`) are cut in the stencil buffer.
+    stencil: true,
     preserveDrawingBuffer: false
   })
   // The info-log reads after every link are synchronous: each new program

@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
-  BUILD_CAP_S, FADE_IN_S, FADE_OUT_AT, FIREBALLS, INTRO_ACTS, INTRO_BEAST, INTRO_DRAGON, INTRO_LENGTH, INTRO_MAGE, LABEL_AT, PRE_S, SCENE_AT,
+  BUILD_CAP_S, FADE_IN_S, FADE_OUT_AT, FIREBALLS, FIREBALL_FLIGHT, INTRO_ACTS, INTRO_BEAST, INTRO_DRAGON, INTRO_LENGTH, INTRO_MAGE, LABEL_AT, PRE_S, SCENE_AT,
   INTRO_ZOOMS, createIntroClock, labelAt, veilAt
 } from '@/game/intro/script'
 import { ENEMY_BY_ID, MINIONS } from '@/game/data/enemies'
@@ -172,12 +172,37 @@ describe('the script', () => {
 
   it('the film frames the hero and the dragon together, and the player has the hero until the knock-out (#217)', () => {
     const runner = read('game/intro/runner.ts')
-    expect(runner).toContain('m.camShot = frameBoth(cast.hero, cast.dragon)')
+    expect(runner).toContain('m.camShot = cast.camHold ?? frameBoth(cast.hero, cast.dragon)')
     expect(read('game/modes/zoneMode.ts')).toContain('const shot = this.camShot ?? ')
     // The game's own input walks him (not a fresh one nobody reaches), and the surface is live under the film until he is out.
     expect(runner).toContain('ZoneMode.create(setup(), gameInput, NONE)')
     expect(runner).toContain('introPlayable.value = false')
     expect(read('views/GameScene.vue')).toContain('v-show="(!introOn || introPlayable)')
+  })
+
+  it('knocks the hero out about twice as fast: both fireballs land inside 3 s of the start', () => {
+    expect(FIREBALLS[1] + FIREBALL_FLIGHT).toBeLessThan(3)
+    expect(PRE_S).toBeLessThan(4.5)
+    // Still after the knock-out: the player's part ends with him down.
+    expect(PRE_S).toBeGreaterThan(FIREBALLS[1] + FIREBALL_FLIGHT)
+  })
+
+  it('a wolf of the pack drags him off by the coat once the dragon is down, the camera held still', () => {
+    const slay = INTRO_ACTS.find(b => b.act === 'slay')!
+    const drag = INTRO_ACTS.find(b => b.act === 'drag')!
+    expect(drag).toBeTruthy()
+    expect(drag.at).toBeGreaterThan(slay.at)
+    expect(drag.at).toBeLessThan(FADE_OUT_AT)
+    const runner = read('game/intro/runner.ts')
+    expect(runner).toMatch(/case 'drag':[\s\S]*?mn\.kind === 'packWolf'[\s\S]*?c\.camHold = /)
+    expect(runner).toContain('stepDrag(cast, t, dt)')
+    // The dragger is not pulled back into the pack's formation.
+    expect(runner).toContain('mn === c.drag?.wolf')
+  })
+
+  it('"Prologue" comes up over "A few hours later…" with the chapters\' chime', () => {
+    expect(read('components/screens/intro/IntroLayer.vue')).toMatch(/ChapterTitle[^\n]*chapter\.prologue[\s\S]*intro\.later/)
+    expect(read('game/intro/runner.ts')).toContain("if (!chimed && t >= LABEL_AT) { chimed = true; sfx('chapter') }")
   })
 
   it('has its beats in order, inside the film, the dragon falling before they leave', () => {

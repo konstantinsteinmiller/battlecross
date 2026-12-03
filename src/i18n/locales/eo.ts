@@ -166,6 +166,10 @@ export default {
     },
   },
   // ─── The intro (#130): its skip, and its narrator's name ───
+  chapter: {
+    prologue: "Prologo",
+    n: "Ĉapitro {n}"
+  },
   intro: {
     narrator: 'La Kronikisto',
     skip: 'Preterlasi',
@@ -267,6 +271,7 @@ export default {
     potionStop: 'Trinku sanigan eliksiron por daŭrigi',
     rollStop: 'Ruliĝu el la danĝera zono!',
     rollStopKey: 'Spaco',
+    bagHintFirst: "Malfermu vian sakon kaj ekipaĵon per via portreto!",
     bagHint: 'Malfermu vian sakon kaj ekipaĵon per via portreto, same kiel en la urbo!',
     bashStop: 'Haltigu la atakon per {skill}!',
     minimap: 'Urbmapo: instruistoj, komercistoj, forĝistoj kaj resanigistoj',
@@ -302,7 +307,7 @@ export default {
     inventory: 'Sako',
     journal: 'Taglibro'
   },
-  combat: {
+  combat: { guardBreak: "Gardo rompita!", bruteTip: "Ĝia ŝildo haltigas batojn de antaŭe. Daŭre batu por rompi ĝin, frapu de malantaŭe, aŭ svenigu ĝin!",
     dodge: 'Evito',
     block: 'Blokita',
     immune: 'Imuna'
@@ -451,7 +456,7 @@ export default {
     sealed: 'Ankoraŭ {n} malŝlosiĝas post la demonreĝo',
     met: 'Renkontitaj lernejoj: {n}/{total}',
     pick: {
-      title: 'Elektu vian unuan kapablon',
+      title: "Elektu senpagan lecionon",
       lead: 'Ĝi estas senpaga. Ĉiu el ĉi tiuj instruistoj havas malsaman stilon, kaj poste vi povas lerni de ĉiuj.',
       learn: 'Lernu senpage',
       go: 'Iru al {name}',
@@ -463,7 +468,7 @@ export default {
       }
     }
   },
-  celebrate: {
+  celebrate: { kept: "La atakoj finiĝis!",
     title: 'La Kavernoj estas liberaj!'
   },
   rebels: {
@@ -474,7 +479,7 @@ export default {
   },
   wanted: { title: "Serĉata" },
   tricks: { pot: "La poto de la kuiristo resanigas la bandon. Unue silentigu la kuiriston!", lever: "Levilo! Tiru ĝin por ruli la rokojn sur la bandon.", gallery: "Ĵetistoj sur la fasto, ekster atingo! Distranĉu la ŝnurpoŝton por faligi ilin." },
-  under: { hop: "Saltu", hopStop: "Barelo antaŭe! Saltu super ĝin!", goal: { corridor: "Sekvu la tunelon kaj ŝaltu la fajrujojn.", ride: "Supreniru en la antaŭan vagonon kaj premu «Veturi»!", cart: "Tenu vin! Klinu maldekstren aŭ dekstren por elekti reton ĉe la sekva ŝanĝilo, kaj saltu super bareloj kaj truoj.", stash: "La kaŝejo de la kontrabandistoj. Atentu la premplaton!", thieves: "Ŝtelistoj! Ili volas rehavi sian kaŝejon. Forpelu ilin!", warden: "La bortalpo! Evitu ĝiajn borilojn, ne enfalu en la ŝtonan kaĝon kaj frapu kiam ĝi eliras.", done: "La elirejo estas libera." }, ride: "Veturi", toast: { drop: "La planko de la kaĝo cedas: dua klapo!", purse: "La monujo de la kontrabandistoj: +{gold} oro", out: "La tunelo eliras sub la forĝejo en Sunford." } },
+  under: { place: "La Subvolbo", hop: "Saltu", hopStop: "Barelo antaŭe! Saltu super ĝin!", goal: { corridor: "Sekvu la tunelon kaj ŝaltu la fajrujojn.", ride: "Supreniru en la antaŭan vagonon kaj premu «Veturi»!", cart: "Tenu vin! Klinu maldekstren aŭ dekstren por elekti reton ĉe la sekva ŝanĝilo, kaj saltu super bareloj kaj truoj.", stash: "La kaŝejo de la kontrabandistoj. Atentu la premplaton!", thieves: "Ŝtelistoj! Ili volas rehavi sian kaŝejon. Forpelu ilin!", warden: "La bortalpo! Evitu ĝiajn borilojn, ne enfalu en la ŝtonan kaĝon kaj frapu kiam ĝi eliras.", done: "La elirejo estas libera." }, ride: "Veturi", toast: { drop: "La planko de la kaĝo cedas: dua klapo!", purse: "La monujo de la kontrabandistoj: +{gold} oro", out: "La tunelo eliras sub la forĝejo en Sunford." } },
   tusker: { hint: "Logu la ŝargon de Tusker en putran kolonon!", crash: "La plafono falas sur la Reĝon!" },
   chase: {
     title: "Banditoj sur la vojo!",
@@ -506,7 +511,7 @@ export default {
       purse: "La monkesto de la gardistoj: +{gold} oro"
     }
   },
-  hoard: {
+  hoard: { under: "La trezoro de la kontrabandistoj",
     title: 'La trezoro de la reĝo',
     lead: 'Elektu unu pecon de ekipaĵo por konservi.',
     best: 'Plej taŭga',
@@ -6341,7 +6346,7 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Rabistoj… norden…" } },
       woodsTrader: { hopOn: { 1: "Banditoj, saltu sur!" }, thanks: { 1: "Vi savis mian vivon, mian ĉaron kaj mian mulon! Jen, tio estas ĉio, kion mi havas ĉe mi." } },
-      hero: { cage: { 1: 'Ĉu iu krias pri helpo?' }, hunt: { 1: 'Iu alia ankaŭ ĉasas tiun beston.' }, levelUp: { 1: 'Mi plifortiĝis!' }, king: { 1: "La Koboldreĝo certe kaŝas sin ie ĉi tie!" }, gnomes: { 1: "Eble mi povas helpi kelkajn el la ribelantaj gnomoj." }, introLeave: { 1: "Lasu min trankvila!" }, introHit: { 1: "Aaargh!" } },
+      hero: { follow: { 1: "Sekvu min, se vi volas venĝon!" }, bags: { 1: "Mi kontrolu miajn sakojn. Eble estas io pli bona por ekipi." }, cage: { 1: 'Ĉu iu krias pri helpo?' }, hunt: { 1: 'Iu alia ankaŭ ĉasas tiun beston.' }, levelUp: { 1: 'Mi plifortiĝis!' }, king: { 1: "La Koboldreĝo certe kaŝas sin ie ĉi tie!" }, gnomes: { 1: "Eble mi povas helpi kelkajn el la ribelantaj gnomoj." }, introLeave: { 1: "Lasu min trankvila!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Helpon, ĉu iu!' }, clean: { 1: "Eĉ ne grataĵo! Fanfaronulo." }, tally: { 1: "Kalkulaj strekoj. Ili kalkulis karavanojn." }, crown: { 1: "Krono! Do la banditoj obeas la Koboldan Reĝon." } },
       sbMasterSoulwarden: { help: { 1: 'Ni estis kidnapitaj!' }, hit: { 1: "Aj! Atentu la barelojn!" }, trapdoor: { 1: "Klappordo sub ĉaro. Do tiel ili kaptis nin." } },
       sbMasterIronmonk: { help: { 1: 'Monstroj! Helpon!' }, cart: { 1: "Tenu vin forte!" }, hoard: { 1: "Ĉio, kion ili ŝtelas, finiĝas ĉi tie malsupre." } },

@@ -1,6 +1,6 @@
 import {
   AdditiveBlending, BufferGeometry, CircleGeometry, Color, Float32BufferAttribute, Fog, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial,
-  PlaneGeometry, Quaternion, RingGeometry, ShaderMaterial, UniformsLib, UniformsUtils, Vector3, type Scene
+  PlaneGeometry, Quaternion, RingGeometry, ShaderMaterial, UniformsLib, UniformsUtils, Vector3, type Object3D, type Scene
 } from 'three'
 import type { LiquidId } from '../data/zones'
 import type { ChestTier } from '../data/loot'
@@ -34,6 +34,7 @@ import { piecePalette, setPiece, wagonBase, type PieceGeo, type PiecePalette } f
 import { BODY_H, GROUND_H, LEVEL_PROP_ROLE, SOLID_TOL, type LevelPropKind, type PropRole } from './propRoles'
 import { footOf, footPoints, spillOf } from './footprint'
 import { DRESS_ROLE, type DressKind, type DressPlan } from '../sim/dressing'
+import { MIMIC_TELL_R, mimicWaits } from '../sim/mimic'
 
 /** Side of a tile of the merged props and the water, metres. */
 const PROP_TILE = 30
@@ -2362,6 +2363,13 @@ export class LevelProps {
         v.liftT += dt
         angle += Math.sin(v.liftT * 42) * 0.035
       } else {
+        // The mimic's tell (#playtest-weakspots #7): the chest that would bite breathes, and its lid twitches open a crack, once he is near.
+        const sc = this.sim.chests[v.id]
+        if (sc && Math.hypot(v.x - heroX, v.z - heroZ) < MIMIC_TELL_R && mimicWaits(this.sim, sc)) {
+          const beat = (this.time * 1.4) % 1
+          angle -= beat < 0.18 ? Math.sin((beat / 0.18) * Math.PI) * 0.22 : 0
+          squash = 1 + Math.sin(this.time * 5.5) * 0.035
+        }
         // Shut and waiting: a glint now and then, so it catches the eye.
         v.glint -= dt
         if (v.glint <= 0) {
@@ -2498,6 +2506,20 @@ export class LevelProps {
       this.dark = Math.max(0, Math.min(1, this.dark + (inCave ? dt : -dt) * 1.6))
       this.applyMood()
     }
+  }
+
+/** The nearest closed chest within `within` m of (x, z) that is the hero's to open, drawn: its root (for `gfx/xray.ts`). */
+  nearChest(x: number, z: number, within: number): Object3D | null {
+    let best: Object3D | null = null
+    let bd = within
+    for (const v of this.chests) {
+      if (!v.root.visible || v.cage) continue
+      const c = this.sim.chests[v.id]
+      if (!c || !this.closedAndFree(c)) continue
+      const d = Math.hypot(v.x - x, v.z - z)
+      if (d < bd) { bd = d; best = v.root }
+    }
+    return best
   }
 
   private closedAndFree(c: ChestState): boolean {

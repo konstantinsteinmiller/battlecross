@@ -22,6 +22,61 @@ let softTex: Texture | null = null
 let glyphTex: Texture | null = null
 let fieldTex: Texture | null = null
 let pillarTex: Texture | null = null
+let slabTex: Texture | null = null
+
+/**
+ * A false floor, seen for what it is (#playtest-weakspots #5: the plate was invisible until it gave): a round slab of paler stone
+ * with cracks running out from its middle and a dull red rune ring cut into it. Transparent round it, laid as a decal.
+ */
+export const crackedSlabTexture = (): Texture => {
+  if (slabTex) return slabTex
+  // 512 px: the plate is about 3.4 m across and fills ~500 device px on a phone at dpr 3; 256 px read soft there.
+  const S = 512
+  const k = S / 256
+  slabTex = make(S, S, (g) => {
+    const c = S / 2
+    const rnd = mulberry32(0x51ab)
+    g.clearRect(0, 0, S, S)
+    // The slab: a paler, worn disc with a dark rim.
+    g.fillStyle = '#7a6a56'
+    g.beginPath(); g.arc(c, c, c - 6 * k, 0, Math.PI * 2); g.fill()
+    g.lineWidth = 7 * k
+    g.strokeStyle = '#2a2118'
+    g.stroke()
+    // Cracks from the middle out, each a few jagged steps.
+    g.strokeStyle = '#1a130d'
+    g.lineCap = 'round'
+    for (let k = 0; k < 7; k++) {
+      let a = (k / 7) * Math.PI * 2 + rnd() * 0.5
+      let x = c + Math.cos(a) * 8 * k
+      let y = c + Math.sin(a) * 8 * k
+      g.lineWidth = 4.5 * k
+      g.beginPath(); g.moveTo(x, y)
+      for (let s = 0; s < 5; s++) {
+        a += (rnd() - 0.5) * 0.7
+        const step = (14 + rnd() * 10) * k
+        x += Math.cos(a) * step
+        y += Math.sin(a) * step
+        if (Math.hypot(x - c, y - c) > c - 12 * k) break
+        g.lineTo(x, y)
+      }
+      g.stroke()
+    }
+    // The rune ring, and three marks on it.
+    g.strokeStyle = '#b8432e'
+    g.lineWidth = 5 * k
+    g.beginPath(); g.arc(c, c, c * 0.56, 0, Math.PI * 2); g.stroke()
+    for (let k = 0; k < 3; k++) {
+      const a = (k / 3) * Math.PI * 2 - Math.PI / 2
+      const x = c + Math.cos(a) * c * 0.56
+      const y = c + Math.sin(a) * c * 0.56
+      g.beginPath(); const m = 10 * k
+      g.moveTo(x - m, y - m); g.lineTo(x + m, y + m); g.moveTo(x + m, y - m); g.lineTo(x - m, y + m); g.stroke()
+    }
+  })
+  slabTex.wrapS = slabTex.wrapT = ClampToEdgeWrapping
+  return slabTex
+}
 
 const make = (w: number, h: number, draw: (g: CanvasRenderingContext2D) => void): Texture => {
   const c = document.createElement('canvas')

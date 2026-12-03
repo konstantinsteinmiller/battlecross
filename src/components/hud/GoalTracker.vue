@@ -69,7 +69,7 @@ const who = computed(() => (goal.value ? `${goal.value.id}|${goal.value.place ??
 // itself: the chip steps aside rather than stand beside it.
 // A zone's "clear" goal is the zone badge's own count: the chip steps aside for it too.
 // (#playtest-weakspots #3: the chip always names the next step, the clearing too: "Beat the next goblin camp", the count on the badge.)
-const visible = computed(() => !flow.talk && !flow.modal && !flow.loading && !isAdShowing.value && goal.value?.id !== 'exit')
+const visible = computed(() => !flow.talk && !flow.modal && !flow.loading && !isAdShowing.value && goal.value?.id !== 'exit' && !(goal.value?.id === 'boss' && !!hud.bossKey))
 /** In a zone the clearing's line is the next camp to beat (its count is the zone badge's own). */
 const campLine = computed(() => goal.value?.id === 'clear' && flow.screen === 'zone')
 

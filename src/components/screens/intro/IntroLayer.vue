@@ -3,8 +3,10 @@
     //- What the heroes say: the same bubble over the head as a boss's shout, with its recording.
     BossBarkLayer
     div.intro__veil(:style="{ opacity: introView.veil }" aria-hidden="true")
-    //- "A few hours later…" rides on the last fade to black.
-    p.intro__later(:style="{ opacity: introView.label }" aria-live="polite") {{ introView.label > 0.05 ? t('intro.later') : '' }}
+    //- "Prologue" (the chapter card's gold title, its chime from the runner) over "A few hours later…", on the last fade to black.
+    div.intro__card(:style="{ opacity: introView.label }" aria-live="polite")
+      ChapterTitle.intro__chapter(v-if="introView.label > 0.05" :text="t('chapter.prologue')" data-intro-chapter)
+      p.intro__later {{ introView.label > 0.05 ? t('intro.later') : '' }}
     //- The film's first part is the player's (#217): the stick on a touch screen; keys and the mouse reach the scene below.
     div.intro__stick(v-if="introPlayable && touch")
       TouchStick
@@ -29,6 +31,7 @@ import { introView, skipIntro } from '@/game/intro/runner'
 import { introBoot, introPlayable } from '@/game/intro/state'
 import TouchStick from '@/components/hud/TouchStick.vue'
 import BossBarkLayer from '@/components/hud/BossBarkLayer.vue'
+import ChapterTitle from '@/components/atoms/ChapterTitle.vue'
 import { touchFirst } from '@/game/engine/input'
 
 const { t } = useI18n()
@@ -72,13 +75,19 @@ onUnmounted(() => window.removeEventListener('keydown', onDown, true))
   inset: 0
   background: #07050c
   pointer-events: none
-.intro__later
+.intro__card
   position: absolute
   left: 50%
   top: 50%
-  width: min(86vw, 36rem)
-  margin: 0
+  width: min(92vw, 44rem)
   transform: translate(-50%, -50%)
+  display: flex
+  flex-direction: column
+  align-items: center
+  gap: clamp(0.4rem, 2.5vmin, 1.2rem)
+  pointer-events: none
+.intro__later
+  margin: 0
   color: var(--bc-gold-hi, #ffe9a8)
   font-size: clamp(1.6rem, 7vmin, 3.2rem)
   text-align: center

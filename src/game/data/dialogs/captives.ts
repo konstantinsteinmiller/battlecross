@@ -43,6 +43,10 @@ const heroThought: ConversationDef = {
     { id: 'king', lines: [{ id: 'dlg.bark.hero.king.1', by: 'hero', emotion: 'neutral' }] },
     { id: 'gnomes', lines: [{ id: 'dlg.bark.hero.gnomes.1', by: 'hero', emotion: 'warm' }] },
     { id: 'levelUp', lines: [{ id: 'dlg.bark.hero.levelUp.1', by: 'hero', emotion: 'warm' }] },
+    // The bag lightbox comes up (`zoneMode`'s bag lesson and Weapony's hint): a thought to himself, not a call to anyone.
+    { id: 'bags', lines: [{ id: 'dlg.bark.hero.bags.1', by: 'hero', emotion: 'neutral' }] },
+    // A gang of gnomes is let go (`sim/rebels.ts`, once per gang): he calls them to follow him.
+    { id: 'follow', lines: [{ id: 'dlg.bark.hero.follow.1', by: 'hero', emotion: 'shout' }] },
     // The intro film: the hero in the snow before the drake, and the cry as its second fireball finds him (`intro/script.ts` INTRO_BARKS).
     { id: 'introLeave', lines: [{ id: 'dlg.bark.hero.introLeave.1', by: 'hero', emotion: 'angry' }] },
     { id: 'introHit', lines: [{ id: 'dlg.bark.hero.introHit.1', by: 'hero', emotion: 'shout' }] }

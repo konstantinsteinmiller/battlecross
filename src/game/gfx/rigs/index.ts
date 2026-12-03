@@ -13,6 +13,9 @@ import type { LoopClip } from './townClips'
 import type { Action, Unit } from '../../sim/types'
 import { stickWound } from './wounds'
 
+/** The warm edge a treant is lit with (amber, against the woods' greens). */
+const TREANT_RIM = '#ffb347'
+
 /**
  * ─── Rig factory ─────────────────────────────────────────────────────────────
  *
@@ -282,6 +285,8 @@ export const makeRigView = (u: Unit, heroLook?: Look): RigView => {
   if (u.rank === 'boss') setCelRim(rig.material, color, 0.55)
   else if (spec.ghost && u.team === 0 && ENEMY_BY_ID[u.kind]) setCelRim(rig.material, SPIRIT_COLOR, 0.45)
   else if (u.rank === 'elite') setCelRim(rig.material, color, 0.3)
+  // A treant is green bark in a green wood: a warm rim lifts it off the leaves behind it (#playtest-weakspots #12).
+  else if (u.kind === 'treant' && u.team === 1) setCelRim(rig.material, TREANT_RIM, 0.42)
   // The Breaking's hordes (an invaded zone): the same foes, tinted toward
   // blood and rimmed in ember red (afterplay §6: "by level and tint only").
   if (u.infernal) {

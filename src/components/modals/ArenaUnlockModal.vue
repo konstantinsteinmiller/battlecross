@@ -7,8 +7,8 @@
     template(#footer)
       //- Both ways on stack under the text: no scrolling on a short landscape phone.
       div.arena__ways
-        FButton(:label="t('arenaUnlock.go')" type="success" size="md" icon="trophy" attention data-arena-go @click="closeArenaUnlock('arena')")
-        FButton(:label="t('arenaUnlock.woods')" type="primary" size="md" icon="forward" data-arena-woods @click="closeArenaUnlock('woods')")
+        FButton(:label="t('arenaUnlock.woods')" type="success" size="md" icon="forward" attention data-arena-woods @click="closeArenaUnlock('woods')")
+        FButton(:label="t('arenaUnlock.go')" type="secondary" size="md" icon="trophy" data-arena-go @click="closeArenaUnlock('arena')")
 </template>
 
 <script setup lang="ts">

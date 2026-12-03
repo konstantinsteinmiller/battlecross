@@ -166,6 +166,10 @@ export default {
     },
   },
   // ─── The intro (#130): its skip, and its narrator's name ───
+  chapter: {
+    prologue: "Prólogo",
+    n: "Capítulo {n}"
+  },
   intro: {
     narrator: 'O Cronista',
     skip: 'Saltar',
@@ -267,6 +271,7 @@ export default {
     potionStop: 'Bebe uma poção de vida para continuar',
     rollStop: 'Esquiva-te para fora da zona de perigo!',
     rollStopKey: 'Espaço',
+    bagHintFirst: "Abre a mochila e o equipamento a partir do teu retrato!",
     bagHint: 'Abre a mochila e o equipamento a partir do teu retrato, tal como na cidade!',
     bashStop: 'Trava o ataque com {skill}!',
     minimap: 'Mapa da vila: mestres, comerciantes, ferreiros e curandeiros',
@@ -302,7 +307,7 @@ export default {
     inventory: 'Mochila',
     journal: 'Diário'
   },
-  combat: {
+  combat: { guardBreak: "Guarda quebrada!", bruteTip: "O escudo dele trava os golpes de frente. Continua a bater para o quebrar, ataca por trás ou atordoa-o!",
     dodge: 'Esquiva',
     block: 'Bloqueado',
     immune: 'Imune'
@@ -452,7 +457,7 @@ export default {
     sealed: 'Mais {n} desbloqueiam-se depois do rei demónio',
     met: 'Escolas conhecidas: {n}/{total}',
     pick: {
-      title: 'Escolhe a tua primeira habilidade',
+      title: "Escolhe uma lição grátis",
       lead: 'É grátis. Cada um destes mestres tem um estilo diferente e poderás aprender com todos mais tarde.',
       learn: 'Aprender de graça',
       go: 'Ir até {name}',
@@ -464,7 +469,7 @@ export default {
       }
     }
   },
-  celebrate: {
+  celebrate: { kept: "Os saques acabaram!",
     title: 'As Cavernas estão livres!'
   },
   rebels: {
@@ -475,7 +480,7 @@ export default {
   },
   wanted: { title: "Procurado" },
   tricks: { pot: "O tacho do cozinheiro cura o bando. Cala primeiro o cozinheiro!", lever: "Uma alavanca! Puxa-a para rolar os rochedos sobre o bando.", gallery: "Fundibulários no andaime, fora de alcance! Corta a corda do poste para os derrubar." },
-  under: { hop: "Saltar", hopStop: "Um barril à frente! Salta por cima!", goal: { corridor: "Segue o túnel e acende os braseiros.", ride: "Sobe para a vagoneta da frente e carrega em Subir!", cart: "Agarra-te! Inclina-te para a esquerda ou direita para escolher a via na próxima agulha e salta barris e buracos.", stash: "O esconderijo dos contrabandistas. Cuidado com a placa de pressão!", thieves: "Ladrões! Querem o esconderijo de volta. Afasta-os!", warden: "A Toupeira Perfuradora! Desvia-te das brocas, foge da jaula de pedra e ataca quando ela emergir.", done: "A saída está aberta." }, ride: "Subir", toast: { drop: "O chão da jaula cede: um segundo alçapão!", purse: "A bolsa dos contrabandistas: +{gold} de ouro", out: "O túnel sai debaixo da forja de Sunford." } },
+  under: { place: "A Cripta", hop: "Saltar", hopStop: "Um barril à frente! Salta por cima!", goal: { corridor: "Segue o túnel e acende os braseiros.", ride: "Sobe para a vagoneta da frente e carrega em Subir!", cart: "Agarra-te! Inclina-te para a esquerda ou direita para escolher a via na próxima agulha e salta barris e buracos.", stash: "O esconderijo dos contrabandistas. Cuidado com a placa de pressão!", thieves: "Ladrões! Querem o esconderijo de volta. Afasta-os!", warden: "A Toupeira Perfuradora! Desvia-te das brocas, foge da jaula de pedra e ataca quando ela emergir.", done: "A saída está aberta." }, ride: "Subir", toast: { drop: "O chão da jaula cede: um segundo alçapão!", purse: "A bolsa dos contrabandistas: +{gold} de ouro", out: "O túnel sai debaixo da forja de Sunford." } },
   tusker: { hint: "Atrai a investida de Tusker para um pilar podre!", crash: "O teto desaba sobre o Rei!" },
   chase: {
     title: "Bandidos na estrada!",
@@ -507,7 +512,7 @@ export default {
       purse: "O cofre dos guardas: +{gold} de ouro"
     }
   },
-  hoard: {
+  hoard: { under: "O tesouro dos contrabandistas",
     title: 'O tesouro do rei',
     lead: 'Escolhe uma peça de equipamento para guardares.',
     best: 'A melhor opção',
@@ -6394,7 +6399,7 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Saqueadores… a norte…" } },
       woodsTrader: { hopOn: { 1: "Bandidos, sobe!" }, thanks: { 1: "Salvaste-me a vida, a carroça e a mula! Toma, é tudo o que tenho comigo." } },
-      hero: { cage: { 1: 'Alguém está a gritar por ajuda?' }, hunt: { 1: 'Mais alguém anda a caçar aquela besta.' }, levelUp: { 1: 'Fiquei mais forte!' }, king: { 1: "O Rei Goblin deve estar escondido por aqui!" }, gnomes: { 1: "Talvez eu possa ajudar alguns dos gnomos rebeldes." }, introLeave: { 1: "Deixa-me em paz!" }, introHit: { 1: "Aaargh!" } },
+      hero: { follow: { 1: "Sigam-me, se querem vingança!" }, bags: { 1: "Devia ver os meus sacos. Talvez haja algo melhor para equipar." }, cage: { 1: 'Alguém está a gritar por ajuda?' }, hunt: { 1: 'Mais alguém anda a caçar aquela besta.' }, levelUp: { 1: 'Fiquei mais forte!' }, king: { 1: "O Rei Goblin deve estar escondido por aqui!" }, gnomes: { 1: "Talvez eu possa ajudar alguns dos gnomos rebeldes." }, introLeave: { 1: "Deixa-me em paz!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Socorro, alguém!' }, clean: { 1: "Nem um arranhão! Exibido." }, tally: { 1: "Marcas de contagem. Andavam a contar caravanas." }, crown: { 1: "Uma coroa! Então os bandidos obedecem ao Rei Goblin." } },
       sbMasterSoulwarden: { help: { 1: 'Fomos raptados!' }, hit: { 1: "Ai! Cuidado com os barris!" }, trapdoor: { 1: "Um alçapão debaixo de uma carroça. Então foi assim que nos apanharam." } },
       sbMasterIronmonk: { help: { 1: 'Monstros! Socorro!' }, cart: { 1: "Agarra-te bem!" }, hoard: { 1: "Tudo o que roubam acaba aqui em baixo." } },

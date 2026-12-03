@@ -1,4 +1,4 @@
-import { DoubleSide, Group, Mesh, MeshBasicMaterial, type BufferGeometry, type Scene } from 'three'
+import { CircleGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, type BufferGeometry, type Scene } from 'three'
 import { sfx } from '../audio/sfx'
 import { sceneQuality } from '../engine/quality'
 import type { SimEvent } from '../sim/types'
@@ -7,6 +7,7 @@ import { boulderAt, GALLERY_LIFT, LANE_OFFSETS } from '../sim/tricks'
 import { celVC, glowVC, outlineMat } from './cel'
 import { groundAt } from './ground'
 import { merge, paint, rbox, rcyl, sph, xform } from './kit'
+import { crackedSlabTexture } from './textures'
 import type { Vfx } from './vfx'
 
 /**
@@ -136,10 +137,12 @@ export class HollowsTricks {
       this.root.add(pg)
       this.posts.push(pg)
     }
-    // The false floor: a dark, cracked disc laid on the ground (a decal: no depth write, pulled toward the camera).
+    // The false floor: a cracked slab with a rune laid on the ground, seen from the start (a decal: no depth write, pulled toward
+    // the camera). It reddens as it gives, and is a black hole once it has.
     for (const tp of tr.traps) {
-      const mat = new MeshBasicMaterial({ color: '#14100c', transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, side: DoubleSide })
-      const geo = rcyl(tp.r, 0.02, 0.01, 18, 1)
+      const mat = new MeshBasicMaterial({ map: crackedSlabTexture(), color: '#ffffff', transparent: true, opacity: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, side: DoubleSide })
+      // A flat disc with planar UVs, so the slab's picture lies on it as drawn.
+      const geo = new CircleGeometry(tp.r, 28).rotateX(-Math.PI / 2)
       this.geos.push(geo)
       const m = new Mesh(geo, mat)
       m.position.set(tp.x, groundAt(tp.x, tp.z) + 0.04, tp.z)
@@ -232,8 +235,8 @@ export class HollowsTricks {
     tr.traps.forEach((tp, q) => {
       const mat = this.floorMats[q]
       if (!mat) return
-      // Cracks darken the floor during the warning, then it is a hole.
-      mat.opacity = tp.state === 'armed' ? 0 : tp.state === 'cracking' ? 0.15 + 0.35 * Math.min(1, tp.t) + Math.sin(this.pulse * 40) * 0.05 : 0.92
+      // A slab at rest; it glows red as it gives; then it is a hole.
+      if (tp.state === 'armed') { mat.opacity = 0.85; mat.color.set('#ffffff') } else if (tp.state === 'cracking') { mat.opacity = 0.95; mat.color.setRGB(1, 0.55 + 0.25 * Math.sin(this.pulse * 40), 0.45) } else { mat.opacity = 0.92; mat.color.set('#000000') }
       if (tp.state === 'cracking' && !this.low && Math.random() < dt * 12) {
         this.vfx.particles.emit({ x: tp.x + (Math.random() - 0.5) * tp.r * 1.6, y: 0.1, z: tp.z + (Math.random() - 0.5) * tp.r * 1.6, vx: 0, vy: 0.8, vz: 0, color: '#b3a48c', size: 0.2, sizeEnd: 0.05, life: 0.5, gravity: 2 })
       }

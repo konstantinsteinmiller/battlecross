@@ -166,6 +166,10 @@ export default {
     },
   },
   // ─── The intro (#130): its skip, and its narrator's name ───
+  chapter: {
+    prologue: "序章",
+    n: "第{n}章"
+  },
   intro: {
     narrator: '說書人',
     skip: '跳過',
@@ -267,6 +271,7 @@ export default {
     potionStop: '喝下生命藥水以繼續',
     rollStop: '翻滾閃避，離開危險區域！',
     rollStopKey: '空白鍵',
+    bagHintFirst: "點擊你的肖像就能打開背包和裝備！",
     bagHint: '像在城鎮裡一樣，點擊你的肖像就能打開背包和裝備！',
     bashStop: '用{skill}打斷攻擊！',
     minimap: '城鎮地圖：導師、商人、鐵匠與治療師',
@@ -302,7 +307,7 @@ export default {
     inventory: '背包',
     journal: '日誌'
   },
-  combat: {
+  combat: { guardBreak: "破防！", bruteTip: "他的盾牌擋住正面攻擊。持續攻擊打破防禦、從背後出手，或將他擊暈！",
     dodge: '閃避',
     block: '格擋',
     immune: '免疫'
@@ -451,7 +456,7 @@ export default {
     sealed: '擊敗魔王後再解鎖{n}個',
     met: '已遇見的流派：{n}/{total}',
     pick: {
-      title: '選擇你的第一個技能',
+      title: "選擇一堂免費課程",
       lead: '免費學習。這幾位導師風格各異，之後你可以向所有人學習。',
       learn: '免費學習',
       go: '前往{name}',
@@ -463,7 +468,7 @@ export default {
       }
     }
   },
-  celebrate: {
+  celebrate: { kept: "劫掠結束了！",
     title: '洞窟自由了!'
   },
   rebels: {
@@ -474,7 +479,7 @@ export default {
   },
   wanted: { title: "通緝" },
   tricks: { pot: "廚子的湯鍋會替整群怪物療傷。先讓廚子閉嘴！", lever: "有個拉桿！拉下去，讓巨石滾向怪群。", gallery: "彈弓手站在鷹架上，打不到！切斷繩柱就能讓他們摔下來。" },
-  under: { hop: "跳躍", hopStop: "前方有木桶！跳過去！", goal: { corridor: "沿著隧道前進，點燃火盆。", ride: "爬上最前面的礦車並按下「乘坐」！", cart: "抓緊了！向左或向右傾身，在下一個道岔選擇軌道，並跳過木桶與缺口。", stash: "走私客的藏寶室。小心壓力板！", thieves: "盜賊來了！他們想奪回藏寶。擊退他們！", warden: "鑽頭鼴鼠！閃開它的鑽頭，別被困進石籠，趁它鑽出地面時攻擊。", done: "出路已開啟。" }, ride: "乘坐", toast: { drop: "籠子的地板塌了：第二道活板門！", purse: "走私客的錢袋：+{gold} 金幣", out: "隧道在桑福德的鐵匠鋪下方出口。" } },
+  under: { place: "地下墓室", hop: "跳躍", hopStop: "前方有木桶！跳過去！", goal: { corridor: "沿著隧道前進，點燃火盆。", ride: "爬上最前面的礦車並按下「乘坐」！", cart: "抓緊了！向左或向右傾身，在下一個道岔選擇軌道，並跳過木桶與缺口。", stash: "走私客的藏寶室。小心壓力板！", thieves: "盜賊來了！他們想奪回藏寶。擊退他們！", warden: "鑽頭鼴鼠！閃開它的鑽頭，別被困進石籠，趁它鑽出地面時攻擊。", done: "出路已開啟。" }, ride: "乘坐", toast: { drop: "籠子的地板塌了：第二道活板門！", purse: "走私客的錢袋：+{gold} 金幣", out: "隧道在桑福德的鐵匠鋪下方出口。" } },
   tusker: { hint: "引誘塔斯克的衝撞撞上腐朽的柱子！", crash: "屋頂砸在國王身上！" },
   chase: {
     title: "路上有強盜！",
@@ -506,7 +511,7 @@ export default {
       purse: "衛兵的寶箱：+{gold} 金幣"
     }
   },
-  hoard: {
+  hoard: { under: "走私者的寶藏",
     title: '國王的寶藏',
     lead: '選一件裝備帶走。',
     best: '最適合',
@@ -6341,7 +6346,7 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "強盜……往北……" } },
       woodsTrader: { hopOn: { 1: "有強盜，快上車！" }, thanks: { 1: "你救了我的命、我的馬車和我的騾子！拿著，這是我身上所有的錢。" } },
-      hero: { cage: { 1: '有人在喊救命嗎？' }, hunt: { 1: '還有別人在獵那頭野獸。' }, levelUp: { 1: '我變強了！' }, king: { 1: "哥布林國王一定就藏在這附近的某處！" }, gnomes: { 1: "也許我能幫幫那些造反的地精。" }, introLeave: { 1: "別煩我！" }, introHit: { 1: "啊啊啊！" } },
+      hero: { follow: { 1: "想報仇的話，就跟我來！" }, bags: { 1: "我該看看我的背包了。也許有更好的裝備可以換上。" }, cage: { 1: '有人在喊救命嗎？' }, hunt: { 1: '還有別人在獵那頭野獸。' }, levelUp: { 1: '我變強了！' }, king: { 1: "哥布林國王一定就藏在這附近的某處！" }, gnomes: { 1: "也許我能幫幫那些造反的地精。" }, introLeave: { 1: "別煩我！" }, introHit: { 1: "啊啊啊！" } },
       trainerPyro: { help: { 1: '救命，有人嗎！' }, clean: { 1: "一點擦傷都沒有！愛現。" }, tally: { 1: "計數的劃痕。他們一直在數商隊。" }, crown: { 1: "一頂王冠！原來盜賊聽命於哥布林王。" } },
       sbMasterSoulwarden: { help: { 1: '我們被綁架了！' }, hit: { 1: "哎喲！小心木桶！" }, trapdoor: { 1: "馬車底下有道活板門。原來他們就是這樣抓住我們的。" } },
       sbMasterIronmonk: { help: { 1: '有怪物！救命！' }, cart: { 1: "抓緊了！" }, hoard: { 1: "他們偷來的東西，最後全都運到這下面。" } },

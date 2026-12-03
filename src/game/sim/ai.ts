@@ -259,7 +259,12 @@ export const stepAlly = (sim: Sim, u: Unit, dt: number): void => {
     u.repathT -= dt
     if (u.repathT <= 0 || !u.hasGoal) {
       u.repathT = 0.4
-      setGoal(sim, u, tgt.x, tgt.z)
+      // A melee ally aims for its own place on a ring round the foe (by its id), so a band surrounds it instead of queueing into it.
+      if (def.style === 'melee') {
+        const slot = (u.id * 2.39996) % (Math.PI * 2)
+        const ring = tgt.r + u.r + 0.25
+        setGoal(sim, u, tgt.x + Math.cos(slot) * ring, tgt.z + Math.sin(slot) * ring)
+      } else setGoal(sim, u, tgt.x, tgt.z)
     }
     walk(sim, u, dt)
     u.anim = 'walk'
