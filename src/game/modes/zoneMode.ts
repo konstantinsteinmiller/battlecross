@@ -841,7 +841,8 @@ export class ZoneMode implements GameMode {
       m.assaultProps.build(m.scene)
     }
     if (setup.chase) {
-      m.chaseProps = new ChaseProps(sim, m.vfx, n => m.cam.addTrauma(n, true), x => m.pan(x), () => { m.slowT = SLOW_MO })
+      // The rigs the scene reaches into (#261): the arrow on the hero's string, the trader's hands on the reins.
+      m.chaseProps = new ChaseProps(sim, m.vfx, n => m.cam.addTrauma(n, true), x => m.pan(x), () => { m.slowT = SLOW_MO }, id => m.views.get(id)?.v.rig ?? null)
       m.chaseProps.build(m.scene)
     }
     if (setup.siege) {

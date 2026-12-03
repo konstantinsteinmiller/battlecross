@@ -1,4 +1,6 @@
 import { Mesh, Quaternion, Vector3, type BufferGeometry, type Scene } from 'three'
+import type { Rig } from './kit'
+import { REIN_LEN } from './rigs/creatures'
 import { sfx } from '../audio/sfx'
 import { sceneQuality } from '../engine/quality'
 import { ARROW_S } from '../data/woodsChase'
@@ -7,13 +9,14 @@ import type { Sim } from '../sim/world'
 import { celVC } from './cel'
 import { groundAt } from './ground'
 import { merge, paint, rbox, rcone, rcyl, xform } from './kit'
+import { SHAPE } from './particles'
 import type { Vfx } from './vfx'
 
 /**
  * ─── The wagon chase, as the view draws it (roadmap #260) ────────────────────
  *
  * The arrows in flight (the sim keeps them, `sim/chase.ts`; here each is a shaft with a head and red fletching on a shallow arc from
- * the bow to the bandit), the dust the wagon's wheels and the running men kick up, and what each beat of the chase looks and sounds
+ * the hero's string, where it lay nocked in the rig on its loose (#261), to the bandit), the dust the wagon's wheels and the running men kick up, and what each beat of the chase looks and sounds
  * like: the loose, the hit, a bandit hurled head over heels and the dust where he lands, the blows on the mule, the wagon's skid.
  * The wagon, the trader, the bandits and the hero are ordinary rigs.
  */
@@ -29,17 +32,56 @@ const arrowGeo = (): BufferGeometry => merge([
 const _v = new Vector3()
 const _q = new Quaternion()
 const _fwd = new Vector3(0, 0, 1)
+const _up = new Vector3(0, 1, 0)
+const _dir = new Vector3()
+/** Where an arrow's middle is from its nock (the flying shaft is 0.86 long). */
+const MID = 0.43
 /** The bow's height over the wagon's bed, and a bandit's chest. */
 const BOW_Y = 1.75
 const CHEST_Y = 0.95
 
 export class ChaseProps {
   private arrows: Mesh[] = []
+  /** Where each arrow in flight left the string (world), found on the frame it was loosed. */
+  private from = new WeakMap<object, [number, number, number]>()
   private geo: BufferGeometry | null = null
   private dustT = 0
   private readonly low = sceneQuality() === 'low'
 
-  constructor(private sim: Sim, private vfx: Vfx, private trauma: (n: number) => void, private pan: (x: number) => number, private slowMo: () => void) {}
+  constructor(
+    private sim: Sim, private vfx: Vfx, private trauma: (n: number) => void, private pan: (x: number) => number, private slowMo: () => void,
+    private rigOf: (id: number) => Rig | null = () => null
+  ) {}
+
+  /** The arrow on the hero's string (#261): where it lies (world) and the way it points. False when there is none. */
+  private nockOf(pos: Vector3, dir: Vector3): boolean {
+    const nk = this.rigOf(this.sim.hero.unit.id)?.bones.nock
+    if (!nk) return false
+    nk.getWorldPosition(pos)
+    nk.getWorldDirection(dir)
+    return true
+  }
+
+  /** The reins (#261): from the mule's collar to the trader's hands while he sits; laid back over the bench when he is down. */
+  private reins(): void {
+    const c = this.sim.chase
+    const wr = c ? this.rigOf(c.wagon) : null
+    if (!c || !wr) return
+    const tr = this.sim.get(c.trader)
+    const hands = tr?.seated ? this.rigOf(c.trader) : null
+    for (const [t, s] of [['L', -1], ['R', 1]] as const) {
+      const b = wr.bones['rein' + t]
+      if (!b || !b.parent) continue
+      const h = hands?.bones['hand' + t]
+      if (h) b.parent.worldToLocal(h.getWorldPosition(_v))
+      else _v.set(s * 0.12, 1.12, 0.86)
+      _dir.copy(_v).sub(b.position)
+      const len = _dir.length()
+      if (len < 1e-4) continue
+      b.quaternion.copy(_q.setFromUnitVectors(_up, _dir.divideScalar(len)))
+      b.scale.set(1, len / REIN_LEN, 1)
+    }
+  }
 
   build(scene: Scene): void {
     this.geo = arrowGeo()
@@ -68,6 +110,7 @@ export class ChaseProps {
   update(dt: number): void {
     const c = this.sim.chase
     if (!c) return
+    this.reins()
     // The arrows in flight, each on its own mesh.
     let q = 0
     for (const a of c.arrows) {
@@ -75,15 +118,22 @@ export class ChaseProps {
       const u = this.sim.get(a.to)
       if (!m || !u) continue
       const k = Math.min(1, a.t / ARROW_S)
-      const y0 = groundAt(a.x, a.z) + BOW_Y
+      let o = this.from.get(a)
+      if (!o) {
+        o = this.nockOf(_v, _dir) ? [_v.x + _dir.x * MID, _v.y + _dir.y * MID, _v.z + _dir.z * MID] : [a.x, groundAt(a.x, a.z) + BOW_Y, a.z]
+        this.from.set(a, o)
+      }
+      const [x0, y0, z0] = o
       const y1 = groundAt(u.x, u.z) + CHEST_Y + (u.stunt?.lift ?? 0)
-      const at = (s: number): [number, number, number] => [a.x + (u.x - a.x) * s, y0 + (y1 - y0) * s + 0.9 * s * (1 - s), a.z + (u.z - a.z) * s]
+      const at = (s: number): [number, number, number] => [x0 + (u.x - x0) * s, y0 + (y1 - y0) * s + 0.9 * s * (1 - s), z0 + (u.z - z0) * s]
       const p = at(k)
       const n = at(Math.min(1, k + 0.05))
       m.position.set(p[0], p[1], p[2])
       _v.set(n[0] - p[0], n[1] - p[1], n[2] - p[2])
       if (_v.lengthSq() > 1e-8) m.quaternion.copy(_q.setFromUnitVectors(_fwd, _v.normalize()))
       m.visible = true
+      // Its streak: a white tongue behind it, the way it flies.
+      if (k < 0.92 && !this.low) this.vfx.sprites.emit({ x: p[0] - _v.x * 0.3, y: p[1] - _v.y * 0.3, z: p[2] - _v.z * 0.3, dx: _v.x, dy: _v.y, dz: _v.z, color: '#fff4d6', size: 0.5, sizeEnd: 0.15, aspect: 0.25, life: 0.08, shape: SHAPE.streak, hold: 0.3 })
     }
     for (; q < this.arrows.length; q++) this.arrows[q]!.visible = false
     // Dust: the wagon's wheels on the road, the running men's heels.
@@ -114,6 +164,14 @@ export class ChaseProps {
         break
       case 'loose':
         sfx('shootBow', this.pan(e.x), 0.95)
+        // Off the string (#261): a small star where the arrow lay, a tongue the way it goes.
+        if (this.nockOf(_v, _dir)) {
+          const x = _v.x + _dir.x * 0.45
+          const y = _v.y + _dir.y * 0.45
+          const z = _v.z + _dir.z * 0.45
+          this.vfx.particles.flash(x, y, z, '#fff1c8', 0.4, 0.06)
+          this.vfx.sprites.emit({ x: x + _dir.x * 0.25, y: y + _dir.y * 0.25, z: z + _dir.z * 0.25, dx: _dir.x, dy: _dir.y, dz: _dir.z, color: '#ffffff', size: 0.65, sizeEnd: 0.9, aspect: 0.28, life: 0.08, shape: SHAPE.streak, hold: 0.4 })
+        }
         break
       case 'hit':
         sfx('hitPierce', this.pan(e.x), 0.9)

@@ -244,6 +244,8 @@ export interface Unit {
    * his hand (-1: none), `talk` seconds into his last words (-1: none). Drawn only.
    */
   wounded?: { pose: 'prone' | 'sit' | 'back'; t: number; wave: number; talk: number }
+  /** Sitting on a bench (#261, the chase's trader on his wagon): the rig sits; a shout turns his chest toward `aim`. */
+  seated?: boolean
 }
 
 /**

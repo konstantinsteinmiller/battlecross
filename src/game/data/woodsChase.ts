@@ -50,6 +50,9 @@ export const BANDIT_ARROWS = 3
 export const LEADER_ARROWS = 6
 /** From a tap (or the last arrow) to the next arrow leaving the bow, and an arrow's flight. Seconds. */
 export const DRAW_S = 0.7
+/** The draw (#261): from the nock to the loose, and the follow-through after it (the string hand back, a hand to the quiver). */
+export const PULL_S = 0.5
+export const FOLLOW_S = 0.2
 export const ARROW_S = 0.24
 /** Farther than this (m) the bow does not reach. */
 export const BOW_RANGE = 24

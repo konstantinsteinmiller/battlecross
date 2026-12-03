@@ -10,7 +10,7 @@
  * that exist go along as the finish to match.
  */
 
-export type BustTop = 'crown' | 'horns' | 'helm' | 'leaves' | 'flame' | 'fin' | 'none'
+export type BustTop = 'crown' | 'horns' | 'helm' | 'leaves' | 'flame' | 'fin' | 'bandana' | 'ears' | 'none'
 
 export interface BossHeadLook {
   kind: string
@@ -74,6 +74,18 @@ export const BOSS_HEADS: readonly BossHeadLook[] = [
     blurb: `${H}the Sphinx: a golden lion-bodied guardian with a calm proud lion-like face, a royal headdress striped gold and lapis blue falling to its shoulders, and glowing turquoise eyes` }
 ]
 
+/**
+ * The wagon chase's badge (#261): the head of each man after the wagon (the Bandit Chief's is his boss head above) and the mule's,
+ * for its strength. Painted in the bosses' hand, in their own set (`sheet-icons-heads-chase`); `images/icons/head-<kind>.webp`.
+ * The bandit's colours are his rig's (`rigs/looks.ts`: `bandit`).
+ */
+export const CHASE_HEADS: readonly BossHeadLook[] = [
+  { kind: 'chaseBandit', label: 'A road bandit', tint: '#e2b08a', tintName: 'tanned skin', top: 'bandana', topColor: '#c9483a', body: '#8c4a3a', eye: '#ffffff',
+    blurb: 'the head and shoulders of a road bandit: a young human outlaw with a tanned, stubbly face and a mean squint, a bright red bandana tied tight over his head with its knot and two short tails at one side, and a rust-red leather jerkin with a dark-brown strap at the shoulders' },
+  { kind: 'chaseMule', label: 'The trader\'s mule', tint: '#8a6a4e', tintName: 'mule brown', top: 'ears', topColor: '#8a6a4e', body: '#5a3e28', eye: '#3e2c1e', snout: true,
+    blurb: 'the head of a sturdy, good-natured brown pack mule seen from the front: two very long upright ears, a pale cream muzzle with dark nostrils, gentle dark eyes, a short bristly dark mane between the ears, and a worn brown leather harness collar at its neck' }
+]
+
 const INK = '#1e1626'
 
 /** The plain bust a panel's reference shows: shoulders, a head, what sits on it, two eyes. Placement, size and hues only. */
@@ -90,7 +102,11 @@ export const bustSvg = (b: BossHeadLook): string => {
             ? `<path d="M32 34Q28 18 38 8Q38 20 44 20Q44 6 54 2Q52 16 60 18Q64 8 70 14Q72 26 68 34Z" fill="${b.topColor}" stroke="${INK}" stroke-width="2.5"/>`
             : b.top === 'fin'
               ? `<path d="M28 50Q14 24 30 14Q40 6 50 12Q60 6 70 14Q86 24 72 50Z" fill="${b.topColor}" stroke="${INK}" stroke-width="2.5"/>`
-              : ''
+              : b.top === 'bandana'
+                ? `<path d="M30 40Q30 20 50 20Q70 20 70 40Z" fill="${b.topColor}" stroke="${INK}" stroke-width="2.5"/><path d="M69 34L84 28L80 36L86 42L70 40Z" fill="${b.topColor}" stroke="${INK}" stroke-width="2.5"/>`
+                : b.top === 'ears'
+                  ? `<path d="M38 30L30 2L46 24Z" fill="${b.topColor}" stroke="${INK}" stroke-width="2.5"/><path d="M62 30L70 2L54 24Z" fill="${b.topColor}" stroke="${INK}" stroke-width="2.5"/>`
+                  : ''
   const eyes = b.top === 'helm' ? `<circle cx="43" cy="40.5" r="2.2" fill="${b.eye}"/><circle cx="57" cy="40.5" r="2.2" fill="${b.eye}"/>` : `<circle cx="42" cy="42" r="3.6" fill="${b.eye}" stroke="${INK}" stroke-width="1.4"/><circle cx="58" cy="42" r="3.6" fill="${b.eye}" stroke="${INK}" stroke-width="1.4"/>`
   const snout = b.snout ? `<ellipse cx="50" cy="58" rx="13" ry="9" fill="${b.body}" stroke="${INK}" stroke-width="2.5"/><circle cx="45" cy="58" r="1.8" fill="${INK}"/><circle cx="55" cy="58" r="1.8" fill="${INK}"/>` : ''
   return [

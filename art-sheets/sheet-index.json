@@ -22823,6 +22823,56 @@
       ]
     },
     {
+      "id": "sheet-icons-heads-chase",
+      "kind": "set",
+      "title": "Icons: the wagon chase's heads",
+      "files": {
+        "clean": "sheet-icons-heads-chase.png",
+        "key": "sheet-icons-heads-chase-key.png"
+      },
+      "width": 512,
+      "height": 256,
+      "cols": 2,
+      "rows": 1,
+      "maxEdge": 128,
+      "crop": 1,
+      "anchor": "centre",
+      "cells": [
+        {
+          "id": "head-chaseBandit",
+          "label": "A road bandit",
+          "variant": "icons",
+          "x": 0,
+          "y": 0,
+          "w": 256,
+          "h": 256,
+          "target": "images/icons/head-chaseBandit.webp",
+          "fit": {
+            "h": 0.797,
+            "w": 0.836,
+            "bottom": 0.898,
+            "cx": 0.5
+          }
+        },
+        {
+          "id": "head-chaseMule",
+          "label": "The trader's mule",
+          "variant": "icons",
+          "x": 256,
+          "y": 0,
+          "w": 256,
+          "h": 256,
+          "target": "images/icons/head-chaseMule.webp",
+          "fit": {
+            "h": 0.84,
+            "w": 0.719,
+            "bottom": 0.922,
+            "cx": 0.5
+          }
+        }
+      ]
+    },
+    {
       "id": "sheet-landmarks-towns",
       "kind": "set",
       "title": "Map landmarks: the towns and the colosseum",

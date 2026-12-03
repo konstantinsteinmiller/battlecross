@@ -4,7 +4,7 @@ A report, not a contract: it is a picture of `art-sheets/painted/` and the
 slicer's receipt at the moment it was written. Re-run `pnpm art:prompts`
 after painting or slicing anything.
 
-**169 sliced · 0 need a repaint · 3 painted, unreceipted · 0 outstanding**
+**170 sliced · 0 need a repaint · 3 painted, unreceipted · 0 outstanding**
 
 | | Sheet | Prompt block in | Reference | State |
 | --- | --- | --- | --- | --- |
@@ -153,6 +153,7 @@ after painting or slicing anything.
 | ✓ | **Icons: equipment slots and marks (2)** | `PROMPTS-ICONS.md` | `sheet-icons-misc-2.png` (rev `9c2e63335786`) | sliced 2026-11-09 |
 | ✓ | **Icons: the bosses' heads (1 of 2)** | `PROMPTS-ICONS.md` | `sheet-icons-boss-1.png` (rev `9105de9cf627`) | sliced 2026-12-02 |
 | ✓ | **Icons: the bosses' heads (2 of 2)** | `PROMPTS-ICONS.md` | `sheet-icons-boss-2.png` (rev `4db89b6f26e5`) | sliced 2026-12-02 |
+| ✓ | **Icons: the wagon chase's heads** | `PROMPTS-ICONS.md` | `sheet-icons-heads-chase.png` (rev `80ca4e9f8b07`) | sliced 2026-12-03 |
 | ✓ | **Map landmarks: the towns and the colosseum** | `PROMPTS-MAP.md` | `sheet-landmarks-towns.png` (rev `289a81aba1b7`) | sliced 2026-11-12 |
 | ✓ | **Map landmarks: the early wilds** | `PROMPTS-MAP.md` | `sheet-landmarks-wilds-1.png` (rev `296734f8c7ac`) | sliced 2026-11-12 |
 | ✓ | **Map landmarks: the far wilds** | `PROMPTS-MAP.md` | `sheet-landmarks-wilds-2.png` (rev `a135a8c1d7e5`) | sliced 2026-11-12 |

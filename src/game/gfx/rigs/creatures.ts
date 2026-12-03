@@ -1,4 +1,4 @@
-import { ExtrudeGeometry, Quaternion, Shape, Vector3, type BufferGeometry } from 'three'
+import { Euler, ExtrudeGeometry, Quaternion, Shape, Vector3, type BufferGeometry } from 'three'
 import {
   RigBuilder, cap, ell, gradY, lathe, lens, limb, mixHex, paintBy, rbox, rcone, rcyl, rock, rod, sph, spike, stripUv, tone, torus, tube,
   type Rig, type V3
@@ -1271,6 +1271,9 @@ export const buildCart = (mule = false): Rig => {
   return b.build({ height: 1.7 })
 }
 
+/** The reins' length at rest (m): `chaseProps.ts` stretches them by the reach over this. */
+export const REIN_LEN = 1
+
 /**
  * The trader's wagon of the chase at the Whispering Woods (#260): an open wagon the hero stands in, a bench for the trader, his goods
  * stacked behind the bench, and the mule in its shafts out front, on four legs of its own (it trots: `anim.ts`). Forward is +Z.
@@ -1306,6 +1309,15 @@ export const buildWagon = (): Rig => {
   }
   // The harness: a collar and a strap over the back.
   b.part('body', torus(0.24, 0.04, 6, 14), '#5a3e28', { p: [0, 0.06, 0.4], r: [0.25, 0, 0] })
+  // The reins (#261), from the collar's sides to the trader's hands: a strap of `REIN_LEN` along each bone's +Y, which
+  // `chaseProps.ts` turns onto his hand and stretches to it every frame. At rest they reach back to the bench.
+  b.mirror((s, t) => {
+    const from = new Vector3(s * 0.2, 0.96, 2.2)
+    const dir = new Vector3(s * 0.12, 1.12, 0.86).sub(from).normalize()
+    const e = new Euler().setFromQuaternion(new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), dir))
+    b.bone('rein' + t, 'root', [from.x, from.y, from.z], [e.x, e.y, e.z])
+    b.part('rein' + t, rbox(0.03, REIN_LEN, 0.008, 0.004, 1, 1), '#4a3222', { p: [0, REIN_LEN / 2, 0], outline: false })
+  })
   b.part('body', limb(0.03, 0.02, 0.32, 5, 2), '#5a3e28', { p: [0, 0.05, -0.5], r: [-0.5, 0, 0] })
   // The bed: a floor of planks, low sides, a tailboard; open at the back, where he stands.
   b.part('root', rbox(1.3, 0.14, 2.3, 0.15, 4, 3), wood, { p: [0, 0.7, -0.4] })

@@ -1,5 +1,5 @@
 import {
-  ARROW_S, BANDIT_ARROWS, BANDIT_SPEED, BOW_RANGE, BRAKE, CHASE_FOES, DRAW_S, FADE_S, GROUND_FLOOR, HOP_AT, HOP_LINE, HOP_S, INTRO_GAIN,
+  ARROW_S, BANDIT_ARROWS, BANDIT_SPEED, BOW_RANGE, BRAKE, CHASE_FOES, DRAW_S, FADE_S, FOLLOW_S, GROUND_FLOOR, PULL_S, HOP_AT, HOP_LINE, HOP_S, INTRO_GAIN,
   JUMP_OFF_S, LATER_IN_S, LATER_OUT_S, LATER_S, LEADER_ARROWS, LEADER_SPEED, LEADER_STRIKE_S, LOOK_BACK_AT, MULE_HITS, REWARD_AT, RIDE_OFF_S,
   SHOUT_AT, SKIP_AFTER, STRIKE_S, THANKS_LINE, THANKS_S, THANKS_SAY_AT, WAGON_SPEED, WON_BEAT_S
 } from '../data/woodsChase'
@@ -70,6 +70,8 @@ export interface ChaseState {
   /** The bandit the bow is on (0: none), and the seconds to its next arrow. */
   target: number
   drawT: number
+  /** An arrow is on the string, drawing (#261): the hero's attack clip is playing up to its loose. */
+  drawing: boolean
   arrows: ChaseArrow[]
   muleHits: number
   muleDown: boolean
@@ -86,10 +88,13 @@ export interface ChaseState {
 
 /** Where the wagon's parts are, metres along its length from the bed's middle (forward +), and their height (m). */
 const HERO_SEAT = -0.95
-const TRADER_SEAT = 0.55
+const TRADER_SEAT = 0.7
 export const MULE_AT = 1.85
 const FLANK = 1.0
-const SEAT_LIFT = 0.66
+/** The hero's soles on the bed's planks (#261: they were 11 cm into them). */
+const SEAT_LIFT = 0.78
+/** The trader on the bench (#261): his hips on its plank, his legs over its front (the rig lowers bent legs' hips by 0.15). */
+const BENCH_LIFT = 0.95
 /** How long a falling bandit tumbles before he lies still. */
 export const TUMBLE_S = 0.85
 
@@ -129,7 +134,8 @@ export const armChase = (sim: Sim): void => {
   const ts = onWagon(0, TRADER_SEAT, 0)
   const trader = sim.addUnit({ kind: 'woodsTrader', team: 0, rank: 'npc', level: 1, x: ts.x, z: ts.z, r: 0.32, h: 1.45, s: plainStats({ hp: 1000, dmg: 0, speed: 3 }), facing: w0.yaw })
   trader.carried = true
-  trader.stunt = { lift: SEAT_LIFT, flip: 0, lean: 0 }
+  trader.stunt = { lift: BENCH_LIFT, flip: 0, lean: 0 }
+  trader.seated = true
   const foes: ChaseFoe[] = CHASE_FOES.map((d, k) => {
     const z = w0.z + d.back
     const x = chaseRoadX(z) + d.side
@@ -141,7 +147,7 @@ export const armChase = (sim: Sim): void => {
   })
   face(hero, w0.x, w0.z)
   sim.chase = {
-    phase: 'intro', t: 0, clock: 0, outcome: '', wagon: wagon.id, trader: trader.id, s: 0, speed: WAGON_SPEED, foes, target: 0, drawT: 0, arrows: [],
+    phase: 'intro', t: 0, clock: 0, outcome: '', wagon: wagon.id, trader: trader.id, s: 0, speed: WAGON_SPEED, foes, target: 0, drawT: 0, drawing: false, arrows: [],
     muleHits: 0, muleDown: false, kills: 0, bow: false, from: { x: hero.x, z: hero.z }, land: { x: hero.x, z: hero.z }, said: {}, rewarded: false
   }
 }
@@ -166,7 +172,8 @@ const carry = (sim: Sim, c: ChaseState, heroAboard: boolean): void => {
     const q = onWagon(c.s, TRADER_SEAT, 0)
     tr.x = q.x
     tr.z = q.z
-    if (tr.anim !== 'cast') tr.facing = p.yaw
+    // Seated, he faces the road: a shout over his shoulder is a turn of the chest (`aim`), not of the bench.
+    tr.facing = p.yaw
   }
   if (heroAboard) {
     const hu = sim.hero.unit
@@ -175,8 +182,8 @@ const carry = (sim: Sim, c: ChaseState, heroAboard: boolean): void => {
     hu.z = q.z
     hu.vx = hu.vz = 0
     hu.stunt = { lift: SEAT_LIFT, flip: 0, lean: 0 }
-    // The bow's loose is a short pose, not a held one.
-    if (hu.anim === 'attack' && hu.animT > 0.45) hu.anim = 'idle'
+    // The bow's loose is a short pose, not a held one (a draw is the rig's clip, and ends with it).
+    if (hu.anim === 'attack' && !hu.action && hu.animT > 0.45) hu.anim = 'idle'
   }
 }
 
@@ -234,22 +241,43 @@ const tumble = (sim: Sim, c: ChaseState, f: ChaseFoe, u: Unit, dt: number): void
   }
 }
 
-/** The bow: at the tapped bandit, an arrow every `DRAW_S`, none more than it takes to bring him down. */
+/** A draw not yet loosed is let down (its bandit fell, or ran out of range): the bow comes down, no arrow leaves it. */
+const letDown = (c: ChaseState, hu: Unit): void => {
+  c.drawing = false
+  const a = hu.action
+  if (a && a.id === 'attack' && a.t < a.hitAt) { hu.action = null; hu.anim = 'idle'; hu.animT = 0 }
+}
+
+/**
+ * The bow: at the tapped bandit, an arrow every `DRAW_S`, none more than it takes to bring him down. Each arrow is drawn
+ * (#261): a hand to the quiver, the nock, the pull to the cheek, the loose. The draw is the hero's own attack clip on the bow
+ * (an action the sim only times: `done` from the start, so it lands no blow), and the arrow leaves the string on its loose.
+ */
 const shoot = (sim: Sim, c: ChaseState, dt: number): void => {
   const hu = sim.hero.unit
   const f = c.foes.find(q => q.id === c.target)
   const u = f ? standing(sim, f) : null
-  if (!f || !u) { c.target = 0; hu.facing = wagonAt(c.s).yaw + Math.PI; return }
+  if (!f || !u) { c.target = 0; letDown(c, hu); hu.facing = wagonAt(c.s).yaw + Math.PI; return }
   face(hu, u.x, u.z)
   const pending = c.arrows.filter(a => a.to === f.id).length
-  if (Math.hypot(u.x - hu.x, u.z - hu.z) > BOW_RANGE || f.hits + pending >= arrowsFor(f)) return
+  if (Math.hypot(u.x - hu.x, u.z - hu.z) > BOW_RANGE || f.hits + pending >= arrowsFor(f)) { letDown(c, hu); return }
   c.drawT -= dt
-  if (c.drawT > 0) return
-  c.drawT = DRAW_S
-  c.arrows.push({ x: hu.x, z: hu.z, to: f.id, t: 0 })
-  hu.anim = 'attack'
-  hu.animT = 0
-  sim.emit({ t: 'chase', id: 'loose', unit: hu.id, x: hu.x, z: hu.z, tx: u.x, tz: u.z })
+  if (c.drawT <= 0) {
+    // The loose: the draw that is on the string is this arrow (its clip lets go on the same beat).
+    c.drawT = DRAW_S
+    c.arrows.push({ x: hu.x, z: hu.z, to: f.id, t: 0 })
+    c.drawing = false
+    sim.emit({ t: 'chase', id: 'loose', unit: hu.id, x: hu.x, z: hu.z, tx: u.x, tz: u.z })
+    if (f.hits + pending + 1 >= arrowsFor(f)) return
+  }
+  // The next draw begins `PULL_S` before its loose.
+  if (!c.drawing && c.drawT <= PULL_S) {
+    const pull = Math.max(0.05, c.drawT)
+    c.drawing = true
+    hu.action = { id: 'attack', t: 0, hitAt: pull, end: pull + FOLLOW_S, done: true, targetId: f.id, x: u.x, z: u.z, sx: hu.x, sz: hu.z, a: hu.facing, ability: -1, slot: -1 }
+    hu.anim = 'attack'
+    hu.animT = 0
+  }
 }
 
 const flyArrows = (sim: Sim, c: ChaseState, dt: number): void => {
@@ -371,7 +399,7 @@ export const stepChase = (sim: Sim, dt: number): void => {
       c.said.shout = true
       sim.emit({ t: 'bark', unit: c.trader, key: HOP_LINE })
       sim.emit({ t: 'chase', id: 'shout', unit: c.trader, x: tr?.x ?? 0, z: tr?.z ?? 0 })
-      if (tr) { tr.anim = 'cast'; tr.animT = 0; face(tr, hu.x, hu.z) }
+      if (tr) { tr.anim = 'cast'; tr.animT = 0; tr.aim = Math.atan2(hu.x - tr.x, hu.z - tr.z) }
     }
     if (tr && tr.anim === 'cast' && c.clock > SHOUT_AT + 0.9) tr.anim = 'idle'
     if (c.clock < HOP_AT) {
@@ -475,6 +503,7 @@ export const stepChase = (sim: Sim, dt: number): void => {
       const meet = onWagon(c.s, TRADER_SEAT - 0.1, 3.9)
       if (tr) {
         tr.carried = false
+        tr.seated = false
         tr.stunt = undefined
         tr.x = tr.px = front.x
         tr.z = tr.pz = front.z

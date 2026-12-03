@@ -36,7 +36,7 @@ import { OVERRUN_ROADS } from '@/game/data/breaking'
 import { paintedLandmark } from '@/components/screens/map/landmarks'
 import { HERO_OUTFITS, heroGenderOfId, heroOutfit, heroOutfitOf, heroOutfitOfId, heroPortraitId, heroSampleEquipped } from '@/game/art/heroPortrait'
 import {
-  ART_CATALOGUE, BACKGROUND, BOSS_HEAD_SETS, CELL, COVERS, FINISH, GLOW, ICON_FILL, ICON_SETS, LANDMARK_FINISH, LANDMARK_FINISH_REFS, LANDMARK_SETS, NOTATION, READABLE, READABLE_SMALL, RUINED_TOWNS, SCENERY, SKILL_FINISH_REFS, SEE_THROUGH, SETS, SINGLES, STYLE_BACKDROP, STYLE_GREY, STYLE_LANDMARK, STYLE_PART, TALL,
+  ART_CATALOGUE, BACKGROUND, BOSS_HEAD_SETS, CELL, CHASE_HEAD_SETS, COVERS, FINISH, GLOW, ICON_FILL, ICON_SETS, LANDMARK_FINISH, LANDMARK_FINISH_REFS, LANDMARK_SETS, NOTATION, READABLE, READABLE_SMALL, RUINED_TOWNS, SCENERY, SKILL_FINISH_REFS, SEE_THROUGH, SETS, SINGLES, STYLE_BACKDROP, STYLE_GREY, STYLE_LANDMARK, STYLE_PART, TALL,
   allStems, artTarget, fitsOfIndex, manifestTargets, MAP_PARTS, MAP_PART_SPAN, mapPartTarget, mapSubTarget, mapTileRect, panelHeight, panelWidth, promptBlocks, promptDocs, sheetIndex, sheetSize, type Fits
 } from '@/game/art/artSheet'
 
@@ -270,7 +270,7 @@ describe('the manifest covers the game', () => {
         if (!c) continue
         expect(c.target, c.id).toMatch(new RegExp(`^images/(${folders.join('|')})/${c.id}\\.webp$`))
         // An icon's file name says what it replaces: `<family>-<id>`.
-        if (c.target.startsWith('images/icons/')) expect(c.id, c.target).toMatch(/^(ui|status|class|slot|mark|boss)-[A-Za-z0-9-]+$/)
+        if (c.target.startsWith('images/icons/')) expect(c.id, c.target).toMatch(/^(ui|status|class|slot|mark|boss|head)-[A-Za-z0-9-]+$/)
         expect(seen.has(c.target), `duplicate target ${c.target}`).toBe(false)
         seen.add(c.target)
       }
@@ -290,8 +290,9 @@ describe('the manifest covers the game', () => {
     // The portraits: every speaker and every other person with a face in the talk window (#164), the masters and disciples, the boy hero's four and the girl hero's four (`ART_CATALOGUE.portraits`).
     // The afterplay's pieces and the Infernal twins are items, too.
     // ... and every place on the world map, and the three towns that can burn, as they stand burned.
-    // ... and the bosses' heads and the bag lesson's arrow (#playtest-weakspots: `BOSS_HEAD_SETS`, the last +1).
-    const heads = BOSS_HEAD_SETS.reduce((n, s) => n + s.cells.filter(c => c).length, 0)
+    // ... and the bosses' heads and the bag lesson's arrow (#playtest-weakspots: `BOSS_HEAD_SETS`, the last +1), and the wagon
+    // chase's bandit and mule (#261: `CHASE_HEAD_SETS`).
+    const heads = [...BOSS_HEAD_SETS, ...CHASE_HEAD_SETS].reduce((n, s) => n + s.cells.filter(c => c).length, 0)
     expect(seen.size).toBe(heads + 1 + 210 + SMITHED.length + 6 + AFTER_ITEMS.length + INFERNALS.length + SKILLS.length + ENDGAME_SKILLS.length + ART_CATALOGUE.portraits.length + 1 + 2 + 6 + ORNAMENTS.length + Object.keys(BAR_FRAME_REFS).length + icons + 2 + 1 + 1 + 1 + MAP.length + RUINED_TOWNS.length)
     // The catalogue `pnpm art:status` reports on is exactly what the sheets write.
     const catalogue = Object.entries(ART_CATALOGUE).flatMap(([kind, ids]) => ids.map(id => artTarget(kind as keyof typeof ART_CATALOGUE, id)))
@@ -365,7 +366,7 @@ describe('the manifest covers the game', () => {
       }
       // Icons are drawn small (24 to 64 px): emblems and slots 128, the rest 96.
       // (The bosses' heads, #playtest-weakspots #2, are faces on a button: 128 too.)
-      const icon = s.id === 'sheet-icons-classes' || s.id === 'sheet-icons-crests' || s.id === 'sheet-icons-prestige' || s.id.startsWith('sheet-icons-misc') || s.id.startsWith('sheet-icons-boss-') ? 128 : s.id.startsWith('sheet-icons-') ? 96 : null
+      const icon = s.id === 'sheet-icons-classes' || s.id === 'sheet-icons-crests' || s.id === 'sheet-icons-prestige' || s.id.startsWith('sheet-icons-misc') || s.id.startsWith('sheet-icons-boss-') || s.id.startsWith('sheet-icons-heads-') ? 128 : s.id.startsWith('sheet-icons-') ? 96 : null
       // The logo's badge and mascot are written at 512 whatever the default (`exact`), the painted titles at 1024 (#76).
       const brand = s.id.startsWith('single-logo-title-') || s.id === 'single-logo-wordmark' ? 1024 : s.id.startsWith('single-logo-') ? 512 : null
       // The rank frames of the bars (#137) are 4:1 strips, written at 1024 x 256 (`exact`).

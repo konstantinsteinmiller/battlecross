@@ -1,7 +1,7 @@
 import { SphereGeometry, type BufferGeometry } from 'three'
 import { sceneQuality } from '../../engine/quality'
 import {
-  RigBuilder, blade, dome, ell, gradY, lathe, lens, limb, mixHex, rbox, rcone, rcyl, rod, sph, spike, stripUv, tone, torus, tube,
+  RigBuilder, blade, dome, ell, gradY, lathe, lens, limb, mixHex, rbox, rcone, rcyl, rod, sph, spike, stripUv, tone, torus, tube, xform,
   type Rig, type V3
 } from '../kit'
 
@@ -242,10 +242,23 @@ const weaponParts = (b: RigBuilder, held: Held, metal: string, glowHex: string, 
       b.part(w, rbox(0.05, 0.12, 0.06, 0.6, 6, 4), WOOD, { p: [0, -0.05, 0.02] })
       break
     case 'bow':
-      // Limbs along ±Y (upright once the arm is raised), the belly toward +Z.
-      b.painted(w, gradY(torus(0.3, 0.022, 4, 10, Math.PI), tone(WOOD, 0.85), tone(WOOD, 1.15)), { p: [0, 0, -0.3], r: [0, Math.PI / 2, Math.PI / 2] })
-      b.part(w, rod(0.007, 0.6, 4), '#f4ead2', { p: [0, 0, -0.3], outline: false })
-      b.part(w, rod(0.03, 0.11), LEATHER, { p: [0, 0, 0.04] })
+      // Limbs along ±Y (upright once the arm is raised), the belly toward +Z: a torus' arc turned so it is centred on its belly.
+      b.painted(w, gradY(xform(torus(BOW_R, 0.024, 4, 14, BOW_HALF * 2), [0, 0, 0], [0, 0, Math.PI / 2 - BOW_HALF]), tone(WOOD, 0.85), tone(WOOD, 1.15)), { p: [0, 0, -BOW_R], r: [0, Math.PI / 2, Math.PI / 2] })
+      b.part(w, rod(0.032, 0.13), LEATHER, { p: [0, 0, 0.01] })
+      for (const s of [-1, 1]) b.part(w, sph(0.03, 6, 4), tone(WOOD, 0.7), { p: [0, s * BOW_TIP, BOW_BRACE] })
+      // The string, a half from each tip to the nock point (`anim.ts` pulls them back with the drawing hand, #261).
+      b.bone('strU', w, [0, BOW_TIP, BOW_BRACE])
+      b.bone('strL', w, [0, -BOW_TIP, BOW_BRACE])
+      b.part('strU', rod(0.011, BOW_TIP, 4), '#fff6e0', { p: [0, -BOW_TIP / 2, 0], outline: false })
+      b.part('strL', rod(0.011, BOW_TIP, 4), '#fff6e0', { p: [0, BOW_TIP / 2, 0], outline: false })
+      // The arrow on the string: nock at the bone, along +Z through the grip; the flying one leaves from here.
+      b.bone('nock', w, [0, 0, BOW_BRACE])
+      b.part('nock', rod(0.016, 0.62, 4), '#e2cf9e', { p: [0, 0, 0.31], r: [Math.PI / 2, 0, 0], outline: false })
+      b.part('nock', rcone(0.038, 0.004, 0.11, 0.006, 5), '#dfe6f0', { p: [0, 0, 0.66], r: [Math.PI / 2, 0, 0] })
+      b.part('nock', rbox(0.09, 0.01, 0.13, 0.3, 3, 3), '#d8402e', { p: [0, 0, 0.08], outline: false })
+      // The quiver on the back, its mouth over the left shoulder (the drawing hand's), red fletchings standing out of it.
+      b.part('torso', rcyl(0.055, 0.34, 0.02, 8, 1), LEATHER, { p: [-0.05, 0.2, -0.2], r: [-0.2, 0, -0.45] })
+      for (const [x, z] of [[-0.12, -0.2], [-0.1, -0.24], [-0.14, -0.23]] as const) b.part('torso', rbox(0.04, 0.008, 0.07, 0.3, 3, 3), '#c23a2c', { p: [x, 0.39, z], r: [-0.2, 0, -0.45], outline: false })
       break
     case 'sling':
       b.part(w, rod(0.008, 0.2, 4), LEATHER, { p: [0, 0, 0.1], r: along, outline: false })
@@ -862,6 +875,14 @@ export const buildHumanoid = (l: Look, detail?: Detail): Rig => {
 }
 
 /** The lid bone's scale with the eye open (1 = shut). */
+/**
+ * The bow (#261): a shallow longbow, an arc of radius `BOW_R` over ±`BOW_HALF` with its belly at the grip; its tips and its
+ * braced string in weapon space (limbs along ±Y, the belly toward +Z). `anim.ts` draws the string from here.
+ */
+const BOW_R = 1.0
+const BOW_HALF = 0.55
+export const BOW_TIP = BOW_R * Math.sin(BOW_HALF)
+export const BOW_BRACE = -BOW_R * (1 - Math.cos(BOW_HALF))
 export const LID_OPEN = 0.17
 export const LID_FLAT = 0.5
 export const MOUTH_SHUT = 0.32

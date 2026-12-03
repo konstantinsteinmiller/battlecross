@@ -7,6 +7,7 @@ import { referenceBuild } from '@/game/sim/bot'
 import { generateChase, chaseStart, CHASE_W, CHASE_H } from '@/game/sim/chaseMap'
 import { armChase, canSkipChase, chaseTap, chaseVeil, skipChase, wagonAt } from '@/game/sim/chase'
 import { CELL } from '@/game/sim/grid'
+import { kill } from '@/game/sim/combat'
 import {
   BANDIT_ARROWS, CHASE_FLAG, CHASE_FOES, CHASE_REWARD, HOP_AT, HOP_LINE, HOP_S, LEADER_ARROWS, MULE_HITS, SHOUT_AT, SKIP_AFTER, THANKS_LINE, chaseDue
 } from '@/game/data/woodsChase'
@@ -256,6 +257,56 @@ describe('the skip', () => {
     expect(sim.hero.gold).toBe(0)
     expect(sim.get(c.wagon)!.z).toBeLessThan(wz - 4)
     expect(h.z - sim.get(c.wagon)!.z).toBeGreaterThan(9)
+  })
+})
+
+describe('the draw (#261)', () => {
+  it('every arrow is drawn: the attack clip of the hero runs for each, lands no blow and lets go on the beat the arrow leaves; the trader sits until the wagon stands', () => {
+    const { sim, run } = scene()
+    const tap = tapper(sim)
+    const tr = sim.get(sim.chase!.trader)!
+    const looses: Array<{ id: string; done: boolean; off: number } | null> = []
+    let stoodUp = false
+    let sat = true
+    run(45, () => {
+      tap()
+      const c = sim.chase
+      if (!c) return
+      if (c.phase === 'intro' || c.phase === 'shoot') sat = sat && !!tr.seated
+      if (c.said.staged) stoodUp = !tr.seated
+      for (const e of sim.events) {
+        if (e.t !== 'chase' || e.id !== 'loose') continue
+        const a = sim.hero.unit.action
+        looses.push(a ? { id: a.id, done: a.done, off: Math.abs(a.t - a.hitAt) } : null)
+      }
+    })
+    expect(looses.length).toBe(BANDIT_ARROWS * 3 + LEADER_ARROWS)
+    for (const l of looses) {
+      expect(l).not.toBeNull()
+      expect(l!.id).toBe('attack')
+      expect(l!.done).toBe(true)
+      expect(l!.off).toBeLessThanOrEqual(2 * STEP + 1e-6)
+    }
+    expect(sat).toBe(true)
+    expect(stoodUp).toBe(true)
+  })
+
+  it('a bandit who falls mid-draw: the bow comes down and no arrow leaves it', () => {
+    const { sim, run } = scene()
+    run(HOP_AT + HOP_S + 0.4)
+    const c = sim.chase!
+    expect(c.phase).toBe('shoot')
+    const f = c.foes[0]!
+    expect(chaseTap(sim, f.id)).toBe(true)
+    run(0.3)
+    const a = sim.hero.unit.action
+    expect(a?.id).toBe('attack')
+    expect(a!.t).toBeLessThan(a!.hitAt)
+    kill(sim, sim.get(f.id)!, sim.hero.unit)
+    const flying = c.arrows.length
+    run(STEP)
+    expect(sim.hero.unit.action).toBeNull()
+    expect(c.arrows.length).toBe(flying)
   })
 })
 

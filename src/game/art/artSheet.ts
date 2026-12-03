@@ -3,7 +3,7 @@ import { CLASSES, CLASS_IDS, PRESTIGE_IDS, endgameOf, skillsOf, type ClassId } f
 import { HERO_OUTFITS, heroPortraitId } from './heroPortrait'
 import { BRAND_REFS } from './brandRefs'
 import { ORNAMENTS } from './ornamentRefs'
-import { BOSS_HEADS, type BossHeadLook } from './bossHeadArt'
+import { BOSS_HEADS, CHASE_HEADS, type BossHeadLook } from './bossHeadArt'
 import { BAR_FRAME_REFS } from './barFrameRefs'
 import { CG_BANNER, COVER_RECOMPOSED, COVER_SCENES, FAMILY_SIZE, VOID_DRAGON, type CoverScene } from './coverScenes'
 import { CLASS_EMBLEM_BLURBS, MARK_ICONS, SLOT_BLURBS, SLOT_GLYPH, STATUS_BLURBS, UI_ICONS } from './iconBlurbs'
@@ -107,7 +107,7 @@ export const ART_CATALOGUE: Readonly<Record<ArtKind, readonly string[]>> = {
   textures: ['ground'],
   // Defined below with their sheets (`ICON_CELLS`); a getter, because the
   // cells are built after this table.
-  get icons() { return [...ICON_CELLS, ...BOSS_HEAD_CELLS].map(c => c.id) },
+  get icons() { return [...ICON_CELLS, ...BOSS_HEAD_CELLS, ...CHASE_HEAD_CELLS].map(c => c.id) },
   // The painted badge and the loader's mascot (roadmap #65); the two painted
   // title candidates (roadmap #76).
   logo: ['emblem', 'mascot', 'wordmark'],
@@ -1195,6 +1195,12 @@ export const BOSS_HEAD_SETS: readonly ArtSet[] = [
   bossHeadSet('sheet-icons-boss-2', 'Icons: the bosses\' heads (2 of 2)', BOSS_HEADS.slice(12), 4, 2)
 ]
 const BOSS_HEAD_CELLS: readonly SheetCell[] = BOSS_HEAD_SETS.flatMap(s => s.cells.flatMap(c => (c ? [c] : [])))
+// The wagon chase's badge (#261): a bandit's head and the mule's, in the bosses' hand and by their prompt (`head-<kind>`).
+const chaseHeadCell = (b: BossHeadLook): SheetCell => ({ ...bossHeadCell(b), id: `head-${b.kind}`, glyph: `head-${b.kind}`, target: artTarget('icons', `head-${b.kind}`) })
+export const CHASE_HEAD_SETS: readonly ArtSet[] = [
+  { ...bossHeadSet('sheet-icons-heads-chase', 'Icons: the wagon chase\'s heads', CHASE_HEADS, 2, 1), cells: grid(CHASE_HEADS.map(chaseHeadCell), 2, 1) }
+]
+const CHASE_HEAD_CELLS: readonly SheetCell[] = CHASE_HEAD_SETS.flatMap(s => s.cells.flatMap(c => (c ? [c] : [])))
 
 // ─── The interface ornaments (roadmaps #127, #128) ───────────────────────────
 //
@@ -1436,6 +1442,7 @@ export const SETS: readonly ArtSet[] = [
   ...barFrameSets,
   ...ICON_SETS,
   ...BOSS_HEAD_SETS,
+  ...CHASE_HEAD_SETS,
   ...LANDMARK_SETS
 ]
 
@@ -2065,22 +2072,26 @@ const iconPrompt = (s: ArtSet, fits?: Fits): string => {
 /** The bosses' heads: each panel one boss's head and shoulders, painted like the game's portraits, read at a glance on a button. */
 const bossHeadPrompt = (s: ArtSet, fits?: Fits): string => {
   const { width, height } = sheetSize(s)
+  const boss = s.stem.startsWith('sheet-icons-boss-')
+  const who = boss ? 'boss' : 'character'
   return [
     heading(s.title, s.stem, 'images/icons/'),
     '',
     ...comesBack(s, 'head'),
     ...attached(s),
     '',
-    'EACH PANEL IS ONE BOSS\'S HEAD AND SHOULDERS — A CHARACTER, PAINTED, FACING THE VIEWER.',
+    boss ? 'EACH PANEL IS ONE BOSS\'S HEAD AND SHOULDERS — A CHARACTER, PAINTED, FACING THE VIEWER.' : 'EACH PANEL IS ONE HEAD (AND SHOULDERS) — A CHARACTER OR AN ANIMAL, PAINTED, FACING THE VIEWER.',
     '· The attached finished portraits of this game (the Goblin King, a horned crimson fiend, a winged wyrm) show the finish and the hand: the bold dark outline, the hard-edged two-step cel shading, the warm light from the upper left, the chunky friendly-menacing proportions. Paint every head in exactly that hand. They are NOT the layout: the last image is.',
-    '· In the layout reference each panel holds a plain coloured bust: it marks ONLY where the head sits, how big it is and its main hues. Replace it with the boss the panel\'s line describes; never copy the plain bust\'s flat shapes.',
-    '· The game shows each head small, on a button beside the words "Try Boss again": a big readable face, the boss\'s one most recognisable feature large (a crown, horns, tusks, one eye, a crest of flames), little fine detail.',
+    `· In the layout reference each panel holds a plain coloured bust: it marks ONLY where the head sits, how big it is and its main hues. Replace it with the ${who} the panel's line describes; never copy the plain bust's flat shapes.`,
+    boss
+      ? '· The game shows each head small, on a button beside the words "Try Boss again": a big readable face, the boss\'s one most recognisable feature large (a crown, horns, tusks, one eye, a crest of flames), little fine detail.'
+      : '· The game shows each head small, in a round slot of a badge over the play, one beside the other: a big readable face, the one most recognisable feature large (a red bandana, two long ears), little fine detail.',
     '· Nothing here sits on a tile, badge, ring, disc, frame or background of its own; no name, no letters.',
     '',
     'WHAT EACH PANEL IS:',
     ...panelList(s, 'main'),
     '',
-    'COLOUR — each panel\'s line names its main colour, and the reference bust shows it. Keep it: it is how a player tells one boss from another.',
+    `COLOUR — each panel's line names its main colour, and the reference bust shows it. Keep it: it is how a player tells one ${who} from another.`,
     '',
     'THE VIEW — from the front or a slight three-quarter turn, the face clearly visible, cut at the shoulders by the bottom of the panel like the reference bust.',
     '',
@@ -2102,9 +2113,9 @@ const bossHeadPrompt = (s: ArtSet, fits?: Fits): string => {
     SEE_THROUGH,
     '',
     ...checks(s, [
-      '· Each panel holds exactly one boss\'s head and shoulders and nothing else: no frame, ring, disc or badge around it, no letters.',
+      `· Each panel holds exactly one ${who}'s head and shoulders and nothing else: no frame, ring, disc or badge around it, no letters.`,
       '· Every head has a lit side and a shadow side, in the hand of the attached portraits.',
-      '· Every boss would still be recognised 40 pixels wide.'
+      `· Every ${who} would still be recognised 40 pixels wide.`
     ]),
     '',
     output(width, height)
@@ -2831,7 +2842,7 @@ export interface PromptBlock {
 }
 
 const setPrompt = (s: ArtSet, fits?: Fits): string =>
-  s.kind === 'landmarks' ? landmarkPrompt(s, fits) : s.kind === 'items' ? itemPrompt(s, fits) : s.kind === 'skills' ? skillPrompt(s, fits) : s.kind === 'icons' ? (s.stem.startsWith('sheet-icons-boss-') ? bossHeadPrompt(s, fits) : iconPrompt(s, fits)) : s.kind === 'ui' ? (s.stem.startsWith('sheet-ui-bar-frame-') ? barFramePrompt(s, fits) : ornamentPrompt(s, fits)) : portraitPrompt(s, fits)
+  s.kind === 'landmarks' ? landmarkPrompt(s, fits) : s.kind === 'items' ? itemPrompt(s, fits) : s.kind === 'skills' ? skillPrompt(s, fits) : s.kind === 'icons' ? (s.stem.startsWith('sheet-icons-boss-') || s.stem.startsWith('sheet-icons-heads-') ? bossHeadPrompt(s, fits) : iconPrompt(s, fits)) : s.kind === 'ui' ? (s.stem.startsWith('sheet-ui-bar-frame-') ? barFramePrompt(s, fits) : ornamentPrompt(s, fits)) : portraitPrompt(s, fits)
 
 /** One block per reference, in document order. `text` is `# heading`, a blank line, the prompt. */
 export const promptBlocks = (fits?: Fits): PromptBlock[] => [

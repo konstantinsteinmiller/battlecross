@@ -1,4 +1,4 @@
-import { Group } from 'three'
+import { Group, Matrix4, Quaternion, Vector3, type Bone } from 'three'
 import { setCelFlash, setCelOpacity, setCelTint } from '../cel'
 import { INFERNAL_TINT } from '../corruption'
 import { nudge, pose, scaleBone, type Rig } from '../kit'
@@ -8,7 +8,7 @@ import { findStatus, hasStatus } from '../../sim/world'
 import type { Action, Unit } from '../../sim/types'
 import { groundAt } from '../ground'
 import { ABILITY_CAST, SKILL_CAST, castClip, type CastName } from './clips'
-import { LID_FLAT, LID_OPEN } from './humanoid'
+import { BOW_BRACE, BOW_TIP, LID_FLAT, LID_OPEN } from './humanoid'
 import { I, N, inOut, lerpPose, sample, snap, type Clip, type Pose } from './pose'
 import type { RigView } from './index'
 import { sampleLoop } from './townClips'
@@ -446,6 +446,8 @@ const humanoid = (v: RigView, u: Unit, time: number, dt: number, speed: number):
 
   // A caravan guard on the first level's road (#255): dead on his face, sitting up dying, or fallen onto his back.
   if (u.wounded) woundedPose(u, time, O)
+  // The chase's trader on his wagon's bench (#261).
+  if (u.seated) seatedPose(u, time, O)
 
   // ── 6. The face: a blink on its own clock ──
   v.blinkT -= dt
@@ -460,7 +462,17 @@ const humanoid = (v: RigView, u: Unit, time: number, dt: number, speed: number):
     O[hipRy] = O[hipRy]! - v.twist * 0.2
     O[torRy] = O[torRy]! + v.twist * 0.2
   }
+  // A bow's draw (#261): side-on to the mark, the bow arm out at it, the head on it; the arms are solved after the pose.
+  const bowS = v.held === 'bow' && s >= 0 && SHOTS.has(v.clipSrc?.id ?? '') ? s : -1
+  const bowW = drawWeight(bowS)
+  if (bowW > 0) {
+    O[hipRy] = lerp(O[hipRy]!, STANCE_HIP, bowW)
+    O[torRy] = lerp(O[torRy]!, STANCE_CHEST, bowW)
+    O[headRy] = lerp(O[headRy]!, -(STANCE_HIP + STANCE_CHEST) * 0.9, bowW)
+  }
   apply(v, r, O)
+  // A bow's string comes back with the drawing hand; the arrow on it leaves on the loose (#261).
+  if (v.held === 'bow') drawBow(v, bowS)
 
   // ── 5. Secondary motion ──
   const lunge = dt > 1e-4 ? (O[rootZ]! - v.lastRootZ) / dt : 0
@@ -1273,7 +1285,8 @@ export const animate = (v: RigView, u: Unit, x: number, z: number, time: number,
   }
 
   // ── Squash and stretch ──
-  const idle = u.alive && u.anim === 'idle' && !u.action && !held && (!wd || wd.pose === 'sit') ? 1 : 0
+  // A wagon or a cart does not breathe (#261: a parked wagon swelled and shrank like a chest).
+  const idle = u.alive && u.anim === 'idle' && !u.action && !held && v.family !== 'cart' && (!wd || wd.pose === 'sit') ? 1 : 0
   const b = breath(time + v.phase) * idle
   let sy = (1 + 0.05 * b) * squashCurve(v.squashT, v.squashDepth)
   let sxz = (1 - 0.03 * b) * (1 + (1 - squashCurve(v.squashT, v.squashDepth)) * 0.5)
@@ -1358,6 +1371,214 @@ const limp = (v: RigView, u: Unit): void => {
   v.pitch = 0
   v.roll = 0
   v.spin = 0
+}
+
+// ─── A bow's draw, its string and its arrow (#261) ───────────────────────────
+
+/** The actions a bow's draw is the clip of: the basic shot, an archer's volley and shot. */
+const SHOTS = new Set(['attack', 'shot', 'volley'])
+/** A full draw: the string this far behind the grip (m, the rig's own scale), at the anchor under the chin. */
+const FULL_DRAW = 0.42
+/** The anchor the string hand draws to: from the neck, a little out in front, to the chest's side (side-on, the chest faces left). */
+const ANCHOR_UP = 0.0
+const ANCHOR_FWD = 0.06
+const ANCHOR_SIDE = 0.05
+/** The grip's distance out in front of the anchor while the arrow is nocked (the bow arm bent); a full draw pushes it to FULL_DRAW. */
+const GRIP_NOCK = 0.2
+/** The arrow's line below level (the bow is aimed down at men on the ground), and the bow's cant off upright. */
+const AIM_DOWN = 0.12
+const CANT = 0.35
+/** Side-on: the hips and the chest turned (the bow shoulder toward the mark); the head turns back onto it. */
+const STANCE_HIP = -0.35
+const STANCE_CHEST = -0.75
+/** How much of the draw holds the body and the arms: in on the reach for the nock, held to the loose, out over the follow-through. */
+const drawWeight = (s: number): number => (s < 0 ? 0 : s < 1 ? inOut(clamp01((s - 0.1) / 0.2)) : 1 - inOut(clamp01((s - 1) / 0.3)))
+const X_AXIS = new Vector3(1, 0, 0)
+const UP = new Vector3(0, 1, 0)
+const DOWN = new Vector3(0, -1, 0)
+const FWD = new Vector3(0, 0, 1)
+const _s0 = new Vector3()
+const _e0 = new Vector3()
+const _h0 = new Vector3()
+const _t0 = new Vector3()
+const _hl = new Vector3()
+const _a = new Vector3()
+const _b = new Vector3()
+const _A = new Vector3()
+const _B = new Vector3()
+const _C = new Vector3()
+const _x0 = new Vector3()
+const _y0 = new Vector3()
+const _z0 = new Vector3()
+const _aim = new Vector3()
+const _side = new Vector3()
+const _anchor = new Vector3()
+const _grip = new Vector3()
+const _pole = new Vector3()
+const _nockW = new Vector3()
+const _hand = new Vector3()
+const _dir = new Vector3()
+const _m1 = new Matrix4()
+const _m2 = new Matrix4()
+const _ql = new Quaternion()
+const _qw = new Quaternion()
+const _qp = new Quaternion()
+const _q = new Quaternion()
+
+/**
+ * Two-bone IK: the upper and lower arm turned so the wrist is at `target` (world), the elbow out toward `pole` (a world direction),
+ * blended over the clip's own pose by `w`. The elbow folds about its own X (`apply`), so the arm's plane is its YZ plane.
+ */
+const reach = (r: Rig, up: string, lo: string, end: string, target: Vector3, pole: Vector3, w: number): void => {
+  const U = r.bones[up]
+  const L = r.bones[lo]
+  const E = r.bones[end]
+  const rest = r.rest[lo]
+  if (!U || !L || !E || !rest || !U.parent) return
+  U.getWorldPosition(_s0)
+  L.getWorldPosition(_e0)
+  E.getWorldPosition(_h0)
+  const l1 = _s0.distanceTo(_e0)
+  const l2 = _e0.distanceTo(_h0)
+  _t0.copy(target).sub(_s0)
+  const d = clamp(_t0.length(), Math.abs(l1 - l2) + 1e-4, (l1 + l2) * 0.998)
+  const flex = Math.PI - Math.acos(clamp((l1 * l1 + l2 * l2 - d * d) / (2 * l1 * l2), -1, 1))
+  _ql.setFromAxisAngle(X_AXIS, -flex).premultiply(rest.q)
+  // The wrist in the upper arm's own space; the frame of its reach (toward the wrist, toward the elbow, the plane's normal).
+  _hl.copy(E.position).applyQuaternion(_ql).add(L.position)
+  _a.copy(_hl).normalize()
+  _b.crossVectors(X_AXIS, _a)
+  _A.copy(_t0).normalize()
+  _B.copy(pole).addScaledVector(_A, -pole.dot(_A))
+  if (_B.lengthSq() < 1e-8) return
+  _B.normalize()
+  _C.crossVectors(_A, _B)
+  _m1.makeBasis(_A, _B, _C).multiply(_m2.makeBasis(_a, _b, X_AXIS).transpose())
+  _qw.setFromRotationMatrix(_m1).premultiply(U.parent.getWorldQuaternion(_qp).invert())
+  U.quaternion.slerp(_qw, w)
+  L.quaternion.slerp(_ql, w)
+  U.updateMatrixWorld(true)
+}
+
+/** The bow turned onto the arrow's line: its belly down the aim, its limbs up, canted a little off upright. */
+const aimBow = (wb: Bone, aim: Vector3, w: number): void => {
+  if (!wb.parent) return
+  _y0.copy(UP).addScaledVector(aim, -aim.y).normalize().applyAxisAngle(aim, CANT)
+  _x0.crossVectors(_y0, aim)
+  _qw.setFromRotationMatrix(_m1.makeBasis(_x0, _y0, aim)).premultiply(wb.parent.getWorldQuaternion(_qp).invert())
+  wb.quaternion.slerp(_qw, w)
+  wb.updateMatrixWorld(true)
+}
+
+/** One half of the string, from its tip to the nock point: turned onto it and stretched to reach it. */
+const halfString = (b: Bone, tipY: number, rest: Vector3, nx: number, ny: number, nz: number): void => {
+  _dir.set(nx, ny - tipY, nz - BOW_BRACE)
+  const len = Math.max(1e-4, _dir.length())
+  b.quaternion.copy(_q.setFromUnitVectors(rest, _dir.divideScalar(len)))
+  b.scale.set(1, len / BOW_TIP, 1)
+}
+
+/**
+ * A bow's draw, from where its clip is (0..1 the draw, 1..2 the follow-through, −1 none). The clip has the body (the turn, the
+ * stance, the head on the mark); the arms are solved: the bow hand pushes the grip out along the arrow's line while the string
+ * hand, on the string from the nock (0.3 of the clip), pulls it back to the anchor by the chin (full at 0.82, held to the loose).
+ * On the loose (1) the string snaps back and shivers and the arms let go to the clip's follow-through. The arrow lies on the
+ * string through the grip, but for the beat after a loose until the next is nocked.
+ */
+const drawBow = (v: RigView, s: number): void => {
+  const r = v.rig
+  const bn = r.bones
+  const wb = bn.weapon
+  const hl = bn.handL
+  const su = bn.strU
+  const sl = bn.strL
+  const nk = bn.nock
+  const neck = bn.neck
+  if (!wb || !hl || !su || !sl || !nk || !neck) return
+  const w = drawWeight(s)
+  const k = s < 0 || s >= 1 ? 0 : inOut(clamp01((s - 0.32) / 0.5))
+  let nx = 0
+  let ny = 0
+  let nz = BOW_BRACE
+  if (w > 0.001) {
+    // The body's frame in the world (a frame old, the same for every bone of it, so nothing is out of step).
+    r.root.updateMatrixWorld(true)
+    r.root.matrixWorld.extractBasis(_x0, _y0, _z0)
+    const sc = _x0.length()
+    _side.copy(_x0).setY(0).normalize()
+    _aim.copy(_z0).setY(0).normalize().setY(-AIM_DOWN).normalize()
+    neck.getWorldPosition(_anchor)
+    _anchor.addScaledVector(UP, ANCHOR_UP * sc).addScaledVector(_aim, ANCHOR_FWD * sc).addScaledVector(_side, -ANCHOR_SIDE * sc)
+    // The bow hand: out along the line, the elbow out and down.
+    _grip.copy(_anchor).addScaledVector(_aim, lerp(GRIP_NOCK, FULL_DRAW, k) * sc)
+    _pole.copy(_side).addScaledVector(UP, -0.7)
+    reach(r, 'armR', 'foreR', 'handR', _grip, _pole, w)
+    aimBow(wb, _aim, w)
+    // The string hand: on the string, as far back as the draw has come; the elbow back, out and up.
+    _nockW.set(0, 0, -lerp(-BOW_BRACE, FULL_DRAW, k))
+    wb.localToWorld(_nockW)
+    _pole.copy(_aim).multiplyScalar(-1).addScaledVector(_side, -0.6).addScaledVector(UP, 0.3)
+    reach(r, 'armL', 'foreL', 'handL', _nockW, _pole, w)
+    if (s >= 0.28 && s < 1) {
+      // The string goes where the hand has it.
+      _hand.setFromMatrixPosition(hl.matrixWorld)
+      wb.worldToLocal(_hand)
+      const hold = clamp01((s - 0.28) / 0.06)
+      nx = _hand.x * hold
+      ny = _hand.y * hold
+      nz = lerp(BOW_BRACE, clamp(_hand.z, -FULL_DRAW - 0.06, BOW_BRACE), hold)
+    }
+  }
+  if (s >= 1 && s < 1.35) {
+    // The twang: the string through its rest and back, a few times, dying away.
+    const t = (s - 1) / 0.35
+    nz = BOW_BRACE + Math.sin(t * 28) * 0.04 * (1 - t)
+  }
+  halfString(su, BOW_TIP, DOWN, nx, ny, nz)
+  halfString(sl, -BOW_TIP, UP, nx, ny, nz)
+  nk.position.set(nx, ny, nz)
+  // The arrow lies from the nock through the grip.
+  _dir.set(-nx, -ny, 0.02 - nz)
+  if (_dir.lengthSq() > 1e-8) nk.quaternion.copy(_q.setFromUnitVectors(FWD, _dir.normalize()))
+  nk.scale.setScalar(s < 0 || (s >= 0.24 && s < 1) ? 1 : 0.001)
+}
+
+// ─── The chase's trader on his bench (#261) ──────────────────────────────────
+
+/**
+ * Sitting on a wagon's bench: thighs out level over the plank, shins down its front, the body rocked by the road, both hands
+ * forward on the reins. A shout (`anim` 'cast': "hop on!") is a turn in the seat toward `aim` and the right arm up, waving.
+ */
+const seatedPose = (u: Unit, time: number, O: Pose): void => {
+  O[hipY] = O[hipZ] = O[hipRx] = O[hipRy] = O[hipRz] = 0
+  O[rootZ] = O[rootY] = O[pitch] = O[roll] = O[spin] = 0
+  O[lLx] = O[lRx] = -1.5
+  O[lLz] = O[lRz] = 0.12
+  O[kL] = O[kR] = 1.42
+  O[fL] = O[fR] = 0.1
+  const jolt = Math.sin(time * 13.5 + u.id) * 0.025 + Math.sin(time * 5.2) * 0.02
+  O[torRx] = 0.1 + jolt
+  O[torRy] = O[torRz] = 0
+  O[headRx] = -0.06 - jolt
+  O[headRy] = O[headRz] = 0
+  O[aLy] = O[aRy] = 0
+  O[hLx] = O[hLy] = O[hLz] = O[hRx] = O[hRy] = O[hRz] = 0
+  // Both hands on the reins, forward over his knees.
+  O[aLx] = O[aRx] = -0.95
+  O[aLz] = O[aRz] = 0.14
+  O[eL] = O[eR] = 0.8
+  if (u.anim === 'cast') {
+    const turn = clamp(angleDiff(u.aim, u.facing), -1.3, 1.3)
+    const sw = Math.sin(time * 9)
+    O[torRy] = turn * 0.45
+    O[headRy] = turn * 0.45
+    O[headRx] = -0.12
+    O[aRx] = -1.4
+    O[aRz] = 1.6 + 0.25 * sw
+    O[eR] = 0.5 + 0.45 * sw
+    O[mouth] = 0.55 + 0.3 * Math.abs(Math.sin(time * 11))
+    O[brow] = 0.7
+  }
 }
 
 // ─── The caravan guards (#255) ───────────────────────────────────────────────

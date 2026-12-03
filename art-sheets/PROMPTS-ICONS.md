@@ -1461,3 +1461,98 @@ BEFORE YOU CALL IT FINISHED, count and check:
 
 OUTPUT: one image, 1024 x 512 pixels (2:1, landscape), or the same shape larger. If your tool has an aspect-ratio control, set it to 2:1 — any other shape crushes the grid and cannot be cut. PNG. No labels, captions, numbers or watermarks.
 ```
+
+## Icons: the wagon chase's heads  (sheet-icons-heads-chase.png → images/icons/)
+
+Attach, in this order: `public/images/portraits/goblinKing.webp`, `public/images/portraits/archDemon.webp`, `public/images/portraits/dragon.webp`, then the reference named in the heading.
+
+```text
+WHAT COMES BACK IS A SHEET OF 2 SEPARATE HEADS, NOT ONE PICTURE.
+One landscape image, 512 x 256 pixels (2:1), holding 2 separate small drawings laid out 2 across and 1 down, on the same grid as the attached reference, read left to right along the top row first.
+· 2 panels. Not 1, not 0, not 4. Exactly 1 rows of 2 — do not add a row and do not drop one.
+· ONE big illustration filling the canvas is the wrong answer however well it is painted, and so is a canvas of any other shape.
+· Do NOT draw the panel edges: no boxes, borders, gutters, guides or numbers, in any colour, magenta included. The panels are found by measuring.
+· That rule covers every SHADE of the ground too. An earlier attempt came back with a thin, lighter pink line around each panel, and it could not be used. The magenta is ONE unbroken field from one edge of the canvas to the other: where one panel ends and the next begins there is no lighter line, no darker line, no tint and no seam. Looking at the finished image, nobody should be able to tell where the panels are except by where the drawings sit.
+
+ATTACHED IMAGES — there are 4, and they do two different jobs.
+· The first 3 are FINISH references: finished paintings from this same game. Take the FINISH from them and nothing else — how thick the outline is, how the lit side and the shadow side meet along a hard edge, where the highlights sit. They are never subjects: nothing they show may appear in any panel unless the layout reference shows it there.
+· The LAST image is the LAYOUT reference: the grid, and the shape, size and place of each panel. Wherever this text says "the reference", it means that last image.
+
+EACH PANEL IS ONE HEAD (AND SHOULDERS) — A CHARACTER OR AN ANIMAL, PAINTED, FACING THE VIEWER.
+· The attached finished portraits of this game (the Goblin King, a horned crimson fiend, a winged wyrm) show the finish and the hand: the bold dark outline, the hard-edged two-step cel shading, the warm light from the upper left, the chunky friendly-menacing proportions. Paint every head in exactly that hand. They are NOT the layout: the last image is.
+· In the layout reference each panel holds a plain coloured bust: it marks ONLY where the head sits, how big it is and its main hues. Replace it with the character the panel's line describes; never copy the plain bust's flat shapes.
+· The game shows each head small, in a round slot of a badge over the play, one beside the other: a big readable face, the one most recognisable feature large (a red bandana, two long ears), little fine detail.
+· Nothing here sits on a tile, badge, ring, disc, frame or background of its own; no name, no letters.
+
+WHAT EACH PANEL IS:
+Panel 1 (row 1, column 1): the head and shoulders of a road bandit: a young human outlaw with a tanned, stubbly face and a mean squint, a bright red bandana tied tight over his head with its knot and two short tails at one side, and a rust-red leather jerkin with a dark-brown strap at the shoulders. Main colour: tanned skin (about #e2b08a).
+Panel 2 (row 1, column 2): the head of a sturdy, good-natured brown pack mule seen from the front: two very long upright ears, a pale cream muzzle with dark nostrils, gentle dark eyes, a short bristly dark mane between the ears, and a worn brown leather harness collar at its neck. Main colour: mule brown (about #8a6a4e).
+
+COLOUR — each panel's line names its main colour, and the reference bust shows it. Keep it: it is how a player tells one character from another.
+
+THE VIEW — from the front or a slight three-quarter turn, the face clearly visible, cut at the shoulders by the bottom of the panel like the reference bust.
+
+ONE HAND — all 2 are painted by the same artist in the same sitting: the same line weight, the same shading, the same light.
+
+PAINTED VOLUME — this is what the sheet is judged on.
+· Every shape is a chunky, solid, three-dimensional thing lit from the upper left: a LIT side and a SHADOW side that meet along a hard edge (two-tone cel shading), a thin rim light on the shadow side, and a few crisp white highlights.
+· Fire, light and energy are solid things too: a bright, almost white inner core, the accent colour around it, and a deeper shade of that colour at the rim, in hard steps.
+· A thick dark outline around every shape: the charcoal-violet line on a solid object, a DARK SHADE OF THE SHAPE'S OWN COLOUR on fire, light and energy.
+· A shape filled with ONE flat colour is the wrong answer. So is the look of an icon font, a sticker, a logo or a road sign. An earlier attempt came back as flat single-colour shapes with an outline, just like the reference, and it could not be used.
+· The other wrong answer is a glossy 3D render: a plastic, vinyl, clay or rubber-toy look, soft airbrushed gradients, shiny specular blobs all over. That came back too and could not be used. This is a HAND-PAINTED 2D game icon, painted by the same hand as the attached weapons: hard-stepped cel shading, thick outline, a few crisp highlights.
+· The silhouette is the reference's, unchanged. Put the volume INSIDE the outline; do not add parts around it.
+· The accent colour stays the dominant colour of every panel.
+
+STYLE — the same hand as every other picture in this game.
+· Chunky, rounded, toy-like forms. Simplify: few large shapes, no fine detail that vanishes at thumbnail size.
+· ONE dark outline around every shape, in deep charcoal-violet (about #0F0C19, never pure black), brush-pen weight: at its heaviest about 2.5% of the panel's shorter side. Hold the picture at thumbnail size; if the outline has thinned to a hairline it is several times too thin.
+· Cel shading in hard steps, no blending: a base tone, ONE shadow step (the base darkened by about a third and pushed toward blue-violet) and ONE lighter step. No airbrush, no smooth gradients, no photographic texture, no noise.
+· Bright, saturated candy colours (saturation 60-85%, brightness 75-100%). Nothing muddy, grey or desaturated.
+· One small, hard-edged white glint on anything metal, glass, gem or liquid.
+· Light and energy are painted as SOLID shapes: a white-hot core, the colour, a darker edge. Nothing is ever see-through, hazy or ghostly.
+· People are squat chibi: the head is nearly half the figure, large oval eyes with one white glint, tiny nose or none, mitten hands, no fingers.
+· AN OBJECT WITH NO FACE IS NOT AN EXCEPTION TO ANY OF THIS. A sword, a ring, a flask or a rock gets the same outline, the same two-step shading and the same glint as a character.
+· The attached reference is a flat stand-in. Follow its SHAPE, its SIZE in the panel and its POSITION; take nothing else from it — not its line weight, flat fills or lack of shading. Its plain shapes are notation, and a sheet that comes back as the same flat shapes neatly repainted is unusable.
+AVOID: three-quarter or perspective views, realism, pixel art, thin technical line, soft glow around a shape, drop shadows, text, numbers, frames, badges or cards behind the object.
+· Each object floats in its own panel at the size the reference shows. It does NOT fill its panel; do not invent anything for a panel that is blank in the reference — flat magenta and nothing else.
+· The reference's flat bands, stripes, dashes, dotted rings and hard single-colour shapes are NOTATION for where things go — never a look to copy. A sheet that comes back as the same flat bands, neatly repainted, is a trace of the placeholder, and it is unusable. So is a plain white block arrow (↓ →) in a reference panel: it marks which way something moves and is NEVER painted as an object (an archer's arrow that the panel's description names is an object, and is painted).
+
+READABLE AT 24 PIXELS — each of these is shown between 24 and 40 pixels wide in the game, and it has to be recognised at a glance.
+· Bold, chunky shapes and a thick outline. Few parts, each one large.
+· No thin lines, no hairline detail, no fine texture, no small engraving: anything thinner than the outline disappears at that size. At 24 pixels a shape has room for one idea: keep only the silhouette and its one or two biggest colour areas.
+· Where a description above names a small detail, paint it as one or two large, simple marks, or leave it out.
+· The game shows it on a DARK ground (deep violet-navy). Its big areas are light or bright: a thing painted dark grey, navy or black disappears there, so give a dark thing a lighter body colour, bright accents and a clear rim light.
+· Hold each panel at thumbnail size: if it is not instantly recognisable as a silhouette with two or three big areas of colour, simplify it.
+
+SIZE AND PLACE — measure against the PANEL, not against the paper.
+· In the reference no drawing is wider than about 84% of its panel or taller than about 84%, and every panel keeps a clear magenta margin on all four sides.
+· Paint each one as LARGE as the reference shows it: it takes up most of its panel, with a narrow, even margin of magenta around it. A small drawing in the middle of a big empty panel is the wrong answer.
+· Keep each one at the size and in the spot its own panel shows. If yours reaches a panel edge it is too big, and it will be cut in half by the slice.
+· Where a drawing sits in its panel is not a composition choice: do not re-centre, do not even out the spacing, do not let one lean into the next panel.
+
+BACKGROUND — this matters more than the style.
+Fill every pixel that is not an object with solid, flat, pure magenta #FF00FF. Treat it as a green-screen: one flat chroma-key colour, edge to edge.
+· EXACTLY #FF00FF — red 255, green 0, blue 255. Not pink, not rose, not mauve, not a soft or tinted version of it. Only the true colour can be cut away cleanly.
+· NOT transparent. Transparency gets exported as a grey-and-white CHECKERBOARD and then baked into the artwork as though the squares were paint.
+· NOT white, cream, parchment, paper, or any tinted or textured ground.
+· Nothing sits on a card, panel, tile, badge, frame, ring or rectangle of any kind. The magenta must touch the outline of each object on every side.
+· No drop shadow onto the background, and no vignette.
+· No object contains magenta or hot pink.
+· The candy palette above is for the OBJECTS. The ground is not part of the painting: it stays a vivid, eye-hurting #FF00FF.
+
+KEEP ANY GLOW TIGHT. A halo, aura or bloom spreading out into the background is measured as part of the object when the return is fitted back onto the reference, so a wide aura comes back as a tiny object inside a huge smear. It also cannot be keyed: soft light over magenta turns pink rather than transparent. Any glow belongs inside the shape's own outline.
+
+NOTHING IS EVER SEE-THROUGH. Every piece that is present is painted at full, solid colour; light is painted as solid shapes (hard-edged rays, solid rim bands), never as a soft bloom around a shape and never half-transparent or ghostly.
+
+BEFORE YOU CALL IT FINISHED, count and check:
+· 2 panels across, 1 down, 2 in all.
+· The canvas is landscape, 2:1.
+· Each panel holds exactly one character's head and shoulders and nothing else: no frame, ring, disc or badge around it, no letters.
+· Every head has a lit side and a shadow side, in the hand of the attached portraits.
+· Every character would still be recognised 40 pixels wide.
+· Nothing in any panel reaches its panel's edge.
+· No line of any kind, in any shade, runs between the panels or around the canvas: the ground is one flat field.
+· Every pixel that is not an object is flat, vivid #FF00FF — hold it against a pure magenta swatch, not against your memory of one.
+
+OUTPUT: one image, 512 x 256 pixels (2:1, landscape), or the same shape larger. If your tool has an aspect-ratio control, set it to 2:1 — any other shape crushes the grid and cannot be cut. PNG. No labels, captions, numbers or watermarks.
+```

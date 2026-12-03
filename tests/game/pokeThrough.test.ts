@@ -100,7 +100,7 @@ const MODULES: Record<string, string> = {
   'gfx/arenaWaveProps.ts': 'audited: the colosseum war chariot, wheel, horse, leg, bomb, catapult, arm and stone',
   'gfx/assaultProps.ts': 'audited: the besieged gate tower, rubble, palisade, cave mouth, catapult, arm, lever, ram, log and banner',
   'gfx/siegeProps.ts':'audited: the siege\'s gate, bell, platforms, stands, ballista, ram and fire',
-  'gfx/chaseProps.ts': 'the wagon chase's arrows in flight (#260): a shaft that runs through its own fletching, as on a real arrow, only ever seen flying',
+  'gfx/chaseProps.ts': 'the arrows in flight of the wagon chase (#260): a shaft that runs through its own fletching, as on a real arrow, only ever seen flying',
   'gfx/descentProps.ts': 'the descent ground: loose rocks that are separate bodies, and flat painted decals laid in polygon-offset layers',
   'gfx/roadProps.ts': 'not audited yet (open item): the stretched first level\'s purse (a bag with coins spilled round it and one set on its top), the bait coins and the cart across the road are separate bodies on the ground',
   'gfx/rideProps.ts': 'not audited yet (open item): the Hollows cart run: its rails and car are separate bodies on the ground (the car is the one the Undercroft rides)',
