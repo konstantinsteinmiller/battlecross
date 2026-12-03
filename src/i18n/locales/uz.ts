@@ -313,6 +313,9 @@ export default {
     immune: 'Taʼsirsiz'
   },
   level: {
+    exitTitle: "Hududni tark etasizmi?",
+    exitLead: "Nur sizni bu yerdan olib ketadi.",
+    stay: "Qolish",
     mine: 'Qazish',
     open: 'Ochish',
     guarded: 'Qoʻriqlanmoqda',
@@ -536,7 +539,7 @@ export default {
     accompany: "Hududni tark etib, ustozlarni shaharga kuzatib qo‘y.",
     choice: 'Sunforddagi Maraning oldiga bor yoki Goblin g‘orlarida Goblinlar qirolini yeng.',
     rescue: 'Asirlarni qutqar',
-    exit: 'Oʻljani olib, chiqing',
+    exit: "Hududni tark eting",
     wave: 'Toʻlqinlarga bardosh bering',
     trainer: 'Murabbiy bilan gaplashing',
     learn: 'Koʻnikma oʻrganing',

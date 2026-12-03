@@ -41,6 +41,8 @@ import { breakAllowed } from '@/game/adPacing'
 import { campLessonPending } from '@/game/coach/campLesson'
 import { startRescue } from '@/game/sim/rescue'
 import { startWalk } from '@/game/sim/autowalk'
+import { leaveVisit } from '@/game/sim/director'
+import { sfx } from '@/game/audio/sfx'
 import { objectiveOf } from '@/game/coach/world'
 import { CAMP_TEACHERS, CAMP_THANKS } from '@/game/sim/camp'
 import { DEMO_END_FLAG } from './data/fullVersion'
@@ -84,7 +86,7 @@ import { countFairClear } from './state/fair'
 
 export type Screen = 'boot' | 'zone' | 'town' | 'map'
 export type Modal =
-  | '' | 'results' | 'secondWind' | 'contracts' | 'siege' | 'pause' | 'character' | 'skills' | 'inventory' | 'journal' | 'shop' | 'trainer' | 'healer' | 'alchemy' | 'smithing' | 'sellOre' | 'memory' | 'itemBattle' | 'cups' | 'whack' | 'ring' | 'arm' | 'ending' | 'help' | 'unlock' | 'campPick' | 'arenaUnlock' | 'kingHoard' | 'cheat' | 'arenaStart'
+  | '' | 'results' | 'secondWind' | 'contracts' | 'siege' | 'pause' | 'character' | 'skills' | 'inventory' | 'journal' | 'shop' | 'trainer' | 'healer' | 'alchemy' | 'smithing' | 'sellOre' | 'memory' | 'itemBattle' | 'cups' | 'whack' | 'ring' | 'arm' | 'ending' | 'help' | 'unlock' | 'campPick' | 'arenaUnlock' | 'kingHoard' | 'cheat' | 'arenaStart' | 'exitPortal'
 /** A conversation in progress (`talk.ts`, drawn by `DialogLayer`): with a
  *  townsperson in the scene, with a trainer met on the map, or a quest's
  *  decision. It is not a window — the world keeps running under it — and it
@@ -658,6 +660,7 @@ const buildZone = async (node: NodeId, onProgress: (p01: number) => void, encoun
     onUndercroftEnd: (how) => { void finishUndercroft(how) },
     onDescentEnd: () => { finishDescent() },
     onCelebrateEnd: () => { finishCelebration() },
+    onExitLight: () => { if (!flow.modal && !flow.talk && !flow.loading) flow.modal = 'exitPortal' },
     onEnd: (outcome) => { void finishVisit(outcome) },
     askSecondWind: offerSecondWind,
     onInteract: (npcId) => talkTo(npcId),
@@ -1686,7 +1689,19 @@ export const walkToObjective = (goalId: string): boolean => {
   const z = liveZone()
   if (!z || flow.modal || flow.talk) return false
   const o = objectiveOf(z.sim, goalId)
-  return !!o && startWalk(z.sim, o.x, o.z)
+  // Into the way out's light (#268), not just up to it.
+  return !!o && startWalk(z.sim, o.x, o.z, o.kind === 'exit' ? 0.35 : undefined)
+}
+
+/**
+ * The way out's light said yes to (#268): the hero leaves now, as by the Leave button. Straight on the live zone, not through
+ * the input's one-shot presses: the window holding the pause drops those before the zone has read them.
+ */
+export const leaveByLight = (): boolean => {
+  const z = liveZone()
+  if (!z || !leaveVisit(z.sim)) return false
+  sfx('uiOpen')
+  return true
 }
 
 /** "Walk me there" on the town map (#244): the hero walks to this townsperson, by the path a click would take, and stops within talking distance. False when they are not here, or the hero is already near. */

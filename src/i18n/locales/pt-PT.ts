@@ -313,6 +313,9 @@ export default {
     immune: 'Imune'
   },
   level: {
+    exitTitle: "Sair da área?",
+    exitLead: "A luz leva-te para fora daqui.",
+    stay: "Ficar",
     mine: 'Minerar',
     open: 'Abrir',
     guarded: 'Guardado',
@@ -537,7 +540,7 @@ export default {
     accompany: "Sai da zona para acompanhar os mestres até à cidade.",
     choice: 'Vai ter com a Mara a Sunford ou derrota o Rei Goblin nas Grutas dos Goblins.',
     rescue: 'Resgata os prisioneiros',
-    exit: 'Leva o saque e sai',
+    exit: "Sai da área",
     wave: 'Sobrevive às vagas',
     trainer: 'Fala com um mestre',
     learn: 'Aprende uma habilidade',

@@ -313,6 +313,9 @@ export default {
     immune: 'Bağışık'
   },
   level: {
+    exitTitle: "Bölgeden ayrılmak mı?",
+    exitLead: "Işık seni buradan çıkarır.",
+    stay: "Kal",
     mine: 'Kaz',
     open: 'Aç',
     guarded: 'Korunuyor',
@@ -536,7 +539,7 @@ export default {
     accompany: "Bölgeden ayrıl ve öğretmenlere şehre kadar eşlik et.",
     choice: 'Sunford’daki Mara’ya git ya da Goblin Oyukları’nda Goblin Kralı’nı yen.',
     rescue: 'Esirleri kurtar',
-    exit: 'Ganimetini al ve çık',
+    exit: "Bölgeden ayrıl",
     wave: 'Dalgalardan sağ çık',
     trainer: 'Bir eğitmenle konuş',
     learn: 'Bir yetenek öğren',

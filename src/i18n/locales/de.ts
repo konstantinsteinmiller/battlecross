@@ -313,6 +313,9 @@ export default {
     immune: 'Immun'
   },
   level: {
+    exitTitle: "Das Gebiet verlassen?",
+    exitLead: "Das Licht bringt dich von hier fort.",
+    stay: "Bleiben",
     mine: 'Abbauen',
     open: 'Öffnen',
     guarded: 'Bewacht',
@@ -537,7 +540,7 @@ export default {
     accompany: "Verlasse das Gebiet und begleite die Lehrmeister in die Stadt.",
     choice: 'Geh zu Mara nach Sunford oder besiege den Goblinkönig in den Goblinhöhlen.',
     rescue: 'Rette die Gefangenen',
-    exit: 'Nimm die Beute und geh',
+    exit: "Verlasse das Gebiet",
     wave: 'Überlebe die Wellen',
     trainer: 'Sprich mit einem Lehrmeister',
     learn: 'Lerne eine Fähigkeit',

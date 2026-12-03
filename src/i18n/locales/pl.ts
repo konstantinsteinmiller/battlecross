@@ -313,6 +313,9 @@ export default {
     immune: 'Odporność'
   },
   level: {
+    exitTitle: "Opuścić obszar?",
+    exitLead: "Światło zabierze cię stąd.",
+    stay: "Zostań",
     mine: 'Wydobądź',
     open: 'Otwórz',
     guarded: 'Strzeżone',
@@ -537,7 +540,7 @@ export default {
     accompany: "Opuść okolicę i odprowadź nauczycieli do miasta.",
     choice: 'Idź do Mary w Sunford albo pokonaj Króla Goblinów w Goblińskich Jamach.',
     rescue: 'Uratuj więźniów',
-    exit: 'Weź łup i wyjdź',
+    exit: "Opuść obszar",
     wave: 'Przetrwaj fale',
     trainer: 'Porozmawiaj z trenerem',
     learn: 'Naucz się umiejętności',

@@ -313,6 +313,9 @@ export default {
     immune: 'Təsirsiz'
   },
   level: {
+    exitTitle: "Ərazini tərk edirsən?",
+    exitLead: "İşıq səni buradan aparacaq.",
+    stay: "Qal",
     mine: 'Qaz',
     open: 'Aç',
     guarded: 'Qorunur',
@@ -536,7 +539,7 @@ export default {
     accompany: "Ərazini tərk et və müəllimləri şəhərə apar.",
     choice: 'Sunforddakı Maranın yanına get və ya Qoblin Oyuqlarında Qoblin Kralını məğlub et.',
     rescue: 'Əsirləri xilas et',
-    exit: 'Qənimətini götür və çıx',
+    exit: "Ərazini tərk et",
     wave: 'Dalğalardan sağ çıx',
     trainer: 'Təlimçi ilə danış',
     learn: 'Bir bacarıq öyrən',

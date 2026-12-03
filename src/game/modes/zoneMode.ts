@@ -96,6 +96,8 @@ import { ASSAULT_LAYOUT, generateAssault } from '../sim/assaultMap'
 import { ASSAULT_FLAG, PANORAMA_S, SALLY_KINDS } from '../data/assault'
 
 import { Vfx } from '../gfx/vfx'
+import { ExitLightFx } from '../gfx/exitLight'
+import { raiseExitLight, stepExitLight } from '../sim/exitLight'
 import { NO_STATUSES, StackOrbs } from '../gfx/stackOrbs'
 import { FINISHER_S, SLOW_MO, finisherScale, slowMoScale } from '../gfx/slowMo'
 import { lastOfPack } from '../gfx/finisher'
@@ -249,6 +251,8 @@ export interface ZoneCallbacks {
   onDescentEnd?(how: 'watched' | 'skipped'): void
   /** The celebration is over (watched to its end, or skipped). */
   onCelebrateEnd?(how: 'watched' | 'skipped'): void
+  /** The hero stepped into the way out's light (#268): ask whether he leaves. */
+  onExitLight?(): void
 }
 
 /** An enemy's name key: a returning boss of an invaded zone is its Reborn self (§5.8). */
@@ -542,6 +546,11 @@ export class ZoneMode implements GameMode {
   private wantedQuiet = 0
   /** The knight's nudge to the camp's free lesson, and his word to go (#257). */
   private campNudge = newCampNudge()
+  /** Where the last boss of this visit fell: the way out's light rises near it (#268). */
+  private bossFell: { x: number; z: number } | null = null
+  private exitFx: ExitLightFx | null = null
+  /** A camp teacher's lesson window was up (#268: once it closes, the free lesson no longer holds the way out). */
+  private campLessonUp = false
   /** The truce watchdog's clock (#153, `sim/truce.ts`). */
   private truceWatch = { t: 0 }
   /** The opening fight's potion stop (#154): the world waits until the hero drinks. */
@@ -1615,6 +1624,7 @@ export class ZoneMode implements GameMode {
           const big = e.rank === 'boss' ? 2.4 : e.rank === 'elite' ? 1.5 : 1
           const u = sim.get(e.unit)
           if (e.team === 1) {
+            if (e.rank === 'boss') this.bossFell = { x: e.x, z: e.z }
             this.vfx.death(e.x, e.z, u?.h ?? 1.2, def?.color ?? '#ffffff', big)
             this.crowd?.react(e.x, e.z)
             sfx(e.rank === 'boss' ? 'deathBig' : 'death', this.pan(e.x))
@@ -1951,6 +1961,9 @@ export class ZoneMode implements GameMode {
     // The free lesson waits: the knight nudges the hero to it until a lesson window is opened; once it is learned, "let's leave" (#257).
     if (this.sim.camp && this.sim.ended === 'victory') {
       const menu = !!this.cb.menuOpen?.()
+      // A lesson window seen and closed (#268): the way out opens, the lesson still free.
+      if (lesson.camp && menu) this.campLessonUp = true
+      else if (this.campLessonUp && !menu) { this.campLessonUp = false; this.sim.camp.lessonSeen = true }
       const knight = this.sim.units.find(q => q.alive && q.npc === CAMP_SPEAKER)
       const say = stepCampNudge(this.campNudge, simDt, {
         pending: campLessonPending(this.sim),
@@ -1961,6 +1974,17 @@ export class ZoneMode implements GameMode {
         able: !!knight && !this.sim.leaving && this.sim.hero.unit.alive
       })
       if (say && knight) this.sim.emit({ t: 'bark', unit: knight.id, key: say })
+    }
+    // The way out in the world (#268): once the place may be left, a light rises a few steps from where the boss fell; walking
+    // into it asks whether he leaves. Not in the scenes that end themselves (the Undercroft, the siege, the chase, the assault).
+    if (hud.canLeave && this.setup.kind === 'zone' && !this.sim.exitLight && !this.sim.under && !this.sim.siege && !this.sim.chase && !this.sim.assault) {
+      raiseExitLight(this.sim, this.bossFell ?? this.sim.hero.unit)
+      sfx('uiOpen', this.pan(this.sim.exitLight!.x), 0.5)
+    }
+    if (this.sim.exitLight && stepExitLight(this.sim, simDt)) {
+      // Not over a conversation or a window: it asks again as soon as they are gone.
+      if (this.talkOn || this.cb.menuOpen?.()) this.sim.exitLight.armed = true
+      else this.cb.onExitLight?.()
     }
     // The robbed caravan's dying guard (#255): he waves once the hero is on his feet; right up to him, his last words.
     if (this.sim.fallen) {
@@ -2537,6 +2561,8 @@ export class ZoneMode implements GameMode {
 
     this.vfx.syncProjectiles(sim.projectiles, a, fxDt)
     this.vfx.update(fxDt, sim.time)
+    if (sim.exitLight && !this.exitFx) this.exitFx = new ExitLightFx(this.scene, this.vfx.particles, this.low)
+    this.exitFx?.update(fxDt, sim.exitLight, sim.leaving)
     this.walls.update(fxDt)
     this.props?.update(fxDt, hx, hz)
     this.siegeProps?.update(fxDt)
@@ -3431,6 +3457,7 @@ export class ZoneMode implements GameMode {
     this.rebelProps?.dispose()
     for (const id of [...this.views.keys()]) this.dropView(id)
     this.vfx.dispose()
+    this.exitFx?.dispose()
     this.orbs.dispose()
     this.markers.dispose()
     this.xray.dispose()

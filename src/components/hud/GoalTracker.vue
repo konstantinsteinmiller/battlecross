@@ -79,7 +79,8 @@ const who = computed(() => (goal.value ? `${goal.value.id}|${goal.value.place ??
 // itself: the chip steps aside rather than stand beside it.
 // A zone's "clear" goal is the zone badge's own count: the chip steps aside for it too.
 // (#playtest-weakspots #3: the chip always names the next step, the clearing too: "Beat the next goblin camp", the count on the badge.)
-const visible = computed(() => !flow.talk && !flow.modal && !flow.loading && !isAdShowing.value && goal.value?.id !== 'exit' && !(goal.value?.id === 'boss' && !!hud.bossKey))
+// #268: the chip says "Leave the area" too (a playtester missed the button alone), and a tap walks him to the way out's light.
+const visible = computed(() => !flow.talk && !flow.modal && !flow.loading && !isAdShowing.value && !(goal.value?.id === 'boss' && !!hud.bossKey))
 /** In a zone the clearing's line is the next camp to beat (its count is the zone badge's own). */
 const campLine = computed(() => goal.value?.id === 'clear' && flow.screen === 'zone')
 
@@ -172,6 +173,8 @@ const show = (): void => {
   if (goal.value?.id === 'rescue' && rescueTeachers()) return
   // In a level: the hero walks to the next pack, the boss or the silver key by the path a click would take.
   if ((goal.value?.id === 'clear' || goal.value?.id === 'boss') && walkToObjective(goal.value.id)) return
+  // The way out (#268): the hero walks to its light, where he is asked.
+  if ((goal.value?.id === 'exit' || goal.value?.id === 'accompany') && walkToObjective('exit')) return
   pointToGoal()
 }
 </script>

@@ -313,6 +313,9 @@ export default {
     immune: 'Immune'
   },
   level: {
+    exitTitle: "Sortir de la zona?",
+    exitLead: "La llum t’emporta fora d’aquí.",
+    stay: "Quedar-se",
     mine: 'Pica',
     open: 'Obre',
     guarded: 'Vigilat',
@@ -537,7 +540,7 @@ export default {
     accompany: "Surt de la zona per acompanyar els mestres a la ciutat.",
     choice: 'Ves a veure la Mara a Sunford o derrota el Rei Gòblin a les Coves dels Gòblins.',
     rescue: 'Rescata els presoners',
-    exit: 'Agafa el botí i marxa',
+    exit: "Surt de la zona",
     wave: 'Sobreviu a les onades',
     trainer: 'Parla amb un mestre',
     learn: 'Aprèn una habilitat',

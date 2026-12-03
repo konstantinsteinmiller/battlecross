@@ -313,6 +313,9 @@ export default {
     immune: 'Imunost'
   },
   level: {
+    exitTitle: "Napustiti područje?",
+    exitLead: "Svjetlo te odnosi odavde.",
+    stay: "Ostani",
     mine: 'Iskopaj',
     open: 'Otvori',
     guarded: 'Čuvano',
@@ -539,7 +542,7 @@ export default {
     accompany: "Napusti područje i otprati učitelje u grad.",
     choice: 'Idi do Mare u Sunfordu ili pobijedi Kralja goblina u Goblinskim jamama.',
     rescue: 'Spasi zarobljenike',
-    exit: 'Uzmi plijen i odlazi',
+    exit: "Napusti područje",
     wave: 'Preživi valove',
     trainer: 'Razgovaraj s učiteljem',
     learn: 'Nauči vještinu',

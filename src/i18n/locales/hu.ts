@@ -313,6 +313,9 @@ export default {
     immune: 'Immunis'
   },
   level: {
+    exitTitle: "Elhagyod a területet?",
+    exitLead: "A fény elvisz innen.",
+    stay: "Maradok",
     mine: 'Bányászás',
     open: 'Kinyitás',
     guarded: 'Őrzik',
@@ -536,7 +539,7 @@ export default {
     accompany: "Hagyd el a területet, és kísérd el a tanítókat a városba.",
     choice: 'Keresd fel Marát Sunfordban, vagy győzd le a Goblinkirályt a Goblinüregekben.',
     rescue: 'Mentsd meg a foglyokat',
-    exit: 'Vidd a zsákmányt, és indulj',
+    exit: "Hagyd el a területet",
     wave: 'Éld túl a hullámokat',
     trainer: 'Beszélj egy tanítóval',
     learn: 'Tanulj meg egy képességet',

@@ -24,6 +24,7 @@
   ArenaUnlockModal(v-else-if="flow.modal === 'arenaUnlock'")
   KingHoardModal(v-else-if="flow.modal === 'kingHoard'")
   ArenaStartModal(v-else-if="flow.modal === 'arenaStart'")
+  ExitPortalModal(v-else-if="flow.modal === 'exitPortal'")
   CheatModal(v-else-if="flow.modal === 'cheat'")
 </template>
 
@@ -64,6 +65,7 @@ import ArenaUnlockModal from './ArenaUnlockModal.vue'
 import KingHoardModal from './KingHoardModal.vue'
 import CheatModal from './CheatModal.vue'
 import ArenaStartModal from './ArenaStartModal.vue'
+import ExitPortalModal from './ExitPortalModal.vue'
 
 const emit = defineEmits<{ (e: 'options'): void }>()
 </script>

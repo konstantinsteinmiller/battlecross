@@ -290,6 +290,8 @@ export interface CampState {
   seen?: boolean
   /** The goal's "Free the caged teachers" was tapped: the hero walks to the key, then to the cage (`rescue.ts`). */
   auto?: { kind: '' | 'move' | 'chest' }
+  /** A teacher's lesson window has been opened and closed (#268): the free lesson no longer holds the way out (it stays free here). */
+  lessonSeen?: boolean
 }
 
 // ─── The cries for help (#187) ───────────────────────────────────────────────

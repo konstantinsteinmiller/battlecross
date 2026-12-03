@@ -313,6 +313,9 @@ export default {
     immune: 'Kebal'
   },
   level: {
+    exitTitle: "Tinggalkan area ini?",
+    exitLead: "Cahaya itu membawamu keluar dari sini.",
+    stay: "Tetap di sini",
     mine: 'Tambang',
     open: 'Buka',
     guarded: 'Dijaga',
@@ -536,7 +539,7 @@ export default {
     accompany: "Tinggalkan area ini untuk mengantar para guru ke kota.",
     choice: 'Temui Mara di Sunford atau kalahkan Raja Goblin di Liang Goblin.',
     rescue: 'Selamatkan para tawanan',
-    exit: 'Ambil jarahan lalu pergi',
+    exit: "Tinggalkan area ini",
     wave: 'Bertahan dari gelombang',
     trainer: 'Bicara dengan pelatih',
     learn: 'Pelajari sebuah skill',

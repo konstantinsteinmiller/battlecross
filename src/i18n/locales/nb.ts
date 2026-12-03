@@ -313,6 +313,9 @@ export default {
     immune: 'Immun'
   },
   level: {
+    exitTitle: "Forlate området?",
+    exitLead: "Lyset tar deg bort herfra.",
+    stay: "Bli",
     mine: 'Utvinn',
     open: 'Åpne',
     guarded: 'Voktet',
@@ -536,7 +539,7 @@ export default {
     accompany: "Forlat området og følg lærerne til byen.",
     choice: 'Gå til Mara i Sunford, eller beseir Goblinkongen i Goblinhulene.',
     rescue: 'Redd fangene',
-    exit: 'Ta byttet og gå',
+    exit: "Forlat området",
     wave: 'Overlev bølgene',
     trainer: 'Snakk med en læremester',
     learn: 'Lær en ferdighet',

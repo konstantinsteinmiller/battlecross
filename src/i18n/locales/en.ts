@@ -272,6 +272,9 @@ export default {
   // `open` is the prompt over a chest; the rest are words that pop over the
   // chest or the hero for under a second.
   'level': {
+    'exitTitle': "Leave the area?",
+    'exitLead': "The light takes you out of here.",
+    'stay': "Stay",
     'open': 'Open',
     // The prompt over an ore outcrop (#99).
     'mine': 'Mine',
@@ -502,7 +505,7 @@ export default {
     'accompany': "Leave the area to accompany the teachers to town.",
     'choice': 'Go to Mara in Sunford or beat the Goblin King in the Goblin Hollows.',
     'rescue': 'Rescue the prisoners',
-    'exit': 'Take your loot and leave',
+    'exit': "Leave the area",
     'wave': 'Survive the waves',
     'trainer': 'Talk to a trainer',
     'learn': 'Learn a skill',

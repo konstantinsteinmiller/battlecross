@@ -313,6 +313,9 @@ export default {
     immune: 'Insensible'
   },
   level: {
+    exitTitle: "Quitter la zone ?",
+    exitLead: "La lumière t’emmène loin d’ici.",
+    stay: "Rester",
     mine: 'Miner',
     open: 'Ouvrir',
     guarded: 'Gardé',
@@ -537,7 +540,7 @@ export default {
     accompany: "Quitte la zone pour accompagner les maîtres en ville.",
     choice: 'Va voir Mara à Sunford ou bats le Roi gobelin dans les Cavernes gobelines.',
     rescue: 'Délivre les prisonniers',
-    exit: 'Prends ton butin et pars',
+    exit: "Quitte la zone",
     wave: 'Survis aux vagues',
     trainer: 'Parle à un maître',
     learn: 'Apprends une compétence',

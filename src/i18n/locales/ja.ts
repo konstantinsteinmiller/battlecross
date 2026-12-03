@@ -313,6 +313,9 @@ export default {
     immune: '無効'
   },
   level: {
+    exitTitle: "このエリアを出ますか？",
+    exitLead: "この光があなたをここから連れ出します。",
+    stay: "とどまる",
     mine: '掘る',
     open: '開ける',
     guarded: '守られている',
@@ -536,7 +539,7 @@ export default {
     accompany: "この場所を離れ、師匠たちを町まで送ろう。",
     choice: 'サンフォードのマーラのもとへ行くか、ゴブリンの洞穴でゴブリンキングを倒そう。',
     rescue: '捕虜を救出せよ',
-    exit: '戦利品を持って出よう',
+    exit: "エリアを出よう",
     wave: 'ウェーブを生き延びよう',
     trainer: '師範と話そう',
     learn: 'スキルを習得しよう',

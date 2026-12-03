@@ -313,6 +313,9 @@ export default {
     immune: 'Imuna'
   },
   level: {
+    exitTitle: "Ĉu forlasi la regionon?",
+    exitLead: "La lumo forportas vin de ĉi tie.",
+    stay: "Resti",
     mine: 'Elfosi',
     open: 'Malfermi',
     guarded: 'Gardata',
@@ -536,7 +539,7 @@ export default {
     accompany: "Forlasu la lokon por akompani la instruistojn al la urbo.",
     choice: 'Iru al Mara en Sunford aŭ venku la Koboldan Reĝon en la Koboldaj Kavernoj.',
     rescue: 'Savu la kaptitojn',
-    exit: 'Prenu la predon kaj foriru',
+    exit: "Forlasu la regionon",
     wave: 'Travivu la ondojn',
     trainer: 'Parolu kun trejnisto',
     learn: 'Lernu kapablon',

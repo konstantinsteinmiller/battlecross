@@ -313,6 +313,9 @@ export default {
     immune: 'Immune'
   },
   level: {
+    exitTitle: "Lasciare la zona?",
+    exitLead: "La luce ti porta via da qui.",
+    stay: "Resta",
     mine: 'Scava',
     open: 'Apri',
     guarded: 'Sorvegliato',
@@ -537,7 +540,7 @@ export default {
     accompany: "Lascia l'area per accompagnare i maestri in città.",
     choice: 'Vai da Mara a Sunford oppure sconfiggi il Re Goblin nelle Grotte dei Goblin.',
     rescue: 'Salva i prigionieri',
-    exit: 'Prendi il bottino ed esci',
+    exit: "Lascia la zona",
     wave: 'Sopravvivi alle ondate',
     trainer: 'Parla con un maestro',
     learn: 'Impara un’abilità',

@@ -313,6 +313,9 @@ export default {
     immune: 'Imunitetas'
   },
   level: {
+    exitTitle: "Palikti vietovę?",
+    exitLead: "Šviesa išneš tave iš čia.",
+    stay: "Likti",
     mine: 'Kasti',
     open: 'Atidaryti',
     guarded: 'Saugoma',
@@ -536,7 +539,7 @@ export default {
     accompany: "Palik vietovę ir palydėk mokytojus į miestą.",
     choice: 'Eik pas Marą į Sunfordą arba nugalėk Goblinų karalių Goblinų urvuose.',
     rescue: 'Išgelbėk belaisvius',
-    exit: 'Pasiimk grobį ir išeik',
+    exit: "Palik vietovę",
     wave: 'Atlaikyk bangas',
     trainer: 'Pakalbėk su mokytoju',
     learn: 'Išmok įgūdį',

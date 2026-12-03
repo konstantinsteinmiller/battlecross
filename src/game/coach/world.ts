@@ -22,7 +22,7 @@ import { gateGoal } from '../sim/gate'
  * `nudgeWorld` (plain numbers, not reactive) for the layers and the pacing.
  */
 
-export interface Objective { x: number; z: number; kind: 'dummy' | 'pack' | 'boss' | 'trainer' | 'caravan' | 'key'; npc?: string }
+export interface Objective { x: number; z: number; kind: 'dummy' | 'pack' | 'boss' | 'trainer' | 'caravan' | 'key' | 'exit'; npc?: string }
 
 const TEACHERS = new Map<string, ClassId | undefined>()
 for (const t of Object.values(TOWNS)) for (const n of t.npcs) if (n.role === 'trainer') TEACHERS.set(n.id, n.cls)
@@ -55,6 +55,11 @@ export const objectiveOf = (sim: Sim, goal: string): Objective | null => {
     if (m) return { x: m.x, z: m.z, kind: 'trainer', npc: MENTOR_NPC }
     const t = teacherNear(sim, u)
     return t ? { x: t.x, z: t.z, kind: 'trainer', npc: t.npc } : null
+  }
+  if (goal === 'exit' || goal === 'accompany') {
+    // The way out's light (#268).
+    const e = sim.exitLight
+    return e ? { x: e.x, z: e.z, kind: 'exit' } : null
   }
   if (goal === 'escort') {
     // The cart to guard (#85): where the edge arrow points when it is out of view.

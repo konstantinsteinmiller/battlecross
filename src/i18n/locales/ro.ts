@@ -313,6 +313,9 @@ export default {
     immune: 'Imun'
   },
   level: {
+    exitTitle: "Părăsești zona?",
+    exitLead: "Lumina te duce departe de aici.",
+    stay: "Rămâi",
     mine: 'Minează',
     open: 'Deschide',
     guarded: 'Păzit',
@@ -536,7 +539,7 @@ export default {
     accompany: "Părăsește zona ca să-i însoțești pe învățători în oraș.",
     choice: 'Mergi la Mara în Sunford sau învinge-l pe Regele Goblin în Văgăunile Goblinilor.',
     rescue: 'Salvează prizonierii',
-    exit: 'Ia prada și pleacă',
+    exit: "Părăsește zona",
     wave: 'Supraviețuiește valurilor',
     trainer: 'Vorbește cu un maestru',
     learn: 'Învață o abilitate',

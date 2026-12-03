@@ -313,6 +313,9 @@ export default {
     immune: 'Imūns'
   },
   level: {
+    exitTitle: "Pamest apvidu?",
+    exitLead: "Gaisma tevi aiznesīs prom no šejienes.",
+    stay: "Palikt",
     mine: 'Rakt',
     open: 'Atvērt',
     guarded: 'Apsargāts',
@@ -536,7 +539,7 @@ export default {
     accompany: "Atstāj apvidu un pavadi skolotājus uz pilsētu.",
     choice: 'Dodies pie Maras Sanfordā vai uzvari Goblinu karali Goblinu alās.',
     rescue: 'Izglāb gūstekņus',
-    exit: 'Ņem laupījumu un dodies prom',
+    exit: "Pamet apvidu",
     wave: 'Izturi vilņus',
     trainer: 'Parunā ar skolotāju',
     learn: 'Apgūsti prasmi',

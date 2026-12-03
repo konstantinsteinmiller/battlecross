@@ -313,6 +313,9 @@ export default {
     immune: 'Miễn nhiễm'
   },
   level: {
+    exitTitle: "Rời khỏi khu vực?",
+    exitLead: "Ánh sáng sẽ đưa bạn rời khỏi đây.",
+    stay: "Ở lại",
     mine: 'Đào',
     open: 'Mở',
     guarded: 'Có canh gác',
@@ -536,7 +539,7 @@ export default {
     accompany: "Rời khỏi khu vực để đưa các thầy vào thị trấn.",
     choice: 'Hãy đến gặp Mara ở Sunford hoặc đánh bại Vua Goblin ở Hang Goblin.',
     rescue: 'Giải cứu các tù nhân',
-    exit: 'Lấy chiến lợi phẩm rồi đi',
+    exit: "Rời khỏi khu vực",
     wave: 'Sống sót qua các đợt',
     trainer: 'Nói chuyện với người huấn luyện',
     learn: 'Học một kỹ năng',

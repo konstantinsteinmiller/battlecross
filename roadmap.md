@@ -403,20 +403,21 @@ Build order and the decisions taken are in `game-implementation-plan.md`
   in the location and should entertain the player like nothing else in the game does, except the other 2 existing events. All events should be unique and be a   
   short relief from the usual fight heavy gameplay. I could even imagine a weird and funny mini-game to be played with a stranger or so, just one idea.). At the end open a structured browser report in brave.
   Done: 24 ideas, 3 for each of the 8 places from the Oakhaven Outskirts to the Dread Fortress, in `location-cutscenes.md` (where, what happens, the player's one new verb, why it entertains, length, reward, what it is built on, what is new, effort, voice), with the ground rules they share and one pick per place. Browser report: `reports/location-cutscenes-report.html`. First three to build, by surprise per day of work: the Mimic's Tea Party, the Root-Fizz Burp-Off, the Scarecrow Gambit.
-- [ ] #263
+- [ ] #263 train a bot that can play through all level up to ashen craigs by beating the boss of each level, then reenter the same fight level like the sunford plains and beat the boss again before moving on to the next location like goblin hollows, same here 2 runs then go to whispering woods, after each run spend attribute points on dexterity only and buy dexterity items from shops. The bot can be activated by typing "cmpnc" or 30 taps/clicks consecutively on the mute sound button and shows no label that a bot is active or a cheat was activated. dont set any sessionStorage or other visible variables indicating its a bot playing right now, it should clear on a page refresh or a save load. 
 - [ ] #264 I would like to create our 3d character models with tripo3d and need visual guidance on which character art-style to choose. Give me 5 different art styles for our characters first for the male hero character, open a structured browser report showcasing these art styles in 2d images, so I get a feeling for how detailed they are and if the fit my taste and the game overall.
 - [ ] #265 let's start using real 3d meshes from tripo3d.com to improve the quality and visual polish of this game. We start with 3 character, the 2 hero versions, female and male and nettle quickhand. Make the equipment parts modular so the player can see his equipment applied to the 3d character look like before. Count the amount of assets we would need to generate and how much it would cost with 1 iteration on each 3d character model with tripo.com in terms of credits. 
 - [ ] #266 build a lab page on /3d-lab that allows me to select all characters and preview all animations the characters have, so we can verify everything is clean and solid before we ship this to players.
 - [ ] #267
-- [ ] #268
+- [x] #268 one playtester opened the cage and freed the teachers and talked to some, but was not sure what to do next and wandered back to the start of the game, is there something wrong with the exit button or the attention bounce on it or is the objective badge not updating correctly there? Show a "Leave the area". Additionally to the "Leave the area"-button add a teleport out glowing area like e.g. in Zelda Ocarina of Time, which spawns after the bosses defeat in reach of the bosses body, but far enough away and in sight, so that the player not accidentally walks into it (asked in dialog if the exit is desired as a safety guard from accidental usage). That way the player should have 2 ways of exiting the level, with the button and with an in 3d world game element.
+  Done: the cause was the first visit's free lesson. Until it was LEARNED the Leave button stayed hidden and the badge said "Talk to a trainer", and the knight stops nudging once a lesson window has been opened: talking to a teacher and closing the window without learning left no way out in sight. Now the way out opens once a lesson window has been seen (the lesson stays free while in the camp), the badge reads "Leave the area to accompany the teachers to town.", and every won level's badge says "Leave the area" (it used to step aside). The second way out: a pale blue warp light rises 4–6.6 m from where the boss fell, away from the hero, on open ground in sight of the body; stepping in asks "Leave the area?" (Leave / Stay, not asked again until he steps out), and a tap on the badge walks him into it. Defaults in `outstanding-decisions.md`.
 - [ ] #269
 - [ ] #270
 - [ ] #271
 - [ ] #272
 - [ ] #273
 - [ ] #274
-- [ ] #275
-- [ ] #276
+- [ ] #275 sky fortress.
+- [ ] #276 underground cave system and crypt reachable with physical rotating lifts like in Zanzarah. The gnomes live there and have special items and mini-games and a big cave Balrog boss with to beat like the Balrog from LotR.
 - [ ] #277
 - [ ] #278
 - [ ] #279

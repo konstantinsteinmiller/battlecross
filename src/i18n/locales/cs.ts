@@ -313,6 +313,9 @@ export default {
     immune: 'Imunita'
   },
   level: {
+    exitTitle: "Opustit oblast?",
+    exitLead: "Světlo tě odsud odnese.",
+    stay: "Zůstat",
     mine: 'Těžit',
     open: 'Otevřít',
     guarded: 'Střeženo',
@@ -539,7 +542,7 @@ export default {
     accompany: "Opusť oblast a doprovoď učitele do města.",
     choice: 'Zajdi za Marou do Sunfordu, nebo poraz Krále goblinů v Gobliních slujích.',
     rescue: 'Zachraň zajatce',
-    exit: 'Vezmi kořist a odejdi',
+    exit: "Opusť oblast",
     wave: 'Přežij vlny',
     trainer: 'Promluv s učitelem',
     learn: 'Nauč se dovednost',

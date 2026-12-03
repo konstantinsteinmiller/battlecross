@@ -313,6 +313,9 @@ export default {
     immune: 'Immuuni'
   },
   level: {
+    exitTitle: "Poistutaanko alueelta?",
+    exitLead: "Valo vie sinut täältä pois.",
+    stay: "Jää",
     mine: 'Louhi',
     open: 'Avaa',
     guarded: 'Vartioitu',
@@ -536,7 +539,7 @@ export default {
     accompany: "Poistu alueelta ja saata opettajat kaupunkiin.",
     choice: 'Mene Maran luo Sunfordiin tai kukista Hiisikuningas Hiisien onkaloissa.',
     rescue: 'Pelasta vangit',
-    exit: 'Ota saalis ja lähde',
+    exit: "Poistu alueelta",
     wave: 'Selviydy aalloista',
     trainer: 'Puhu kouluttajalle',
     learn: 'Opi kyky',

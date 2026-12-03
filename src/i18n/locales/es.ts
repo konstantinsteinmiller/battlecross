@@ -313,6 +313,9 @@ export default {
     immune: 'Inmune'
   },
   level: {
+    exitTitle: "¿Salir de la zona?",
+    exitLead: "La luz te saca de aquí.",
+    stay: "Quedarse",
     mine: 'Picar',
     open: 'Abrir',
     guarded: 'Vigilado',
@@ -537,7 +540,7 @@ export default {
     accompany: "Sal de la zona para acompañar a los maestros a la ciudad.",
     choice: 'Ve con Mara a Sunford o derrota al Rey Goblin en las Hondonadas Goblin.',
     rescue: 'Rescata a los prisioneros',
-    exit: 'Coge el botín y sal',
+    exit: "Sal de la zona",
     wave: 'Sobrevive a las oleadas',
     trainer: 'Habla con un maestro',
     learn: 'Aprende una habilidad',

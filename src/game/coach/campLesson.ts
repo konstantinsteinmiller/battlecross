@@ -9,7 +9,10 @@ import type { Unit } from '../sim/types'
  *
  * With the three teachers out of their cage, the goal is to learn the skill
  * they give away (the first lesson bought in the camp is free, `profile.ts`'s
- * `CAMP_GIFT_TIP`); only then does the Leave button come. Never a trap: where
+ * `CAMP_GIFT_TIP`); only then does the Leave button come, or once a teacher's
+ * lesson window has been seen and closed without it (#268: a playtester talked to
+ * the teachers, learned nothing, and was left with no way out in sight; the
+ * lesson stays free while he is in the camp). Never a trap: where
  * none of the three could teach this hero anything (the free lesson would have
  * nothing to give), the step is skipped.
  */
@@ -20,7 +23,7 @@ export const campHasLesson = (): boolean =>
 
 /** The teachers are out and the free lesson is not taken yet. */
 export const campLessonPending = (sim: Sim): boolean =>
-  !!sim.camp && !campPending(sim) && !profile.tips[CAMP_GIFT_TIP] && campHasLesson()
+  !!sim.camp && !campPending(sim) && !profile.tips[CAMP_GIFT_TIP] && !sim.camp.lessonSeen && campHasLesson()
 
 /**
  * ─── The knight's nudge to the free lesson, and his word to go (#257) ────────

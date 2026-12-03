@@ -8,6 +8,7 @@ import type { HerbState, PieceState } from './herbs'
 import type { OreState } from './ores'
 import type { CageKeyState, CaptiveState } from './cages'
 import type { CampState } from './camp'
+import type { ExitLight } from './exitLight'
 import type { AssaultState } from './assault'
 import type { TrickState } from './tricks'
 import type { MimicState } from './mimic'
@@ -316,6 +317,8 @@ export class Sim {
   captives: CaptiveState[] = []
   /** The first visit's camp of rescued teachers (`camp.ts`, roadmap #156); null elsewhere. */
   camp: CampState | null = null
+  /** The way out in the world (#268): a light the hero walks into to leave, once the place may be left (`exitLight.ts`). */
+  exitLight: ExitLight | null = null
   /** The siege of the Hollows' gate before the first entry (roadmap #204, `assault.ts`); null elsewhere. */
   assault: AssaultState | null = null
   /** The Hollows' sections' tricks: the cook's stew pot and the boulder lane's lever (`tricks.ts`, roadmap #EXT-2); null elsewhere. */

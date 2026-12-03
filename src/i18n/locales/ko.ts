@@ -313,6 +313,9 @@ export default {
     immune: '면역'
   },
   level: {
+    exitTitle: "이 지역을 떠날까요?",
+    exitLead: "빛이 당신을 이곳에서 데려갑니다.",
+    stay: "머무르기",
     mine: '채굴',
     open: '열기',
     guarded: '지키는 중',
@@ -536,7 +539,7 @@ export default {
     accompany: "이곳을 떠나 스승들을 마을까지 데려가자.",
     choice: '선포드의 마라를 찾아가거나 고블린 굴에서 고블린 왕을 물리치세요.',
     rescue: '포로들을 구출하라',
-    exit: '전리품 챙겨 떠나기',
+    exit: "이 지역을 떠나세요",
     wave: '웨이브 버티기',
     trainer: '스승과 대화하기',
     learn: '스킬 배우기',

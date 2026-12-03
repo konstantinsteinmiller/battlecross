@@ -84,3 +84,13 @@ describe('the top badge breathes ("Quest UI is blocking the view")', () => {
     expect(dimmed(w)).toBe(false)
   })
 })
+
+describe('the way out on the chip (#268)', () => {
+  it('after a win the chip says "Leave the area" beside the Leave button (it used to step aside)', () => {
+    flow.screen = 'zone' as never
+    onboard.goal = { id: 'exit' }
+    const w = mount(GoalTracker)
+    expect(w.find('button.goal').exists()).toBe(true)
+    expect(w.get('.goal__text').text()).toBe('goal.exit')
+  })
+})

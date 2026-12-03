@@ -313,6 +313,9 @@ export default {
     immune: 'Immuun'
   },
   level: {
+    exitTitle: "Het gebied verlaten?",
+    exitLead: "Het licht brengt je hier weg.",
+    stay: "Blijven",
     mine: 'Delven',
     open: 'Openen',
     guarded: 'Bewaakt',
@@ -537,7 +540,7 @@ export default {
     accompany: "Verlaat het gebied en begeleid de leraren naar de stad.",
     choice: 'Ga naar Mara in Sunford of versla de Goblinkoning in de Goblinholen.',
     rescue: 'Red de gevangenen',
-    exit: 'Pak je buit en ga',
+    exit: "Verlaat het gebied",
     wave: 'Overleef de golven',
     trainer: 'Praat met een leermeester',
     learn: 'Leer een vaardigheid',

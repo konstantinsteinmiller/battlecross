@@ -313,6 +313,9 @@ export default {
     immune: 'Inmune'
   },
   level: {
+    exitTitle: "Saír da zona?",
+    exitLead: "A luz lévate fóra de aquí.",
+    stay: "Quedar",
     mine: 'Picar',
     open: 'Abrir',
     guarded: 'Vixiado',
@@ -537,7 +540,7 @@ export default {
     accompany: "Sae da zona para acompañar os mestres á cidade.",
     choice: 'Vai ver a Mara a Sunford ou derrota o Rei Trasno nas Covas dos Trasnos.',
     rescue: 'Rescata os prisioneiros',
-    exit: 'Colle o botín e marcha',
+    exit: "Sae da zona",
     wave: 'Sobrevive ás vagas',
     trainer: 'Fala cun mestre',
     learn: 'Aprende unha habilidade',

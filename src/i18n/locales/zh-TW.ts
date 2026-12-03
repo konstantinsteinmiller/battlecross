@@ -313,6 +313,9 @@ export default {
     immune: '免疫'
   },
   level: {
+    exitTitle: "離開這片區域？",
+    exitLead: "這道光會帶你離開這裡。",
+    stay: "留下",
     mine: '開採',
     open: '打開',
     guarded: '有守衛',
@@ -536,7 +539,7 @@ export default {
     accompany: "離開此地，陪導師們前往城鎮。",
     choice: '前往桑佛德找瑪拉，或到哥布林洞窟擊敗哥布林王。',
     rescue: '救出被俘的人',
-    exit: '帶上戰利品離開',
+    exit: "離開這片區域",
     wave: '撐過所有波次',
     trainer: '找導師談談',
     learn: '學會一項技能',

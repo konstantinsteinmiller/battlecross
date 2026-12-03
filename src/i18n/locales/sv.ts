@@ -313,6 +313,9 @@ export default {
     immune: 'Immun'
   },
   level: {
+    exitTitle: "Lämna området?",
+    exitLead: "Ljuset tar dig härifrån.",
+    stay: "Stanna",
     mine: 'Bryt',
     open: 'Öppna',
     guarded: 'Bevakad',
@@ -536,7 +539,7 @@ export default {
     accompany: "Lämna området och följ med lärarna till staden.",
     choice: 'Gå till Mara i Sunford, eller besegra Goblinkungen i Goblinhålorna.',
     rescue: 'Rädda fångarna',
-    exit: 'Ta bytet och gå',
+    exit: "Lämna området",
     wave: 'Överlev vågorna',
     trainer: 'Prata med en läromästare',
     learn: 'Lär dig en färdighet',
