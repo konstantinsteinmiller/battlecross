@@ -204,6 +204,8 @@ export interface CameoState {
   step: number
   /** The clock of the breath's next gust of fire. */
   flame: number
+  /** The hero's line was said already (a tap on the beast or the hunter answers with it at once, and the script then skips it). */
+  said?: boolean
 }
 
 /** Arm the scene for this visit (the opening fight, on a save that has not seen it). */
@@ -323,6 +325,18 @@ const actor = (sim: Sim, kind: string, at: { x: number; z: number }, o: { r: num
   u.x = u.px = at.x
   u.z = u.pz = at.z
   return u
+}
+
+/**
+ * A tap on one of the scene's pieces (playtest of #261: the chimera reads as an enemy, and a tap walked the hero toward the fight
+ * with no answer, two bursts of clicks before the player understood). It is no order: the hero says his line now, once, and stays.
+ * True when the unit is the scene's.
+ */
+export const tapCameo = (sim: Sim, s: CameoState | null, u: Unit): boolean => {
+  if (!s || s.phase !== 'play' || !KINDS.has(u.kind)) return false
+  const me = sim.hero.unit
+  if (!s.said && me.alive) { sim.emit({ t: 'bark', unit: me.id, key: CAMEO_LINE }); s.said = true }
+  return true
 }
 
 /** Start the scene on a stage: the two are put up in the air beyond the right edge. */
@@ -537,7 +551,8 @@ const play = (sim: Sim, s: CameoState, b: CameoBeat): void => {
       break
     case 'line':
       // The player's own hero, as it goes: one line of framing.
-      if (me.alive) sim.emit({ t: 'bark', unit: me.id, key: CAMEO_LINE })
+      if (me.alive && !s.said) sim.emit({ t: 'bark', unit: me.id, key: CAMEO_LINE })
+      s.said = true
       break
     case 'run':
       if (!hero) break

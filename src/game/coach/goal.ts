@@ -44,6 +44,11 @@ export interface Goal {
   of?: number
   /** A "Beat…" of the finale's chain (Tusker, then the King on foot): one goal however many bosses it takes, never ticked between them. */
   finale?: boolean
+  /**
+   * The first visit's road while the teachers are caged (playtest of #261): the clearing's line says what it is for, "Find the
+   * prisoners" until the cage is in sight, then "Rescue the prisoners". The way (the road, pack by pack) is the clearing's own.
+   */
+  prisoners?: 'find' | 'rescue'
 }
 
 /** What the live zone says (null: not in one). */
@@ -69,8 +74,10 @@ export interface ZoneGoalState {
   camp?: '' | 'cage' | 'lesson'
   /** The first visit's teachers are out of their cage and the free lesson is taken (or none could be): they walk to town with the hero. */
   teachers?: boolean
-  /** The road teacher stands waiting after the first pack (#136): she is the goal until he walks on. */
+  /** The road teacher stands waiting after the first pack (#136): she is the goal until he walks on, unless the cage waits. */
   mentor?: boolean
+  /** The first visit before the cage is open: its teachers are still to be found, or the cage is in sight (`Goal.prisoners`). */
+  prisoners?: '' | 'find' | 'rescue'
   /** A random encounter met on the map: no place to clear, just this fight. */
   encounter?: boolean
   /** The caravan's road (#85): the cart is the goal. */
@@ -141,13 +148,14 @@ export const nextGoal = (c: GoalCtx): Goal | null => {
     if (z.ended) return null
     if (z.kind === 'arena') return { id: 'wave', n: Math.max(0, z.wave - 1), of: z.waves }
     if (z.dummy) return { id: 'dummy' }
-    if (z.mentor) return { id: 'trainer' }
+    // The caged teachers come first (playtest of #261): "Talk to a trainer" waits until they are free.
+    if (z.mentor && !z.prisoners) return { id: 'trainer' }
     if (z.escort) return { id: 'escort' }
     if (z.encounter) return { id: 'fight', n: z.done, of: z.total }
     // A branch's boss, met off the road: beating it is the goal while it fights.
     if (z.sideBoss) return { id: 'boss', foe: z.sideBoss }
     if (z.boss && (z.bossAwake || (z.total > 0 && z.done >= z.total - 1))) return { id: 'boss', foe: z.finaleFoe || z.boss, finale: true }
-    return { id: 'clear', place: z.node, n: z.done, of: z.total }
+    return z.prisoners ? { id: 'clear', place: z.node, n: z.done, of: z.total, prisoners: z.prisoners } : { id: 'clear', place: z.node, n: z.done, of: z.total }
   }
   if (c.screen === 'town') {
     if (!learnedFromTrainer() && teachersIn(c.node).length) return { id: c.modal === 'trainer' ? 'learn' : 'trainer' }
@@ -172,7 +180,7 @@ export const bossOf = (kinds: readonly string[] | undefined): string => {
 }
 
 /** A goal as one comparable string (a change pops the tracker). */
-export const goalSig = (g: Goal | null): string => (g ? `${g.id}|${g.place ?? ''}|${g.foe ?? ''}|${g.n ?? ''}|${g.of ?? ''}` : '')
+export const goalSig = (g: Goal | null): string => (g ? `${g.id}|${g.place ?? ''}|${g.foe ?? ''}|${g.n ?? ''}|${g.of ?? ''}|${g.prisoners ?? ''}` : '')
 
 /** Is the node a town? */
 export const isTown = (id: string): boolean => NODE_BY_ID[id as NodeId]?.kind === 'town'

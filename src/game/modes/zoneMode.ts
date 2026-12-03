@@ -119,7 +119,7 @@ import { BOARD, BOARD_REACH } from '../townTasks'
 import { isDummy, spawnDummy, stepDummy } from '../coach/dummy'
 import { adoptDemoDummy, spawnDemoDummy, stepShadowDemo } from '../coach/shadowDemo'
 import { armMentor, boostOpeningFoes, stepMentor, syncHeroSkills } from '../coach/mentor'
-import { CAMEO_BEAST, CAMEO_HERO, CAMEO_TOWER, armCameo, cameoPlaying, clearCameoUnits, endCameo, stepCameo, tryStartCameo, type CameoState } from '../coach/cameo'
+import { CAMEO_BEAST, CAMEO_HERO, CAMEO_TOWER, armCameo, cameoPlaying, clearCameoUnits, endCameo, stepCameo, tapCameo, tryStartCameo, type CameoState } from '../coach/cameo'
 import { INTRO_FIGHT_AT } from '../audio/songs'
 import { MENTOR_SKILL } from '../data/mentor'
 import { ALCHEMIST_NPC, ALCHEMIST_WOODS_TIP, placeWoodsFolk, stepWoodsFolk } from '../coach/woodsFolk'
@@ -304,6 +304,12 @@ const MONO_FIRST_S = 2
 const MONO_GAP_S = 5.5
 const BAG_HINT_AT_S = 10
 const BAG_HINT_FOR_S = 14
+/**
+ * Metres round someone to talk to inside which the bag lesson waits (playtest of #261: in the Hollows it fell over Weapony
+ * Landfill's greeting, 4 m from where the hero comes in), and the seconds it waits again once a talk has pushed it aside.
+ */
+const BAG_NPC_CLEAR_R = 7
+const BAG_REARM_S = 3
 /** A foe awake this close (metres) is on the screen: the lesson waits for none. */
 const BAG_CLEAR_R = 22
 /** The hero waking on the level's ground: how long he lies, how long he takes to get up (seconds), and how far the lying body is lifted (metres). */
@@ -1244,6 +1250,8 @@ export class ZoneMode implements GameMode {
     for (const t of carried ? [] : i.taps) {
       this.boardWalk = false
       const u = this.unitAtScreen(t.x, t.y, pad)
+      // The hunter and his beast passing through: the hero answers, no order.
+      if (u && tapCameo(sim, this.cameo, u)) continue
       // (The rebels and the archers at the besieged gate are scenery: a tap there is a tap on the ground.)
       if (u && !sim.assault && !sim.celebrate && !sim.descent && (u.team === 1 || u.rank === 'npc')) {
         orderAttack(sim, u.id)
@@ -1285,7 +1293,9 @@ export class ZoneMode implements GameMode {
     }
     if (i.dropped && !carried) {
       const u = this.unitAtScreen(i.dropX, i.dropY, pad + 0.25)
-      if (u && (u.team === 1 || u.rank === 'npc')) {
+      if (u && tapCameo(sim, this.cameo, u)) {
+        // (The scene's pieces: the hero's answer, no order.)
+      } else if (u && (u.team === 1 || u.rank === 'npc')) {
         orderAttack(sim, u.id)
         if (u.team === 1) { coach.use('target'); sfx('uiClick') }
       } else if (this.cam.screenToGround(i.dropX, i.dropY, ground)) {
@@ -2018,7 +2028,18 @@ export class ZoneMode implements GameMode {
 
   /** The bag lesson's clock: the hint shows once, when nothing else holds the player's eye (no talk, no cut, no stop). */
   private stepBagLesson(dt: number): void {
+    // A talk opened over the lesson: it steps aside, and comes back a few quiet seconds after.
+    if (this.talkOn && this.bagShown && hud.bagHint && hud.bagHintText === '') {
+      hud.bagHint = false
+      this.bagShown = false
+      this.bagT = BAG_HINT_AT_S - BAG_REARM_S
+    }
     if (this.talkOn || this.potionStop || this.dodgeStop || this.bashStop) return
+    // Someone to talk to stands close (Weapony at the Hollows' mouth): his greeting first, the lesson once the hero walks on.
+    if (!this.bagShown) {
+      const h = this.sim.hero.unit
+      if (this.sim.units.some(n => n.alive && n.rank === 'npc' && !!n.npc && Math.hypot(n.x - h.x, n.z - h.z) < BAG_NPC_CLEAR_R)) return
+    }
     // Not on the mine cart: the ride is the whole picture.
     if (this.sim.under?.cart.on) { hud.bagHint = false; return }
     // The siege at the gate comes first: the lesson's ten seconds count from the Hollows themselves.

@@ -11,7 +11,7 @@
     //- A new goal (#playtest-weakspots): one ring of light thrown off the chip's middle, once.
     span.goal__glow(v-if="attn" :key="`w${onboard.goalN}`" aria-hidden="true")
     span.goal__icon(:key="`i${who}`" aria-hidden="true")
-      GameIcon(:name="ICON[goal.id]")
+      GameIcon(:name="goal.prisoners === 'rescue' ? 'unlock' : ICON[goal.id]")
       //- A goal reached: a tick flashes over the icon as the next one comes in.
       span.goal__tick(v-if="flashing" :key="`t${onboard.goalDoneN}`")
         GameIcon(name="check")
@@ -64,7 +64,7 @@ const GOAL_PANEL: Partial<Record<GoalId, 'character' | 'skills'>> = { points: 'c
 const goal = computed(() => onboard.goal)
 const touch = computed(() => hud.device !== 'mouse')
 /** Which goal it is (its progress aside): a new one pops in, a count only bumps. */
-const who = computed(() => (goal.value ? `${goal.value.id}|${goal.value.place ?? ''}|${goal.value.foe ?? ''}` : ''))
+const who = computed(() => (goal.value ? `${goal.value.id}|${goal.value.place ?? ''}|${goal.value.foe ?? ''}|${goal.value.prisoners ?? ''}` : ''))
 // After a win the Leave button (with its chest count) is the goal on screen
 // itself: the chip steps aside rather than stand beside it.
 // A zone's "clear" goal is the zone badge's own count: the chip steps aside for it too.
@@ -76,7 +76,11 @@ const campLine = computed(() => goal.value?.id === 'clear' && flow.screen === 'z
 const text = computed(() => {
   const g = goal.value
   if (!g) return ''
+  // The first visit's road names what it is for: the caged teachers (playtest of #261).
+  if (g.prisoners) return t(g.prisoners === 'find' ? 'goal.find' : 'goal.rescue')
   if (campLine.value) return t(flow.node === 'hollows' ? 'goal.camp.hollows' : 'goal.camp.any')
+  // Out of the cage, the teachers' free lesson: "Talk to a trainer".
+  if (g.id === 'campLesson') return t('goal.trainer')
   return t(`goal.${g.id}`, {
     place: g.place ? t(`node.${g.place}.name`) : '',
     who: g.id === 'mara' ? t('npc.elderMara.name') : '',

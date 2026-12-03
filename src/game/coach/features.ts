@@ -28,7 +28,8 @@ import type { FeatureId } from './state'
 export interface Ghost { item?: string; skill?: string }
 export type Step =
   | { kind: 'world'; here: true }
-  | { kind: 'tap'; at: string; last?: boolean; rings?: string; glow?: string; here: boolean }
+  /** `end`: the hand points at the target's far end, not its middle (a row in a list: in the middle it read as the next row's). */
+  | { kind: 'tap'; at: string; last?: boolean; rings?: string; glow?: string; spot?: 'end'; here: boolean }
   | { kind: 'drag'; from: string; to: string; ghost: Ghost; glow?: string; here: true }
 
 /** What a lesson reads of the game besides the save. */
@@ -164,7 +165,7 @@ export const stepOf = (id: FeatureId, c: FeatureCtx): Step | null => {
       if (!s) return null
       return c.dom.has(`.lesson.is-sel[data-skill="${s.id}"]`)
         ? { kind: 'tap', at: '.trainer__actions button', glow: '.trade__deal', here: true }
-        : { kind: 'tap', at: `.lesson[data-skill="${s.id}"]`, here: true }
+        : { kind: 'tap', at: `.lesson[data-skill="${s.id}"]`, spot: 'end', here: true }
     }
     case 'slot': {
       const k = slotCandidate()

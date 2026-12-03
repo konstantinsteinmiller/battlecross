@@ -4,7 +4,7 @@ import { TOWNS } from './data/zones'
 import { hud, hudLive } from './state/hud'
 import { profile, saveProfile } from './state/profile'
 import type { Sim } from './sim/world'
-import { findPath, nearestOpen, smoothPath } from './sim/grid'
+import { CELL, findPath, nearestOpen, smoothPath } from './sim/grid'
 import type { Unit } from './sim/types'
 import { dummyBeat, dummyOf } from './coach/dummy'
 import { isVeteran, revealed } from './coach/reveal'
@@ -177,10 +177,20 @@ const findWay = (sim: Sim, u: Unit, to: { id: number; x: number; z: number }, dt
   wayAge = 0
   wayTo = to.id
   wayWorld.length = 0
-  if (nearestOpen(sim.grid, to.x, to.z + 0.9, wayOpen) && findPath(sim.grid, u.x, u.z, wayOpen[0], wayOpen[1], wayScratch) > 0) {
-    wayScratch.length = smoothPath(sim.grid, u.x, u.z, wayScratch)
-    for (const v of wayScratch) wayWorld.push(v)
-  }
+  if (wayTry(sim, u, to.x, to.z)) return
+  // No way through: on the first level the road's cart still stands across it (it is pushed aside by walking into it, once the
+  // trapdoor's bandits are down). The chevrons lead up to its near side (playtest of #261: with no way they fell back to the road
+  // teacher behind him, and pointed south).
+  const c = sim.cart
+  if (c && !c.open && !c.moving) wayTry(sim, u, c.x, c.z + CELL)
+}
+
+/** The smoothed way to an open spot by (x, z), into `wayWorld`; false when there is none. */
+const wayTry = (sim: Sim, u: Unit, x: number, z: number): boolean => {
+  if (!nearestOpen(sim.grid, x, z + 0.9, wayOpen) || findPath(sim.grid, u.x, u.z, wayOpen[0], wayOpen[1], wayScratch) <= 0) return false
+  wayScratch.length = smoothPath(sim.grid, u.x, u.z, wayScratch)
+  for (const v of wayScratch) wayWorld.push(v)
+  return true
 }
 
 class Coach {
@@ -420,7 +430,9 @@ class Coach {
     // says: the dummy, the road teacher while she waits to be spoken to, then each pack still standing on the road and the boss
     // (#220: until the palisade's silver key is in play: then it is the key's). Not the last few metres.
     if (host.setup.kind === 'zone' && host.setup.tutorial && !foe && !gateGoal(sim) && !openingBoss(sim)?.awake) {
-      const teacher = mentorCue(sim) ? mentorUnit(sim) : null
+      // The road teacher only while she is the goal (playtest of #261: once her lesson was learned, or while the caged teachers
+      // come first, the chevrons still led back to her, against the road the goal names).
+      const teacher = onboard.goal?.id === 'trainer' && mentorCue(sim) ? mentorUnit(sim) : null
       const o = dummy || teacher ? null : nextObjective(sim, u)
       const to = dummy ?? teacher ?? (o && (o.kind === 'pack' || o.kind === 'boss') ? { id: -100 - (o.group ?? 0), x: o.x, z: o.z } : openingBoss(sim))
       if (to && Math.hypot(to.x - u.x, to.z - u.z) > (dummy ? DUMMY_NEAR : GUIDE_NEAR)) { findWay(sim, u, to, dt); hintPath.lead = wayWorld.length > 0 }

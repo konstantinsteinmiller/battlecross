@@ -83,6 +83,7 @@ export const liveGoalCtx = (): GoalCtx => {
           camp: z.sim.ended === 'victory' ? (campPending(z.sim) ? 'cage' : campLessonPending(z.sim) ? 'lesson' : '') : '',
           teachers: !!z.sim.camp && z.sim.ended === 'victory' && !campPending(z.sim) && !campLessonPending(z.sim),
           mentor: mentorCue(z.sim) && !profile.hero.learned.includes(MENTOR_SKILL),
+          prisoners: !z.sim.ended && campPending(z.sim) ? (z.sim.camp?.seen ? 'rescue' : 'find') : '',
           wave: hud.wave,
           // The ladder (#10): eight waves to start with, then the hero's own best to beat.
           waves: Math.max(ARENA_WAVES, profile.world.arenaBest + 1, hud.wave)

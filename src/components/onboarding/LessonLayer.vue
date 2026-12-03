@@ -289,6 +289,9 @@ const draw = (step: Step | null): void => {
       for (let i = 1; i < RING_POOL; i++) placeRing(rings[i]!, null, null)
     }
     if (trailEl.value) trailEl.value.style.opacity = '0'
+    // A row in a list (the trainer's lessons): the hand at its right end, a little above its middle, so the glyph hanging below
+    // the point stays on this row and does not read as pointing at the next (playtest of #261).
+    if (step.spot === 'end') { placeHand(r.right - Math.min(r.width * 0.2, 56), r.top + r.height * 0.3); return }
     const c = center(r)
     placeHand(c.x, c.y)
     return

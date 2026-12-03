@@ -285,7 +285,9 @@ export interface CampState {
   /** Seconds into her walk. */
   t: number
   /** The cage's cries for help (#187): armed by the first chest the hero opens, over when the cage is. */
-  help?: { armed: boolean; t: number; n: number; x0?: number; z0?: number }
+  help?: { armed: boolean; t: number; n: number; x0?: number; z0?: number; calm?: number }
+  /** The hero has come within sight of the cage (`CAGE_SEEN_M`): the goal says "Rescue the prisoners", no longer "Find…". */
+  seen?: boolean
   /** The goal's "Free the caged teachers" was tapped: the hero walks to the key, then to the cage (`rescue.ts`). */
   auto?: { kind: '' | 'move' | 'chest' }
 }
@@ -315,6 +317,30 @@ export const HELP_FIRST_S = 2.2
 /** How far the hero walks from where the level began before the cage first calls (#223). */
 export const HELP_MOVE_M = 1.5
 
+/** How near the cage the hero must come before it counts as found (the goal turns from "Find the prisoners" to "Rescue…"). */
+export const CAGE_SEEN_M = 16
+/**
+ * Seconds the hero must have been at rest from the training dummy and from a chest's lid before the cage first cries out
+ * (playtest of #261: the cut to the cage took the view away while the player was hitting the dummy).
+ */
+export const HELP_CALM_S = 1
+
+/**
+ * The hero is in the middle of something the cut to the cage would interrupt: hitting the training dummy (aimed at it,
+ * or a blow on its way to it), or lifting a chest's lid.
+ */
+export const heroBusy = (sim: Sim): boolean => {
+  const h = sim.hero
+  if (!h) return false
+  if (h.opening >= 0) return true
+  const u = h.unit
+  const on = (id: number | undefined): boolean => {
+    const t = id ? sim.get(id) : undefined
+    return !!t && t.alive && t.kind === 'trainingDummy'
+  }
+  return on(u.targetId) || on(u.action?.targetId)
+}
+
 /** Every step, in the first visit before the cage is open: the monologue, then the calls. */
 export const stepHelp = (sim: Sim, dt: number): void => {
   const c = sim.camp
@@ -323,8 +349,15 @@ export const stepHelp = (sim: Sim, dt: number): void => {
   const cage = sim.chests.find(q => q.role === 'cage')
   if (!cage || cage.state === 'open' || !h.unit.alive) return
   const s = (c.help ??= { armed: false, t: 0, n: 0 })
+  if (!c.seen && Math.hypot(h.unit.x - cage.x, h.unit.z - cage.z) < CAGE_SEEN_M) c.seen = true
   // The robbed caravan's dying guard says his last words (#255): the cage waits, its clock held.
   if (fallenSpeaking(sim)) return
+  // Until the first cry (the one the view cuts to), the cage waits for the hero to be done with the dummy or a chest.
+  if (s.n === 0) {
+    if (heroBusy(sim)) { s.calm = 0; return }
+    s.calm = (s.calm ?? HELP_CALM_S) + dt
+    if (s.calm < HELP_CALM_S) return
+  }
   if (!s.armed) {
     // #223: the call starts with the hero's first steps (not only once a chest is open).
     if (s.x0 === undefined) { s.x0 = h.unit.x; s.z0 = h.unit.z }

@@ -101,10 +101,53 @@ export const stride = (sim: Sim, u: Unit, dirX: number, dirZ: number, dt: number
   const l = Math.hypot(dirX, dirZ)
   if (l < 1e-4) return
   const stepLen = moveSpeedOf(u) * speedMul * Math.min(1, l) * dt
-  moveCircle(sim.grid, u.x, u.z, (dirX / l) * stepLen, (dirZ / l) * stepLen, u.r, out2, bodyBlocks(u))
+  const nx = dirX / l
+  const nz = dirZ / l
+  const x0 = u.x
+  const z0 = u.z
+  moveCircle(sim.grid, u.x, u.z, nx * stepLen, nz * stepLen, u.r, out2, bodyBlocks(u))
   u.x = out2[0]
   u.z = out2[1]
+  // The hero walked square into a trunk or a lone rock: round it, to its nearer open side.
+  if (u === sim.hero?.unit && stepLen > 1e-5 && ((u.x - x0) * nx + (u.z - z0) * nz) / stepLen < SLIDE_PROGRESS) slideRound(sim, u, nx, nz, stepLen)
   u.facing = turnToward(u.facing, Math.atan2(dirX, dirZ), dt * 14)
+}
+
+/**
+ * Below this share of a step made good along the stick, the hero is pressing into something (playtest of #261: holding a key
+ * into a tree trunk, a square cell, stopped him dead, with no sideways part to slide on).
+ */
+export const SLIDE_PROGRESS = 0.35
+
+/**
+ * Pressing into an obstacle one cell wide (a trunk, a lone rock): a sideways step toward the side that is open, both beside him
+ * and on past the obstacle; the side he already leans to when both are. Into a wall (no way past within a cell), nothing.
+ */
+const slideRound = (sim: Sim, u: Unit, nx: number, nz: number, stepLen: number): void => {
+  const g = sim.grid
+  const px = -nz
+  const pz = nx
+  const ahead = u.r + CELL * 0.6
+  const side = CELL * 0.75
+  const open = (s: number): boolean => {
+    const ox = u.x + px * s * side
+    const oz = u.z + pz * s * side
+    return !isSolidAt(g, ox, oz) && !isSolidAt(g, ox + nx * ahead, oz + nz * ahead)
+  }
+  const right = open(1)
+  const left = open(-1)
+  if (!right && !left) return
+  let s = right ? 1 : -1
+  if (right && left) {
+    // Both ways round: the side of the blocking cell's middle he already stands on.
+    const bx = u.x + nx * ahead
+    const bz = u.z + nz * ahead
+    const lean = (u.x - centerOf(cellOf(bx))) * px + (u.z - centerOf(cellOf(bz))) * pz
+    s = lean >= 0 ? 1 : -1
+  }
+  moveCircle(g, u.x, u.z, px * s * stepLen, pz * s * stepLen, u.r, out2, bodyBlocks(u))
+  u.x = out2[0]
+  u.z = out2[1]
 }
 
 export const turnToward = (from: number, to: number, maxStep: number): number => {

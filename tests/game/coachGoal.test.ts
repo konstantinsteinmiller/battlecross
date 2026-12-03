@@ -50,6 +50,19 @@ describe('the next goal through the first hour', () => {
     expect(g.nextGoal(inZone({ ended: 'defeat' }))).toBeNull()
   })
 
+  it('the first visit before the cage is open: "Find the prisoners", then in sight of it "Rescue…", and the road teacher waits (playtest of #261)', () => {
+    expect(g.nextGoal(inZone({ done: 1, prisoners: 'find' }))).toEqual({ id: 'clear', place: 'plains', n: 1, of: 3, prisoners: 'find' })
+    expect(g.nextGoal(inZone({ done: 2, prisoners: 'rescue' }))).toEqual({ id: 'clear', place: 'plains', n: 2, of: 3, prisoners: 'rescue' })
+    // Nettle stands waiting after the first pack: while the cage waits she is not the goal.
+    expect(g.nextGoal(inZone({ done: 1, mentor: true, prisoners: 'find' }))?.id).toBe('clear')
+    // Elsewhere (no cage), as before: she is.
+    expect(g.nextGoal(inZone({ done: 1, mentor: true }))).toEqual({ id: 'trainer' })
+    // The boss up and fighting names the boss, the cage or not.
+    expect(g.nextGoal(inZone({ done: 2, boss: 'banditChief', bossAwake: true, prisoners: 'rescue' }))?.id).toBe('boss')
+    // A change of words pops the tracker.
+    expect(g.goalSig({ id: 'clear', prisoners: 'find' })).not.toBe(g.goalSig({ id: 'clear', prisoners: 'rescue' }))
+  })
+
   it('the map after the first win: to Sunford first (a town not yet walked into)', () => {
     p.clearNode('plains')
     expect(g.nextGoal(at('map', 'plains'))).toEqual({ id: 'travel', place: 'sunford' })
