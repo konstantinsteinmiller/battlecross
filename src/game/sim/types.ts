@@ -224,6 +224,8 @@ export interface Unit {
   noFight?: boolean
   /** An NPC that moves in a crowd (the siege's storming party): it is a body like any other in the separation pass, not a fixed one. */
   crowd?: boolean
+  /** Its blows never finish a foe (the Undercroft's teachers): they leave it at 1 health, and the last blow is the hero's. */
+  spares?: boolean
   /** Of the Breaking's hordes (an invaded zone, the afterplay): drawn tinted red. */
   infernal?: boolean
   /** A piece of a split (the hydra spawn's): it never splits again. */

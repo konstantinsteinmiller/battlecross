@@ -312,7 +312,7 @@ export const dealDamage = (sim: Sim, src: Unit | null, tgt: Unit, base: number, 
     return 0
   }
   wakeGroup(sim, tgt)
-  if (src && src.team !== tgt.team && tgt.team === 1 && tgt.targetId === 0 && src.alive) tgt.targetId = src.id
+  if (src && src.team !== tgt.team && tgt.team === 1 && tgt.targetId === 0 && src.alive && src.rank !== 'npc') tgt.targetId = src.id
 
   // ── The source's side ──
   let amount = base
@@ -494,6 +494,8 @@ export const dealDamage = (sim: Sim, src: Unit | null, tgt: Unit, base: number, 
   if (tgt.kind === REBEL_KIND && tgt.team === 0) left = rebelHurt(sim, tgt, left)
   const before = tgt.hp
   if (o.capHp !== undefined && before > 0 && toHero) left = Math.min(left, Math.max(before * o.capHp, tgt.s.maxHp * (o.capFloor ?? 0)))
+  // A sparing hand (the Undercroft's teachers) leaves the foe at 1: the kill is the hero's.
+  if (src?.spares && tgt.team === 1) left = Math.min(left, Math.max(0, before - 1))
   tgt.hp -= left
   if (toHero) {
     sim.hero.taken += left

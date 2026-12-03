@@ -1,7 +1,7 @@
 import {
   ALIGHT_S, BARREL_HIT, FREE_HITS, HOP_LESSON_AHEAD, BOARD_S, BRAZIER_R, CARS_BEHIND, CART_ACCEL, CART_GRACE, CART_SPEED, CART_STUMBLE, GAP_HIT, GAP_LEN, HOP_GAP, HOP_S, LANE_OFFS, MOLE, RIDE_R, SEGMENTS, STRETCHES, bayGold, stashGold
 } from '../data/undercroft'
-import { stop } from './actors'
+import { face, inAttackRange, startAttack, stop } from './actors'
 import { followStep, resetFollower } from './party'
 import { dealDamage } from './combat'
 import { plainStats } from './stats'
@@ -11,7 +11,8 @@ import { LANE_X, ROOMS, UNDER_LAYOUT } from './undercroftMap'
 import { BAY_LEN, BRAKE_Z, LOOT_BAYS, bayPurse, STOP_Z, TRAIN_Z, carPose, railAt, stretchZ, xoverStart } from './mineTrack'
 import { CELL, SOLID_LOW, SOLID_ROUND, nearestOpen, setCellBit } from './grid'
 import type { TrapState } from './tricks'
-import type { Sim } from './world'
+import type { Unit } from './types'
+import { outOfReach, type Sim } from './world'
 import type { LootDraw } from './world'
 
 /**
@@ -144,6 +145,24 @@ export const THUMPS: readonly number[] = [
 
 /** The four teachers of the cage: who they are (looks) and where they stand round the hero. */
 const TEACHERS = ['trainerAegis', 'trainerPyro', 'sbMasterSoulwarden', 'sbMasterIronmonk'] as const
+/**
+ * The teachers chip in (they are his party): each fights the nearest awake foe near him with its own basic blow, a twentieth of
+ * the hero's (`TEACHER_SHARE` of his base damage, read every step, so a new weapon shows), and never the last blow (`Unit.spares`):
+ * the corridor's moles and the stash's thieves are still his to kill, and every kill pays him. Nobody aims at them (NPCs). The
+ * Tunnel Warden is his alone: through that fight they wait back in the rails' room, out of the picture.
+ */
+export const TEACHER_SHARE = 1 / 20
+/** They join a fight with a foe this near the hero (m). */
+export const TEACHER_ENGAGE_R = 9
+/** Each teacher's own way of fighting: the Aegis and the iron monk up close, the pyromancer and the soulwarden with a bolt. */
+const TEACHER_ARMS = [
+  { style: 'melee', range: 1.8, interval: 1.3, type: 'physical' },
+  { style: 'magic', range: 6, interval: 1.6, type: 'fire' },
+  { style: 'magic', range: 6, interval: 1.7, type: 'shadow' },
+  { style: 'melee', range: 1.6, interval: 1.0, type: 'physical' }
+] as const
+/** Where they wait while the warden fights (the rails' room, beside the track, well out of the arena's picture). */
+export const teacherWait = (k: number): { x: number; z: number } => ({ x: LANE_X + (k % 2 ? 3 : -3), z: (ROOMS.cart.j0 + 6 + (k >> 1) * 1.6) * CELL })
 /** How long the fall into the Undercroft takes (s), and how high it begins (m). */
 export const DROP_S = 1
 export const DROP_H = 7
@@ -220,8 +239,10 @@ export const armUndercroft = (sim: Sim): void => {
   for (const m of L.moles) spawnEnemy(sim, 'cragMole', m.x, m.z, -1)
   // The freed teachers come down with him (#EXT-1): they follow and comment (#EXT-12). Nobody aims at an NPC.
   const teachers: number[] = TEACHERS.map((look, k) => {
-    const t = sim.addUnit({ kind: look, team: 0, rank: 'npc', level: 1, x: L.start.x + (k - 1.5) * 1.3, z: L.start.z + 2 + (k % 2) * 0.8, r: 0.3, h: 1.45, s: plainStats({ hp: 1000, dmg: 0, speed: 4.4 }), facing: Math.PI })
+    const arms = TEACHER_ARMS[k % TEACHER_ARMS.length]!
+    const t = sim.addUnit({ kind: look, team: 0, rank: 'npc', level: 1, x: L.start.x + (k - 1.5) * 1.3, z: L.start.z + 2 + (k % 2) * 0.8, r: 0.3, h: 1.45, s: plainStats({ hp: 1000, dmg: 0, speed: 4.4, style: arms.style, range: arms.range, interval: arms.interval, type: arms.type }), facing: Math.PI })
     t.crowd = true
+    t.spares = true
     t.stunt = { lift: DROP_H, flip: 0 }
     return t.id
   })
@@ -451,6 +472,40 @@ export const cartHop = (sim: Sim): boolean => {
   return true
 }
 
+/** A teacher's share of a fight (on foot, never the warden's): true while it is fighting (walking up to a foe or striking it). */
+const teacherFight = (sim: Sim, t: Unit, k: number, dt: number): boolean => {
+  const h = sim.hero.unit
+  // A blow under way finishes where it stands.
+  if (t.action) return true
+  if (!h.alive || h.noFight) { t.targetId = 0; return false }
+  const fair = (e: Unit | undefined): e is Unit => !!e && e.alive && e.team === 1 && e.awake && e.rank !== 'npc' && e.rank !== 'boss' && !outOfReach(e)
+  let foe: Unit | undefined = sim.live(t.targetId)
+  if (!fair(foe) || Math.hypot(foe.x - h.x, foe.z - h.z) > TEACHER_ENGAGE_R + 3) foe = undefined
+  if (!foe) {
+    let bd = TEACHER_ENGAGE_R
+    for (const e of sim.units) {
+      if (!fair(e)) continue
+      const d = Math.hypot(e.x - h.x, e.z - h.z)
+      if (d < bd) { bd = d; foe = e }
+    }
+  }
+  if (!foe) { t.targetId = 0; return false }
+  t.targetId = foe.id
+  t.s.baseDmg = h.s.baseDmg * TEACHER_SHARE
+  if (inAttackRange(sim, t, foe)) {
+    stop(t)
+    face(t, foe.x, foe.z)
+    startAttack(sim, t, foe, t.s.atkStyle === 'melee' ? 0.3 : 0.25)
+    if (!t.action) t.anim = 'idle'
+    return true
+  }
+  // Up to it: a fighter to its own place on a ring round the foe, a caster to a few steps short of it.
+  const a = k * 1.7 + 0.6
+  const ring = t.s.atkStyle === 'melee' ? foe.r + t.r + 0.3 : t.s.atkRange * 0.7
+  followStep(sim, t, k, dt, { x: foe.x + Math.cos(a) * ring, z: foe.z + Math.sin(a) * ring }, foe)
+  return true
+}
+
 /** The teachers follow the hero: behind him on foot, hopping into the cars when the train is boarded, out of them when it stops. */
 const stepTeachers = (sim: Sim, dt: number): void => {
   const u = sim.under!
@@ -490,10 +545,11 @@ const stepTeachers = (sim: Sim, dt: number): void => {
       return
     }
     if (t.stunt && u.arrive >= DROP_S) t.stunt = undefined
-    // On foot: each in a place of their own (never one line), setting off and slowing to a stand like people (`party.ts`). While the
-    // warden fights they wait in the stash, each at their own spot, looking at the fight.
-    if (u.phase === 'warden') followStep(sim, t, k, dt, { x: (ROOMS.stash.i0 + 3 + k * 3) * CELL, z: (ROOMS.stash.j0 + 3) * CELL }, h)
-    else followStep(sim, t, k, dt)
+    // On foot: each in a place of their own (never one line), setting off and slowing to a stand like people (`party.ts`), and
+    // chipping in when a foe comes near him. While the warden fights they wait back in the rails' room, out of the picture: his fight.
+    if (u.phase === 'warden') { t.targetId = 0; followStep(sim, t, k, dt, teacherWait(k), h); return }
+    if (teacherFight(sim, t, k, dt)) return
+    followStep(sim, t, k, dt)
   })
 }
 
