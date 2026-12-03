@@ -27,6 +27,7 @@ export type { Ev, Inst, Out } from './voices'
  *   bastion   Iron Banner        A aeolian     4/4   fortress, arena
  *   journey   The Long Road      G mixolydian  4/4   the travelling piece: any zone, between passes of its theme
  *   boss      Trial of Blades    D aeolian     4/4   a boss is awake
+ *   chase     Bandit Run         E aeolian     4/4   the wagon chase at the Whispering Woods (#260)
  *   introFight  The Drake Falls  D aeolian     4/4   the intro's fight, once, cut to the film (→ D major)
  *   victory, defeat                                  the result jingles
  *
@@ -37,7 +38,7 @@ export type { Ev, Inst, Out } from './voices'
  */
 
 /** What the game asks for: an area's theme, the boss fight, or the intro fight's cue. */
-export type TrackId = 'town' | 'meadow' | 'wildwood' | 'deep' | 'ember' | 'frost' | 'sanctum' | 'unmade' | 'bastion' | 'boss' | 'introFight'
+export type TrackId = 'town' | 'meadow' | 'wildwood' | 'deep' | 'ember' | 'frost' | 'sanctum' | 'unmade' | 'bastion' | 'boss' | 'chase' | 'introFight'
 /** Everything that can sound: the tracks, the travelling piece, the two jingles. */
 export type SongId = TrackId | 'journey' | 'victory' | 'defeat'
 /** `cue`: scored to a picture — played once, in step with the film's clock, never looped or resumed from a bar. */
@@ -824,6 +825,74 @@ const boss = (): Song => {
   })
 }
 
+// ─── "Bandit Run" — the wagon chase (#260). E aeolian, 4/4, 152 BPM ──────────
+// intro 2 (once) · A 8 · B 8 = 18 bars, 28.4 s; repeats from A (25.3 s).
+// The hoofbeat of every western chase in the spiccato strings (an 8th and two 16ths, on the root, the fifth and the octave) over the
+// Andalusian walk down, Em – D – C – B, the cello and the pizzicato on its roots and a snare that never lets up. The violin has the
+// theme; the B section climbs C – D – Em twice, the taiko on every beat and the piano hammering octaves, and falls back onto B for the
+// loop. Every note is in E minor but the major third of B (D#, marked): the dominant pulls back to the top.
+
+const chase = (): Song => {
+  const S = new Score(18, 16, 260)
+  const harm = ['Em', 'Em', 'Em', 'D', 'C', 'B', 'Em', 'D', 'C', 'B', 'C', 'D', 'Em', 'Em', 'C', 'D', 'B', 'B']
+  const root: Record<string, string> = { Em: 'E3', D: 'D3', C: 'C3', B: 'B2' }
+  const pad: Record<string, string> = { Em: 'G3 B3 E4', D: 'F#3 A3 D4', C: 'G3 C4 E4', B: 'F#3 B3 D#4!' }
+  // The gallop: da-da-DUM, the root, then the fifth, then the octave, then the fifth.
+  const GALLOP: ReadonlyArray<[number, number]> = [[0, 0], [2, 0], [3, 0], [4, 7], [6, 7], [7, 7], [8, 12], [10, 12], [11, 12], [12, 7], [14, 7], [15, 7]]
+  const gallop = (bar: number, v: number): void => {
+    const r = note(root[harm[bar]!]!)
+    for (const [s, d] of GALLOP) S.add(bar, s, 'spicc', r + d, 1, s % 4 === 0 ? v : v * 0.62)
+  }
+  const bass = (bar: number, v: number): void => {
+    const r = note(root[harm[bar]!]!) - 12
+    for (const s of [0, 6, 8, 14]) S.add(bar, s, 'pizz', r, 2, s % 8 === 0 ? v : v * 0.7)
+  }
+  const hammer = (bar: number, v: number): void => {
+    const r = note(root[harm[bar]!]!)
+    for (const s of [0, 6, 12]) { S.add(bar, s, 'piano', r - 12, 2, s === 0 ? v : v * 0.8); S.add(bar, s, 'piano', r, 2, 0.5) }
+  }
+
+  // Intro: the gallop comes up out of nothing, a roll, the toms.
+  gallop(0, 0.45)
+  S.perc(0, 'taiko', 'X.......X.......', 0.8, 38)
+  gallop(1, 0.7)
+  S.perc(1, 'taiko', 'X.......X.......', 0.85, 38)
+  for (let s = 8; s < 12; s++) S.add(1, s, 'snare', 0, 1, 0.35 + 0.08 * (s - 8))
+  S.toms(1, 12, [57, 53, 50, 45], 0.85)
+
+  // A (2–9): the theme in the violin, twice down the walk.
+  S.tune(2, 'violin', 'B4/4^ E5/2 F#5/2 G5/4 F#5/2 E5/2 | F#5/6 E5/2 D5/4 A4/4 | G4/2 A4/2 B4/2 C5/2 E5/4 D5/2 C5/2 | B4/8 D#5!/4 F#5/4 | '
+    + 'B4/4^ E5/2 F#5/2 G5/4 A5/2 B5/2 | A5/6 G5/2 F#5/4 D5/4 | E5/2 F#5/2 G5/2 E5/2 C5/4 B4/2 A4/2 | B4/12 -/4', [0.82, 0.95])
+  // B (10–17): the climb, long-bowed, the piano under it.
+  S.tune(10, 'violin', 'E5/8 ~G5/8 | F#5/8 ~A5/8 | B5/12 ~G5/4 | E5/16 | G5/4 E5/4 C6/8 | A5/4 F#5/4 D6/8 | B5/8 ~A5/4 ~F#5/4 | D#5!/8 F#5/4 B4/4', [0.85, 1])
+  S.line(2, 'cello', 'E2/16 | D2/16 | C2/16 | B1/16 | E2/16 | D2/16 | C2/16 | B1/16', 0.7)
+
+  for (let bar = 2; bar < 18; bar++) {
+    const b = bar >= 10
+    gallop(bar, b ? 0.9 : 0.82)
+    bass(bar, 0.85)
+    S.perc(bar, 'snare', '....S..s....S.ss', b ? 0.8 : 0.7)
+    S.perc(bar, 'taiko', b ? 'X...X...X...X...' : 'X.......X..x....', 0.85, 38)
+    if (b) {
+      S.chord(bar, 0, 'strings', pad[harm[bar]!]!, 16, 0.72)
+      hammer(bar, 0.8)
+    } else {
+      S.chord(bar, 0, 'strings', pad[harm[bar]!]!, 4, 0.62)
+      S.chord(bar, 6, 'strings', pad[harm[bar]!]!, 2, 0.5)
+      S.chord(bar, 8, 'strings', pad[harm[bar]!]!, 4, 0.58)
+    }
+  }
+  S.add(2, 0, 'cym', 0, 16, 0.85)
+  S.add(10, 0, 'cym', 0, 16, 0.9)
+  S.toms(9, 12, [57, 53, 50, 45], 0.8)
+  S.toms(17, 8, [62, 60, 57, 55, 53, 50, 48, 45], 0.85)
+  return finish(S, {
+    id: 'chase', title: 'Bandit Run', kind: 'boss', bpm: 152, loopBar: 2, gain: 0.66, key: ['E', AEOLIAN, 'E minor'],
+    reverb: { seconds: 1.4, decay: 2 },
+    chans: { spicc: { gain: 1.25, pan: -0.2, send: 0.18 }, piano: { gain: 0.7, pan: -0.06, send: 0.2, lp: 6000 }, strings: { gain: 1.1, pan: 0.1, send: 0.35 } }
+  })
+}
+
 // ─── "The Drake Falls" — the intro's fight (#209). D aeolian, 4/4, 133⅓ BPM ─
 // 7 bars, 12.6 s, played once and cut to the film (`intro/script.ts`):
 //
@@ -1025,7 +1094,7 @@ const defeat = (): Song => {
 
 // ─── Registry ───────────────────────────────────────────────────────────────
 
-const COMPOSE: Record<SongId, () => Song> = { town, meadow, wildwood, deep, ember, frost, sanctum, unmade, bastion, journey, boss, introFight, victory, defeat }
+const COMPOSE: Record<SongId, () => Song> = { town, meadow, wildwood, deep, ember, frost, sanctum, unmade, bastion, journey, boss, chase, introFight, victory, defeat }
 
 /** Every song there is, in the order the table at the top lists them. */
 export const SONG_IDS = Object.keys(COMPOSE) as SongId[]

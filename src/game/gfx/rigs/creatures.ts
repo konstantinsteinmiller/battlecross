@@ -1,6 +1,6 @@
 import { ExtrudeGeometry, Quaternion, Shape, Vector3, type BufferGeometry } from 'three'
 import {
-  RigBuilder, cap, ell, gradY, lathe, lens, limb, mixHex, paintBy, rbox, rcone, rcyl, rock, rod, sph, spike, stripUv, tone, torus,
+  RigBuilder, cap, ell, gradY, lathe, lens, limb, mixHex, paintBy, rbox, rcone, rcyl, rock, rod, sph, spike, stripUv, tone, torus, tube,
   type Rig, type V3
 } from '../kit'
 
@@ -1222,7 +1222,8 @@ export const buildTurret = (variant: 'gatling' | 'rocket'): Rig => {
  * front), about 2.6 m long; the unit's circle is its middle. Bones: `body`
  * (the mule), `head` (it nods as it walks), `wheelL` / `wheelR` (they turn).
  */
-export const buildCart = (): Rig => {
+/** The escort's cart (#85); `mule`: the robbed caravan's, left on the first level's road (#254), a bandit's hat on its mule. */
+export const buildCart = (mule = false): Rig => {
   const coat = '#8a6a4e'
   const wood = '#9a6a3a'
   const canvas = '#d8c08a'
@@ -1244,6 +1245,12 @@ export const buildCart = (): Rig => {
     // The shafts from the cart to the harness.
     b.part('root', rod(0.035, 1.25, 6), wood, { p: [s * 0.36, 0.72, -0.05], r: [Math.PI / 2, 0, 0] })
   })
+  if (mule) {
+    // The hat the raiders left on it: a slouched brim and a dented crown, a red band (theirs), cocked over one ear.
+    b.part('head', rcyl(0.2, 0.025, 0.01, 10, 1), '#4a3a2c', { p: [0.02, 0.2, 0.08], r: [0.15, 0, 0.18] })
+    b.part('head', rcone(0.11, 0.08, 0.14, 0.03, 8), '#5a4634', { p: [0.035, 0.28, 0.08], r: [0.15, 0, 0.18] })
+    b.part('head', tube(0.112, 0.105, 0.035, 8), '#b3211c', { p: [0.025, 0.235, 0.08], r: [0.15, 0, 0.18] })
+  }
   b.part('body', ell(0.06, 0.06, 0.2, 8, 5), '#5a3e28', { p: [0, 0.18, -0.02] })
   b.part('body', limb(0.03, 0.02, 0.32, 6, 2), '#5a3e28', { p: [0, 0.05, -0.5], r: [-0.5, 0, 0] })
   // The cart: a bed of planks, its goods, a canvas over hoops.
@@ -1260,6 +1267,66 @@ export const buildCart = (): Rig => {
   for (const w of ['wheelL', 'wheelR'] as const) {
     b.part(w, torus(0.36, 0.06, 8, 22), '#6a4a2e', { r: [0, Math.PI / 2, 0] })
     b.part(w, rcyl(0.1, 0.14, 0.03, 10, 2), '#3e2c1e', { r: [0, 0, Math.PI / 2] })
+  }
+  return b.build({ height: 1.7 })
+}
+
+/**
+ * The trader's wagon of the chase at the Whispering Woods (#260): an open wagon the hero stands in, a bench for the trader, his goods
+ * stacked behind the bench, and the mule in its shafts out front, on four legs of its own (it trots: `anim.ts`). Forward is +Z.
+ */
+export const buildWagon = (): Rig => {
+  const coat = '#7a5e46'
+  const wood = '#9a6a3a'
+  const dark = '#6a4a2e'
+  const b = new RigBuilder()
+  b.bone('root', null, [0, 0, 0])
+  b.bone('body', 'root', [0, 0.8, 1.85])
+  b.bone('head', 'body', [0, 0.22, 0.48])
+  b.bone('wheelL', 'root', [-0.74, 0.44, -1.02])
+  b.bone('wheelR', 'root', [0.74, 0.44, -1.02])
+  b.bone('wheelFL', 'root', [-0.7, 0.36, 0.32])
+  b.bone('wheelFR', 'root', [0.7, 0.36, 0.32])
+  for (const [n, x, z] of [['legFL', -0.17, 0.3], ['legFR', 0.17, 0.3], ['legBL', -0.17, -0.3], ['legBR', 0.17, -0.3]] as const) b.bone(n, 'body', [x, -0.12, z])
+  // The mule: a round barrel of a body, a long head with tall ears, a bristly mane.
+  b.painted('body', shade(ell(0.3, 0.27, 0.52, 12, 8), coat), {})
+  b.part('body', ell(0.22, 0.13, 0.36, 8, 5), '#d8c4a6', { p: [0, -0.15, 0] })
+  b.part('body', ell(0.05, 0.12, 0.3, 6, 4), '#3e2c1e', { p: [0, 0.27, 0.32], r: [0.5, 0, 0] })
+  b.painted('head', shade(ell(0.14, 0.17, 0.3, 10, 7), coat), { p: [0, 0.02, 0.16], r: [0.5, 0, 0] })
+  b.part('head', ell(0.11, 0.09, 0.09, 8, 5), '#d8c4a6', { p: [0, -0.1, 0.38] })
+  b.mirror((s) => {
+    b.part('head', ell(0.05, 0.16, 0.03, 6, 4), coat, { p: [s * 0.08, 0.2, 0.02], r: [-0.3, 0, s * 0.3] })
+    b.part('head', sph(0.025, 6, 4), DARK, { p: [s * 0.1, 0.06, 0.24] })
+    // The shafts from the wagon to the harness.
+    b.part('root', rod(0.035, 1.55, 6), wood, { p: [s * 0.36, 0.74, 1.32], r: [Math.PI / 2, 0, 0] })
+  })
+  for (const n of ['legFL', 'legFR', 'legBL', 'legBR'] as const) {
+    b.part(n, limb(0.07, 0.05, 0.62, 7, 2), tone(coat, 0.85), {})
+    b.part(n, ell(0.06, 0.04, 0.07, 6, 3), '#3e2c1e', { p: [0, -0.6, 0.02] })
+  }
+  // The harness: a collar and a strap over the back.
+  b.part('body', torus(0.24, 0.04, 6, 14), '#5a3e28', { p: [0, 0.06, 0.4], r: [0.25, 0, 0] })
+  b.part('body', limb(0.03, 0.02, 0.32, 5, 2), '#5a3e28', { p: [0, 0.05, -0.5], r: [-0.5, 0, 0] })
+  // The bed: a floor of planks, low sides, a tailboard; open at the back, where he stands.
+  b.part('root', rbox(1.3, 0.14, 2.3, 0.15, 4, 3), wood, { p: [0, 0.7, -0.4] })
+  b.mirror((s) => {
+    b.part('root', rbox(0.08, 0.3, 2.26, 0.3, 3, 3), dark, { p: [s * 0.66, 0.92, -0.4] })
+  })
+  b.part('root', rbox(1.22, 0.16, 0.07, 0.3, 3, 3), dark, { p: [0, 0.86, -1.53] })
+  // The bench, its back, and the trader's goods stacked behind it.
+  b.part('root', rbox(1.18, 0.1, 0.34, 0.25, 3, 3), dark, { p: [0, 1.02, 0.66] })
+  b.part('root', rbox(1.18, 0.28, 0.06, 0.3, 3, 3), wood, { p: [0, 1.2, 0.47] })
+  b.part('root', rbox(0.42, 0.36, 0.4, 0.2, 3, 3), '#c9a26a', { p: [-0.3, 0.97, 0.16], r: [0, 0.12, 0] })
+  b.part('root', rbox(0.38, 0.3, 0.36, 0.2, 3, 3), '#b48a52', { p: [0.31, 0.94, 0.12], r: [0, -0.2, 0] })
+  b.part('root', rbox(0.3, 0.24, 0.3, 0.2, 3, 3), '#d8b57a', { p: [-0.26, 1.27, 0.12], r: [0, 0.4, 0] })
+  b.part('root', rcyl(0.19, 0.42, 0.05, 10, 2), '#7a4a2a', { p: [0.34, 0.99, -0.32] })
+  b.part('root', ell(0.24, 0.18, 0.2, 8, 5), '#d8c08a', { p: [-0.32, 0.9, -0.34] })
+  b.part('root', ell(0.08, 0.06, 0.08, 6, 4), '#3e8a4a', { p: [0.36, 1.24, -0.32] })
+  // Wheels: a rim, a hub, four spokes.
+  for (const [w, R] of [['wheelL', 0.42], ['wheelR', 0.42], ['wheelFL', 0.34], ['wheelFR', 0.34]] as const) {
+    b.part(w, torus(R, 0.055, 6, 18), dark, { r: [0, Math.PI / 2, 0] })
+    b.part(w, rcyl(0.09, 0.14, 0.03, 8, 2), '#3e2c1e', { r: [0, 0, Math.PI / 2] })
+    for (const a of [0, Math.PI / 2]) b.part(w, rod(0.025, R * 2 - 0.04, 4), wood, { r: [a, 0, 0] })
   }
   return b.build({ height: 1.7 })
 }
@@ -1282,7 +1349,9 @@ export const CREATURE_BUILDS: Record<string, () => Rig> = {
   spiritWolf: () => buildBeast('spiritWolf'),
   spiritBear: () => buildBeast('spiritBear'),
   boar: buildBoar,
-  cart: buildCart,
+  cart: () => buildCart(),
+  mule: () => buildCart(true),
+  traderWagon: buildWagon,
   spider: () => buildSpider('spider'),
   brood: () => buildSpider('brood'),
   mother: () => buildSpider('mother'),

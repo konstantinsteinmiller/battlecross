@@ -23,6 +23,51 @@ stubCanvas()
 const fights = (tris: Tri[], tol = 0.006): string[] => findFights(tris, tol, 0.004, 8).map(describe1)
 
 describe('z-fighting: every static model', () => {
+  it('the stretched first level as built (the robbed caravan #255, the digging mounds #254) and the props of the Undercroft (its rails, hoard and loot bays)', async () => {
+    const { generateZone } = await import('@/game/sim/zoneGen')
+    const { OPENING, ZONES } = await import('@/game/data/zones')
+    const { buildTerrain } = await import('@/game/gfx/terrain')
+    const { LevelProps } = await import('@/game/gfx/levelProps')
+    const { Vfx } = await import('@/game/gfx/vfx')
+    const { setGround } = await import('@/game/gfx/ground')
+    const { Sim } = await import('@/game/sim/world')
+    const { applyPlan, populateZone } = await import('@/game/sim/director')
+    const { generateUndercroft } = await import('@/game/sim/undercroftMap')
+    const { armUndercroft } = await import('@/game/sim/undercroft')
+    const { UndercroftProps } = await import('@/game/gfx/undercroftProps')
+    const { createHero } = await import('@/game/sim/hero')
+    const { startAttrs } = await import('@/game/data/attributes')
+    const { noGear } = await import('@/game/data/items')
+    const bad: string[] = []
+    for (const seed of [3, 11]) {
+      const plan = generateZone(ZONES.plains, seed, { tutorial: true, alt: true, openingPack: OPENING.pack })
+      setGround({ w: plan.w, h: plan.h, height: plan.height })
+      const scene = new Scene()
+      const terrain = await buildTerrain(plan, ZONES.plains.theme, scene, async () => {})
+      const sim = new Sim({ seed, w: plan.w, h: plan.h, level: 1, difficulty: 1, mode: 'zone', zone: 'plains' })
+      applyPlan(sim, plan)
+      populateZone(sim, plan, 'plains', [])
+      await new LevelProps(sim, new Vfx(scene), terrain.theme).build(plan, scene)
+      const f = fights(trisOfScene(scene, [], 300))
+      if (f.length) bad.push(`first level#${seed}: ${f.join(' | ')}`)
+    }
+    {
+      const plan = generateUndercroft(3)
+      setGround({ w: plan.w, h: plan.h, height: plan.height })
+      const scene = new Scene()
+      const terrain = await buildTerrain(plan, 'cave', scene, async () => {})
+      const sim = new Sim({ seed: 3, w: plan.w, h: plan.h, level: 4, difficulty: 1, mode: 'zone', zone: 'hollows' })
+      applyPlan(sim, plan)
+      createHero(sim, { build: { level: 4, attrs: startAttrs(), equipped: noGear(), passives: [] }, skills: [], x: plan.start.x, z: plan.start.z, xpInto: 0, potions: 0 })
+      armUndercroft(sim)
+      void terrain
+      new UndercroftProps(sim, new Vfx(scene), () => {}).build(scene)
+      const f = fights(trisOfScene(scene, [], 300))
+      if (f.length) bad.push(`undercroft: ${f.join(' | ')}`)
+    }
+    expect(bad).toEqual([])
+  }, 300_000)
+
   it('every house archetype, whole and ruined, closed and with its room', async () => {
     const { buildHouse } = await import('@/game/gfx/houses')
     const { newKit } = await import('@/game/gfx/archKit')

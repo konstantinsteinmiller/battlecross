@@ -41,7 +41,7 @@ export const SKILL_ART = byName(overrides.skills, 'images/skills')
 export const PORTRAIT_ART = byName(overrides.portraits, 'images/portraits')
 export const UI_ART = byName(overrides.ui, 'images/ui')
 /** Painted icons, by `<family>-<id>`: `ui-<GameIcon name>`, `status-<id>`,
- *  `class-<class id>`, `slot-<item slot>`, `mark-<mark id>`. A missing one
+ *  `class-<class id>`, `slot-<item slot>`, `mark-<mark id>`, `boss-<finale leader kind>` (the "Try Boss again" heads). A missing one
  *  keeps its vector glyph. */
 export const ICON_ART = byName(overrides.icons, 'images/icons')
 /** The painted logo badge (`emblem`) and mascot (`mascot`), shown by the loader. */

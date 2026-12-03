@@ -252,6 +252,10 @@ export default {
     continue: '继续'
   },
   hud: {
+    equipHint: "装备你的新装备：背包从这里打开！",
+    equipHintLater: "你的新装备{level}级起可用：背包从这里打开！",
+    camps: { hollows: "哥布林营地", any: "敌方营地" },
+    bagKey: "或按 {key}",
     level: '{n}级',
     health: '生命 {n}/{max}',
     mana: '法力 {n}/{max}',
@@ -357,6 +361,8 @@ export default {
     chi: '气'
   },
   toast: {
+    bossJoins: "{boss}加入了战斗！",
+    bossPhase: "{boss}更加狂暴了！第{n}阶段",
     cageLocked: '锁着。钥匙一定就在这附近某处。',
     cageKey: '一把钥匙！一定能打开笼子。',
     gateKey: '银钥匙！它一定能打开大门。',
@@ -468,8 +474,16 @@ export default {
   },
   wanted: { title: "通缉" },
   tricks: { pot: "厨子的汤锅会给整群怪物疗伤。先让厨子闭嘴！", lever: "有个拉杆！拉下去，让巨石滚向怪群。", gallery: "弹弓手站在脚手架上，够不着！砍断绳柱就能让他们摔下来。" },
-  under: { goal: { corridor: "沿着隧道前进，点燃火盆。", ride: "爬上最前面的矿车并按下“乘坐”！", cart: "抓紧了！向左或向右倾身，在下一个道岔选择轨道，并跳过木桶和缺口。", stash: "走私客的藏宝室。小心压力板！", thieves: "盗贼来了！他们想夺回藏宝。击退他们！", warden: "钻头鼹鼠！躲开它的钻头，别被困进石笼，趁它钻出地面时攻击。", done: "出路已开启。" }, ride: "乘坐", toast: { drop: "笼子的地板塌了：第二道活板门！", purse: "走私客的钱袋：+{gold} 金币", out: "隧道在桑福德的铁匠铺下方出口。" } },
+  under: { hop: "跳跃", hopStop: "前方有木桶！跳过去！", goal: { corridor: "沿着隧道前进，点燃火盆。", ride: "爬上最前面的矿车并按下“乘坐”！", cart: "抓紧了！向左或向右倾身，在下一个道岔选择轨道，并跳过木桶和缺口。", stash: "走私客的藏宝室。小心压力板！", thieves: "盗贼来了！他们想夺回藏宝。击退他们！", warden: "钻头鼹鼠！躲开它的钻头，别被困进石笼，趁它钻出地面时攻击。", done: "出路已开启。" }, ride: "乘坐", toast: { drop: "笼子的地板塌了：第二道活板门！", purse: "走私客的钱袋：+{gold} 金币", out: "隧道在桑福德的铁匠铺下方出口。" } },
   tusker: { hint: "引诱塔斯克的冲撞撞上腐朽的柱子！", crash: "屋顶砸在国王身上！" },
+  chase: {
+    title: "路上有强盗！",
+    later: "……之后",
+    mule: "骡子",
+    foes: "已击倒 {n}/{total} 名强盗",
+    hint: { tap: "点击一名强盗来射击！", tapTouch: "点按一名强盗来射击！", next: "点击下一名强盗！", nextTouch: "点按下一名强盗！", ground: "骡子倒下了！把他们打退！" },
+    toast: { reward: "商人的谢礼：{gold} 金币", mule: "强盗把骡子打倒了！" }
+  },
   assault: {
     title: '洞窟城门攻防战',
     skipCut: '跳过动画',
@@ -509,6 +523,7 @@ export default {
   },
 
   goal: {
+    camp: { hollows: "击败下一个哥布林营地", any: "击败下一个敌方营地" },
     dummy: '打倒训练木桩',
     clear: '清理{place}',
     boss: '击败{foe}',
@@ -651,7 +666,7 @@ export default {
       bay: '商人海湾'
     },
     walkTouch: '点击地图走过去，或用摇杆操控',
-    walkMouse: '点击地图走过去，或用 WASD 操控'
+    walkMouse: '点击地图走过去，或用 {keys} 操控'
   },
   encounter: {
     kicker: '途中',
@@ -3864,6 +3879,7 @@ export default {
     herbCount: '{plant}：{n}'
   },
   shop: {
+    sale: "全场直降{pct}%！",
     buy: '购买',
     sell: '出售',
     owned: '已拥有',
@@ -3932,6 +3948,9 @@ export default {
     circle: '以太议会'
   },
   npc: {
+    weaponyLandfill: { name: "韦波尼·兰德菲尔", talk: "只卖魔法武器，全部六折。反正哥布林也不用了。" },
+    caravanGuard: { name: "商队护卫" },
+    woodsTrader: { name: "行商" },
     'mysteriousWanderer': { 'name': "神秘旅人" },
     'fairPip': { 'name': "皮普" },
     'fairBess': { 'name': "老贝丝" },
@@ -4932,6 +4951,7 @@ export default {
         '1': '以前没见过你。清了那条路的就是你？',
         '2': '布拉姆，这炉子归我管。要用刀剑，来找我。'
       },
+      tunnel: { '1': "我的铁匠铺底下有条隧道？我还以为那敲打声是我的风箱。" },
       kingDead: {
         '1': '听说哥布林王死了。我可不会想他。'
       },
@@ -5253,6 +5273,13 @@ export default {
       bye: {
         '1': '在外面照顾好自己。'
       }
+    },
+    weaponyLandfill: {
+      hello: { '1': "哟，你好！韦波尼·兰德菲尔，这一带最好的破烂商人。", '2': "只卖魔法武器，每种战斗方式一件，外加一面盾牌。全部打六折！" },
+      again: { '1': "又来啦？还是六折，还是全是魔法货。" },
+      trade: { '1': "随便挑。六折，不讲价。" },
+      shopBack: { '1': "好眼光！现在装备上吧。放在包里可没用。" },
+      bye: { '1': "小心哥布林。我这儿的货差不多都是从它们那儿来的。" }
     },
     goblinTrader: {
       hello: {
@@ -6312,10 +6339,12 @@ export default {
       }
     },
     bark: {
+      caravanGuard: { raiders: { 1: "强盗……往北……" } },
+      woodsTrader: { hopOn: { 1: "有强盗，快上车！" }, thanks: { 1: "你救了我的命、我的马车和我的骡子！拿着，这是我身上所有的钱。" } },
       hero: { cage: { 1: '有人在喊救命吗？' }, hunt: { 1: '还有别人在猎那头野兽。' }, levelUp: { 1: '我变强了！' }, king: { 1: "哥布林国王一定就藏在这附近的某处！" }, gnomes: { 1: "也许我能帮帮那些造反的地精。" }, introLeave: { 1: "别烦我！" }, introHit: { 1: "啊啊啊！" } },
-      trainerPyro: { help: { 1: '救命，有人吗！' }, clean: { 1: "一点擦伤都没有！爱出风头。" } },
-      sbMasterSoulwarden: { help: { 1: '我们被绑架了！' }, hit: { 1: "哎哟！小心木桶！" } },
-      sbMasterIronmonk: { help: { 1: '有怪物！救命！' }, cart: { 1: "抓紧了！" } },
+      trainerPyro: { help: { 1: '救命，有人吗！' }, clean: { 1: "一点擦伤都没有！爱出风头。" }, tally: { 1: "计数的划痕。他们一直在数商队。" }, crown: { 1: "一顶王冠！原来盗贼听命于哥布林王。" } },
+      sbMasterSoulwarden: { help: { 1: '我们被绑架了！' }, hit: { 1: "哎哟！小心木桶！" }, trapdoor: { 1: "马车底下有道活板门。原来他们就是这样抓住我们的。" } },
+      sbMasterIronmonk: { help: { 1: '有怪物！救命！' }, cart: { 1: "抓紧了！" }, hoard: { 1: "他们偷来的东西，最后全都运到这下面。" } },
       sbMasterAether: { fight: { 1: '来战吧，梦魇！' } },
       sbMasterBeastcaller: { introHelp: { 1: "别担心，农夫，我会打败这只怪物！" }, introSure: { 1: "放心吧！" } },
       sphinx: {
@@ -6392,7 +6421,8 @@ export default {
         },
         road: { '1': '你找到我们了！恶魔在通往桑福德的路上抓住了我们。我们要去堡垒渡口，到要塞来找我们吧。' },
         next: { '1': '桑福德的玛拉会奖赏你救下我们的善举。哥布林王也必须被阻止。接下来由你自己选择。' },
-        wanted: { 1: "看，哥布林王被悬赏了！谁打倒他，就能得到他的宝藏。" }, under: { 1: "没有提灯的人，我们不走。快来！" }, won: { 1: "桑福德就在我们正上方。干得好，英雄！" }
+        wanted: { 1: "看，哥布林王被悬赏了！谁打倒他，就能得到他的宝藏。" }, under: { 1: "没有提灯的人，我们不走。快来！" }, fear: { 1: "这个被他们刮掉了。不管那是什么，他们都怕它。" }, won: { 1: "桑福德就在我们正上方。干得好，英雄！" },
+        learn: { 1: "去吧，从我们任何一人那里学会免费技能，然后我们就能继续上路了。" }, leave: { 1: "我们离开这个地方吧！" }
       },
       sfShadow: {
         road: { '1': '总算有人来了。我们这就去堡垒渡口，到要塞来找我们。' }
@@ -7731,6 +7761,7 @@ export default {
     hydraSpawn: '九头蛇幼体'
   },
   results: {
+    retryBoss: "再战首领",
     trainer: '拜访导师',
     spend: '使用点数 ({n})',
     careful: '谨慎通关 ×{mult}',

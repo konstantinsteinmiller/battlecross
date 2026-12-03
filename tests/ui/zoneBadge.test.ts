@@ -31,6 +31,8 @@ describe('ZoneBadge', () => {
     expect(w.find('.zone__name').text()).toBe('node.plains.name')
     expect(w.find('.zone__level').text()).toContain('"n":3')
     expect(w.find('.zone__count').text()).toBe('1/4')
+    // What it counts (#playtest-weakspots #1): "Goblin camps 1/4" in the Hollows, "Enemy camps" elsewhere.
+    expect(w.find('.zone__what').text()).toBe('hud.camps.any')
     expect(w.findAll('.zone__pips i')).toHaveLength(4)
     expect(w.findAll('.zone__pips i.on')).toHaveLength(1)
   })

@@ -22,6 +22,23 @@ import { normalize } from './normalize.mjs'
  * real text. Add from real failures only.
  */
 const SAY = {
+  // The dying caravan guard (#255): Eleven v3's breath tags (not spoken; QA checks the take against the line's own text).
+  'en/dlg.bark.caravanGuard.raiders.1': '[gasping, weak] Raiders… [coughs] [whispers] north…',
+  'de/dlg.bark.caravanGuard.raiders.1': '[gasping, weak] Räuber… [coughs] [whispers] Norden…',
+  'fr/dlg.bark.caravanGuard.raiders.1': '[gasping, weak] Des pillards… [coughs] [whispers] au nord…',
+  'es/dlg.bark.caravanGuard.raiders.1': '[gasping, weak] Saqueadores… [coughs] [whispers] al norte…',
+  'ru/dlg.bark.caravanGuard.raiders.1': '[gasping, weak] Налётчики… [coughs] [whispers] на север…',
+  'ja/dlg.bark.caravanGuard.raiders.1': '[gasping, weak] とうぞくが… [coughs] [whispers] きたへ…',
+  'pt/dlg.bark.caravanGuard.raiders.1': '[gasping, weak] Saqueadores… [coughs] [whispers] ao norte…',
+  'zh/dlg.bark.caravanGuard.raiders.1': '[gasping, weak] 强盗…… [whispers] 往北……',
+  // Weapony Landfill (#256): the voice read 四割引き as "watashi…", 盾 as 花, 値切り as 朝霧; kana where it stumbled.
+  'ja/dlg.weaponyLandfill.hello.2': 'あつかうのは、まほうの武器だけ。戦いかたごとにひとつずつ、それと、たてがひとつ。ぜんぶ、よんわりびきだ！',
+  'ja/dlg.weaponyLandfill.again.1': 'また来たのか？まだ、よんわりびき。まだ、ぜんぶ魔法の品だ。',
+  'ja/dlg.weaponyLandfill.trade.1': '好きなのを選びな。よんわりびき、ねぎりはなしだ。',
+  'ja/dlg.weaponyLandfill.shopBack.1': 'いい選択だ！さあ装備しな。ふくろに入れたままじゃ役に立たないぞ。',
+  'ja/dlg.weaponyLandfill.bye.1': 'ゴブリンに気をつけな。ここの品はほとんど、もとはやつらのものだ。',
+  'zh/dlg.weaponyLandfill.hello.2': '只卖魔法武器，每种打法一件，再加一面盾牌。全部打六折！',
+  'zh/dlg.weaponyLandfill.again.1': '又来啦？还是打六折，全都是魔法货！',
   // Afterplay fort/siege lines: kana for misread kanji, pauses before the noun, the Russian town name spelled to say.
   'ru/dlg.fortMara.command.1': 'Капитан Хейл пал вместе с Оукхэйвеном. Теперь крепость слушает старую старейшину.',
   'ja/dlg.fortMara.rumor.centaurs.1': '郊外に、きばの群れ。毎晩、雷のような、ひづめの音よ。',
@@ -65,6 +82,11 @@ const SAY = {
   'ja/dlg.quest.throne.circle.2__f': '彼らは、研究と、呼ぶ。ほかの者は、息をひそめる。',
   // 炎 and 鋼 in kana, so the model reads them right (#130).
   'ja/dlg.intro.fire.1': 'ほのおは、呼び声に応え、はがねは、新たな名を知った。',
+  // Ser Aldric's ElevenLabs voice (#257): 山賊, 焚き火, 我ら皆, 真上 and 英雄 came out as other words in every take; in kana.
+  'ja/dlg.bark.trainerAegis.freed.1': 'さんぞくから、救ってくれて感謝する！ たきびへ、こい。われら、みなで教えよう。最初の教えは、無償だ。',
+  'ja/dlg.bark.trainerAegis.won.1': 'サンフォードは、すぐ、まうえだ。やったな、えいゆう！',
+  // …and his line by the scratched-out chalk (#254): 引っかいて消され and 奴ら came out as other words; in kana, with breaths.
+  'ja/dlg.bark.trainerAegis.fear.1': 'これは、ひっかいて、けされている。なんであれ、やつらは、それを、おそれている。',
   // The hunter's shout on the plains (#210): with a plain comma the model ran "Fight me" into the name (0.00–0.09 s of
   // silence); a dash gives it the short beat that makes the name land as a name (`pause` in LINE_DELIVERY, measured).
   'en/dlg.bark.sbMasterAether.fight.1': 'Fight me — Nightmare!',
@@ -78,7 +100,9 @@ const SAY = {
 /** Lines that are a sound more than words (a gasp, a laugh): QA only fails added speech. */
 // The intro's fire line in Japanese (#130): Whisper writes 炎 and 鋼 back in kana
 // (ほのお, はがね), so a correct take scored 83 % off; the other languages are shipped.
-const LOOSE = new Set(['dlg.intro.fire.1'])
+// Weapony's discount in Chinese (#256): Whisper writes 打六折 (dǎ liù zhé) back as its homophones 大流者 / 大溜哲, so every correct
+// take scored 40-60 % off. A `lang/key` entry loosens that language only.
+const LOOSE = new Set(['dlg.intro.fire.1', 'zh/dlg.weaponyLandfill.hello.2', 'zh/dlg.weaponyLandfill.again.1'])
 
 const a = args()
 const mode = a.samples ? 'samples' : 'live'
@@ -117,7 +141,7 @@ for (const line of pick) {
       shown,
       text,
       ...(SAY[`${lang}/${file}`] ? { say: SAY[`${lang}/${file}`] } : {}),
-      ...(LOOSE.has(line.key) ? { loose: true } : {}),
+      ...(LOOSE.has(line.key) || LOOSE.has(`${lang}/${line.key}`) ? { loose: true } : {}),
       emphasis,
       ...(line.pause ? { pause: line.pause } : {}),
       direction: line.direction[LANGS.indexOf(lang)] ?? line.direction[0],

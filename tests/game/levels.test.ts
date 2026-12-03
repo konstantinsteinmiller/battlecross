@@ -203,7 +203,8 @@ describe('the plan: everything a visit holds can be walked to', () => {
     // #120: every zone has a layout of its own (lava tongues, the path round
     // the Peak, galleries, courts, the castle, the Rift's islands).
     // #EXT-3/#EXT-2: the Hollows' packs now hold the shaman, bomb goblin and shield brute (and set fights per section), so the hash moved.
-    expect(h >>> 0).toBe(1814370704)
+    // #playtest-weakspots: a stretch with a small pack between every two camps, and the Hollows' cart run, so every pack moved.
+    expect(h >>> 0).toBe(1457057282)
     expect(generateZone(ZONES.plains, 77).packs.map(p => p.kinds)).toEqual([
       ['goblinSlinger', 'goblin', 'goblin'], ['goblinSlinger', 'goblin'], ['banditChief', 'bandit', 'goblinSlinger']
     ])
@@ -736,7 +737,8 @@ describe('optional corners', () => {
     for (const zone of ZONE_IDS) {
       for (const seed of SEEDS) {
         const plan = generateZone(ZONES[zone], seed)
-        for (const p of plan.optionalPacks) {
+        // (A stretch's small pack stands on the road between the camps by design: `stretches.ts`.)
+        for (const p of plan.optionalPacks.filter(q => !q.snack)) {
           let near = Infinity
           for (let k = 0; k < plan.trail.length; k++) {
             if (!plan.trail[k]) continue
@@ -812,7 +814,9 @@ describe('the plate puzzle', () => {
     expect(all.some(e => e.t === 'chest' && e.state === 'reveal')).toBe(true)
     for (const k of door.cells) expect(sim.grid.solid[k]! & SOLID_SEALED).toBe(0)
     expect(chest.state).toBe('closed')
-    // Open for the rest of the visit: the hero walks in and opens the chest.
+    // Open for the rest of the visit: the hero walks in and opens the chest. (Nobody stops him on the way: the walk is the point here,
+    // not a stretch's small pack that wakes as he passes, #playtest-weakspots.)
+    for (const u of sim.units) if (u.team === 1) sim.dismiss(u)
     expect(orderOpen(sim, chest.id)).toBe(true)
     run(sim, plan, 60, () => chest.state === 'open')
     expect(chest.state).toBe('open')

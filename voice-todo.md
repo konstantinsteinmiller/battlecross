@@ -21,9 +21,10 @@ rewrites it, and a test fails when it is stale. Do not edit by hand.
 | lightDisciple | 14 | 14 |
 | sfShadow | 18 | 18 |
 | smalltalkIronhold | 21 | 21 |
-| sunfordSmith | 25 | 25 |
+| weaponyLandfill | 6 | 6 |
+| sunfordSmith | 26 | 26 |
 | sunfordPeddler | 15 | 15 |
-| trainerAegis | 24 | 24 |
+| trainerAegis | 27 | 27 |
 | trainerPyro | 15 | 15 |
 | sfGeo | 12 | 12 |
 | elderMara | 47 | 47 |
@@ -76,8 +77,8 @@ rewrites it, and a test fails when it is stale. Do not edit by hand.
 | sbMasterLightbringer | 18 | 18 |
 | sbMasterBeastcaller | 22 | 22 |
 | sbMasterElementalist | 13 | 13 |
-| sbMasterSoulwarden | 15 | 15 |
-| sbMasterIronmonk | 15 | 15 |
+| sbMasterSoulwarden | 16 | 16 |
+| sbMasterIronmonk | 16 | 16 |
 | sbMasterBard | 14 | 14 |
 | goblinKing | 14 | 14 |
 | warlord | 5 | 5 |
@@ -108,9 +109,11 @@ rewrites it, and a test fails when it is stale. Do not edit by hand.
 | elderDragon | 4 | 4 |
 | rebelGoblin | 3 | 3 |
 | rebelGnome | 3 | 3 |
-| pyroCry | 2 | 2 |
+| pyroCry | 4 | 4 |
+| caravanGuard | 1 | 1 |
+| woodsTrader | 2 | 2 |
 | heroine | 217 | 217 |
-| **All** | **1630** | **1630** |
+| **All** | **1647** | **1647** |
 
 ## Other languages voiced in full
 
@@ -118,22 +121,22 @@ English and German voice every line. A line with no file there is a silent bubbl
 
 | Language | Voiced | Lines |
 | --- | --- | --- |
-| de | 1630 | 1630 |
+| de | 1647 | 1647 |
 
 ## Other languages: the core lines only
 
-English and German are voiced in full. Every other voiced language ships only the **core**: 384 of 1630 lines (76 of them the girl hero's `__f` twins, limit 384), set in data/voice-core.json by id pattern plus an explicit list. Core: the hero's "Will you teach me?" and goodbye lines, the main quest decisions with their boss monologues (Goblin King, Krag, the Colossus core, the oracle, the dragon, the Arch-Demon's throne), the five endings, the story beats of Elder Mara, Captain Hale, Mayor Brenna, Madam Ash and the exiled Sovereign, the intro, the first visit's road teacher (Nettle) and the camp's thanks, every bark (bosses, the siege, freed captives), the afterplay's story (its beats, Scout Wren, the fort's Hale and Mara, the seal decision and its epilogue) and the Wanderer's greeting. Not core: smalltalk, shops, gamblers, the fair's barkers, trainer and master Q&A, trade and heal chatter. A non-core line is a silent bubble; a test fails when a language folder holds a file outside the core.
+English and German are voiced in full. Every other voiced language ships only the **core**: 402 of 1647 lines (77 of them the girl hero's `__f` twins, limit 402), set in data/voice-core.json by id pattern plus an explicit list. Core: the hero's "Will you teach me?" and goodbye lines, the main quest decisions with their boss monologues (Goblin King, Krag, the Colossus core, the oracle, the dragon, the Arch-Demon's throne), the five endings, the story beats of Elder Mara, Captain Hale, Mayor Brenna, Madam Ash and the exiled Sovereign, the intro, the first visit's road teacher (Nettle) and the camp's thanks, every bark (bosses, the siege, freed captives), the afterplay's story (its beats, Scout Wren, the fort's Hale and Mara, the seal decision and its epilogue) and the Wanderer's greeting. Not core: smalltalk, shops, gamblers, the fair's barkers, trainer and master Q&A, trade and heal chatter. A non-core line is a silent bubble; a test fails when a language folder holds a file outside the core.
 Make them with `voice:gen --engine chatterbox --lang <code>` (then `--retry 2`); `voice:collect` builds jobs for the core lines only.
 Indonesian (id) and Vietnamese (vi) are not voiced: Chatterbox cannot speak them. pt-PT keeps English too.
 
 | Language | Core voiced | Core lines |
 | --- | --- | --- |
-| fr | 382 | 384 |
-| es | 384 | 384 |
-| ru | 384 | 384 |
-| ja | 384 | 384 |
-| pt | 384 | 384 |
-| zh | 384 | 384 |
+| fr | 400 | 402 |
+| es | 402 | 402 |
+| ru | 402 | 402 |
+| ja | 402 | 402 |
+| pt | 402 | 402 |
+| zh | 402 | 402 |
 
 ## Parked takes (decision 2026-10-18)
 
@@ -144,7 +147,7 @@ To widen a language beyond the core, change data/voice-core.json and settle the 
 
 Nothing: every line has its recording.
 
-## Every line (1630)
+## Every line (1647)
 
 | File | Who | Scene | English | EN |
 | --- | --- | --- | --- | --- |
@@ -195,8 +198,15 @@ Nothing: every line has its recording.
 | `dlg.plainsMiner.forgeBack.1` | Brann Pickfast (smalltalkIronhold) | plainsMiner | Not bad for a first strike. Keep at it. | chatterbox |
 | `dlg.plainsMiner.sellBack.1` | Brann Pickfast (smalltalkIronhold) | plainsMiner | Fair weight, fair coin. Bring more when you find it. | chatterbox |
 | `dlg.plainsMiner.bye.1` | Brann Pickfast (smalltalkIronhold) | plainsMiner | Watch your head. Rocks fall. | chatterbox |
+| `dlg.weaponyLandfill.hello.1` | Weapony Landfill (weaponyLandfill) | weaponyLandfill | Well, hello there! Weapony Landfill, finest scrap dealer around. | elevenlabs |
+| `dlg.weaponyLandfill.hello.2` | Weapony Landfill (weaponyLandfill) | weaponyLandfill | Magic weapons only, one for every way of fighting, and a shield. All of it forty percent off! | elevenlabs |
+| `dlg.weaponyLandfill.again.1` | Weapony Landfill (weaponyLandfill) | weaponyLandfill | Back again? Still forty percent off, still all magic. | elevenlabs |
+| `dlg.weaponyLandfill.trade.1` | Weapony Landfill (weaponyLandfill) | weaponyLandfill | Take your pick. Forty off, no haggling. | elevenlabs |
+| `dlg.weaponyLandfill.shopBack.1` | Weapony Landfill (weaponyLandfill) | weaponyLandfill | Good choice! Now put it on. It does nothing in your bag. | elevenlabs |
+| `dlg.weaponyLandfill.bye.1` | Weapony Landfill (weaponyLandfill) | weaponyLandfill | Mind the goblins. Most of my stock used to be theirs. | elevenlabs |
 | `dlg.sunfordSmith.hello.1` | Bram the Smith (sunfordSmith) | sunfordSmith | Haven't seen you before. You're the one who cleared the road? | chatterbox |
 | `dlg.sunfordSmith.hello.2` | Bram the Smith (sunfordSmith) | sunfordSmith | Bram. I keep the forge. If you need a blade, come to me. | chatterbox |
+| `dlg.sunfordSmith.tunnel.1` | Bram the Smith (sunfordSmith) | sunfordSmith | A tunnel under my forge? I thought that knocking was my bellows. | chatterbox |
 | `dlg.sunfordSmith.kingDead.1` | Bram the Smith (sunfordSmith) | sunfordSmith | Heard the Goblin King's dead. Can't say I'll miss him. | chatterbox |
 | `dlg.sunfordSmith.kingPact.1` | Bram the Smith (sunfordSmith) | sunfordSmith | Goblins trading in the square now. Never thought I'd see it. | chatterbox |
 | `dlg.sunfordSmith.kingRansom.1` | Bram the Smith (sunfordSmith) | sunfordSmith | You let the Goblin King keep his crown. He'll be back, you know. | chatterbox |
@@ -1521,23 +1531,33 @@ Nothing: every line has its recording.
 | `dlg.bark.sbMasterBeastcaller.introSure.1` | Old Rowan Thistlefoot (sbMasterBeastcaller) | bark.sbMasterBeastcaller | Be rest assured! | chatterbox |
 | `dlg.bark.trainerPyro.help.1` | Ember Wren (pyroCry) | bark.trainerPyro | Help! Anybody! | chatterbox |
 | `dlg.bark.trainerPyro.clean.1` | Ember Wren (pyroCry) | bark.trainerPyro | Not a scratch! Show-off. | chatterbox |
+| `dlg.bark.trainerPyro.tally.1` | Ember Wren (pyroCry) | bark.trainerPyro | Tally marks. They've been counting caravans. | chatterbox |
+| `dlg.bark.trainerPyro.crown.1` | Ember Wren (pyroCry) | bark.trainerPyro | A crown! So the bandits answer to the Goblin King. | chatterbox |
 | `dlg.bark.sbMasterSoulwarden.help.1` | Warden Odalys Lanternlight (sbMasterSoulwarden) | bark.sbMasterSoulwarden | We were kidnapped! | chatterbox |
 | `dlg.bark.sbMasterSoulwarden.hit.1` | Warden Odalys Lanternlight (sbMasterSoulwarden) | bark.sbMasterSoulwarden | Ouch! Watch the barrels! | chatterbox |
+| `dlg.bark.sbMasterSoulwarden.trapdoor.1` | Warden Odalys Lanternlight (sbMasterSoulwarden) | bark.sbMasterSoulwarden | A trapdoor under a wagon. So that's how they caught us. | chatterbox |
 | `dlg.bark.sbMasterIronmonk.help.1` | Master Oru Stillwater (sbMasterIronmonk) | bark.sbMasterIronmonk | Monsters! Help! | chatterbox |
 | `dlg.bark.sbMasterIronmonk.cart.1` | Master Oru Stillwater (sbMasterIronmonk) | bark.sbMasterIronmonk | Hold on tight! | chatterbox |
+| `dlg.bark.sbMasterIronmonk.hoard.1` | Master Oru Stillwater (sbMasterIronmonk) | bark.sbMasterIronmonk | Everything they steal ends up down here. | chatterbox |
 | `dlg.bark.freedPeddler.freed.1` | Odo Marrow (freedPeddler) | bark.freedPeddler | Bless your boots! Odo Marrow, peddler. Come find me in Sunford, I'll have wares for you. | chatterbox |
 | `dlg.bark.freedHerbalist.freed.1` | Briar Hollowell (freedHerbalist) | bark.freedHerbalist | Oh, thank you! I'm Briar, a herbalist. Come and see me in Silverbridge. I could use your help. | chatterbox |
 | `dlg.bark.freedFarmers.freed.1` | Jory Toller (freedFarmers) | bark.freedFarmers | You saved us! We're the Tollers, farmers. Find us in Oakhaven, there's trouble at home. | chatterbox |
 | `dlg.bark.windDisciple.freed.1` | Kestrel Vane (windDisciple) | bark.windDisciple | Free at last! Kestrel Vane, of the Windrunner's way. Find me in Oakhaven and I'll teach you. | chatterbox |
 | `dlg.bark.frostDisciple.freed.1` | Ivor Hask (frostDisciple) | bark.frostDisciple | You came for me? Ivor Hask, a Frostwarden's disciple. Come to Ironhold and I'll teach you. | chatterbox |
 | `dlg.bark.lightDisciple.freed.1` | Sister Aurelle (lightDisciple) | bark.lightDisciple | The light sent you. I am Sister Aurelle. Seek me in Sunford, I'll teach you the Lightbringer's way. | chatterbox |
-| `dlg.bark.trainerAegis.freed.1` | Ser Aldric (trainerAegis) | bark.trainerAegis | Thank you for freeing us from the bandits! Come to the fire: we'll all teach you, first lesson free. | chatterbox |
+| `dlg.bark.trainerAegis.freed.1` | Ser Aldric (trainerAegis) | bark.trainerAegis | Thank you for freeing us from the bandits! Come to the fire: we'll all teach you, first lesson free. | elevenlabs |
 | `dlg.bark.trainerAegis.road.1` | Ser Aldric (trainerAegis) | bark.trainerAegis | You found us! The demons caught us on the Sunford road. We will make for Bastion Crossing: find us at the fort. | chatterbox |
-| `dlg.bark.trainerAegis.next.1` | Ser Aldric (trainerAegis) | bark.trainerAegis | Mara in Sunford will reward your kindness in saving us. The Goblin King must be stopped too. The choice is yours. | chatterbox |
-| `dlg.bark.trainerAegis.wanted.1` | Ser Aldric (trainerAegis) | bark.trainerAegis | Look, a bounty on the Goblin King! Whoever brings him down keeps his hoard. | chatterbox |
-| `dlg.bark.trainerAegis.under.1` | Ser Aldric (trainerAegis) | bark.trainerAegis | We can't leave without the lantern-bearer. Come on! | chatterbox |
-| `dlg.bark.trainerAegis.won.1` | Ser Aldric (trainerAegis) | bark.trainerAegis | Sunford is right above us. Well done, hero! | chatterbox |
+| `dlg.bark.trainerAegis.next.1` | Ser Aldric (trainerAegis) | bark.trainerAegis | Mara in Sunford will reward your kindness in saving us. The Goblin King must be stopped too. The choice is yours. | elevenlabs |
+| `dlg.bark.trainerAegis.wanted.1` | Ser Aldric (trainerAegis) | bark.trainerAegis | Look, a bounty on the Goblin King! Whoever brings him down keeps his hoard. | elevenlabs |
+| `dlg.bark.trainerAegis.under.1` | Ser Aldric (trainerAegis) | bark.trainerAegis | We can't leave without the lantern-bearer. Come on! | elevenlabs |
+| `dlg.bark.trainerAegis.won.1` | Ser Aldric (trainerAegis) | bark.trainerAegis | Sunford is right above us. Well done, hero! | elevenlabs |
+| `dlg.bark.trainerAegis.learn.1` | Ser Aldric (trainerAegis) | bark.trainerAegis | Go on, learn your free skill from any of us. Then we can move on. | elevenlabs |
+| `dlg.bark.trainerAegis.leave.1` | Ser Aldric (trainerAegis) | bark.trainerAegis | Let's leave this place! | elevenlabs |
+| `dlg.bark.trainerAegis.fear.1` | Ser Aldric (trainerAegis) | bark.trainerAegis | They scratched that one out. Whatever it is, they fear it. | elevenlabs |
 | `dlg.bark.sfShadow.road.1` | Nettle Quickhand (sfShadow) | bark.sfShadow | About time someone came. We are off to Bastion Crossing. Look for us at the fort. | chatterbox |
+| `dlg.bark.caravanGuard.raiders.1` | Caravan guard (caravanGuard) | bark.caravanGuard | Raiders… north… | elevenlabs |
+| `dlg.bark.woodsTrader.hopOn.1` | Travelling trader (woodsTrader) | bark.woodsTrader | Bandits, hop on! | elevenlabs |
+| `dlg.bark.woodsTrader.thanks.1` | Travelling trader (woodsTrader) | bark.woodsTrader | You saved my life, my wagon and my mule! Here, it's all I have on me. | elevenlabs |
 | `dlg.intro.crossing.1` | The Chronicler (chronicler) | intro | Every road in this world meets at a crossing… and every crossing is a battle. | elevenlabs |
 | `dlg.intro.hero.1` | The Chronicler (chronicler) | intro | From the quiet fields of Sunford, a young hero set out. | elevenlabs |
 | `dlg.intro.fire.1` | The Chronicler (chronicler) | intro | Fire answered the call. Steel learned a new name. | elevenlabs |

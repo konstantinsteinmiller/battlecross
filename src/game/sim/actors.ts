@@ -135,10 +135,10 @@ export const separate = (sim: Sim, dt: number): void => {
       a.kz *= k
       if (Math.abs(a.kx) + Math.abs(a.kz) < 0.05) a.kx = a.kz = 0
     }
-    if (a.rank === 'turret' || (a.rank === 'npc' && !a.crowd)) continue
+    if (a.rank === 'turret' || (a.rank === 'npc' && !a.crowd) || a.carried) continue
     for (let j = i + 1; j < us.length; j++) {
       const b = us[j]!
-      if (!b.alive) continue
+      if (!b.alive || b.carried) continue
       // The Bore Mole under the floor (or coming up out of it) shoves nobody: its mound only shows where it goes (#251).
       if ((a.boss?.script === 'boreMole' && a.boss.alt !== 0) || (b.boss?.script === 'boreMole' && b.boss.alt !== 0)) continue
       const dx = b.x - a.x

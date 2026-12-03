@@ -137,11 +137,23 @@ export const LOOKS: Readonly<Record<string, Look>> = {
   // Lightbringer: a white robe with dawn-rose trim and skirt, a golden bun, a staff and a softly glowing orb.
   sbMasterLightbringer: L({ skin: '#f0c8a8', top: '#fbf4f0', bottom: '#ffa8c8', head: 'bun', hair: '#e8c46a', outfit: 'robe', held: 'staff', off: 'orb', trim: '#ffa8c8', metal: '#e0b84a', glow: '#fff2a8' }),
   // ── Freed from the cages (#100) ──
+  // The trader of the wagon chase at the Whispering Woods (#260): a travelling merchant in a red waistcoat and a wide hat, a grey beard.
+  woodsTrader: L({ skin: '#e8bc98', top: '#a8432e', bottom: '#4a3a2c', head: 'hat', headCol: '#5a4030', hair: '#8a8a8a', style: 'short', outfit: 'tunic', held: 'none', trim: '#e8c060', beard: '#9a9a9a', bulk: 1.08 }),
   freedPeddler: L({ skin: '#e8c0a0', top: '#c87a3a', bottom: '#5a4a3a', head: 'hat', headCol: '#7a5a3a', hair: '#9a9a9a', style: 'short', outfit: 'apron', held: 'none', trim: '#f0d080', beard: '#9a9a9a', bulk: 1.1 }),
   freedHerbalist: L({ skin: '#d8a880', top: '#4a9a6a', bottom: '#5a4a32', head: 'long', hair: '#7a4a2a', outfit: 'robe', held: 'flask', trim: '#c8e8a0' }),
   freedFarmers: L({ skin: '#d8a078', top: '#a88a3a', bottom: '#4a5a6a', head: 'cap', headCol: '#8a6a3a', hair: '#5a3a22', style: 'short', outfit: 'tunic', held: 'none', trim: '#e8d8a0', beard: '#5a3a22' }),
   windDisciple: L({ skin: '#e8b88e', top: '#5ac8e0', bottom: '#3a4a3a', head: 'short', hair: '#3a2a1a', outfit: 'leather', held: 'bow', trim: '#d8f8a0', cape: '#4a8a3a', metal: '#e0d0a8', glow: '#c4f05a', boots: 'leather' }),
   frostDisciple: L({ skin: '#e0c0a8', top: '#8ab8ff', bottom: '#3a4a6a', head: 'short', hair: '#c8b890', style: 'short', outfit: 'plate', held: 'sword', trim: '#d8eeff', cape: '#c8e0f8', beard: '#c8b890', metal: '#bfe6ff', glow: '#a8d8ff' }),
+  // Weapony Landfill (#256): the weapon trader at the Goblin Hollows' entrance, a scavenger in a patched red coat and a dented
+  // pot-helm, a blade at his side from the pile he sells.
+  weaponyLandfill: L({ skin: '#d8a078', top: '#a8402c', bottom: '#4a3a2c', head: 'helm', headCol: '#8a8f98', hair: '#3a2a1a', style: 'short', outfit: 'apron', held: 'sword', trim: '#e0b84a', beard: '#3a2a1a', bulk: 1.12, metal: '#b9c4d6', boots: 'leather' }),
+  // The robbed caravan's guards on the first level's road (#255): hired swords in brown leather and a dull blue tabard, a leather
+  // cap; their weapons are gone with the raiders. Three faces, so the dead and the dying are not one man three times.
+  caravanGuard: L({ skin: '#e2b08a', top: '#3f5a86', bottom: '#5a4632', head: 'leathercap', headCol: '#6a4a2c', hair: '#5a3a22', style: 'short', outfit: 'leather', held: 'none', trim: '#c9a86a', beard: '#5a3a22', gloves: 'leather', boots: 'leather', emblem: '#f0c040' }),
+  caravanGuardB: L({ skin: '#c8906a', top: '#3f5a86', bottom: '#4e4034', head: 'leathercap', headCol: '#5a3e26', hair: '#2a2028', style: 'short', outfit: 'leather', held: 'none', trim: '#c9a86a', gloves: 'leather', boots: 'leather', emblem: '#f0c040' }),
+  caravanGuardC: L({ skin: '#e8c0a0', top: '#3f5a86', bottom: '#5a4632', head: 'short', hair: '#b8642a', outfit: 'leather', held: 'none', trim: '#c9a86a', boots: 'leather', emblem: '#f0c040' }),
+  // The fourth guard (#259): gone over to the raiders. The same blue coat and Sunford's sun, a bandit's red bandana, a bandit's sword.
+  caravanTurncoat: L({ skin: '#dca684', top: '#3f5a86', bottom: '#5a4632', head: 'bandana', hair: '#c9483a', style: 'short', outfit: 'leather', held: 'sword', trim: '#c9a86a', beard: '#4a3020', gloves: 'leather', boots: 'leather', emblem: '#f0c040', metal: '#b9c4d6' }),
   // Scout Wren (the afterplay): a wounded ranger in a moss-green hood, a bandage on one arm.
   chronicler: L({ skin: '#e2b08a', top: '#6a3a2a', bottom: '#4a2a22', head: 'bald', hair: '#e8e4dc', beard: '#e8e4dc', outfit: 'robe', held: 'staff', trim: '#d4a64a', cape: '#4a2a22' }),
   scoutWren: L({ skin: '#e2b08a', top: '#4a6a3a', bottom: '#3a3430', head: 'hood', hair: '#8a4a2a', headCol: '#3f5a32', outfit: 'leather', held: 'bow', trim: '#e8e0d0', cape: '#3f5a32', boots: 'leather' }),

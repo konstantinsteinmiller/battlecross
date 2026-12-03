@@ -154,6 +154,34 @@ are not painted yet. The account's daily image limit stopped the queue.
 
 Decision report for #78–#94: https://claude.ai/artifact/QkADooVg1f8ndUYurrpaYi
 
+### 64. Longer levels and the way to the camps (#playtest-weakspots, report item 1)
+
+Every level now has a short way between each two camps, wide enough to fight
+in, with a small pack of two or three plain foes on it. That makes the walk
+about 26–34 % longer. The Hollows end in a cart ride up a tunnel to the
+King's hall. The chevrons lead to the next camp still standing; in the
+Hollows they lead to the cart first, then to the King. Try Again keeps the
+layout.
+
+- **In effect:**
+  - The Peak (the path round the mountain) and the Fortress (the castle) are
+    not stretched: they are built to plans of their own.
+  - The Crags stretch a little less, because their lava leaves little rock
+    for the ways off the road.
+  - A small pack stands two levels below the camps and never counts toward
+    the camps beaten (at the same level they wore the reference bot down
+    before the invaded Citadel's boss).
+  - Decided: the zone badge reads "Goblin camps 0/4" in the Hollows ("Enemy
+    camps" elsewhere), and the goal pill names the next camp to beat.
+  - The chevrons show by themselves whenever no fight is on, and stop 7 m
+    short of the camp. There is no pinned arrow at the screen edge to the
+    boss.
+- **Recommended:**
+  - Decided: no pinned edge arrow for now. Watch the next playtest for players
+    who still wander; if they do, add it then.
+  - Stretch the Peak and the Fortress by hand in their own layouts, if their
+    playtests still read short.
+
 ## Defaults taken in the playtest pass, overrule any
 
 The full table is in `game-implementation-plan.md` section 6.
@@ -966,3 +994,124 @@ The guide to reading the rows is `docs/poki-play-stats.md`.
 - **Teardown.** The leave is handed to `PokiSDK.measure` during `pagehide` and on the hide that comes before it on phones (checked in a real browser). Whether Poki's SDK sends it before the frame dies is on Poki's side: compare the `quit` rows' Gameplays with the test's player count after the first test.
 - **Volume.** About 4–5 measures per scene, 3 per death, 7 per leave: a 10-minute session sends a few dozen. Say so if Poki objects.
 - The Playgama / YouTube Playables archive gets a no-op leave hook (aliased like the analytics sink), because Playables forbids the Page Visibility API. Seen on the way, and older than this task: the Playgama archive already carries `visibilitychange` / `pagehide` from `engine/lostInput.ts`, which releases held keys on a hide, and from Playgama's own bridge. If a Playables review flags it, `lostInput` needs the same alias.
+
+## #playtest-weakspots #2, #3, #4, #6: defaults chosen
+
+- **The intro film stays as it is, for now.** The report asked for a 6–8 s playable intro, or skipping the film on a first run. Neither is built. The playable part (the hero against the drake) now ends with the stick hidden as the film takes over, so the stick is never drawn over a scene it cannot steer. Change: say "cut the intro to its playable part" (the drake knocks the hero down, then the opening level loads), or "skip the intro on a first run" (it stays on the menu to watch later). `first_input · intro` and `quit_at · plains` in the next Poki playtest show whether it costs players.
+- **The boss retry is a fresh visit at the boss's door.** "Try Boss again" builds the same zone with the same seed, takes every camp but the boss's off the board (counted as beaten, with no loot or XP paid twice), and stands the hero a few steps short of the boss's clearing (in the Hollows, where the cart lets him off). The potion belt is full because the visit is new. Side packs, branch bosses and chests are left as built. It is offered only after a death in a story zone's last fight; Try Again (the whole zone) stays for every other defeat. Change: name what a checkpoint should keep (gold, side camps beaten, chests opened).
+- **The hit cap holds only at the zone's level.** A single enemy blow takes at most 20 % of max HP (a telegraphed charge up to 30 %) when the hero is no more than one level under the zone. Under that, or in an invaded zone, blows are not capped, so being under-levelled still shows. Change: name a lower floor.
+- **The boss's door has no music cue or film of its own.** The hero simply stands there, the boss asleep in sight. Change: ask for a short "round two" sting.
+- **One hint at a time.** When two lessons want the screen, only the most urgent shows; the other waits its turn. This holds everywhere, not only on a phone.
+- **The stats key in the bag lightbox is C** (as asked), though the portrait opens the bag page. Both are pages of the same book. Change: say "show I" to name the bag's own key.
+- **One boss warning at a time.** A boss (with his mount, the King with Tusker) starts no new telegraphed attack while one of his own is still on the ground: a bomb volley, a ring, a charge lane. Tusker's one-time return waits for the King's lane to land. This holds for every boss in the game, so every boss fight is a little slower and easier. Change: name the bosses that should keep overlapping (a late-game pressure).
+- **The Warchief is out of the Hollows chain.** His room now stands well away from the King's hall and never off the last clearing before it.
+
+## #257: the camp knight's nudge to the free lesson, defaults chosen
+
+- **When he speaks.** After his thanks has been said to its end, while the free lesson waits, Ser Aldric says "Go on, learn your free skill from any of us. Then we can move on." after 5 seconds in which nobody speaks, then again after every 10 to 13 such seconds (a different wait each time). Only silent sim time counts: another bubble, a conversation, an open window or a pause holds the clock. He stops for good once a camp teacher's lesson window (or the three cards) has been opened, even if it is closed without learning. Change: say "keep nagging until a skill is learned".
+- **"Let's leave this place!"** comes once, after the free skill is learned and after his last words (Mara, the Goblin King) and the bounty line, 1.2 silent seconds after the bounty. Change: say "straight after the lesson" to put it before those lines.
+- **His voice: ElevenLabs, recreated voices.** Ser Aldric now has one native ElevenLabs library voice per language, added to the new account as "Ser Aldric <lang> - <name>" and kept in `tools/voice/engines/elevenlabs-cast.mjs` (`LANG_CAST`), so a later re-voice reuses them: English Clyde (British, deep), German Anton (his German voice of #219), French François Louis, Spanish Jaime (Castilian), Russian Nester Surovy, Japanese Takashi, Portuguese Cassio Cruz (Brazilian), Chinese Haoran (Beijing Mandarin). All seven of his lines from the cage to the Undercroft (`freed`, `next`, `wanted`, `learn`, `leave`, `under`, `won`) were re-recorded with them in all eight languages, so he is one man in each language; every take passed the Whisper read-back. Japanese needed kana for five misread words (`collect.mjs` SAY); in the shipped thanks Whisper hears 無情 for 無償, one sound apart. Not re-recorded: his burned-road line (`road`, afterplay: German ElevenLabs, the rest Chatterbox) and his town dialogues, so he sounds different there. Different languages are different actors (each a native speaker), picked from the library by description; nothing was listened to by ear. Change: name a voice to swap per language.
+- **The core voice list grew by the two lines** (`max` 384 to 386 in `data/voice-core.json`). Keep it or trim a bark.
+
+
+## #255: the robbed caravan on the first level, defaults chosen
+
+- **Only on the stretched first level** (the fresh-profile tutorial). The short opening level has no caravan.
+- **Where they lie.** The dying guard sits up and to the right of the first chest. Where the clearing ends to the chest's right (mirrored seeds), he sits up and to its left. The guard with the spear lies 3–5 cells from the landing spot, on the side away from the chest. If that side is too narrow, he lies on the chest's side. The third guard lies 2–4 m past the cart, toward the den. Change: name another spot.
+- **The wave.** It starts 1.2 s after the hero is on his feet and repeats every 7 s, at most 6 times, only while the hero is within 16 m. It stops for good after his last words. Seen from the game's camera, the arm goes out to his side, not straight up: a chibi arm raised straight up stays hidden behind his head. Change: "wave until he is reached".
+- **His last words.** Within 2.3 m, when nobody else is speaking and no window is open. He falls back 4.4 s after his first word. The cage's cries hold their clock while he speaks and for 1.4 s after his fall, so nothing cuts his line. **A speech bubble now stays up as long as its recording plays, for every bark in the game.** Before, a bubble lasted only as long as its text took to read, and a slow recording outlived it.
+- **His voice: ElevenLabs Eleven v3 with breath tags** (`[gasping, weak] … [coughs] [whispers] …`; the Chinese take is without the cough, which Whisper heard as words). He has one native library voice per language: English Grizzled Man (British), German Commander Blake, French Michel, Spanish Óscar (Castilian), Russian Arty Grumson, Japanese Shimura, Portuguese Cambero (Brazilian), Chinese Alvinluo. All 8 takes passed the Whisper read-back. Nothing was listened to by ear. The line may run up to 4.2 s in every language; the Japanese take runs 5.0 s, so its last breath ends just after he falls. 402 credits spent. Change: name a voice to swap.
+- **The core voice list grew by his line** (`max` 386 to 387).
+- **Sitting reads weakly from the high camera.** He faces the landing spot, so his outstretched legs point at the camera and can read as standing. Change: say "turn him side-on" (his wave then has to be tuned again for that view).
+
+## #256: Weapony Landfill in the Goblin Hollows, defaults chosen
+
+- **"Magic" is read as Uncommon** (tier 2, the Diablo blue): the game has no tier named Magic. He sells **the existing Uncommons as they are** (owner's answer): their level asks stay at 6 to 10 while the Hollows are about hero level 3 to 5, so he is a buy-now, wear-soon shop.
+- **His shelf, one weapon per stat a blow scales with** (the lowest-level Uncommon main-hand of each, chosen from the item list, so a new Uncommon can change it): Strength Iron Broadsword (L6), Dexterity Vipin's Stiletto (L8), Intelligence Hedgewizard's Wand (L8), Endurance Ironbound Mace (L9), Skill Aether Carbine (L10), Charisma Shepherd's Crook (L7), and the Iron Shield (L7). **The Aether Carbine is a boss's unique drop** and is the only Uncommon Skill weapon, so he sells it too. Change: drop Skill from his shelf, or add a plain Uncommon Skill gun.
+- **The 40 % comes on top of the hero's Charisma discount** (price × (1 − Charisma share) × 0.6). The shelf shows the hero's normal price struck through and a red "40% off everything!" ribbon. His greeting, his shop line and his trade line all say it.
+- **The hero can still sell to him.** "Only buy weapons and shields" was read as what he sells; the bag side of the trade window works as at every trader. Change: hide selling at his window.
+- **Where he stands.** On the first open spot 4 to 10 m from where a Hollows visit begins, beside the trail rather than on its chevrons (45° off the way in first). Only in the Hollows proper: not in the Undercroft, the gate's siege, the films or an invasion.
+- **The lightbox.** 2 s after his window and his talk are both closed (a window opened in between restarts the wait), the bag lesson's portrait lightbox comes up with "Put on your new gear: open your bag here!", or "Your new gear fits from level N: open your bag here!" while the hero is under the piece's level. It shows after every purchase (for the last piece bought), stays 9 s or until the bag is opened, and reads "gear", so it fits a weapon and a shield alike.
+- **His voice.** ElevenLabs: Wilf (en), Holger (de), Julien (fr), César Barona (es), Alexey (ru), Mitsuwo (ja), Mário (pt), Zicai (zh). He is a road NPC of the first visit, so the voice-core test makes his lines core: all 8 languages, and the hero's "Let me see your wares" (`dlg.hero.trade`) became core too (made with Chatterbox like the hero's other lines). The core list grew from 387 to 395. Japanese needed kana respellings (四割引き, 盾, 値切り). Two Chinese lines pass a loosened QA, because Whisper writes 打六折 back as its homophones. About 2,900 ElevenLabs credits spent.
+- **His name is not translated in the Latin-script languages** (a pun on "weaponry" and "landfill"). The Cyrillic, Greek, Arabic, Hindi, Thai and CJK locales spell it out phonetically.
+
+## #254 top 3: the digging under the road, the thumps in the cove, the loot beside the rails, defaults chosen
+
+- **The mounds only lie on the stretched first level** (the one with the robbed caravan), never on a replay of Sunford Plains. Two or three small mounds at 42 %, 60 % and 76 % of the road from the trapdoor to the palisade's gate, on the camp's side where there is room, and the burst one about 4.4 m before the gate. Every seed tested has the burst one and at least two small ones. They are walked over and block nothing.
+- **The burst mound shows a curl of bright steel at its rim**, so it reads as a machine digging, not an animal. The story points at the Bore Mole in the cove, though no word says so. Change: say "no steel" for a plain beast's burrow.
+- **The ground gives once**, as the hero comes within 3.2 m of the second mound: a puff of soil and clods, a muffled rumble, a light camera nudge. A restored visit remembers that it happened.
+- **The thumps in the cove:** two as the hero walks up the corridor, two on the ride (3 m before the 2nd and 5th stretch), each louder than the one before, then a heavy one as the arena opens. None in the stash. On foot they bring dust rolling down the walls, pebbles hop and the camera shakes lightly. On the cart there is no shake, and the dust falls ahead of the train. Every brazier flame dips for a moment.
+- **Six loot bays, one per stretch of rails**, west and east in turn, against the cave wall clear of the outer rail: spice crates, cheese wheels, coal, wagon wheels and planks, grain sacks. The last, nearest the stash, holds the caravan from the road above: blue guard cloaks, a dented shield, grain and coal. The bays block their cells (walked around), and they cannot be looted. Change: say "lootable" to turn each bay into a small gold pickup.
+- **The open questions in the report** (whether a sign or a line of dialogue should name the digger; whether the steel curl should glint) are left as they are: the story stays wordless.
+
+## #254 suggestions 4–10, #258, #259: your three answers applied, and the defaults I chose
+
+**Your answers, applied:**
+- **No steel.** The curl of steel at the burst mound is gone. It is a plain burrow.
+- **Lootable bays.** Each bay has a purse at the corner nearest the rails, worth 18 + 5 × the visit's level in gold (33 at level 3).
+  - From the cart, you grab it while riding the outer lane on that bay's side.
+  - On foot, you grab it within about a metre.
+  - A purse you rode past stays there, so you can walk back for it. None can be taken twice, and a restored visit remembers which are gone.
+- **No names.** No sign and no line of dialogue names the digger. The teachers call the scratched-out chalk picture only "whatever it is".
+
+**Defaults I chose for 4–10:**
+- **Chalk by the braziers (4).** Each of the five braziers lights a chalk picture on the floor beside it, and it fades in over 0.6 s. In order:
+  - tally marks (one row in caravan blue);
+  - a wagon over a trapdoor with a red X;
+  - wagons and coins flowing down a tunnel;
+  - a clawed thing scratched out in red;
+  - a crown over coins, with an arrow pointing west.
+
+  One teacher reads each picture aloud: Ember Wren, Warden Odalys, Master Oru, Ser Aldric, then Ember Wren again. A line is read 1.1 s after the brazier catches, but only once nobody has spoken for 3.5 s. It is dropped if the hero has moved on for 7 s or left the corridor. Each line is read once.
+- **The smith's mark (5).**
+  - An anvil brand is burnt into three crates against the stash walls. The crates block their cells.
+  - A winch, rope and drum stand at the arena's exit.
+  - Bram, back in Sunford after the Undercroft, says once: "A tunnel under my forge? I thought that knocking was my bellows."
+- **One livery (6).**
+  - Sunford's sun is stamped on every grain sack.
+  - The caravan's blue pennant with the sun flies on the camp's wrecked wagon and beside the cage.
+  - A guard's blue cloak lies crumpled by the camp fire.
+  - The three dead guards and the turncoat wear the same sun on the chest.
+- **The crowned scribble (7).** A signpost on a cairn stands 3.5–11.5 m along the road from the landing. It has three boards:
+  - a house under a sun, pointing back;
+  - a tent, pointing on;
+  - a broken board hanging by one nail, with a red goblin face in a crown daubed over it.
+
+  It has no words and stands on one cell. It is placed where nothing tall stands between it and the camera when the road allows (19 of 22 seeds tested), otherwise on the road's outermost cell, which keeps two of the road's three cells free.
+- **The game nobody finished (8).** It sits in the corridor's east side, before the moles:
+  - a round card table with cards, a pot of coins, mugs, bread and a lit lantern;
+  - one stool kicked over and one upside down;
+  - a bored hole in the east wall, with rubble and a smashed crate;
+  - nine bootprints running north.
+- **The mule (9).** The caravan's mule, still harnessed to its cart and wearing a bandit's hat, grazes at the edge of the clearing before the palisade. It stands as far off the road as that clearing allows and at least 5 m from the gate. A split grain sack lies at its nose.
+  - When the hero comes within 5 m, it lifts its head, turns it a little and brays once (a synthesised bray, no recorded file yet). After 2.6 s it goes back to its grass.
+  - It never blocks a cell. Nothing fights it.
+- **The red hand (10).**
+  - Three posts toward the palisade, each a cairn with a pole, the red hand on a board and a red rag. The first is 7 m past the cart; they stand closer together nearer the gate.
+  - On the palisade's road side: two caravan helmets hung on nails and the caravan's pennant nailed upside down, on the logs nearest the gate.
+  - The red hand is also on a board in every loot bay.
+- **#258, the hatch.** Heaps of earth and turf cover about 85 % of the planks, with clods tumbled round the edges. One corner and part of one edge still show wood, and the bait coins stay visible. The cover vanishes the moment the hatch moves.
+- **#259, the turncoat.** One of the four bandits with the key in front of the palisade is the fourth caravan guard. He replaces the first bandit of that pack, or its first member if it has none.
+  - He wears the guards' blue coat with gold trim and the sun on the chest.
+  - He has a bandit's red bandana and carries a sword.
+  - He fights as a normal bandit. Only on the stretched first level.
+
+**Voice.** 45 new recordings, all passing the read-back check. The core list grew from 395 to 400.
+- The five chalk lines are core, so they are voiced in all 8 languages. Ser Aldric's line uses ElevenLabs in every language. The other teachers use Chatterbox, except German, which uses ElevenLabs.
+- Bram's line is voiced in English and German only, like his other lines.
+- Two wording changes were needed to pass the read-back check:
+  - French, Master Oru: "volent" kept being heard as "veulent", so the line now says "dérobent".
+  - Japanese, Ser Aldric: his line is spelled in kana for the voice.
+
+## #260: the wagon chase at the Whispering Woods, defaults chosen
+
+- **When it plays.** On the first entry to the Whispering Woods once the Goblin King has fallen (the same flag the Hollows siege looks at), once ever. It is marked as seen the moment it begins, so a win, a skip, leaving through the pause menu or closing the tab never brings it back. That entry does not count as a woods visit. The cheat menu has a "Woods wagon chase seen" switch, and the play stats name the scene `chase`.
+- **The mule is knocked down, not killed.** "The bandits kill the mule" sits badly next to "thanks for saving my mule", so after eight blows the mule goes down (the bray is a recorded take), the wagon stops and the hero fights on foot. After "…later" she is back on her feet. Change: let her die, and cut "and my mule" from the thanks.
+- **On foot the hero cannot fall.** His health floor is 30 % and the bandits hit at 60 % of their normal damage. This is a story beat, not a death screen. Change: drop the floor.
+- **The skip** appears after the second kill and pays nothing. A skip during the fight on foot goes straight to the fade.
+- **No auto-aim after a kill.** Each bandit needs his own tap or click, and a ring over the nearest bandit asks for it. "1 tap is enough to shoot" was read as: one tap starts the volley, and the volley keeps going until that bandit falls. Change: aim the next bandit automatically.
+- **The chase's bandits carry nothing.** No kill gold and no drops, so the 106 coins are the whole reward and a skip earns nothing. Kill XP is paid as anywhere else.
+- **The core voice list grew by the trader's two lines** (`max` 400 to 402 in `data/voice-core.json`). Keep it or trim a bark.
+- **The trader's voice** (ElevenLabs, added to "My voices" as "Woods Trader <lang> - …"): Gerald (en), Gregory Grumble (de), Benoît (fr), Lalo (es, Peruvian), Alexei (ru), Makoto (ja, a Kansai accent, the merchants' own), Manoel Lopes (pt), Martin Li (zh). All 16 takes passed the read-back check. Nobody has listened to them. Whisper heard the Japanese shout as "遠ざくだ。脳霊。", a phonetic near-miss of "とうぞくだ、のれ" on a 1.8 s shout. Re-record with a kana respelling if it sounds wrong.
+- **The music**, "Bandit Run", is composed in the game's own synth (E minor, 152 BPM, a galloping string ostinato, a snare that never lets up), plays from the opening until the last bandit falls, and loops without a seam. No recorded file exists for it yet. One could replace it the way `boss.ogg` replaces the boss theme.
+- **The mule's bray** (asked for in the same session) is a recorded ElevenLabs take, picked by measurement (`reports/sfx-lab/decisions.json`). Nobody has listened to it. Re-pick it in the sound lab if it sounds wrong.

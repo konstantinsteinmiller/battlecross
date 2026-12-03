@@ -102,11 +102,17 @@ describe('the next goal through the first hour', () => {
     expect(g.bossOf(['goblinKing', 'goblin'])).toBe('goblinKing')
     expect(g.bossOf(['banditChief', 'bandit'])).toBe('')
     expect(g.nextGoal(inZone({ ...hollows, done: 1 }))).toEqual({ id: 'clear', place: 'hollows', n: 1, of: 3 })
-    expect(g.nextGoal(inZone({ ...hollows, done: 2 }))).toEqual({ id: 'boss', foe: 'goblinKing' })
+    expect(g.nextGoal(inZone({ ...hollows, done: 2 }))).toEqual({ id: 'boss', foe: 'goblinKing', finale: true })
     // A branch's boss met off the road: beating him is the goal while he fights, not the King.
     expect(g.nextGoal(inZone({ ...hollows, done: 1, sideBoss: 'banditChief' }))).toEqual({ id: 'boss', foe: 'banditChief' })
     // Run straight into the King: he is the goal while he fights.
-    expect(g.nextGoal(inZone({ ...hollows, done: 0, bossAwake: true }))).toEqual({ id: 'boss', foe: 'goblinKing' })
+    expect(g.nextGoal(inZone({ ...hollows, done: 0, bossAwake: true }))).toEqual({ id: 'boss', foe: 'goblinKing', finale: true })
+    // #playtest-weakspots #2: the finale's chain is one goal. Tusker leads; the King leaps off; once seen, the King stays the goal
+    // (no "Beat Tusker" again while a goblin of theirs is left), and it is never a side boss.
+    const chain = { node: 'hollows', total: 4, boss: 'tusker' }
+    expect(g.nextGoal(inZone({ ...chain, done: 3, bossAwake: true, finaleFoe: 'tusker' }))).toEqual({ id: 'boss', foe: 'tusker', finale: true })
+    expect(g.nextGoal(inZone({ ...chain, done: 3, bossAwake: true, finaleFoe: 'goblinKing' }))).toEqual({ id: 'boss', foe: 'goblinKing', finale: true })
+    expect(g.nextGoal(inZone({ ...chain, done: 3, finaleFoe: 'goblinKing' }))).toEqual({ id: 'boss', foe: 'goblinKing', finale: true })
     p.clearNode('hollows')
     expect(g.nextGoal(at('zone', 'hollows', { quest: 'goblinKing', zone: zone({ ...hollows, done: 3, ended: 'victory' }) }))).toEqual({ id: 'decide' })
     p.decideQuest('goblinKing', 'slay')

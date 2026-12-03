@@ -252,6 +252,10 @@ export default {
     continue: 'Turpināt'
   },
   hud: {
+    equipHint: "Uzvelc jauno ekipējumu: soma atveras šeit!",
+    equipHintLater: "Jaunais ekipējums der no {level}. līmeņa: soma atveras šeit!",
+    camps: { hollows: "Goblinu nometnes", any: "Ienaidnieku nometnes" },
+    bagKey: "vai spied {key}",
     level: '{n}. līm.',
     health: 'Veselība: {n} no {max}',
     mana: 'Mana: {n} no {max}',
@@ -357,6 +361,8 @@ export default {
     chi: 'Či'
   },
   toast: {
+    bossJoins: "{boss} iesaistās cīņā!",
+    bossPhase: "{boss} kļūst niknāks! {n}. fāze",
     cageLocked: 'Aizslēgts. Atslēgai jābūt kaut kur šajā vietā.',
     cageKey: 'Atslēga! Tai jāatver būris.',
     gateKey: 'Sudraba atslēga! Tā noteikti atver vārtus.',
@@ -468,8 +474,16 @@ export default {
   },
   wanted: { title: "Meklēts" },
   tricks: { pot: "Pavāra katls dziedē bariņu. Vispirms apklusini pavāru!", lever: "Svira! Pavelc to, lai laukakmeņi ripo bariņam virsū.", gallery: "Katapultētāji uz sastatnēm, nesasniedzami! Pārgriez virves stabu, lai viņi nokristu." },
-  under: { goal: { corridor: "Seko tunelim un aizdedzini ugunskurus.", ride: "Kāp priekšējā vagonetē un spied «Braukt»!", cart: "Turies! Sasveries pa kreisi vai pa labi, lai nākamajā pārmijā izvēlētos sliedi, un pārlec mucām un spraugām.", stash: "Kontrabandistu slēptuve. Uzmanies no spiediena plātnes!", thieves: "Zagļi! Viņi grib atgūt savu slēptuvi. Atvaldi tos!", warden: "Urbjkurmis! Izvairies no tā urbjiem, netiec akmens būrī un sit, kad tas uznirst.", done: "Izeja ir vaļā." }, ride: "Braukt", toast: { drop: "Būra grīda iebrūk: otrs lūkas!", purse: "Kontrabandistu maks: +{gold} zelta", out: "Tunelis iznāk zem Sanfordas kalēja darbnīcas." } },
+  under: { hop: "Lēkt", hopStop: "Priekšā muca! Pārlec tai pāri!", goal: { corridor: "Seko tunelim un aizdedzini ugunskurus.", ride: "Kāp priekšējā vagonetē un spied «Braukt»!", cart: "Turies! Sasveries pa kreisi vai pa labi, lai nākamajā pārmijā izvēlētos sliedi, un pārlec mucām un spraugām.", stash: "Kontrabandistu slēptuve. Uzmanies no spiediena plātnes!", thieves: "Zagļi! Viņi grib atgūt savu slēptuvi. Atvaldi tos!", warden: "Urbjkurmis! Izvairies no tā urbjiem, netiec akmens būrī un sit, kad tas uznirst.", done: "Izeja ir vaļā." }, ride: "Braukt", toast: { drop: "Būra grīda iebrūk: otrs lūkas!", purse: "Kontrabandistu maks: +{gold} zelta", out: "Tunelis iznāk zem Sanfordas kalēja darbnīcas." } },
   tusker: { hint: "Ievilini Taskera triecienu satrunējušā stabā!", crash: "Griesti sabrūk uz Karali!" },
+  chase: {
+    title: "Laupītāji uz ceļa!",
+    later: "…vēlāk",
+    mule: "Mūlis",
+    foes: "Pieveikti laupītāji: {n} no {total}",
+    hint: { tap: "Noklikšķini uz laupītāja, lai šautu!", tapTouch: "Pieskaries laupītājam, lai šautu!", next: "Noklikšķini uz nākamā laupītāja!", nextTouch: "Pieskaries nākamajam laupītājam!", ground: "Mūlis nokrita! Atvaires tos!" },
+    toast: { reward: "Tirgotāja pateicība: {gold} zelta", mule: "Laupītāji nogāza mūli!" }
+  },
   assault: {
     title: 'Alu vārtu aplenkums',
     skipCut: 'Izlaist ainu',
@@ -509,6 +523,7 @@ export default {
   },
 
   goal: {
+    camp: { hollows: "Uzvari nākamo goblinu nometni", any: "Uzvari nākamo ienaidnieku nometni" },
     dummy: 'Nogāz treniņa lelli',
     clear: 'Iztīri: {place}',
     boss: 'Uzvari: {foe}',
@@ -651,7 +666,7 @@ export default {
       bay: 'Tirgotāju līcis'
     },
     walkTouch: 'Pieskaries kartei, lai tur aizietu, vai vadi ar nūju',
-    walkMouse: 'Noklikšķini uz kartes, lai tur aizietu, vai vadi ar WASD'
+    walkMouse: 'Noklikšķini uz kartes, lai tur aizietu, vai vadi ar {keys}'
   },
   encounter: {
     kicker: 'Uz ceļa',
@@ -3864,6 +3879,7 @@ export default {
     herbCount: '{plant}: {n}'
   },
   shop: {
+    sale: "{pct}% atlaide visam!",
     buy: 'Pirkt',
     sell: 'Pārdot',
     owned: 'Pieder',
@@ -3932,6 +3948,9 @@ export default {
     circle: 'Ētera loks'
   },
   npc: {
+    weaponyLandfill: { name: "Weapony Landfill", talk: "Tikai maģiski ieroči, par četrdesmit procentiem lētāk. Goblini tos tāpat neizmantoja." },
+    caravanGuard: { name: "Karavānas sargs" },
+    woodsTrader: { name: "Ceļojošais tirgotājs" },
     'mysteriousWanderer': { 'name': "Noslēpumainais klejotājs" },
     'fairPip': { 'name': "Pips" },
     'fairBess': { 'name': "Vecā Besa" },
@@ -4945,6 +4964,7 @@ export default {
         '1__f': 'Tevi iepriekš neesmu redzējis. Vai tu esi tā, kas attīrīja ceļu?',
         '2': 'Brams. Es pieskatu smēdi. Ja vajag asmeni, nāc pie manis.'
       },
+      tunnel: { '1': "Tunelis zem manas smēdes? Es domāju, ka tā klauvēšana ir manas plēšas." },
       kingDead: {
         '1': 'Dzirdēju, ka Goblinu karalis ir miris. Pēc viņa man nepietrūks.'
       },
@@ -5279,6 +5299,13 @@ export default {
       bye: {
         '1': 'Pieskati sevi tur ārā.'
       }
+    },
+    weaponyLandfill: {
+      hello: { '1': "Nu, sveiki! Weapony Landfill, labākais lūžņu tirgotājs apkārtnē.", '2': "Tikai maģiski ieroči, pa vienam katram cīņas veidam, un vairogs. Viss par četrdesmit procentiem lētāk!" },
+      again: { '1': "Atkal šeit? Joprojām četrdesmit procentu atlaide, joprojām viss maģisks." },
+      trade: { '1': "Izvēlies. Četrdesmit mazāk, bez kaulēšanās." },
+      shopBack: { '1': "Laba izvēle! Tagad uzvelc. Somā no tā nav nekāda labuma." },
+      bye: { '1': "Uzmanies no gobliniem. Gandrīz viss šeit kādreiz bija viņu." }
     },
     goblinTrader: {
       hello: {
@@ -6384,10 +6411,12 @@ export default {
       }
     },
     bark: {
+      caravanGuard: { raiders: { 1: "Laupītāji… uz ziemeļiem…" } },
+      woodsTrader: { hopOn: { 1: "Laupītāji, lec augšā!" }, thanks: { 1: "Tu izglābi manu dzīvību, ratus un mūli! Še, tas ir viss, kas man ir līdzi." } },
       hero: { cage: { 1: 'Vai kāds sauc palīgā?' }, hunt: { 1: 'Vēl kāds medī to zvēru.' }, levelUp: { 1: 'Es kļuvu stiprāks!' }, king: { 1: "Goblinu karalim jābūt paslēpušamies kaut kur šeit!" }, gnomes: { 1: "Varbūt es varu palīdzēt dažiem dumpīgajiem rūķiem." }, introLeave: { 1: "Liec mani mierā!" }, introHit: { 1: "Aaargh!" } },
-      trainerPyro: { help: { 1: 'Palīgā, vai kāds ir!' }, clean: { 1: "Ne skrāpējuma! Plātīgais." } },
-      sbMasterSoulwarden: { help: { 1: 'Mūs nolaupīja!' }, hit: { 1: "Au! Uzmanies no mucām!" } },
-      sbMasterIronmonk: { help: { 1: 'Briesmoņi! Palīgā!' }, cart: { 1: "Turies cieši!" } },
+      trainerPyro: { help: { 1: 'Palīgā, vai kāds ir!' }, clean: { 1: "Ne skrāpējuma! Plātīgais." }, tally: { 1: "Skaitīšanas svītras. Viņi skaitīja karavānas." }, crown: { 1: "Kronis! Tātad laupītāji klausa Goblinu karalim." } },
+      sbMasterSoulwarden: { help: { 1: 'Mūs nolaupīja!' }, hit: { 1: "Au! Uzmanies no mucām!" }, trapdoor: { 1: "Lūka zem ratiem. Tātad tā viņi mūs noķēra." } },
+      sbMasterIronmonk: { help: { 1: 'Briesmoņi! Palīgā!' }, cart: { 1: "Turies cieši!" }, hoard: { 1: "Viss, ko viņi nozog, nonāk šeit lejā." } },
       sbMasterAether: { fight: { 1: 'Cīnies ar mani, Murg!' } },
       sbMasterBeastcaller: { introHelp: { 1: "Neuztraucies, zemniek, es uzvarēšu šo briesmoni!" }, introSure: { 1: "Esi drošs!" } },
       sphinx: {
@@ -6464,7 +6493,8 @@ export default {
         },
         road: { '1': 'Tu mūs atradi! Dēmoni mūs noķēra ceļā uz Sanfordu. Dodamies uz Bastiona braslu: meklē mūs cietoksnī.' },
         next: { '1': 'Mara Sanfordā tevi apbalvos par mūsu glābšanu. Goblinu karali arī jāapturē. Izvēle ir tava.' },
-        wanted: { 1: "Paskaties, par Goblinu karali izsludināta balva! Kas viņu notriektu, paturēs viņa krājumu." }, under: { 1: "Bez laternas nesēja neiesim. Nāc!" }, won: { 1: "Sanforda ir tieši virs mums. Labi darīts, varoni!" }
+        wanted: { 1: "Paskaties, par Goblinu karali izsludināta balva! Kas viņu notriektu, paturēs viņa krājumu." }, under: { 1: "Bez laternas nesēja neiesim. Nāc!" }, fear: { 1: "To viņi ir izskrāpējuši. Lai kas tas būtu, viņi no tā baidās." }, won: { 1: "Sanforda ir tieši virs mums. Labi darīts, varoni!" },
+        learn: { 1: "Nu, iemācies savu bezmaksas prasmi no jebkura no mums. Tad varēsim doties tālāk." }, leave: { 1: "Pametīsim šo vietu!" }
       },
       sfShadow: {
         road: { '1': 'Beidzot kāds atnāca. Mēs dodamies uz Bastiona braslu. Meklē mūs cietoksnī.' }
@@ -7806,6 +7836,7 @@ export default {
     hydraSpawn: 'Hidras pēcnācējs'
   },
   results: {
+    retryBoss: "Vēlreiz pret bosu",
     trainer: 'Pie skolotāja',
     spend: 'Iztērēt punktus ({n})',
     careful: 'Uzmanīga uzvara ×{mult}',

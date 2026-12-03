@@ -1,6 +1,7 @@
 import { coinMulFor } from '../data/difficulty'
 import { HEAT_MAX, SKILL_BY_ID } from '../data/skills'
 import { SALLY_FOE_MUL } from '../data/assault'
+import { GROUND_FOE_MUL } from '../data/woodsChase'
 /** What lands of a blow on the shield brute's raised shield (#EXT-3). */
 export const SHIELD_GUARD = 0.2
 import { DEATH_BARKS, barkKey } from '../data/dialogs/bosses'
@@ -266,6 +267,8 @@ export const dealDamage = (sim: Sim, src: Unit | null, tgt: Unit, base: number, 
   if (src && src.team === 1 && tgt.team !== 1) base *= sim.foeHitMul * sim.reliefMul
   // The siege's sally (#EXT-7): the gate guards hit the hero lighter.
   if (sim.assault?.sally.state === 'on' && src && src.team === 1 && tgt.team !== 1) base *= SALLY_FOE_MUL
+  // The wagon chase's fight on foot (#260) is a story scene: the bandits hit softer.
+  if (sim.chase?.phase === 'ground' && src && src.team === 1 && tgt.team !== 1) base *= GROUND_FOE_MUL
   // The colosseum's week (#10): Glass makes every blow harder; All fire turns
   // every enemy blow to fire.
   if (sim.arenaMod === 'glass') base *= GLASS_DAMAGE
@@ -404,6 +407,12 @@ export const dealDamage = (sim: Sim, src: Unit | null, tgt: Unit, base: number, 
             : 0
     if (share > 0) amount = Math.max(amount, (tgt.s.maxHp * share * Math.min(1, sim.difficulty)) / Math.max(1, o.hits ?? 1))
   }
+  // The ceiling (#playtest-weakspots #2): in a story zone a hero up to its level never loses more than a fifth of his health to
+  // one blow (a charged one, the slam he was warned of most, three tenths). A hero far under the zone's level gets no ceiling.
+  if (toHero && src && src.team === 1 && sim.mode === 'zone' && !sim.invaded && sim.hero && sim.hero.level >= sim.level - HIT_CAP_UNDER) {
+    const cap = tgt.s.maxHp * (o.capHp !== undefined ? HIT_CAP_CHARGED : HIT_CAP)
+    if (amount > cap) amount = cap
+  }
   if (amount < 0.5 && !o.dot) amount = 0.5
   // The hard-fight ramp (#157) measures a boss's, champion's or elite's own blows.
   if (toHero && src && !o.dot && !o.echo) noteBossHit(sim, src, amount, !!o.attack)
@@ -530,6 +539,32 @@ export const dealDamage = (sim: Sim, src: Unit | null, tgt: Unit, base: number, 
 export const REVIVE_GUARD = 2
 /** Share of full health a revived hero gets up with. */
 export const REVIVE_HP = 0.5
+/** The most of the hero's health one enemy blow takes in a story zone (#playtest-weakspots #2), a charged blow's own, and how many
+ *  levels under the zone's the hero may be and still have the ceiling. */
+export const HIT_CAP = 0.2
+export const HIT_CAP_CHARGED = 0.3
+export const HIT_CAP_UNDER = 1
+/** #playtest-weakspots #2: what a revive calms. Every blow winding up this close (metres) is dropped with its warning, a running
+ *  charge stops, and no boss starts a new move for a moment past the guard; a foe's fire on the ground this close goes out. */
+export const REVIVE_CALM_R = 12
+export const REVIVE_FIELD_R = 6
+
+/** Got up again: no blow already on its way can land on him. The wind-ups near him are dropped (their warnings fade with them). */
+const calmAround = (sim: Sim, u: Unit): void => {
+  for (const e of sim.units) {
+    if (!e.alive || e.team !== 1 || Math.hypot(e.x - u.x, e.z - u.z) > REVIVE_CALM_R) continue
+    if (e.action && !e.action.done) e.action = null
+    const b = e.boss
+    if (b) {
+      if (b.mode === 'charge') { b.mode = ''; b.modeT = 0; b.carry = 0 }
+      b.next = Math.max(b.next, REVIVE_GUARD + 0.5)
+    }
+    e.aiT = Math.max(e.aiT, REVIVE_GUARD * 0.5)
+  }
+  sim.dangers = sim.dangers.filter(d => Math.hypot(d.x - u.x, d.z - u.z) > REVIVE_CALM_R)
+  for (const p of sim.projectiles) if (p.active && p.team === 1) p.active = false
+  for (const f of sim.fields) if (f.active && f.team === 1 && Math.hypot(f.x - u.x, f.z - u.z) < REVIVE_FIELD_R + f.r) f.active = false
+}
 /** The second revive of the Goblin Hollows (the one a video pays for) also brings flasks: this many health potions and mana potions. */
 export const REVIVE_GIFT = { health: 2, mana: 1 } as const
 
@@ -562,6 +597,7 @@ export const reviveHero = (sim: Sim): boolean => {
   u.flinch = 0
   sim.hero.order = { kind: 'none', targetId: 0, x: u.x, z: u.z }
   applyStatus(sim, u, 'invulnerable', REVIVE_GUARD, 1, u)
+  calmAround(sim, u)
   for (const t of sim.inCircle(1, u.x, u.z, 4.5, [])) knockback(t, u.x, u.z, 7)
   sim.emit({ t: 'fx', id: 'fatalSave', x: u.x, z: u.z, unit: u.id, color: '#ffd84a' })
   return true
@@ -631,7 +667,8 @@ export const kill = (sim: Sim, u: Unit, by: Unit | null): void => {
     // The Ashen Syndicate's blessing (+5 standing, #15): more gold from every kill.
     const blessing = h.build.blessings?.includes('syndicate') ? 1 + BLESSING.syndicate.goldPct : 1
     // The difficulty setting pays on top: Easy a tenth less, Hard 30% more (`data/difficulty.ts`).
-    const gold = Math.round(killGold(u.level, mul) * rewardBonus(cha) * blessing * coinMulFor(sim.difficulty) * (0.8 + sim.rng() * 0.4))
+    // The wagon chase's bandits (#260) carry nothing: the trader's purse is the whole reward, and a skip pays nothing.
+    const gold = sim.chase ? 0 : Math.round(killGold(u.level, mul) * rewardBonus(cha) * blessing * coinMulFor(sim.difficulty) * (0.8 + sim.rng() * 0.4))
     h.kills++
     h.killKinds[u.kind] = (h.killKinds[u.kind] ?? 0) + 1
     grantXp(sim, xp)

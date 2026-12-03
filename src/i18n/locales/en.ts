@@ -205,6 +205,10 @@ export default {
 
   // ─── HUD ──────────────────────────────────────────────────────────────────
   'hud': {
+    'equipHint': "Put on your new gear: open your bag here!",
+    'equipHintLater': "Your new gear fits from level {level}: open your bag here!",
+    'camps': { 'hollows': "Goblin camps", 'any': "Enemy camps" },
+    'bagKey': "or press {key}",
     'level': 'Lv {n}',
     'health': 'Health {n} of {max}',
     'mana': 'Mana {n} of {max}',
@@ -316,6 +320,8 @@ export default {
     'elixirShadow': 'Thirsting Blade'
   },
   'toast': {
+    'bossJoins': "{boss} joins the fight!",
+    'bossPhase': "{boss} grows fiercer! Phase {n}",
     'item': 'Found: {item}',
     'herb': 'Picked: {plant}',
     'cageKey': 'A key! It must open the cage.',
@@ -433,8 +439,16 @@ export default {
   },
   'wanted': { 'title': "Wanted" },
   'tricks': { 'pot': "The cook's stew pot mends the pack. Silence the cook first!", 'lever': "A lever! Pull it to roll the boulders onto the pack.", 'gallery': "Slingers on the scaffold, out of reach! Cut its rope post to bring them down." },
-  'under': { 'goal': { 'corridor': "Follow the tunnel and light the braziers.", 'ride': "Climb into the front cart and press Ride!", 'cart': "Hold on! Lean left or right to pick a track at the next switch, and hop over barrels and gaps.", 'stash': "The smugglers' stash. Mind the pressure plate!", 'thieves': "Thieves! They want their stash back. Fight them off!", 'warden': "The Bore Mole! Dodge its drills, stay out of the stone cage, and strike when it comes up.", 'done': "The way out is open." }, 'ride': "Ride", 'toast': { 'drop': "The cage's floor gives way: a second trapdoor!", 'purse': "The smugglers' purse: +{gold} gold", 'out': "The tunnel comes out under the smithy in Sunford." } },
+  'under': { 'hop': "Hop", 'hopStop': "A barrel ahead! Hop over it!", 'goal': { 'corridor': "Follow the tunnel and light the braziers.", 'ride': "Climb into the front cart and press Ride!", 'cart': "Hold on! Lean left or right to pick a track at the next switch, and hop over barrels and gaps.", 'stash': "The smugglers' stash. Mind the pressure plate!", 'thieves': "Thieves! They want their stash back. Fight them off!", 'warden': "The Bore Mole! Dodge its drills, stay out of the stone cage, and strike when it comes up.", 'done': "The way out is open." }, 'ride': "Ride", 'toast': { 'drop': "The cage's floor gives way: a second trapdoor!", 'purse': "The smugglers' purse: +{gold} gold", 'out': "The tunnel comes out under the smithy in Sunford." } },
   'tusker': { 'hint': "Lure Tusker's charge into a rotten pillar!", 'crash': "The roof falls on the King!" },
+  'chase': {
+    'title': "Bandits on the Road!",
+    'later': "…later",
+    'mule': "Mule",
+    'foes': "{n} of {total} bandits down",
+    'hint': { 'tap': "Click a bandit to shoot!", 'tapTouch': "Tap a bandit to shoot!", 'next': "Click the next bandit!", 'nextTouch': "Tap the next bandit!", 'ground': "The mule is down! Fight them off!" },
+    'toast': { 'reward': "The trader's thanks: {gold} gold", 'mule': "The bandits struck the mule down!" }
+  },
   'assault': {
     'title': 'Siege of the Hollows\' Gate',
     'skipCut': 'Skip cutscene',
@@ -474,6 +488,7 @@ export default {
   },
 
   'goal': {
+    'camp': { 'hollows': "Beat the next goblin camp", 'any': "Beat the next enemy camp" },
     'dummy': 'Knock down the training dummy',
     'clear': 'Clear {place}',
     'boss': 'Beat {foe}',
@@ -562,7 +577,7 @@ export default {
       'bay': 'Merchant\'s Bay'
     },
     'walkTouch': 'Tap the map to walk there, or steer with the stick',
-    'walkMouse': 'Click the map to walk there, or steer with WASD'
+    'walkMouse': 'Click the map to walk there, or steer with {keys}'
   },
   'encounter': {
     'kicker': 'On the road',
@@ -1859,6 +1874,7 @@ export default {
     'sortBy': 'Sort by: {by}'
   },
   'shop': {
+    'sale': "{pct}% off everything!",
     'buy': 'Buy',
     'sell': 'Sell',
     'owned': 'Owned',
@@ -2070,6 +2086,9 @@ export default {
 
   // ─── Townsfolk ────────────────────────────────────────────────────────────
   'npc': {
+    'weaponyLandfill': { 'name': "Weapony Landfill", 'talk': "Magic arms only, forty percent off. The goblins weren't using them." },
+    'caravanGuard': { 'name': "Caravan guard" },
+    'woodsTrader': { 'name': "Travelling trader" },
     'mysteriousWanderer': { 'name': "Mysterious Wanderer" },
     'fairPip': { 'name': "Pip" },
     'fairBess': { 'name': "Old Bess" },
@@ -3113,6 +3132,7 @@ export default {
       'learnSmith': { '1': 'Smithing? Hm. Hold the hammer like this, not like a club.', '2': 'Strike when the metal glows brightest. Miss, and it\'s scrap. Go on.' },
       'forge': { '1': 'Forge is hot. Mind your fingers.' },
       'hello': { '1': 'Haven\'t seen you before. You\'re the one who cleared the road?', '2': 'Bram. I keep the forge. If you need a blade, come to me.' },
+      'tunnel': { '1': "A tunnel under my forge? I thought that knocking was my bellows." },
       'kingDead': { '1': 'Heard the Goblin King\'s dead. Can\'t say I\'ll miss him.' },
       'kingPact': { '1': 'Goblins trading in the square now. Never thought I\'d see it.' },
       'kingRansom': { '1': 'You let the Goblin King keep his crown. He\'ll be back, you know.' },
@@ -3344,6 +3364,13 @@ export default {
       'healBack': { '1': 'Keep your belt full and your head down.' },
       'brewBack': { '1': 'Careful, they\'re hot. Don\'t drink them all at once.' },
       'bye': { '1': 'Look after yourself out there.' }
+    },
+    'weaponyLandfill': {
+      'hello': { '1': "Well, hello there! Weapony Landfill, finest scrap dealer around.", '2': "Magic weapons only, one for every way of fighting, and a shield. All of it forty percent off!" },
+      'again': { '1': "Back again? Still forty percent off, still all magic." },
+      'trade': { '1': "Take your pick. Forty off, no haggling." },
+      'shopBack': { '1': "Good choice! Now put it on. It does nothing in your bag." },
+      'bye': { '1': "Mind the goblins. Most of my stock used to be theirs." }
     },
     'goblinTrader': {
       'hello': { '1': 'You are the one who made the pact. My king says you are welcome here.', '2': 'I am Grik. I sell what goblins make. Good work, fair price.' },
@@ -3881,10 +3908,12 @@ export default {
       }
     },
     'bark': {
+      'caravanGuard': { 'raiders': { '1': "Raiders… north…" } },
+      'woodsTrader': { 'hopOn': { '1': "Bandits, hop on!" }, 'thanks': { '1': "You saved my life, my wagon and my mule! Here, it's all I have on me." } },
       'hero': { 'cage': { '1': 'Is there somebody screaming for help?' }, 'hunt': { '1': 'Someone else is hunting that beast.' }, 'levelUp': { '1': 'I got stronger!' }, 'king': { '1': "The Goblin King must be hiding here somewhere!" }, 'gnomes': { '1': "Maybe I can help some of the rebelling gnomes." }, 'introLeave': { '1': "Leave me alone!" }, 'introHit': { '1': "Aarghh!" } },
-      'trainerPyro': { 'help': { '1': 'Help! Anybody!' }, 'clean': { '1': "Not a scratch! Show-off." } },
-      'sbMasterSoulwarden': { 'help': { '1': 'We were kidnapped!' }, 'hit': { '1': "Ouch! Watch the barrels!" } },
-      'sbMasterIronmonk': { 'help': { '1': 'Monsters! Help!' }, 'cart': { '1': "Hold on tight!" } },
+      'trainerPyro': { 'help': { '1': 'Help! Anybody!' }, 'clean': { '1': "Not a scratch! Show-off." }, 'tally': { '1': "Tally marks. They've been counting caravans." }, 'crown': { '1': "A crown! So the bandits answer to the Goblin King." } },
+      'sbMasterSoulwarden': { 'help': { '1': 'We were kidnapped!' }, 'hit': { '1': "Ouch! Watch the barrels!" }, 'trapdoor': { '1': "A trapdoor under a wagon. So that's how they caught us." } },
+      'sbMasterIronmonk': { 'help': { '1': 'Monsters! Help!' }, 'cart': { '1': "Hold on tight!" }, 'hoard': { '1': "Everything they steal ends up down here." } },
       'sbMasterAether': { 'fight': { '1': 'Fight me, Nightmare!' } },
       'sbMasterBeastcaller': { 'introHelp': { '1': "Don't worry, peasant, I will defeat this monster!" }, 'introSure': { '1': "Be rest assured!" } },
       sphinx: {
@@ -4082,7 +4111,8 @@ export default {
         },
         'road': { '1': 'You found us! The demons caught us on the Sunford road. We will make for Bastion Crossing: find us at the fort.' },
         'next': { '1': 'Mara in Sunford will reward your kindness in saving us. The Goblin King must be stopped too. The choice is yours.' },
-        'wanted': { '1': "Look, a bounty on the Goblin King! Whoever brings him down keeps his hoard." }, 'under': { '1': "We can't leave without the lantern-bearer. Come on!" }, 'won': { '1': "Sunford is right above us. Well done, hero!" }
+        'wanted': { '1': "Look, a bounty on the Goblin King! Whoever brings him down keeps his hoard." }, 'under': { '1': "We can't leave without the lantern-bearer. Come on!" }, 'fear': { '1': "They scratched that one out. Whatever it is, they fear it." }, 'won': { '1': "Sunford is right above us. Well done, hero!" },
+        'learn': { '1': "Go on, learn your free skill from any of us. Then we can move on." }, 'leave': { '1': "Let's leave this place!" }
       },
       'sfShadow': {
         'road': { '1': 'About time someone came. We are off to Bastion Crossing. Look for us at the fort.' }
@@ -4191,6 +4221,7 @@ export default {
 
   // ─── End of a visit ───────────────────────────────────────────────────────
   'results': {
+    'retryBoss': "Try Boss again",
     'trainer': 'Visit a trainer',
     'spend': 'Spend points ({n})',
     // A careful clear (#113): little health lost, the visit pays up to twice.

@@ -252,6 +252,10 @@ export default {
     continue: 'Pokračovat'
   },
   hud: {
+    equipHint: "Nasaď si novou výbavu: brašna se otvírá tady!",
+    equipHintLater: "Nová výbava ti padne od úrovně {level}: brašna se otvírá tady!",
+    camps: { hollows: "Goblinní tábory", any: "Nepřátelské tábory" },
+    bagKey: "nebo stiskni {key}",
     level: 'Úr. {n}',
     health: 'Zdraví {n} z {max}',
     mana: 'Mana {n} z {max}',
@@ -357,6 +361,8 @@ export default {
     chi: 'Čchi'
   },
   toast: {
+    bossJoins: "{boss} se zapojuje do boje!",
+    bossPhase: "{boss} zuří víc! Fáze {n}",
     cageLocked: 'Zamčeno. Klíč musí být někde tady.',
     cageKey: 'Klíč! Ten musí otevírat klec.',
     gateKey: 'Stříbrný klíč! Ten musí otevírat bránu.',
@@ -471,8 +477,16 @@ export default {
   },
   wanted: { title: "Hledá se" },
   tricks: { pot: "Kuchařův hrnec léčí smečku. Nejdřív umlč kuchaře!", lever: "Páka! Zatáhni a valouny se skutálejí na smečku.", gallery: "Prakovníci na lešení, mimo dosah! Přeřízni lano u sloupku a srazíš je dolů." },
-  under: { goal: { corridor: "Následuj tunel a zapal ohniště.", ride: "Nastup do předního vozíku a stiskni Jet!", cart: "Drž se! Nakloň se doleva nebo doprava a vyber si kolej na další výhybce, barely a mezery přeskoč.", stash: "Pašerácká skrýš. Pozor na tlakovou desku!", thieves: "Zloději! Chtějí zpět svou skrýš. Odrazte je!", warden: "Vrtný krtek! Uhýbej jeho vrtákům, nenech se zavřít do kamenné klece a udeř, když vyskočí.", done: "Cesta ven je volná." }, ride: "Jet", toast: { drop: "Podlaha klece se propadá: druhý padací poklop!", purse: "Pašerácká měna: +{gold} zlata", out: "Tunel ústí pod kovárnou v Sunfordu." } },
+  under: { hop: "Skok", hopStop: "Před tebou sud! Přeskoč ho!", goal: { corridor: "Následuj tunel a zapal ohniště.", ride: "Nastup do předního vozíku a stiskni Jet!", cart: "Drž se! Nakloň se doleva nebo doprava a vyber si kolej na další výhybce, barely a mezery přeskoč.", stash: "Pašerácká skrýš. Pozor na tlakovou desku!", thieves: "Zloději! Chtějí zpět svou skrýš. Odrazte je!", warden: "Vrtný krtek! Uhýbej jeho vrtákům, nenech se zavřít do kamenné klece a udeř, když vyskočí.", done: "Cesta ven je volná." }, ride: "Jet", toast: { drop: "Podlaha klece se propadá: druhý padací poklop!", purse: "Pašerácká měna: +{gold} zlata", out: "Tunel ústí pod kovárnou v Sunfordu." } },
   tusker: { hint: "Nalákej Tuskerův nájezd do shnilého sloupu!", crash: "Strop se zřítil na Krále!" },
+  chase: {
+    title: "Bandité na cestě!",
+    later: "…později",
+    mule: "Mezek",
+    foes: "Poraženo banditů: {n} z {total}",
+    hint: { tap: "Klikni na banditu a vystřel!", tapTouch: "Ťukni na banditu a vystřel!", next: "Klikni na dalšího banditu!", nextTouch: "Ťukni na dalšího banditu!", ground: "Mezek padl! Odežeň je!" },
+    toast: { reward: "Poděkování obchodníka: {gold} zlata", mule: "Bandité srazili mezka!" }
+  },
   assault: {
     title: 'Obléhání brány Jeskyní',
     skipCut: 'Přeskočit scénu',
@@ -512,6 +526,7 @@ export default {
   },
 
   goal: {
+    camp: { hollows: "Poraz další goblinní tábor", any: "Poraz další nepřátelský tábor" },
     dummy: 'Skoť cvičného panáka',
     clear: 'Vyčisti: {place}',
     boss: 'Poraž: {foe}',
@@ -654,7 +669,7 @@ export default {
       bay: 'Kupecká zátoka'
     },
     walkTouch: 'Klepni na mapu a dojdi tam, nebo řiď pákou',
-    walkMouse: 'Klikni na mapu a dojdi tam, nebo řiď pomocí WASD'
+    walkMouse: 'Klikni na mapu a dojdi tam, nebo řiď pomocí {keys}'
   },
   encounter: {
     kicker: 'Na cestě',
@@ -3867,6 +3882,7 @@ export default {
     herbCount: '{plant}: {n}'
   },
   shop: {
+    sale: "Sleva {pct} % na všechno!",
     buy: 'Koupit',
     sell: 'Prodat',
     owned: 'Vlastníš',
@@ -3936,6 +3952,9 @@ export default {
     circle: 'Kruh éteru'
   },
   npc: {
+    weaponyLandfill: { name: "Weapony Landfill", talk: "Jen magické zbraně, o čtyřicet procent levněji. Skřeti je stejně nepoužívali." },
+    caravanGuard: { name: "Strážce karavany" },
+    woodsTrader: { name: "Potulný obchodník" },
     'mysteriousWanderer': { 'name': "Tajemný poutník" },
     'fairPip': { 'name': "Pip" },
     'fairBess': { 'name': "Stará Bess" },
@@ -4952,6 +4971,7 @@ export default {
         '1__f': 'Dřív jsem tě neviděl. Ty jsi vyčistila cestu?',
         '2': 'Bram. Mám kovárnu. Jestli potřebuješ čepel, přijď za mnou.'
       },
+      tunnel: { '1': "Tunel pod mou kovárnou? Myslel jsem, že to klepání je můj měch." },
       kingDead: {
         '1': 'Slyšel jsem, že je goblinský král mrtvý. Nebudu ho postrádat.'
       },
@@ -5293,6 +5313,13 @@ export default {
       bye: {
         '1': 'Opatruj se tam venku.'
       }
+    },
+    weaponyLandfill: {
+      hello: { '1': "No vida, zdravím! Weapony Landfill, nejlepší šrotař široko daleko.", '2': "Jen magické zbraně, jedna pro každý způsob boje, a štít. Všechno o čtyřicet procent levněji!" },
+      again: { '1': "Zase tady? Pořád o čtyřicet procent levněji, pořád všechno magické." },
+      trade: { '1': "Vyber si. Čtyřicet dolů, bez smlouvání." },
+      shopBack: { '1': "Dobrá volba! Teď si to nasaď. V brašně to nic nedělá." },
+      bye: { '1': "Pozor na skřety. Skoro všechno tady kdysi patřilo jim." }
     },
     goblinTrader: {
       hello: {
@@ -6411,10 +6438,12 @@ export default {
       }
     },
     bark: {
+      caravanGuard: { raiders: { 1: "Lupiči… na sever…" } },
+      woodsTrader: { hopOn: { 1: "Bandité, naskoč!" }, thanks: { 1: "Zachránil jsi mi život, vůz i mezka! Tady, víc u sebe nemám." } },
       hero: { cage: { 1: 'Volá tam někdo o pomoc?' }, hunt: { 1: 'Tu bestii loví ještě někdo jiný.' }, levelUp: { 1: 'Zesílil jsem!' }, king: { 1: "Goblinský král se tu musí někde skrývat!" }, gnomes: { 1: "Možná můžu pomoct některým vzbouřeným skřítkům." }, introLeave: { 1: "Nech mě být!" }, introHit: { 1: "Aaargh!" } },
-      trainerPyro: { help: { 1: 'Pomoc, je tu někdo!' }, clean: { 1: "Ani škrábnutí! Chvástal." } },
-      sbMasterSoulwarden: { help: { 1: 'Byli jsme unesení!' }, hit: { 1: "Au! Pozor na sudy!" } },
-      sbMasterIronmonk: { help: { 1: 'Příšery! Pomoc!' }, cart: { 1: "Drž se pevně!" } },
+      trainerPyro: { help: { 1: 'Pomoc, je tu někdo!' }, clean: { 1: "Ani škrábnutí! Chvástal." }, tally: { 1: "Čárky. Počítali karavany." }, crown: { 1: "Koruna! Takže bandité poslouchají goblinského krále." } },
+      sbMasterSoulwarden: { help: { 1: 'Byli jsme unesení!' }, hit: { 1: "Au! Pozor na sudy!" }, trapdoor: { 1: "Padací dveře pod vozem. Tak takhle nás chytili." } },
+      sbMasterIronmonk: { help: { 1: 'Příšery! Pomoc!' }, cart: { 1: "Drž se pevně!" }, hoard: { 1: "Všechno, co ukradnou, skončí tady dole." } },
       sbMasterAether: { fight: { 1: 'Bojuj se mnou, Noční můro!' } },
       sbMasterBeastcaller: { introHelp: { 1: "Neboj se, sedláku, tohle monstrum porazím!" }, introSure: { 1: "Buď si jistý!" } },
       sphinx: {
@@ -6491,7 +6520,8 @@ export default {
         },
         road: { '1': 'Našel jsi nás! Démoni nás chytili na cestě do Sunfordu. Míříme do Baštového brodu: najdi nás v pevnosti.' },
         next: { '1': 'Mara v Sunfordu tě odmění za naši záchranu. Krále goblinů je také třeba zastavit. Volba je na tobě.' },
-        wanted: { 1: "Podívej, odměna za hlavu Goblinského krále! Kdo ho porazí, získá jeho poklad." }, under: { 1: "Bez nositele lucerny neodejdeme. Pojď!" }, won: { 1: "Sunford je přímo nad námi. Dobrá práce, hrdino!" }
+        wanted: { 1: "Podívej, odměna za hlavu Goblinského krále! Kdo ho porazí, získá jeho poklad." }, under: { 1: "Bez nositele lucerny neodejdeme. Pojď!" }, fear: { 1: "Tohle vyškrábali. Ať je to cokoli, bojí se toho." }, won: { 1: "Sunford je přímo nad námi. Dobrá práce, hrdino!" },
+        learn: { 1: "No tak, nauč se svou dovednost zdarma od kohokoli z nás. Pak můžeme jít dál." }, leave: { 1: "Opusťme tohle místo!" }
       },
       sfShadow: {
         road: { '1': 'Bylo načase, že někdo přišel. Jdeme do Baštového brodu. Hledej nás v pevnosti.' }
@@ -7832,6 +7862,7 @@ export default {
     hydraSpawn: 'Hydří potomek'
   },
   results: {
+    retryBoss: "Zkusit bosse znovu",
     trainer: 'K učiteli',
     spend: 'Utratit body ({n})',
     careful: 'Opatrné vítězství ×{mult}',

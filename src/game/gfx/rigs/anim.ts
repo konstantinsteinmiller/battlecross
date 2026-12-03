@@ -13,6 +13,7 @@ import { I, N, inOut, lerpPose, sample, snap, type Clip, type Pose } from './pos
 import type { RigView } from './index'
 import { sampleLoop } from './townClips'
 import { pickaxeMesh } from './handProps'
+import { DYING_FALL_S, WAVE_S } from '../../sim/fallen'
 
 /**
  * ─── Animation ───────────────────────────────────────────────────────────────
@@ -442,6 +443,9 @@ const humanoid = (v: RigView, u: Unit, time: number, dt: number, speed: number):
     O[lRz] = lerp(O[lRz]!, 0.3, k)
     O[lid] = Math.max(O[lid]!, k)
   }
+
+  // A caravan guard on the first level's road (#255): dead on his face, sitting up dying, or fallen onto his back.
+  if (u.wounded) woundedPose(u, time, O)
 
   // ── 6. The face: a blink on its own clock ──
   v.blinkT -= dt
@@ -1003,13 +1007,52 @@ const spider = (v: RigView, u: Unit, time: number, speed: number): void => {
 /** The caravan (#85): the mule nods as it walks, the wheels turn with the road. */
 const cart = (v: RigView, u: Unit, time: number): void => {
   const r = v.rig
+  if (u.kind === 'traderWagon') { wagon(v, u, time); return }
   const going = u.anim === 'walk'
-  pose(r, 'head', going ? Math.sin(time * 6) * 0.12 : Math.sin(time * 0.9 + v.phase) * 0.05, 0, 0)
+  // The caravan's mule (#254) grazes, head down, chewing; the hero near, its head comes up and turns a little, ears and all.
+  if (u.kind === 'mule') {
+    const up = u.anim === 'cast'
+    v.mulePitch = (v.mulePitch ?? 0.62) + ((up ? -0.2 : 0.62) - (v.mulePitch ?? 0.62)) * 0.12
+    pose(r, 'head', v.mulePitch + (up ? Math.sin(time * 9) * 0.03 : Math.sin(time * 7 + v.phase) * 0.04), up ? Math.sin(time * 1.7) * 0.25 : 0, 0)
+  } else pose(r, 'head', going ? Math.sin(time * 6) * 0.12 : Math.sin(time * 0.9 + v.phase) * 0.05, 0, 0)
   const turn = going ? time * 3.7 : 0
   pose(r, 'wheelL', turn, 0, 0)
   pose(r, 'wheelR', turn, 0, 0)
   v.rootZ = 0
   v.hopY = 0
+  v.leapK = 0
+  v.pitch = 0
+  v.roll = 0
+  v.trail = 0
+  v.trailOff = 0
+}
+
+/**
+ * The chase's wagon (#260): its wheels turn and its mule trots by the distance it has come up the road (it runs north, so that is
+ * its depth falling), so nothing slides; struck down (`stun`), the mule lies on its side, its head on the ground.
+ */
+const wagon = (v: RigView, u: Unit, time: number): void => {
+  const r = v.rig
+  const run = -u.z
+  pose(r, 'wheelL', run / 0.42, 0, 0)
+  pose(r, 'wheelR', run / 0.42, 0, 0)
+  pose(r, 'wheelFL', run / 0.34, 0, 0)
+  pose(r, 'wheelFR', run / 0.34, 0, 0)
+  const down = u.anim === 'stun'
+  v.mulePitch = (v.mulePitch ?? 0) + ((down ? 1 : 0) - (v.mulePitch ?? 0)) * 0.08
+  const k = v.mulePitch
+  const going = u.anim === 'walk'
+  // A trot: diagonal pairs together, a stride every 1.1 m.
+  const ph = (run / 1.1) * Math.PI * 2
+  const sw = going ? 0.42 * (1 - k) : 0
+  pose(r, 'legFL', Math.sin(ph) * sw + k * 1.2, 0, 0)
+  pose(r, 'legBR', Math.sin(ph) * sw - k * 0.9, 0, 0)
+  pose(r, 'legFR', -Math.sin(ph) * sw + k * 1.2, 0, 0)
+  pose(r, 'legBL', -Math.sin(ph) * sw - k * 0.9, 0, 0)
+  pose(r, 'body', going ? Math.sin(ph * 2) * 0.03 : 0, 0, k * 1.3)
+  pose(r, 'head', (going ? Math.sin(ph * 2) * 0.1 : Math.sin(time * 0.9 + v.phase) * 0.05) + k * 0.7, 0, 0)
+  v.rootZ = 0
+  v.hopY = going ? Math.abs(Math.sin(ph)) * 0.012 : 0
   v.leapK = 0
   v.pitch = 0
   v.roll = 0
@@ -1217,9 +1260,20 @@ export const animate = (v: RigView, u: Unit, x: number, z: number, time: number,
     tilt = lerp(tilt, -1.38, easeOut(v.down))
     y += Math.sin(clamp01(v.down) * Math.PI) * 0.12 * (flat ? 1 : 0)
   }
+  // A caravan guard (#255): face down, sitting a little back, or fallen back (the fall gathers speed, and a small bounce).
+  const wd = u.wounded
+  if (wd) {
+    if (wd.pose === 'prone') { tilt += PRONE_TILT; y += LIE_Y }
+    else if (wd.pose === 'sit') tilt += SIT_TILT
+    else {
+      const f = fallK(wd.t)
+      tilt += lerp(SIT_TILT, -BACK_TILT, f) + Math.sin(clamp01((wd.t - DYING_FALL_S * 0.8) / 0.25) * Math.PI) * 0.06
+      y += LIE_Y * f
+    }
+  }
 
   // ── Squash and stretch ──
-  const idle = u.alive && u.anim === 'idle' && !u.action && !held ? 1 : 0
+  const idle = u.alive && u.anim === 'idle' && !u.action && !held && (!wd || wd.pose === 'sit') ? 1 : 0
   const b = breath(time + v.phase) * idle
   let sy = (1 + 0.05 * b) * squashCurve(v.squashT, v.squashDepth)
   let sxz = (1 - 0.03 * b) * (1 + (1 - squashCurve(v.squashT, v.squashDepth)) * 0.5)
@@ -1304,6 +1358,96 @@ const limp = (v: RigView, u: Unit): void => {
   v.pitch = 0
   v.roll = 0
   v.spin = 0
+}
+
+// ─── The caravan guards (#255) ───────────────────────────────────────────────
+
+/** The whole body's pitch face down (+: the nose down), sitting (a lean back) and on its back; and how far a lying body is lifted
+ *  so it lies on the ground, not in it. */
+const PRONE_TILT = 1.47
+const SIT_TILT = -0.12
+const BACK_TILT = 1.45
+const LIE_Y = 0.13
+/** The fall onto the back: slow to start, faster as it goes (0..1 over `DYING_FALL_S`). */
+const fallK = (t: number): number => { const k = clamp01(t / (DYING_FALL_S * 0.8)); return k * k }
+/** A wave's reach (0..1): the arm rises, holds, and drops at the end. */
+const waveK = (t: number): number => (t < 0 ? 0 : Math.min(clamp01(t / 0.35), clamp01((WAVE_S - t) / 0.4)))
+
+/** Sitting in the grass against his pain: legs out, one knee up, the left hand pressed to the wound, the right propped beside him. */
+const SIT: Partial<Record<'lLx' | 'lRx' | 'lLz' | 'lRz' | 'kL' | 'kR' | 'torRx' | 'torRz' | 'aLx' | 'aLz' | 'eL' | 'aRx' | 'aRz' | 'eR' | 'headRx' | 'headRy', number>> = {
+  lLx: -1.35, lRx: -1.15, lLz: 0.16, lRz: 0.2, kL: 0.3, kR: 0.75, torRx: 0.18, torRz: 0.06,
+  aLx: -0.55, aLz: -0.3, eL: 1.75, aRx: 0.25, aRz: 0.5, eR: 0.25, headRx: 0.35, headRy: 0
+}
+/** On his back: the legs out straight, the right hand on his chest, the left arm flung aside, the head turned away. */
+const BACK: typeof SIT = {
+  lLx: -0.08, lRx: 0.04, lLz: 0.26, lRz: 0.14, kL: 0.22, kR: 0.06, torRx: 0, torRz: 0,
+  aLx: -0.2, aLz: 1.05, eL: 0.35, aRx: -1.15, aRz: -0.5, eR: 1.95, headRx: -0.15, headRy: 0.55
+}
+const CHI: Record<keyof typeof SIT, number> = { lLx, lRx, lLz, lRz, kL, kR, torRx, torRz, aLx, aLz, eL, aRx, aRz, eR, headRx, headRy }
+
+const woundedPose = (u: Unit, time: number, O: Pose): void => {
+  const wd = u.wounded!
+  // Nothing of the stance's own sway, nor of a weapon: a body, not a fighter.
+  O[hipRx] = O[hipRy] = O[hipRz] = O[torRy] = O[headRz] = 0
+  O[aLy] = O[aRy] = O[hLx] = O[hLy] = O[hLz] = O[hRx] = O[hRy] = O[hRz] = 0
+  O[rootZ] = O[rootY] = O[pitch] = O[roll] = O[spin] = 0
+  O[fL] = O[fR] = 0
+  if (wd.pose === 'prone') {
+    // Face down, arms and legs flung wide, the cheek in the dirt.
+    O[aLx] = O[aRx] = -0.35
+    O[aLz] = 1.85
+    O[aRz] = 1.65
+    O[eL] = 0.45
+    O[eR] = 0.3
+    O[lLx] = 0.02
+    O[lRx] = -0.04
+    O[lLz] = 0.42
+    O[lRz] = 0.36
+    O[kL] = 0.12
+    O[kR] = 0.35
+    O[torRx] = O[torRz] = 0
+    O[headRx] = -0.1
+    O[headRy] = 1.05
+    O[lid] = 1
+    O[mouth] = 0.3
+    O[brow] = 0.4
+    return
+  }
+  const f = wd.pose === 'back' ? fallK(wd.t) : 0
+  for (const k in SIT) { const c = CHI[k as keyof typeof SIT]; O[c] = lerp(SIT[k as keyof typeof SIT]!, BACK[k as keyof typeof SIT]!, f) }
+  // A slow, laboured breath while he sits.
+  const br = Math.sin(time * 1.7 + u.id) * (1 - f)
+  O[torRx] = O[torRx]! + 0.04 * br
+  O[headRx] = O[headRx]! + 0.03 * br
+  O[lid] = lerp(0.55, 1, f)
+  O[brow] = 0.75
+  O[mouth] = lerp(0.12, 0.28, f)
+  if (wd.pose !== 'sit') return
+  // The wave: the right arm out and up to his side, the hand swung to and fro from the elbow; he leans off it a little and lifts his
+  // head to the one he waves at. Measured from the game's camera: a chibi's arm is shorter than his head is tall, so a hand raised
+  // straight up stays behind the head; out to the side it clears it by more than the head's own width.
+  const w = waveK(wd.wave)
+  if (w > 0) {
+    const sw = Math.sin(wd.wave * 8.5)
+    O[aRx] = lerp(O[aRx]!, -1.4, w)
+    O[aRz] = lerp(O[aRz]!, 1.6 + 0.25 * sw, w)
+    O[eR] = lerp(O[eR]!, 0.5 + 0.45 * sw, w)
+    O[torRz] = lerp(O[torRz]!, -0.16, w)
+    O[headRx] = lerp(O[headRx]!, -0.12, w)
+    O[lid] = lerp(O[lid]!, 0.3, w)
+    O[torRx] = lerp(O[torRx]!, 0.05, w)
+  }
+  // His last words: the head up to the hero, the right hand reaching weakly toward him, the mouth working, then sinking.
+  if (wd.talk >= 0) {
+    const k = clamp01(wd.talk / 0.4) * (1 - clamp01((wd.talk - 2.6) / 0.6))
+    O[headRx] = lerp(O[headRx]!, -0.08, k)
+    O[aRx] = lerp(O[aRx]!, -1.05, k)
+    O[aRz] = lerp(O[aRz]!, 0.2, k)
+    O[eR] = lerp(O[eR]!, 0.5, k)
+    O[lid] = lerp(O[lid]!, 0.35, k)
+    O[brow] = 0.95
+    O[mouth] = Math.max(O[mouth]!, k * (0.2 + 0.3 * Math.abs(Math.sin(wd.talk * 9))))
+  }
 }
 
 /** Tell a view where a blow came from (the direction it travelled, radians)

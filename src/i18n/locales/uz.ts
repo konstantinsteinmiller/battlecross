@@ -252,6 +252,10 @@ export default {
     continue: 'Davom etish'
   },
   hud: {
+    equipHint: "Yangi jihozingni kiy: xalta shu yerdan ochiladi!",
+    equipHintLater: "Yangi jihozing {level}-darajadan boshlab yaraydi: xalta shu yerdan ochiladi!",
+    camps: { hollows: "Goblin qarorgohlari", any: "Dushman qarorgohlari" },
+    bagKey: "yoki {key} ni bos",
     level: 'Dar. {n}',
     health: 'Jon: {n} / {max}',
     mana: 'Mana: {n} / {max}',
@@ -357,6 +361,8 @@ export default {
     chi: 'Chi'
   },
   toast: {
+    bossJoins: "{boss} jangga qoʻshildi!",
+    bossPhase: "{boss} battar qutirdi! {n}-bosqich",
     cageLocked: 'Qulflangan. Kalit shu yerda bir joyda boʻlishi kerak.',
     cageKey: 'Kalit! Qafasni shu ochsa kerak.',
     gateKey: 'Kumush kalit! U darvozani ochsa kerak.',
@@ -468,8 +474,16 @@ export default {
   },
   wanted: { title: "Qidirilmoqda" },
   tricks: { pot: "Oshpazning qozoni to‘dani davolaydi. Avval oshpazni jim qiling!", lever: "Dasta! Torting, toshlar to‘daning ustiga dumalaydi.", gallery: "Iskala ustidagi sopqonchilar yetib bo‘lmas! Ularni tushirish uchun arqon ustunini kesing." },
-  under: { goal: { corridor: "Tunnel bo‘ylab yuring va mash‘al qozonlarini yoqing.", ride: "Oldingi vagonetkaga chiq va «Minish» tugmasini bos!", cart: "Mahkam ushla! Keyingi strelkada yo‘lni tanlash uchun chapga yoki o‘ngga egil, bochkalar va oraliqlardan sakra.", stash: "Kontrabandachilar yashirinma joyi. Bosim plitasidan ehtiyot bo‘ling!", thieves: "O‘g‘rilar! Ular o‘z yashirin joyini qaytarib olmoqchi. Ularni daf qil!", warden: "Parmali Mol! Parmalaridan qoch, tosh qafasga tushma va yerdan chiqqanda ur.", done: "Chiqish yo‘li ochiq." }, ride: "Minish", toast: { drop: "Qafasning poli qulaydi: ikkinchi lyuk!", purse: "Kontrabandachilar hamyoni: +{gold} oltin", out: "Tunnel Sanfordning temirchilik ustaxonasi ostidan chiqadi." } },
+  under: { hop: "Sakrash", hopStop: "Oldinda bochka! Ustidan sakra!", goal: { corridor: "Tunnel bo‘ylab yuring va mash‘al qozonlarini yoqing.", ride: "Oldingi vagonetkaga chiq va «Minish» tugmasini bos!", cart: "Mahkam ushla! Keyingi strelkada yo‘lni tanlash uchun chapga yoki o‘ngga egil, bochkalar va oraliqlardan sakra.", stash: "Kontrabandachilar yashirinma joyi. Bosim plitasidan ehtiyot bo‘ling!", thieves: "O‘g‘rilar! Ular o‘z yashirin joyini qaytarib olmoqchi. Ularni daf qil!", warden: "Parmali Mol! Parmalaridan qoch, tosh qafasga tushma va yerdan chiqqanda ur.", done: "Chiqish yo‘li ochiq." }, ride: "Minish", toast: { drop: "Qafasning poli qulaydi: ikkinchi lyuk!", purse: "Kontrabandachilar hamyoni: +{gold} oltin", out: "Tunnel Sanfordning temirchilik ustaxonasi ostidan chiqadi." } },
   tusker: { hint: "Tuskerning hujumini chirigan ustunga yo‘naltiring!", crash: "Shift Qirolning ustiga qulaydi!" },
+  chase: {
+    title: "Yo'lda qaroqchilar!",
+    later: "…keyinroq",
+    mule: "Xachir",
+    foes: "{total} qaroqchidan {n} tasi yiqitildi",
+    hint: { tap: "O'q uzish uchun qaroqchini bos!", tapTouch: "O'q uzish uchun qaroqchiga teg!", next: "Keyingi qaroqchini bos!", nextTouch: "Keyingi qaroqchiga teg!", ground: "Xachir yiqildi! Ularni qaytar!" },
+    toast: { reward: "Savdogarning minnatdorchiligi: {gold} oltin", mule: "Qaroqchilar xachirni yiqitdi!" }
+  },
   assault: {
     title: 'G\'orlar darvozasini qamal qilish',
     skipCut: 'Sahnani o\'tkazib yuborish',
@@ -509,6 +523,7 @@ export default {
   },
 
   goal: {
+    camp: { hollows: "Keyingi goblin qarorgohini yeng", any: "Keyingi dushman qarorgohini yeng" },
     dummy: 'Mashq qoʻgʻirchogʻini yiqiting',
     clear: 'Tozalang: {place}',
     boss: 'Magʻlub eting: {foe}',
@@ -651,7 +666,7 @@ export default {
       bay: 'Savdogarlar qoʻltigʻi'
     },
     walkTouch: 'Borish uchun xaritaga bosing yoki joystik bilan boshqaring',
-    walkMouse: 'Borish uchun xaritani bosing yoki WASD bilan boshqaring'
+    walkMouse: 'Borish uchun xaritani bosing yoki {keys} bilan boshqaring'
   },
   encounter: {
     kicker: 'Yoʻlda',
@@ -3864,6 +3879,7 @@ export default {
     herbCount: '{plant}: {n}'
   },
   shop: {
+    sale: "Hammasiga {pct}% chegirma!",
     buy: 'Olish',
     sell: 'Sotish',
     owned: 'Sizda bor',
@@ -3932,6 +3948,9 @@ export default {
     circle: 'Efir Doirasi'
   },
   npc: {
+    weaponyLandfill: { name: "Weapony Landfill", talk: "Faqat sehrli qurollar, qirq foiz arzon. Goblinlarga baribir kerak emas edi." },
+    caravanGuard: { name: "Karvon qoʻriqchisi" },
+    woodsTrader: { name: "Sayyor savdogar" },
     'mysteriousWanderer': { 'name': "Sirli sayyoh" },
     'fairPip': { 'name': "Pip" },
     'fairBess': { 'name': "Qari Bess" },
@@ -4932,6 +4951,7 @@ export default {
         '1': 'Seni avval koʻrmaganman. Yoʻlni tozalagan sen emasmisan?',
         '2': 'Bram. Choʻgʻxona menda. Qilich kerak boʻlsa, menga kel.'
       },
+      tunnel: { '1': "Temirchixonam ostida tunnel? Men u taqillashni dam puflagichimdan deb oʻylagandim." },
       kingDead: {
         '1': 'Goblinlar qiroli oʻlibdi, eshitdim. Uni sogʻinaman deya olmayman.'
       },
@@ -5253,6 +5273,13 @@ export default {
       bye: {
         '1': 'Tashqarida oʻzingga qara.'
       }
+    },
+    weaponyLandfill: {
+      hello: { '1': "O, salom! Weapony Landfill, atrofdagi eng zo‘r eski-tuski savdogari.", '2': "Faqat sehrli qurollar, har bir jang uslubiga bittadan, va bitta qalqon. Hammasi qirq foiz arzon!" },
+      again: { '1': "Yana keldingmi? Hali ham qirq foiz chegirma, hali ham hammasi sehrli." },
+      trade: { '1': "Tanla. Qirq foiz kam, savdolashmasdan." },
+      shopBack: { '1': "Yaxshi tanlov! Endi kiy. Xaltada undan foyda yo‘q." },
+      bye: { '1': "Goblinlardan ehtiyot bo‘l. Bu yerdagilarning deyarli hammasi bir paytlar ularniki edi." }
     },
     goblinTrader: {
       hello: {
@@ -6312,10 +6339,12 @@ export default {
       }
     },
     bark: {
+      caravanGuard: { raiders: { 1: "Bosqinchilar… shimolga…" } },
+      woodsTrader: { hopOn: { 1: "Qaroqchilar, min!" }, thanks: { 1: "Hayotimni, aravamni va xachirimni qutqarding! Ma, yonimda bori shu." } },
       hero: { cage: { 1: 'Kimdir yordam so‘rab qichqiryaptimi?' }, hunt: { 1: 'U yirtqichni yana kimdir ham ovlayapti.' }, levelUp: { 1: "Men kuchliroq bo'ldim!" }, king: { 1: "Goblinlar qiroli shu yerlarda biror joyda yashiringan bo‘lsa kerak!" }, gnomes: { 1: "Balki isyonkor gnomlarning ba’zilariga yordam bera olarman." }, introLeave: { 1: "Meni tinch qo‘ying!" }, introHit: { 1: "Aaargh!" } },
-      trainerPyro: { help: { 1: 'Yordam bering, kimdir!' }, clean: { 1: "Bitta chiziq ham yo‘q! Maqtanchoq." } },
-      sbMasterSoulwarden: { help: { 1: 'Bizni o‘g‘irlab ketishdi!' }, hit: { 1: "Voy! Bochkalardan ehtiyot bo‘ling!" } },
-      sbMasterIronmonk: { help: { 1: 'Hayvonlar! Yordam bering!' }, cart: { 1: "Mahkam ushlang!" } },
+      trainerPyro: { help: { 1: 'Yordam bering, kimdir!' }, clean: { 1: "Bitta chiziq ham yo‘q! Maqtanchoq." }, tally: { 1: "Sanoq chiziqlari. Ular karvonlarni sanab yurgan." }, crown: { 1: "Toj! Demak, qaroqchilar Goblinlar qiroliga boʻysunadi." } },
+      sbMasterSoulwarden: { help: { 1: 'Bizni o‘g‘irlab ketishdi!' }, hit: { 1: "Voy! Bochkalardan ehtiyot bo‘ling!" }, trapdoor: { 1: "Arava ostida yashirin qopqoq. Demak, bizni shunday tutishgan." } },
+      sbMasterIronmonk: { help: { 1: 'Hayvonlar! Yordam bering!' }, cart: { 1: "Mahkam ushlang!" }, hoard: { 1: "Ular oʻgʻirlagan hamma narsa shu yerga, pastga tushadi." } },
       sbMasterAether: { fight: { 1: 'Men bilan jang qil, Qorabosti!' } },
       sbMasterBeastcaller: { introHelp: { 1: "Xavotir olma, dehqon, men bu maxluqni yengaman!" }, introSure: { 1: "Ishonavering!" } },
       sphinx: {
@@ -6392,7 +6421,8 @@ export default {
         },
         road: { '1': 'Bizni topding! Iblislar bizni Sanford yoʻlida tutib olishdi. Qalʼa kechuviga ketyapmiz: bizni qalʼadan izla.' },
         next: { '1': 'Sunforddagi Mara bizni qutqarganing uchun seni mukofotlaydi. Goblinlar qirolini ham to‘xtatish kerak. Tanlov — sening qo‘lingda.' },
-        wanted: { 1: "Qarang, Goblin shohiga mukofot e’lon qilingan! Uni yiqitgan xazinasini oladi." }, under: { 1: "Chiroqchisiz ketmaymiz. Yur!" }, won: { 1: "Sanford aynan tepamizda. Barakalla, qahramon!" }
+        wanted: { 1: "Qarang, Goblin shohiga mukofot e’lon qilingan! Uni yiqitgan xazinasini oladi." }, under: { 1: "Chiroqchisiz ketmaymiz. Yur!" }, fear: { 1: "Buni tirnab oʻchirishibdi. Nima boʻlsa ham, ular undan qoʻrqishadi." }, won: { 1: "Sanford aynan tepamizda. Barakalla, qahramon!" },
+        learn: { 1: "Qani, bepul ko‘nikmangni istalgan birimizdan o‘rgan. Keyin yo‘lda davom etamiz." }, leave: { 1: "Bu joyni tark etaylik!" }
       },
       sfShadow: {
         road: { '1': 'Nihoyat kimdir keldi. Qalʼa kechuviga yoʻl olamiz. Bizni qalʼadan izla.' }
@@ -7731,6 +7761,7 @@ export default {
     hydraSpawn: 'Gidra zoti'
   },
   results: {
+    retryBoss: "Boss bilan qayta",
     trainer: 'Ustozga borish',
     spend: 'Ochkolarni sarflash ({n})',
     careful: 'Ehtiyotkor gʻalaba ×{mult}',

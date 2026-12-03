@@ -252,6 +252,10 @@ export default {
     continue: 'Continuă'
   },
   hud: {
+    equipHint: "Pune-ți echipamentul nou: traista se deschide aici!",
+    equipHintLater: "Echipamentul nou ți se potrivește de la nivelul {level}: traista se deschide aici!",
+    camps: { hollows: "Tabere de goblini", any: "Tabere inamice" },
+    bagKey: "sau apasă {key}",
     level: 'Nv. {n}',
     health: 'Viață {n} din {max}',
     mana: 'Mană {n} din {max}',
@@ -357,6 +361,8 @@ export default {
     chi: 'Chi'
   },
   toast: {
+    bossJoins: "{boss} intră în luptă!",
+    bossPhase: "{boss} devine mai feroce! Faza {n}",
     cageLocked: 'Încuiat. Cheia trebuie să fie pe undeva pe aici.',
     cageKey: 'O cheie! Trebuie să deschidă cușca.',
     gateKey: 'O cheie de argint! Trebuie să deschidă poarta.',
@@ -468,8 +474,16 @@ export default {
   },
   wanted: { title: "Căutat" },
   tricks: { pot: "Oala bucătarului vindecă ceata. Redu mai întâi bucătarul la tăcere!", lever: "O pârghie! Trage-o ca să rostogolești bolovanii peste ceată.", gallery: "Praștieri pe schelă, la distanță! Taie coarda stâlpului ca să cadă." },
-  under: { goal: { corridor: "Urmează tunelul și aprinde jarurile.", ride: "Urcă în vagonetul din față și apasă Urcă!", cart: "Ține-te bine! Înclină-te la stânga sau la dreapta ca să alegi linia la următoarea macaz și sari peste butoaie și goluri.", stash: "Ascunzătoarea contrabandiștilor. Atenție la placa de presiune!", thieves: "Hoți! Vor să-și recapete ascunzătoarea. Respinge-i!", warden: "Cârtița burghiu! Ferește-te de burghiele ei, evită cușca de piatră și lovește când iese la suprafață.", done: "Calea afară este deschisă." }, ride: "Urcă", toast: { drop: "Podeaua cuștii cedează: a doua trapă!", purse: "Punga contrabandiștilor: +{gold} aur", out: "Tunelul iese sub fierăria din Sunford." } },
+  under: { hop: "Sari", hopStop: "Un butoi în față! Sari peste el!", goal: { corridor: "Urmează tunelul și aprinde jarurile.", ride: "Urcă în vagonetul din față și apasă Urcă!", cart: "Ține-te bine! Înclină-te la stânga sau la dreapta ca să alegi linia la următoarea macaz și sari peste butoaie și goluri.", stash: "Ascunzătoarea contrabandiștilor. Atenție la placa de presiune!", thieves: "Hoți! Vor să-și recapete ascunzătoarea. Respinge-i!", warden: "Cârtița burghiu! Ferește-te de burghiele ei, evită cușca de piatră și lovește când iese la suprafață.", done: "Calea afară este deschisă." }, ride: "Urcă", toast: { drop: "Podeaua cuștii cedează: a doua trapă!", purse: "Punga contrabandiștilor: +{gold} aur", out: "Tunelul iese sub fierăria din Sunford." } },
   tusker: { hint: "Atrage atacul lui Tusker într-un stâlp putred!", crash: "Tavanul se prăbușește peste Rege!" },
+  chase: {
+    title: "Bandiți pe drum!",
+    later: "…mai târziu",
+    mule: "Catâr",
+    foes: "{n} din {total} bandiți doborâți",
+    hint: { tap: "Dă clic pe un bandit ca să tragi!", tapTouch: "Atinge un bandit ca să tragi!", next: "Dă clic pe următorul bandit!", nextTouch: "Atinge următorul bandit!", ground: "Catârul a căzut! Respinge-i!" },
+    toast: { reward: "Mulțumirea negustorului: {gold} aur", mule: "Bandiții au doborât catârul!" }
+  },
   assault: {
     title: 'Asediul porții Peșterilor',
     skipCut: 'Sari peste scenă',
@@ -509,6 +523,7 @@ export default {
   },
 
   goal: {
+    camp: { hollows: "Învinge următoarea tabără de goblini", any: "Învinge următoarea tabără inamică" },
     dummy: 'Doboară manechinul de antrenament',
     clear: 'Curăță {place}',
     boss: 'Învinge: {foe}',
@@ -651,7 +666,7 @@ export default {
       bay: 'Golful Negustorilor'
     },
     walkTouch: 'Atinge harta ca să mergi acolo, sau condu cu joystick-ul',
-    walkMouse: 'Dă clic pe hartă ca să mergi acolo, sau condu cu WASD'
+    walkMouse: 'Dă clic pe hartă ca să mergi acolo, sau condu cu {keys}'
   },
   encounter: {
     kicker: 'Pe drum',
@@ -3864,6 +3879,7 @@ export default {
     herbCount: '{plant}: {n}'
   },
   shop: {
+    sale: "{pct}% reducere la tot!",
     buy: 'Cumpără',
     sell: 'Vinde',
     owned: 'Deținut',
@@ -3932,6 +3948,9 @@ export default {
     circle: 'Cercul Eterului'
   },
   npc: {
+    weaponyLandfill: { name: "Weapony Landfill", talk: "Doar arme magice, cu patruzeci la sută reducere. Goblinii oricum nu le foloseau." },
+    caravanGuard: { name: "Paznicul caravanei" },
+    woodsTrader: { name: "Negustor ambulant" },
     'mysteriousWanderer': { 'name': "Pribeagul misterios" },
     'fairPip': { 'name': "Pip" },
     'fairBess': { 'name': "Bătrâna Bess" },
@@ -4939,6 +4958,7 @@ export default {
         '1__f': 'Nu te-am mai văzut. Tu ești cea care a curățat drumul?',
         '2': 'Bram. Eu țin forja. Dacă ai nevoie de o lamă, vino la mine.'
       },
+      tunnel: { '1': "Un tunel sub fierăria mea? Credeam că bătăile alea sunt de la foale." },
       kingDead: {
         '1': 'Am auzit că Regele Goblin a murit. Nu o să-i duc dorul.'
       },
@@ -5267,6 +5287,13 @@ export default {
       bye: {
         '1': 'Ai grijă de tine acolo afară.'
       }
+    },
+    weaponyLandfill: {
+      hello: { '1': "Ia te uită, salut! Weapony Landfill, cel mai bun negustor de fiare vechi din zonă.", '2': "Doar arme magice, câte una pentru fiecare fel de luptă, și un scut. Totul cu patruzeci la sută reducere!" },
+      again: { '1': "Iar aici? Tot patruzeci la sută reducere, tot totul magic." },
+      trade: { '1': "Alege. Patruzeci mai puțin, fără tocmeală." },
+      shopBack: { '1': "Bună alegere! Acum pune-l pe tine. În traistă nu folosește la nimic." },
+      bye: { '1': "Ai grijă de goblini. Aproape tot ce vând a fost al lor." }
     },
     goblinTrader: {
       hello: {
@@ -6354,10 +6381,12 @@ export default {
       }
     },
     bark: {
+      caravanGuard: { raiders: { 1: "Jefuitori… spre nord…" } },
+      woodsTrader: { hopOn: { 1: "Bandiți, sari sus!" }, thanks: { 1: "Mi-ai salvat viața, căruța și catârul! Poftim, e tot ce am la mine." } },
       hero: { cage: { 1: 'Strigă cineva după ajutor?' }, hunt: { 1: 'Mai vânează cineva fiara aceea.' }, levelUp: { 1: 'M-am întărit!' }, king: { 1: "Regele Goblinilor trebuie să se ascundă pe aici pe undeva!" }, gnomes: { 1: "Poate pot ajuta câțiva dintre gnomii rebeli." }, introLeave: { 1: "Lasă-mă în pace!" }, introHit: { 1: "Aaargh!" } },
-      trainerPyro: { help: { 1: 'Ajutor, cineva!' }, clean: { 1: "Nici o zgârietură! Fălosule." } },
-      sbMasterSoulwarden: { help: { 1: 'Am fost răpiți!' }, hit: { 1: "Au! Ai grijă la butoaie!" } },
-      sbMasterIronmonk: { help: { 1: 'Monștri! Ajutor!' }, cart: { 1: "Ține-te bine!" } },
+      trainerPyro: { help: { 1: 'Ajutor, cineva!' }, clean: { 1: "Nici o zgârietură! Fălosule." }, tally: { 1: "Linii de numărat. Au numărat caravane." }, crown: { 1: "O coroană! Deci bandiții ascultă de Regele Goblin." } },
+      sbMasterSoulwarden: { help: { 1: 'Am fost răpiți!' }, hit: { 1: "Au! Ai grijă la butoaie!" }, trapdoor: { 1: "O trapă sub o căruță. Deci așa ne-au prins." } },
+      sbMasterIronmonk: { help: { 1: 'Monștri! Ajutor!' }, cart: { 1: "Ține-te bine!" }, hoard: { 1: "Tot ce fură ajunge aici, jos." } },
       sbMasterAether: { fight: { 1: 'Luptă-te cu mine, Coșmarule!' } },
       sbMasterBeastcaller: { introHelp: { 1: "Nu-ți face griji, țărane, voi învinge monstrul acesta!" }, introSure: { 1: "Fii pe pace!" } },
       sphinx: {
@@ -6434,7 +6463,8 @@ export default {
         },
         road: { '1': 'Ne-ai găsit! Demonii ne-au prins pe drumul spre Sunford. Mergem la Vadul Bastionului: caută-ne în fort.' },
         next: { '1': 'Mara din Sunford te va răsplăti pentru salvarea noastră. Și Regele Goblin trebuie oprit. Alegerea e a ta.' },
-        wanted: { 1: "Uite, o recompensă pe capul Regelui Goblin! Cine îl doboară își păstrează comoara." }, under: { 1: "Nu plecăm fără purtătorul de felinar. Haide!" }, won: { 1: "Sunford e chiar deasupra noastră. Bravo, eroule!" }
+        wanted: { 1: "Uite, o recompensă pe capul Regelui Goblin! Cine îl doboară își păstrează comoara." }, under: { 1: "Nu plecăm fără purtătorul de felinar. Haide!" }, fear: { 1: "Pe aceea au zgâriat-o. Orice ar fi, se tem de ea." }, won: { 1: "Sunford e chiar deasupra noastră. Bravo, eroule!" },
+        learn: { 1: "Haide, învață-ți abilitatea gratuită de la oricare dintre noi. Apoi putem merge mai departe." }, leave: { 1: "Să părăsim locul acesta!" }
       },
       sfShadow: {
         road: { '1': 'Era și timpul să vină cineva. Plecăm spre Vadul Bastionului. Caută-ne în fort.' }
@@ -7775,6 +7805,7 @@ export default {
     hydraSpawn: 'Odraslă de hidră'
   },
   results: {
+    retryBoss: "Încearcă iar șeful",
     trainer: 'La un maestru',
     spend: 'Cheltuiește punctele ({n})',
     careful: 'Victorie prudentă ×{mult}',

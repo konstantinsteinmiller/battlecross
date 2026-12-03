@@ -44,6 +44,9 @@ export const K_RAMP = 7
 
 /** The cells the puzzle's carved stone stands on (`k`: its middle one): it
  *  is as wide as three, a symbol and its pips for each plate (`levelProps.ts`). */
+/** Cells of rock at least between a Hollows side boss's room and the King's hall (rim to rim). */
+export const KING_APART = 12
+
 export const hintCells = (k: number): number[] => [k - 1, k, k + 1]
 
 export type ChestRole = 'finale' | 'secret' | 'puzzle' | 'champion' | 'guard' | 'cave' | 'lagoon' | 'nook' | 'tutorial' | 'ledge'
@@ -112,6 +115,8 @@ export interface OptionalPackPlan {
   boss?: string
   /** The branch it holds (`branches` index). */
   branch?: number
+  /** A stretch's small pack between two camps (`stretches.ts`). */
+  snack?: boolean
 }
 
 export interface CavePlan {
@@ -727,7 +732,7 @@ export const addFeatures = (c: FeatureCtx): Features => {
     // second route to the finale): when the seed's tries all fail, narrower
     // ways with less rock between are tried too, a few times over (a built
     // place has less rock to spare than a chain of clearings).
-    for (let q = out.branches.length; q < loops || (q < loops + 5 && !anyLoop()); q++) {
+    for (let q = out.branches.length; q < loops || (q < loops + 9 && !anyLoop()); q++) {
       const relaxed = q >= loops
       half = relaxed ? Math.min(B.half, 1.3) : B.half
       wall = relaxed ? 1 : 1.6
@@ -752,7 +757,8 @@ export const addFeatures = (c: FeatureCtx): Features => {
             const A = cs[a]!
             const Bc = cs[b]!
             const rr = 3 + brng() * 0.6
-            const mj = Math.round((A.j + Bc.j) / 2 + (brng() - 0.5) * 3)
+            // (Anywhere along the middle of a long span: a stretched road leaves rock beside its ways, not only half-way.)
+            const mj = Math.round((A.j + Bc.j) / 2 + (brng() - 0.5) * Math.max(3, Math.abs(A.j - Bc.j) * 0.45))
             const ri = roadI(mj)
             const mi = Math.round(ri + side * D)
             if (Math.abs(mi - ri) < 8.5) continue
@@ -772,9 +778,15 @@ export const addFeatures = (c: FeatureCtx): Features => {
 
     // Then the dead ends, each to a branch boss and a gold chest.
     half = B.half
+    // The Hollows (#playtest-weakspots #2): no side boss off the last clearing before the King's hall, nor anywhere near it, so the
+    // Goblin Warchief never wakes as a third boss in a row after Tusker and the King.
+    const apart = c.def.id === 'hollows'
     const bosses = bint(B.bosses[0], B.bosses[1])
     const ANG = [0, 0.35, -0.35, 0.7, -0.7, 1.05, -1.05]
-    for (let q = 0; q < bosses; q++) {
+    // Every zone gets at least one: when none could be laid, one more try with a thinner wall of rock and farther rooms.
+    const anyBoss = (): boolean => out.branches.some(b => b.kind === 'boss')
+    for (let q = 0; q < bosses || (q === bosses && !anyBoss()); q++) {
+      const relaxed = q >= bosses
       const kind0 = B.bossKinds[bint(0, B.bossKinds.length - 1)]!
       const slots: Array<[number, number]> = []
       for (let k = 0; k < n; k++) for (const s of [-1, 1]) slots.push([k, s])
@@ -787,15 +799,17 @@ export const addFeatures = (c: FeatureCtx): Features => {
       let laid = false
       for (const [k, side] of slots) {
         if (laid) break
+        if (apart && k >= n - 1) continue
         const from = cs[k]!
         for (const ra of [4.2, 3.7]) {
           if (laid) break
           for (const th of ANG) {
-            for (const gap of [4.5, 6, 3.5]) {
+            for (const gap of relaxed ? [4.5, 6, 3.5, 8, 10] : [4.5, 6, 3.5]) {
               const D = from.r + ra + gap
               const ai = Math.round(from.i + side * Math.cos(th) * D)
               const aj = Math.round(from.j + Math.sin(th) * D)
               if (!virgin(ai, aj, ra + 2.5) || !offRoad(ai, aj)) continue
+              if (apart && Math.hypot(ai - cs[n]!.i, aj - cs[n]!.j) < cs[n]!.r + ra + KING_APART) continue
               const id = out.branches.length
               const ok = attempt(() => {
                 const l = Math.hypot(ai - from.i, aj - from.j) || 1
@@ -804,7 +818,7 @@ export const addFeatures = (c: FeatureCtx): Features => {
                 const p0: [number, number] = [from.i + ux * (from.r - 0.6), from.j + uz * (from.r - 0.6)]
                 const leg = bends(p0[0], p0[1], ai, aj)
                 const ends = [{ i: from.i, j: from.j, r: from.r + 1.2 }, { i: ai, j: aj, r: ra + 0.5 }]
-                for (let e = 1; e < leg.length; e++) if (!rockLine(leg[e - 1]![0], leg[e - 1]![1], leg[e]![0], leg[e]![1], half + 1.6, ends)) return false
+                for (let e = 1; e < leg.length; e++) if (!rockLine(leg[e - 1]![0], leg[e - 1]![1], leg[e]![0], leg[e]![1], half + (relaxed ? 1 : 1.6), ends)) return false
                 room(id, ai, aj, ra)
                 cut(id, leg)
                 const pack = out.optionalPacks.length
@@ -1156,6 +1170,8 @@ export const addFeatures = (c: FeatureCtx): Features => {
     const rr = 3.3
     const s = site(0, midHi, rr, 1.7, 0.4)
     if (!s) return false
+    // Not by a ledge's top: water lies level and low, and would pull the ground up there back down to it.
+    if (out.ledges.some(l => Math.hypot(s.i - (l.x / CELL - 0.5 + l.ux * (l.d0 / CELL + 3)), s.j - (l.z / CELL - 0.5 + l.uz * (l.d0 / CELL + 3))) < rr + 6)) return false
     const from = cs[s.k]!
     disc(s.i, s.j, rr, false)
     line(from.i, from.j, s.i, s.j, 1.3, false)
@@ -1312,6 +1328,8 @@ export const addFeatures = (c: FeatureCtx): Features => {
     if (attempt(() => {
       const s = site(0, midHi, 1.3, 2, 0.6)
       if (!s) return false
+      // Never beside a cave's mouth: its arch stands on the rock either side.
+      if (out.caves.some(c => Math.hypot(s.i - (c.mouth.x / CELL - 0.5), s.j - (c.mouth.z / CELL - 0.5)) < 5 || Math.hypot(s.i - (c.x / CELL - 0.5), s.j - (c.z / CELL - 0.5)) < 6)) return false
       // An alcove takes no lobe: the big features keep theirs.
       used.delete(s.k + ':' + s.side)
       const from = cs[s.k]!
@@ -1320,7 +1338,7 @@ export const addFeatures = (c: FeatureCtx): Features => {
       out.lobes.push({ x: cx(s.i), z: cx(s.j), r: 1.3 * CELL, k: s.k, lift: 0.25 })
       return addChest(s.i, s.j, 'wood', 'nook', from.i, from.j)
     })) return true
-    for (let tries = 0; tries < 10; tries++) {
+    for (let tries = 0; tries < 24; tries++) {
       const k = int(0, midHi)
       const from = cs[k]!
       // Never by the near (camera-side) wall: a chest there hides behind the
@@ -1356,7 +1374,7 @@ export const addFeatures = (c: FeatureCtx): Features => {
     if (side() >= want || roll >= chance) continue
     lay()
   }
-  for (let tries = 0; tries < 4 && side() < want; tries++) nook()
+  for (let tries = 0; tries < 8 && side() < want; tries++) nook()
 
   // ── Ponds inside the clearings: something to walk round in a fight ──
   if (f.liquid) {

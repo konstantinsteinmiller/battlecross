@@ -751,6 +751,8 @@ export const runIntro = (next: GameMode | null = null): Promise<void> => new Pro
       }
       // The fight's cue belongs to the film, which starts when the player's part is over.
       if (!cueOn && t >= PRE_S) { cueOn = true; startIntroMusic(cueTime) }
+      // The player's part is over: the stick goes with it (#playtest-weakspots #3: never drawn over a film it cannot steer).
+      if (t >= PRE_S && introPlayable.value) introPlayable.value = false
       // What they say: the hero's cries, then the beast caller's two lines once he has landed.
       while (bark < INTRO_BARKS.length && t >= INTRO_BARKS[bark]!.at) {
         const b = INTRO_BARKS[bark++]!

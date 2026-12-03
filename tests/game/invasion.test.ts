@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { SNACK_LEVELS } from '@/game/sim/stretches'
 import { AFTER_XP_MUL } from '@/game/data/progression'
 import { ENEMY_BY_ID } from '@/game/data/enemies'
 import { ZONES, ZONE_IDS, visitLevel } from '@/game/data/zones'
@@ -206,7 +207,8 @@ describe('the invaded zones (sim)', () => {
       const foes = sim.units.filter(u => u.team === 1 && !isPylon(u))
       expect(foes.length).toBeGreaterThan(0)
       expect(foes.every(u => !!u.infernal === invaded)).toBe(true)
-      if (invaded) expect(foes.every(u => u.level >= INVASION.plains.min && u.level <= INVASION.plains.max + 4)).toBe(true)
+      // (A stretch's small pack stands `SNACK_LEVELS` below the visit, #playtest-weakspots.)
+      if (invaded) expect(foes.every(u => u.level >= INVASION.plains.min + SNACK_LEVELS && u.level <= INVASION.plains.max + 4)).toBe(true)
     }
   })
 

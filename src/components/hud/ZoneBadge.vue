@@ -6,7 +6,7 @@
   component.zone(
     :is="tappable ? 'button' : 'div'"
     :type="tappable ? 'button' : undefined"
-    :class="{ 'is-tap': tappable, 'is-town': isTown }"
+    :class="{ 'is-tap': tappable, 'is-town': isTown, 'is-attn': attn }"
     :aria-label="tappable ? t('goal.show', { goal: goalText }) : undefined"
     data-zone-badge
     @click="tappable && show()"
@@ -18,8 +18,11 @@
       span.zone__level(v-if="!isTown") {{ t('hud.level', { n: hud.zoneLevel }) }}
       //- The colosseum's week (#10): its modifier, always on show.
       span.zone__mod(v-if="hud.zoneKey === 'arena' && hud.arenaMod" data-arena-mod) {{ t(`ladder.mod.${hud.arenaMod}`) }}
-    span.zone__progress(v-if="!isTown" role="img" :aria-label="progressLabel")
-      span.zone__count(:class="{ 'is-wave': isArena }") {{ count }}
+    span.zone__progress(v-if="!isTown" role="img" :aria-label="progressLabel" :class="{ 'is-wave': isArena }")
+      //- What the count counts (#playtest-weakspots #1): "Goblin camps 0/4".
+      span.zone__line
+        span.zone__what(v-if="!isArena") {{ campsWord }}
+        span.zone__count(:class="{ 'is-wave': isArena }") {{ count }}
       span.zone__pips
         i(v-for="n in total" :key="n" :class="{ on: n <= done }")
 </template>
@@ -27,7 +30,7 @@
 <script setup lang="ts">
 /** Top left, under the hero's frame and purse: the place, its level and the
  *  clearing so far (it replaces the two chips that said the same twice). */
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { hud } from '@/game/state/hud'
 import { flow, walkToObjective } from '@/game/flow'
@@ -48,6 +51,22 @@ const count = computed(() => (isArena.value ? String(Math.max(1, hud.wave)) : `$
 const progressLabel = computed(() => (isArena.value
   ? (hud.wave > ARENA_WAVES ? t('toast.wave', { n: hud.wave }) : t('hud.wave', { n: Math.max(1, hud.wave), total: ARENA_WAVES }))
   : t('hud.groups', { n: hud.groupsDone, total: hud.groupsTotal })))
+
+/** The word for what the gems count: the Hollows' goblin camps, elsewhere enemy camps. */
+const campsWord = computed(() => t(hud.zoneKey === 'hollows' ? 'hud.camps.hollows' : 'hud.camps.any'))
+
+/** A camp beaten (#playtest-weakspots): the badge gives the same small two-second bounce as a new goal on the chip. */
+const attn = ref(false)
+let attnTimer = 0
+watch(() => hud.groupsDone, (n, was) => {
+  if (isTown.value || n <= was) return
+  attn.value = false
+  window.clearTimeout(attnTimer)
+  requestAnimationFrame(() => {
+    attn.value = true
+    attnTimer = window.setTimeout(() => { attn.value = false }, 2000)
+  })
+})
 
 const goal = computed(() => onboard.goal)
 const tappable = computed(() => !isTown.value && goal.value?.id === 'clear')
@@ -168,7 +187,24 @@ const show = (): void => {
     background: var(--bc-paper-deep)
     &.on
       background: linear-gradient(180deg, var(--bc-green-hi) 0, var(--bc-green-hi) 46%, var(--bc-green-lo) 46%, var(--bc-green-lo) 100%)
-.zone__count.is-wave + .zone__pips i.on
+.zone__line
+  white-space: nowrap
+.zone__what
+  margin-inline-end: 0.3em
+  color: var(--bc-paper-ink)
+  font-size: 0.92em
+  font-weight: 800
+.zone.is-attn
+  animation: zone-attn 500ms ease-in-out 4
+@keyframes zone-attn
+  0%, 100%
+    transform: translateY(0) scale(1)
+  40%
+    transform: translateY(-3px) scale(1.02)
+@media (prefers-reduced-motion: reduce)
+  .zone.is-attn
+    animation: none
+.zone__progress.is-wave .zone__pips i.on
   background: linear-gradient(180deg, var(--bc-orange-hi) 0, var(--bc-orange-hi) 46%, var(--bc-orange) 46%, var(--bc-orange) 100%)
 
 .zone__mod

@@ -58,6 +58,12 @@ export class FollowCam {
   zoom = 1
   /** The fitted distance, stretched for a place whose picture is the show (the colosseum's stands): 1 is the usual shot. */
   distScale = 1
+  /**
+   * A film's own angle (the wagon chase's opening, #260): the pitch above the horizon (radians; null: the usual `CAM_PITCH`) and the
+   * yaw round the look-at point (radians; 0: from the south, the usual; π: from the north). The game's view is always the default.
+   */
+  pitch: number | null = null
+  yaw = 0
   trauma = 0
   private throttle = new ShakeThrottle()
   width = 1
@@ -160,7 +166,11 @@ export class FollowCam {
     const oz = s > 0 ? (Math.random() * 2 - 1) * s : 0
     const d = this.dist * this.zoom
     const c = this.camera
-    c.position.set(this.target.x + ox, this.target.y + SIN_P * d + oy, this.target.z + COS_P * d + oz)
+    if (this.pitch !== null || this.yaw !== 0) {
+      const p = this.pitch ?? CAM_PITCH
+      const h = Math.cos(p) * d
+      c.position.set(this.target.x + Math.sin(this.yaw) * h + ox, this.target.y + Math.sin(p) * d + oy, this.target.z + Math.cos(this.yaw) * h + oz)
+    } else c.position.set(this.target.x + ox, this.target.y + SIN_P * d + oy, this.target.z + COS_P * d + oz)
     c.lookAt(this.target.x + ox * 0.6, this.target.y + 0.6, this.target.z + oz * 0.6)
     c.updateMatrixWorld()
   }

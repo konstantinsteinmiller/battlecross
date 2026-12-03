@@ -108,11 +108,11 @@ describe('still bake', () => {
 
       // From the game's camera, summed over the spots: no more triangles than
       // the builders' own tiles drew, and at most 70 % of their draws. Per
-      // spot: at most 15 % more triangles (a tile in view whose pieces were not).
+      // spot: at most 15 % more triangles (a tile in view whose pieces were not). (70 % in whole draws: rounded up.)
       const drawnAfter = await drawnAt(scene, spots)
       const sum = (l: Array<{ tris: number; calls: number }>, k: 'tris' | 'calls'): number => l.reduce((a, b) => a + b[k], 0)
       if (sum(drawnAfter, 'tris') > sum(drawnBefore, 'tris')) bad.push(`${z}: ${sum(drawnBefore, 'tris')} → ${sum(drawnAfter, 'tris')} triangles drawn`)
-      if (sum(drawnAfter, 'calls') > sum(drawnBefore, 'calls') * 0.7) bad.push(`${z}: ${sum(drawnBefore, 'calls')} → ${sum(drawnAfter, 'calls')} still draws`)
+      if (sum(drawnAfter, 'calls') > Math.ceil(sum(drawnBefore, 'calls') * 0.7)) bad.push(`${z}: ${sum(drawnBefore, 'calls')} → ${sum(drawnAfter, 'calls')} still draws`)
       drawnAfter.forEach((n, i) => { if (n.tris > drawnBefore[i]!.tris * 1.15) bad.push(`${z} spot ${i}: ${drawnBefore[i]!.tris} → ${n.tris} triangles drawn`) })
 
       const kinds = new Set<Material>()

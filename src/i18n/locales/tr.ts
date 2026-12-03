@@ -252,6 +252,10 @@ export default {
     continue: 'Devam'
   },
   hud: {
+    equipHint: "Yeni teçhizatını kuşan: çantan buradan açılır!",
+    equipHintLater: "Yeni teçhizatın {level}. seviyeden itibaren olur: çantan buradan açılır!",
+    camps: { hollows: "Goblin kampları", any: "Düşman kampları" },
+    bagKey: "ya da {key} tuşuna bas",
     level: 'Sv {n}',
     health: 'Can: {n} / {max}',
     mana: 'Mana: {n} / {max}',
@@ -357,6 +361,8 @@ export default {
     chi: 'Çi'
   },
   toast: {
+    bossJoins: "{boss} savaşa katılıyor!",
+    bossPhase: "{boss} daha da azgınlaşıyor! Aşama {n}",
     cageLocked: 'Kilitli. Anahtar buralarda bir yerde olmalı.',
     cageKey: 'Bir anahtar! Kafesi açıyor olmalı.',
     gateKey: 'Gümüş bir anahtar! Kapıyı açıyor olmalı.',
@@ -468,8 +474,16 @@ export default {
   },
   wanted: { title: "Aranıyor" },
   tricks: { pot: "Aşçının kazanı çeteyi iyileştiriyor. Önce aşçıyı sustur!", lever: "Bir kol! Çek, kayalar çetenin üstüne yuvarlansın.", gallery: "Askıdaki sapancılar ulaşılmaz! Onları düşürmek için ip direğini kes." },
-  under: { goal: { corridor: "Tüneli izle ve mangalları yak.", ride: "Öndeki vagona bin ve Bin düğmesine bas!", cart: "Sıkı tutun! Bir sonraki makasta hattı seçmek için sola ya da sağa yaslan, fıçıların ve boşlukların üzerinden zıpla.", stash: "Kaçakçıların deposu. Basınç plakasına dikkat!", thieves: "Hırsızlar! Saklandıkları yeri geri istiyorlar. Onları püskürt!", warden: "Matkap Köstebeği! Matkaplarından kaç, taş kafese düşme ve yerden çıkınca vur.", done: "Çıkış yolu açık." }, ride: "Bin", toast: { drop: "Kafesin zemini çöküyor: ikinci tuzak kapağı!", purse: "Kaçakçıların kesesi: +{gold} altın", out: "Tünel, Sunford'daki demirci dükkânının altından çıkıyor." } },
+  under: { hop: "Zıpla", hopStop: "Önünde bir fıçı var! Üstünden zıpla!", goal: { corridor: "Tüneli izle ve mangalları yak.", ride: "Öndeki vagona bin ve Bin düğmesine bas!", cart: "Sıkı tutun! Bir sonraki makasta hattı seçmek için sola ya da sağa yaslan, fıçıların ve boşlukların üzerinden zıpla.", stash: "Kaçakçıların deposu. Basınç plakasına dikkat!", thieves: "Hırsızlar! Saklandıkları yeri geri istiyorlar. Onları püskürt!", warden: "Matkap Köstebeği! Matkaplarından kaç, taş kafese düşme ve yerden çıkınca vur.", done: "Çıkış yolu açık." }, ride: "Bin", toast: { drop: "Kafesin zemini çöküyor: ikinci tuzak kapağı!", purse: "Kaçakçıların kesesi: +{gold} altın", out: "Tünel, Sunford'daki demirci dükkânının altından çıkıyor." } },
   tusker: { hint: "Tusker’ın hücumunu çürük bir direğe çek!", crash: "Tavan Kral’ın üstüne çöküyor!" },
+  chase: {
+    title: "Yolda haydutlar!",
+    later: "…sonra",
+    mule: "Katır",
+    foes: "{total} hayduttan {n} tanesi yere serildi",
+    hint: { tap: "Ateş etmek için bir haydudu tıkla!", tapTouch: "Ateş etmek için bir hayduda dokun!", next: "Sıradaki haydudu tıkla!", nextTouch: "Sıradaki hayduda dokun!", ground: "Katır düştü! Onları püskürt!" },
+    toast: { reward: "Tüccarın teşekkürü: {gold} altın", mule: "Haydutlar katırı yere serdi!" }
+  },
   assault: {
     title: 'Mağaraların kapısının kuşatması',
     skipCut: 'Sahneyi atla',
@@ -509,6 +523,7 @@ export default {
   },
 
   goal: {
+    camp: { hollows: "Sıradaki goblin kampını yen", any: "Sıradaki düşman kampını yen" },
     dummy: 'Talim mankenini devir',
     clear: 'Temizle: {place}',
     boss: 'Yen: {foe}',
@@ -651,7 +666,7 @@ export default {
       bay: 'Tüccar Körfezi'
     },
     walkTouch: 'Oraya yürümek için haritaya dokun ya da çubukla yönlendir',
-    walkMouse: 'Oraya yürümek için haritaya tıkla ya da WASD ile yönlendir'
+    walkMouse: 'Oraya yürümek için haritaya tıkla ya da {keys} ile yönlendir'
   },
   encounter: {
     kicker: 'Yolda',
@@ -3864,6 +3879,7 @@ export default {
     herbCount: '{plant}: {n}'
   },
   shop: {
+    sale: "Her şeyde %{pct} indirim!",
     buy: 'Satın al',
     sell: 'Sat',
     owned: 'Sende var',
@@ -3932,6 +3948,9 @@ export default {
     circle: 'Eter Çemberi'
   },
   npc: {
+    weaponyLandfill: { name: "Weapony Landfill", talk: "Sadece büyülü silahlar, yüzde kırk indirimli. Goblinler zaten kullanmıyordu." },
+    caravanGuard: { name: "Kervan muhafızı" },
+    woodsTrader: { name: "Gezgin tüccar" },
     'mysteriousWanderer': { 'name': "Gizemli Gezgin" },
     'fairPip': { 'name': "Pip" },
     'fairBess': { 'name': "Yaşlı Bess" },
@@ -4932,6 +4951,7 @@ export default {
         '1': 'Seni daha önce görmedim. Yolu temizleyen sen misin?',
         '2': 'Bram. Demirhane bende. Bir kılıç lazımsa bana gel.'
       },
+      tunnel: { '1': "Demirhanemin altında tünel mi? O tıkırtıyı körüğümden sanıyordum." },
       kingDead: {
         '1': 'Goblin Kralı ölmüş, duydum. Özleyeceğimi söyleyemem.'
       },
@@ -5253,6 +5273,13 @@ export default {
       bye: {
         '1': 'Dışarıda kendine bak.'
       }
+    },
+    weaponyLandfill: {
+      hello: { '1': "Vay, merhaba! Weapony Landfill, buraların en iyi hurdacısı.", '2': "Sadece büyülü silahlar, her dövüş tarzına bir tane, bir de kalkan. Hepsi yüzde kırk indirimli!" },
+      again: { '1': "Yine mi geldin? Hâlâ yüzde kırk indirim, hâlâ hepsi büyülü." },
+      trade: { '1': "Seç bakalım. Kırk indirim, pazarlık yok." },
+      shopBack: { '1': "İyi seçim! Şimdi kuşan. Çantada hiçbir işe yaramaz." },
+      bye: { '1': "Goblinlere dikkat et. Buradakilerin çoğu eskiden onlarındı." }
     },
     goblinTrader: {
       hello: {
@@ -6312,10 +6339,12 @@ export default {
       }
     },
     bark: {
+      caravanGuard: { raiders: { 1: "Yağmacılar… kuzeye…" } },
+      woodsTrader: { hopOn: { 1: "Haydutlar, atla!" }, thanks: { 1: "Hayatımı, arabamı ve katırımı kurtardın! Al, üzerimde olan her şey bu." } },
       hero: { cage: { 1: 'Biri yardım için mi bağırıyor?' }, hunt: { 1: 'O canavarı başka biri de avlıyor.' }, levelUp: { 1: 'Güçlendim!' }, king: { 1: "Goblin Kral burada bir yerlerde saklanıyor olmalı!" }, gnomes: { 1: "Belki isyan eden cücelerden bazılarına yardım edebilirim." }, introLeave: { 1: "Beni rahat bırak!" }, introHit: { 1: "Aaargh!" } },
-      trainerPyro: { help: { 1: 'İmdat, kimse yok mu!' }, clean: { 1: "Bir çizik bile yok! Gösteriş meraklısı." } },
-      sbMasterSoulwarden: { help: { 1: 'Kaçırıldık!' }, hit: { 1: "Ay! Fıçılara dikkat!" } },
-      sbMasterIronmonk: { help: { 1: 'Canavarlar! İmdat!' }, cart: { 1: "Sıkı tutun!" } },
+      trainerPyro: { help: { 1: 'İmdat, kimse yok mu!' }, clean: { 1: "Bir çizik bile yok! Gösteriş meraklısı." }, tally: { 1: "Sayım çizgileri. Kervanları sayıyorlarmış." }, crown: { 1: "Bir taç! Demek haydutlar Goblin Kralı'na hizmet ediyor." } },
+      sbMasterSoulwarden: { help: { 1: 'Kaçırıldık!' }, hit: { 1: "Ay! Fıçılara dikkat!" }, trapdoor: { 1: "Bir arabanın altında gizli kapak. Demek bizi böyle yakaladılar." } },
+      sbMasterIronmonk: { help: { 1: 'Canavarlar! İmdat!' }, cart: { 1: "Sıkı tutun!" }, hoard: { 1: "Çaldıkları her şey burada, aşağıda son buluyor." } },
       sbMasterAether: { fight: { 1: 'Benimle dövüş, Kâbus!' } },
       sbMasterBeastcaller: { introHelp: { 1: "Merak etme, köylü, bu canavarı ben yeneceğim!" }, introSure: { 1: "İçin rahat olsun!" } },
       sphinx: {
@@ -6392,7 +6421,8 @@ export default {
         },
         road: { '1': 'Bizi buldun! İblisler bizi Sunford yolunda yakaladı. Burç Geçidi’ne gidiyoruz: bizi kalede bul.' },
         next: { '1': 'Sunford’daki Mara, bizi kurtardığın için seni ödüllendirecek. Goblin Kralı da durdurulmalı. Seçim senin.' },
-        wanted: { 1: "Bak, Goblin Kralı için ödül konmuş! Onu devirenin hazinesi kendisinin olur." }, under: { 1: "Fenerci olmadan gitmeyiz. Hadi!" }, won: { 1: "Sunford tam üstümüzde. Aferin, kahraman!" }
+        wanted: { 1: "Bak, Goblin Kralı için ödül konmuş! Onu devirenin hazinesi kendisinin olur." }, under: { 1: "Fenerci olmadan gitmeyiz. Hadi!" }, fear: { 1: "Bunu kazıyıp silmişler. Her neyse, ondan korkuyorlar." }, won: { 1: "Sunford tam üstümüzde. Aferin, kahraman!" },
+        learn: { 1: "Haydi, ücretsiz yeteneğini herhangi birimizden öğren. Sonra yola devam edebiliriz." }, leave: { 1: "Burayı terk edelim!" }
       },
       sfShadow: {
         road: { '1': 'Sonunda biri geldi. Burç Geçidi’ne yola çıkıyoruz. Bizi kalede ara.' }
@@ -7731,6 +7761,7 @@ export default {
     hydraSpawn: 'Hidra Yavrusu'
   },
   results: {
+    retryBoss: "Patronu tekrar dene",
     trainer: 'Bir hocaya git',
     spend: 'Puanları harca ({n})',
     careful: 'Dikkatli zafer ×{mult}',

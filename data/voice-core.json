@@ -3,7 +3,7 @@
   "full": [
     "de"
   ],
-  "max": 384,
+  "max": 402,
   "patterns": [
     "^dlg\\.quest\\.",
     "^ending\\.(order|syndicate|circle|free|unbound)\\.text$",
@@ -22,10 +22,12 @@
     "^dlg\\.(scoutWren|fortHale|fortMara)\\.",
     "^dlg\\.sfShadowRoad\\.",
     "^dlg\\.plainsMiner\\.",
+    "^dlg.weaponyLandfill.",
     "^dlg\\.mysteriousWanderer\\.(hello|sealed|ajar)\\."
   ],
   "include": [
     "dlg.hero.train",
+    "dlg.hero.trade",
     "dlg.hero.bye",
     "dlg.hero.learnSmith",
     "dlg.hero.ore",

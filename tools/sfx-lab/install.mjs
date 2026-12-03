@@ -32,7 +32,8 @@ const peakOf = (file) => {
   return null
 }
 
-const picks = {}
+// A run with --only keeps the record of every other pick.
+const picks = only && existsSync(join(HERE, 'picks.json')) ? JSON.parse(readFileSync(join(HERE, 'picks.json'), 'utf8')) : {}
 let n = 0
 for (const [id, d] of Object.entries(decisions)) {
   if (!d.pick || (only && !only.includes(id))) continue

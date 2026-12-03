@@ -252,6 +252,10 @@ export default {
     continue: 'Tęsti'
   },
   hud: {
+    equipHint: "Užsidėk naują ekipuotę: krepšys atsidaro čia!",
+    equipHintLater: "Nauja ekipuotė tinka nuo {level} lygio: krepšys atsidaro čia!",
+    camps: { hollows: "Goblinų stovyklos", any: "Priešų stovyklos" },
+    bagKey: "arba spausk {key}",
     level: '{n} lyg.',
     health: 'Gyvybė: {n} iš {max}',
     mana: 'Mana: {n} iš {max}',
@@ -357,6 +361,8 @@ export default {
     chi: 'Či'
   },
   toast: {
+    bossJoins: "{boss} įsitraukia į kovą!",
+    bossPhase: "{boss} įsiunta! {n} fazė",
     cageLocked: 'Užrakinta. Raktas turi būti kažkur šioje vietoje.',
     cageKey: 'Raktas! Jis turbūt atrakina narvą.',
     gateKey: 'Sidabrinis raktas! Turbūt atrakina vartus.',
@@ -468,8 +474,16 @@ export default {
   },
   wanted: { title: "Ieškomas" },
   tricks: { pot: "Virėjo puodas gydo gaują. Pirmiausia nutildyk virėją!", lever: "Svirtis! Patraukk, ir riedulių ritinys nusirita ant gaujos.", gallery: "Svaidytuvininkai ant pastolių, nepasiekiami! Perpjauk virvės stulpą, kad jie nukristų." },
-  under: { goal: { corridor: "Sek tunelį ir uždek žarijų dubenis.", ride: "Įlipk į priekinį vagonėlį ir spausk „Važiuoti“!", cart: "Laikykis! Palinkęs į kairę ar dešinę, ties kita rodykle pasirink kelią ir peršok statines bei properšas.", stash: "Kontrabandininkų slėptuvė. Saugokis spaudimo plokštės!", thieves: "Vagys! Jie nori atsiimti savo slėptuvę. Atrėmk juos!", warden: "Grąžto kurmis! Venk jo grąžtų, nepakliūk į akmeninį narvą ir smok, kai jis iškils.", done: "Kelias laukan atviras." }, ride: "Važiuoti", toast: { drop: "Narvo grindys įlūžta: antras liukas!", purse: "Kontrabandininkų piniginė: +{gold} aukso", out: "Tunelis išeina po Sunfordo kalve." } },
+  under: { hop: "Šokti", hopStop: "Priekyje statinė! Peršok ją!", goal: { corridor: "Sek tunelį ir uždek žarijų dubenis.", ride: "Įlipk į priekinį vagonėlį ir spausk „Važiuoti“!", cart: "Laikykis! Palinkęs į kairę ar dešinę, ties kita rodykle pasirink kelią ir peršok statines bei properšas.", stash: "Kontrabandininkų slėptuvė. Saugokis spaudimo plokštės!", thieves: "Vagys! Jie nori atsiimti savo slėptuvę. Atrėmk juos!", warden: "Grąžto kurmis! Venk jo grąžtų, nepakliūk į akmeninį narvą ir smok, kai jis iškils.", done: "Kelias laukan atviras." }, ride: "Važiuoti", toast: { drop: "Narvo grindys įlūžta: antras liukas!", purse: "Kontrabandininkų piniginė: +{gold} aukso", out: "Tunelis išeina po Sunfordo kalve." } },
   tusker: { hint: "Privilioti Tuskerio šuolį į supuvusį stulpą!", crash: "Lubos griūva ant Karaliaus!" },
+  chase: {
+    title: "Plėšikai kelyje!",
+    later: "…vėliau",
+    mule: "Mulas",
+    foes: "Įveikta plėšikų: {n} iš {total}",
+    hint: { tap: "Spustelėk plėšiką ir šauk!", tapTouch: "Bakstelėk plėšiką ir šauk!", next: "Spustelėk kitą plėšiką!", nextTouch: "Bakstelėk kitą plėšiką!", ground: "Mulas krito! Atmušk juos!" },
+    toast: { reward: "Pirklio padėka: {gold} aukso", mule: "Plėšikai parvertė mulą!" }
+  },
   assault: {
     title: 'Urvų vartų apgultis',
     skipCut: 'Praleisti sceną',
@@ -509,6 +523,7 @@ export default {
   },
 
   goal: {
+    camp: { hollows: "Įveik kitą goblinų stovyklą", any: "Įveik kitą priešų stovyklą" },
     dummy: 'Nuversk treniruočių manekeną',
     clear: 'Išvalyk: {place}',
     boss: 'Nugalėk: {foe}',
@@ -651,7 +666,7 @@ export default {
       bay: 'Pirklių įlanka'
     },
     walkTouch: 'Palieski žemėlapį, kad nueitum, arba valdyk lazdele',
-    walkMouse: 'Spustelėk žemėlapį, kad nueitum, arba valdyk WASD'
+    walkMouse: 'Spustelėk žemėlapį, kad nueitum, arba valdyk {keys}'
   },
   encounter: {
     kicker: 'Kelyje',
@@ -3864,6 +3879,7 @@ export default {
     herbCount: '{plant}: {n}'
   },
   shop: {
+    sale: "{pct} % nuolaida viskam!",
     buy: 'Pirkti',
     sell: 'Parduoti',
     owned: 'Turima',
@@ -3932,6 +3948,9 @@ export default {
     circle: 'Eterio ratas'
   },
   npc: {
+    weaponyLandfill: { name: "Weapony Landfill", talk: "Tik magiški ginklai, keturiasdešimčia procentų pigiau. Goblinams jų vis tiek nereikėjo." },
+    caravanGuard: { name: "Karavano sargybinis" },
+    woodsTrader: { name: "Keliaujantis pirklys" },
     'mysteriousWanderer': { 'name': "Paslaptingas klajūnas" },
     'fairPip': { 'name': "Pipas" },
     'fairBess': { 'name': "Senoji Bes" },
@@ -4944,6 +4963,7 @@ export default {
         '1__f': 'Anksčiau tavęs nemačiau. Ar tu ta, kuri išvalė kelią?',
         '2': 'Bramas. Aš prižiūriu kalvę. Jei reikia ašmenų, ateik pas mane.'
       },
+      tunnel: { '1': "Tunelis po mano kalve? Maniau, kad tas beldimas – mano dumplės." },
       kingDead: {
         '1': 'Girdėjau, Goblinų karalius negyvas. Dėl jo nesiilgėsiu.'
       },
@@ -5276,6 +5296,13 @@ export default {
       bye: {
         '1': 'Saugok save ten lauke.'
       }
+    },
+    weaponyLandfill: {
+      hello: { '1': "Na, sveiki! Weapony Landfill, geriausias senienų prekeivis apylinkėse.", '2': "Tik magiški ginklai, po vieną kiekvienam kovos būdui, ir skydas. Viskas keturiasdešimčia procentų pigiau!" },
+      again: { '1': "Vėl čia? Vis dar keturiasdešimt procentų nuolaida, vis dar viskas magiška." },
+      trade: { '1': "Rinkis. Keturiasdešimt mažiau, be derybų." },
+      shopBack: { '1': "Geras pasirinkimas! Dabar užsidėk. Krepšyje iš jo jokios naudos." },
+      bye: { '1': "Saugokis goblinų. Beveik viskas čia kadaise buvo jų." }
     },
     goblinTrader: {
       hello: {
@@ -6371,10 +6398,12 @@ export default {
       }
     },
     bark: {
+      caravanGuard: { raiders: { 1: "Plėšikai… į šiaurę…" } },
+      woodsTrader: { hopOn: { 1: "Plėšikai, šok į vežimą!" }, thanks: { 1: "Išgelbėjai mano gyvybę, vežimą ir mulą! Še, tai viskas, ką turiu prie savęs." } },
       hero: { cage: { 1: 'Ar kažkas šaukia pagalbos?' }, hunt: { 1: 'Kažkas kitas taip pat medžioja tą žvėrį.' }, levelUp: { 1: 'Sustiprėjau!' }, king: { 1: "Goblinų karalius turi slėptis kažkur čia!" }, gnomes: { 1: "Gal galėčiau padėti kai kuriems sukilėlių gnomams." }, introLeave: { 1: "Palik mane ramybėje!" }, introHit: { 1: "Aaargh!" } },
-      trainerPyro: { help: { 1: 'Padėkite, kas nors!' }, clean: { 1: "Nė įbrėžimo! Puikuolis." } },
-      sbMasterSoulwarden: { help: { 1: 'Mus pagrobė!' }, hit: { 1: "Au! Saugokis statinių!" } },
-      sbMasterIronmonk: { help: { 1: 'Pabaisos! Padėkite!' }, cart: { 1: "Tvirtai laikykis!" } },
+      trainerPyro: { help: { 1: 'Padėkite, kas nors!' }, clean: { 1: "Nė įbrėžimo! Puikuolis." }, tally: { 1: "Skaičiavimo brūkšniai. Jie skaičiavo karavanus." }, crown: { 1: "Karūna! Vadinasi, plėšikai klauso Goblinų karaliaus." } },
+      sbMasterSoulwarden: { help: { 1: 'Mus pagrobė!' }, hit: { 1: "Au! Saugokis statinių!" }, trapdoor: { 1: "Liukas po vežimu. Tai štai kaip jie mus pagavo." } },
+      sbMasterIronmonk: { help: { 1: 'Pabaisos! Padėkite!' }, cart: { 1: "Tvirtai laikykis!" }, hoard: { 1: "Viskas, ką jie pavagia, atsiduria čia, apačioje." } },
       sbMasterAether: { fight: { 1: 'Kovok su manimi, Košmare!' } },
       sbMasterBeastcaller: { introHelp: { 1: "Nesijaudink, valstiety, aš nugalėsiu šį pabaisą!" }, introSure: { 1: "Būk ramus!" } },
       sphinx: {
@@ -6451,7 +6480,8 @@ export default {
         },
         road: { '1': 'Tu mus radai! Demonai sugavo mus kelyje į Sanfordą. Keliaujame į Bastiono brastą: ieškok mūsų tvirtovėje.' },
         next: { '1': 'Mara Sunforde apdovanos tave už mūsų išgelbėjimą. Goblinų karalių taip pat reikia sustabdyti. Pasirinkimas tavo.' },
-        wanted: { 1: "Žiūrėk, premija už Goblinų karalių! Kas jį nugalės, pasiims jo lobį." }, under: { 1: "Be žibintininko neišeisime. Eime!" }, won: { 1: "Sunfordas tiesiai virš mūsų. Šaunuolis, didvyri!" }
+        wanted: { 1: "Žiūrėk, premija už Goblinų karalių! Kas jį nugalės, pasiims jo lobį." }, under: { 1: "Be žibintininko neišeisime. Eime!" }, fear: { 1: "Tą jie išbraukė. Kad ir kas tai būtų, jie to bijo." }, won: { 1: "Sunfordas tiesiai virš mūsų. Šaunuolis, didvyri!" },
+        learn: { 1: "Na, išmok nemokamą įgūdį iš bet kurio iš mūsų. Tada galėsime keliauti toliau." }, leave: { 1: "Palikime šią vietą!" }
       },
       sfShadow: {
         road: { '1': 'Pagaliau kažkas atėjo. Išeiname į Bastiono brastą. Ieškok mūsų tvirtovėje.' }
@@ -7793,6 +7823,7 @@ export default {
     hydraSpawn: 'Hidros atžala'
   },
   results: {
+    retryBoss: "Dar kartą prieš bosą",
     trainer: 'Pas mokytoją',
     spend: 'Išleisti taškus ({n})',
     careful: 'Atsargi pergalė ×{mult}',

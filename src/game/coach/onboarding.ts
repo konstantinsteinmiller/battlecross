@@ -50,9 +50,15 @@ const dom: FeatureCtx['dom'] = {
   all: (sel, name) => Array.from(document.querySelectorAll(sel), el => el.getAttribute(name) ?? '')
 }
 
+/** The finale's boss last on the plate, per visit: after the King falls with a goblin or two of his left, the goal still names
+ *  him and does not go back to "Beat Tusker" (#playtest-weakspots #2: never un-tick an objective). */
+let finaleSeen: { zone: object | null; kind: string } = { zone: null, kind: '' }
+
 /** Where the player is, as the next goal reads it. */
 export const liveGoalCtx = (): GoalCtx => {
   const z = app.mode instanceof ZoneMode && flow.screen === 'zone' ? app.mode : null
+  if (z && finaleSeen.zone !== z) finaleSeen = { zone: z, kind: '' }
+  if (z && hud.bossFinale && hud.bossKind) finaleSeen.kind = hud.bossKind
   return {
     screen: flow.screen,
     node: flow.node,
@@ -66,9 +72,10 @@ export const liveGoalCtx = (): GoalCtx => {
           done: hud.groupsDone,
           total: hud.groupsTotal,
           boss: bossOf(z.plan.packs.find(p => p.finale)?.kinds),
-          // The plate shows a boss: the finale's own, or a branch's.
-          bossAwake: !!hud.bossKey && hud.bossKey === 'enemy.' + bossOf(z.plan.packs.find(p => p.finale)?.kinds),
-          sideBoss: hud.bossKey && hud.bossKey !== 'enemy.' + bossOf(z.plan.packs.find(p => p.finale)?.kinds) ? hud.bossKey.replace(/^(?:enemy|invasion\.reborn)\./, '') : '',
+          // The plate shows a boss: one of the finale's group (the leader, or what follows it: the King off his boar), or a branch's.
+          bossAwake: !!hud.bossKey && hud.bossFinale,
+          finaleFoe: finaleSeen.kind,
+          sideBoss: hud.bossKey && !hud.bossFinale ? hud.bossKey.replace(/^(?:enemy|invasion\.reborn)\./, '') : '',
           encounter: !!flow.encounter,
           escort: !!flow.encounter?.escort,
           ended: z.sim.ended || '',
@@ -147,8 +154,9 @@ const updateGoal = (): void => {
   if (k === goalKey) return
   const was = onboard.goal
   goalKey = k
-  // The same goal counting on is progress, not a new goal.
-  if (was && (!g || g.id !== was.id || g.place !== was.place || g.foe !== was.foe)) onboard.goalDoneN++
+  // The same goal counting on is progress, not a new goal; nor is the finale's next boss (Tusker, then the King): no tick between them.
+  const chain = !!was?.finale && !!g?.finale
+  if (was && !chain && (!g || g.id !== was.id || g.place !== was.place || g.foe !== was.foe)) onboard.goalDoneN++
   onboard.goal = g
   onboard.goalN++
   stuckT = 0

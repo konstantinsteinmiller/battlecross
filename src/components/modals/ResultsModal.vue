@@ -117,7 +117,13 @@
           dt {{ t('results.time') }}
           dd {{ clock(r.seconds) }}
     template(#footer)
-      FButton(v-if="r && r.outcome !== 'victory'" :label="t('results.retry')" type="secondary" :size="compact ? 'sm' : 'md'" icon="replay" :is-disabled="adInFlight" @click="retryVisit")
+      //- Fallen at the zone's final boss (#playtest-weakspots #2): another go at the boss, from its door, with its head on the button.
+      FButton(v-if="r && r.outcome === 'defeat' && r.bossRetry" type="secondary" :size="compact ? 'sm' : 'md'" :is-disabled="adInFlight" data-retry-boss @click="retryBoss")
+        span.results__boss
+          span {{ t('results.retryBoss') }}
+          img.results__head(v-if="bossHead" :src="bossHead" alt="" aria-hidden="true" draggable="false")
+          GameIcon.results__head(v-else name="skull")
+      FButton(v-else-if="r && r.outcome !== 'victory'" :label="t('results.retry')" type="secondary" :size="compact ? 'sm' : 'md'" icon="replay" :is-disabled="adInFlight" @click="retryVisit")
       FButton(v-if="r && r.outcome === 'defeat' && trainerWorthVisit()" :label="t('results.trainer')" type="secondary" :size="compact ? 'sm' : 'md'" icon="book" :is-disabled="adInFlight" data-visit-trainer @click="visitTrainer")
       FButton(:label="t('ui.continue')" type="success" :size="compact ? 'sm' : 'md'" icon="skip-forward" attention :is-disabled="adInFlight" @click="leaveResults")
 </template>
@@ -135,7 +141,8 @@ import { useI18n } from 'vue-i18n'
 import { ITEM_BY_ID, TIER_COLOR } from '@/game/data/items'
 import { POINTS_PER_LEVEL } from '@/game/data/attributes'
 import { SIEGE_WAVES } from '@/game/data/siege'
-import { flow, leaveResults, openCharacter, purseOffered, retryVisit, trainerWorthVisit, triplePurse, visitTrainer } from '@/game/flow'
+import { flow, leaveResults, openCharacter, purseOffered, retryBoss, retryVisit, trainerWorthVisit, triplePurse, visitTrainer } from '@/game/flow'
+import { bossHeadSrc } from '@/game/assets/bossHeads'
 import { adInFlight, rewardIsVideo } from '@/use/useAdGate'
 import { clock, fmt } from '@/utils/format'
 import FModal from '@/components/molecules/FModal.vue'
@@ -160,6 +167,8 @@ const nextStop = computed(() => {
   const id = nextNode()
   return id ? { id, town: isTown(id) } : null
 })
+/** The fallen-at boss's painted head (preloaded as its fight began), or '' for the skull glyph. */
+const bossHead = computed(() => (r.value?.bossRetry ? bossHeadSrc(r.value.bossRetry) : ''))
 /** The ribbon says how it went before a word is read. */
 const tone = computed(() => (!r.value || r.value.outcome === 'victory' ? 'gold' : r.value.outcome === 'defeat' ? 'red' : 'blue'))
 
@@ -220,6 +229,18 @@ const takePurse = async (): Promise<void> => { if (await triplePurse()) { sfx('c
     padding: 0.2em 0.9em
   .results__tip
     grid-column: 1 / -1
+// "Try Boss again": the words, then the boss's head, as big as the line is tall and a little more.
+.results__boss
+  display: inline-flex
+  align-items: center
+  gap: 0.4em
+.results__head
+  flex: 0 0 auto
+  width: 1.9em
+  height: 1.9em
+  margin: -0.35em 0
+  object-fit: contain
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.45))
 .results__place
   margin: 0
   color: var(--bc-on-soft)

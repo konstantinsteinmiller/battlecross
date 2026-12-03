@@ -100,9 +100,13 @@ const MODULES: Record<string, string> = {
   'gfx/arenaWaveProps.ts': 'audited: the colosseum war chariot, wheel, horse, leg, bomb, catapult, arm and stone',
   'gfx/assaultProps.ts': 'audited: the besieged gate tower, rubble, palisade, cave mouth, catapult, arm, lever, ram, log and banner',
   'gfx/siegeProps.ts':'audited: the siege\'s gate, bell, platforms, stands, ballista, ram and fire',
+  'gfx/chaseProps.ts': 'the wagon chase's arrows in flight (#260): a shaft that runs through its own fletching, as on a real arrow, only ever seen flying',
   'gfx/descentProps.ts': 'the descent ground: loose rocks that are separate bodies, and flat painted decals laid in polygon-offset layers',
   'gfx/roadProps.ts': 'not audited yet (open item): the stretched first level\'s purse (a bag with coins spilled round it and one set on its top), the bait coins and the cart across the road are separate bodies on the ground',
+  'gfx/rideProps.ts': 'not audited yet (open item): the Hollows cart run: its rails and car are separate bodies on the ground (the car is the one the Undercroft rides)',
   'gfx/undercroftProps.ts': 'not audited yet (open item): the Undercroft\'s rails, barrels, braziers and cart are separate bodies on the ground',
+  'gfx/undercroftStory.ts': 'not audited yet (open item): the Undercroft story props (#254): its purses, the chalk (flat decals in polygon offset), the branded crates, the winch and the card table are separate bodies',
+  'gfx/marks.ts': 'the shared marks (#254: red hand, sun, anvil, crowned face): thin reliefs laid on a surface; audited where they are worn, as part of each set piece',
   'gfx/townView.ts': 'composes houses and props it does not shape (audited as built)',
   'gfx/archKit.ts': 'the building mesher itself',
   'gfx/townAnimals.ts': 'animated rigs (zfight covers every pose)',
@@ -110,7 +114,8 @@ const MODULES: Record<string, string> = {
   'gfx/rigs/creatures.ts': 'animated rigs',
   'gfx/rigs/handProps.ts': 'held by animated rigs',
   'gfx/rigs/humanoid.ts': 'animated rigs',
-  'gfx/rigs/index.ts': 'animated rigs'
+  'gfx/rigs/index.ts': 'animated rigs',
+  'gfx/rigs/wounds.ts': 'a spear and a knife stuck into an animated rig (#255): meant to go into the body'
 }
 
 describe('poke-through: no part of a prop shows through another', () => {

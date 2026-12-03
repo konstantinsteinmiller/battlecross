@@ -216,6 +216,7 @@ export const buildRelief = (c: ReliefCtx): Float32Array => {
     const k = kind[j * w + i]
     return k === K_WATER || k === K_BRIDGE || k === K_FORD
   }
+  const onDais = (ci: number, cj: number): boolean => !!c.dais && Math.hypot(ci * CELL - c.dais.x, cj * CELL - c.dais.z) < c.dais.rim + 2 * CELL
   const cornerOf = (ci: number, cj: number): number => Math.max(0, Math.min(H1 - 1, cj)) * W1 + Math.max(0, Math.min(W1 - 1, ci))
   for (const r of c.rivers) {
     // The band of corners the river and its banks touch, column by column.
@@ -239,7 +240,8 @@ export const buildRelief = (c: ReliefCtx): Float32Array => {
         if (cj < 0 || cj >= H1) continue
         const k = cj * W1 + ci
         const out = cj < a ? a - cj : cj > b ? cj - b : 0
-        if (out === 0) { H[k] = lr; pinned[k] = 1 } else if (!pinned[k]) H[k] = lr + (H[k]! - lr) * smooth(0, 5.5, out)
+        // (A finale's dais keeps its height: a river that passes close below the hall's rim does not drag it into the valley.)
+        if (out === 0) { H[k] = lr; pinned[k] = 1 } else if (!pinned[k] && !onDais(ci, cj)) H[k] = lr + (H[k]! - lr) * smooth(0, 5.5, out)
       }
     }
   }
@@ -354,14 +356,16 @@ export const buildRelief = (c: ReliefCtx): Float32Array => {
     }
     groups++
   }
-  for (let g = 0; g < groups; g++) {
-    const set = new Set<number>()
-    for (let q = 0; q < padCells.length; q++) {
-      if (group[q] !== g) continue
-      const i = padCells[q]! % w
-      const j = (padCells[q]! - i) / w
-      for (const k of [j * W1 + i, j * W1 + i + 1, (j + 1) * W1 + i, (j + 1) * W1 + i + 1]) set.add(k)
-    }
+  const sets: Array<Set<number>> = Array.from({ length: groups }, () => new Set<number>())
+  for (let q = 0; q < padCells.length; q++) {
+    const i = padCells[q]! % w
+    const j = (padCells[q]! - i) / w
+    for (const k of [j * W1 + i, j * W1 + i + 1, (j + 1) * W1 + i, (j + 1) * W1 + i + 1]) sets[group[q]!]!.add(k)
+  }
+  // The floors already held by water first: a free floor nearby is then set within reach of them.
+  const held = (set: Set<number>): boolean => { for (const k of set) if (pinned[k]) return true; return false }
+  const order = [...sets.filter(held), ...sets.filter(x => !held(x))]
+  for (const set of order) {
     let m = 0
     let n0 = 0
     let mp = 0
@@ -387,7 +391,8 @@ export const buildRelief = (c: ReliefCtx): Float32Array => {
           hi = Math.min(hi, H[nk]! + d * SLOPE * 0.98)
         }
       }
-      if (lo <= hi) lv = Math.max(lo, Math.min(hi, lv))
+      // (Held between two floors too far apart to reach both: half-way, the least steep it can be.)
+      lv = lo <= hi ? Math.max(lo, Math.min(hi, lv)) : (lo + hi) / 2
     }
     for (const k of set) if (!pinned[k]) { H[k] = lv; pinned[k] = 1 }
   }

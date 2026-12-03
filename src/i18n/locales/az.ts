@@ -252,6 +252,10 @@ export default {
     continue: 'Davam'
   },
   hud: {
+    equipHint: "Yeni təchizatını geyin: çantan buradan açılır!",
+    equipHintLater: "Yeni təchizatın {level}-ci səviyyədən uyğundur: çantan buradan açılır!",
+    camps: { hollows: "Qoblin düşərgələri", any: "Düşmən düşərgələri" },
+    bagKey: "və ya {key} düyməsini bas",
     level: 'Səv {n}',
     health: 'Can: {n} / {max}',
     mana: 'Mana: {n} / {max}',
@@ -357,6 +361,8 @@ export default {
     chi: 'Çi'
   },
   toast: {
+    bossJoins: "{boss} döyüşə qoşulur!",
+    bossPhase: "{boss} daha da qəzəblənir! Mərhələ {n}",
     cageLocked: 'Kilidlidir. Açar bu yerdə haradasa olmalıdır.',
     cageKey: 'Açar! Yəqin ki, qəfəsi açır.',
     gateKey: 'Gümüş açar! Yəqin ki, darvazanı açır.',
@@ -468,8 +474,16 @@ export default {
   },
   wanted: { title: "Axtarılır" },
   tricks: { pot: "Aşpazın qazanı dəstəni sağaldır. Əvvəlcə aşpazı susdur!", lever: "Qol! Onu çək, qayalar dəstənin üstünə yuvarlansın.", gallery: "Sapançılar iskelədə, əlçatmazdır! Onları endirmək üçün ip dirəyini kəs." },
-  under: { goal: { corridor: "Tuneli izlə və manqalları yandır.", ride: "Ön vaqona min və «Min» düyməsini bas!", cart: "Möhkəm tut! Növbəti strelkada yolu seçmək üçün sola və ya sağa əyil, çəlləklərin və boşluqların üstündən tullan.", stash: "Qaçaqmalçıların gizlətməsi. Təzyiq lövhəsinə diqqət!", thieves: "Oğrular! Gizlətdikləri yeri geri istəyirlər. Onları qov!", warden: "Qazıcı Köstəbək! Buruqlardan yayın, daş qəfəsə düşmə və yerdən çıxanda vur.", done: "Çıxış açıqdır." }, ride: "Min", toast: { drop: "Qəfəsin döşəməsi çökür: ikinci lyuk!", purse: "Qaçaqmalçıların kisəsi: +{gold} qızıl", out: "Tunel Sanfordun dəmirçixanasının altından çıxır." } },
+  under: { hop: "Atıl", hopStop: "Qarşıda çəllək var! Üstündən atıl!", goal: { corridor: "Tuneli izlə və manqalları yandır.", ride: "Ön vaqona min və «Min» düyməsini bas!", cart: "Möhkəm tut! Növbəti strelkada yolu seçmək üçün sola və ya sağa əyil, çəlləklərin və boşluqların üstündən tullan.", stash: "Qaçaqmalçıların gizlətməsi. Təzyiq lövhəsinə diqqət!", thieves: "Oğrular! Gizlətdikləri yeri geri istəyirlər. Onları qov!", warden: "Qazıcı Köstəbək! Buruqlardan yayın, daş qəfəsə düşmə və yerdən çıxanda vur.", done: "Çıxış açıqdır." }, ride: "Min", toast: { drop: "Qəfəsin döşəməsi çökür: ikinci lyuk!", purse: "Qaçaqmalçıların kisəsi: +{gold} qızıl", out: "Tunel Sanfordun dəmirçixanasının altından çıxır." } },
   tusker: { hint: "Tuskerin hücumunu çürük sütuna yönəlt!", crash: "Tavan Kralın üstünə çökür!" },
+  chase: {
+    title: "Yolda quldurlar!",
+    later: "…sonra",
+    mule: "Qatır",
+    foes: "{total} quldurdan {n} yerə sərildi",
+    hint: { tap: "Atəş üçün bir quldura klik et!", tapTouch: "Atəş üçün bir quldura toxun!", next: "Növbəti quldura klik et!", nextTouch: "Növbəti quldura toxun!", ground: "Qatır yıxıldı! Onları dəf et!" },
+    toast: { reward: "Tacirin təşəkkürü: {gold} qızıl", mule: "Quldurlar qatırı yıxdı!" }
+  },
   assault: {
     title: 'Mağaralar qapısının mühasirəsi',
     skipCut: 'Kəsmə səhnəni keç',
@@ -509,6 +523,7 @@ export default {
   },
 
   goal: {
+    camp: { hollows: "Növbəti qoblin düşərgəsini məğlub et", any: "Növbəti düşmən düşərgəsini məğlub et" },
     dummy: 'Məşq dummisini yıx',
     clear: 'Təmizlə: {place}',
     boss: 'Məğlub et: {foe}',
@@ -651,7 +666,7 @@ export default {
       bay: 'Taciri Körfəzi'
     },
     walkTouch: 'Getmək üçün xəritəyə toxun və ya coystikla idarə et',
-    walkMouse: 'Getmək üçün xəritəyə klik et və ya WASD ilə idarə et'
+    walkMouse: 'Getmək üçün xəritəyə klik et və ya {keys} ilə idarə et'
   },
   encounter: {
     kicker: 'Yolda',
@@ -3864,6 +3879,7 @@ export default {
     herbCount: '{plant}: {n}'
   },
   shop: {
+    sale: "Hər şeyə {pct}% endirim!",
     buy: 'Al',
     sell: 'Sat',
     owned: 'Səndə var',
@@ -3932,6 +3948,9 @@ export default {
     circle: 'Efir Dairəsi'
   },
   npc: {
+    weaponyLandfill: { name: "Weapony Landfill", talk: "Yalnız sehrli silahlar, qırx faiz ucuz. Qoblinlərin onsuz da işinə yaramırdı." },
+    caravanGuard: { name: "Karvan keşikçisi" },
+    woodsTrader: { name: "Səyyar tacir" },
     'mysteriousWanderer': { 'name': "Sirli səyyah" },
     'fairPip': { 'name': "Pip" },
     'fairBess': { 'name': "Qoca Bess" },
@@ -4932,6 +4951,7 @@ export default {
         '1': 'Səni əvvəl görməmişdim. Yolu təmizləyən sənsən?',
         '2': 'Bram. Dəmirçixana məndədir. Qılınc lazımsa, mənə gəl.'
       },
+      tunnel: { '1': "Dəmirxanamın altında tunel? Mən o taqqıltını körüyümdən bilirdim." },
       kingDead: {
         '1': 'Qoblin Kralı ölüb, eşitdim. Onun üçün darıxacağımı deyə bilmərəm.'
       },
@@ -5253,6 +5273,13 @@ export default {
       bye: {
         '1': 'Çöldə özünə fikir ver.'
       }
+    },
+    weaponyLandfill: {
+      hello: { '1': "Ooo, salam! Weapony Landfill, bu ətrafın ən yaxşı köhnə-külə alverçisi.", '2': "Yalnız sehrli silahlar, hər döyüş tərzinə bir dənə, bir də qalxan. Hamısı qırx faiz ucuz!" },
+      again: { '1': "Yenə gəldin? Hələ də qırx faiz endirim, hələ də hamısı sehrli." },
+      trade: { '1': "Seç. Qırx faiz aşağı, bazarlıqsız." },
+      shopBack: { '1': "Yaxşı seçim! İndi geyin. Çantada heç bir faydası yoxdur." },
+      bye: { '1': "Qoblinlərdən ehtiyatlı ol. Buradakıların demək olar hamısı bir vaxt onların idi." }
     },
     goblinTrader: {
       hello: {
@@ -6312,10 +6339,12 @@ export default {
       }
     },
     bark: {
+      caravanGuard: { raiders: { 1: "Quldurlar… şimala…" } },
+      woodsTrader: { hopOn: { 1: "Quldurlar, min!" }, thanks: { 1: "Həyatımı, arabamı və qatırımı xilas etdin! Al, üstümdə olan hamısı budur." } },
       hero: { cage: { 1: 'Kimsə kömək üçün qışqırır?' }, hunt: { 1: 'O vəhşini başqa biri də ovlayır.' }, levelUp: { 1: 'Güclənmişəm!' }, king: { 1: "Goblin Kralı burada hardasa gizlənməlidir!" }, gnomes: { 1: "Bəlkə üsyançı gnomlardan bəzilərinə kömək edə bilərəm." }, introLeave: { 1: "Məni rahat burax!" }, introHit: { 1: "Aaargh!" } },
-      trainerPyro: { help: { 1: 'Kömək, kimsə!' }, clean: { 1: "Cızıq belə yoxdur! Öyünən." } },
-      sbMasterSoulwarden: { help: { 1: 'Bizi qaçırdılar!' }, hit: { 1: "Ay! Çəlləklərə diqqət!" } },
-      sbMasterIronmonk: { help: { 1: 'Canavarlar! Kömək!' }, cart: { 1: "Bərk yapış!" } },
+      trainerPyro: { help: { 1: 'Kömək, kimsə!' }, clean: { 1: "Cızıq belə yoxdur! Öyünən." }, tally: { 1: "Sayma cizgiləri. Karvanları sayırmışlar." }, crown: { 1: "Tac! Deməli, quldurlar Qoblin Kralına tabedir." } },
+      sbMasterSoulwarden: { help: { 1: 'Bizi qaçırdılar!' }, hit: { 1: "Ay! Çəlləklərə diqqət!" }, trapdoor: { 1: "Arabanın altında gizli qapı. Deməli, bizi belə tutublar." } },
+      sbMasterIronmonk: { help: { 1: 'Canavarlar! Kömək!' }, cart: { 1: "Bərk yapış!" }, hoard: { 1: "Oğurladıqları hər şey bura, aşağı düşür." } },
       sbMasterAether: { fight: { 1: 'Mənimlə döyüş, Kabus!' } },
       sbMasterBeastcaller: { introHelp: { 1: "Narahat olma, kəndli, mən bu canavarı məğlub edəcəyəm!" }, introSure: { 1: "Arxayın ol!" } },
       sphinx: {
@@ -6392,7 +6421,8 @@ export default {
         },
         road: { '1': 'Bizi tapdın! İblislər bizi Sanford yolunda tutdular. Qala Keçidinə gedirik: bizi qalada axtar.' },
         next: { '1': 'Sunforddakı Mara bizi xilas etdiyinə görə səni mükafatlandıracaq. Qoblin Kralı da dayandırılmalıdır. Seçim səninkidir.' },
-        wanted: { 1: "Bax, Goblin Kralının başına mükafat qoyulub! Onu yıxan xəzinəsini götürür." }, under: { 1: "Fənərdarsız çıxa bilmərik. Gəl!" }, won: { 1: "Sanford düz üstümüzdədir. Afərin, qəhrəman!" }
+        wanted: { 1: "Bax, Goblin Kralının başına mükafat qoyulub! Onu yıxan xəzinəsini götürür." }, under: { 1: "Fənərdarsız çıxa bilmərik. Gəl!" }, fear: { 1: "Bunu cızıb pozublar. Nə olursa olsun, ondan qorxurlar." }, won: { 1: "Sanford düz üstümüzdədir. Afərin, qəhrəman!" },
+        learn: { 1: "Haydı, pulsuz bacarığını istənilən birimizdən öyrən. Sonra yola davam edə bilərik." }, leave: { 1: "Gəl bu yeri tərk edək!" }
       },
       sfShadow: {
         road: { '1': 'Nəhayət kimsə gəldi. Qala Keçidinə yollanırıq. Bizi qalada axtar.' }
@@ -7731,6 +7761,7 @@ export default {
     hydraSpawn: 'Hidra törəməsi'
   },
   results: {
+    retryBoss: "Bossu yenidən sına",
     trainer: 'Müəllimə get',
     spend: 'Xalları xərclə ({n})',
     careful: 'Ehtiyatlı qələbə ×{mult}',

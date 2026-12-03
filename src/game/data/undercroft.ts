@@ -48,6 +48,10 @@ export const BRAKE_LEN = 15
 export const BOARD_S = 1.15
 export const HOP_S = 0.85
 export const HOP_GAP = 1.1
+/** #playtest-weakspots #6: the first barrels the train runs into cost nothing (it still stumbles), and the hop lesson stops the
+ *  world this far (m, rim to rim) short of the first barrel in the hero's lane. */
+export const FREE_HITS = 2
+export const HOP_LESSON_AHEAD = 1.4
 export const ALIGHT_S = 0.8
 /** The hero may climb in when this near the front cart (m). */
 export const RIDE_R = 4.2
@@ -68,6 +72,9 @@ export const BRAZIER_R = 6
 export const stashGold = (level: number, k: number): number => Math.round((70 + level * 16) * (k === 2 ? 2.4 : 1 + k * 0.3))
 /** The pressure plate's drop: a share of the hero's health, and the warning (s). */
 export const PLATE_HIT = 0.12
+
+/** A loot bay's purse beside the rails (#254), grabbed from the train in the lane beside it: six on a ride. */
+export const bayGold = (level: number): number => Math.round(18 + level * 5)
 
 /** The smugglers' purse paid at the end, and the experience (a share of the level's bar). */
 export const underPurse = (level: number): number => 220 + level * 55

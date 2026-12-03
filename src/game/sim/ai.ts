@@ -2,6 +2,7 @@ import { ENEMY_BY_ID, MINIONS, type Fleeting } from '../data/enemies'
 import { hasLineOfSight } from './grid'
 import { abilityReady, startAbility } from './abilities'
 import { setArena, stepBoss } from './bosses'
+import { bossTeleLive } from './bosses/kit'
 import { face, inAttackRange, setGoal, startAttack, stop, stride, walk } from './actors'
 import { applyStatus, dealDamage, isControlled, wakeGroup } from './combat'
 import { SIDE_AGGRO, SIDE_LEASH } from './interact'
@@ -12,6 +13,7 @@ import { isSpirit } from './spawn'
 import { SPIRIT_DECAY_PER_SEC } from '../data/relics'
 import { siegeTarget } from './siege'
 import { stepFrenzy } from './frenzy'
+import { riding } from './hollowsRide'
 
 /**
  * ─── Who does what ───────────────────────────────────────────────────────────
@@ -101,7 +103,8 @@ export const stepEnemy = (sim: Sim, u: Unit, dt: number): void => {
     // Asleep: wake when the hero is seen. A silent hero gets closer first.
     if (!hero.alive || hasStatus(hero, 'stealth') || hero.truce) return
     // A side pack keeps to its corner: it notices only who walks up to it.
-    const aggro = u.group >= SIDE_GROUP ? Math.min(def.aggro, SIDE_AGGRO) : def.aggro
+    const cap = sim.groupById(u.group)?.wakeR
+    const aggro = Math.min(u.group >= SIDE_GROUP ? Math.min(def.aggro, SIDE_AGGRO) : def.aggro, cap ?? Infinity)
     const reach = aggro * (1 - Math.min(0.6, hero.s.mods.stealthy ?? 0))
     const d = Math.hypot(hero.x - u.x, hero.z - u.z)
     if (d < reach && hasLineOfSight(sim.grid, u.x, u.z, hero.x, hero.z)) wakeGroup(sim, u)
@@ -155,7 +158,8 @@ export const stepEnemy = (sim: Sim, u: Unit, dt: number): void => {
     return
   }
 
-  if (u.aiT <= 0) {
+  // (A boss waits for his own last warning to land before the next: #playtest-weakspots #2.)
+  if (u.aiT <= 0 && !bossTeleLive(sim, u)) {
     for (let i = 0; i < def.abilities.length; i++) {
       const a = def.abilities[i]!
       if (!abilityReady(sim, u, a, i, tgt)) continue
@@ -273,7 +277,8 @@ export const stepAlly = (sim: Sim, u: Unit, dt: number): void => {
       const slot = (u.id * 2.39996) % (Math.PI * 2)
       setGoal(sim, u, hero.x + Math.cos(slot) * 2, hero.z + Math.sin(slot) * 2)
     }
-    walk(sim, u, dt, dh > 9 ? 1.6 : 1)
+    // (Left behind by the Hollows' cart, they run after it at their own pace: they fall behind, and come back in at its stop.)
+    walk(sim, u, dt, dh > 9 && !riding(sim) ? 1.6 : 1)
     u.anim = 'walk'
   } else {
     stop(u)

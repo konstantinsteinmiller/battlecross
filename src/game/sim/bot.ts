@@ -1,4 +1,5 @@
 import { gateGoal } from './gate'
+import { boardRide, rideStation, riding } from './hollowsRide'
 import { CART_HALF_Z } from '../data/altTutorial'
 import { startAttrs, ATTRS, type Attr, type AttrBlock } from '../data/attributes'
 import { POINTS_PER_LEVEL } from '../data/attributes'
@@ -178,6 +179,8 @@ export const botThink = (sim: Sim, explore = false): void => {
     if (c && c.state === 'closed' && h.order.kind === 'none' && !u.action) orderOpen(sim, c.id)
     return
   }
+  // In the Hollows' cart (#playtest-weakspots): nothing to do but ride.
+  if (riding(sim)) return
   if (u.hp < u.s.maxHp * 0.4) usePotion(sim)
   if (dodge(sim)) return
   if (h.manaPotions > 0 && h.manaPotionCd <= 0 && u.mana < u.s.maxMana * 0.25) useManaPotion(sim)
@@ -214,6 +217,14 @@ export const botThink = (sim: Sim, explore = false): void => {
       const cx = cart.x
       const cz = cart.z + CART_HALF_Z + 0.45
       if (Math.hypot(cx - u.x, cz - u.z) > 0.6 && (h.order.kind !== 'move' || Math.hypot(h.order.x - cx, h.order.z - cz) > 0.3)) orderMove(sim, cx, cz)
+      return
+    }
+    // The Hollows' King is reached by the cart, as a player does: to its side, and in.
+    const st = next?.finale ? rideStation(sim) : null
+    if (next && st && Math.hypot(u.x - next.x, u.z - next.z) > Math.hypot(st.x - next.x, st.z - next.z) - 2) {
+      if (boardRide(sim)) return
+      const bx = st.x + 1.7
+      if (Math.hypot(bx - u.x, st.z - u.z) > 0.5 && (h.order.kind !== 'move' || Math.hypot(h.order.x - bx, h.order.z - st.z) > 0.3)) orderMove(sim, bx, st.z)
       return
     }
     if (next && (h.order.kind !== 'move' || Math.hypot(h.order.x - next.x, h.order.z - next.z) > 1)) orderMove(sim, next.x, next.z)

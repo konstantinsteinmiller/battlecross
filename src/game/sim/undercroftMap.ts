@@ -53,6 +53,12 @@ export interface UnderLayout {
   peek: { from: { x: number; z: number }; dive: { x: number; z: number }; trail: { x: number; z: number } }
   /** The way out, past the arena's far wall. */
   exit: { x: number; z: number }
+  /** The gang's unfinished card game (#254): its table by the corridor's east wall, north of the fourth brazier, beside the moles. */
+  game: { x: number; z: number }
+  /** The smith's winch at the way out (#254): its rope runs up through a hatch toward Sunford's smithy. */
+  winch: { x: number; z: number }
+  /** The crates against the stash's walls, the smith's anvil burnt into each (#254): walked round. */
+  crates: Array<{ x: number; z: number; a: number }>
 }
 
 const layoutOf = (): UnderLayout => {
@@ -75,6 +81,13 @@ const layoutOf = (): UnderLayout => {
     warden: { x: mid(11), z: mid(ROOMS.warden.j0 + 4) },
     pillars: [[5, 10], [17, 10], [5, 18], [17, 18]].map(([i, j]) => ({ x: mid(i!), z: mid(j!) })),
     exit: { x: mid(11), z: mid(ROOMS.warden.j0 + 1) },
+    game: { x: mid(ROOMS.corridor.i1 - 1), z: mid(ROOMS.corridor.j1 - 28) },
+    winch: { x: mid(14), z: mid(ROOMS.warden.j0 + 1) },
+    crates: [
+      { x: mid(ROOMS.stash.i0) + 0.1, z: mid(ROOMS.stash.j0 + 8), a: 0.08 },
+      { x: mid(ROOMS.stash.i0) + 0.1, z: mid(ROOMS.stash.j0 + 10), a: -0.1 },
+      { x: mid(ROOMS.stash.i1) - 0.1, z: mid(ROOMS.stash.j0 + 9), a: 0.12 }
+    ],
     peek: {
       from: { x: mid(ROOMS.entry.i1 + 1), z: mid(ROOMS.entry.j0 + 6) },
       dive: { x: mid(11), z: mid(ROOMS.entry.j0 + 4) },

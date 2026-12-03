@@ -8,11 +8,15 @@ import type { HerbState, PieceState } from './herbs'
 import type { OreState } from './ores'
 import type { CageKeyState, CaptiveState } from './cages'
 import type { RebelState } from './rebels'
+import { settleRide, type RideState } from './hollowsRide'
 import type { CaravanState } from './caravan'
 import type { GateState } from './gate'
 import type { CampState } from './camp'
 import type { TrickState } from './tricks'
 import type { CartState, PurseState } from './corridor'
+import type { FallenState } from './fallen'
+import type { DigState } from './digging'
+import type { MuleState } from './roadStory'
 import { frenzyOf, setFrenzyOf, type FrenzyState } from './frenzy'
 
 /**
@@ -93,6 +97,14 @@ export interface SimSnapshot {
   /** The stretched first level's road: the purse (taken or not) and the cart (shut, sliding, aside). */
   purses?: PurseState[]
   cart?: CartState | null
+  /** The robbed caravan's dying guard (#255): waiting, his last words, or fallen back. */
+  fallen?: FallenState | null
+  /** The ground giving under the first level's road (#254): where, and whether it has. */
+  dig?: DigState | null
+  /** The caravan's mule (#254): whether it has brayed. */
+  mule?: MuleState | null
+  /** The Hollows' cart run to the King (#playtest-weakspots): waiting, or where it stopped. */
+  ride?: RideState | null
   /** The Hollows' set fights (the cook's pot, the lane, the gallery, the false floor): what has been told, cut or fallen. */
   tricks?: TrickState | null
   /** The ground that is laid for the whole visit (the Brood Mother's webs, an invaded zone's scars), in the order it was laid: where its next tick stands. */
@@ -180,7 +192,11 @@ export const snapshotSim = (sim: Sim, base: SimBaseline): SimSnapshot => {
     camp: plain(sim.camp),
     purses: plain(sim.purses),
     cart: plain(sim.cart),
+    fallen: plain(sim.fallen),
+    dig: plain(sim.dig),
+    mule: plain(sim.mule),
     tricks: plain(sim.tricks),
+    ride: plain(sim.ride),
     frenzy: sim.units.flatMap(u => { const f = frenzyOf(u); return f ? [[u.id, { ...f }] as [number, FrenzyState]] : [] }),
     ground: sim.fields.filter(permanent).map(f => ({ t: f.t, next: f.next })),
     pieces: plain(sim.pieces),
@@ -240,7 +256,11 @@ export const restoreSim = (sim: Sim, base: SimBaseline, s: SimSnapshot): boolean
   if (s.camp !== undefined) sim.camp = plain(s.camp)
   if (s.purses) sim.purses = plain(s.purses)
   if (s.cart !== undefined) sim.cart = plain(s.cart)
+  if (s.fallen !== undefined) sim.fallen = plain(s.fallen)
+  if (s.dig !== undefined) sim.dig = plain(s.dig)
+  if (s.mule !== undefined) sim.mule = plain(s.mule)
   if (s.tricks !== undefined) sim.tricks = plain(s.tricks)
+  if (s.ride !== undefined) { sim.ride = plain(s.ride); settleRide(sim) }
   for (const [id, f] of s.frenzy ?? []) { const u = sim.get(id); if (u) setFrenzyOf(u, { ...f }) }
   if (s.ground) {
     const laid = sim.fields.filter(permanent)

@@ -52,6 +52,11 @@ export type DressKind =
   | 'wheel' | 'spikes'
   // The stretched first level's road after the ambush: two broken wheels propped on a snapped axle, in the way (one cell).
   | 'wheelHeap'
+  // What fell off the robbed caravan's wagons as they fled up that road (#255): a grain sack, a few nuggets of coal (walked over).
+  | 'grainSack' | 'coal'
+  // Something digging under the road (#254): a line of fresh earth mounds toward the camp, the last one burst open (walked over).
+  | 'digMound' | 'digBurst'
+  | 'roadSign' | 'warnPost' | 'pennant' | 'guardCloak' | 'trophyHelm' | 'trophyPennant'
 
 export interface DressPlan {
   kind: DressKind
@@ -74,7 +79,10 @@ export const DRESS_FOOT: Readonly<Record<DressKind, readonly [number, number]>> 
   floe: [0, 0],
   pylon: [1, 1], gateTower: [0, 0], warBanner: [1, 1], shard: [0, 0],
   ruin: [1, 1], scar: [0, 0],
-  wagon: [2, 3], wheel: [0, 0], spikes: [0, 0], wheelHeap: [1, 1]
+  wagon: [2, 3], wheel: [0, 0], spikes: [0, 0], wheelHeap: [1, 1],
+  grainSack: [0, 0], coal: [0, 0],
+  digMound: [0, 0], digBurst: [0, 0],
+  roadSign: [1, 1], warnPost: [1, 1], pennant: [0, 0], guardCloak: [0, 0], trophyHelm: [0, 0], trophyPennant: [0, 0]
 }
 
 /**
@@ -93,7 +101,10 @@ export const DRESS_ROLE: Readonly<Record<DressKind, 'solid' | 'walk'>> = {
   floe: 'walk',
   pylon: 'solid', gateTower: 'solid', warBanner: 'solid', shard: 'solid',
   ruin: 'solid', scar: 'walk',
-  wagon: 'solid', wheel: 'walk', spikes: 'walk', wheelHeap: 'solid'
+  wagon: 'solid', wheel: 'walk', spikes: 'walk', wheelHeap: 'solid',
+  grainSack: 'walk', coal: 'walk',
+  digMound: 'walk', digBurst: 'walk',
+  roadSign: 'solid', warnPost: 'solid', pennant: 'walk', guardCloak: 'walk', trophyHelm: 'walk', trophyPennant: 'walk'
 }
 
 /** Tall pieces: never just in front of (down-screen of) a chest or a side place. */
@@ -122,11 +133,14 @@ export interface Dresser {
    * a quarter when `a` is), `clear` cells off the road. False (and nothing
    * changed) where it does not fit or would cut anything off.
    */
-  stand(kind: DressKind, i0: number, j0: number, a: number, o?: { clear?: number; byPack?: boolean }): boolean
+  stand(kind: DressKind, i0: number, j0: number, a: number, o?: { clear?: number; byPack?: boolean; verge?: boolean }): boolean
   /** A piece that blocks nothing (or stands in rock), as it is. */
   lay(kind: DressKind, x: number, z: number, a: number): void
   /** Is the cell open ground a piece could stand on? */
-  free(i: number, j: number, clear?: number, byPack?: boolean): boolean
+  free(i: number, j: number, clear?: number, byPack?: boolean, verge?: boolean): boolean
+  /** Count again what can be walked to, after the grid changed outside the dresser (a fence cut, a gate): its later pieces are
+   *  judged against the level as it is now. */
+  settle(): void
 }
 
 export const makeDresser = (c: DressCtx): Dresser => {
@@ -138,9 +152,8 @@ export const makeDresser = (c: DressCtx): Dresser => {
   const startK = c.start.j * w + c.start.i
   const anySealed = sealed.some(v => v > 0)
   /** How many cells can be walked to from the start, as the pathfinder walks (no cut corners). */
-  const reach = (doorsOpen: boolean): number => {
+  const reach = (doorsOpen: boolean, seen = new Uint8Array(w * h)): number => {
     if (!walk(startK, doorsOpen)) return 0
-    const seen = new Uint8Array(w * h)
     let head = 0
     let tail = 0
     queue[tail++] = startK
@@ -165,14 +178,21 @@ export const makeDresser = (c: DressCtx): Dresser => {
     }
     return tail
   }
-  let shut = reach(false)
-  let open = anySealed ? reach(true) : shut
-  const free = (i: number, j: number, clear = 1, byPack = false): boolean => {
+  // What can be walked to from the start, doors shut and open (a piece on ground nobody reaches yet, past the cart across the
+  // road, say, takes nothing from anyone: only the reached cells it covers are counted against it).
+  let seenShut = new Uint8Array(w * h)
+  let seenOpen = seenShut
+  let shut = reach(false, seenShut)
+  let open = shut
+  if (anySealed) { seenOpen = new Uint8Array(w * h); open = reach(true, seenOpen) }
+  /** `verge`: the road's own outer cell may be stood on (a signpost at the roadside), never one of its middle ones. */
+  const free = (i: number, j: number, clear = 1, byPack = false, verge = false): boolean => {
     if (i < 3 || j < 3 || i >= w - 3 || j >= h - 3) return false
     const k = j * w + i
-    if (solid[k] || kind[k] !== K_GROUND || sealed[k] || trail[k]) return false
+    if (solid[k] || kind[k] !== K_GROUND || sealed[k]) return false
+    if (trail[k] && !(verge && (!trail[k - 1] || !trail[k + 1]) && (!trail[k - w] || !trail[k + w]))) return false
     if (Math.abs(i - c.start.i) <= 2 && Math.abs(j - c.start.j) <= 2) return false
-    for (let dj = -clear; dj <= clear; dj++) for (let di = -clear; di <= clear; di++) if (trail[(j + dj) * w + i + di]) return false
+    if (!verge) for (let dj = -clear; dj <= clear; dj++) for (let di = -clear; di <= clear; di++) if (trail[(j + dj) * w + i + di]) return false
     // Off a ledge's edge and its ramp (a pad would level the step away), and
     // a cell back from the water's bank.
     for (let dj = -2; dj <= 2; dj++) for (let di = -2; di <= 2; di++) {
@@ -193,7 +213,7 @@ export const makeDresser = (c: DressCtx): Dresser => {
     const cells: number[] = []
     for (let j = j0; j < j0 + fd; j++) {
       for (let i = i0; i < i0 + fw; i++) {
-        if (!free(i, j, o.clear ?? 1, o.byPack)) return false
+        if (!free(i, j, o.clear ?? 1, o.byPack, o.verge)) return false
         cells.push(j * w + i)
       }
     }
@@ -208,19 +228,32 @@ export const makeDresser = (c: DressCtx): Dresser => {
     // The transaction: block, walk again, and take it back if anything else fell out of reach.
     const was = cells.map(k => kind[k]!)
     for (const k of cells) kind[k] = K_BLOCK
-    const s = reach(false)
-    const op = anySealed ? reach(true) : s
-    if (s !== shut - cells.length || op !== open - cells.length) {
+    const ns = new Uint8Array(w * h)
+    const s = reach(false, ns)
+    const no = anySealed ? new Uint8Array(w * h) : ns
+    const op = anySealed ? reach(true, no) : s
+    const lostShut = cells.filter(k => seenShut[k]).length
+    const lostOpen = cells.filter(k => seenOpen[k]).length
+    if (s !== shut - lostShut || op !== open - lostOpen) {
       cells.forEach((k, q) => { kind[k] = was[q]! })
       return false
     }
     shut = s
     open = op
+    seenShut = ns
+    seenOpen = no
     pieces.push({ kind: kd, x, z, a, cells })
     return true
   }
   const lay: Dresser['lay'] = (kd, x, z, a) => { pieces.push({ kind: kd, x, z, a, cells: [] }) }
-  return { pieces, stand, lay, free }
+  const settle = (): void => {
+    seenShut = new Uint8Array(w * h)
+    shut = reach(false, seenShut)
+    seenOpen = seenShut
+    open = shut
+    if (anySealed) { seenOpen = new Uint8Array(w * h); open = reach(true, seenOpen) }
+  }
+  return { pieces, stand, lay, free, settle }
 }
 
 // ─── What each place is dressed with ─────────────────────────────────────────
@@ -271,19 +304,19 @@ export const dressPlace = (d: Dresser, c: PlaceCtx): void => {
         const den = k > 0 && k < n
         if (den && !round(k, 0.35, 0.55, 16, (i, j) => d.stand('fire', i, j, 0, { clear: 0, byPack: true }))) round(k, 0.15, 0.8, 40, (i, j) => d.stand('fire', i, j, 0, { clear: 0, byPack: true }))
         const beds = k === 0 ? 0 : k === n ? 1 : 2 + Math.floor(rng() * 2)
-        for (let q = 0; q < beds; q++) {
-          round(k, 0.7, 0.95, 14, (i, j, a) => {
-            // Along the wall: its length runs round the hollow.
-            const turn = Math.abs(Math.cos(a)) > Math.abs(Math.sin(a)) ? 0 : QUARTER
-            if (!d.stand('bed', i, j, turn)) return false
-            const b = d.pieces[d.pieces.length - 1]!
-            // The club lies by the bed, on the side toward the middle.
-            const ox = Math.sign(p.i - i) * (turn ? 0 : 1)
-            const oz = Math.sign(p.j - j) * (turn ? 1 : 0)
-            d.lay('club', b.x + ox * 1.05, b.z + oz * 1.05, rng() * Math.PI * 2)
-            return true
-          })
+        const bed = (i: number, j: number, a: number): boolean => {
+          // Along the wall: its length runs round the hollow.
+          const turn = Math.abs(Math.cos(a)) > Math.abs(Math.sin(a)) ? 0 : QUARTER
+          if (!d.stand('bed', i, j, turn)) return false
+          const b = d.pieces[d.pieces.length - 1]!
+          // The club lies by the bed, on the side toward the middle.
+          const ox = Math.sign(p.i - i) * (turn ? 0 : 1)
+          const oz = Math.sign(p.j - j) * (turn ? 1 : 0)
+          d.lay('club', b.x + ox * 1.05, b.z + oz * 1.05, rng() * Math.PI * 2)
+          return true
         }
+        // (Then a wider ring, when side ways cut through the wall: the Hollows' rooms, #playtest-weakspots, took the first one's spots.)
+        for (let q = 0; q < beds; q++) if (!round(k, 0.7, 0.95, 14, bed)) round(k, 0.5, 0.98, 40, bed)
         if (den && rng() < 0.7) round(k, 0.7, 0.95, 10, (i, j) => d.stand('tent', i, j, 0))
         // Banners where the road comes into the hollow (and out of the start).
         const banners = k === 0 ? 2 : k === n ? 4 : 2

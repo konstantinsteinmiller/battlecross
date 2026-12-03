@@ -1,6 +1,7 @@
 import type { BufferGeometry } from 'three'
 import type { DressKind } from '../sim/dressing'
 import { ell, merge, mixHex, paint, rbox, rcone, rcyl, rock, sph, tone, torus, xform } from './kit'
+import { crownFace, handPrint, sunStamp } from './marks'
 
 /**
  * ─── Set pieces: what makes each place itself (roadmap #120) ─────────────────
@@ -462,6 +463,207 @@ const spikes = (seed: number): PieceGeo => {
   return { lit, glow: [] }
 }
 
+const grainSack = (seed: number): PieceGeo => {
+  // A small grain sack that fell off a fleeing wagon (#255): burlap tied at the neck with twine. Every other one lies on its side,
+  // split, a little heap of grain spilled from its mouth. Each part a few centimetres off the next, so no two share a face.
+  const cloth = ['#c9a86e', '#bf9c62', '#d2b27a'][seed % 3]!
+  const lit: BufferGeometry[] = []
+  if (seed % 2) {
+    // Lying on its side, its mouth to +Z, the grain run out in front of it.
+    lit.push(P(ell(0.27, 0.22, 0.36, 10, 7), cloth, [0, 0.2, -0.05], [0, 0, 0.12]))
+    lit.push(P(rcyl(0.1, 0.14, 0.03, 8, 1), tone(cloth, 0.9), [0, 0.22, 0.33], [Math.PI / 2 - 0.15, 0, 0]))
+    lit.push(P(torus(0.1, 0.022, 5, 10), '#8a6a3e', [0, 0.22, 0.27], [Math.PI / 2 - 0.15, 0, 0]))
+    lit.push(P(ell(0.3, 0.06, 0.34, 10, 5), '#e6c870', [0.04, 0.01, 0.62]))
+    lit.push(P(ell(0.14, 0.05, 0.14, 8, 4), '#d8b85e', [-0.2, 0.02, 0.86]))
+    // Sunford's sun stamped on it (#254, one livery): on its upper side, two centimetres proud of the cloth.
+    for (const g of sunStamp(0.26, '#b8862a')) lit.push(xform(g, [0.03, 0.435, -0.06], [-Math.PI / 2, 0, 0.12]))
+  } else {
+    // Standing, slumped a little, the neck tied off above.
+    lit.push(P(ell(0.28, 0.3, 0.26, 10, 8), cloth, [0, 0.29, 0], [0.08, 0, -0.06]))
+    lit.push(P(rcone(0.12, 0.07, 0.16, 0.03, 8), tone(cloth, 0.9), [0.01, 0.62, 0.02]))
+    lit.push(P(torus(0.085, 0.022, 5, 10), '#8a6a3e', [0.01, 0.58, 0.02], [Math.PI / 2, 0, 0]))
+    lit.push(P(ell(0.16, 0.04, 0.12, 8, 4), '#e6c870', [0.3, 0.015, 0.14]))
+    for (const g of sunStamp(0.26, '#b8862a')) lit.push(xform(g, [0.0, 0.3, 0.282], [0.08, 0, -0.06]))
+  }
+  return { lit, glow: [] }
+}
+
+// ─── The rest of the first level's road (#254, `sim/roadStory.ts`) ────────────
+
+const CARAVAN_BLUE = '#3f5a86'
+const WEATHERED = '#8a6a48'
+const WEATHERED2 = '#6a5034'
+
+/** Lay a mark (`marks.ts`, built facing +Z) on a surface: placed, turned. */
+const mark = (lit: BufferGeometry[], geos: BufferGeometry[], p: [number, number, number], r: [number, number, number] = [0, 0, 0]): void => {
+  for (const g of geos) lit.push(xform(g, p, r))
+}
+
+/** A plank sign: an arrow-ended board pointing `dir` (+1 right, -1 left), its middle at (x, y), its face toward +Z. */
+const arrowBoard = (lit: BufferGeometry[], x: number, y: number, dir: number, hex: string, tilt = 0): void => {
+  lit.push(P(rbox(0.82, 0.26, 0.05, 0.25, 6, 4), hex, [x, y, 0.02], [0, 0, tilt]))
+  lit.push(P(rcone(0.15, 0.004, 0.2, 0.01, 3), hex, [x + dir * 0.5, y + dir * tilt * 0.5, 0.02], [0, 0, -dir * Math.PI / 2 + tilt], [1, 1, 0.3]))
+}
+
+const roadSign = (): PieceGeo => {
+  // The crowned scribble (#254, suggestion 7): a signpost on a cairn. Up top a board pointing on to a tent (the camp ahead), below
+  // it one pointing back to a house under a sun (Sunford); the third board is broken, hanging by one nail, and someone has daubed a
+  // goblin's face in a crown over it in red, the paint run down in drips. No word on it anywhere.
+  const lit: BufferGeometry[] = []
+  for (let q = 0; q < 6; q++) {
+    const a = (q / 6) * Math.PI * 2 + 0.4
+    lit.push(P(rock(0.26, 120 + q, 7, 5), q % 2 ? '#7a7068' : '#6a625c', [Math.cos(a) * 0.42, 0.1, Math.sin(a) * 0.42]))
+  }
+  lit.push(P(rcyl(0.09, 2.3, 0.02, 8, 1), WEATHERED2, [0, 1.15, -0.06], [0.02, 0, -0.03]))
+  lit.push(P(rcone(0.1, 0.02, 0.14, 0.01, 8), WEATHERED2, [-0.03, 2.36, -0.06]))
+  // On to the camp: a tent.
+  arrowBoard(lit, 0.42, 2.0, 1, WEATHERED, 0.05)
+  lit.push(P(rcone(0.16, 0.004, 0.22, 0.005, 3), '#f0e6cc', [0.4, 2.0, 0.06], [0, 0, 0], [1, 1, 0.25]))
+  lit.push(P(rbox(0.05, 0.11, 0.02, 0.5, 3, 3), '#4a3a2a', [0.4, 1.945, 0.08]))
+  // Back to Sunford: a house, its roof, and the sun over it.
+  arrowBoard(lit, -0.42, 1.62, -1, '#9a7650', -0.04)
+  lit.push(P(rbox(0.19, 0.13, 0.02, 0.4, 4, 3), '#f0e6cc', [-0.34, 1.57, 0.06]))
+  lit.push(P(rcone(0.15, 0.004, 0.11, 0.005, 3), '#b84a2a', [-0.34, 1.69, 0.065], [0, 0, 0], [1, 1, 0.25]))
+  mark(lit, sunStamp(0.16), [-0.62, 1.68, 0.06])
+  // The broken board, swung down on its last nail, the King's face over it.
+  lit.push(P(rbox(0.62, 0.32, 0.05, 0.25, 6, 4), WEATHERED, [0.3, 1.02, 0.03], [0, 0, -0.95]))
+  lit.push(P(rcyl(0.025, 0.08, 0.005, 6, 1), '#4a4e58', [0.06, 1.28, 0.06], [Math.PI / 2, 0, 0]))
+  mark(lit, crownFace(0.34), [0.31, 1.0, 0.065], [0, 0, -0.95 + Math.PI / 2])
+  return { lit, glow: [] }
+}
+
+const warnPost = (seed: number): PieceGeo => {
+  // The raiders' mark (#254, suggestion 10): a crooked pole in a cairn with a board nailed on top, the red hand on it, and a red rag
+  // tied under it. Past this, the road is theirs.
+  const lit: BufferGeometry[] = []
+  for (let q = 0; q < 6; q++) {
+    const a = (q / 6) * Math.PI * 2 + seed
+    lit.push(P(rock(0.24, 140 + q + seed, 7, 5), q % 2 ? '#6a625c' : '#7a7068', [Math.cos(a) * 0.4, 0.1, Math.sin(a) * 0.4]))
+  }
+  const lean = ((seed % 3) - 1) * 0.05
+  lit.push(P(rcyl(0.07, 2.0, 0.02, 7, 1), WEATHERED2, [0, 1.0, -0.04], [0, 0, lean]))
+  lit.push(P(rbox(0.56, 0.62, 0.05, 0.25, 6, 5), seed % 2 ? WEATHERED : '#9a7650', [lean * -1.5, 1.6, 0.04], [0, 0, lean + 0.05]))
+  mark(lit, handPrint(0.4), [lean * -1.5, 1.58, 0.085], [0, 0, lean + 0.05 + ((seed % 3) - 1) * 0.12])
+  // The rag: knotted round the pole, its tail hanging.
+  lit.push(P(torus(0.085, 0.035, 5, 10), '#a8241e', [lean * -0.9, 1.08, -0.04], [Math.PI / 2, 0, 0]))
+  lit.push(P(rbox(0.14, 0.42, 0.03, 0.4, 4, 5), '#a8241e', [0.08 + lean * -0.9, 0.86, 0.04], [0.1, 0, 0.2]))
+  return { lit, glow: [] }
+}
+
+const pennant = (seed: number): PieceGeo => {
+  // The caravan's colours (#254, one livery): a tall pole, a crossbar, a blue swallow-tailed pennant with a gold hem and Sunford's sun.
+  const lit: BufferGeometry[] = []
+  lit.push(P(rcyl(0.045, 3.1, 0.01, 7, 1), '#5a3e26', [0, 1.55, 0]))
+  lit.push(P(rcyl(0.03, 0.62, 0.01, 6, 1), '#5a3e26', [0.02, 2.95, 0.05], [0, 0, Math.PI / 2]))
+  lit.push(P(rbox(0.52, 0.86, 0.03, 0.2, 6, 6), CARAVAN_BLUE, [0.02, 2.48, 0.08], [0, 0, ((seed % 3) - 1) * 0.03]))
+  for (const sx of [-1, 1]) lit.push(P(rcone(0.13, 0.004, 0.26, 0.005, 3), CARAVAN_BLUE, [0.02 + sx * 0.13, 1.96, 0.08], [Math.PI, 0, 0], [1, 1, 0.12]))
+  lit.push(P(rbox(0.56, 0.06, 0.045, 0.3, 6, 3), '#c9a86a', [0.02, 2.9, 0.08]))
+  mark(lit, sunStamp(0.34), [0.02, 2.5, 0.115])
+  return { lit, glow: [] }
+}
+
+const guardCloak = (seed: number): PieceGeo => {
+  // A caravan guard's blue cloak left by the camp's fire (#254, one livery): crumpled in a heap, its gold hem, the sun on top.
+  const lit: BufferGeometry[] = []
+  lit.push(P(ell(0.55, 0.07, 0.38, 10, 5), CARAVAN_BLUE, [0, 0.03, 0]))
+  lit.push(P(ell(0.34, 0.09, 0.26, 9, 5), '#34507a', [0.18, 0.07, -0.08], [0, 0.6, 0.1]))
+  lit.push(P(ell(0.22, 0.08, 0.18, 8, 5), CARAVAN_BLUE, [-0.25, 0.08, 0.1], [0, -0.4, -0.1]))
+  lit.push(P(torus(0.3, 0.025, 4, 14, Math.PI * 1.1), '#c9a86a', [0.05, 0.06, 0.05], [Math.PI / 2, 0, seed % 3]))
+  mark(lit, sunStamp(0.24), [-0.05, 0.12, 0.02], [-Math.PI / 2, 0, 0.3])
+  return { lit, glow: [] }
+}
+
+const trophyHelm = (seed: number): PieceGeo => {
+  // The raiders' trophies on the palisade (#254, suggestion 10): a caravan guard's helmet, its blue band, hung from a nail on a log.
+  const lit: BufferGeometry[] = []
+  const y = 1.5 + (seed % 3) * 0.08
+  lit.push(P(rcyl(0.022, 0.12, 0.005, 6, 1), '#4a4e58', [0, y, 0.02], [Math.PI / 2, 0, 0]))
+  lit.push(P(torus(0.07, 0.014, 4, 10), '#c8b07a', [0, y - 0.07, 0.07], [0, 0, 0]))
+  const tilt: [number, number, number] = [0.5, 0, ((seed % 3) - 1) * 0.2]
+  lit.push(P(ell(0.2, 0.16, 0.2, 10, 7), '#9aa0aa', [0, y - 0.24, 0.14], tilt))
+  lit.push(P(torus(0.21, 0.03, 4, 16), '#7a808a', [0, y - 0.3, 0.17], [tilt[0] + Math.PI / 2, 0, tilt[2]]))
+  lit.push(P(torus(0.185, 0.025, 4, 16), CARAVAN_BLUE, [0, y - 0.25, 0.155], [tilt[0] + Math.PI / 2, 0, tilt[2]]))
+  // A dent in it, from the fight.
+  lit.push(P(ell(0.06, 0.04, 0.03, 6, 4), '#6a707a', [0.08, y - 0.14, 0.28], tilt))
+  return { lit, glow: [] }
+}
+
+const trophyPennant = (): PieceGeo => {
+  // The caravan's pennant nailed to the palisade upside down (#254, suggestion 10), its tails pointing up, its sun on its head.
+  const lit: BufferGeometry[] = []
+  lit.push(P(rbox(0.46, 0.72, 0.03, 0.2, 6, 6), CARAVAN_BLUE, [0, 1.25, 0.06], [0, 0, 0.06]))
+  for (const sx of [-1, 1]) lit.push(P(rcone(0.11, 0.004, 0.22, 0.005, 3), CARAVAN_BLUE, [sx * 0.11 - 0.03, 1.72, 0.06], [0, 0, 0.06], [1, 1, 0.12]))
+  lit.push(P(rbox(0.5, 0.06, 0.045, 0.3, 6, 3), '#c9a86a', [0.02, 0.9, 0.06], [0, 0, 0.06]))
+  mark(lit, sunStamp(0.3), [0.0, 1.24, 0.09], [0, 0, Math.PI + 0.06])
+  for (const [x, y] of [[-0.18, 1.55], [0.2, 1.57]] as const) lit.push(P(rcyl(0.02, 0.1, 0.005, 6, 1), '#4a4e58', [x, y, 0.1], [Math.PI / 2, 0, 0]))
+  return { lit, glow: [] }
+}
+
+const coal = (seed: number): PieceGeo => {
+  // A few nuggets of coal spilled on the road (#255): black lumps with a dull blue-grey glint, never two the same size.
+  const lit: BufferGeometry[] = []
+  const n = 3 + (seed % 3)
+  for (let q = 0; q < n; q++) {
+    const a = q * 2.3 + seed * 0.7
+    const d = q === 0 ? 0 : 0.14 + ((q * 37 + seed) % 5) * 0.035
+    const s = 0.065 + ((q * 13 + seed) % 4) * 0.018 + q * 0.004
+    lit.push(P(rock(s, 50 + seed * 7 + q, 6, 4), q % 2 ? '#2b2a2e' : '#3a3940', [Math.cos(a) * d, s * 0.55, Math.sin(a) * d]))
+  }
+  return { lit, glow: [] }
+}
+
+const SOIL = ['#7a5a3a', '#6a4c30', '#86643f'] as const
+
+/** Clods of turned earth round a heap, `n` of them on a ring of radius `r` (each sunk a little into the ground, never lying on it). */
+const clods = (lit: BufferGeometry[], seed: number, n: number, r: number): void => {
+  for (let q = 0; q < n; q++) {
+    const a = q * 2.399 + seed * 0.9
+    const d = r * (0.85 + ((q * 29 + seed) % 5) * 0.08)
+    const s = 0.06 + ((q * 11 + seed) % 4) * 0.02
+    lit.push(P(rock(s, 90 + seed * 5 + q, 6, 4), SOIL[(q + seed) % 3]!, [Math.cos(a) * d, s * 0.35, Math.sin(a) * d]))
+  }
+}
+
+/** Raised cracks running out from a heap's foot: thin dark ridges standing a few centimetres proud, sunk into the ground at the foot. */
+const cracks = (lit: BufferGeometry[], seed: number, n: number, r0: number, len: number): void => {
+  for (let q = 0; q < n; q++) {
+    const a = (q / n) * Math.PI * 2 + seed * 0.37
+    const l = len * (0.7 + ((q * 17 + seed) % 4) * 0.12)
+    const d = r0 + l / 2
+    lit.push(P(rbox(0.05, 0.07, l, 0.3, 2, 2), '#3e2c1c', [Math.cos(a) * d, 0.012, Math.sin(a) * d], [0, Math.atan2(Math.cos(a), Math.sin(a)) + 0.12 * (q % 2 ? 1 : -1), 0]))
+  }
+}
+
+const digMound = (seed: number): PieceGeo => {
+  // A fresh mound of turned earth (#254): something tunnelled under the road just now. A low heap of soil with a darker crown, clods
+  // thrown about and cracks running out from its foot. The heap sinks into the ground, so no face of it lies on the ground.
+  const lit: BufferGeometry[] = []
+  const s = 1.15 + (seed % 3) * 0.12
+  lit.push(P(ell(0.62 * s, 0.34 * s, 0.5 * s, 12, 7), SOIL[seed % 3]!, [0, 0.06, 0]))
+  lit.push(P(ell(0.34 * s, 0.16 * s, 0.28 * s, 10, 6), '#5a4028', [0.04, 0.32 * s, -0.02], [0.1, 0.4, 0]))
+  clods(lit, seed, 7, 0.78 * s)
+  cracks(lit, seed, 5, 0.55 * s, 0.6)
+  return { lit, glow: [] }
+}
+
+const digBurst = (seed: number): PieceGeo => {
+  // The last mound, right outside the palisade, burst open from below (#254): a ring of thrown-up earth round a dark hole, the soil
+  // spiralled as if bored, big clods flung wide, long cracks. Nothing says what dug it (owner: no steel, no names). The hole's floor
+  // stands above the ground inside the ring (never in the ground's plane).
+  const lit: BufferGeometry[] = []
+  lit.push(P(torus(0.72, 0.3, 7, 18), SOIL[seed % 3]!, [0, 0.1, 0], [Math.PI / 2, 0, 0], [1, 1, 0.75]))
+  lit.push(P(rcyl(0.6, 0.1, 0.03, 16, 1), '#1e140c', [0, 0.03, 0]))
+  // The bored spiral: lumps stepping round the rim and down into the hole.
+  for (let q = 0; q < 9; q++) {
+    const a = q * 0.75 + seed * 0.3
+    const d = 0.62 - q * 0.035
+    lit.push(P(ell(0.14, 0.09, 0.2, 7, 5), q % 2 ? '#5a4028' : '#6e5034', [Math.cos(a) * d, 0.26 - q * 0.018, Math.sin(a) * d], [0, -a, 0.3]))
+  }
+  clods(lit, seed, 11, 1.35)
+  cracks(lit, seed, 7, 1.0, 1.0)
+  return { lit, glow: [] }
+}
+
 /**
  * A demon pylon (an invaded zone, `gfx/pylonProp.ts` draws it, the sim keeps
  * it as a unit): the citadel pylon's shape cut from black stone, blood-red
@@ -518,6 +720,16 @@ export const setPiece = (kind: DressKind, pal: PiecePalette, seed: number): Piec
     case 'wheel': return wheel(seed)
     case 'wheelHeap': return wheelHeap(seed)
     case 'spikes': return spikes(seed)
+    case 'grainSack': return grainSack(seed)
+    case 'coal': return coal(seed)
+    case 'digMound': return digMound(seed)
+    case 'digBurst': return digBurst(seed)
+    case 'roadSign': return roadSign()
+    case 'warnPost': return warnPost(seed)
+    case 'pennant': return pennant(seed)
+    case 'guardCloak': return guardCloak(seed)
+    case 'trophyHelm': return trophyHelm(seed)
+    case 'trophyPennant': return trophyPennant()
     // Decals, drawn by `levelProps.ts` itself (never merged with what is opaque).
     case 'mist':
     case 'claws':

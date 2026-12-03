@@ -64,6 +64,9 @@ export const hud = shallowReactive({
   bashSlot: -1,
   /** The bag lesson (#221): a lightbox on the portrait says it opens the bag and the loadout, here too. */
   bagHint: false,
+  /** The same lightbox with other words ('' the bag lesson's own): Weapony's "put on what you bought" (#256), and its arguments. */
+  bagHintText: '' as string,
+  bagHintArgs: {} as Record<string, string | number>,
   /** Mana potions in stock, how many the belt holds, and whether one can be drunk now. */
   manaPotions: 0,
   manaPotionMax: 0,
@@ -91,6 +94,9 @@ export const hud = shallowReactive({
   targetElite: false,
   /** Boss bar ('' = none): its level, that level's tier, its phase lines (#77). */
   bossKey: '',
+  /** The plate's boss is one of the finale's own (its group's), and its kind ('' with no plate). */
+  bossFinale: false,
+  bossKind: '',
   bossHp01: 0,
   bossLevel: 0,
   bossTier: 'match' as LevelTier,

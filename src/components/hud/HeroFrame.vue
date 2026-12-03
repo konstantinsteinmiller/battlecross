@@ -44,7 +44,18 @@
     Teleport(to="body")
       div.bag-spot(v-if="hud.bagHint && spot" data-bag-spot aria-hidden="true")
         span.bag-spot__hole(:style="spot")
-        span.bag-spot__text {{ t('hud.bagHint') }}
+        span.bag-spot__text(ref="spotText")
+          | {{ hud.bagHintText ? t(hud.bagHintText, hud.bagHintArgs) : t('hud.bagHint') }}
+          //- On a keyboard, the key that opens the same page (the layout's own letter).
+          span.bag-spot__key(v-if="hud.device === 'mouse'")
+            | {{ keyLine[0] }}
+            KeyCap.bag-spot__cap(:code="bagCode")
+            | {{ keyLine[1] }}
+        //- A painted arrow from the words to the portrait (the code-drawn one stands in until it is painted).
+        span.bag-spot__arrow(v-if="arrow" :style="arrow" data-bag-arrow)
+          img(v-if="arrowArt" :src="arrowArt" alt="" draggable="false")
+          svg(v-else viewBox="0 0 120 40" preserveAspectRatio="none")
+            path(d="M4 26 C 34 30, 66 30, 92 22 L 90 34 L 116 17 L 84 4 L 88 15 C 62 22, 34 21, 6 16 Z")
     div.hero-frame__bars
       //- Fifty taps here inside forty seconds open the cheat menu (a phone's "cmonc": see `useCheatTap`). Silent on purpose.
       FBar.hero-frame__hp(
@@ -100,6 +111,9 @@ import { POINTS_PER_LEVEL } from '@/game/data/attributes'
 import FBar from '@/components/atoms/FBar.vue'
 import FHudBadge from '@/components/atoms/FHudBadge.vue'
 import Portrait from '@/components/art/Portrait.vue'
+import KeyCap from '@/components/glyphs/KeyCap.vue'
+import { DEFAULT_BINDINGS } from '@/game/engine/keyBindings'
+import { UI_ART } from '@/game/assets/overrides'
 import IconCoin from '@/components/icons/IconCoin.vue'
 import StatusChipIcon from './StatusChipIcon.vue'
 import { registerQaAdTap } from '@/use/useQaAdTrigger'
@@ -134,6 +148,17 @@ const openSheet = (): void => { if (canOpen.value) { hud.bagHint = false; openBo
 
 /** The bag lesson's hole follows the portrait (the layout may move it) while the hint is up; opening any window ends the hint. */
 const spot = ref<Record<string, string> | null>(null)
+/** The key that opens the hero's book on its stats page (C), and the sentence round it ("or press [C]"), split where the keycap goes. */
+const bagCode = DEFAULT_BINDINGS.character[0]!
+const keyLine = computed(() => {
+  const s = t('hud.bagKey', { key: '\u0001' })
+  const i = s.indexOf('\u0001')
+  return i < 0 ? [s, ''] : [s.slice(0, i), s.slice(i + 1)]
+})
+/** The painted arrow (#playtest-weakspots), and where it lies: from the words' near corner to the portrait's rim. */
+const arrowArt = UI_ART.get('lesson-arrow') ?? ''
+const spotText = ref<HTMLElement | null>(null)
+const arrow = ref<Record<string, string> | null>(null)
 let spotRaf = 0
 const followSpot = (): void => {
   const r = document.querySelector<HTMLElement>('[data-hero-face]')?.getBoundingClientRect()
@@ -142,13 +167,30 @@ const followSpot = (): void => {
     const next = { left: `${r.left - pad}px`, top: `${r.top - pad}px`, width: `${r.width + pad * 2}px`, height: `${r.height + pad * 2}px` }
     const s = spot.value
     if (!s || s.left !== next.left || s.top !== next.top || s.width !== next.width || s.height !== next.height) spot.value = next
+    const tr = spotText.value?.getBoundingClientRect()
+    if (tr && tr.width > 0) {
+      // Tail at the words' upper-left corner, tip just outside the portrait's ring, toward its middle.
+      const ax = tr.left + Math.min(tr.width * 0.18, 60)
+      const ay = tr.top - 4
+      const cx = r.left + r.width / 2
+      const cy = r.top + r.height / 2
+      const ring = r.width / 2 + pad + 6
+      const d = Math.hypot(cx - ax, cy - ay)
+      const len = Math.max(40, d - ring)
+      const a = Math.atan2(cy - ay, cx - ax)
+      // The painting is a square with the arrow across its middle band: the box is that band (the picture fills its width).
+      const h = arrowArt ? len * 0.3 : Math.max(22, Math.min(48, len * 0.32))
+      const w = { left: `${ax.toFixed(1)}px`, top: `${(ay - h / 2).toFixed(1)}px`, width: `${len.toFixed(1)}px`, height: `${h.toFixed(1)}px`, transform: `rotate(${a.toFixed(4)}rad)` }
+      const o = arrow.value
+      if (!o || o.left !== w.left || o.top !== w.top || o.width !== w.width || o.transform !== w.transform) arrow.value = w
+    }
   }
   if (hud.bagHint) spotRaf = requestAnimationFrame(followSpot)
 }
 watch(() => hud.bagHint, (on) => {
   cancelAnimationFrame(spotRaf)
   if (on) followSpot()
-  else spot.value = null
+  else { spot.value = null; arrow.value = null; hud.bagHintText = '' }
 }, { immediate: true })
 watch(() => flow.modal, (m) => { if (m) hud.bagHint = false })
 onUnmounted(() => cancelAnimationFrame(spotRaf))
@@ -204,6 +246,46 @@ onUnmounted(() => clearTimeout(popTimer))
   font-weight: 800
   color: var(--bc-gold)
   text-shadow: 0 2px 0 var(--bc-ink), 0 -2px 0 var(--bc-ink), 2px 0 0 var(--bc-ink), -2px 0 0 var(--bc-ink), 0 4px 10px rgba(0, 0, 0, 0.6)
+.bag-spot__key
+  display: block
+  margin-top: 0.35em
+  font-size: 0.72em
+  color: var(--bc-text)
+.bag-spot__cap
+  height: 1.3em
+  margin: 0 0.15em
+  vertical-align: -0.2em
+// The arrow: laid along the line from the words to the portrait (its own box turned about its tail), nudging toward the portrait.
+.bag-spot__arrow
+  position: fixed
+  transform-origin: 0 50%
+  filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.5))
+  animation: bag-arrow-in 0.35s 0.15s ease-out both
+  img, svg
+    display: block
+    width: 100%
+    height: 100%
+    object-fit: contain
+  img
+    object-fit: cover
+    animation: bag-arrow-nudge 0.9s 0.5s ease-in-out infinite
+  path
+    fill: var(--bc-gold)
+    stroke: var(--bc-ink)
+    stroke-width: 3
+    stroke-linejoin: round
+    vector-effect: non-scaling-stroke
+@keyframes bag-arrow-in
+  from
+    opacity: 0
+@keyframes bag-arrow-nudge
+  0%, 100%
+    translate: 0 0
+  50%
+    translate: 6% 0
+@media (prefers-reduced-motion: reduce)
+  .bag-spot__arrow img, .bag-spot__arrow svg
+    animation: none
 @keyframes bag-spot-in
   from
     opacity: 0

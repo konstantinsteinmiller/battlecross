@@ -17,8 +17,10 @@ import type { ZonePlan } from '@/game/sim/zoneGen'
 
 const DT = 1 / 30
 
+/** The place's own lasting fields (the woods' webs, the invaded scars) are part of the visit, not of a fight. */
+const LASTING = new Set(['web', 'scar'])
 const quiet = (sim: Sim): boolean =>
-  sim.core().timers === 0 && !sim.projectiles.some(p => p.active) && !sim.fields.some(f => f.active) &&
+  sim.core().timers === 0 && !sim.projectiles.some(p => p.active) && !sim.fields.some(f => f.active && !LASTING.has(f.fx)) &&
   sim.walls.length === 0 && sim.dangers.every(d => d.at < sim.time)
 
 /** Play with the reference player until `until`, then on to a quiet moment

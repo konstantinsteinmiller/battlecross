@@ -7,7 +7,8 @@ import { spawnEnemy } from '@/game/sim/spawn'
 import { startAttrs } from '@/game/data/attributes'
 import { noGear } from '@/game/data/items'
 import { generateUndercroft, UNDER_LAYOUT, CART_END_Z, CART_START_Z, LANE_X, ROOMS } from '@/game/sim/undercroftMap'
-import { armUndercroft, boardCart, canRide, cartHop, laneObstacles } from '@/game/sim/undercroft'
+import { armUndercroft, boardCart, canRide, cartHop, hopLessonDue, laneObstacles } from '@/game/sim/undercroft'
+import { FREE_HITS, HOP_LESSON_AHEAD, HOP_S, CART_SPEED } from '@/game/data/undercroft'
 import { TRAIN_Z, carPose, railAt, stretchZ, xoverEnd, xoverStart } from '@/game/sim/mineTrack'
 import { CART_SPEED, LANE_OFFS, SEGMENTS, STRETCHES } from '@/game/data/undercroft'
 import { isSolidAt } from '@/game/sim/grid'
@@ -157,14 +158,39 @@ describe('the Undercroft (#EXT-1)', () => {
     })
   })
 
+  it('the hop lesson\'s moment (#playtest-weakspots #6): just short of the first barrel in his lane, near enough that a hop now clears it', () => {
+    const a = atStation()
+    boardCart(a.sim)
+    const c = a.sim.under!.cart
+    let due = -1
+    for (let t = 0; t < 20 && due < 0; t += DT) { if (hopLessonDue(a.sim)) due = c.z; else { stepSim(a.sim, a.plan, DT); a.sim.events.length = 0 } }
+    expect(due).toBeGreaterThan(0)
+    const h = a.sim.hero.unit
+    const o = c.obstacles.find(q => !q.hit && Math.abs(h.x - q.x) <= 1)!
+    expect(o).toBeTruthy()
+    const gap = h.z - o.z - (o.len / 2 + 0.3)
+    expect(gap).toBeGreaterThan(0)
+    expect(gap).toBeLessThanOrEqual(HOP_LESSON_AHEAD)
+    // The hop's flight covers the barrel and its margin.
+    expect(gap + o.len + 0.6).toBeLessThan(CART_SPEED * HOP_S)
+    const before = c.hits + c.falls
+    expect(cartHop(a.sim)).toBe(true)
+    run(a.sim, a.plan, 1.2)
+    expect(c.hits + c.falls).toBe(before)
+    expect(o.hit).toBe(true)
+  })
+
   it('a lean picks the lane at the next crossover; a barrel or a gap in the lane is dodged by changing lane, or hopped', () => {
     // Doing nothing: the first stretch has a gap in the middle lane he starts in.
     const a = atStation()
     boardCart(a.sim)
     run(a.sim, a.plan, 40)
     expect(a.sim.under!.cart.stage).toBe('done')
-    expect(a.sim.under!.cart.hits + a.sim.under!.cart.falls).toBeGreaterThan(1)
-    expect(a.sim.hero.unit.hp).toBeLessThan(950)
+    const knocks = a.sim.under!.cart.hits + a.sim.under!.cart.falls
+    expect(knocks).toBeGreaterThan(1)
+    // The first knocks are free (#playtest-weakspots #6): only those past them hurt.
+    if (knocks > FREE_HITS) expect(a.sim.hero.unit.hp).toBeLessThan(1000)
+    else expect(a.sim.hero.unit.hp).toBe(a.sim.hero.unit.s.maxHp)
     expect(a.sim.under!.phase).toBe('stash')
     // Choosing the free lane before each crossover: through untouched.
     const b = atStation()

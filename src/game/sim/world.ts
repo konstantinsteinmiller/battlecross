@@ -12,11 +12,16 @@ import type { AssaultState } from './assault'
 import type { TrickState } from './tricks'
 import type { MimicState } from './mimic'
 import type { UnderState } from './undercroft'
+import type { RideState } from './hollowsRide'
 import type { RebelState } from './rebels'
 import type { CelebrationState } from './celebrate'
 import type { DescentState } from './descent'
+import type { ChaseState } from './chase'
 import type { GateState } from './gate'
 import type { CartState, PurseState } from './corridor'
+import type { FallenState } from './fallen'
+import type { DigState } from './digging'
+import type { MuleState } from './roadStory'
 import type { CaravanState } from './caravan'
 import type {
   Action, Danger, Field, Projectile, SimEvent, Status, StatusId, Team, TempWall, Unit, UnitStats, Rank
@@ -148,6 +153,8 @@ export interface GroupState {
   optional?: boolean
   /** The over-levelled optional elite. */
   champion?: boolean
+  /** Metres it sees the hero at, at most (the tutorial's first pack: it wakes mid-screen, never under the HUD; #playtest-weakspots #3). */
+  wakeR?: number
   /** A pack lying in wait (the stretched tutorial's ambush, `ambush.ts`): nobody stands here until the trapdoor is sprung. */
   ambush?: { kinds: string[]; x: number; z: number; carts: Array<{ x: number; z: number }>; sprung: boolean; /** Sim time the hatch started to crack (-1: not yet). */ crackAt?: number; /** The cart on the left: it breaks to small pieces when the hatch gives way (its cells open to walk). */ smash?: { x: number; z: number; a: number; cells: number[] } }
 }
@@ -299,6 +306,12 @@ export class Sim {
   /** The stretched first level's road after the ambush: the purse lying on it and the cart across it (`corridor.ts`). */
   purses: PurseState[] = []
   cart: CartState | null = null
+  /** The robbed caravan's dying guard by the first chest (`fallen.ts`, #255); null elsewhere. */
+  fallen: FallenState | null = null
+  /** Where the ground gives under the first level's road (`digging.ts`, #254); null elsewhere. */
+  dig: DigState | null = null
+  /** The caravan's mule on the first level's road (#254): has it seen the hero yet. */
+  mule: MuleState | null = null
   /** The people in that cage, and once freed, on their way home (`cages.ts`). */
   captives: CaptiveState[] = []
   /** The first visit's camp of rescued teachers (`camp.ts`, roadmap #156); null elsewhere. */
@@ -311,6 +324,8 @@ export class Sim {
   mimics: MimicState[] = []
   /** The Smugglers' Undercroft under the first level (`undercroft.ts`, roadmap #EXT-1); null elsewhere. */
   under: UnderState | null = null
+  /** The Hollows' cart run up to the King's hall (`hollowsRide.ts`); null elsewhere. */
+  ride: RideState | null = null
   mimicLeft = 0
   /** The Hollows' chain gang of gnome diggers while the King lives (roadmap #205, `rebels.ts`); null elsewhere. */
   rebels: RebelState | null = null
@@ -318,6 +333,8 @@ export class Sim {
   celebrate: CelebrationState | null = null
   /** The film between the first level and the Undercroft (roadmap #248, `descent.ts`); null elsewhere. */
   descent: DescentState | null = null
+  /** The wagon chase at the edge of the Whispering Woods (roadmap #260, `chase.ts`); null elsewhere. */
+  chase: ChaseState | null = null
   /** The treasure map's pieces lying in this zone (roadmap #89). */
   pieces: PieceState[] = []
   /** The caravan of an escort (roadmap #85, `caravan.ts`); null: none. */

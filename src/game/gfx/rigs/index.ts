@@ -4,13 +4,14 @@ import { SPIRIT_COLOR } from '../../sim/spawn'
 import { setCelRim, setCelTint } from '../cel'
 import { INFERNAL_RIM, INFERNAL_TINT } from '../corruption'
 import { cloneRig, type Rig } from '../kit'
-import { buildBeast, buildBoar, buildCart, buildDragon, buildElemental, buildGolem, buildMimic, buildNaga, MIMIC_TIERS, buildSpider, buildTreant, buildTurret, buildWyvern } from './creatures'
+import { buildBeast, buildBoar, buildCart, buildWagon, buildDragon, buildElemental, buildGolem, buildMimic, buildNaga, MIMIC_TIERS, buildSpider, buildTreant, buildTurret, buildWyvern } from './creatures'
 import { clipSet, styleOf, type ClipSet } from './clips'
 import { buildHumanoid, WEAPON_EDGE, WEAPON_REACH, type Held, type Look, type OffHand } from './humanoid'
 import { LOOKS, lookKey } from './looks'
 import { N, type Clip, type Pose } from './pose'
 import type { LoopClip } from './townClips'
 import type { Action, Unit } from '../../sim/types'
+import { stickWound } from './wounds'
 
 /**
  * ─── Rig factory ─────────────────────────────────────────────────────────────
@@ -31,6 +32,8 @@ export interface RigView {
   scale: number
   /** Hovers this far off the ground (0: walks). */
   float: number
+  /** The caravan's mule (#254): how far its head is bowed to the grass (rad). */
+  mulePitch?: number
   held: Held
   off: OffHand
   /** How it carries its weapon: the stance, the attacks and the casts (`clips.ts`). */
@@ -233,6 +236,12 @@ export const makeRigView = (u: Unit, heroLook?: Look): RigView => {
     spec = humanoid(heroLook)
     // His weapon's own light (its tier's colour) is what his swings are drawn in.
     color = heroLook.glow ?? '#7ff4ff'
+  } else if (u.kind === 'traderWagon') {
+    // The trader's wagon of the chase at the Whispering Woods (#260), its mule in the shafts.
+    spec = { key: 'cart:wagon', family: 'cart', build: buildWagon, float: 0, held: 'none', ghost: false }
+  } else if (u.kind === 'mule') {
+    // The robbed caravan's mule on the first level's road (#254): the escort's cart, a bandit's hat on its head.
+    spec = { key: 'cart:mule', family: 'cart', build: () => buildCart(true), float: 0, held: 'none', ghost: false }
   } else if (u.rank === 'npc' && !LOOKS[u.kind] && (ENEMY_BY_ID[u.kind] || MINIONS[u.kind])) {
     // A beast or a machine that is a scene piece (the chimera and the turret of #210's cameo): its own rig, not a ghost.
     const e = ENEMY_BY_ID[u.kind]
@@ -260,10 +269,15 @@ export const makeRigView = (u: Unit, heroLook?: Look): RigView => {
     const e = ENEMY_BY_ID[u.kind]
     const m = MINIONS[u.kind]
     // A Soul Warden's spirit (#95): its old shape, drawn as a glowing ghost.
-    if (e && u.team === 0) { spec = { ...specFor(e.rig, e.look ?? e.id, true), ghost: true }; scale = e.scale; color = SPIRIT_COLOR } else if (e) { spec = specFor(e.rig, e.look ?? e.id, true); scale = e.scale; color = e.color } else if (m) { spec = specFor(m.rig, m.look, u.team !== 0); scale = m.scale; color = m.color } else spec = humanoid(LOOKS.bandit!)
+    if (e && u.team === 0) { spec = { ...specFor(e.rig, e.look ?? e.id, true), ghost: true }; scale = e.scale; color = SPIRIT_COLOR } else if (e && u.variant === 'turncoat') {
+      // The caravan guard gone over to the raiders (#259): his guard's coat and Sunford's sun, a bandit's bandana and sword.
+      spec = specFor('humanoid', 'caravanTurncoat', true); scale = e.scale; color = e.color
+    } else if (e) { spec = specFor(e.rig, e.look ?? e.id, true); scale = e.scale; color = e.color } else if (m) { spec = specFor(m.rig, m.look, u.team !== 0); scale = m.scale; color = m.color } else spec = humanoid(LOOKS.bandit!)
   }
   const rig = cloneRig(template(spec.key, spec.build))
   rig.root.scale.setScalar(scale)
+  // A robbed caravan's guard (#255): the spear in his back, the knife in his belly.
+  if (u.wounded) stickWound(rig, u.variant)
   // A boss (and, less, an elite) is lit round its edge in its own colour: it reads as the one that matters.
   if (u.rank === 'boss') setCelRim(rig.material, color, 0.55)
   else if (spec.ghost && u.team === 0 && ENEMY_BY_ID[u.kind]) setCelRim(rig.material, SPIRIT_COLOR, 0.45)

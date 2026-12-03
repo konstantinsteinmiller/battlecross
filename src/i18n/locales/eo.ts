@@ -252,6 +252,10 @@ export default {
     continue: 'Daŭrigi'
   },
   hud: {
+    equipHint: "Surmetu vian novan ekipaĵon: via sako malfermiĝas ĉi tie!",
+    equipHintLater: "Via nova ekipaĵo taŭgas ekde nivelo {level}: via sako malfermiĝas ĉi tie!",
+    camps: { hollows: "Koboldaj tendaroj", any: "Malamikaj tendaroj" },
+    bagKey: "aŭ premu {key}",
     level: 'Nv. {n}',
     health: 'Sano {n} el {max}',
     mana: 'Manao {n} el {max}',
@@ -357,6 +361,8 @@ export default {
     chi: 'Vivenergio'
   },
   toast: {
+    bossJoins: "{boss} aliĝas al la batalo!",
+    bossPhase: "{boss} furioziĝas! Fazo {n}",
     cageLocked: 'Ŝlosita. La ŝlosilo devas esti ie en ĉi tiu loko.',
     cageKey: 'Ŝlosilo! Ĝi certe malfermas la kaĝon.',
     gateKey: 'Arĝenta ŝlosilo! Ĝi certe malfermas la pordegon.',
@@ -468,8 +474,16 @@ export default {
   },
   wanted: { title: "Serĉata" },
   tricks: { pot: "La poto de la kuiristo resanigas la bandon. Unue silentigu la kuiriston!", lever: "Levilo! Tiru ĝin por ruli la rokojn sur la bandon.", gallery: "Ĵetistoj sur la fasto, ekster atingo! Distranĉu la ŝnurpoŝton por faligi ilin." },
-  under: { goal: { corridor: "Sekvu la tunelon kaj ŝaltu la fajrujojn.", ride: "Supreniru en la antaŭan vagonon kaj premu «Veturi»!", cart: "Tenu vin! Klinu maldekstren aŭ dekstren por elekti reton ĉe la sekva ŝanĝilo, kaj saltu super bareloj kaj truoj.", stash: "La kaŝejo de la kontrabandistoj. Atentu la premplaton!", thieves: "Ŝtelistoj! Ili volas rehavi sian kaŝejon. Forpelu ilin!", warden: "La bortalpo! Evitu ĝiajn borilojn, ne enfalu en la ŝtonan kaĝon kaj frapu kiam ĝi eliras.", done: "La elirejo estas libera." }, ride: "Veturi", toast: { drop: "La planko de la kaĝo cedas: dua klapo!", purse: "La monujo de la kontrabandistoj: +{gold} oro", out: "La tunelo eliras sub la forĝejo en Sunford." } },
+  under: { hop: "Saltu", hopStop: "Barelo antaŭe! Saltu super ĝin!", goal: { corridor: "Sekvu la tunelon kaj ŝaltu la fajrujojn.", ride: "Supreniru en la antaŭan vagonon kaj premu «Veturi»!", cart: "Tenu vin! Klinu maldekstren aŭ dekstren por elekti reton ĉe la sekva ŝanĝilo, kaj saltu super bareloj kaj truoj.", stash: "La kaŝejo de la kontrabandistoj. Atentu la premplaton!", thieves: "Ŝtelistoj! Ili volas rehavi sian kaŝejon. Forpelu ilin!", warden: "La bortalpo! Evitu ĝiajn borilojn, ne enfalu en la ŝtonan kaĝon kaj frapu kiam ĝi eliras.", done: "La elirejo estas libera." }, ride: "Veturi", toast: { drop: "La planko de la kaĝo cedas: dua klapo!", purse: "La monujo de la kontrabandistoj: +{gold} oro", out: "La tunelo eliras sub la forĝejo en Sunford." } },
   tusker: { hint: "Logu la ŝargon de Tusker en putran kolonon!", crash: "La plafono falas sur la Reĝon!" },
+  chase: {
+    title: "Banditoj sur la vojo!",
+    later: "…poste",
+    mule: "Mulo",
+    foes: "{n} el {total} banditoj faligitaj",
+    hint: { tap: "Alklaku banditon por pafi!", tapTouch: "Tuŝetu banditon por pafi!", next: "Alklaku la sekvan banditon!", nextTouch: "Tuŝetu la sekvan banditon!", ground: "La mulo falis! Forpuŝu ilin!" },
+    toast: { reward: "La danko de la komercisto: {gold} oro", mule: "La banditoj faligis la mulon!" }
+  },
   assault: {
     title: 'Sieĝo de la pordego de la Kavernoj',
     skipCut: 'Preterlasi scenon',
@@ -509,6 +523,7 @@ export default {
   },
 
   goal: {
+    camp: { hollows: "Venku la sekvan koboldan tendaron", any: "Venku la sekvan malamikan tendaron" },
     dummy: 'Faligu la ekzercan pupon',
     clear: 'Purigu {place}',
     boss: 'Venku {foe}',
@@ -651,7 +666,7 @@ export default {
       bay: 'Golfo de la Komercistoj'
     },
     walkTouch: 'Tuŝu la mapon por marŝi tien, aŭ stiru per la bastono',
-    walkMouse: 'Alklaku la mapon por marŝi tien, aŭ stiru per WASD'
+    walkMouse: 'Alklaku la mapon por marŝi tien, aŭ stiru per {keys}'
   },
   encounter: {
     kicker: 'Survoje',
@@ -3864,6 +3879,7 @@ export default {
     herbCount: '{plant}: {n}'
   },
   shop: {
+    sale: "{pct}% da rabato por ĉio!",
     buy: 'Aĉeti',
     sell: 'Vendi',
     owned: 'Posedata',
@@ -3932,6 +3948,9 @@ export default {
     circle: 'La Rondo de Etero'
   },
   npc: {
+    weaponyLandfill: { name: "Weapony Landfill", talk: "Nur magiaj armiloj, kvardek procentojn pli malmultekostaj. La koboldoj ne plu uzis ilin." },
+    caravanGuard: { name: "Karavana gardisto" },
+    woodsTrader: { name: "Vojaĝanta komercisto" },
     'mysteriousWanderer': { 'name': "Mistera vaganto" },
     'fairPip': { 'name': "Pip" },
     'fairBess': { 'name': "Maljuna Bess" },
@@ -4932,6 +4951,7 @@ export default {
         '1': 'Mi ne vidis vin antaŭe. Ĉu vi estas tiu, kiu purigis la vojon?',
         '2': 'Bram. Mi prizorgas la forĝejon. Se vi bezonas klingon, venu al mi.'
       },
+      tunnel: { '1': "Tunelo sub mia forĝejo? Mi kredis, ke tiu frapado estas mia blovilo." },
       kingDead: {
         '1': 'Mi aŭdis, ke la Kobolda Reĝo mortis. Mi ne diros, ke mi sopiros lin.'
       },
@@ -5253,6 +5273,13 @@ export default {
       bye: {
         '1': 'Zorgu pri vi tie ekstere.'
       }
+    },
+    weaponyLandfill: {
+      hello: { '1': "Nu, saluton! Weapony Landfill, la plej bona fatrasvendisto ĉirkaŭe.", '2': "Nur magiaj armiloj, po unu por ĉiu maniero batali, kaj ŝildo. Ĉio kvardek procentojn pli malmultekosta!" },
+      again: { '1': "Denove ĉi tie? Ankoraŭ kvardek procentoj da rabato, ankoraŭ ĉio magia." },
+      trade: { '1': "Elektu. Kvardek malpli, sen marĉandado." },
+      shopBack: { '1': "Bona elekto! Nun surmetu ĝin. En la sako ĝi utilas al nenio." },
+      bye: { '1': "Atentu la koboldojn. Preskaŭ ĉio ĉi tie iam estis ilia." }
     },
     goblinTrader: {
       hello: {
@@ -6312,10 +6339,12 @@ export default {
       }
     },
     bark: {
+      caravanGuard: { raiders: { 1: "Rabistoj… norden…" } },
+      woodsTrader: { hopOn: { 1: "Banditoj, saltu sur!" }, thanks: { 1: "Vi savis mian vivon, mian ĉaron kaj mian mulon! Jen, tio estas ĉio, kion mi havas ĉe mi." } },
       hero: { cage: { 1: 'Ĉu iu krias pri helpo?' }, hunt: { 1: 'Iu alia ankaŭ ĉasas tiun beston.' }, levelUp: { 1: 'Mi plifortiĝis!' }, king: { 1: "La Koboldreĝo certe kaŝas sin ie ĉi tie!" }, gnomes: { 1: "Eble mi povas helpi kelkajn el la ribelantaj gnomoj." }, introLeave: { 1: "Lasu min trankvila!" }, introHit: { 1: "Aaargh!" } },
-      trainerPyro: { help: { 1: 'Helpon, ĉu iu!' }, clean: { 1: "Eĉ ne grataĵo! Fanfaronulo." } },
-      sbMasterSoulwarden: { help: { 1: 'Ni estis kidnapitaj!' }, hit: { 1: "Aj! Atentu la barelojn!" } },
-      sbMasterIronmonk: { help: { 1: 'Monstroj! Helpon!' }, cart: { 1: "Tenu vin forte!" } },
+      trainerPyro: { help: { 1: 'Helpon, ĉu iu!' }, clean: { 1: "Eĉ ne grataĵo! Fanfaronulo." }, tally: { 1: "Kalkulaj strekoj. Ili kalkulis karavanojn." }, crown: { 1: "Krono! Do la banditoj obeas la Koboldan Reĝon." } },
+      sbMasterSoulwarden: { help: { 1: 'Ni estis kidnapitaj!' }, hit: { 1: "Aj! Atentu la barelojn!" }, trapdoor: { 1: "Klappordo sub ĉaro. Do tiel ili kaptis nin." } },
+      sbMasterIronmonk: { help: { 1: 'Monstroj! Helpon!' }, cart: { 1: "Tenu vin forte!" }, hoard: { 1: "Ĉio, kion ili ŝtelas, finiĝas ĉi tie malsupre." } },
       sbMasterAether: { fight: { 1: 'Batalu kontraŭ mi, Koŝmaro!' } },
       sbMasterBeastcaller: { introHelp: { 1: "Ne maltrankviliĝu, kamparano, mi venkos ĉi tiun monstron!" }, introSure: { 1: "Estu certa!" } },
       sphinx: {
@@ -6392,7 +6421,8 @@ export default {
         },
         road: { '1': 'Vi trovis nin! La demonoj kaptis nin sur la vojo al Sunford. Ni iros al Bastiona Transirejo: trovu nin en la fortikaĵo.' },
         next: { '1': 'Mara en Sunford rekompencos vin pro nia savo. Ankaŭ la Kobolda Reĝo devas esti haltigita. La elekto estas via.' },
-        wanted: { 1: "Rigardu, premio por la Koboldreĝo! Kiu faligas lin, tiu konservas lian trezoron." }, under: { 1: "Ni ne povas foriri sen la lanternportanto. Venu!" }, won: { 1: "Sunford estas tuj super ni. Bone farite, heroo!" }
+        wanted: { 1: "Rigardu, premio por la Koboldreĝo! Kiu faligas lin, tiu konservas lian trezoron." }, under: { 1: "Ni ne povas foriri sen la lanternportanto. Venu!" }, fear: { 1: "Tiun ili forskrapis. Kio ajn ĝi estas, ili timas ĝin." }, won: { 1: "Sunford estas tuj super ni. Bone farite, heroo!" },
+        learn: { 1: "Nu, lernu vian senpagan kapablon de iu ajn el ni. Poste ni povos daŭrigi." }, leave: { 1: "Ni forlasu ĉi tiun lokon!" }
       },
       sfShadow: {
         road: { '1': 'Jam estis tempo, ke iu venu. Ni foriras al Bastiona Transirejo. Serĉu nin en la fortikaĵo.' }
@@ -7731,6 +7761,7 @@ export default {
     hydraSpawn: 'Hidrido'
   },
   results: {
+    retryBoss: "Reprovi la estron",
     trainer: 'Viziti instruiston',
     spend: 'Elspezi poentojn ({n})',
     careful: 'Singarda venko ×{mult}',

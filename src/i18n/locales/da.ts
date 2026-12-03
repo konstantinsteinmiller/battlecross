@@ -252,6 +252,10 @@ export default {
     continue: 'Fortsæt'
   },
   hud: {
+    equipHint: "Tag dit nye udstyr på: din taske åbner her!",
+    equipHintLater: "Dit nye udstyr passer fra niveau {level}: din taske åbner her!",
+    camps: { hollows: "Goblinlejre", any: "Fjendelejre" },
+    bagKey: "eller tryk {key}",
     level: 'Nv {n}',
     health: 'Liv {n} af {max}',
     mana: 'Mana {n} af {max}',
@@ -357,6 +361,8 @@ export default {
     chi: 'Chi'
   },
   toast: {
+    bossJoins: "{boss} går med i kampen!",
+    bossPhase: "{boss} bliver vildere! Fase {n}",
     cageLocked: 'Låst. Nøglen må være et sted her.',
     cageKey: 'En nøgle! Den må åbne buret.',
     gateKey: 'En sølvnøgle! Den må åbne porten.',
@@ -468,8 +474,16 @@ export default {
   },
   wanted: { title: "Eftersøgt" },
   tricks: { pot: "Kokkens gryde heler flokken. Tag kokken først!", lever: "En arm! Træk i den, så vælter klipperne ned over flokken.", gallery: "Slyngekastere på stilladset, uden for rækkevidde! Skær rebstolpen over, så de falder ned." },
-  under: { goal: { corridor: "Følg tunnelen og tænd bækkenerne.", ride: "Kravl op i den forreste vogn og tryk på Kør!", cart: "Hold fast! Læn dig til venstre eller højre for at vælge spor ved næste sporskifte, og hop over tønder og huller.", stash: "Smuglernes gemmested. Pas på trykpladen!", thieves: "Tyve! De vil have deres gemmested tilbage. Slå dem tilbage!", warden: "Borremuldvarpen! Undvig dens bor, hold dig ude af stenburet og slå, når den kommer op.", done: "Vejen ud er åben." }, ride: "Kør", toast: { drop: "Burets gulv giver efter: endnu en faldlem!", purse: "Smuglernes pung: +{gold} guld", out: "Tunnelen kommer op under smedjen i Sunford." } },
+  under: { hop: "Hop", hopStop: "En tønde forude! Hop over den!", goal: { corridor: "Følg tunnelen og tænd bækkenerne.", ride: "Kravl op i den forreste vogn og tryk på Kør!", cart: "Hold fast! Læn dig til venstre eller højre for at vælge spor ved næste sporskifte, og hop over tønder og huller.", stash: "Smuglernes gemmested. Pas på trykpladen!", thieves: "Tyve! De vil have deres gemmested tilbage. Slå dem tilbage!", warden: "Borremuldvarpen! Undvig dens bor, hold dig ude af stenburet og slå, når den kommer op.", done: "Vejen ud er åben." }, ride: "Kør", toast: { drop: "Burets gulv giver efter: endnu en faldlem!", purse: "Smuglernes pung: +{gold} guld", out: "Tunnelen kommer op under smedjen i Sunford." } },
   tusker: { hint: "Lok Tuskers anstormning ind i en rådden pille!", crash: "Loftet styrter ned over Kongen!" },
+  chase: {
+    title: "Banditter på vejen!",
+    later: "…senere",
+    mule: "Muldyr",
+    foes: "{n} af {total} banditter nedlagt",
+    hint: { tap: "Klik på en bandit for at skyde!", tapTouch: "Tryk på en bandit for at skyde!", next: "Klik på den næste bandit!", nextTouch: "Tryk på den næste bandit!", ground: "Muldyret er nede! Slå dem tilbage!" },
+    toast: { reward: "Handelsmandens tak: {gold} guld", mule: "Banditterne slog muldyret ned!" }
+  },
   assault: {
     title: 'Belejringen af Hulernes port',
     skipCut: 'Spring scenen over',
@@ -509,6 +523,7 @@ export default {
   },
 
   goal: {
+    camp: { hollows: "Besejr den næste goblinlejr", any: "Besejr den næste fjendelejr" },
     dummy: 'Vælt træningsdukken',
     clear: 'Ryd {place}',
     boss: 'Besejr {foe}',
@@ -651,7 +666,7 @@ export default {
       bay: 'Købmandsbugten'
     },
     walkTouch: 'Tryk på kortet for at gå derhen, eller styr med styrepinden',
-    walkMouse: 'Klik på kortet for at gå derhen, eller styr med WASD'
+    walkMouse: 'Klik på kortet for at gå derhen, eller styr med {keys}'
   },
   encounter: {
     kicker: 'På vejen',
@@ -3864,6 +3879,7 @@ export default {
     herbCount: '{plant}: {n}'
   },
   shop: {
+    sale: "{pct} % rabat på alt!",
     buy: 'Køb',
     sell: 'Sælg',
     owned: 'Ejet',
@@ -3932,6 +3948,9 @@ export default {
     circle: 'Æterens Cirkel'
   },
   npc: {
+    weaponyLandfill: { name: "Weapony Landfill", talk: "Kun magiske våben, fyrre procent rabat. Nisserne brugte dem alligevel ikke." },
+    caravanGuard: { name: "Karavanevagt" },
+    woodsTrader: { name: "Omrejsende handelsmand" },
     'mysteriousWanderer': { 'name': "Mystisk vandrer" },
     'fairPip': { 'name': "Pip" },
     'fairBess': { 'name': "Gamle Bess" },
@@ -4932,6 +4951,7 @@ export default {
         '1': 'Jeg har ikke set dig før. Er du den, der ryddede vejen?',
         '2': 'Bram. Jeg passer essen. Skal du bruge et blad, så kom til mig.'
       },
+      tunnel: { '1': "En tunnel under min smedje? Jeg troede, den banken var min blæsebælg." },
       kingDead: {
         '1': 'Jeg hørte, Goblinkongen er død. Jeg kommer ikke til at savne ham.'
       },
@@ -5253,6 +5273,13 @@ export default {
       bye: {
         '1': 'Pas på dig selv derude.'
       }
+    },
+    weaponyLandfill: {
+      hello: { '1': "Nå, goddag! Weapony Landfill, egnens bedste skrothandler.", '2': "Kun magiske våben, et til hver måde at kæmpe på, og et skjold. Alt sammen fyrre procent billigere!" },
+      again: { '1': "Tilbage igen? Stadig fyrre procent rabat, stadig alt magisk." },
+      trade: { '1': "Vælg selv. Fyrre procent ned, ingen prutten." },
+      shopBack: { '1': "Godt valg! Tag det nu på. I tasken gør det ingen nytte." },
+      bye: { '1': "Pas på nisserne. Det meste her var engang deres." }
     },
     goblinTrader: {
       hello: {
@@ -6312,10 +6339,12 @@ export default {
       }
     },
     bark: {
+      caravanGuard: { raiders: { 1: "Røvere… mod nord…" } },
+      woodsTrader: { hopOn: { 1: "Banditter, hop op!" }, thanks: { 1: "Du reddede mit liv, min vogn og mit muldyr! Her, det er alt, hvad jeg har på mig." } },
       hero: { cage: { 1: 'Er der nogen, der råber om hjælp?' }, hunt: { 1: 'En anden jager også det udyr.' }, levelUp: { 1: 'Jeg er blevet stærkere!' }, king: { 1: "Goblinkongen må gemme sig her et sted!" }, gnomes: { 1: "Måske kan jeg hjælpe nogle af de oprørske gnomer." }, introLeave: { 1: "Lad mig være!" }, introHit: { 1: "Aaargh!" } },
-      trainerPyro: { help: { 1: 'Hjælp, nogen!' }, clean: { 1: "Ikke en skramme! Pralhals." } },
-      sbMasterSoulwarden: { help: { 1: 'Vi blev kidnappet!' }, hit: { 1: "Av! Pas på tønderne!" } },
-      sbMasterIronmonk: { help: { 1: 'Monstre! Hjælp!' }, cart: { 1: "Hold godt fast!" } },
+      trainerPyro: { help: { 1: 'Hjælp, nogen!' }, clean: { 1: "Ikke en skramme! Pralhals." }, tally: { 1: "Tællestreger. De har talt karavaner." }, crown: { 1: "En krone! Så banditterne adlyder Goblinkongen." } },
+      sbMasterSoulwarden: { help: { 1: 'Vi blev kidnappet!' }, hit: { 1: "Av! Pas på tønderne!" }, trapdoor: { 1: "En faldlem under en vogn. Så det var sådan, de fangede os." } },
+      sbMasterIronmonk: { help: { 1: 'Monstre! Hjælp!' }, cart: { 1: "Hold godt fast!" }, hoard: { 1: "Alt, hvad de stjæler, ender hernede." } },
       sbMasterAether: { fight: { 1: 'Kæmp mod mig, Mareridt!' } },
       sbMasterBeastcaller: { introHelp: { 1: "Frygt ikke, bonde, jeg besejrer dette monster!" }, introSure: { 1: "Vær ganske rolig!" } },
       sphinx: {
@@ -6392,7 +6421,8 @@ export default {
         },
         road: { '1': 'Du fandt os! Dæmonerne fangede os på vejen til Sunford. Vi tager til Bastionsvadestedet: find os i fortet.' },
         next: { '1': 'Mara i Sunford belønner dig for at redde os. Goblinkongen skal også stoppes. Valget er dit.' },
-        wanted: { 1: "Se, en dusør på Goblinkongen! Den, der fælder ham, beholder hans skat." }, under: { 1: "Vi kan ikke gå uden lanterne-bæreren. Kom!" }, won: { 1: "Sunford er lige over os. Godt gået, helt!" }
+        wanted: { 1: "Se, en dusør på Goblinkongen! Den, der fælder ham, beholder hans skat." }, under: { 1: "Vi kan ikke gå uden lanterne-bæreren. Kom!" }, fear: { 1: "Den har de kradset ud. Hvad det end er, så frygter de det." }, won: { 1: "Sunford er lige over os. Godt gået, helt!" },
+        learn: { 1: "Kom så, lær din gratis evne hos en af os. Så kan vi komme videre." }, leave: { 1: "Lad os forlade dette sted!" }
       },
       sfShadow: {
         road: { '1': 'Det var på tide, nogen kom. Vi drager til Bastionsvadestedet. Led efter os i fortet.' }
@@ -7731,6 +7761,7 @@ export default {
     hydraSpawn: 'Hydraafkom'
   },
   results: {
+    retryBoss: "Prøv bossen igen",
     trainer: 'Besøg en lærer',
     spend: 'Brug point ({n})',
     careful: 'Forsigtig sejr ×{mult}',

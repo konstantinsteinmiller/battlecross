@@ -252,6 +252,10 @@ export default {
     continue: 'Kontynuuj'
   },
   hud: {
+    equipHint: "Załóż nowy ekwipunek: torba otwiera się tutaj!",
+    equipHintLater: "Nowy ekwipunek pasuje od poziomu {level}: torba otwiera się tutaj!",
+    camps: { hollows: "Obozy goblinów", any: "Obozy wroga" },
+    bagKey: "lub naciśnij {key}",
     level: 'Poz. {n}',
     health: 'Zdrowie: {n} z {max}',
     mana: 'Mana: {n} z {max}',
@@ -357,6 +361,8 @@ export default {
     chi: 'Chi'
   },
   toast: {
+    bossJoins: "{boss} dołącza do walki!",
+    bossPhase: "{boss} wpada w szał! Faza {n}",
     cageLocked: 'Zamknięte. Klucz musi być gdzieś w tym miejscu.',
     cageKey: 'Klucz! Musi otwierać klatkę.',
     gateKey: 'Srebrny klucz! Na pewno otwiera bramę.',
@@ -469,8 +475,16 @@ export default {
   },
   wanted: { title: "Poszukiwany" },
   tricks: { pot: "Garnek kucharza leczy bandę. Najpierw uciszaj kucharza!", lever: "Dźwignia! Pociągnij, a głazy stoczą się na bandę.", gallery: "Procarze na rusztowaniu, poza zasięgiem! Przetnij linę przy słupie, a spadną." },
-  under: { goal: { corridor: "Idź tunelem i rozpal kosze z ogniem.", ride: "Wsiądź do przedniego wagonika i naciśnij Jedź!", cart: "Trzymaj się! Przechyl się w lewo lub w prawo, by na następnej zwrotnicy wybrać tor, i przeskakuj beczki oraz luki.", stash: "Kryjówka przemytników. Uważaj na płytę naciskową!", thieves: "Złodzieje! Chcą odzyskać swoją skrytkę. Odeprzyj ich!", warden: "Kret Wiertło! Unikaj jego wierteł, nie daj się zamknąć w kamiennej klatce i uderz, gdy wyskoczy.", done: "Droga na zewnątrz jest wolna." }, ride: "Jedź", toast: { drop: "Podłoga klatki się zapada: drugi właz!", purse: "Sakiewka przemytników: +{gold} złota", out: "Tunel wychodzi pod kuźnią w Sunford." } },
+  under: { hop: "Skok", hopStop: "Beczka przed tobą! Przeskocz ją!", goal: { corridor: "Idź tunelem i rozpal kosze z ogniem.", ride: "Wsiądź do przedniego wagonika i naciśnij Jedź!", cart: "Trzymaj się! Przechyl się w lewo lub w prawo, by na następnej zwrotnicy wybrać tor, i przeskakuj beczki oraz luki.", stash: "Kryjówka przemytników. Uważaj na płytę naciskową!", thieves: "Złodzieje! Chcą odzyskać swoją skrytkę. Odeprzyj ich!", warden: "Kret Wiertło! Unikaj jego wierteł, nie daj się zamknąć w kamiennej klatce i uderz, gdy wyskoczy.", done: "Droga na zewnątrz jest wolna." }, ride: "Jedź", toast: { drop: "Podłoga klatki się zapada: drugi właz!", purse: "Sakiewka przemytników: +{gold} złota", out: "Tunel wychodzi pod kuźnią w Sunford." } },
   tusker: { hint: "Zwab szarżę Tuskera na zbutwiały filar!", crash: "Strop wali się na Króla!" },
+  chase: {
+    title: "Bandyci na drodze!",
+    later: "…później",
+    mule: "Muł",
+    foes: "Pokonani bandyci: {n} z {total}",
+    hint: { tap: "Kliknij bandytę, aby strzelić!", tapTouch: "Dotknij bandyty, aby strzelić!", next: "Kliknij następnego bandytę!", nextTouch: "Dotknij następnego bandyty!", ground: "Muł padł! Odeprzyj ich!" },
+    toast: { reward: "Podziękowanie kupca: {gold} złota", mule: "Bandyci powalili muła!" }
+  },
   assault: {
     title: 'Oblężenie bramy Jaskiń',
     skipCut: 'Pomiń scenę',
@@ -510,6 +524,7 @@ export default {
   },
 
   goal: {
+    camp: { hollows: "Pokonaj następny obóz goblinów", any: "Pokonaj następny obóz wroga" },
     dummy: 'Przewróć manekin treningowy',
     clear: 'Oczyść: {place}',
     boss: 'Pokonaj: {foe}',
@@ -652,7 +667,7 @@ export default {
       bay: 'Zatoka Kupców'
     },
     walkTouch: 'Dotknij mapy, by tam dojść, albo steruj gałką',
-    walkMouse: 'Kliknij mapę, by tam dojść, albo steruj klawiszami WASD'
+    walkMouse: 'Kliknij mapę, by tam dojść, albo steruj klawiszami {keys}'
   },
   encounter: {
     kicker: 'W drodze',
@@ -3865,6 +3880,7 @@ export default {
     herbCount: '{plant}: {n}'
   },
   shop: {
+    sale: "{pct}% zniżki na wszystko!",
     buy: 'Kup',
     sell: 'Sprzedaj',
     owned: 'Posiadane',
@@ -3934,6 +3950,9 @@ export default {
     circle: 'Krąg Eteru'
   },
   npc: {
+    weaponyLandfill: { name: "Weapony Landfill", talk: "Tylko magiczna broń, czterdzieści procent taniej. Gobliny i tak jej nie używały." },
+    caravanGuard: { name: "Strażnik karawany" },
+    woodsTrader: { name: "Wędrowny kupiec" },
     'mysteriousWanderer': { 'name': "Tajemniczy wędrowiec" },
     'fairPip': { 'name': "Pip" },
     'fairBess': { 'name': "Stara Bess" },
@@ -4953,6 +4972,7 @@ export default {
         '1__f': 'Nie widziałem cię wcześniej. To ty oczyściłaś drogę?',
         '2': 'Bram. Prowadzę kuźnię. Jak potrzebujesz ostrza, przyjdź do mnie.'
       },
+      tunnel: { '1': "Tunel pod moją kuźnią? Myślałem, że to stukanie to mój miech." },
       kingDead: {
         '1': 'Słyszałem, że Król Goblinów nie żyje. Nie powiem, żebym za nim tęsknił.'
       },
@@ -5294,6 +5314,13 @@ export default {
       bye: {
         '1': 'Dbaj o siebie tam.'
       }
+    },
+    weaponyLandfill: {
+      hello: { '1': "No, witam! Weapony Landfill, najlepszy złomiarz w okolicy.", '2': "Tylko magiczna broń, po jednej na każdy styl walki, i tarcza. Wszystko czterdzieści procent taniej!" },
+      again: { '1': "Znowu tutaj? Wciąż czterdzieści procent taniej, wciąż wszystko magiczne." },
+      trade: { '1': "Wybieraj. Czterdzieści mniej, bez targowania." },
+      shopBack: { '1': "Dobry wybór! Teraz to załóż. W torbie na nic się nie przyda." },
+      bye: { '1': "Uważaj na gobliny. Prawie wszystko tu kiedyś do nich należało." }
     },
     goblinTrader: {
       hello: {
@@ -6411,10 +6438,12 @@ export default {
       }
     },
     bark: {
+      caravanGuard: { raiders: { 1: "Rabusie… na północ…" } },
+      woodsTrader: { hopOn: { 1: "Bandyci, wskakuj!" }, thanks: { 1: "Uratowałeś mi życie, wóz i muła! Masz, to wszystko, co mam przy sobie." } },
       hero: { cage: { 1: 'Czy ktoś woła o pomoc?' }, hunt: { 1: 'Ktoś jeszcze poluje na tę bestię.' }, levelUp: { 1: 'Jestem silniejszy!' }, king: { 1: "Król Goblinów musi się tu gdzieś ukrywać!" }, gnomes: { 1: "Może uda mi się pomóc niektórym z buntujących się gnomów." }, introLeave: { 1: "Zostaw mnie w spokoju!" }, introHit: { 1: "Aaargh!" } },
-      trainerPyro: { help: { 1: 'Pomocy, ktokolwiek!' }, clean: { 1: "Ani draśnięcia! Pyszałek." } },
-      sbMasterSoulwarden: { help: { 1: 'Porwano nas!' }, hit: { 1: "Au! Uważaj na beczki!" } },
-      sbMasterIronmonk: { help: { 1: 'Potwory! Pomocy!' }, cart: { 1: "Trzymaj się mocno!" } },
+      trainerPyro: { help: { 1: 'Pomocy, ktokolwiek!' }, clean: { 1: "Ani draśnięcia! Pyszałek." }, tally: { 1: "Kreski do liczenia. Liczyli karawany." }, crown: { 1: "Korona! Więc bandyci służą Królowi Goblinów." } },
+      sbMasterSoulwarden: { help: { 1: 'Porwano nas!' }, hit: { 1: "Au! Uważaj na beczki!" }, trapdoor: { 1: "Zapadnia pod wozem. Więc tak nas złapali." } },
+      sbMasterIronmonk: { help: { 1: 'Potwory! Pomocy!' }, cart: { 1: "Trzymaj się mocno!" }, hoard: { 1: "Wszystko, co ukradną, trafia tutaj, na dół." } },
       sbMasterAether: { fight: { 1: 'Walcz ze mną, Koszmarze!' } },
       sbMasterBeastcaller: { introHelp: { 1: "Nie bój się, wieśniaku, pokonam tego potwora!" }, introSure: { 1: "Bądź spokojny!" } },
       sphinx: {
@@ -6491,7 +6520,8 @@ export default {
         },
         road: { '1': 'Znalazłeś nas! Demony złapały nas na drodze do Sunford. Idziemy do Przeprawy Bastionu: szukaj nas w forcie.' },
         next: { '1': 'Mara w Sunford nagrodzi cię za nasze ocalenie. Króla Goblinów też trzeba powstrzymać. Wybór należy do ciebie.' },
-        wanted: { 1: "Patrz, nagroda za głowę Króla Goblinów! Kto go powali, zatrzyma jego skarb." }, under: { 1: "Bez latarnika nie odchodzimy. Chodź!" }, won: { 1: "Sunford jest tuż nad nami. Dobra robota, bohaterze!" }
+        wanted: { 1: "Patrz, nagroda za głowę Króla Goblinów! Kto go powali, zatrzyma jego skarb." }, under: { 1: "Bez latarnika nie odchodzimy. Chodź!" }, fear: { 1: "To zdrapali. Czymkolwiek to jest, boją się tego." }, won: { 1: "Sunford jest tuż nad nami. Dobra robota, bohaterze!" },
+        learn: { 1: "No dalej, naucz się darmowej umiejętności od któregoś z nas. Potem ruszymy dalej." }, leave: { 1: "Opuśćmy to miejsce!" }
       },
       sfShadow: {
         road: { '1': 'Najwyższy czas, żeby ktoś przyszedł. Ruszamy do Przeprawy Bastionu. Szukaj nas w forcie.' }
@@ -7832,6 +7862,7 @@ export default {
     hydraSpawn: 'Pomiot hydry'
   },
   results: {
+    retryBoss: "Spróbuj bossa ponownie",
     trainer: 'Do trenera',
     spend: 'Wydaj punkty ({n})',
     careful: 'Ostrożne zwycięstwo ×{mult}',

@@ -252,6 +252,10 @@ export default {
     continue: 'Tovább'
   },
   hud: {
+    equipHint: "Vedd fel az új felszerelésed: a táskád itt nyílik!",
+    equipHintLater: "Az új felszerelésed a(z) {level}. szinttől viselhető: a táskád itt nyílik!",
+    camps: { hollows: "Goblintáborok", any: "Ellenséges táborok" },
+    bagKey: "vagy nyomd meg: {key}",
     level: '{n}. szint',
     health: 'Életerő: {n} / {max}',
     mana: 'Mana: {n} / {max}',
@@ -357,6 +361,8 @@ export default {
     chi: 'Csi'
   },
   toast: {
+    bossJoins: "{boss} csatlakozik a harchoz!",
+    bossPhase: "{boss} egyre vadabb! {n}. fázis",
     cageLocked: 'Zárva. A kulcsnak valahol itt kell lennie.',
     cageKey: 'Egy kulcs! Biztosan a ketrecet nyitja.',
     gateKey: 'Egy ezüstkulcs! Biztos a kaput nyitja.',
@@ -468,8 +474,16 @@ export default {
   },
   wanted: { title: "Körözött" },
   tricks: { pot: "A szakács fazeka gyógyítja a bandát. Előbb a szakácsot hallgattasd el!", lever: "Egy kar! Húzd meg, és a sziklák a bandára gördülnek.", gallery: "Parittyások az állványon, elérhetetlenül! Vágd el a kötéloszlopot, hogy leessenek." },
-  under: { goal: { corridor: "Kövesd az alagutat, és gyújtsd meg a parázstartókat.", ride: "Szállj be az első csillébe, és nyomd meg az Indulás gombot!", cart: "Kapaszkodj! Dőlj balra vagy jobbra, hogy a következő váltónál vágányt válassz, és ugord át a hordókat és a réseket.", stash: "A csempészek rejtekhelye. Vigyázz a nyomólapra!", thieves: "Tolvajok! Vissza akarják a rejtekhelyüket. Verd vissza őket!", warden: "A fúrókrtya! Hajolj ki a fúrói elől, kerüld el a kőketrecet, és üss, amikor előbukkan.", done: "A kijárat nyitva áll." }, ride: "Indulás", toast: { drop: "A kalitka padlója beszakad: egy második csapóajtó!", purse: "A csempészek erszénye: +{gold} arany", out: "Az alagút a sunfordi kovácsműhely alatt jön fel." } },
+  under: { hop: "Ugrás", hopStop: "Hordó előtted! Ugord át!", goal: { corridor: "Kövesd az alagutat, és gyújtsd meg a parázstartókat.", ride: "Szállj be az első csillébe, és nyomd meg az Indulás gombot!", cart: "Kapaszkodj! Dőlj balra vagy jobbra, hogy a következő váltónál vágányt válassz, és ugord át a hordókat és a réseket.", stash: "A csempészek rejtekhelye. Vigyázz a nyomólapra!", thieves: "Tolvajok! Vissza akarják a rejtekhelyüket. Verd vissza őket!", warden: "A fúrókrtya! Hajolj ki a fúrói elől, kerüld el a kőketrecet, és üss, amikor előbukkan.", done: "A kijárat nyitva áll." }, ride: "Indulás", toast: { drop: "A kalitka padlója beszakad: egy második csapóajtó!", purse: "A csempészek erszénye: +{gold} arany", out: "Az alagút a sunfordi kovácsműhely alatt jön fel." } },
   tusker: { hint: "Csalogasd Tusker rohamát egy korhadt oszlopnak!", crash: "A tető rázuhan a Királyra!" },
+  chase: {
+    title: "Banditák az úton!",
+    later: "…később",
+    mule: "Öszvér",
+    foes: "{total} banditából {n} legyőzve",
+    hint: { tap: "Kattints egy banditára a lövéshez!", tapTouch: "Koppints egy banditára a lövéshez!", next: "Kattints a következő banditára!", nextTouch: "Koppints a következő banditára!", ground: "Az öszvér összeesett! Verd vissza őket!" },
+    toast: { reward: "A kereskedő hálája: {gold} arany", mule: "A banditák leütötték az öszvért!" }
+  },
   assault: {
     title: 'A Barlangok kapujának ostroma',
     skipCut: 'Jelenet kihagyása',
@@ -509,6 +523,7 @@ export default {
   },
 
   goal: {
+    camp: { hollows: "Győzd le a következő goblintábort", any: "Győzd le a következő ellenséges tábort" },
     dummy: 'Döntsd le a gyakorlóbábut',
     clear: 'Tisztítsd meg: {place}',
     boss: 'Győzd le: {foe}',
@@ -651,7 +666,7 @@ export default {
       bay: 'A Kereskedők öble'
     },
     walkTouch: 'Koppints a térképre, hogy odasétálj, vagy irányíts a karral',
-    walkMouse: 'Kattints a térképre, hogy odasétálj, vagy irányíts WASD-vel'
+    walkMouse: 'Kattints a térképre, hogy odasétálj, vagy irányíts {keys}-vel'
   },
   encounter: {
     kicker: 'Úton',
@@ -3864,6 +3879,7 @@ export default {
     herbCount: '{plant}: {n}'
   },
   shop: {
+    sale: "{pct}% kedvezmény mindenre!",
     buy: 'Vétel',
     sell: 'Eladás',
     owned: 'Megvan',
@@ -3932,6 +3948,9 @@ export default {
     circle: 'Az Éterkör'
   },
   npc: {
+    weaponyLandfill: { name: "Weapony Landfill", talk: "Csak varázsfegyverek, negyven százalékkal olcsóbban. A goblinok úgysem használták." },
+    caravanGuard: { name: "Karavánőr" },
+    woodsTrader: { name: "Vándorkereskedő" },
     'mysteriousWanderer': { 'name': "Titokzatos vándor" },
     'fairPip': { 'name': "Pip" },
     'fairBess': { 'name': "Öreg Bess" },
@@ -4932,6 +4951,7 @@ export default {
         '1': 'Még nem láttalak. Te vagy az, aki megtisztította az utat?',
         '2': 'Bram. Én viszem a kovácsműhelyt. Ha pengére van szükséged, hozzám gyere.'
       },
+      tunnel: { '1': "Alagút a kovácsműhelyem alatt? Azt hittem, a fújtatóm kopog." },
       kingDead: {
         '1': 'Úgy hallom, meghalt a Goblinkirály. Nem fogom hiányolni.'
       },
@@ -5253,6 +5273,13 @@ export default {
       bye: {
         '1': 'Vigyázz magadra odakint.'
       }
+    },
+    weaponyLandfill: {
+      hello: { '1': "Nahát, üdv! Weapony Landfill, a környék legjobb ócskása.", '2': "Csak varázsfegyverek, minden harcmódhoz egy, meg egy pajzs. Minden negyven százalékkal olcsóbb!" },
+      again: { '1': "Már megint itt? Még mindig negyven százalék engedmény, még mindig minden varázslatos." },
+      trade: { '1': "Válassz. Negyven százalék le, alku nincs." },
+      shopBack: { '1': "Jó választás! Most vedd fel. A táskában semmit sem ér." },
+      bye: { '1': "Vigyázz a goblinokkal. Szinte minden itt valaha az övék volt." }
     },
     goblinTrader: {
       hello: {
@@ -6312,10 +6339,12 @@ export default {
       }
     },
     bark: {
+      caravanGuard: { raiders: { 1: "Fosztogatók… északra…" } },
+      woodsTrader: { hopOn: { 1: "Banditák, ugorj fel!" }, thanks: { 1: "Megmentetted az életemet, a szekeremet és az öszvéremet! Tessék, ennyi van nálam." } },
       hero: { cage: { 1: 'Valaki segítségért kiabál?' }, hunt: { 1: 'Valaki más is vadászik arra a fenevadra.' }, levelUp: { 1: 'Erősebb lettem!' }, king: { 1: "A Goblinkirály itt bujkálhat valahol!" }, gnomes: { 1: "Talán segíthetek néhány lázadó gnómnak." }, introLeave: { 1: "Hagyj békén!" }, introHit: { 1: "Aaargh!" } },
-      trainerPyro: { help: { 1: 'Segítség, valaki!' }, clean: { 1: "Egy karcolás sincs! Dicsekvő." } },
-      sbMasterSoulwarden: { help: { 1: 'Elraboltak minket!' }, hit: { 1: "Au! Vigyázz a hordókra!" } },
-      sbMasterIronmonk: { help: { 1: 'Szörnyek! Segítség!' }, cart: { 1: "Kapaszkodj!" } },
+      trainerPyro: { help: { 1: 'Segítség, valaki!' }, clean: { 1: "Egy karcolás sincs! Dicsekvő." }, tally: { 1: "Rovásjelek. Számolták a karavánokat." }, crown: { 1: "Egy korona! Szóval a banditák a Goblinkirálynak engedelmeskednek." } },
+      sbMasterSoulwarden: { help: { 1: 'Elraboltak minket!' }, hit: { 1: "Au! Vigyázz a hordókra!" }, trapdoor: { 1: "Csapóajtó egy szekér alatt. Szóval így kaptak el minket." } },
+      sbMasterIronmonk: { help: { 1: 'Szörnyek! Segítség!' }, cart: { 1: "Kapaszkodj!" }, hoard: { 1: "Minden, amit ellopnak, itt köt ki lent." } },
       sbMasterAether: { fight: { 1: 'Harcolj velem, Rémálom!' } },
       sbMasterBeastcaller: { introHelp: { 1: "Ne aggódj, parasztom, legyőzöm ezt a szörnyet!" }, introSure: { 1: "Légy nyugodt!" } },
       sphinx: {
@@ -6392,7 +6421,8 @@ export default {
         },
         road: { '1': 'Megtaláltál minket! A démonok elkaptak a sunfordi úton. A Bástyagázlóhoz megyünk: keress minket az erődben.' },
         next: { '1': 'Mara Sunfordban megjutalmaz a megmentésünkért. A Goblinkirályt is meg kell állítani. A döntés a tiéd.' },
-        wanted: { 1: "Nézd, vérdíj a Goblinkirályra! Aki leteríti, azé a kincse." }, under: { 1: "A lámpásvivő nélkül nem megyünk. Gyere!" }, won: { 1: "Sunford közvetlenül felettünk van. Szép munka, hős!" }
+        wanted: { 1: "Nézd, vérdíj a Goblinkirályra! Aki leteríti, azé a kincse." }, under: { 1: "A lámpásvivő nélkül nem megyünk. Gyere!" }, fear: { 1: "Ezt kikaparták. Bármi is az, félnek tőle." }, won: { 1: "Sunford közvetlenül felettünk van. Szép munka, hős!" },
+        learn: { 1: "Rajta, tanuld meg az ingyenes képességedet bármelyikünktől. Aztán továbbmehetünk." }, leave: { 1: "Hagyjuk el ezt a helyet!" }
       },
       sfShadow: {
         road: { '1': 'Ideje volt, hogy jöjjön valaki. Indulunk a Bástyagázlóhoz. Az erődben keress minket.' }
@@ -7731,6 +7761,7 @@ export default {
     hydraSpawn: 'Hidraivadék'
   },
   results: {
+    retryBoss: "Főellenség újra",
     trainer: 'Mesterhez',
     spend: 'Pontok elköltése ({n})',
     careful: 'Óvatos győzelem ×{mult}',

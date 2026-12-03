@@ -252,6 +252,10 @@ export default {
     continue: 'Continua'
   },
   hud: {
+    equipHint: "Indossa il tuo nuovo equipaggiamento: la borsa si apre qui!",
+    equipHintLater: "Il tuo nuovo equipaggiamento si indossa dal livello {level}: la borsa si apre qui!",
+    camps: { hollows: "Accampamenti goblin", any: "Accampamenti nemici" },
+    bagKey: "o premi {key}",
     level: 'Liv. {n}',
     health: 'Salute {n} su {max}',
     mana: 'Mana {n} su {max}',
@@ -357,6 +361,8 @@ export default {
     chi: 'Chi'
   },
   toast: {
+    bossJoins: "{boss} si unisce alla lotta!",
+    bossPhase: "{boss} si fa più feroce! Fase {n}",
     cageLocked: 'Chiusa a chiave. La chiave dev’essere da qualche parte qui.',
     cageKey: 'Una chiave! Deve aprire la gabbia.',
     gateKey: 'Una chiave d’argento! Deve aprire il cancello.',
@@ -469,8 +475,16 @@ export default {
   },
   wanted: { title: "Ricercato" },
   tricks: { pot: "Il pentolone del cuoco cura il branco. Zittisci prima il cuoco!", lever: "Una leva! Tirala per far rotolare i massi sul branco.", gallery: "Frombolieri sull’impalcatura, fuori portata! Taglia la corda del palo per farli cadere." },
-  under: { goal: { corridor: "Segui il tunnel e accendi i bracieri.", ride: "Sali sul vagone di testa e premi Sali!", cart: "Tieniti forte! Inclinati a sinistra o a destra per scegliere il binario al prossimo scambio e salta botti e buchi.", stash: "Il nascondiglio dei contrabbandieri. Attento alla placca a pressione!", thieves: "Ladri! Rivogliono il loro nascondiglio. Respingili!", warden: "La talpa trivella! Schiva le sue trivelle, evita la gabbia di pietra e colpisci quando riemerge.", done: "La via d'uscita è aperta." }, ride: "Sali", toast: { drop: "Il pavimento della gabbia cede: una seconda botola!", purse: "La borsa dei contrabbandieri: +{gold} oro", out: "Il tunnel esce sotto la fucina di Sunford." } },
+  under: { hop: "Salta", hopStop: "Un barile davanti! Saltalo!", goal: { corridor: "Segui il tunnel e accendi i bracieri.", ride: "Sali sul vagone di testa e premi Sali!", cart: "Tieniti forte! Inclinati a sinistra o a destra per scegliere il binario al prossimo scambio e salta botti e buchi.", stash: "Il nascondiglio dei contrabbandieri. Attento alla placca a pressione!", thieves: "Ladri! Rivogliono il loro nascondiglio. Respingili!", warden: "La talpa trivella! Schiva le sue trivelle, evita la gabbia di pietra e colpisci quando riemerge.", done: "La via d'uscita è aperta." }, ride: "Sali", toast: { drop: "Il pavimento della gabbia cede: una seconda botola!", purse: "La borsa dei contrabbandieri: +{gold} oro", out: "Il tunnel esce sotto la fucina di Sunford." } },
   tusker: { hint: "Attira la carica di Tusker contro un pilastro marcio!", crash: "Il soffitto crolla sul Re!" },
+  chase: {
+    title: "Banditi sulla strada!",
+    later: "…più tardi",
+    mule: "Mulo",
+    foes: "{n} banditi su {total} abbattuti",
+    hint: { tap: "Clicca su un bandito per tirare!", tapTouch: "Tocca un bandito per tirare!", next: "Clicca sul prossimo bandito!", nextTouch: "Tocca il prossimo bandito!", ground: "Il mulo è a terra! Respingili!" },
+    toast: { reward: "Il ringraziamento del mercante: {gold} oro", mule: "I banditi hanno abbattuto il mulo!" }
+  },
   assault: {
     title: 'Assedio alla porta delle Grotte',
     skipCut: 'Salta la scena',
@@ -510,6 +524,7 @@ export default {
   },
 
   goal: {
+    camp: { hollows: "Sconfiggi il prossimo accampamento goblin", any: "Sconfiggi il prossimo accampamento nemico" },
     dummy: 'Abbatti il manichino da allenamento',
     clear: 'Libera {place}',
     boss: 'Sconfiggi {foe}',
@@ -652,7 +667,7 @@ export default {
       bay: 'Baia dei Mercanti'
     },
     walkTouch: 'Tocca la mappa per andare lì, oppure guida con lo stick',
-    walkMouse: 'Clicca sulla mappa per andare lì, oppure guida con WASD'
+    walkMouse: 'Clicca sulla mappa per andare lì, oppure guida con {keys}'
   },
   encounter: {
     kicker: 'Sulla strada',
@@ -3865,6 +3880,7 @@ export default {
     herbCount: '{plant}: {n}'
   },
   shop: {
+    sale: "{pct}% di sconto su tutto!",
     buy: 'Compra',
     sell: 'Vendi',
     owned: 'Posseduto',
@@ -3933,6 +3949,9 @@ export default {
     circle: 'Il Circolo dell’Etere'
   },
   npc: {
+    weaponyLandfill: { name: "Weapony Landfill", talk: "Solo armi magiche, scontate del quaranta per cento. Ai goblin non servivano più." },
+    caravanGuard: { name: "Guardia della carovana" },
+    woodsTrader: { name: "Mercante ambulante" },
     'mysteriousWanderer': { 'name': "Viandante misterioso" },
     'fairPip': { 'name': "Pip" },
     'fairBess': { 'name': "La vecchia Bess" },
@@ -4959,6 +4978,7 @@ export default {
         '1__f': 'Non ti avevo mai vista. Sei tu che hai liberato la strada?',
         '2': 'Bram. La forgia è mia. Se ti serve una lama, vieni da me.'
       },
+      tunnel: { '1': "Un tunnel sotto la mia fucina? Credevo che quei colpi fossero il mio mantice." },
       kingDead: {
         '1': 'Ho sentito che il Re dei Goblin è morto. Non mi mancherà.'
       },
@@ -5289,6 +5309,13 @@ export default {
       bye: {
         '1': 'Abbi cura di te là fuori.'
       }
+    },
+    weaponyLandfill: {
+      hello: { '1': "Ehi, salve! Weapony Landfill, il miglior rigattiere da queste parti.", '2': "Solo armi magiche, una per ogni modo di combattere, e uno scudo. Tutto scontato del quaranta per cento!" },
+      again: { '1': "Di nuovo qui? Sempre il quaranta per cento di sconto, sempre tutto magico." },
+      trade: { '1': "Scegli pure. Quaranta in meno, niente contrattazioni." },
+      shopBack: { '1': "Ottima scelta! Ora indossalo. Nella borsa non serve a niente." },
+      bye: { '1': "Attento ai goblin. Quasi tutta la mia merce era loro." }
     },
     goblinTrader: {
       hello: {
@@ -6392,10 +6419,12 @@ export default {
       }
     },
     bark: {
+      caravanGuard: { raiders: { 1: "Predoni… a nord…" } },
+      woodsTrader: { hopOn: { 1: "Banditi, salta su!" }, thanks: { 1: "Mi hai salvato la vita, il carro e il mulo! Tieni, è tutto quello che ho con me." } },
       hero: { cage: { 1: 'Qualcuno sta gridando aiuto?' }, hunt: { 1: 'Qualcun altro sta dando la caccia a quella bestia.' }, levelUp: { 1: 'Sono diventato più forte!' }, king: { 1: "Il Re dei Goblin deve nascondersi qui da qualche parte!" }, gnomes: { 1: "Forse posso aiutare alcuni dei gnomi ribelli." }, introLeave: { 1: "Lasciami in pace!" }, introHit: { 1: "Aaargh!" } },
-      trainerPyro: { help: { 1: 'Aiuto, c’è qualcuno?' }, clean: { 1: "Nemmeno un graffio! Sbruffone." } },
-      sbMasterSoulwarden: { help: { 1: 'Siamo stati rapiti!' }, hit: { 1: "Ahi! Attento ai barili!" } },
-      sbMasterIronmonk: { help: { 1: 'Mostri! Aiuto!' }, cart: { 1: "Tieniti forte!" } },
+      trainerPyro: { help: { 1: 'Aiuto, c’è qualcuno?' }, clean: { 1: "Nemmeno un graffio! Sbruffone." }, tally: { 1: "Tacche di conteggio. Contavano le carovane." }, crown: { 1: "Una corona! Quindi i banditi obbediscono al Re dei Goblin." } },
+      sbMasterSoulwarden: { help: { 1: 'Siamo stati rapiti!' }, hit: { 1: "Ahi! Attento ai barili!" }, trapdoor: { 1: "Una botola sotto un carro. Ecco come ci hanno presi." } },
+      sbMasterIronmonk: { help: { 1: 'Mostri! Aiuto!' }, cart: { 1: "Tieniti forte!" }, hoard: { 1: "Tutto ciò che rubano finisce quaggiù." } },
       sbMasterAether: { fight: { 1: 'Affrontami, Incubo!' } },
       sbMasterBeastcaller: { introHelp: { 1: "Non temere, contadino, sconfiggerò questo mostro!" }, introSure: { 1: "Stanne certo!" } },
       sphinx: {
@@ -6472,7 +6501,8 @@ export default {
         },
         road: { '1': 'Ci hai trovati! I demoni ci hanno presi sulla strada per Sunford. Andiamo al Guado del Bastione: cercaci al forte.' },
         next: { '1': 'Mara, a Sunford, ti ricompenserà per averci salvati. Anche il Re Goblin va fermato. La scelta è tua.' },
-        wanted: { 1: "Guarda, una taglia sul Re dei Goblin! Chi lo abbatte si tiene il suo tesoro." }, under: { 1: "Non ce ne andiamo senza il portatore di lanterna. Vieni!" }, won: { 1: "Sunford è proprio sopra di noi. Ben fatto, eroe!" }
+        wanted: { 1: "Guarda, una taglia sul Re dei Goblin! Chi lo abbatte si tiene il suo tesoro." }, under: { 1: "Non ce ne andiamo senza il portatore di lanterna. Vieni!" }, fear: { 1: "Quello l'hanno grattato via. Qualunque cosa sia, ne hanno paura." }, won: { 1: "Sunford è proprio sopra di noi. Ben fatto, eroe!" },
+        learn: { 1: "Su, impara la tua abilità gratuita da uno di noi. Poi potremo proseguire." }, leave: { 1: "Lasciamo questo posto!" }
       },
       sfShadow: {
         road: { '1': 'Era ora che arrivasse qualcuno. Partiamo per il Guado del Bastione. Cercaci al forte.' }
@@ -7813,6 +7843,7 @@ export default {
     hydraSpawn: 'Progenie dell\'idra'
   },
   results: {
+    retryBoss: "Riprova il boss",
     trainer: 'Dal maestro',
     spend: 'Spendi i punti ({n})',
     careful: 'Vittoria prudente ×{mult}',

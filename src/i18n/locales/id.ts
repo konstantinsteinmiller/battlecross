@@ -252,6 +252,10 @@ export default {
     continue: 'Lanjut'
   },
   hud: {
+    equipHint: "Pakai perlengkapan barumu: tasmu terbuka di sini!",
+    equipHintLater: "Perlengkapan barumu cocok mulai level {level}: tasmu terbuka di sini!",
+    camps: { hollows: "Kamp goblin", any: "Kamp musuh" },
+    bagKey: "atau tekan {key}",
     level: 'Lv {n}',
     health: 'Nyawa {n} dari {max}',
     mana: 'Mana {n} dari {max}',
@@ -357,6 +361,8 @@ export default {
     chi: 'Chi'
   },
   toast: {
+    bossJoins: "{boss} ikut bertarung!",
+    bossPhase: "{boss} makin ganas! Fase {n}",
     cageLocked: 'Terkunci. Kuncinya pasti ada di suatu tempat di sini.',
     cageKey: 'Sebuah kunci! Pasti untuk membuka kurungan itu.',
     gateKey: 'Kunci perak! Pasti untuk membuka gerbang.',
@@ -468,8 +474,16 @@ export default {
   },
   wanted: { title: "Dicari" },
   tricks: { pot: "Panci sang juru masak menyembuhkan gerombolan. Bungkam dulu juru masaknya!", lever: "Tuas! Tarik agar batu-batu besar menggelinding ke gerombolan.", gallery: "Penembak ketapel di perancah, di luar jangkauan! Putuskan tiang talinya agar mereka jatuh." },
-  under: { goal: { corridor: "Ikuti terowongan dan nyalakan tungku api.", ride: "Naiki gerbong terdepan dan tekan Naik!", cart: "Pegangan! Condongkan badan ke kiri atau kanan untuk memilih jalur di wesel berikutnya, dan lompati tong serta celah.", stash: "Gudang rahasia para penyelundup. Awas pelat tekan!", thieves: "Pencuri! Mereka ingin persembunyiannya kembali. Usir mereka!", warden: "Tikus Tanah Bor! Hindari bor-bornya, jangan terkurung dalam sangkar batu, dan serang saat ia muncul.", done: "Jalan keluar terbuka." }, ride: "Naik", toast: { drop: "Lantai sangkar runtuh: pintu jebakan kedua!", purse: "Kantong para penyelundup: +{gold} emas", out: "Terowongan keluar di bawah pandai besi Sunford." } },
+  under: { hop: "Lompat", hopStop: "Ada tong di depan! Lompati!", goal: { corridor: "Ikuti terowongan dan nyalakan tungku api.", ride: "Naiki gerbong terdepan dan tekan Naik!", cart: "Pegangan! Condongkan badan ke kiri atau kanan untuk memilih jalur di wesel berikutnya, dan lompati tong serta celah.", stash: "Gudang rahasia para penyelundup. Awas pelat tekan!", thieves: "Pencuri! Mereka ingin persembunyiannya kembali. Usir mereka!", warden: "Tikus Tanah Bor! Hindari bor-bornya, jangan terkurung dalam sangkar batu, dan serang saat ia muncul.", done: "Jalan keluar terbuka." }, ride: "Naik", toast: { drop: "Lantai sangkar runtuh: pintu jebakan kedua!", purse: "Kantong para penyelundup: +{gold} emas", out: "Terowongan keluar di bawah pandai besi Sunford." } },
   tusker: { hint: "Pancing serudukan Tusker ke tiang yang lapuk!", crash: "Atap runtuh menimpa Sang Raja!" },
+  chase: {
+    title: "Bandit di jalan!",
+    later: "…kemudian",
+    mule: "Bagal",
+    foes: "{n} dari {total} bandit tumbang",
+    hint: { tap: "Klik seorang bandit untuk menembak!", tapTouch: "Ketuk seorang bandit untuk menembak!", next: "Klik bandit berikutnya!", nextTouch: "Ketuk bandit berikutnya!", ground: "Bagalnya tumbang! Lawan mereka!" },
+    toast: { reward: "Terima kasih sang pedagang: {gold} emas", mule: "Para bandit menjatuhkan bagal itu!" }
+  },
   assault: {
     title: 'Pengepungan gerbang Gua',
     skipCut: 'Lewati adegan',
@@ -509,6 +523,7 @@ export default {
   },
 
   goal: {
+    camp: { hollows: "Kalahkan kamp goblin berikutnya", any: "Kalahkan kamp musuh berikutnya" },
     dummy: 'Robohkan boneka latihan',
     clear: 'Bersihkan {place}',
     boss: 'Kalahkan {foe}',
@@ -651,7 +666,7 @@ export default {
       bay: 'Teluk Pedagang'
     },
     walkTouch: 'Ketuk peta untuk berjalan ke sana, atau kemudikan dengan stik',
-    walkMouse: 'Klik peta untuk berjalan ke sana, atau kemudikan dengan WASD'
+    walkMouse: 'Klik peta untuk berjalan ke sana, atau kemudikan dengan {keys}'
   },
   encounter: {
     kicker: 'Di jalan',
@@ -3864,6 +3879,7 @@ export default {
     herbCount: '{plant}: {n}'
   },
   shop: {
+    sale: "Diskon {pct}% untuk semuanya!",
     buy: 'Beli',
     sell: 'Jual',
     owned: 'Dimiliki',
@@ -3932,6 +3948,9 @@ export default {
     circle: 'Lingkaran Aether'
   },
   npc: {
+    weaponyLandfill: { name: "Weapony Landfill", talk: "Hanya senjata sihir, diskon empat puluh persen. Para goblin juga tidak memakainya." },
+    caravanGuard: { name: "Penjaga karavan" },
+    woodsTrader: { name: "Pedagang keliling" },
     'mysteriousWanderer': { 'name': "Pengembara Misterius" },
     'fairPip': { 'name': "Pip" },
     'fairBess': { 'name': "Bess Tua" },
@@ -4932,6 +4951,7 @@ export default {
         '1': 'Belum pernah lihat kamu. Kamu yang membersihkan jalan itu?',
         '2': 'Bram. Aku yang pegang tungku. Kalau butuh bilah, datang ke aku.'
       },
+      tunnel: { '1': "Terowongan di bawah bengkel tempaku? Kukira ketukan itu dari ububanku." },
       kingDead: {
         '1': 'Dengar Raja Goblin sudah mati. Aku tak akan merindukannya.'
       },
@@ -5253,6 +5273,13 @@ export default {
       bye: {
         '1': 'Jaga dirimu di luar sana.'
       }
+    },
+    weaponyLandfill: {
+      hello: { '1': "Wah, halo! Weapony Landfill, pedagang rongsokan terbaik di sekitar sini.", '2': "Hanya senjata sihir, satu untuk setiap cara bertarung, dan sebuah perisai. Semuanya diskon empat puluh persen!" },
+      again: { '1': "Kembali lagi? Masih diskon empat puluh persen, masih serba sihir." },
+      trade: { '1': "Silakan pilih. Diskon empat puluh, tanpa tawar-menawar." },
+      shopBack: { '1': "Pilihan bagus! Sekarang pakailah. Di dalam tas tidak ada gunanya." },
+      bye: { '1': "Hati-hati dengan para goblin. Hampir semua barangku dulu milik mereka." }
     },
     goblinTrader: {
       hello: {
@@ -6312,10 +6339,12 @@ export default {
       }
     },
     bark: {
+      caravanGuard: { raiders: { 1: "Perampok… ke utara…" } },
+      woodsTrader: { hopOn: { 1: "Bandit, naik!" }, thanks: { 1: "Kau menyelamatkan nyawaku, keretaku, dan bagalku! Ini, cuma ini yang kubawa." } },
       hero: { cage: { 1: 'Ada yang berteriak minta tolong?' }, hunt: { 1: 'Ada orang lain yang memburu binatang buas itu.' }, levelUp: { 1: 'Aku jadi lebih kuat!' }, king: { 1: "Raja Goblin pasti bersembunyi di sekitar sini!" }, gnomes: { 1: "Mungkin aku bisa membantu beberapa gnome yang memberontak." }, introLeave: { 1: "Jangan ganggu aku!" }, introHit: { 1: "Aaargh!" } },
-      trainerPyro: { help: { 1: 'Tolong, siapa saja!' }, clean: { 1: "Tak tergores sedikit pun! Sombong." } },
-      sbMasterSoulwarden: { help: { 1: 'Kami diculik!' }, hit: { 1: "Aduh! Awas tong-tongnya!" } },
-      sbMasterIronmonk: { help: { 1: 'Monster! Tolong!' }, cart: { 1: "Pegangan yang erat!" } },
+      trainerPyro: { help: { 1: 'Tolong, siapa saja!' }, clean: { 1: "Tak tergores sedikit pun! Sombong." }, tally: { 1: "Tanda turus. Mereka menghitung karavan." }, crown: { 1: "Mahkota! Jadi para bandit tunduk pada Raja Goblin." } },
+      sbMasterSoulwarden: { help: { 1: 'Kami diculik!' }, hit: { 1: "Aduh! Awas tong-tongnya!" }, trapdoor: { 1: "Pintu jebakan di bawah gerobak. Jadi begitu cara mereka menangkap kita." } },
+      sbMasterIronmonk: { help: { 1: 'Monster! Tolong!' }, cart: { 1: "Pegangan yang erat!" }, hoard: { 1: "Semua yang mereka curi berakhir di bawah sini." } },
       sbMasterAether: { fight: { 1: 'Lawan aku, Mimpi Buruk!' } },
       sbMasterBeastcaller: { introHelp: { 1: "Jangan khawatir, orang desa, aku akan mengalahkan monster ini!" }, introSure: { 1: "Tenang saja!" } },
       sphinx: {
@@ -6392,7 +6421,8 @@ export default {
         },
         road: { '1': 'Kau menemukan kami! Para iblis menangkap kami di jalan ke Sunford. Kami akan pergi ke Penyeberangan Benteng: temui kami di benteng.' },
         next: { '1': 'Mara di Sunford akan memberimu hadiah karena menyelamatkan kami. Raja Goblin juga harus dihentikan. Pilihan ada di tanganmu.' },
-        wanted: { 1: "Lihat, ada sayembara untuk Raja Goblin! Siapa yang menjatuhkannya, menyimpan hartanya." }, under: { 1: "Kami tak pergi tanpa si pembawa lentera. Ayo!" }, won: { 1: "Sunford tepat di atas kita. Kerja bagus, pahlawan!" }
+        wanted: { 1: "Lihat, ada sayembara untuk Raja Goblin! Siapa yang menjatuhkannya, menyimpan hartanya." }, under: { 1: "Kami tak pergi tanpa si pembawa lentera. Ayo!" }, fear: { 1: "Yang itu mereka gores habis. Apa pun itu, mereka takut padanya." }, won: { 1: "Sunford tepat di atas kita. Kerja bagus, pahlawan!" },
+        learn: { 1: "Ayo, pelajari skill gratismu dari salah satu dari kami. Setelah itu kita bisa lanjut." }, leave: { 1: "Ayo tinggalkan tempat ini!" }
       },
       sfShadow: {
         road: { '1': 'Akhirnya ada yang datang. Kami berangkat ke Penyeberangan Benteng. Cari kami di benteng.' }
@@ -7731,6 +7761,7 @@ export default {
     hydraSpawn: 'Keturunan Hidra'
   },
   results: {
+    retryBoss: "Coba bos lagi",
     trainer: 'Temui pelatih',
     spend: 'Gunakan poin ({n})',
     careful: 'Kemenangan hati-hati ×{mult}',

@@ -127,6 +127,8 @@ export interface LayCtx {
   lrng: Rng
   n: number
   boss: boolean
+  /** Cells added to every section's step (the stretches between the clearings, `STRETCH` in `zoneGen.ts`); 0 keeps the old spacing. */
+  stretch: number
   /** The chain's width (cells), and the rock either side of it. */
   W: number
   M: number
@@ -136,13 +138,23 @@ export interface LayCtx {
   trail: Uint8Array
 }
 
-/** The map's height (cells) a shape needs for `n` sections. */
-export const layoutHeight = (shape: ZoneShape, n: number, boss: boolean): number => {
-  const base = 16 + n * 11 + (boss ? 6 : 3)
-  if (shape === 'spiral') return Math.max(base, 70)
-  if (shape === 'courts') return 16 + n * 12 + (boss ? 6 : 3)
+/** The map's height (cells) a shape needs for `n` sections, each `stretch` cells longer than the old spacing. The Peak's spiral and
+ *  the Fortress's castle are built to a plan of their own and do not stretch (`STRETCHED_LAID`). */
+export const layoutHeight = (shape: ZoneShape, n: number, boss: boolean, stretch = 0): number => {
+  const s = shapeStretch(shape, stretch)
+  const base = 16 + n * (11 + s) + (boss ? 6 : 3)
+  if (shape === 'spiral') return Math.max(16 + n * 11 + (boss ? 6 : 3), 70)
+  if (shape === 'courts') return 16 + n * (12 + s) + (boss ? 6 : 3)
   return base
 }
+
+/** The laid shapes whose clearings stand a section's step apart, so a stretch lengthens them as it does the chain. */
+export const STRETCHED_LAID: ReadonlySet<ZoneShape> = new Set<ZoneShape>(['strips', 'galleries', 'courts', 'islands'])
+/** The Crags' tongues run through a lava sea: rock for their ways off the road is scarce, so their stretch is shorter. */
+const LAID_STRETCH: Partial<Record<ZoneShape, number>> = { strips: 3 }
+/** The cells a shape's sections grow by for a stretch of `stretch`. */
+export const shapeStretch = (shape: ZoneShape, stretch: number): number =>
+  !LAID_SHAPES.has(shape) ? stretch : STRETCHED_LAID.has(shape) ? Math.min(stretch, LAID_STRETCH[shape] ?? stretch) : 0
 
 export const LAID_SHAPES: ReadonlySet<ZoneShape> = new Set<ZoneShape>(['strips', 'spiral', 'galleries', 'courts', 'castle', 'islands'])
 
@@ -242,7 +254,7 @@ const strips = (c: LayCtx): Laid => {
   for (let k = 1; k <= n; k++) {
     const last = k === n
     const r = last ? (boss ? 7.4 : 6.6) : 3.4 + rng() * 0.6
-    cj -= 11 + (last && boss ? 2 : 0) + Math.round(rng() * 1.5)
+    cj -= 11 + c.stretch + (last && boss ? 2 : 0) + Math.round(rng() * 1.5)
     out.cs.push({ i: last ? M + W / 2 : lane[tongue(k)]! + Math.round((rng() - 0.5) * 2), j: cj, r })
   }
   for (const _ of out.cs) out.chambers.push(null)
@@ -337,7 +349,7 @@ const strips = (c: LayCtx): Laid => {
   dropSpecks(out.water, solid, w, h)
   for (const cells of fords) out.crossings.push(crossingOf('ford', cells, w))
   // A way off the road loops round the first tongue's outer side.
-  for (const d of [15, 13.5, 12]) for (const dj of [0, 2, -2]) out.loopSites.push({ a: 0, b: 1, i: Math.round(lane[0]! - d), j: Math.round((out.cs[0]!.j + out.cs[1]!.j) / 2) + dj, ri: lane[0]! })
+  for (const d of [15, 13.5, 12, 10.5]) for (const dj of [0, 2, -2, 4, -4, 6, -6, 8, -8]) out.loopSites.push({ a: 0, b: 1, i: Math.round(lane[0]! - d), j: Math.round((out.cs[0]!.j + out.cs[1]!.j) / 2) + dj, ri: lane[0]! })
   // A crossing's lava is a little wider where the tongues lie far apart: a
   // few loose rocks stand in it too.
   for (let q = 0; q < 6; q++) {
@@ -431,7 +443,7 @@ const galleries = (c: LayCtx): Laid => {
     const last = k === n
     const hw = last ? (boss ? 8 : 7) : 4 + Math.round(rng())
     const hh = last ? (boss ? 6 : 5.5) : 3 + Math.round(rng())
-    cj -= 11 + (last && boss ? 2 : 0) + Math.round(rng() * 1.5)
+    cj -= 11 + c.stretch + (last && boss ? 2 : 0) + Math.round(rng() * 1.5)
     const side = k % 2 ? 1 : -1
     ci = last ? M + W / 2 : M + W / 2 + side * (3 + Math.round(rng()))
     ci = Math.max(M + hw + 3, Math.min(M + W - hw - 4, ci))
@@ -488,7 +500,7 @@ const courts = (c: LayCtx): Laid => {
     const last = k === n
     const hw = last ? (boss ? 8 : 7) : 4 + Math.round(rng())
     const hh = last ? (boss ? 6 : 5) : 3.5 + Math.round(rng() * 0.6)
-    cj -= 12 + (last && boss ? 2 : 0) + Math.round(rng() * 1.5)
+    cj -= 12 + c.stretch + (last && boss ? 2 : 0) + Math.round(rng() * 1.5)
     const ci = last ? M + W / 2 : M + W / 2 + (k % 2 ? 3 : -3) + Math.round((rng() - 0.5) * 2)
     out.cs.push({ i: ci, j: cj, r: Math.max(hw, hh) })
     out.chambers.push({ i0: ci - hw, j0: Math.round(cj - hh), i1: ci + hw, j1: Math.round(cj + hh) })
@@ -610,7 +622,7 @@ const islands = (c: LayCtx): Laid => {
   out.cs.push({ i: L, j: cj, r: 4.2 })
   for (let k = 1; k <= n; k++) {
     const last = k === n
-    cj -= 11 + (last && boss ? 2 : 0) + Math.round(rng() * 1.5)
+    cj -= 11 + c.stretch + (last && boss ? 2 : 0) + Math.round(rng() * 1.5)
     if (k === 1 && !last) out.cs.push({ i: L, j: cj, r: 4.4 })
     else out.cs.push({ i: isleI, j: cj, r: last ? (boss ? 7.4 : 6.4) : 3.4 + rng() * 0.4 })
   }

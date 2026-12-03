@@ -65,13 +65,19 @@ export const CAPTIVE_BARKS: readonly ConversationDef[] = [
   heroThought,
   gunslinger,
   introBeast,
-  freed('trainerPyro', 'trainerPyro', 'excited', ['help', 'clean'], 'pyroCry'),
-  freed('sbMasterSoulwarden', 'sbMasterSoulwarden', 'grave', ['help', 'hit']),
-  freed('sbMasterIronmonk', 'sbMasterIronmonk', 'excited', ['help', 'cart']),
+  freed('trainerPyro', 'trainerPyro', 'excited', ['help', 'clean', 'tally', 'crown'], 'pyroCry'),
+  freed('sbMasterSoulwarden', 'sbMasterSoulwarden', 'grave', ['help', 'hit', 'trapdoor']),
+  freed('sbMasterIronmonk', 'sbMasterIronmonk', 'excited', ['help', 'cart', 'hoard']),
   ...CAGES.filter(c => !c.afterplay).map(c => freed(c.npc, c.look, FEEL[c.npc] ?? 'warm')),
   // The first visit's camp (#156): Ser Aldric thanks the hero for the three of them
   // and offers their lessons (`sim/camp.ts`, CAMP_THANKS); freed on the burned road in
-  // the afterplay (#164), he sends the hero to the fort.
-  freed('trainerAegis', 'trainerAegis', 'proud', ['freed', 'road', 'next', 'wanted', 'under', 'won']),
-  freed('sfShadow', 'sfShadow', 'warm', ['road'])
+  // the afterplay (#164), he sends the hero to the fort. In the camp he nudges the hero to the free lesson, then on (#257).
+  // In the Undercroft's corridor the four read the bandits' chalk by each brazier as it lights (#254): tallies, the trapdoor, the
+  // hoard, a thing scratched out, a crown.
+  freed('trainerAegis', 'trainerAegis', 'proud', ['freed', 'road', 'next', 'wanted', 'under', 'won', 'learn', 'leave', 'fear']),
+  freed('sfShadow', 'sfShadow', 'warm', ['road']),
+  // The robbed caravan's dying guard by the first chest (#255, `sim/fallen.ts`): his last words, unasked, as the hero comes up.
+  freed('caravanGuard', 'caravanGuard', 'weary', ['raiders']),
+  // The travelling trader of the wagon chase at the Whispering Woods (#260, `sim/chase.ts`): "hop on!", and his thanks after.
+  freed('woodsTrader', 'woodsTrader', 'warm', ['hopOn', 'thanks'])
 ]

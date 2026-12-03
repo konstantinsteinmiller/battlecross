@@ -54,7 +54,10 @@ onMounted(() => {
     if (next) {
       const kind = zone?.sim.get(next.unit)?.kind
       line.value = { unit: next.unit, key: next.key, t: 0, dur: speakSeconds(t(next.key)) + 0.6, look: kind ? CAMEO_BARK_LOOK[kind] : undefined }
-      void speakLine(next.key, locale.value)
+      // The bubble stays while its recording plays: a slow line (the dying guard's gasps, #255) outlasts its words' reading time, and
+      // `hud.barkUp` holding as long keeps the next speaker from cutting it.
+      const mine = line.value
+      void speakLine(next.key, locale.value).then((s) => { if (s > 0 && line.value === mine) mine.dur = Math.max(mine.dur, s + 0.35) })
     }
     const now = line.value
     hud.barkUp = !!now

@@ -95,10 +95,26 @@ describe('the chevrons to the opening boss (#155)', () => {
     project: (x: number, _y: number, z: number, o: { x: number; y: number }) => { o.x = x * 10; o.y = z * 10; return true }
   })
 
-  it('lead along the walked way to the boss, out of a fight', () => {
+  it('lead from the first second to the next camp on the road (#playtest-weakspots #3)', () => {
+    const { sim } = visit()
+    coach.step(host(sim, true), DT)
+    expect(hintPath.lead).toBe(true)
+    const w = hintPath.world
+    const end = { x: w[w.length - 2]!, z: w[w.length - 1]! }
+    const first = sim.groups.find(g => !g.cleared && !g.finale)!
+    const boss = bossOf(sim)
+    expect(Math.hypot(end.x - first.x, end.z - first.z)).toBeLessThan(Math.hypot(end.x - boss.x, end.z - boss.z))
+  })
+
+  it('lead along the walked way to the boss once the road is beaten, out of a fight', () => {
     const { sim, plan } = visit()
     // The palisade (#194) walls the boss floor off until its silver key opens it: there is no walked way before, only the key's.
     if (plan.gate && sim.gate) { sim.gate.opened = true; openDoor(sim, plan.gate.door) }
+    for (const g of sim.groups) {
+      if (g.finale) continue
+      for (const id of g.members) { const u = sim.get(id); if (u?.alive) kill(sim, u, null) }
+      g.cleared = true
+    }
     coach.step(host(sim, true), DT)
     expect(hintPath.lead).toBe(true)
     const w = hintPath.world
@@ -110,7 +126,11 @@ describe('the chevrons to the opening boss (#155)', () => {
   it('not outside the opening fight, and not once the boss is awake', () => {
     const plain = visit(8).sim
     coach.step(host(plain, false), DT)
-    expect(hintPath.lead).toBe(false)
+    // (Any other level's chevrons lead to its next camp still standing, #playtest-weakspots: not to the boss.)
+    const w0 = hintPath.world
+    const next = plain.groups.find(g => !g.cleared)!
+    const boss0 = bossOf(plain)
+    if (hintPath.lead) expect(Math.hypot(w0[w0.length - 2]! - next.x, w0[w0.length - 1]! - next.z)).toBeLessThan(Math.hypot(w0[w0.length - 2]! - boss0.x, w0[w0.length - 1]! - boss0.z))
     const { sim } = visit(9)
     const boss = bossOf(sim)
     boss.awake = true

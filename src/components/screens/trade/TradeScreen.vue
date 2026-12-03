@@ -11,6 +11,8 @@
       //- ── The merchant's shelf ──────────────────────────────────────────────
       section.trade__side.trade__shelf(data-drop="goods" :class="dropClass('goods')")
         h3.trade__cap {{ t('shop.goods') }}
+        //- A trader's own discount (Weapony Landfill, #256): said on the shelf, every price struck through to the lower one.
+        p.trade__sale(v-if="off > 0" data-sale) {{ t('shop.sale', { pct: Math.round(off * 100) }) }}
         div.trade__scroll
           //- The rare shelf (#19): a tier above, stocked for today.
           div.trade__rare(v-if="rare.length" data-rare)
@@ -54,7 +56,7 @@
             )
               template(#tag)
                 span.trade__owned(v-if="owns(it.id)") {{ t('shop.owned') }}
-                PriceTag(v-else :n="buyCost(it.id)" :bad="profile.gold < buyCost(it.id)")
+                PriceTag(v-else :n="buyCost(it.id, off)" :base="off > 0 ? buyCost(it.id) : 0" :bad="profile.gold < buyCost(it.id, off)")
 
       //- ── The table: the item under discussion ──────────────────────────────
       section.trade__table(data-drop="table" :class="{ 'is-open': !!sel }")
@@ -186,10 +188,14 @@ import QuickSellTip from '@/components/modals/QuickSellTip.vue'
 import { QUICK_SELL_STREAK, QUICK_SELL_TIP, quickSellDue } from '@/game/data/quickSell'
 import TradeFrame from './TradeFrame.vue'
 import { trackVisit } from './visit'
+import { weaponyBought } from '@/game/coach/weapony'
+import { WEAPONY_NPC } from '@/game/data/weapony'
 
 trackVisit()
 const { t } = useI18n()
 const npc = computed(() => flow.npc)
+/** This trader's own discount (0 for most). */
+const off = computed(() => npc.value?.discount ?? 0)
 /** A phone in portrait: the table is a sheet over one of the sides. */
 const portrait = useMedia('(max-aspect-ratio: 1/1)')
 /** A phone on its side: the big action a size down, so the card has room. */
@@ -205,6 +211,8 @@ const stock = computed<ItemDef[]>(() => {
   const s = npc.value?.stock
   if (!s) return []
   const slots = s.slots as readonly string[]
+  // A shelf of exactly these pieces (Weapony Landfill, #256), in that order.
+  if (s.only) return s.only.map(id => ITEM_BY_ID[id]).filter((i): i is ItemDef => !!i)
   const plain = ITEMS.filter(i => i.tier < 6 && slots.includes(i.slot) && s.tiers.includes(i.tier))
   // The fort's Infernal stock once the Forgemaster has his forge back (afterplay B6).
   const infernal = flow.node === FORT && profile.world.flags.includes(INFERNAL_FORGE_FLAG)
@@ -212,7 +220,7 @@ const stock = computed<ItemDef[]>(() => {
   return [...plain, ...infernal].sort((a, b) => a.tier - b.tier || a.level - b.level)
 })
 /** Today's rare shelf: stocked once, kept in the save. */
-const rareIds = ref<string[]>(npc.value?.stock ? rareShelf(npc.value.id, npc.value.stock) : [])
+const rareIds = ref<string[]>(npc.value?.stock && !npc.value.stock.only ? rareShelf(npc.value.id, npc.value.stock) : [])
 const rare = computed<ItemDef[]>(() => rareIds.value.map(id => ITEM_BY_ID[id]).filter((i): i is ItemDef => !!i))
 /** A re-stock is a rewarded video: none on a build without them (D60). */
 const canRestock = computed(() => isRewardGated && canOfferReward.value && shelfRefreshesLeft() > 0)
@@ -232,11 +240,11 @@ const sel = ref<Pick | null>(null)
 const isSel = (from: Side, id: string): boolean => sel.value?.from === from && sel.value.id === id
 const wornSlot = computed(() => (sel.value ? equippedIn(sel.value.id) : null))
 const against = computed(() => (sel.value && !wornSlot.value ? wornAgainst(sel.value.id) : null))
-const basePrice = computed(() => (sel.value && ITEM_BY_ID[sel.value.id] ? priceOf(ITEM_BY_ID[sel.value.id]!) : 0))
+const basePrice = computed(() => (sel.value && ITEM_BY_ID[sel.value.id] ? (off.value > 0 ? buyCost(sel.value.id) : priceOf(ITEM_BY_ID[sel.value.id]!)) : 0))
 const price = computed(() => {
   const p = sel.value
   if (!p || !ITEM_BY_ID[p.id]) return 0
-  return p.from === 'goods' ? buyCost(p.id) : p.from === 'bag' ? sellValue(ITEM_BY_ID[p.id]!) : buyBack.find(b => b.id === p.id)?.gold ?? 0
+  return p.from === 'goods' ? buyCost(p.id, off.value) : p.from === 'bag' ? sellValue(ITEM_BY_ID[p.id]!) : buyBack.find(b => b.id === p.id)?.gold ?? 0
 })
 
 /** What wearing it would change (nothing for a piece already worn). */
@@ -306,8 +314,8 @@ const stampTone = ref<'green' | 'gold'>('green')
 const stamp = (tone: 'green' | 'gold'): void => { stampTone.value = tone; stamps.value++ }
 
 const deal = (p: Pick, quickly = false): boolean => {
-  const gold = p.from === 'goods' ? buyCost(p.id) : p.from === 'bag' ? sellValue(ITEM_BY_ID[p.id]!) : buyBack.find(b => b.id === p.id)?.gold ?? 0
-  const ok = p.from === 'goods' ? buyItem(p.id) : p.from === 'bag' ? sellItem(p.id) : buyBackItem(p.id)
+  const gold = p.from === 'goods' ? buyCost(p.id, off.value) : p.from === 'bag' ? sellValue(ITEM_BY_ID[p.id]!) : buyBack.find(b => b.id === p.id)?.gold ?? 0
+  const ok = p.from === 'goods' ? buyItem(p.id, off.value) : p.from === 'bag' ? sellItem(p.id) : buyBackItem(p.id)
   if (!ok) {
     sfx('denied')
     shake(document.querySelector('.trade__act'))
@@ -316,6 +324,8 @@ const deal = (p: Pick, quickly = false): boolean => {
   }
   sfx('uiBuy')
   sfx('coin')
+  // Bought at Weapony's: once his window and talk are closed, the portrait lightbox says to put it on (`coach/weapony.ts`).
+  if (p.from === 'goods' && npc.value?.id === WEAPONY_NPC) weaponyBought(p.id)
   if (p.from === 'bag') {
     void frame.value?.receive(gold)
     frame.value?.say(t('shop.say.sell'))
@@ -372,6 +382,17 @@ const dropClass = (zone: 'goods' | 'bag'): Record<string, boolean> => {
 @use '@/components/game/screen'
 @use './trade'
 
+// Weapony's sale (#256): a red ribbon under the shelf's heading.
+.trade__sale
+  +cel.label
+  align-self: flex-start
+  margin: 0 0 0.45rem
+  padding: 0.18rem 0.6rem
+  border: var(--bc-ol-thin) solid var(--bc-ink)
+  border-radius: var(--bc-r-md)
+  background: var(--bc-red)
+  color: var(--bc-white)
+  font-size: clamp(0.72rem, 2.9vmin, 0.92rem)
 .trade__rare
   display: flex
   flex-direction: column

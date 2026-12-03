@@ -9,7 +9,7 @@ import { stepSim } from '@/game/sim/step'
 import { referenceBuild } from '@/game/sim/bot'
 import { dealDamage } from '@/game/sim/combat'
 import { startStampede } from '@/game/sim/rebels'
-import { gnomeSpot } from '@/game/sim/rebelSite'
+import { gnomeSpot, REBEL_FAR } from '@/game/sim/rebelSite'
 import { spawnEnemy, spawnMinion } from '@/game/sim/spawn'
 import { ENEMY_BY_ID, MINIONS } from '@/game/data/enemies'
 import { CRIES, CRIER, cryKey } from '@/game/data/assault'
@@ -68,7 +68,7 @@ describe('where the gang stands', () => {
       expect(findPath(g, plan.start.x, plan.start.z, r.x, r.z, path), `#${seed}`).toBeGreaterThan(0)
       const near = Math.min(...plan.packs.filter(p => !p.finale).map(p => Math.hypot(p.x - r.x, p.z - r.z)))
       expect(near, `#${seed}`).toBeGreaterThanOrEqual(5.5)
-      expect(near, `#${seed}`).toBeLessThanOrEqual(12)
+      expect(near, `#${seed}`).toBeLessThanOrEqual(REBEL_FAR)
       for (let q = 0; q < REBEL_COUNT; q++) {
         const at = gnomeSpot(r, q)
         expect(g.solid[Math.floor(at.z / CELL) * plan.w + Math.floor(at.x / CELL)] ?? 0, `#${seed} gnome ${q}`).toBe(0)

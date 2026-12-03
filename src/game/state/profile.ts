@@ -1086,9 +1086,10 @@ export const markSeen = (id: string): void => {
 }
 
 /** What a shop charges this hero for an item. */
-export const buyCost = (id: string): number => {
+/** What a piece costs the hero: its price, less his Charisma's discount and the trader's own (`off`, e.g. 0.4 at Weapony's, #256). */
+export const buyCost = (id: string, off = 0): number => {
   const it = ITEM_BY_ID[id]
-  return it ? Math.max(1, Math.round(itemPriceOf(it) * (1 - shopDiscount(totalAttrs().cha)))) : 0
+  return it ? Math.max(1, Math.round(itemPriceOf(it) * (1 - shopDiscount(totalAttrs().cha)) * (1 - off))) : 0
 }
 
 // ─── The colosseum's ladder (roadmap #10) ────────────────────────────────────
@@ -1349,8 +1350,8 @@ export const restockShelf = (npcId: string, stock: Stock): boolean => {
   return true
 }
 
-export const buyItem = (id: string): boolean => {
-  const cost = buyCost(id)
+export const buyItem = (id: string, off = 0): boolean => {
+  const cost = buyCost(id, off)
   if (!ITEM_BY_ID[id] || owns(id) || profile.gold < cost) return false
   profile.gold -= cost
   profile.inv.items.push(id)

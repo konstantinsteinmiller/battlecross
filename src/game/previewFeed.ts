@@ -1,6 +1,6 @@
 import { app } from './engine/app'
 import { ZoneMode } from './modes/zoneMode'
-import { buildAssaultPlace, buildPartyPlace, buildPlace, enterPlace, flow, npcById, type Modal } from './flow'
+import { buildAssaultPlace, buildChasePlace, buildPartyPlace, buildPlace, enterPlace, flow, npcById, type Modal } from './flow'
 import { addHudTicker } from './state/hud'
 import { profile, setSaveSandbox } from './state/profile'
 import { botThink, referenceBuild, setBotDodge } from './sim/bot'
@@ -61,7 +61,7 @@ export interface PreviewApi {
   hero(o: { level: number; cls: ClassId; potions?: number; bare?: boolean }): void
   /** Build a place and keep it, without showing it. Returns its shot index.
    *  `escort`: the caravan's road in that zone's land instead (#85). */
-  build(node: NodeId, o?: { escort?: boolean; assault?: boolean; rebels?: boolean; party?: boolean }): Promise<number>
+  build(node: NodeId, o?: { escort?: boolean; assault?: boolean; chase?: boolean; rebels?: boolean; party?: boolean }): Promise<number>
   /** Hard cut to a prebuilt shot. */
   cut(shot: number): void
   /** Arrange the fight in the live shot. */
@@ -168,6 +168,9 @@ export const installPreview = (): void => {
         ? await buildPartyPlace(() => {})
         : o.assault
         ? await buildAssaultPlace(() => {})
+        : o.chase
+        // The wagon chase at the Whispering Woods (#260).
+        ? await buildChasePlace(() => {})
         : o.escort
         ? await buildPlace(node, () => {}, { kind: 'fight', zone: zoneId, level: profile.level, seed: 125, packs: escortPacks(zoneId, 125), escort: true })
         : o.rebels

@@ -349,3 +349,17 @@ export const bark = (sim: Sim, u: Unit, boss: string, beat: string): void => {
 
 /** Is it holding still as a mistake (the window to punish)? */
 export const isDazed = (u: Unit): boolean => u.boss?.mode === 'dazed' && hasStatus(u, 'stun')
+
+/**
+ * A boss's own warning still on the ground (#playtest-weakspots #2): its pack (the boss and his mount, the King and Tusker) starts
+ * no other until that one has landed, so meteors, rings and lanes are read one at a time and never overlap.
+ */
+export const bossTeleLive = (sim: Sim, u: Unit): boolean => {
+  if (!u.boss) return false
+  for (const d of sim.dangers) {
+    if (d.at < sim.time || d.tele.team !== u.team || !d.tele.src) continue
+    const s = sim.get(d.tele.src)
+    if (s && s.alive && s.boss && s.group === u.group) return true
+  }
+  return false
+}

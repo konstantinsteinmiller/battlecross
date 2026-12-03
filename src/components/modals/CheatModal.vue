@@ -52,6 +52,7 @@ import FModal from '@/components/molecules/FModal.vue'
 import FButton from '@/components/atoms/FButton.vue'
 import { flow, KING_HOARD_TIP } from '@/game/flow'
 import { ASSAULT_FLAG } from '@/game/data/assault'
+import { CHASE_FLAG } from '@/game/data/woodsChase'
 import { xpToNext } from '@/game/data/progression'
 import { NODE_BY_ID, type NodeId } from '@/game/data/zones'
 import { ATTRS, ATTR_START, POINTS_PER_LEVEL } from '@/game/data/attributes'
@@ -90,7 +91,7 @@ const setLevel = (): void => {
 /** Everything the first story ends with, then the second arc open. */
 const skipToArc2 = (): void => {
   for (const n of MAP) clearNode(n.id)
-  for (const f of ['arenaOpen', 'throneDone', ASSAULT_FLAG]) if (!profile.world.flags.includes(f)) profile.world.flags.push(f)
+  for (const f of ['arenaOpen', 'throneDone', ASSAULT_FLAG, CHASE_FLAG]) if (!profile.world.flags.includes(f)) profile.world.flags.push(f)
   profile.tips[KING_HOARD_TIP] = true
   openAfterplay()
   if (profile.level < 30) { wanted.value = 30; setLevel() } else fixPoints()
@@ -136,6 +137,7 @@ const EVENTS: Event[] = [
   { id: 'tutorial', label: 'Tutorial level finished (Sunford Plains)', ...nodeOf('plains') },
   { id: 'king', label: 'Goblin King defeated (Goblin Hollows cleared)', ...nodeOf('hollows') },
   { id: 'siege', label: 'Hollows gate siege won', ...flagOf(ASSAULT_FLAG) },
+  { id: 'chase', label: 'Woods wagon chase seen', ...flagOf(CHASE_FLAG) },
   { id: 'hoard', label: "King's hoard taken", ...tipOf(KING_HOARD_TIP) },
   {
     id: 'afterplay', label: 'Afterplay open (Void Lord fell)',

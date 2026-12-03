@@ -364,8 +364,10 @@ export interface NpcDef {
   cls?: ClassId
   /** A trainer of several classes (the Mysterious Wanderer, afterplay §10): those whose trial is passed. */
   classes?: readonly PrestigeId[]
-  /** Shops: what they stock. */
-  stock?: { slots: ItemSlot[]; tiers: number[] }
+  /** Shops: what they stock (`only`: exactly these pieces, and no rare shelf: Weapony Landfill, #256). */
+  stock?: { slots: ItemSlot[]; tiers: number[]; only?: readonly string[] }
+  /** Shops: a share off every price (0.4: forty percent), shown struck through on the shelf. */
+  discount?: number
   /** Quest givers: the quest id. */
   quest?: string
   /** Gamblers (roadmap #91, #92): the game at their table. */

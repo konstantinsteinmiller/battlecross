@@ -27,9 +27,13 @@ export const underHud = reactive({
   riding: false,
   lane: 1,
   want: 1,
-  hopReady: false
+  hopReady: false,
+  /** The hop lesson (#playtest-weakspots #6): the world stands still before the first barrel until he hops. */
+  hopStop: false
 })
 
 export const underActions = {
-  ride: (): void => {}
+  ride: (): void => {},
+  /** The HOP button (a touch screen has no key for it). */
+  hop: (): void => {}
 }

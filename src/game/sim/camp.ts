@@ -4,6 +4,7 @@ import { face, setGoal, stop, walk } from './actors'
 import { nearestOpen } from './grid'
 import { CELL } from './grid'
 import { applyStatus } from './combat'
+import { fallenSpeaking } from './fallen'
 import { mulberry32 } from './rng'
 import { plainStats } from './stats'
 import { K_BLOCK, K_GROUND, type ChestPlan } from './zoneFeatures'
@@ -68,6 +69,10 @@ export const CAMP_WANTED_TIP = 'campWanted'
  * this many seconds have passed in silence: his bounty line never talks over the thanks or the send-off (#247).
  */
 export const CAMP_WANTED_GAP = 0.9
+/** The knight's nudge while the free lesson waits (#257): "learn the free skill from any of us, then we can go on". */
+export const CAMP_NUDGE = 'dlg.bark.trainerAegis.learn.1'
+/** His line once a skill is learned (#257): "let's leave this place". */
+export const CAMP_LEAVE = 'dlg.bark.trainerAegis.leave.1'
 
 export interface CampPlan {
   /** The camp's middle (metres). */
@@ -318,6 +323,8 @@ export const stepHelp = (sim: Sim, dt: number): void => {
   const cage = sim.chests.find(q => q.role === 'cage')
   if (!cage || cage.state === 'open' || !h.unit.alive) return
   const s = (c.help ??= { armed: false, t: 0, n: 0 })
+  // The robbed caravan's dying guard says his last words (#255): the cage waits, its clock held.
+  if (fallenSpeaking(sim)) return
   if (!s.armed) {
     // #223: the call starts with the hero's first steps (not only once a chest is open).
     if (s.x0 === undefined) { s.x0 = h.unit.x; s.z0 = h.unit.z }

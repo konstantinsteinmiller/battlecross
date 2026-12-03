@@ -13,12 +13,18 @@ import { canLearnFrom } from './coach/goal'
 import { clearSeek, seek } from './coach/seek'
 import { heroChoice } from './heroChoice'
 import { openingBoss } from './coach/tutorialAid'
+import { mentorCue, mentorUnit } from './coach/mentor'
 import { nudgeWorld, senseFinder, senseWorld } from './coach/world'
 import type { ClassId } from './data/skills'
 import { campPending, campTarget } from './sim/camp'
 import { gateGoal } from './sim/gate'
 import { campLessonPending, nearestTeacher } from './coach/campLesson'
 import { underTarget } from './sim/undercroft'
+import { nextObjective } from './sim/route'
+import { RIDE_R } from './sim/hollowsRide'
+
+/** Metres short of the next camp at which the level's chevrons stop: it is in plain sight there, and its foes are about to wake. */
+const GUIDE_NEAR = 7
 
 /**
  * ─── The wordless coach ──────────────────────────────────────────────────────
@@ -271,6 +277,16 @@ class Coach {
       // The pack before the boss is down (#194): the chevrons lead to its silver key, then to the palisade gate it opens.
       const to = gateGoal(sim)
       if (to) { findWay(sim, u, { id: -4, ...to }, dt); hintPath.lead = wayWorld.length > 0 }
+      else if (host.setup.kind === 'zone' && !host.setup.tutorial) {
+        // Every other level (#playtest-weakspots): out of a fight, the chevrons lead along the main road to the next camp still
+        // standing, then to the boss (in the Hollows by way of the cart that runs up to the King's hall). Not the last few metres.
+        const o = nextObjective(sim, u)
+        const near = o.cart ? RIDE_R * 0.8 : GUIDE_NEAR
+        if ((o.kind === 'pack' || o.kind === 'boss') && Math.hypot(o.x - u.x, o.z - u.z) > near) {
+          findWay(sim, u, { id: o.cart ? -6 : -100 - (o.group ?? 0), x: o.x, z: o.z }, dt)
+          hintPath.lead = wayWorld.length > 0
+        }
+      }
     }
     if (!u.alive || sim.ended) { this.setFight(false); nudgeWorld.has = false; nudgeWorld.chest = false; this.publish([]); return }
     // Where the next objective stands, for the nudges (`coach/world.ts`).
@@ -400,16 +416,19 @@ class Coach {
       want.push('move')
     }
 
-    // The opening fight (#155): out of a fight, once the dummy has had its
-    // turn, the chevrons lead up the road to the boss (#220: until the palisade's silver key is in play: then it is the key's).
-    if (host.setup.kind === 'zone' && host.setup.tutorial && !foe && !dummy && !gateGoal(sim)) {
-      const boss = openingBoss(sim)
-      if (boss && !boss.awake) { findWay(sim, u, boss, dt); hintPath.lead = wayWorld.length > 0 }
+    // The opening fight (#155, #playtest-weakspots #3): from the first second, out of a fight, the chevrons lead to what the goal
+    // says: the dummy, the road teacher while she waits to be spoken to, then each pack still standing on the road and the boss
+    // (#220: until the palisade's silver key is in play: then it is the key's). Not the last few metres.
+    if (host.setup.kind === 'zone' && host.setup.tutorial && !foe && !gateGoal(sim) && !openingBoss(sim)?.awake) {
+      const teacher = mentorCue(sim) ? mentorUnit(sim) : null
+      const o = dummy || teacher ? null : nextObjective(sim, u)
+      const to = dummy ?? teacher ?? (o && (o.kind === 'pack' || o.kind === 'boss') ? { id: -100 - (o.group ?? 0), x: o.x, z: o.z } : openingBoss(sim))
+      if (to && Math.hypot(to.x - u.x, to.z - u.z) > (dummy ? DUMMY_NEAR : GUIDE_NEAR)) { findWay(sim, u, to, dt); hintPath.lead = wayWorld.length > 0 }
     }
 
-    // Two at a time, most urgent first.
+    // One at a time (#playtest-weakspots #3: two hands at once on a phone read as noise), the most urgent.
     want.sort((a, b) => BY_ID[b].urgency - BY_ID[a].urgency)
-    const shown = want.slice(0, 2)
+    const shown = want.slice(0, 1)
     for (const k in hintGeo) if (!shown.includes(k as LessonId)) hintGeo[k as LessonId].on = false
     this.publish(shown)
     hudLive.hintOn = shown.length > 0

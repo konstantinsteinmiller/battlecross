@@ -1,5 +1,5 @@
 <template lang="pug">
-  div.hud(:class="[`hud--${hud.device}`, `hud--${flow.screen}`, { 'hud--talk': flow.talk, 'hud--film': celebrateHud.active }]")
+  div.hud(:class="[`hud--${hud.device}`, `hud--${flow.screen}`, { 'hud--talk': flow.talk, 'hud--film': celebrateHud.active || chaseFilm, 'hud--aboard': chaseAboard, 'hud--chase': chaseHud.active }]")
     FloatLayer
     //- The townspeople's markers, and the "Talk" prompt on the one in reach.
     NpcPins(v-if="flow.screen === 'town' || flow.screen === 'zone'")
@@ -7,7 +7,7 @@
     OverheardLayer(v-if="flow.screen === 'town'")
     //- What a boss shouts at the big beats of its fight.
     BossBarkLayer(v-if="flow.screen === 'zone'")
-    CoachLayer(v-if="(flow.screen === 'zone' || flow.screen === 'town') && !flow.modal && !flow.talk && !isAnyModalOpen && !celebrateHud.active")
+    CoachLayer(v-if="(flow.screen === 'zone' || flow.screen === 'town') && !flow.modal && !flow.talk && !isAnyModalOpen && !celebrateHud.active && !chaseHud.active")
     //- The colosseum's announcement: the wave, the next prize, a milestone (#117).
     ArenaBanner(v-if="flow.screen === 'zone' && flow.node === 'arena' && !flow.modal")
     //- The Goblin King's wanted poster, pinned up in the teachers' camp (#EXT-8).
@@ -16,7 +16,11 @@
     SiegeHud(v-if="flow.screen === 'zone' && siegeHud.active")
     //- The besieged gate before the Hollows (roadmap #204): the cutscene's bars and skip, the goal, the hints, Skip Siege.
     AssaultHud(v-if="flow.screen === 'zone' && assaultHud.active && !flow.modal")
+    //- The wagon chase at the Whispering Woods (roadmap #260): the opening's bars, the bandits and the mule, the bow's mark, the skip, "…later".
+    ChaseHud(v-if="flow.screen === 'zone' && chaseHud.active && !flow.modal")
     UndercroftHud(v-if="flow.screen === 'zone' && underHud.active && !flow.modal")
+    //- The Hollows' cart run to the King: the Ride button by the waiting cart.
+    RideButton(v-if="flow.screen === 'zone' && rideHud.active && !flow.modal")
     //- The celebration after the Goblin King (roadmap #206): the film's bars, title and skip; the game's own HUD steps aside.
     CelebrateHud(v-if="flow.screen === 'zone' && celebrateHud.active && !flow.modal")
     //- The "Open" prompt on the chest in reach.
@@ -65,7 +69,7 @@
 import { hud } from '@/game/state/hud'
 import { flow } from '@/game/flow'
 import { recallHere } from '@/game/coach/onboarding'
-import { defineAsyncComponent } from 'vue'
+import { computed, defineAsyncComponent } from 'vue'
 import { SCREEN_CHUNKS } from '@/components/screens/chunks'
 import NpcPins from '@/components/dialog/NpcPins.vue'
 import BossBarkLayer from './BossBarkLayer.vue'
@@ -89,7 +93,11 @@ import ArenaBanner from './ArenaBanner.vue'
 import WantedPoster from './WantedPoster.vue'
 import SiegeHud from './SiegeHud.vue'
 import AssaultHud from './AssaultHud.vue'
+import ChaseHud from './ChaseHud.vue'
+import { chaseHud } from '@/game/state/chaseHud'
 import UndercroftHud from './UndercroftHud.vue'
+import RideButton from './RideButton.vue'
+import { rideHud } from '@/game/state/rideHud'
 import { underHud } from '@/game/state/underHud'
 import CelebrateHud from './CelebrateHud.vue'
 import { celebrateHud } from '@/game/state/celebrateHud'
@@ -101,6 +109,9 @@ import MenuButtons from './MenuButtons.vue'
 
 defineEmits<{ (e: 'options'): void }>()
 
+/** The wagon chase's opening and ending are film; between them, aboard, only the bow is in play (on foot the HUD is back). */
+const chaseFilm = computed(() => chaseHud.active && chaseHud.phase !== 'play')
+const chaseAboard = computed(() => chaseHud.active && chaseHud.phase === 'play' && !chaseHud.foot)
 const pause = (): void => { if (!flow.modal && !flow.loading) flow.modal = 'pause' }
 /** "?": the lessons of where the player is come back (a fight's controls; a
  *  town's talking, trading and learning), and the controls page opens. */
@@ -170,6 +181,18 @@ const help = (): void => {
 .hud__top, .hud__bl, .hud__br
   transition: opacity 220ms ease-out, visibility 0s
 // The film after the Goblin King (#206): the corners step aside the same way.
+// The wagon chase (#260): its opening and its ending are film (above); aboard, the bow is the only weapon, so the skills, the
+// stick and the goal step aside, and the place's camp count means nothing in it.
+.hud--aboard
+  .hud__bl, .hud__br
+    opacity: 0
+    visibility: hidden
+    :deep(*)
+      pointer-events: none !important
+// The goal chip ("beat the next camp") and the camp count mean nothing in the chase, on the wagon or on foot.
+.hud--chase
+  .hud__tc, :deep(.zone__progress)
+    display: none
 .hud--talk, .hud--film
   .hud__top, .hud__bl, .hud__br
     opacity: 0

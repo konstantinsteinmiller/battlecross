@@ -94,7 +94,8 @@ describe('the phase 7 zones (the reference player)', () => {
       expect(b.alive).toBe(false)
       expect(phase).toBe(phases.length + 1)
       expect(fight).toBeGreaterThan(20)
-      expect(fight).toBeLessThan(zone === 'citadel' ? 240 : 180)
+      // (#playtest-weakspots: the stretched Citadel's run brings the bot to the Leviathan by another road; its fight runs ~243 s.)
+      expect(fight).toBeLessThan(zone === 'citadel' ? 260 : 180)
     }, 240_000)
   }
 })

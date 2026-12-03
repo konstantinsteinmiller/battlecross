@@ -321,7 +321,7 @@ const GAP: Partial<Record<SfxName, number>> = {
   castEarthShift: 0.08, castBoulder: 0.08, castFrostShatter: 0.08, castAvalancheLeap: 0.08, castAbsoluteZero: 0.08, castSmokeBomb: 0.08, castShadowMark: 0.08, castOrbitalBeam: 0.08, castSpark: 0.08,
   impactFire: 0.07, impactIce: 0.07, impactShock: 0.07, impactWind: 0.07, impactNature: 0.07, impactArcane: 0.07, impactTime: 0.07, impactSpirit: 0.07, impactSong: 0.07, impactTech: 0.07,
   // The Undercroft's bats and cart (#EXT-1)
-  batScreech: 0.8, batFlutter: 0.8, cartClack: 0.1, cartLand: 0.15
+  batScreech: 0.8, batFlutter: 0.8, cartClack: 0.1, cartLand: 0.15, muleBray: 2
 }
 
 /**
@@ -456,6 +456,18 @@ const RECIPES: Record<SfxName, (pan: number, g: number) => void> = {
     metal(1500, 0.06, 0.035 * g, p, 0.085, 0.8)
     crack(0.13 * g, p, 0.085, 2000, 0.01)
     boom(110, 70, 0.1, 0.07 * g, p)
+  },
+  // A mule's bray (#254): hee-haw, twice — a reedy squeal drawn in, then a low honk pushed out, both rough and wavering.
+  muleBray: (p, g) => {
+    space(0.25)
+    for (let k = 0; k < 2; k++) {
+      const at = k * 0.62
+      tone({ wave: 'saw', f0: 760, f1: 1040, dur: 0.22, vol: 0.05 * g, at, pan: p, vib: 40, vibRate: 30 })
+      tone({ wave: 'p25', f0: 380, f1: 520, dur: 0.22, vol: 0.035 * g, at, pan: p, vib: 25, vibRate: 30 })
+      tone({ wave: 'saw', f0: 330, f1: 210, dur: 0.34, vol: 0.07 * g, at: at + 0.24, pan: p, vib: 18, vibRate: 22 })
+      tone({ wave: 'p25', f0: 165, f1: 110, dur: 0.34, vol: 0.05 * g, at: at + 0.24, pan: p, vib: 12, vibRate: 22 })
+      burst({ dur: 0.3, vol: 0.03 * g, type: 'bandpass', f0: 900, f1: 500, q: 1.5, attack: 0.04, at: at + 0.24, pan: p })
+    }
   },
   // The cart coming down on its rails: a heavy iron thump, a rattle of loose plates and a ring of the springs.
   cartLand: (p, g) => {

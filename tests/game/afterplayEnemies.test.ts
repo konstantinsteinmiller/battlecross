@@ -8,6 +8,7 @@ import { DAZE_VULNERABLE, startAbility } from '@/game/sim/abilities'
 import { botThink, setupRun } from '@/game/sim/bot'
 import { dealDamage, wakeGroup } from '@/game/sim/combat'
 import { spawnEnemy } from '@/game/sim/spawn'
+import { findPath, isSolidAt } from '@/game/sim/grid'
 import { stepSim } from '@/game/sim/step'
 import type { Sim } from '@/game/sim/world'
 import type { Unit } from '@/game/sim/types'
@@ -35,8 +36,17 @@ const arena = (level = 45): { sim: Sim; plan: ZonePlan; hero: Unit } => {
   return { sim, plan, hero: sim.hero.unit }
 }
 
+const wayOut: number[] = []
+/** `d` metres from the hero, on open ground he can walk to (to his right when it is: the layout decides, not the test). */
 const near = (sim: Sim, hero: Unit, kind: string, d: number): Unit => {
-  const u = spawnEnemy(sim, kind, hero.x + d, hero.z)!
+  let x = hero.x + d
+  let z = hero.z
+  for (let a = 0; a < Math.PI * 2; a += Math.PI / 16) {
+    const px = hero.x + Math.cos(a) * d
+    const pz = hero.z + Math.sin(a) * d
+    if (!isSolidAt(sim.grid, px, pz) && findPath(sim.grid, hero.x, hero.z, px, pz, wayOut, 4000) > 0) { x = px; z = pz; break }
+  }
+  const u = spawnEnemy(sim, kind, x, z)!
   u.awake = true
   return u
 }
@@ -96,13 +106,14 @@ describe('the new enemies (sim)', () => {
       // Out of even a shooter's reach: it has to come to the hero.
       const e = near(sim, hero, id, 13)
       const x0 = e.x
+      const z0 = e.z
       let hurt = 0
       let moved = 0
       for (let t = 0; t < 20; t += DT) {
         const hp = hero.hp
         stepSim(sim, plan, DT)
         hurt += Math.max(0, hp - hero.hp)
-        moved = Math.max(moved, Math.abs(e.x - x0))
+        moved = Math.max(moved, Math.hypot(e.x - x0, e.z - z0))
         hero.hp = hero.s.maxHp
         sim.events.length = 0
       }

@@ -67,6 +67,8 @@ export const SOUNDS = {
   lootLegend: ['finding a legendary item: a glorious fanfare-like shimmer with a choir-like swell, very exciting', 2.4], chest: ['opening a treasure chest: a creaking lid, a clasp click and a sparkle', 1.4],
   levelUp: ['the hero levelling up: a triumphant rising magical fanfare with sparkles', 2.2], potion: ['drinking a potion: a short gulp-like glug and a soft magical chime', 0.9],
   // Crowd
+  // The caravan's mule in the first level (#254): it lifts its head at the hero and brays once.
+  muleBray: ['a donkey braying once: a real mule braying loud hee-haw, two or three hee-haw cycles, an animal call, no voice, no music', 2.2],
   crowdCheer: ['an arena crowd cheering: a roaring cheering crowd swell', 2.5], crowdRoar: ['an arena crowd roaring: a thunderous excited crowd roar', 2.5],
   // UI
   denied: ['a refused action: a short low dull error blip', 0.4], uiClick: ['a game menu button click: a crisp satisfying pop-click', 0.25],

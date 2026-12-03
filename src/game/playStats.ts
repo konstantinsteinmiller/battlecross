@@ -44,7 +44,7 @@ import { onPageLeave } from '@/use/pageLeave'
  *
  * A "scene" is what the player is in: a combat zone (`plains`, `hollows` …),
  * the story's set pieces (`intro`, `descent`, `undercroft`, `assault`,
- * `party`), a town, the colosseum (`arena`), a road fight (`encounter`,
+ * `party`, `chase`), a town, the colosseum (`arena`), a road fight (`encounter`,
  * `siege`). The world map is not a scene; a quit over it says `map`.
  *
  * Measures per session stay in the tens: a scene sends four or five, a fall
@@ -57,7 +57,7 @@ export type DownCause = 'boss' | 'elite' | 'foe' | 'hazard'
 
 /** The story's scenes in the order a player meets them: `quit_peak` is the furthest one. */
 export const STORY_ORDER: readonly string[] = [
-  'intro', 'plains', 'descent', 'undercroft', 'sunford', 'assault', 'hollows', 'party', 'woods', 'oakhaven', 'outskirts', 'crags',
+  'intro', 'plains', 'descent', 'undercroft', 'sunford', 'assault', 'hollows', 'party', 'chase', 'woods', 'oakhaven', 'outskirts', 'crags',
   'mines', 'tundra', 'temple', 'citadel', 'peak', 'fortress', 'rift'
 ]
 

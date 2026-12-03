@@ -396,5 +396,14 @@
   "pick": "r0-03.mp3",
   "reroll": false,
   "at": "2026-11-02T21:48:29.983Z"
+ },
+ "muleBray": {
+  "ratings": {
+   "r0-05.mp3": 4
+  },
+  "pick": "r0-05.mp3",
+  "reroll": false,
+  "at": "2026-12-02T23:56:23.741Z",
+  "note": "picked by measurement (three hee-haw cycles: ~800 Hz then ~170 Hz), not by ear"
  }
 }

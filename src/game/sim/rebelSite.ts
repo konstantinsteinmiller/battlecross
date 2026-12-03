@@ -27,6 +27,8 @@ export interface RebelSite {
 /** Radius of the post ring and how far outside it the gnome stands (m). */
 export const RING_R = 1.5
 export const GNOME_OUT = 0.75
+/** The furthest a gang stands from its overseers when no closer ground has room (m). */
+export const REBEL_FAR = 15
 
 /** The gnome that belongs to a post (just outside the ring on its ray). */
 export const gnomeSpot = (s: RebelSite, q: number): { x: number; z: number } => {
@@ -64,12 +66,16 @@ export const placeRebels = (
     return true
   }
   let best: { x: number; z: number; score: number } | null = null
+  // A clearing walled close round (the camps stand apart since #playtest-weakspots) may leave no room
+  // within twelve metres: then a little further out, along the ways that leave it.
+  for (const far of [12, REBEL_FAR]) {
+  if (best) break
   for (let j = 3; j < p.h - 3; j++) {
     for (let i = 3; i < p.w - 3; i++) {
       const x = centerOf(i)
       const z = centerOf(j)
       const d = Math.hypot(x - pack.x, z - pack.z)
-      if (d < 5.5 || d > 12) continue
+      if (d < 5.5 || d > far) continue
       if (p.chests.some(c => Math.hypot(c.x - x, c.z - z) < 5)) continue
       if (avoid.some(c => Math.hypot(c.x - x, c.z - z) < 4)) continue
       if (second && Math.hypot(second.x - x, second.z - z) < second.apart) continue
@@ -79,6 +85,7 @@ export const placeRebels = (
       const score = Math.abs(d - 8) + rng() * 0.8
       if (!best || score < best.score) best = { x, z, score }
     }
+  }
   }
   if (!best) return null
   const posts = Array.from({ length: count }, (_, q) => ({

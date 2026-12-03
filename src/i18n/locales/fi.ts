@@ -252,6 +252,10 @@ export default {
     continue: 'Jatka'
   },
   hud: {
+    equipHint: "Pue uudet varusteesi: laukku aukeaa tästä!",
+    equipHintLater: "Uudet varusteesi sopivat tasolta {level}: laukku aukeaa tästä!",
+    camps: { hollows: "Hiisileirit", any: "Vihollisleirit" },
+    bagKey: "tai paina {key}",
     level: 'Taso {n}',
     health: 'Terveys {n} / {max}',
     mana: 'Mana {n} / {max}',
@@ -357,6 +361,8 @@ export default {
     chi: 'Chi'
   },
   toast: {
+    bossJoins: "{boss} liittyy taisteluun!",
+    bossPhase: "{boss} raivostuu! Vaihe {n}",
     cageLocked: 'Lukossa. Avaimen täytyy olla jossain täällä.',
     cageKey: 'Avain! Sen täytyy avata häkki.',
     gateKey: 'Hopea-avain! Sen täytyy avata portti.',
@@ -468,8 +474,16 @@ export default {
   },
   wanted: { title: "Etsintäkuulutettu" },
   tricks: { pot: "Kokin pata parantaa lauman. Vaienna ensin kokki!", lever: "Vipu! Vedä siitä, niin kivenlohkareet vyöryvät lauman päälle.", gallery: "Linkoilijat rakennustelineillä, ulottumattomissa! Katkaise köysipylväs, niin he putoavat." },
-  under: { goal: { corridor: "Seuraa tunnelia ja sytytä hiillokset.", ride: "Nouse etumaiseen vaunuun ja paina Kyytiin!", cart: "Pidä kiinni! Nojaa vasemmalle tai oikealle valitaksesi raiteen seuraavalla vaihteella ja hyppää tynnyrien ja aukkojen yli.", stash: "Salakuljettajien kätkö. Varo painelaattaa!", thieves: "Varkaita! He haluavat kätkönsä takaisin. Torju heidät!", warden: "Poramaamyyrä! Väistä sen porat, vältä kivihäkki ja iske, kun se nousee esiin.", done: "Ulospääsy on auki." }, ride: "Kyytiin", toast: { drop: "Häkin lattia pettää: toinen luukku!", purse: "Salakuljettajien kukkaro: +{gold} kultaa", out: "Tunneli tulee ulos Sunfordin sepän alta." } },
+  under: { hop: "Hyppää", hopStop: "Tynnyri edessä! Hyppää sen yli!", goal: { corridor: "Seuraa tunnelia ja sytytä hiillokset.", ride: "Nouse etumaiseen vaunuun ja paina Kyytiin!", cart: "Pidä kiinni! Nojaa vasemmalle tai oikealle valitaksesi raiteen seuraavalla vaihteella ja hyppää tynnyrien ja aukkojen yli.", stash: "Salakuljettajien kätkö. Varo painelaattaa!", thieves: "Varkaita! He haluavat kätkönsä takaisin. Torju heidät!", warden: "Poramaamyyrä! Väistä sen porat, vältä kivihäkki ja iske, kun se nousee esiin.", done: "Ulospääsy on auki." }, ride: "Kyytiin", toast: { drop: "Häkin lattia pettää: toinen luukku!", purse: "Salakuljettajien kukkaro: +{gold} kultaa", out: "Tunneli tulee ulos Sunfordin sepän alta." } },
   tusker: { hint: "Houkuttele Tuskerin rynnäkkö lahoon pylvääseen!", crash: "Katto romahtaa kuninkaan niskaan!" },
+  chase: {
+    title: "Rosvoja tiellä!",
+    later: "…myöhemmin",
+    mule: "Muuli",
+    foes: "{n}/{total} rosvoa kaadettu",
+    hint: { tap: "Napsauta rosvoa ampuaksesi!", tapTouch: "Napauta rosvoa ampuaksesi!", next: "Napsauta seuraavaa rosvoa!", nextTouch: "Napauta seuraavaa rosvoa!", ground: "Muuli kaatui! Torju heidät!" },
+    toast: { reward: "Kauppiaan kiitos: {gold} kultaa", mule: "Rosvot kaatoivat muulin!" }
+  },
   assault: {
     title: 'Luolien portin piiritys',
     skipCut: 'Ohita kohtaus',
@@ -509,6 +523,7 @@ export default {
   },
 
   goal: {
+    camp: { hollows: "Voita seuraava hiisileiri", any: "Voita seuraava vihollisleiri" },
     dummy: 'Kaada harjoitusnukke',
     clear: 'Puhdista {place}',
     boss: 'Kukista {foe}',
@@ -651,7 +666,7 @@ export default {
       bay: 'Kauppiaanlahti'
     },
     walkTouch: 'Napauta karttaa kävelläksesi sinne tai ohjaa tikulla',
-    walkMouse: 'Klikkaa karttaa kävelläksesi sinne tai ohjaa WASD:llä'
+    walkMouse: 'Klikkaa karttaa kävelläksesi sinne tai ohjaa {keys}:llä'
   },
   encounter: {
     kicker: 'Tiellä',
@@ -3864,6 +3879,7 @@ export default {
     herbCount: '{plant}: {n}'
   },
   shop: {
+    sale: "{pct} % alennus kaikesta!",
     buy: 'Osta',
     sell: 'Myy',
     owned: 'Omistat',
@@ -3932,6 +3948,9 @@ export default {
     circle: 'Eetterin piiri'
   },
   npc: {
+    weaponyLandfill: { name: "Weapony Landfill", talk: "Vain taika-aseita, neljäkymmentä prosenttia alennusta. Peikot eivät niitä enää käyttäneet." },
+    caravanGuard: { name: "Karavaanin vartija" },
+    woodsTrader: { name: "Kiertävä kauppias" },
     'mysteriousWanderer': { 'name': "Salaperäinen vaeltaja" },
     'fairPip': { 'name': "Pip" },
     'fairBess': { 'name': "Vanha Bess" },
@@ -4932,6 +4951,7 @@ export default {
         '1': 'En ole nähnyt sinua ennen. Sinäkö raivasit tien?',
         '2': 'Bram. Minä hoidan pajaa. Jos tarvitset terän, tule luokseni.'
       },
+      tunnel: { '1': "Tunneli pajani alla? Luulin, että se koputus oli palkeeni." },
       kingDead: {
         '1': 'Kuulin, että Hiisikuningas on kuollut. En jää kaipaamaan.'
       },
@@ -5253,6 +5273,13 @@ export default {
       bye: {
         '1': 'Pidä huolta itsestäsi siellä.'
       }
+    },
+    weaponyLandfill: {
+      hello: { '1': "No hei vain! Weapony Landfill, seudun paras romukauppias.", '2': "Vain taika-aseita, yksi jokaiseen taistelutapaan, ja kilpi. Kaikki neljäkymmentä prosenttia halvemmalla!" },
+      again: { '1': "Taas täällä? Yhä neljäkymmentä prosenttia alennusta, yhä kaikki taikaa." },
+      trade: { '1': "Valitse vapaasti. Neljäkymmentä pois, ei tinkimistä." },
+      shopBack: { '1': "Hyvä valinta! Pue se nyt ylle. Laukussa siitä ei ole hyötyä." },
+      bye: { '1': "Varo peikkoja. Melkein kaikki tavarani oli ennen niiden." }
     },
     goblinTrader: {
       hello: {
@@ -6312,10 +6339,12 @@ export default {
       }
     },
     bark: {
+      caravanGuard: { raiders: { 1: "Ryöstäjät… pohjoiseen…" } },
+      woodsTrader: { hopOn: { 1: "Rosvoja, hyppää kyytiin!" }, thanks: { 1: "Pelastit henkeni, vaununi ja muulini! Tässä, tämä on kaikki mitä minulla on mukana." } },
       hero: { cage: { 1: 'Huutaako joku apua?' }, hunt: { 1: 'Joku muukin metsästää tuota petoa.' }, levelUp: { 1: 'Vahvistuin!' }, king: { 1: "Hiisikuninkaan täytyy piileskellä täällä jossakin!" }, gnomes: { 1: "Ehkä voin auttaa joitakin kapinoivista kääpiöistä." }, introLeave: { 1: "Jätä minut rauhaan!" }, introHit: { 1: "Aaargh!" } },
-      trainerPyro: { help: { 1: 'Apua, joku!' }, clean: { 1: "Ei naarmuakaan! Ylpistelijä." } },
-      sbMasterSoulwarden: { help: { 1: 'Meidät kidnapattiin!' }, hit: { 1: "Au! Varo tynnyreitä!" } },
-      sbMasterIronmonk: { help: { 1: 'Hirviöitä! Apua!' }, cart: { 1: "Pidä kiinni!" } },
+      trainerPyro: { help: { 1: 'Apua, joku!' }, clean: { 1: "Ei naarmuakaan! Ylpistelijä." }, tally: { 1: "Laskuviivoja. He ovat laskeneet karavaaneja." }, crown: { 1: "Kruunu! Rosvot siis palvelevat Hiisikuningasta." } },
+      sbMasterSoulwarden: { help: { 1: 'Meidät kidnapattiin!' }, hit: { 1: "Au! Varo tynnyreitä!" }, trapdoor: { 1: "Lattialuukku vaunun alla. Niin he siis saivat meidät kiinni." } },
+      sbMasterIronmonk: { help: { 1: 'Hirviöitä! Apua!' }, cart: { 1: "Pidä kiinni!" }, hoard: { 1: "Kaikki, mitä he varastavat, päätyy tänne alas." } },
       sbMasterAether: { fight: { 1: 'Taistele minua vastaan, Painajainen!' } },
       sbMasterBeastcaller: { introHelp: { 1: "Älä huoli, talonpoika, minä voitan tämän hirviön!" }, introSure: { 1: "Voit olla varma!" } },
       sphinx: {
@@ -6392,7 +6421,8 @@ export default {
         },
         road: { '1': 'Löysit meidät! Demonit nappasivat meidät Sunfordin tiellä. Lähdemme Bastionin ylityspaikalle: etsi meidät linnakkeesta.' },
         next: { '1': 'Mara Sunfordissa palkitsee sinut pelastuksestamme. Hiisikuningas on myös pysäytettävä. Valinta on sinun.' },
-        wanted: { 1: "Katso, Hiisikuninkaasta on luvattu palkkio! Se, joka kaataa hänet, saa pitää hänen aarteensa." }, under: { 1: "Emme lähde ilman lyhdynkantajaa. Tule!" }, won: { 1: "Sunford on suoraan yläpuolellamme. Hyvin tehty, sankari!" }
+        wanted: { 1: "Katso, Hiisikuninkaasta on luvattu palkkio! Se, joka kaataa hänet, saa pitää hänen aarteensa." }, under: { 1: "Emme lähde ilman lyhdynkantajaa. Tule!" }, fear: { 1: "Tuon he ovat raapineet pois. Mikä se onkin, he pelkäävät sitä." }, won: { 1: "Sunford on suoraan yläpuolellamme. Hyvin tehty, sankari!" },
+        learn: { 1: "No niin, opettele ilmainen taitosi keneltä tahansa meistä. Sitten voimme jatkaa matkaa." }, leave: { 1: "Lähdetään pois täältä!" }
       },
       sfShadow: {
         road: { '1': 'Olipa jo aikakin, että joku tuli. Lähdemme Bastionin ylityspaikalle. Etsi meitä linnakkeesta.' }
@@ -7731,6 +7761,7 @@ export default {
     hydraSpawn: 'Hydran sikiö'
   },
   results: {
+    retryBoss: "Kokeile pomoa uudelleen",
     trainer: 'Opettajalle',
     spend: 'Käytä pisteet ({n})',
     careful: 'Varovainen voitto ×{mult}',

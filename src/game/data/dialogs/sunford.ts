@@ -1,6 +1,7 @@
 import { conversation } from '../../dialog/build'
 import type { ConversationDef } from '../../dialog/types'
 import { foe, friend, brew, heal, mana, news, play, ready, rumor, trade, train, who, smithing } from './shared'
+import { UNDER_FLAG } from '../undercroft'
 
 /**
  * Sunford: the farming town the hero comes home to. Its people talk about the
@@ -12,6 +13,7 @@ const sunfordSmith = conversation('sunfordSmith', {
   name: 'npc.sunfordSmith.name', look: 'smith', mood: 'gruff',
   greet: [
     { id: 'hello', when: { met: false }, lines: 'nn' },
+    news('tunnel', { flags: [UNDER_FLAG] }),
     news('kingDead', { quest: { goblinKing: 'slay' } }),
     news('kingPact', { quest: { goblinKing: 'pact' } }),
     news('kingRansom', { quest: { goblinKing: 'ransom' } }),
@@ -308,6 +310,22 @@ const sfShadowRoad = conversation('sfShadowRoad', {
  * Brann Pickfast, who works the opening level's ore rock (#195): the first person to ask about smithing. He sells nothing and
  * trains nobody else; the ore he buys, the smith's craft he teaches (`smithing()`), the forge is his portable anvil.
  */
+/**
+ * Weapony Landfill (#256): the weapon trader just inside the Goblin Hollows (`coach/weapony.ts`). Only a greeting, the trade and
+ * goodbye: his first greeting says what he sells (magic weapons, one for every way of fighting, and a shield) and that it is all
+ * forty percent off; his window is `data/weapony.ts`'s shelf.
+ */
+const weaponyLandfill = conversation('weaponyLandfill', {
+  name: 'npc.weaponyLandfill.name', look: 'weaponyLandfill', mood: 'excited',
+  greet: [
+    { id: 'hello', when: { met: false }, lines: 'nn' },
+    { id: 'again' }
+  ],
+  topics: [trade()],
+  back: { shop: [{ id: 'shopBack' }] },
+  bye: [{ id: 'bye' }]
+})
+
 const plainsMiner = conversation('plainsMiner', {
   name: 'npc.plainsMiner.name', look: 'miner', voice: 'smalltalkIronhold', mood: 'amused',
   greet: [
@@ -326,6 +344,6 @@ const plainsMiner = conversation('plainsMiner', {
 })
 
 export const SUNFORD_TALK: ConversationDef[] = [
-  freedPeddler, lightDisciple, sfShadowRoad, plainsMiner,
+  freedPeddler, lightDisciple, sfShadowRoad, plainsMiner, weaponyLandfill,
   sunfordSmith, sunfordPeddler, trainerAegis, trainerPyro, sfShadow, sfGeo, elderMara, sunfordHealer, goblinTrader, sunfordGambler, sunfordCups
 ]

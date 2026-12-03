@@ -47,7 +47,7 @@ export const FIRST_FADE_S = 4
 /** A song scored to a picture: once, at the film's time (see `setCueClock`). */
 const CUE = (id: TrackId | SongId | null): boolean => id === 'introFight'
 /** Songs that never rotate: the boss fight (which loops) and the cues (which play once). */
-const OWN_SONG = (id: TrackId | SongId | null): boolean => id === 'boss' || CUE(id)
+const OWN_SONG = (id: TrackId | SongId | null): boolean => id === 'boss' || id === 'chase' || CUE(id)
 
 /** Song-to-song handover: the outgoing song's tail fades under the incoming one. */
 const HANDOVER_FADE_S = 2.5
@@ -385,7 +385,7 @@ export const playMusic = (id: TrackId): void => {
   area = id
   if (isMusicRunning() && keepsPlaying(id, playing, slot)) return
   const switching = isMusicRunning()
-  const [fadeOut, fadeIn] = CUE(id) ? CROSSFADE.toCue : id === 'boss' ? CROSSFADE.toBoss : playing === 'boss' ? CROSSFADE.fromBoss : CROSSFADE.area
+  const [fadeOut, fadeIn] = CUE(id) ? CROSSFADE.toCue : id === 'boss' || id === 'chase' ? CROSSFADE.toBoss : playing === 'boss' || playing === 'chase' ? CROSSFADE.fromBoss : CROSSFADE.area
   // A boss fight (or a cue) ends on the zone's own theme, not in the middle of the rotation.
   if (OWN_SONG(id)) slot = 0
   if (jingle) {

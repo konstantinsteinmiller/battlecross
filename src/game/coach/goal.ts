@@ -42,6 +42,8 @@ export interface Goal {
   /** Progress: `n` of `of` (or a lone count, `of` 0). */
   n?: number
   of?: number
+  /** A "Beat…" of the finale's chain (Tusker, then the King on foot): one goal however many bosses it takes, never ticked between them. */
+  finale?: boolean
 }
 
 /** What the live zone says (null: not in one). */
@@ -55,6 +57,8 @@ export interface ZoneGoalState {
   boss: string
   /** A boss is up and fighting (its plate shows): it is the goal now. */
   bossAwake?: boolean
+  /** The finale's boss the plate shows now, or the last one it showed this visit (the King after Tusker): the goal names it. */
+  finaleFoe?: string
   /** A branch's boss is up and fighting (its plate shows): its kind. */
   sideBoss?: string
   ended: '' | 'victory' | 'defeat'
@@ -142,7 +146,7 @@ export const nextGoal = (c: GoalCtx): Goal | null => {
     if (z.encounter) return { id: 'fight', n: z.done, of: z.total }
     // A branch's boss, met off the road: beating it is the goal while it fights.
     if (z.sideBoss) return { id: 'boss', foe: z.sideBoss }
-    if (z.boss && (z.bossAwake || (z.total > 0 && z.done >= z.total - 1))) return { id: 'boss', foe: z.boss }
+    if (z.boss && (z.bossAwake || (z.total > 0 && z.done >= z.total - 1))) return { id: 'boss', foe: z.finaleFoe || z.boss, finale: true }
     return { id: 'clear', place: z.node, n: z.done, of: z.total }
   }
   if (c.screen === 'town') {

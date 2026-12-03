@@ -14,7 +14,7 @@ import { fillGrid, type ZonePlan } from '../sim/zoneGen'
 import { K_BRIDGE, K_FORD, K_WATER } from '../sim/zoneFeatures'
 import { pushHud } from '../state/hud'
 import { celVC, celVCInst, glowVC, outlineMat, setCelMood } from './cel'
-import { cap, dome, merge, paint, paintBy, rbox, rcone, rcyl, rock, sph, torus, xform } from './kit'
+import { cap, dome, ell, merge, paint, paintBy, rbox, rcone, rcyl, rock, sph, torus, xform } from './kit'
 import { LIQUIDS, WATER_Y, wetCell, type Theme } from './terrain'
 import { groundAt } from './ground'
 import { TRAP_HOLD_OPEN, TRAP_HOLD_S, TRAP_SIZE } from '../data/altTutorial'
@@ -508,7 +508,7 @@ export class LevelProps {
   /** Mist lying in patches (the Whisperwood, #120): each drifts and breathes. */
   private mists: Array<{ mesh: Mesh; spin: number; ph: number }> = []
   /** The ambush's trapdoor (the stretched tutorial level, `sim/ambush.ts`): two leaves over a pit; `t` runs from the moment it is sprung (-1: shut). */
-  private trap: { leaves: Array<{ g: Group; dir: number }>; t: number; x: number; z: number; spikes: Group; walls: Group; crack: number; dust: number } | null = null
+  private trap: { leaves: Array<{ g: Group; dir: number }>; t: number; x: number; z: number; spikes: Group; walls: Group; crack: number; dust: number; cover: Group } | null = null
   /** The ambush's cart on the left: whole until the hatch gives way, then it breaks into small pieces that fly apart and lie low (`buildCart`). */
   private cart: { whole: Group; group: Group; bits: Array<{ m: Group; from: [number, number, number]; to: [number, number, number]; spin: number; rest: number }>; t: number; x: number; z: number } | null = null
   /** A cage's key lying in the place (#100). */
@@ -561,7 +561,9 @@ export class LevelProps {
       const px = Math.cos(m.a) * 1.55
       const pz = -Math.sin(m.a) * 1.55
       const spread = [-1, 1].map(sgn => mouthSpread(walk, m.x, m.z, m.a, sgn)) as [number, number]
-      lift('caveMouth', Math.min(groundAt(m.x + px, m.z + pz), groundAt(m.x - px, m.z - pz), groundAt(m.x, m.z)), () => this.buildMouth(m.x, m.z, m.a, spread, lit, glow))
+      const y = Math.min(groundAt(m.x + px, m.z + pz), groundAt(m.x - px, m.z - pz), groundAt(m.x, m.z))
+      const open = (qx: number, qz: number): boolean => !walk.solid[Math.floor(qz / CELL) * walk.w + Math.floor(qx / CELL)]
+      lift('caveMouth', y, () => this.buildMouth(m.x, m.z, m.a, spread, lit, glow, y, open))
       await slice()
     }
     for (const s of plan.signs) lift('skullSign', groundAt(s.x, s.z), () => this.buildSign(s.x, s.z, s.a, lit, glow))
@@ -886,7 +888,8 @@ export class LevelProps {
 
   /** A cave's mouth: two leaning horns of rock that nearly meet. Nothing spans
    *  the way in, so the hero is never under a roof the camera cannot see past. */
-  private buildMouth(x: number, z: number, a: number, spread: [number, number], lit: BufferGeometry[], glow: BufferGeometry[]): void {
+  /** `y`: the height the mouth is set down at (its lower foot); `open`: whether a body walks at a point. */
+  private buildMouth(x: number, z: number, a: number, spread: [number, number], lit: BufferGeometry[], glow: BufferGeometry[], y = 0, open: (x: number, z: number) => boolean = () => false): void {
     // Across the way in.
     const px = Math.cos(a)
     const pz = -Math.sin(a)
@@ -898,11 +901,20 @@ export class LevelProps {
       const lean = Math.atan2(px * -sgn, pz * -sgn)
       lit.push(P(rcone(0.74, 0.4, 2.1, 0.1, 8), '#4a4458', [bx, 1.05, bz]))
       lit.push(P(rock(0.5, 5 + sgn, 9, 7), '#3c3848', [bx + px * sgn * 0.4, 0.3, bz + pz * sgn * 0.4 + 0.2]))
-      // The horn: tilted in over the path from the pillar's top.
-      const horn = P(rcone(0.36, 0.07, 1.5, 0.04, 7), '#5e586e', [0, 0.75, 0])
-      xform(horn, [0, 0, 0], [0.82, 0, 0])
-      xform(horn, [bx, 2.0, bz], [0, lean, 0])
-      lit.push(horn)
+      // The horn: tilted in over the path from the pillar's top. Not over walkable ground that rises above the mouth's foot (a pillar
+      // set far out on a slope: the horn would hang there at a body's height).
+      let clear = true
+      for (const k of [0, 0.55, 1.1]) {
+        const hx = bx - px * sgn * k
+        const hz = bz - pz * sgn * k
+        if (open(hx, hz) && groundAt(hx, hz) - y > 0) clear = false
+      }
+      if (clear) {
+        const horn = P(rcone(0.36, 0.07, 1.5, 0.04, 7), '#5e586e', [0, 0.75, 0])
+        xform(horn, [0, 0, 0], [0.82, 0, 0])
+        xform(horn, [bx, 2.0, bz], [0, lean, 0])
+        lit.push(horn)
+      }
       // A glowing shard at each foot: the way in shows from across a clearing.
       glow.push(P(rcone(0.15, 0.01, 0.95, 0.01, 6), this.theme.mote, [bx - px * sgn * 0.45, 0.46, bz - pz * sgn * 0.45 + 0.4], [0, 0, sgn * 0.28]))
       glow.push(P(rcone(0.09, 0.01, 0.55, 0.01, 6), this.theme.mote, [bx - px * sgn * 0.72, 0.26, bz - pz * sgn * 0.72 + 0.5], [0, 0, sgn * 0.6]))
@@ -1353,8 +1365,47 @@ export class LevelProps {
       root.add(grp)
       leaves.push({ g: grp, dir })
     }
+    // The bandits' cover (#258): heaps of earth and turf shovelled over the planks, sloppily: most of the wood is under them, a corner,
+    // an edge and the ring of the lock still show. Gone the moment the hatch moves (it slides off the leaves into the pit).
+    const cg: BufferGeometry[] = []
+    const crng = mulberry32((plan.seed ^ 0x2580) >>> 0)
+    const top = base + 0.165
+    const SOILS = ['#6b4f30', '#7d6040', '#5f4630']
+    const TURF = ['#5f8a3a', '#6e9a44', '#557d34']
+    // A grid of overlapping heaps over the square, leaving out one corner's worth and a strip at one edge.
+    const bare = crng() < 0.5 ? -1 : 1
+    for (let gx = 0; gx < 5; gx++) {
+      for (let gz = 0; gz < 5; gz++) {
+        const u = -half + 0.3 + (gx / 4) * (S - 0.6)
+        const v = -half + 0.3 + (gz / 4) * (S - 0.6)
+        if (gx === (bare < 0 ? 0 : 4) && gz >= 3) continue
+        if (gz === 4 && gx === 2) continue
+        const r = 0.42 + crng() * 0.18
+        const turf = crng() < 0.4
+        cg.push(P(ell(r, 0.1 + crng() * 0.08, r * (0.85 + crng() * 0.3), 9, 5), turf ? TURF[Math.floor(crng() * 3)]! : SOILS[Math.floor(crng() * 3)]!,
+          [a.x + u + (crng() - 0.5) * 0.2, top + 0.02 + crng() * 0.04, a.z + v + (crng() - 0.5) * 0.2], [0, crng() * 3, 0]))
+      }
+    }
+    // A few tufts of grass stuck in it, and clods tumbled off its edges onto the ground round it.
+    for (let q = 0; q < 9; q++) {
+      const u = (crng() - 0.5) * (S - 0.8)
+      const v = (crng() - 0.5) * (S - 0.8)
+      cg.push(P(rcone(0.05, 0.004, 0.22, 0.01, 4), TURF[q % 3]!, [a.x + u, top + 0.22, a.z + v], [(crng() - 0.5) * 0.5, 0, (crng() - 0.5) * 0.5]))
+    }
+    for (let q = 0; q < 10; q++) {
+      const ang = crng() * Math.PI * 2
+      const d = half + 0.15 + crng() * 0.35
+      cg.push(P(sph(0.07 + crng() * 0.06, 6, 4), SOILS[q % 3]!, [a.x + Math.cos(ang) * d, groundAt(a.x + Math.cos(ang) * d, a.z + Math.sin(ang) * d) + 0.02, a.z + Math.sin(ang) * d], [0, 0, 0], [1.2, 0.7, 1]))
+    }
+    const coverGeo = merge(cg)
+    this.owned.push(coverGeo)
+    const cover = new Group()
+    const coverLine = new Mesh(coverGeo, outlineMat())
+    coverLine.renderOrder = -1
+    cover.add(new Mesh(coverGeo, celVC()), coverLine)
+    root.add(cover)
     this.root.add(root)
-    this.trap = { leaves, t: this.plan && this.sim.groups.some(g => g.ambush?.sprung) ? 2 : -1, x: a.x, z: a.z, spikes, walls, crack: -1, dust: 0 }
+    this.trap = { leaves, t: this.plan && this.sim.groups.some(g => g.ambush?.sprung) ? 2 : -1, x: a.x, z: a.z, spikes, walls, crack: -1, dust: 0, cover }
     if (this.trap.t >= 0) this.setTrap(1)
   }
 
@@ -1370,6 +1421,7 @@ export class LevelProps {
       l.g.children[0]!.scale.y = 1 - 0.65 * Math.max(0, Math.min(1, (u - 0.6) / 0.4))
     }
     tp.walls.visible = u > 0.01
+    tp.cover.visible = u <= 0.01
     tp.walls.scale.y = Math.min(1, u * 3)
     tp.spikes.visible = u > 0.01
     tp.spikes.scale.y = Math.max(0.02, Math.min(1, u * 3))

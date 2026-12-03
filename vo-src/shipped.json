@@ -14,6 +14,11 @@
     "at": "2026-11-16",
     "hash": "a29ee3b5d3"
   },
+  "de/dlg.bark.caravanGuard.raiders.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "43ac690e0b"
+  },
   "de/dlg.bark.centaurWarchief.death.1": {
     "engine": "elevenlabs",
     "at": "2026-11-16",
@@ -334,6 +339,11 @@
     "at": "2026-11-16",
     "hash": "8c43426158"
   },
+  "de/dlg.bark.sbMasterIronmonk.hoard.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "e768588ef8"
+  },
   "de/dlg.bark.sbMasterSoulwarden.help.1": {
     "engine": "elevenlabs",
     "at": "2026-11-16",
@@ -343,6 +353,11 @@
     "engine": "elevenlabs",
     "at": "2026-11-18",
     "hash": "0a85e81010"
+  },
+  "de/dlg.bark.sbMasterSoulwarden.trapdoor.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "173b873afd"
   },
   "de/dlg.bark.sfShadow.road.1": {
     "engine": "elevenlabs",
@@ -419,14 +434,29 @@
     "at": "2026-11-16",
     "hash": "c7b3d0a6f8"
   },
+  "de/dlg.bark.trainerAegis.fear.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "8a8d1ca12a"
+  },
   "de/dlg.bark.trainerAegis.freed.1": {
     "engine": "elevenlabs",
-    "at": "2026-11-16",
+    "at": "2026-12-02",
     "hash": "25bfa415a4"
+  },
+  "de/dlg.bark.trainerAegis.learn.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "291d1d50fa"
+  },
+  "de/dlg.bark.trainerAegis.leave.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "05b9cdb1c3"
   },
   "de/dlg.bark.trainerAegis.next.1": {
     "engine": "elevenlabs",
-    "at": "2026-11-16",
+    "at": "2026-12-02",
     "hash": "e8d7d22da8"
   },
   "de/dlg.bark.trainerAegis.road.1": {
@@ -436,17 +466,17 @@
   },
   "de/dlg.bark.trainerAegis.under.1": {
     "engine": "elevenlabs",
-    "at": "2026-11-18",
+    "at": "2026-12-02",
     "hash": "c1647d385a"
   },
   "de/dlg.bark.trainerAegis.wanted.1": {
-    "engine": "chatterbox",
-    "at": "2026-11-18",
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
     "hash": "a897af3e1b"
   },
   "de/dlg.bark.trainerAegis.won.1": {
     "engine": "elevenlabs",
-    "at": "2026-11-18",
+    "at": "2026-12-02",
     "hash": "73503df640"
   },
   "de/dlg.bark.trainerPyro.clean.1": {
@@ -454,15 +484,35 @@
     "at": "2026-11-18",
     "hash": "7898522edf"
   },
+  "de/dlg.bark.trainerPyro.crown.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "63beb18b18"
+  },
   "de/dlg.bark.trainerPyro.help.1": {
     "engine": "elevenlabs",
     "at": "2026-11-16",
     "hash": "dcc5c9787b"
   },
+  "de/dlg.bark.trainerPyro.tally.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "055051e703"
+  },
   "de/dlg.bark.windDisciple.freed.1": {
     "engine": "elevenlabs",
     "at": "2026-11-16",
     "hash": "3842ab7a0f"
+  },
+  "de/dlg.bark.woodsTrader.hopOn.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-03",
+    "hash": "4ab54076d3"
+  },
+  "de/dlg.bark.woodsTrader.thanks.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-03",
+    "hash": "1c330e9c41"
   },
   "de/dlg.blackMarket.again.1": {
     "engine": "elevenlabs",
@@ -6979,6 +7029,11 @@
     "at": "2026-11-16",
     "hash": "b0bf16ce04"
   },
+  "de/dlg.sunfordSmith.tunnel.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "0e462e8ad3"
+  },
   "de/dlg.sunfordSmith.who.1": {
     "engine": "elevenlabs",
     "at": "2026-11-16",
@@ -7894,6 +7949,36 @@
     "at": "2026-11-16",
     "hash": "1ac83d788d"
   },
+  "de/dlg.weaponyLandfill.again.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "0537b4a6df"
+  },
+  "de/dlg.weaponyLandfill.bye.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "9981d4b367"
+  },
+  "de/dlg.weaponyLandfill.hello.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "454eb42c24"
+  },
+  "de/dlg.weaponyLandfill.hello.2": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "6df3fd7b2b"
+  },
+  "de/dlg.weaponyLandfill.shopBack.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "25d8e466fe"
+  },
+  "de/dlg.weaponyLandfill.trade.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "a9dcc48edd"
+  },
   "de/dlg.windDisciple.again.1": {
     "engine": "elevenlabs",
     "at": "2026-11-16",
@@ -8163,6 +8248,11 @@
     "engine": "chatterbox",
     "at": "2026-10-18",
     "hash": "e09707a3e6"
+  },
+  "en/dlg.bark.caravanGuard.raiders.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "fcb43b79b0"
   },
   "en/dlg.bark.centaurWarchief.death.1": {
     "engine": "chatterbox",
@@ -8484,6 +8574,11 @@
     "at": "2026-11-04",
     "hash": "ab6a06c353"
   },
+  "en/dlg.bark.sbMasterIronmonk.hoard.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-02",
+    "hash": "b4822c2ef1"
+  },
   "en/dlg.bark.sbMasterSoulwarden.help.1": {
     "engine": "chatterbox",
     "at": "2026-11-04",
@@ -8493,6 +8588,11 @@
     "engine": "chatterbox",
     "at": "2026-11-18",
     "hash": "08ae1f286a"
+  },
+  "en/dlg.bark.sbMasterSoulwarden.trapdoor.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-02",
+    "hash": "2f32f131ed"
   },
   "en/dlg.bark.sfShadow.road.1": {
     "engine": "chatterbox",
@@ -8569,14 +8669,29 @@
     "at": "2026-10-20",
     "hash": "2bd32f43d3"
   },
+  "en/dlg.bark.trainerAegis.fear.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "a07dc59097"
+  },
   "en/dlg.bark.trainerAegis.freed.1": {
-    "engine": "chatterbox",
-    "at": "2026-10-20",
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
     "hash": "5d90d914cb"
   },
+  "en/dlg.bark.trainerAegis.learn.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "34214dbc1e"
+  },
+  "en/dlg.bark.trainerAegis.leave.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "07fe82e7f9"
+  },
   "en/dlg.bark.trainerAegis.next.1": {
-    "engine": "chatterbox",
-    "at": "2026-11-10",
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
     "hash": "bb1f8263f7"
   },
   "en/dlg.bark.trainerAegis.road.1": {
@@ -8585,18 +8700,18 @@
     "hash": "d6735549d5"
   },
   "en/dlg.bark.trainerAegis.under.1": {
-    "engine": "chatterbox",
-    "at": "2026-11-18",
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
     "hash": "899e636aef"
   },
   "en/dlg.bark.trainerAegis.wanted.1": {
-    "engine": "chatterbox",
-    "at": "2026-11-18",
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
     "hash": "d893152550"
   },
   "en/dlg.bark.trainerAegis.won.1": {
-    "engine": "chatterbox",
-    "at": "2026-11-18",
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
     "hash": "eed743a80e"
   },
   "en/dlg.bark.trainerPyro.clean.1": {
@@ -8604,15 +8719,35 @@
     "at": "2026-11-18",
     "hash": "6654b11dae"
   },
+  "en/dlg.bark.trainerPyro.crown.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-02",
+    "hash": "11309e71bb"
+  },
   "en/dlg.bark.trainerPyro.help.1": {
     "engine": "chatterbox",
     "at": "2026-11-04",
     "hash": "d0b9115cb0"
   },
+  "en/dlg.bark.trainerPyro.tally.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-02",
+    "hash": "71a3013044"
+  },
   "en/dlg.bark.windDisciple.freed.1": {
     "engine": "chatterbox",
     "at": "2026-10-12",
     "hash": "fb5c80bd13"
+  },
+  "en/dlg.bark.woodsTrader.hopOn.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-03",
+    "hash": "b23d5057da"
+  },
+  "en/dlg.bark.woodsTrader.thanks.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-03",
+    "hash": "b7469a2eb3"
   },
   "en/dlg.blackMarket.again.1": {
     "engine": "chatterbox",
@@ -15129,6 +15264,11 @@
     "at": "2026-10-04",
     "hash": "17b5f78c78"
   },
+  "en/dlg.sunfordSmith.tunnel.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-02",
+    "hash": "624b0f249b"
+  },
   "en/dlg.sunfordSmith.who.1": {
     "engine": "chatterbox",
     "at": "2026-10-04",
@@ -16044,6 +16184,36 @@
     "at": "2026-10-04",
     "hash": "69347d0248"
   },
+  "en/dlg.weaponyLandfill.again.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "c1f1f79141"
+  },
+  "en/dlg.weaponyLandfill.bye.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "51e2f43cb7"
+  },
+  "en/dlg.weaponyLandfill.hello.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "20e5b10a49"
+  },
+  "en/dlg.weaponyLandfill.hello.2": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "6d5423fef3"
+  },
+  "en/dlg.weaponyLandfill.shopBack.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "0202df075e"
+  },
+  "en/dlg.weaponyLandfill.trade.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "901e0ceadb"
+  },
   "en/dlg.windDisciple.again.1": {
     "engine": "chatterbox",
     "at": "2026-10-11",
@@ -16313,6 +16483,11 @@
     "engine": "chatterbox",
     "at": "2026-10-18",
     "hash": "00a6087de2"
+  },
+  "es/dlg.bark.caravanGuard.raiders.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "44286b414a"
   },
   "es/dlg.bark.centaurWarchief.death.1": {
     "engine": "chatterbox",
@@ -16634,6 +16809,11 @@
     "at": "2026-11-02",
     "hash": "76c3b7c43a"
   },
+  "es/dlg.bark.sbMasterIronmonk.hoard.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-02",
+    "hash": "5fbee69333"
+  },
   "es/dlg.bark.sbMasterSoulwarden.help.1": {
     "engine": "chatterbox",
     "at": "2026-11-02",
@@ -16643,6 +16823,11 @@
     "engine": "chatterbox",
     "at": "2026-11-18",
     "hash": "8adc1862a6"
+  },
+  "es/dlg.bark.sbMasterSoulwarden.trapdoor.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-02",
+    "hash": "8d591494ef"
   },
   "es/dlg.bark.sfShadow.road.1": {
     "engine": "chatterbox",
@@ -16719,14 +16904,29 @@
     "at": "2026-10-20",
     "hash": "ced917c5ea"
   },
+  "es/dlg.bark.trainerAegis.fear.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "9c1e365745"
+  },
   "es/dlg.bark.trainerAegis.freed.1": {
-    "engine": "chatterbox",
-    "at": "2026-10-20",
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
     "hash": "ce584e3fb2"
   },
+  "es/dlg.bark.trainerAegis.learn.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "da08951346"
+  },
+  "es/dlg.bark.trainerAegis.leave.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "0b663c62c1"
+  },
   "es/dlg.bark.trainerAegis.next.1": {
-    "engine": "chatterbox",
-    "at": "2026-11-10",
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
     "hash": "2338b97dd1"
   },
   "es/dlg.bark.trainerAegis.road.1": {
@@ -16735,18 +16935,18 @@
     "hash": "3fc3766f37"
   },
   "es/dlg.bark.trainerAegis.under.1": {
-    "engine": "chatterbox",
-    "at": "2026-11-18",
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
     "hash": "e68069b9f0"
   },
   "es/dlg.bark.trainerAegis.wanted.1": {
-    "engine": "chatterbox",
-    "at": "2026-11-18",
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
     "hash": "0f120df8e5"
   },
   "es/dlg.bark.trainerAegis.won.1": {
-    "engine": "chatterbox",
-    "at": "2026-11-18",
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
     "hash": "2c4a69a527"
   },
   "es/dlg.bark.trainerPyro.clean.1": {
@@ -16754,15 +16954,35 @@
     "at": "2026-11-18",
     "hash": "c5f6aea3ae"
   },
+  "es/dlg.bark.trainerPyro.crown.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-02",
+    "hash": "dfd2f9ce1e"
+  },
   "es/dlg.bark.trainerPyro.help.1": {
     "engine": "chatterbox",
     "at": "2026-11-02",
     "hash": "9b52d641e3"
   },
+  "es/dlg.bark.trainerPyro.tally.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-02",
+    "hash": "31a4f9c088"
+  },
   "es/dlg.bark.windDisciple.freed.1": {
     "engine": "chatterbox",
     "at": "2026-10-19",
     "hash": "2c156b3748"
+  },
+  "es/dlg.bark.woodsTrader.hopOn.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-03",
+    "hash": "7b2809d48b"
+  },
+  "es/dlg.bark.woodsTrader.thanks.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-03",
+    "hash": "ce3437a0f3"
   },
   "es/dlg.captainHale.ending.1": {
     "engine": "chatterbox",
@@ -17178,6 +17398,16 @@
     "engine": "chatterbox",
     "at": "2026-10-20",
     "hash": "e22f2800c1"
+  },
+  "es/dlg.hero.trade": {
+    "engine": "chatterbox",
+    "at": "2026-12-02",
+    "hash": "8e0b83ab1d"
+  },
+  "es/dlg.hero.trade__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-02",
+    "hash": "8e0b83ab1d"
   },
   "es/dlg.hero.train": {
     "engine": "chatterbox",
@@ -18159,6 +18389,36 @@
     "at": "2026-10-18",
     "hash": "2c695b54b6"
   },
+  "es/dlg.weaponyLandfill.again.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "f5797e10b2"
+  },
+  "es/dlg.weaponyLandfill.bye.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "b278c08d13"
+  },
+  "es/dlg.weaponyLandfill.hello.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "5bcd576bf7"
+  },
+  "es/dlg.weaponyLandfill.hello.2": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "2bdd552c40"
+  },
+  "es/dlg.weaponyLandfill.shopBack.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "993f893836"
+  },
+  "es/dlg.weaponyLandfill.trade.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "a55b41f2e3"
+  },
   "es/ending.circle.text": {
     "engine": "chatterbox",
     "at": "2026-10-18",
@@ -18233,6 +18493,11 @@
     "engine": "chatterbox",
     "at": "2026-10-18",
     "hash": "959e5b9cf5"
+  },
+  "fr/dlg.bark.caravanGuard.raiders.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "5cbab682cf"
   },
   "fr/dlg.bark.centaurWarchief.death.1": {
     "engine": "chatterbox",
@@ -18554,6 +18819,11 @@
     "at": "2026-11-02",
     "hash": "37b8a931e8"
   },
+  "fr/dlg.bark.sbMasterIronmonk.hoard.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-02",
+    "hash": "4fd9914666"
+  },
   "fr/dlg.bark.sbMasterSoulwarden.help.1": {
     "engine": "chatterbox",
     "at": "2026-11-02",
@@ -18563,6 +18833,11 @@
     "engine": "chatterbox",
     "at": "2026-11-18",
     "hash": "0fe09f8077"
+  },
+  "fr/dlg.bark.sbMasterSoulwarden.trapdoor.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-02",
+    "hash": "e116b2b0ff"
   },
   "fr/dlg.bark.sfShadow.road.1": {
     "engine": "chatterbox",
@@ -18639,14 +18914,29 @@
     "at": "2026-10-20",
     "hash": "5705cf952a"
   },
+  "fr/dlg.bark.trainerAegis.fear.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "fab245332d"
+  },
   "fr/dlg.bark.trainerAegis.freed.1": {
-    "engine": "chatterbox",
-    "at": "2026-10-20",
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
     "hash": "6f02ac3f60"
   },
+  "fr/dlg.bark.trainerAegis.learn.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "3988c42ff3"
+  },
+  "fr/dlg.bark.trainerAegis.leave.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "09ca7af6ea"
+  },
   "fr/dlg.bark.trainerAegis.next.1": {
-    "engine": "chatterbox",
-    "at": "2026-11-10",
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
     "hash": "8406e4331f"
   },
   "fr/dlg.bark.trainerAegis.road.1": {
@@ -18655,18 +18945,18 @@
     "hash": "cf67eb0a94"
   },
   "fr/dlg.bark.trainerAegis.under.1": {
-    "engine": "chatterbox",
-    "at": "2026-11-18",
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
     "hash": "c002fe0225"
   },
   "fr/dlg.bark.trainerAegis.wanted.1": {
-    "engine": "chatterbox",
-    "at": "2026-11-18",
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
     "hash": "640e32fa07"
   },
   "fr/dlg.bark.trainerAegis.won.1": {
-    "engine": "chatterbox",
-    "at": "2026-11-18",
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
     "hash": "06c06eee2a"
   },
   "fr/dlg.bark.trainerPyro.clean.1": {
@@ -18674,15 +18964,35 @@
     "at": "2026-11-18",
     "hash": "a022a84317"
   },
+  "fr/dlg.bark.trainerPyro.crown.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-02",
+    "hash": "196b304171"
+  },
   "fr/dlg.bark.trainerPyro.help.1": {
     "engine": "chatterbox",
     "at": "2026-11-02",
     "hash": "eb5f9ba152"
   },
+  "fr/dlg.bark.trainerPyro.tally.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-02",
+    "hash": "9a56cd1aa1"
+  },
   "fr/dlg.bark.windDisciple.freed.1": {
     "engine": "chatterbox",
     "at": "2026-10-19",
     "hash": "2592ded89a"
+  },
+  "fr/dlg.bark.woodsTrader.hopOn.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-03",
+    "hash": "7e7ad57490"
+  },
+  "fr/dlg.bark.woodsTrader.thanks.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-03",
+    "hash": "a53b335315"
   },
   "fr/dlg.blackMarket.again.1": {
     "engine": "chatterbox",
@@ -19681,12 +19991,12 @@
   },
   "fr/dlg.hero.trade": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-02",
     "hash": "02306b3b5f"
   },
   "fr/dlg.hero.trade__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-02",
     "hash": "02306b3b5f"
   },
   "fr/dlg.hero.train": {
@@ -24189,6 +24499,36 @@
     "at": "2026-10-18",
     "hash": "d4a32a81d5"
   },
+  "fr/dlg.weaponyLandfill.again.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "0974c1a92c"
+  },
+  "fr/dlg.weaponyLandfill.bye.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "00c0604992"
+  },
+  "fr/dlg.weaponyLandfill.hello.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "979a26e554"
+  },
+  "fr/dlg.weaponyLandfill.hello.2": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "3fa9cd127f"
+  },
+  "fr/dlg.weaponyLandfill.shopBack.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "6fca3dca59"
+  },
+  "fr/dlg.weaponyLandfill.trade.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "18521de6a1"
+  },
   "fr/dlg.windDisciple.again.1": {
     "engine": "chatterbox",
     "at": "2026-10-18",
@@ -24388,6 +24728,11 @@
     "engine": "chatterbox",
     "at": "2026-10-18",
     "hash": "0cde76ef61"
+  },
+  "ja/dlg.bark.caravanGuard.raiders.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "12273f0382"
   },
   "ja/dlg.bark.centaurWarchief.death.1": {
     "engine": "chatterbox",
@@ -24709,6 +25054,11 @@
     "at": "2026-11-02",
     "hash": "168a95bc9d"
   },
+  "ja/dlg.bark.sbMasterIronmonk.hoard.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-02",
+    "hash": "00b5d4a72d"
+  },
   "ja/dlg.bark.sbMasterSoulwarden.help.1": {
     "engine": "chatterbox",
     "at": "2026-11-02",
@@ -24718,6 +25068,11 @@
     "engine": "chatterbox",
     "at": "2026-11-24",
     "hash": "b7f0f60d47"
+  },
+  "ja/dlg.bark.sbMasterSoulwarden.trapdoor.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-02",
+    "hash": "49fefb490e"
   },
   "ja/dlg.bark.sfShadow.road.1": {
     "engine": "chatterbox",
@@ -24794,14 +25149,29 @@
     "at": "2026-10-20",
     "hash": "4128ec5ea0"
   },
+  "ja/dlg.bark.trainerAegis.fear.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "8d4bf39bf1"
+  },
   "ja/dlg.bark.trainerAegis.freed.1": {
-    "engine": "chatterbox",
-    "at": "2026-10-20",
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
     "hash": "429ec1cc75"
   },
+  "ja/dlg.bark.trainerAegis.learn.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "32f861e9fc"
+  },
+  "ja/dlg.bark.trainerAegis.leave.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "ed86990fea"
+  },
   "ja/dlg.bark.trainerAegis.next.1": {
-    "engine": "chatterbox",
-    "at": "2026-11-10",
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
     "hash": "9af76065a1"
   },
   "ja/dlg.bark.trainerAegis.road.1": {
@@ -24810,18 +25180,18 @@
     "hash": "98ab914b43"
   },
   "ja/dlg.bark.trainerAegis.under.1": {
-    "engine": "chatterbox",
-    "at": "2026-11-24",
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
     "hash": "366d50c32b"
   },
   "ja/dlg.bark.trainerAegis.wanted.1": {
-    "engine": "chatterbox",
-    "at": "2026-11-18",
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
     "hash": "15d97e9f96"
   },
   "ja/dlg.bark.trainerAegis.won.1": {
-    "engine": "chatterbox",
-    "at": "2026-11-24",
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
     "hash": "99ca8c0d39"
   },
   "ja/dlg.bark.trainerPyro.clean.1": {
@@ -24829,15 +25199,35 @@
     "at": "2026-11-24",
     "hash": "50f8c3d09b"
   },
+  "ja/dlg.bark.trainerPyro.crown.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-02",
+    "hash": "1b100eaead"
+  },
   "ja/dlg.bark.trainerPyro.help.1": {
     "engine": "chatterbox",
     "at": "2026-11-02",
     "hash": "9b864bc69a"
   },
+  "ja/dlg.bark.trainerPyro.tally.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-02",
+    "hash": "6573474747"
+  },
   "ja/dlg.bark.windDisciple.freed.1": {
     "engine": "chatterbox",
     "at": "2026-10-18",
     "hash": "aa8d841a5b"
+  },
+  "ja/dlg.bark.woodsTrader.hopOn.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-03",
+    "hash": "01f4d89260"
+  },
+  "ja/dlg.bark.woodsTrader.thanks.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-03",
+    "hash": "0e67318c74"
   },
   "ja/dlg.captainHale.ending.1": {
     "engine": "chatterbox",
@@ -25268,6 +25658,16 @@
     "engine": "chatterbox",
     "at": "2026-10-20",
     "hash": "d33b7e75d3"
+  },
+  "ja/dlg.hero.trade": {
+    "engine": "chatterbox",
+    "at": "2026-12-02",
+    "hash": "d94df2150f"
+  },
+  "ja/dlg.hero.trade__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-02",
+    "hash": "d94df2150f"
   },
   "ja/dlg.hero.train": {
     "engine": "chatterbox",
@@ -26249,6 +26649,36 @@
     "at": "2026-10-18",
     "hash": "f8077d2e6f"
   },
+  "ja/dlg.weaponyLandfill.again.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "3cff01dbc2"
+  },
+  "ja/dlg.weaponyLandfill.bye.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "d6393efa87"
+  },
+  "ja/dlg.weaponyLandfill.hello.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "bd133d5101"
+  },
+  "ja/dlg.weaponyLandfill.hello.2": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "531a91090e"
+  },
+  "ja/dlg.weaponyLandfill.shopBack.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "b0da87a32a"
+  },
+  "ja/dlg.weaponyLandfill.trade.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "52f7dd7f3c"
+  },
   "ja/ending.circle.text": {
     "engine": "chatterbox",
     "at": "2026-10-18",
@@ -26323,6 +26753,11 @@
     "engine": "chatterbox",
     "at": "2026-10-18",
     "hash": "404240055b"
+  },
+  "pt/dlg.bark.caravanGuard.raiders.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "1830b2055f"
   },
   "pt/dlg.bark.centaurWarchief.death.1": {
     "engine": "chatterbox",
@@ -26644,6 +27079,11 @@
     "at": "2026-11-02",
     "hash": "626615fc59"
   },
+  "pt/dlg.bark.sbMasterIronmonk.hoard.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-02",
+    "hash": "3ceefe5f64"
+  },
   "pt/dlg.bark.sbMasterSoulwarden.help.1": {
     "engine": "chatterbox",
     "at": "2026-11-02",
@@ -26653,6 +27093,11 @@
     "engine": "chatterbox",
     "at": "2026-11-24",
     "hash": "899fdbdfae"
+  },
+  "pt/dlg.bark.sbMasterSoulwarden.trapdoor.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-02",
+    "hash": "698cfd3fc0"
   },
   "pt/dlg.bark.sfShadow.road.1": {
     "engine": "chatterbox",
@@ -26729,14 +27174,29 @@
     "at": "2026-10-20",
     "hash": "15aa4f244b"
   },
+  "pt/dlg.bark.trainerAegis.fear.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "a5b6577266"
+  },
   "pt/dlg.bark.trainerAegis.freed.1": {
-    "engine": "chatterbox",
-    "at": "2026-10-20",
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
     "hash": "a87246847b"
   },
+  "pt/dlg.bark.trainerAegis.learn.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "54ef725dd1"
+  },
+  "pt/dlg.bark.trainerAegis.leave.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "56066f0e9a"
+  },
   "pt/dlg.bark.trainerAegis.next.1": {
-    "engine": "chatterbox",
-    "at": "2026-11-10",
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
     "hash": "7701db82ee"
   },
   "pt/dlg.bark.trainerAegis.road.1": {
@@ -26745,18 +27205,18 @@
     "hash": "9caf72a2e3"
   },
   "pt/dlg.bark.trainerAegis.under.1": {
-    "engine": "chatterbox",
-    "at": "2026-11-24",
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
     "hash": "e44a0a1f5d"
   },
   "pt/dlg.bark.trainerAegis.wanted.1": {
-    "engine": "chatterbox",
-    "at": "2026-11-18",
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
     "hash": "bdb5421212"
   },
   "pt/dlg.bark.trainerAegis.won.1": {
-    "engine": "chatterbox",
-    "at": "2026-11-24",
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
     "hash": "760d653060"
   },
   "pt/dlg.bark.trainerPyro.clean.1": {
@@ -26764,15 +27224,35 @@
     "at": "2026-11-24",
     "hash": "0e0fb58285"
   },
+  "pt/dlg.bark.trainerPyro.crown.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-02",
+    "hash": "29d2eea2d7"
+  },
   "pt/dlg.bark.trainerPyro.help.1": {
     "engine": "chatterbox",
     "at": "2026-11-02",
     "hash": "0f68ccc83d"
   },
+  "pt/dlg.bark.trainerPyro.tally.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-02",
+    "hash": "636d9d0475"
+  },
   "pt/dlg.bark.windDisciple.freed.1": {
     "engine": "chatterbox",
     "at": "2026-10-18",
     "hash": "b034461bed"
+  },
+  "pt/dlg.bark.woodsTrader.hopOn.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-03",
+    "hash": "d6f3a0f880"
+  },
+  "pt/dlg.bark.woodsTrader.thanks.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-03",
+    "hash": "001b593157"
   },
   "pt/dlg.captainHale.ending.1": {
     "engine": "chatterbox",
@@ -27188,6 +27668,16 @@
     "engine": "chatterbox",
     "at": "2026-10-20",
     "hash": "ec2cf9f1c7"
+  },
+  "pt/dlg.hero.trade": {
+    "engine": "chatterbox",
+    "at": "2026-12-02",
+    "hash": "8bdf261299"
+  },
+  "pt/dlg.hero.trade__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-02",
+    "hash": "8bdf261299"
   },
   "pt/dlg.hero.train": {
     "engine": "chatterbox",
@@ -28169,6 +28659,36 @@
     "at": "2026-10-18",
     "hash": "adc4d34617"
   },
+  "pt/dlg.weaponyLandfill.again.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "98ce4cd99a"
+  },
+  "pt/dlg.weaponyLandfill.bye.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "ec8819d0cc"
+  },
+  "pt/dlg.weaponyLandfill.hello.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "2bb7bef2ce"
+  },
+  "pt/dlg.weaponyLandfill.hello.2": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "c1aad9f844"
+  },
+  "pt/dlg.weaponyLandfill.shopBack.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "7f0daa61d0"
+  },
+  "pt/dlg.weaponyLandfill.trade.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "78aa735752"
+  },
   "pt/ending.circle.text": {
     "engine": "chatterbox",
     "at": "2026-10-18",
@@ -28243,6 +28763,11 @@
     "engine": "chatterbox",
     "at": "2026-10-18",
     "hash": "04855dad97"
+  },
+  "ru/dlg.bark.caravanGuard.raiders.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "6a7c1285a1"
   },
   "ru/dlg.bark.centaurWarchief.death.1": {
     "engine": "chatterbox",
@@ -28564,6 +29089,11 @@
     "at": "2026-11-02",
     "hash": "3e1f97bd4a"
   },
+  "ru/dlg.bark.sbMasterIronmonk.hoard.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-02",
+    "hash": "642550e394"
+  },
   "ru/dlg.bark.sbMasterSoulwarden.help.1": {
     "engine": "chatterbox",
     "at": "2026-11-02",
@@ -28573,6 +29103,11 @@
     "engine": "chatterbox",
     "at": "2026-11-18",
     "hash": "52da5176c6"
+  },
+  "ru/dlg.bark.sbMasterSoulwarden.trapdoor.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-02",
+    "hash": "c2e51ce9b3"
   },
   "ru/dlg.bark.sfShadow.road.1": {
     "engine": "chatterbox",
@@ -28649,14 +29184,29 @@
     "at": "2026-10-20",
     "hash": "2da6ebc6e2"
   },
+  "ru/dlg.bark.trainerAegis.fear.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "c918db2c32"
+  },
   "ru/dlg.bark.trainerAegis.freed.1": {
-    "engine": "chatterbox",
-    "at": "2026-10-20",
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
     "hash": "e56fcef27f"
   },
+  "ru/dlg.bark.trainerAegis.learn.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "0a0445b007"
+  },
+  "ru/dlg.bark.trainerAegis.leave.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "604fa403b9"
+  },
   "ru/dlg.bark.trainerAegis.next.1": {
-    "engine": "chatterbox",
-    "at": "2026-11-10",
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
     "hash": "51f1d1db54"
   },
   "ru/dlg.bark.trainerAegis.road.1": {
@@ -28665,18 +29215,18 @@
     "hash": "c277836bc2"
   },
   "ru/dlg.bark.trainerAegis.under.1": {
-    "engine": "chatterbox",
-    "at": "2026-11-18",
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
     "hash": "a02ea7daa1"
   },
   "ru/dlg.bark.trainerAegis.wanted.1": {
-    "engine": "chatterbox",
-    "at": "2026-11-18",
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
     "hash": "adad19175c"
   },
   "ru/dlg.bark.trainerAegis.won.1": {
-    "engine": "chatterbox",
-    "at": "2026-11-18",
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
     "hash": "05b195eff4"
   },
   "ru/dlg.bark.trainerPyro.clean.1": {
@@ -28684,15 +29234,35 @@
     "at": "2026-11-18",
     "hash": "2e8003eab1"
   },
+  "ru/dlg.bark.trainerPyro.crown.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-02",
+    "hash": "a4498099d7"
+  },
   "ru/dlg.bark.trainerPyro.help.1": {
     "engine": "chatterbox",
     "at": "2026-11-02",
     "hash": "6ad9edf831"
   },
+  "ru/dlg.bark.trainerPyro.tally.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-02",
+    "hash": "7d95fde17c"
+  },
   "ru/dlg.bark.windDisciple.freed.1": {
     "engine": "chatterbox",
     "at": "2026-10-19",
     "hash": "472b29b174"
+  },
+  "ru/dlg.bark.woodsTrader.hopOn.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-03",
+    "hash": "40e1ae4166"
+  },
+  "ru/dlg.bark.woodsTrader.thanks.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-03",
+    "hash": "ae5906064b"
   },
   "ru/dlg.captainHale.ending.1": {
     "engine": "chatterbox",
@@ -29108,6 +29678,16 @@
     "engine": "chatterbox",
     "at": "2026-10-20",
     "hash": "c0f95cd984"
+  },
+  "ru/dlg.hero.trade": {
+    "engine": "chatterbox",
+    "at": "2026-12-02",
+    "hash": "f6605ef761"
+  },
+  "ru/dlg.hero.trade__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-02",
+    "hash": "f6605ef761"
   },
   "ru/dlg.hero.train": {
     "engine": "chatterbox",
@@ -30089,6 +30669,36 @@
     "at": "2026-10-18",
     "hash": "f81d35211b"
   },
+  "ru/dlg.weaponyLandfill.again.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "9fcad5cd95"
+  },
+  "ru/dlg.weaponyLandfill.bye.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "ecda5bc536"
+  },
+  "ru/dlg.weaponyLandfill.hello.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "c3d1d4d1e6"
+  },
+  "ru/dlg.weaponyLandfill.hello.2": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "0fd1c624b7"
+  },
+  "ru/dlg.weaponyLandfill.shopBack.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "94f236ee85"
+  },
+  "ru/dlg.weaponyLandfill.trade.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "6402e63bcc"
+  },
   "ru/ending.circle.text": {
     "engine": "chatterbox",
     "at": "2026-10-18",
@@ -30163,6 +30773,11 @@
     "engine": "chatterbox",
     "at": "2026-10-18",
     "hash": "9a85b43250"
+  },
+  "zh/dlg.bark.caravanGuard.raiders.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "a042efddcf"
   },
   "zh/dlg.bark.centaurWarchief.death.1": {
     "engine": "chatterbox",
@@ -30484,6 +31099,11 @@
     "at": "2026-11-02",
     "hash": "b55003994d"
   },
+  "zh/dlg.bark.sbMasterIronmonk.hoard.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-02",
+    "hash": "6a39afd817"
+  },
   "zh/dlg.bark.sbMasterSoulwarden.help.1": {
     "engine": "chatterbox",
     "at": "2026-11-02",
@@ -30493,6 +31113,11 @@
     "engine": "chatterbox",
     "at": "2026-11-18",
     "hash": "99b75db2e9"
+  },
+  "zh/dlg.bark.sbMasterSoulwarden.trapdoor.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-02",
+    "hash": "a0eecd4762"
   },
   "zh/dlg.bark.sfShadow.road.1": {
     "engine": "chatterbox",
@@ -30569,14 +31194,29 @@
     "at": "2026-10-20",
     "hash": "abf30ec33b"
   },
+  "zh/dlg.bark.trainerAegis.fear.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "6aa25baa6a"
+  },
   "zh/dlg.bark.trainerAegis.freed.1": {
-    "engine": "chatterbox",
-    "at": "2026-10-20",
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
     "hash": "b67d53533b"
   },
+  "zh/dlg.bark.trainerAegis.learn.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "7e838786ae"
+  },
+  "zh/dlg.bark.trainerAegis.leave.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "ef0ebd341c"
+  },
   "zh/dlg.bark.trainerAegis.next.1": {
-    "engine": "chatterbox",
-    "at": "2026-11-10",
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
     "hash": "af07cd1f8e"
   },
   "zh/dlg.bark.trainerAegis.road.1": {
@@ -30585,18 +31225,18 @@
     "hash": "c94385974c"
   },
   "zh/dlg.bark.trainerAegis.under.1": {
-    "engine": "chatterbox",
-    "at": "2026-11-18",
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
     "hash": "f7a1b76417"
   },
   "zh/dlg.bark.trainerAegis.wanted.1": {
-    "engine": "chatterbox",
-    "at": "2026-11-18",
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
     "hash": "f41819d1a7"
   },
   "zh/dlg.bark.trainerAegis.won.1": {
-    "engine": "chatterbox",
-    "at": "2026-11-18",
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
     "hash": "cd80f0d46d"
   },
   "zh/dlg.bark.trainerPyro.clean.1": {
@@ -30604,15 +31244,35 @@
     "at": "2026-11-18",
     "hash": "0e9b047d19"
   },
+  "zh/dlg.bark.trainerPyro.crown.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-02",
+    "hash": "de7e6f17c5"
+  },
   "zh/dlg.bark.trainerPyro.help.1": {
     "engine": "chatterbox",
     "at": "2026-11-02",
     "hash": "a20ef66918"
   },
+  "zh/dlg.bark.trainerPyro.tally.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-02",
+    "hash": "38c40e31ea"
+  },
   "zh/dlg.bark.windDisciple.freed.1": {
     "engine": "chatterbox",
     "at": "2026-10-18",
     "hash": "d39728efaf"
+  },
+  "zh/dlg.bark.woodsTrader.hopOn.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-03",
+    "hash": "b325217042"
+  },
+  "zh/dlg.bark.woodsTrader.thanks.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-03",
+    "hash": "af2dd272f5"
   },
   "zh/dlg.captainHale.ending.1": {
     "engine": "chatterbox",
@@ -31043,6 +31703,16 @@
     "engine": "chatterbox",
     "at": "2026-10-20",
     "hash": "88552c3476"
+  },
+  "zh/dlg.hero.trade": {
+    "engine": "chatterbox",
+    "at": "2026-12-02",
+    "hash": "6d1a8507dc"
+  },
+  "zh/dlg.hero.trade__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-02",
+    "hash": "6d1a8507dc"
   },
   "zh/dlg.hero.train": {
     "engine": "chatterbox",
@@ -32023,6 +32693,36 @@
     "engine": "chatterbox",
     "at": "2026-10-18",
     "hash": "2ab928d9c5"
+  },
+  "zh/dlg.weaponyLandfill.again.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "4e7cf18987"
+  },
+  "zh/dlg.weaponyLandfill.bye.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "39b8c3beb5"
+  },
+  "zh/dlg.weaponyLandfill.hello.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "5a9124e013"
+  },
+  "zh/dlg.weaponyLandfill.hello.2": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "1bd1ab2153"
+  },
+  "zh/dlg.weaponyLandfill.shopBack.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "2fea0d992c"
+  },
+  "zh/dlg.weaponyLandfill.trade.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-02",
+    "hash": "9fac263175"
   },
   "zh/ending.circle.text": {
     "engine": "chatterbox",

@@ -234,6 +234,16 @@ export interface Unit {
   truce?: boolean
   /** A scene's actor (#210's cameo): its poses run on the scene's own clock (`coach/cameo.ts`), the sim does not tick them. */
   staged?: boolean
+  /** Moved by a scene's script (the wagon chase's bandits, #260): no AI of its own while it is set. */
+  scripted?: boolean
+  /** Carried by a vehicle (the chase's wagon, its trader, the hero aboard): held by its scene, shoved by nobody. */
+  carried?: boolean
+  /**
+   * A caravan guard on the first level's road (#255, `sim/fallen.ts`): how he lies. `prone` face down (dead), `sit` sitting up
+   * against his pain (dying), `back` fallen onto his back (gone quiet); `t` seconds in that pose, `wave` seconds into a wave of
+   * his hand (-1: none), `talk` seconds into his last words (-1: none). Drawn only.
+   */
+  wounded?: { pose: 'prone' | 'sit' | 'back'; t: number; wave: number; talk: number }
 }
 
 /**
@@ -467,6 +477,7 @@ export type SimEvent =
   /** A boss shouts a line at a beat of its fight (an i18n key = its recording). */
   | { t: 'bark'; unit: number; key: string }
   /** The Hollows' besieged gate (#204): an arrow, a lever pulled, a stone thrown or landing, the ram rolling or striking, a tower falling, the breach. */
+  | { t: 'chase'; id: 'shout' | 'hop' | 'aboard' | 'loose' | 'hit' | 'down' | 'landed' | 'strike' | 'muleDown' | 'stop' | 'ground' | 'skip' | 'staged' | 'reward'; unit: number; x: number; z: number; tx?: number; tz?: number; leader?: boolean }
   | { t: 'assault'; id: 'arrow' | 'pull' | 'stone' | 'impact' | 'roll' | 'ram' | 'tower' | 'breach' | 'sally' | 'held'; n: number; x: number; z: number; tx?: number; tz?: number }
   /** The gnome rebellion (#205): a chain snaps, a gnome runs or stabs, the overseers still guard the gang. */
   /** The Goblin King's mount (#EXT-4): 'beams' when the rotten pillars stand and the first charge winds up, 'crash' when Tusker rams one. */
@@ -476,7 +487,7 @@ export type SimEvent =
   | { t: 'mimic'; id: 'wake' | 'fall'; chest: number; unit: number; x: number; z: number; tier?: string }
   /** The Undercroft's beats (#EXT-1): a brazier catches, the cart starts, a barrel or a rail gap hits, the cart ends, the warden wakes, he falls. */
   | { t: 'descent'; id: 'quake' | 'crack' | 'open' | 'fall'; n: number; x: number; z: number }
-  | { t: 'under'; id: 'brazier' | 'board' | 'cartStart' | 'switch' | 'hop' | 'hopLand' | 'bats' | 'peek' | 'barrel' | 'gap' | 'cartEnd' | 'warden' | 'won' | 'drop' | 'land'; n: number; x: number; z: number }
+  | { t: 'under'; id: 'brazier' | 'board' | 'cartStart' | 'switch' | 'hop' | 'hopLand' | 'bats' | 'peek' | 'barrel' | 'gap' | 'cartEnd' | 'warden' | 'won' | 'drop' | 'land' | 'thump' | 'loot'; n: number; x: number; z: number }
   | { t: 'tusker'; id: 'beams' | 'crash'; x: number; z: number }
   | { t: 'rebel'; id: 'snap' | 'flee' | 'stab' | 'guarded'; n: number; x: number; z: number }
   | { t: 'overheat'; on: boolean }

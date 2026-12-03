@@ -5,7 +5,7 @@ import type { Sim } from '../world'
 import type { Unit } from '../types'
 import type { BossScript } from './index'
 import { startStampede } from '../rebels'
-import { bark, daze, exitField, move, other, raiseProps, shatterWallAt, warn, windCharge, type ChargeOpts } from './kit'
+import { bark, bossTeleLive, daze, exitField, move, other, raiseProps, shatterWallAt, warn, windCharge, type ChargeOpts } from './kit'
 
 /**
  * ─── The Goblin King on Tusker (Goldfield Hollows) ──────────────────────────
@@ -87,7 +87,7 @@ const tusker: BossScript = {
       bark(sim, u, 'goblinKing', 'horn')
       return true
     }
-    if (b.next <= 0 && d >= 3.2 && hasLineOfSight(sim.grid, u.x, u.z, tgt.x, tgt.z)) {
+    if (b.next <= 0 && d >= 3.2 && !bossTeleLive(sim, u) && hasLineOfSight(sim.grid, u.x, u.z, tgt.x, tgt.z)) {
       b.next = 7 + sim.rng() * 2.5
       windCharge(sim, u, tgt, 1.2, GORE)
       // The first time: the toast that shows the way to hurt him (the pillars stand in the hall).
@@ -137,7 +137,7 @@ const kingAfoot: BossScript = {
     const b = u.boss!
     const d = Math.hypot(tgt.x - u.x, tgt.z - u.z)
     // A run of three dashes, then he stands panting.
-    if (b.n > 0) {
+    if (b.n > 0 && !bossTeleLive(sim, u)) {
       b.n--
       windCharge(sim, u, tgt, 0.8, DASH)
       if (b.n === 0) b.marks.push('pant')
@@ -148,7 +148,7 @@ const kingAfoot: BossScript = {
       daze(sim, u, 1.5, 0.3)
       return true
     }
-    if (b.next <= 0 && d >= 2.5 && d < 11 && hasLineOfSight(sim.grid, u.x, u.z, tgt.x, tgt.z)) {
+    if (b.next <= 0 && d >= 2.5 && d < 11 && !bossTeleLive(sim, u) && hasLineOfSight(sim.grid, u.x, u.z, tgt.x, tgt.z)) {
       b.next = 9 + sim.rng() * 3
       b.n = 2
       windCharge(sim, u, tgt, 0.8, DASH)
@@ -179,6 +179,8 @@ const tuskerCameo: BossScript = {
       exitField(sim, u)
       return true
     }
+    // He waits for the King's lane to land first: one warning at a time (#playtest-weakspots #2).
+    if (bossTeleLive(sim, u)) { u.anim = 'idle'; return true }
     b.marks.push('charged')
     windCharge(sim, u, tgt, 1.2, { ...GORE, daze: 0, wallDaze: undefined })
     warn(sim, u, { shape: 'circle', x: u.x, z: u.z, r: 1.6, w: 0, a: 0, dur: 1.2 })

@@ -194,5 +194,9 @@
  "crit": {
   "take": "r0-03.mp3",
   "stars": 5
+ },
+ "muleBray": {
+  "take": "r0-05.mp3",
+  "stars": 4
  }
 }

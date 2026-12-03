@@ -252,6 +252,10 @@ export default {
     continue: 'Weiter'
   },
   hud: {
+    equipHint: "Leg deine neue Ausrüstung an: Hier öffnest du deinen Beutel!",
+    equipHintLater: "Deine neue Ausrüstung passt ab Stufe {level}: Hier öffnest du deinen Beutel!",
+    camps: { hollows: "Goblinlager", any: "Feindlager" },
+    bagKey: "oder drücke {key}",
     level: 'Lv. {n}',
     health: 'Leben {n} von {max}',
     mana: 'Mana {n} von {max}',
@@ -357,6 +361,8 @@ export default {
     chi: 'Chi'
   },
   toast: {
+    bossJoins: "{boss} greift ein!",
+    bossPhase: "{boss} wird wilder! Phase {n}",
     cageLocked: 'Verschlossen. Der Schlüssel muss hier irgendwo sein.',
     cageKey: 'Ein Schlüssel! Er muss den Käfig öffnen.',
     gateKey: 'Ein Silberschlüssel! Er muss das Tor öffnen.',
@@ -469,8 +475,16 @@ export default {
   },
   wanted: { title: "Gesucht" },
   tricks: { pot: "Der Eintopf des Kochs heilt das Rudel. Erst den Koch zum Schweigen bringen!", lever: "Ein Hebel! Zieh ihn, und die Felsbrocken rollen ins Rudel.", gallery: "Schleuderer auf dem Gerüst, außer Reichweite! Kappe den Seilpfosten, dann stürzen sie ab." },
-  under: { goal: { corridor: "Folge dem Tunnel und entzünde die Feuerschalen.", ride: "Steig in den vorderen Wagen und drücke Fahren!", cart: "Festhalten! Lehne dich nach links oder rechts, um an der nächsten Weiche das Gleis zu wählen, und hüpfe über Fässer und Lücken.", stash: "Das Schmugglerlager. Vorsicht vor der Druckplatte!", thieves: "Diebe! Sie wollen ihr Versteck zurück. Wehr sie ab!", warden: "Der Bohrmaulwurf! Weiche den Bohrern aus, lass dich nicht einmauern und schlage zu, wenn er auftaucht.", done: "Der Weg nach draußen ist frei." }, ride: "Fahren", toast: { drop: "Der Käfigboden gibt nach: eine zweite Falltür!", purse: "Die Schmugglerbeute: +{gold} Gold", out: "Der Tunnel kommt unter der Schmiede in Sunford heraus." } },
+  under: { hop: "Hüpfen", hopStop: "Ein Fass voraus! Spring drüber!", goal: { corridor: "Folge dem Tunnel und entzünde die Feuerschalen.", ride: "Steig in den vorderen Wagen und drücke Fahren!", cart: "Festhalten! Lehne dich nach links oder rechts, um an der nächsten Weiche das Gleis zu wählen, und hüpfe über Fässer und Lücken.", stash: "Das Schmugglerlager. Vorsicht vor der Druckplatte!", thieves: "Diebe! Sie wollen ihr Versteck zurück. Wehr sie ab!", warden: "Der Bohrmaulwurf! Weiche den Bohrern aus, lass dich nicht einmauern und schlage zu, wenn er auftaucht.", done: "Der Weg nach draußen ist frei." }, ride: "Fahren", toast: { drop: "Der Käfigboden gibt nach: eine zweite Falltür!", purse: "Die Schmugglerbeute: +{gold} Gold", out: "Der Tunnel kommt unter der Schmiede in Sunford heraus." } },
   tusker: { hint: "Lock Tuskers Ansturm in einen morschen Pfeiler!", crash: "Die Decke stürzt auf den König!" },
+  chase: {
+    title: "Banditen auf der Straße!",
+    later: "…später",
+    mule: "Maultier",
+    foes: "{n} von {total} Banditen erledigt",
+    hint: { tap: "Klick einen Banditen an, um zu schießen!", tapTouch: "Tipp einen Banditen an, um zu schießen!", next: "Klick den nächsten Banditen an!", nextTouch: "Tipp den nächsten Banditen an!", ground: "Das Maultier ist am Boden! Wehr sie ab!" },
+    toast: { reward: "Der Dank des Händlers: {gold} Gold", mule: "Die Banditen haben das Maultier niedergeschlagen!" }
+  },
   assault: {
     title: 'Belagerung des Höhlentors',
     skipCut: 'Zwischensequenz überspringen',
@@ -510,6 +524,7 @@ export default {
   },
 
   goal: {
+    camp: { hollows: "Besiege das nächste Goblinlager", any: "Besiege das nächste Feindlager" },
     dummy: 'Wirf die Trainingspuppe um',
     clear: '{place} säubern',
     boss: 'Besiege {foe}',
@@ -652,7 +667,7 @@ export default {
       bay: 'Händlerbucht'
     },
     walkTouch: 'Tippe auf die Karte, um hinzulaufen, oder steuere mit dem Stick',
-    walkMouse: 'Klicke auf die Karte, um hinzulaufen, oder steuere mit WASD'
+    walkMouse: 'Klicke auf die Karte, um hinzulaufen, oder steuere mit {keys}'
   },
   encounter: {
     kicker: 'Unterwegs',
@@ -3865,6 +3880,7 @@ export default {
     herbCount: '{plant}: {n}'
   },
   shop: {
+    sale: "{pct} % Rabatt auf alles!",
     buy: 'Kaufen',
     sell: 'Verkaufen',
     owned: 'Im Besitz',
@@ -3933,6 +3949,9 @@ export default {
     circle: 'Der Zirkel des Äthers'
   },
   npc: {
+    weaponyLandfill: { name: "Weapony Landfill", talk: "Nur magische Waffen, vierzig Prozent billiger. Die Goblins brauchten sie nicht mehr." },
+    caravanGuard: { name: "Karawanenwache" },
+    woodsTrader: { name: "Fahrender Händler" },
     'mysteriousWanderer': { 'name': "Geheimnisvoller Wanderer" },
     'fairPip': { 'name': "Pip" },
     'fairBess': { 'name': "Die alte Bess" },
@@ -4936,6 +4955,7 @@ export default {
         '1': 'Dich habe ich noch nie gesehen. Du hast die Straße freigekämpft, oder?',
         '2': 'Bram. Mir gehört die Schmiede. Brauchst du eine Klinge, komm zu mir.'
       },
+      tunnel: { '1': "Ein Tunnel unter meiner Schmiede? Ich dachte, das Klopfen wäre mein Blasebalg." },
       kingDead: {
         '1': 'Der Goblinkönig soll tot sein. Ich werde ihn nicht vermissen.'
       },
@@ -5260,6 +5280,13 @@ export default {
       bye: {
         '1': 'Pass da draußen auf dich auf.'
       }
+    },
+    weaponyLandfill: {
+      hello: { '1': "Na, hallo! Weapony Landfill, der beste Schrotthändler weit und breit.", '2': "Nur magische Waffen, eine für jede Kampfart, und ein Schild. Alles vierzig Prozent billiger!" },
+      again: { '1': "Schon wieder da? Immer noch vierzig Prozent billiger, immer noch alles magisch." },
+      trade: { '1': "Such dir was aus. Vierzig Prozent runter, ohne Feilschen." },
+      shopBack: { '1': "Gute Wahl! Jetzt leg es an. Im Beutel nützt es nichts." },
+      bye: { '1': "Pass auf die Goblins auf. Das meiste hier gehörte mal ihnen." }
     },
     goblinTrader: {
       hello: {
@@ -6332,10 +6359,12 @@ export default {
       }
     },
     bark: {
+      caravanGuard: { raiders: { 1: "Räuber… Norden…" } },
+      woodsTrader: { hopOn: { 1: "Banditen, spring auf!" }, thanks: { 1: "Du hast mein Leben gerettet, meinen Wagen und mein Maultier! Hier, mehr hab ich nicht dabei." } },
       hero: { cage: { 1: 'Schreit da jemand um Hilfe?' }, hunt: { 1: 'Noch jemand jagt diese Bestie.' }, levelUp: { 1: 'Ich bin stärker geworden!' }, king: { 1: "Der Goblinkönig muss sich hier irgendwo verstecken!" }, gnomes: { 1: "Vielleicht kann ich einigen der rebellierenden Gnome helfen." }, introLeave: { 1: "Lass mich in Ruhe!" }, introHit: { 1: "Aaargh!" } },
-      trainerPyro: { help: { 1: 'Hilfe, ist da jemand?' }, clean: { 1: "Kein Kratzer! Angeber." } },
-      sbMasterSoulwarden: { help: { 1: 'Wir wurden entführt!' }, hit: { 1: "Autsch! Pass auf die Fässer auf!" } },
-      sbMasterIronmonk: { help: { 1: 'Monster! Hilfe!' }, cart: { 1: "Halt dich fest!" } },
+      trainerPyro: { help: { 1: 'Hilfe, ist da jemand?' }, clean: { 1: "Kein Kratzer! Angeber." }, tally: { 1: "Strichlisten. Die haben Karawanen gezählt." }, crown: { 1: "Eine Krone! Die Banditen dienen also dem Goblinkönig." } },
+      sbMasterSoulwarden: { help: { 1: 'Wir wurden entführt!' }, hit: { 1: "Autsch! Pass auf die Fässer auf!" }, trapdoor: { 1: "Eine Falltür unter einem Wagen. So haben sie uns also gefangen." } },
+      sbMasterIronmonk: { help: { 1: 'Monster! Hilfe!' }, cart: { 1: "Halt dich fest!" }, hoard: { 1: "Alles, was sie stehlen, landet hier unten." } },
       sbMasterAether: { fight: { 1: 'Kämpf gegen mich, Albtraum!' } },
       sbMasterBeastcaller: { introHelp: { 1: "Keine Sorge, Bauer, ich werde dieses Monster besiegen!" }, introSure: { 1: "Verlass dich drauf!" } },
       sphinx: {
@@ -6412,7 +6441,8 @@ export default {
         },
         road: { '1': 'Du hast uns gefunden! Die Dämonen haben uns auf der Straße nach Sunford erwischt. Wir gehen nach Bastionsfurt: Such uns in der Festung.' },
         next: { '1': 'Mara in Sunford belohnt deine Güte, uns zu retten. Der Goblinkönig muss auch aufgehalten werden. Du hast die Wahl.' },
-        wanted: { 1: "Seht nur, ein Kopfgeld auf den Goblinkönig! Wer ihn erledigt, behält seinen Hort." }, under: { 1: "Ohne den Laternenträger gehen wir nicht. Komm!" }, won: { 1: "Sunford liegt direkt über uns. Gut gemacht, Held!" }
+        wanted: { 1: "Seht nur, ein Kopfgeld auf den Goblinkönig! Wer ihn erledigt, behält seinen Hort." }, under: { 1: "Ohne den Laternenträger gehen wir nicht. Komm!" }, fear: { 1: "Das haben sie weggekratzt. Was es auch ist, sie fürchten es." }, won: { 1: "Sunford liegt direkt über uns. Gut gemacht, Held!" },
+        learn: { 1: "Na los, lerne deine Gratis-Fähigkeit bei einem von uns. Dann können wir weiterziehen." }, leave: { 1: "Lass uns diesen Ort verlassen!" }
       },
       sfShadow: {
         road: { '1': 'Wurde auch Zeit, dass jemand kommt. Wir machen uns auf nach Bastionsfurt. Such uns in der Festung.' }
@@ -7752,6 +7782,7 @@ export default {
     hydraSpawn: 'Hydrabrut'
   },
   results: {
+    retryBoss: "Boss noch mal",
     trainer: 'Zum Lehrer',
     spend: 'Punkte verteilen ({n})',
     careful: 'Vorsichtiger Sieg ×{mult}',

@@ -1,15 +1,19 @@
 # Battlecross
 
-## Short description (142 / 150 chars)
+## Short description (143 / 150 chars)
 
-Fight goblins, demons and dragons in a cute action RPG. Mix skills from 16
-classes into your own hero and make choices that reshape the realm.
+Grab a sword, grab a spell, grab ALL the powers! Mix skills from 16 classes,
+smash goblins, demons and dragons, and decide how your world ends!
 
-## Description (447 / 500 chars)
+## Description (458 / 500 chars)
 
-In a world full of trouble, a hero can learn from any of the 16 class teachers. Combine a knight's shield with a pyromancer's fire, summon royal guards, stop time, or call a beam from the sky.
-Fight hordes or goblins, trent and demons, find weapons and equipment to become a 1-man army, and decide the fate of towns, kings and a dragon.
-Your choices change who trades, who teaches, who hunts you, and how the fate of the world of Battlecross ends.
+Hey, hero, the realm needs you, and it is going to be a blast! In
+Battlecross you learn from ANY of 16 class teachers: raise a knight's
+shield, then fling a pyromancer's fireball, stop time or call a beam down
+from the sky. Storm goblin camps, outsmart trents and demons, grab shiny
+loot and grow into a one-hero army. And your choices really count: save a
+town or watch it burn, pick your friends and steer the story to one of five
+endings. Ready? Let's go!
 
 ## How to play
 
@@ -48,18 +52,18 @@ Level up by fighting and doing quests, beat the bosses and other challenges in t
 
 - Click the ground to walk there, or steer with W A S D or the arrow keys.
 - Click an enemy to attack it. Tab switches to the next target.
-- 1 to 6 use your skills. Drag a skill button onto the field to aim it.
-- Space rolls out of danger. Q drinks a potion. E talks to the person next to you.
+- 1 to 8 use your skills. Drag a skill button onto the field to aim it.
+- Space rolls out of danger. Q drinks a health potion, R a mana potion. E talks to the person next to you.
 - M opens the map, C the hero, K the skills, I the bag. Esc pauses.
 - F1 or ? shows the controls again, F2 mutes. Keys can be rebound in Options.
 
 ## Features
 
-- A classless build: 8 classes, 48 skills, 6 active and 3 passive slots.
+- A classless build: 16 classes, 192 skills, 8 active and 4 passive slots.
   Mix any of them.
 - 12 zones in 6 tiers, each with its own monsters, look and boss, plus an
   8-wave colosseum.
-- 44 named items exactly one of each: no random junk, every drop is a find.
+- 210 items to find, forge and upgrade.
 - 6 permanent decisions, 3 factions and 5 endings. Towns prosper or burn
   because of you.
 - Juicy combat: hit-stop, screen shake, squash-and-stretch chibi heroes and

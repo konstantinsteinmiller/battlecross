@@ -1,8 +1,11 @@
-import { campPending, CAMP_NEXT, CAMP_NEXT_TIP, CAMP_SPEAKER, CAMP_WANTED, CAMP_WANTED_GAP, CAMP_WANTED_TIP, HELP_CALLS } from '../sim/camp'
+import { campPending, CAMP_NEXT, CAMP_NEXT_TIP, CAMP_SPEAKER, CAMP_THANKS, CAMP_WANTED, CAMP_WANTED_GAP, CAMP_WANTED_TIP, HELP_CALLS } from '../sim/camp'
 import { TRAP_HOLD_S } from '../data/altTutorial'
 import { applyStatus, removeStatus } from '../sim/combat'
 import { introWake } from '../intro/state'
-import { campLessonPending } from '../coach/campLesson'
+import { campLessonPending, newCampNudge, stepCampNudge } from '../coach/campLesson'
+import { stepFallen } from '../sim/fallen'
+import { stepDig } from '../sim/digging'
+import { stepMule } from '../sim/roadStory'
 import { trackFtue } from '@/use/useAnalytics'
 import { AmbientLight, Color, Frustum, Matrix4, Scene, Sphere, Vector2, Vector3, Vector4, type Group, type InstancedMesh, type Line, type Material, type Mesh, type Object3D, type Points, type ShaderMaterial, type SkinnedMesh } from 'three'
 import { ArenaCrowd } from '../gfx/arenaCrowd'
@@ -30,7 +33,9 @@ import { applyPlan, populateTown, populateZone, summonDragonAlly } from '../sim/
 import { arenaKinds, leaveLadder, leaveVisit } from '../sim/director'
 import { waveKind } from '../sim/arenaWaves'
 import type { ArenaMod } from '../arenaWeek'
-import { cellOf, isSolidAt } from '../sim/grid'
+import { cellOf, hasLineOfSight, isSolidAt } from '../sim/grid'
+import { armBossCheckpoint } from '../sim/bossCheckpoint'
+import { preloadBossHead } from '../assets/bossHeads'
 import { castSkill, createHero, cycleTarget, orderAttack, orderMove, setStick, slotState, usePotion } from '../sim/hero'
 import { stepSim } from '../sim/step'
 import { giveReviveFlasks, grantXp, reviveHero } from '../sim/combat'
@@ -59,10 +64,18 @@ import { armSiege, buildBlock, buildDefence, skipBuild } from '../sim/siege'
 import { SIEGE_PROP_KINDS, SiegeProps } from '../gfx/siegeProps'
 import { siegeActions, siegeHud } from '../state/siegeHud'
 import { AssaultProps } from '../gfx/assaultProps'
+import { ChaseProps } from '../gfx/chaseProps'
+import { chaseActions, chaseHud } from '../state/chaseHud'
+import { armChase, canSkipChase, chaseFoeNear, chaseTap, chaseVeil, skipChase } from '../sim/chase'
+import { generateChase } from '../sim/chaseMap'
+import { BOW_RANGE, CHASE_REWARD, HOP_AT, HOP_S, MULE_HITS, SWING_S } from '../data/woodsChase'
 import { UndercroftProps } from '../gfx/undercroftProps'
+import { RideProps } from '../gfx/rideProps'
+import { boardRide, canRide, riding as onRide } from '../sim/hollowsRide'
+import { rideActions, rideHud } from '../state/rideHud'
 import { generateUndercroft } from '../sim/undercroftMap'
 import { railAt } from '../sim/mineTrack'
-import { armUndercroft, boardCart, cartHop, cartLean, underTarget } from '../sim/undercroft'
+import { armUndercroft, boardCart, cartHop, cartLean, hopLessonDue, underTarget } from '../sim/undercroft'
 import { underActions, underHud } from '../state/underHud'
 import { HollowsTricks } from '../gfx/hollowsTricks'
 import { RebelProps } from '../gfx/rebelProps'
@@ -99,7 +112,7 @@ import { POTION_CD, ROLL_CD, ROLL_DIST, cycleElixir, readyDodge, rollHero, useEl
 import { nearChest, orderOpen, pickChest } from '../sim/interact'
 import { nearOre, orderMine, pickOre } from '../sim/ores'
 import { hud, hudLive, pushHud, sayBark, tickHud, type SkillSlotView, type TextKind } from '../state/hud'
-import { CAMEO_TIP, hasFlag, meetMimic, grantXp as grantProfileXp, heroBuild, loadoutActive, markTip, profile, saveProfile, TUTORIAL_NODE, tutorialLevelOpen } from '../state/profile'
+import { CAMEO_TIP, CAMP_GIFT_TIP, hasFlag, lesson, meetMimic, grantXp as grantProfileXp, heroBuild, loadoutActive, markTip, profile, saveProfile, TUTORIAL_NODE, tutorialLevelOpen } from '../state/profile'
 import { coach, hintGeo, hintPath } from '../coach'
 import { emitCrumbs, findChest, finder, peekOffset } from '../coach/nudgeFx'
 import { BOARD, BOARD_REACH } from '../townTasks'
@@ -110,12 +123,13 @@ import { CAMEO_BEAST, CAMEO_HERO, CAMEO_TOWER, armCameo, cameoPlaying, clearCame
 import { INTRO_FIGHT_AT } from '../audio/songs'
 import { MENTOR_SKILL } from '../data/mentor'
 import { ALCHEMIST_NPC, ALCHEMIST_WOODS_TIP, placeWoodsFolk, stepWoodsFolk } from '../coach/woodsFolk'
+import { WEAPONY_HINT_FOR_S, placeWeapony, stepWeaponyHint, weaponyHint } from '../coach/weapony'
 import { isKitLevel, kitEase } from '../coach/kitEase'
 import { BASH_SKILL, grantMercy, stepRelief, TUTORIAL_CHARGED_CAP, potionStopDue, potionStopOver, stepMercy } from '../coach/tutorialAid'
 import { setTruce, watchTruce } from '../sim/truce'
 import { markRevealUsed } from '../coach/reveal'
 import { PREVIEW_FEED } from '../previewFlags'
-import { endSceneCue, holdSceneCue, setBossMusic, startSceneCue } from '@/use/useSound'
+import { endSceneCue, holdSceneCue, setBossMusic, setChaseMusic, startSceneCue } from '@/use/useSound'
 import { heroStatusView, sameChips, targetStackView } from '../state/statusView'
 import { noteFirstInput, noteHeroDown, sceneHasInput } from '../playStats'
 
@@ -163,6 +177,8 @@ export interface ZoneSetup {
   treasure?: boolean
   /** Somebody is held here in a cage (#100). */
   cage?: boolean
+  /** "Try Boss again" (#playtest-weakspots #2): the visit starts at its final boss's door (`sim/bossCheckpoint.ts`). */
+  bossCheckpoint?: boolean
   /** The Hollows' chain gang of gnome diggers (#205): laid while the Goblin King lives. */
   rebels?: boolean
   /** The Hollows' celebration after the Goblin King's answer (#206): how many gnomes the hero freed. */
@@ -182,6 +198,8 @@ export interface ZoneSetup {
   siege?: { tier: SiegeTier; story: boolean; rotation: number; commander: 'hale' | 'mara' }
   /** The besieged gate before the Hollows' first entry (roadmap #204, `sim/assault.ts`). */
   assault?: boolean
+  /** The wagon chase before the Whispering Woods' first entry after the Goblin King (roadmap #260, `sim/chase.ts`). */
+  chase?: boolean
   /** The Smugglers' Undercroft under the first level (roadmap #EXT-1, `sim/undercroft.ts`). */
   undercroft?: boolean
   flags: ReadonlySet<string>
@@ -219,6 +237,10 @@ export interface ZoneCallbacks {
   onFinaleWon?(): boolean
   /** The besieged gate is over: won (both towers down) or skipped (#204). */
   onAssaultEnd?(how: 'won' | 'skipped', held?: boolean): void
+  /** The wagon chase is over: won (every bandit down, the thanks said) or skipped (#260). */
+  onChaseEnd?(how: 'won' | 'skipped'): void
+  /** The chase's trader hands over his coins (#260): paid on the spot. */
+  onChaseReward?(): void
   /** The Undercroft is over: won (the Tunnel Warden down) or skipped (#EXT-1). */
   onUndercroftEnd?(how: 'won' | 'skipped'): void
   /** The descent film is over (watched to its end, or skipped, #248). */
@@ -288,12 +310,20 @@ const BAG_CLEAR_R = 22
 const WAKE_LIE_S = 1.6
 const WAKE_RISE_S = 0.9
 const WAKE_LIFT = 0.42
+/** The cart's hop lesson (#playtest-weakspots #6): its tip, and how long the stop waits before the train hops by itself. */
+const HOP_TIP = 'hopLesson'
+export const HOP_HOLD_MAX_S = 3
 /** The shield-bash lesson (#216): the first telegraphed blow of a foe within reach stops the world this long into its wind-up, until the stun is cast. */
 const BASH_TIP = 'bashLesson'
 const BASH_STOP_AFTER_S = 0.35
 const BASH_REACH = 5
-/** A stop the player cannot answer (the skill denied again and again) lets go after this long. */
-const BASH_HOLD_MAX_S = 20
+/** #playtest-weakspots #4: the stop never waits on a key that cannot work. Pressed out of reach, the stun lunges the hero up to the
+ *  foe first (as far as this, metres, in clear sight); a foe farther off by the time the world would stop gets no stop at all. */
+export const BASH_LUNGE = 7
+/** Metres the tutorial's first pack sees the hero at (a goblin's own is 8.5). */
+export const FIRST_PACK_WAKE = 5.5
+/** Unanswered, the stop lets go after this long, and the hero slams the blow aside himself: the player sees what the key does. */
+export const BASH_HOLD_MAX_S = 3
 /** The boss's first charge has wound up this long when the world stops for the dodge. */
 const DODGE_STOP_AFTER_S = 0.5
 /** The camera rests on the cages this long after the first cry for help, then flies back to the hero. */
@@ -408,7 +438,13 @@ export class ZoneMode implements GameMode {
   private siegeProps: SiegeProps | null = null
   /** The Hollows' besieged gate (#204): its props, whether the hand-over was made, and the camera's zoom while it frames the scene. */
   private assaultProps: AssaultProps | null = null
+  /** The wagon chase (#260): its props, whether the hand-over was made, the bow the hero's rig holds, and the camera's zoom. */
+  private chaseProps: ChaseProps | null = null
+  private chaseFired = false
+  private chaseBow = false
+  private chaseZoom = 1
   private underProps: UndercroftProps | null = null
+  private rideProps: RideProps | null = null
   private underFired = false
   private tricksFx: HollowsTricks | null = null
   /** The last hop beat sounded for each mimic (unit id). */
@@ -479,6 +515,8 @@ export class ZoneMode implements GameMode {
   private talkHold = 0
   /** Seconds of silence (no bubble, no talk, no window) since the knight's last words, for the poster (#247). */
   private wantedQuiet = 0
+  /** The knight's nudge to the camp's free lesson, and his word to go (#257). */
+  private campNudge = newCampNudge()
   /** The truce watchdog's clock (#153, `sim/truce.ts`). */
   private truceWatch = { t: 0 }
   /** The opening fight's potion stop (#154): the world waits until the hero drinks. */
@@ -528,6 +566,13 @@ export class ZoneMode implements GameMode {
   /** The play stats (#Analytics-1): the scene clock's zero (a restored visit does not start at 0), and the hero alive last frame. */
   private statsT0 = -1
   private statsAlive = true
+  /** The finale's fight was reached this visit (#playtest-weakspots #2): its leader's kind, '' before (and where there is none). */
+  private bossMet = ''
+  /** The cart's hop lesson: the world stands still before the first barrel; how long it has; done this visit; the HOP button pressed. */
+  private hopStop = false
+  private hopHeld = 0
+  private hopDone = false
+  private hopTap = false
 
   private constructor(setup: ZoneSetup, plan: ZonePlan, input: Input, cb: ZoneCallbacks) {
     this.setup = setup
@@ -559,6 +604,8 @@ export class ZoneMode implements GameMode {
         ? generateDescent(setup.seed)
       : setup.undercroft
         ? generateUndercroft(setup.seed)
+      : setup.chase
+        ? generateChase(setup.seed)
       : setup.assault
         ? generateAssault(setup.seed)
       : setup.kind === 'arena'
@@ -589,7 +636,7 @@ export class ZoneMode implements GameMode {
       if (profile.hero.learned.includes(MENTOR_SKILL)) sim.enemyHpMul = OPENING.skillHp
     }
     // A place's own XP pay (#250): the campaign's visits only (not the opening fight, the Undercroft, the siege films or the afterplay).
-    if (setup.kind === 'zone' && setup.zone && !setup.tutorial && !setup.invaded && !setup.assault && !setup.undercroft && !setup.celebrate && !setup.descent) sim.xpMul *= ZONE_XP_MUL[setup.zone] ?? 1
+    if (setup.kind === 'zone' && setup.zone && !setup.tutorial && !setup.invaded && !setup.assault && !setup.chase && !setup.undercroft && !setup.celebrate && !setup.descent) sim.xpMul *= ZONE_XP_MUL[setup.zone] ?? 1
     // The campaign's Frostlands and Temple hold more than their level band says (the invaded ones have their own multipliers).
     const harder = setup.kind === 'zone' && !setup.invaded && setup.zone ? CAMPAIGN_HARDER[setup.zone] : undefined
     if (harder) { sim.enemyHpMul *= harder.hp; sim.enemyDmgMul *= harder.dmg }
@@ -613,14 +660,22 @@ export class ZoneMode implements GameMode {
     })
     // Adaptive pressure (#124, D144): zones only — never a town, the colosseum
     // (its ladder climbs by itself, and its board stays fair) or the opening fight.
-    if (setup.kind === 'zone' && !setup.tutorial && !setup.assault && !setup.celebrate && !setup.descent && !setup.undercroft) sim.pressure = newPressure(sessionPressure(), sessionRampPool())
+    if (setup.kind === 'zone' && !setup.tutorial && !setup.assault && !setup.chase && !setup.celebrate && !setup.descent && !setup.undercroft) sim.pressure = newPressure(sessionPressure(), sessionRampPool())
     // An invaded zone or an encounter in its wilds (the afterplay): kills pay more, pylons and scars stand.
     if (setup.kind === 'zone' && setup.invaded) armInvasion(sim)
     if (setup.kind === 'zone' && setup.celebrate) armCelebration(sim, { freed: setup.celebrate.freed })
     else if (setup.kind === 'zone' && setup.descent) armDescent(sim)
     else if (setup.kind === 'zone' && setup.undercroft) armUndercroft(sim)
     else if (setup.kind === 'zone' && setup.assault) armAssault(sim, { low: m.low })
-    else if (setup.kind === 'zone') populateZone(sim, plan, setup.zone!, profile.inv.items, profile.world.chests)
+    else if (setup.kind === 'zone' && setup.chase) armChase(sim)
+    else if (setup.kind === 'zone') {
+      populateZone(sim, plan, setup.zone!, profile.inv.items, profile.world.chests)
+      // The opening fight's first pack sees the hero late, so its first goblin is met in the middle of the picture (on a phone the
+      // goblins' full sight range is the band under the HUD; #playtest-weakspots #3).
+      if (setup.tutorial && sim.groups[0] && !sim.groups[0].finale) sim.groups[0].wakeR = FIRST_PACK_WAKE
+      // "Try Boss again": every other camp beaten, the cart ridden, the hero at the boss's door; the boss counts as reached.
+      if (setup.bossCheckpoint && armBossCheckpoint(sim)) m.meetBoss()
+    }
     // The colosseum knows what is owned: a milestone's mythic is given once (#117).
     else if (setup.kind === 'arena') for (const id of profile.inv.items) sim.owned.add(id)
     // The siege (afterplay §8): its gate, its commander, its first build phase.
@@ -631,7 +686,8 @@ export class ZoneMode implements GameMode {
       })
     }
     // An encounter pays in gold and experience, never in the zone's gear.
-    if (setup.encounter) { sim.dropTable.mob = []; sim.dropTable.chest = []; sim.dropTable.boss = []; sim.dropTable.infernal = []; sim.dropTable.after = [] }
+    // The chase's bandits (#260) leave nothing on a road the scene leaves behind: the trader's coins are its reward.
+    if (setup.encounter || setup.chase) { sim.dropTable.mob = []; sim.dropTable.chest = []; sim.dropTable.boss = []; sim.dropTable.infernal = []; sim.dropTable.after = [] }
     // The first visit's training dummy, until it has been dealt with once.
     // (A saved game says whether it stood: the visit may have dealt with it since.)
     m.dummy = setup.kind === 'zone' && !!setup.tutorial && (resume ? !!resume.dummy : !profile.tips.dummy)
@@ -651,7 +707,10 @@ export class ZoneMode implements GameMode {
     // Brann at the opening level's ore rock (#195) is not in the scene of the first level any more: a second person to talk to,
     // mid-fight, took the first-timer's eyes off the action (the playtests' early leavers). Smithing is taught in Sunford
     // (`sunfordSmith`), and Brann is met at the start of the Whispering Woods instead, with the potion-maker (`coach/woodsFolk.ts`).
-    if (setup.kind === 'zone' && setup.zone === 'woods' && !setup.tutorial && !setup.invaded) placeWoodsFolk(sim)
+    if (setup.kind === 'zone' && setup.zone === 'woods' && !setup.tutorial && !setup.invaded && !setup.chase) placeWoodsFolk(sim)
+    // Weapony Landfill (#256) trades just inside the Goblin Hollows: the Hollows themselves, never the Undercroft, the gate's siege or
+    // assault, the films or an invasion staged on the same node.
+    if (setup.kind === 'zone' && setup.zone === 'hollows' && !setup.tutorial && !setup.invaded && !setup.undercroft && !setup.assault && !setup.celebrate && !setup.descent) placeWeapony(sim)
     // An escort (#85): what the visit is about, said once at the start.
     if (setup.escort) pushHud({ t: 'toast', key: 'escort.start' })
     sim.events.length = 0
@@ -719,6 +778,8 @@ export class ZoneMode implements GameMode {
     performance.mark('zone:rigs-start')
     // The hero is a job of its own too (his rig is the richest: ~0.1 s at 4× CPU).
     jobs.unshift(() => prewarmLook(heroLook(profile.inv.equipped, profile.hero.gender)))
+    // The chase's bow (#260): the hero's rig with it in his hands is built now, not on the frame he lands on the wagon.
+    if (setup.chase) jobs.unshift(() => prewarmLook(m.heroLookNow(true)))
     for (let i = 0; i < jobs.length; i++) {
       jobs[i]!()
       onProgress(0.5 + ((i + 1) / jobs.length) * 0.35)
@@ -770,9 +831,18 @@ export class ZoneMode implements GameMode {
       m.underProps = new UndercroftProps(sim, m.vfx, n => m.cam.addTrauma(n))
       m.underProps.build(m.scene)
     }
+    // The Hollows' cart run up to the King's hall.
+    if (sim.ride) {
+      m.rideProps = new RideProps(sim, m.vfx, n => m.cam.addTrauma(n))
+      m.rideProps.build(m.scene)
+    }
     if (setup.assault) {
       m.assaultProps = new AssaultProps(sim, m.vfx, n => m.cam.addTrauma(n))
       m.assaultProps.build(m.scene)
+    }
+    if (setup.chase) {
+      m.chaseProps = new ChaseProps(sim, m.vfx, n => m.cam.addTrauma(n, true), x => m.pan(x), () => { m.slowT = SLOW_MO })
+      m.chaseProps.build(m.scene)
     }
     if (setup.siege) {
       m.siegeProps = new SiegeProps(sim, m.vfx)
@@ -819,7 +889,7 @@ export class ZoneMode implements GameMode {
   snapshot(): VisitResume | null {
     const sim = this.sim
     // A siege is fought in one sitting: a save slot keeps the hero, not the siege.
-    if (!this.baseline || !sim.hero.unit.alive || sim.siege || sim.assault || sim.celebrate || sim.descent) return null
+    if (!this.baseline || !sim.hero.unit.alive || sim.siege || sim.assault || sim.chase || sim.celebrate || sim.descent) return null
     if (this.setup.kind === 'town') {
       const h = sim.hero.unit
       return { hero: { x: h.x, z: h.z, facing: h.facing } }
@@ -832,7 +902,7 @@ export class ZoneMode implements GameMode {
   private addView(u: Unit): void {
     // The training dummy is a level prop, not a rig (`gfx/dummyProp.ts`).
     if (this.views.has(u.id) || isDummy(u) || isPylon(u) || SIEGE_PROP_KINDS.has(u.kind)) return
-    const v = makeRigView(u, u.rank === 'hero' ? heroLook(profile.inv.equipped, profile.hero.gender) : undefined)
+    const v = makeRigView(u, u.rank === 'hero' ? this.heroLookNow(!!this.sim.chase?.bow) : undefined)
     const shadow = makeBlobShadow(u.r)
     this.scene.add(v.rig.root, shadow)
     this.views.set(u.id, { v, shadow, pin: null })
@@ -857,6 +927,12 @@ export class ZoneMode implements GameMode {
     w.v.rig.material.dispose()
     w.v.rider?.material.dispose()
     this.views.delete(id)
+  }
+
+  /** The hero's look from his gear; on the chase's wagon (#260) with the bow in his hands. */
+  private heroLookNow(bow: boolean): ReturnType<typeof heroLook> {
+    const look = heroLook(profile.inv.equipped, profile.hero.gender)
+    return bow ? { ...look, held: 'bow', off: 'none' } : look
   }
 
   /** The hero was picked or switched (roadmap #71, the hero choice): the rig
@@ -1067,7 +1143,19 @@ export class ZoneMode implements GameMode {
       this.syncDescent()
     }
     underHud.active = !!this.sim.under
-    if (this.sim.under) { underActions.ride = () => { if (boardCart(this.sim)) sfx('uiClick') } }
+    if (this.sim.under) {
+      underActions.ride = () => { if (boardCart(this.sim)) sfx('uiClick') }
+      // The HOP button: the hop itself, or the answer to the hop lesson's stop.
+      underActions.hop = () => { this.hopTap = true }
+    }
+    rideHud.active = !!this.sim.ride
+    rideHud.canRide = false
+    if (this.sim.ride) { rideActions.ride = () => { if (boardRide(this.sim)) sfx('uiClick') } }
+    chaseHud.active = !!this.sim.chase
+    if (this.sim.chase) {
+      chaseActions.skip = () => { if (skipChase(this.sim)) sfx('uiClick') }
+      this.syncChase()
+    }
     assaultHud.active = !!this.sim.assault
     if (this.sim.assault) {
       assaultActions.skipCut = () => skipPanorama(this.sim)
@@ -1137,6 +1225,8 @@ export class ZoneMode implements GameMode {
     if (i.pauseQueued) this.cb.onPause()
     if (i.panelQueued) this.cb.onPanel(i.panelQueued)
     if (!live) { setStick(sim, 0, 0); return }
+    // The wagon chase (#260): aboard, a tap (or a click) on a bandit puts the bow on him; the scene moves the hero until the fight on foot.
+    if (sim.chase && sim.chase.phase !== 'ground') { this.chaseInput(i); return }
 
     // The stick and the keys are screen-space: up on screen is −Z in the world.
     setStick(sim, i.moveX, -i.moveY)
@@ -1146,9 +1236,11 @@ export class ZoneMode implements GameMode {
     const riding = !!sim.under?.cart.on
     if (riding) this.steerCart(i)
     else this.leanAnchor = Number.NaN
+    // In the Hollows' cart he only rides: a tap or a drag walks nobody anywhere.
+    const carried = riding || onRide(sim)
 
     const pad = i.device === 'touch' ? 0.7 : 0.35
-    for (const t of riding ? [] : i.taps) {
+    for (const t of carried ? [] : i.taps) {
       this.boardWalk = false
       const u = this.unitAtScreen(t.x, t.y, pad)
       // (The rebels and the archers at the besieged gate are scenery: a tap there is a tap on the ground.)
@@ -1175,7 +1267,7 @@ export class ZoneMode implements GameMode {
 
     // The drag line: from the hero to the pointer, snapping to an enemy.
     this.hoverId = 0
-    if (riding) {
+    if (carried) {
       // (Nothing to walk to or attack from the cart: its taps and drags are the lean, above.)
     } else if (i.held && i.dragging) {
       const u = this.unitAtScreen(i.ptrX, i.ptrY, pad + 0.25)
@@ -1190,7 +1282,7 @@ export class ZoneMode implements GameMode {
       const u = this.unitAtScreen(i.hoverX, i.hoverY, 0.3)
       if (u && u.team === 1) this.hoverId = u.id
     }
-    if (i.dropped && !riding) {
+    if (i.dropped && !carried) {
       const u = this.unitAtScreen(i.dropX, i.dropY, pad + 0.25)
       if (u && (u.team === 1 || u.rank === 'npc')) {
         orderAttack(sim, u.id)
@@ -1212,8 +1304,10 @@ export class ZoneMode implements GameMode {
       if (castSkill(sim, i.aimDrop, { x: ground.x, z: ground.z })) { coach.use('skill'); coach.use('aim') }
     }
     // On the cart the dodge key is a hop over what lies on the rails; the interact key climbs into the waiting cart.
-    if (i.rollQueued) { if (sim.under?.cart.on) cartHop(sim); else rollHero(sim, h.stickX, h.stickZ) }
+    if (i.rollQueued || this.hopTap) { if (sim.under?.cart.on) cartHop(sim); else if (i.rollQueued && !onRide(sim)) rollHero(sim, h.stickX, h.stickZ) }
+    this.hopTap = false
     if (i.interactQueued && sim.under?.cart.ready) { boardCart(sim); sfx('uiClick'); i.interactQueued = false }
+    if (i.interactQueued && canRide(sim) && boardRide(sim)) { sfx('uiClick'); i.interactQueued = false }
     if (i.potionQueued && usePotion(sim)) coach.use('potion')
     if (i.manaPotionQueued && useManaPotion(sim)) { coach.use('mana'); markRevealUsed('mana') }
     if (i.elixirNextQueued) cycleElixir(sim)
@@ -1304,6 +1398,7 @@ export class ZoneMode implements GameMode {
       this.props?.onEvent(e)
       this.siegeProps?.onEvent(e)
       this.assaultProps?.onEvent(e)
+      this.chaseProps?.onEvent(e)
       this.underProps?.onEvent(e)
       this.descentProps?.onEvent(e)
       this.tricksFx?.onEvent(e)
@@ -1323,6 +1418,11 @@ export class ZoneMode implements GameMode {
           // The King's mount: the way to hurt him is shown once, and the crash gets its own line (#EXT-4).
           pushHud({ t: 'toast', key: e.id === 'beams' ? 'tusker.hint' : 'tusker.crash' })
           if (e.id === 'crash') { this.cam.addTrauma(TRAUMA_HEAVY); this.hitStop(HIT_STOP_HEAVY) }
+          break
+        case 'chase':
+          if (e.id === 'reward') { this.cb.onChaseReward?.(); pushHud({ t: 'toast', key: 'chase.toast.reward', params: { gold: CHASE_REWARD } }) }
+          else if (e.id === 'strike') { const w = sim.get(sim.chase?.wagon ?? 0); if (w) w.flinch = 1 }
+          else if (e.id === 'muleDown') pushHud({ t: 'toast', key: 'chase.toast.mule' })
           break
         case 'assault':
           // The two news of the siege that get a line of their own.
@@ -1559,6 +1659,7 @@ export class ZoneMode implements GameMode {
           break
         case 'bark':
           sayBark(e.unit, e.key)
+          if (e.key === CAMP_THANKS) this.campNudge.thanked = true
           // The first cry from the cages: the view cuts to them, so the player sees where the goal is (`helpShot`).
           if (!this.helpShown && e.key === HELP_CALLS[0]!.key) { this.helpShown = true; this.helpShotT = 0; this.cam.snap() }
           break
@@ -1570,6 +1671,9 @@ export class ZoneMode implements GameMode {
           { const rec = bossPhaseSfx(u?.boss?.script, e.phase); if (rec !== QUIET && !(rec && playBossSfx(rec, this.pan(u?.x ?? 0)))) sfx('roar') }
           this.beat = 1.5
           this.slowT = SLOW_MO
+          // Said, not only shown (#playtest-weakspots #2): a boss that leaps into the fight (the King off his boar) is named, and a
+          // boss turning fiercer says which phase it is in.
+          if (u && u.rank === 'boss') pushHud({ t: 'toast', key: e.phase <= 1 ? 'toast.bossJoins' : 'toast.bossPhase', params: { boss: foeKey(sim.invaded, u.kind), n: e.phase } })
           break
         }
         case 'overheat':
@@ -1653,6 +1757,14 @@ export class ZoneMode implements GameMode {
     }
     if (this.potionStop) { this.holdForPotion(first); return }
     if (this.dodgeStop) { this.holdForDodge(first); return }
+    if (this.hopStop) { this.holdForHop(first, dt); return }
+    // The cart's hop lesson (#playtest-weakspots #6): once per save, just short of the first barrel in his lane.
+    if (this.sim.under && !this.hopDone && !profile.tips[HOP_TIP] && hopLessonDue(this.sim)) {
+      this.hopStop = true
+      this.hopHeld = 0
+      underHud.hopStop = true
+      return
+    }
     if (this.bashStop) { this.holdForBash(first, dt); return }
     // The cut to the cages and the way back: nobody fights or walks while the view is away from the fight.
     if (this.helpShotT >= 0 || this.helpBackT > 0) {
@@ -1663,6 +1775,7 @@ export class ZoneMode implements GameMode {
     if (this.wakeT >= 0) this.stepWake(dt)
     if (this.bagT >= 0) this.stepBagLesson(dt)
     else this.stepMonologue(dt)
+    this.stepWeaponyHint(dt)
     if (first && this.wakeT < 0) this.handleInput()
     if (this.talkOn) this.holdTalk()
     else if (this.talkHold > 0) this.talkHold -= dt
@@ -1705,6 +1818,11 @@ export class ZoneMode implements GameMode {
     if (this.sim.under?.phase === 'done' && !this.underFired) {
       this.underFired = true
       this.cb.onUndercroftEnd?.(this.sim.under.outcome === 'won' ? 'won' : 'skipped')
+    }
+    // The wagon chase is over: the Whispering Woods follow (#260).
+    if (this.sim.chase?.phase === 'done' && !this.chaseFired) {
+      this.chaseFired = true
+      this.cb.onChaseEnd?.(this.sim.chase.outcome === 'won' ? 'won' : 'skipped')
     }
     // The besieged gate is over: the Hollows follow (or the hero chose to skip).
     if (this.sim.assault?.phase === 'done' && !this.assaultFired) {
@@ -1759,6 +1877,36 @@ export class ZoneMode implements GameMode {
         this.sim.emit({ t: 'bark', unit: knight.id, key: CAMP_NEXT })
         markTip(CAMP_NEXT_TIP)
       }
+    }
+    // The free lesson waits: the knight nudges the hero to it until a lesson window is opened; once it is learned, "let's leave" (#257).
+    if (this.sim.camp && this.sim.ended === 'victory') {
+      const menu = !!this.cb.menuOpen?.()
+      const knight = this.sim.units.find(q => q.alive && q.npc === CAMP_SPEAKER)
+      const say = stepCampNudge(this.campNudge, simDt, {
+        pending: campLessonPending(this.sim),
+        learned: !!profile.tips[CAMP_GIFT_TIP],
+        learnUi: lesson.camp && menu,
+        quiet: !hud.barkUp && !this.talkOn && !menu,
+        goOn: !!profile.tips[CAMP_NEXT_TIP] && (!!profile.tips[CAMP_WANTED_TIP] || !(this.setup.kind === 'zone' && this.setup.tutorial)),
+        able: !!knight && !this.sim.leaving && this.sim.hero.unit.alive
+      })
+      if (say && knight) this.sim.emit({ t: 'bark', unit: knight.id, key: say })
+    }
+    // The robbed caravan's dying guard (#255): he waves once the hero is on his feet; right up to him, his last words.
+    if (this.sim.fallen) {
+      const menu = !!this.cb.menuOpen?.()
+      const say = stepFallen(this.sim, simDt, { ready: this.wakeT < 0 && !this.sim.ended, quiet: !hud.barkUp && !this.talkOn && !menu })
+      if (say) this.sim.emit({ t: 'bark', unit: this.sim.fallen.dying, key: say })
+    }
+    // Something under the road (#254): the ground gives once as he passes the second mound: a muffled rumble, the smallest nudge.
+    if (this.sim.dig && stepDig(this.sim)) {
+      sfx('quake', this.pan(this.sim.dig.x), 0.45, 0.55)
+      this.cam.addTrauma(TRAUMA_LIGHT * 0.6)
+    }
+    // The caravan's mule (#254): it lifts its head at the hero and brays, once.
+    if (this.sim.mule && stepMule(this.sim, simDt)) {
+      const m = this.sim.get(this.sim.mule.id)
+      if (m) sfx('muleBray', this.pan(m.x), 0.8)
     }
     this.drain()
     coach.step(this, simDt)
@@ -1847,6 +1995,24 @@ export class ZoneMode implements GameMode {
     v.chests = u.stash.opened
     v.thieves = u.stash.thieves.some(id => !!this.sim.get(id)?.alive)
     v.won = u.won >= 0
+  }
+
+  /** Weapony's lightbox (#256): two quiet seconds after his window and talk are closed, put on what was bought; then it goes. */
+  private weaponyHintT = -1
+  private stepWeaponyHint(dt: number): void {
+    const id = stepWeaponyHint(dt, this.talkOn || !!this.cb.menuOpen?.())
+    const hint = id ? weaponyHint(id, this.sim.hero.unit.level) : null
+    if (hint) {
+      hud.bagHintText = hint.key
+      hud.bagHintArgs = hint.args
+      hud.bagHint = true
+      this.weaponyHintT = 0
+      return
+    }
+    if (this.weaponyHintT < 0) return
+    this.weaponyHintT += dt
+    if (!hud.bagHint || hud.bagHintText === '') { this.weaponyHintT = -1; return }
+    if (this.weaponyHintT >= WEAPONY_HINT_FOR_S) { hud.bagHint = false; this.weaponyHintT = -1 }
   }
 
   /** The bag lesson's clock: the hint shows once, when nothing else holds the player's eye (no talk, no cut, no stop). */
@@ -1967,6 +2133,8 @@ export class ZoneMode implements GameMode {
     const src = sim.get(this.bashFoe)
     const slot = this.bashSlotOf()
     if (!sim.hero.unit.alive || sim.ended || !src || !src.alive || !src.action || src.action.done || slot < 0) return
+    // Rolled away meanwhile (the dodge lesson says so): the key could not reach him; the lesson waits for a blow close by.
+    if (!this.bashReach(src)) return
     this.bashStop = true
     this.bashHeld = 0
     hud.bashSlot = slot
@@ -1981,7 +2149,9 @@ export class ZoneMode implements GameMode {
     hud.device = i.device
     if (i.pauseQueued) this.cb.onPause()
     let cast = false
-    if (i.skillTap === hud.bashSlot && castSkill(this.sim, hud.bashSlot, null)) { coach.use('skill'); cast = true }
+    if (i.skillTap === hud.bashSlot && this.bashLunge() && castSkill(this.sim, hud.bashSlot, null)) { coach.use('skill'); cast = true }
+    // Unanswered: the hero does it himself, so the stop never outlasts a moment and the blow is still stopped.
+    if (!cast && this.bashHeld > BASH_HOLD_MAX_S && this.bashLunge()) castSkill(this.sim, hud.bashSlot, null)
     if (cast || this.bashHeld > BASH_HOLD_MAX_S) {
       this.bashStop = false
       this.bashDone = true
@@ -1990,6 +2160,38 @@ export class ZoneMode implements GameMode {
       markTip(BASH_TIP)
     }
     consumeEdges(i)
+  }
+
+  /** Is the lesson's foe within the stun's lunge: near enough, and in clear sight? */
+  private bashReach(src: Unit): boolean {
+    const u = this.sim.hero.unit
+    return Math.hypot(src.x - u.x, src.z - u.z) - src.r - u.r <= BASH_LUNGE && hasLineOfSight(this.sim.grid, u.x, u.z, src.x, src.z)
+  }
+
+  /**
+   * The stun pressed out of melee reach: a shield lunge carries the hero to the foe's side (the world is still, so a walk to it would
+   * never arrive), and he has it as his target. False when there is no foe to lunge at.
+   */
+  private bashLunge(): boolean {
+    const sim = this.sim
+    const src = sim.get(this.bashFoe)
+    const u = sim.hero.unit
+    if (!src || !src.alive || !u.alive) return false
+    const d = Math.hypot(src.x - u.x, src.z - u.z)
+    const reach = src.r + u.r + 0.5
+    if (d > reach + 0.6 && this.bashReach(src)) {
+      const k = (d - reach) / d
+      const x = u.x + (src.x - u.x) * k
+      const z = u.z + (src.z - u.z) * k
+      if (!isSolidAt(sim.grid, x, z)) {
+        sim.emit({ t: 'fx', id: 'dash', x: u.x, z: u.z, x2: x, z2: z, color: '#e8dcc0', sfx: '-' })
+        u.x = u.px = x
+        u.z = u.pz = z
+      }
+    }
+    sim.hero.order.targetId = src.id
+    u.targetId = src.id
+    return true
   }
 
   /** The way out: sideways across the charge's lane, to the side the hero already stands on (the other if rock is there). */
@@ -2005,6 +2207,25 @@ export class ZoneMode implements GameMode {
     let side = (u.x - x) * px + (u.z - z) * pz >= 0 ? 1 : -1
     if (isSolidAt(this.sim.grid, u.x + px * side * ROLL_DIST, u.z + pz * side * ROLL_DIST)) side = -side
     return { x: px * side, z: pz * side }
+  }
+
+  /** The hop stop: nothing moves; the pause still opens, and the hop (the HOP button or the dodge key) is the only order taken. Unanswered,
+   *  the train hops by itself after a moment: the stop never outlasts what it teaches. */
+  private holdForHop(first: boolean, dt: number): void {
+    if (!first) return
+    this.hopHeld += dt
+    const i = this.input
+    hud.device = i.device
+    if (i.pauseQueued) this.cb.onPause()
+    if (i.rollQueued || this.hopTap || this.hopHeld > HOP_HOLD_MAX_S) {
+      cartHop(this.sim)
+      this.hopStop = false
+      this.hopDone = true
+      underHud.hopStop = false
+      markTip(HOP_TIP)
+    }
+    this.hopTap = false
+    consumeEdges(i)
   }
 
   /** The dodge stop: nothing moves; the pause still opens, and the dodge (button or Space) is the only order taken. */
@@ -2053,6 +2274,27 @@ export class ZoneMode implements GameMode {
     consumeEdges(i)
   }
 
+  /** Visits whose final boss may be tried again on its own: a story zone's (not the opening fight, an encounter or a film). */
+  private bossRetryOk(): boolean {
+    const s = this.setup
+    return s.kind === 'zone' && !s.tutorial && !s.encounter && !s.assault && !s.undercroft && !s.descent && !s.celebrate && !s.siege && this.sim.groups.some(g => g.finale)
+  }
+
+  /** The finale's fight is reached: remembered for the result window, and the boss's head for its button is fetched now, so it is
+   *  there the moment the hero falls. */
+  private meetBoss(): void {
+    const fin = this.sim.groups.find(g => g.finale)
+    const kind = fin ? this.plan.packs[fin.id]?.kinds[0] ?? '' : ''
+    if (!kind || this.bossMet) return
+    this.bossMet = kind
+    preloadBossHead(kind)
+  }
+
+  /** "Try Boss again" may be offered: the finale leader's kind (its head's icon), else ''. */
+  get bossRetry(): string {
+    return this.bossRetryOk() ? this.bossMet : ''
+  }
+
   /** The answer to Second wind: up again, or the defeat goes on to its result. */
   secondWind(take: boolean, flasks = false): void {
     this.windHeld = false
@@ -2089,10 +2331,10 @@ export class ZoneMode implements GameMode {
     setGround(this.field)
     // A nudge may lean the view toward a chest nearby (`coach/nudgeFx.ts`).
     const peek = peekOffset(dt, hx, hz)
-    const shot = this.camShot ?? this.descentShot() ?? this.celebrateShot(dt) ?? this.assaultShot(hx, hz, dt) ?? this.helpShot(dt)
+    const shot = this.camShot ?? this.descentShot() ?? this.celebrateShot(dt) ?? this.assaultShot(hx, hz, dt) ?? this.chaseShot(dt) ?? this.helpShot(dt)
     if (shot) this.cam.follow(shot.x, shot.z, 0, 0, dt, groundAt(shot.x, shot.z))
     else this.cam.follow(hx + this.talkDx * tk + peek.x, hz + this.talkDz * tk + peek.z, hero.vx, hero.vz, dt, groundAt(hx, hz))
-    if (shot && !this.camShot) this.cam.zoom = this.sim.descent ? this.descentZoom : this.sim.celebrate ? this.celebrateZoom : this.helpShotT >= 0 ? HELP_SHOT_ZOOM : this.assaultZoom
+    if (shot && !this.camShot) this.cam.zoom = this.sim.descent ? this.descentZoom : this.sim.celebrate ? this.celebrateZoom : this.sim.chase ? this.chaseZoom : this.helpShotT >= 0 ? HELP_SHOT_ZOOM : this.assaultZoom
     this.cam.update(dt)
     updateCelFrame(this.camera, this.cam.refDepth)
     // Scenery between the camera and the hero opens round them (a tall rock at a field's near edge).
@@ -2206,7 +2448,11 @@ export class ZoneMode implements GameMode {
     this.props?.update(fxDt, hx, hz)
     this.siegeProps?.update(fxDt)
     this.assaultProps?.update(fxDt)
+    this.chaseProps?.update(fxDt)
+    // The bow comes into his hands on the wagon and goes when he jumps off (#260).
+    if (sim.chase && sim.chase.bow !== this.chaseBow) { this.chaseBow = sim.chase.bow; this.restyleHero() }
     this.underProps?.update(fxDt, a)
+    this.rideProps?.update(fxDt, a)
     this.tricksFx?.update(fxDt)
     // The mimic's hop: a thud for every landing, at the beat of its stride.
     for (const m of this.sim.mimics) {
@@ -2406,6 +2652,12 @@ export class ZoneMode implements GameMode {
     // loot, the book) has its art moved to the head of the idle queue (D149).
     if (boss && !hud.bossKey && !this.bossArt && profile.stats.runs === 0) { this.bossArt = true; queueEarlyArt(true) }
     hud.bossKey = boss ? foeKey(sim.invaded, boss.kind) : ''
+    hud.bossKind = boss?.kind ?? ''
+    hud.bossFinale = !!boss && !!sim.groupById(boss.group)?.finale
+    if (!this.bossMet && this.bossRetryOk()) {
+      // Any of the finale's pack awake (an elite leader shows no plate): the boss fight is reached.
+      for (const e of sim.units) if (e.alive && e.team === 1 && e.awake && sim.groupById(e.group)?.finale) { this.meetBoss(); break }
+    }
     // The opening boss wakes: the level-up the first fights banked is paid out now (a breather before the fight, shown with the
     // burst and the toast), instead of waiting for the result screen with the hero at level 1 through the whole boss fight.
     if (boss && sim.holdLevelUp && this.setup.kind === 'zone' && this.setup.tutorial) {
@@ -2428,7 +2680,9 @@ export class ZoneMode implements GameMode {
     hud.zoneLevel = sim.level
     if (sim.siege) this.syncSiege()
     if (sim.assault) this.syncAssault()
+    if (sim.chase) this.syncChase()
     if (sim.under) this.syncUnder()
+    if (sim.ride && rideHud.canRide !== sim.ride.ready) rideHud.canRide = sim.ride.ready
     if (sim.celebrate) this.syncCelebrate()
     if (sim.descent) this.syncDescent()
     // The townsperson within reach.
@@ -2537,6 +2791,126 @@ export class ZoneMode implements GameMode {
     }
     this.assaultZoom += (shot.zoom - this.assaultZoom) * (a.phase === 'panorama' ? 1 : 1 - Math.exp(-dt * 3))
     return shot
+  }
+
+  /**
+   * The wagon chase's shots (#260): the opening from in front of the wagon (the camera low in the north, the wagon coming at it, the
+   * bandits behind), the swing round to the usual view from the south as the hero leaps aboard, the wagon framed high in the picture
+   * with the road behind it while he shoots, a close two-shot for the thanks. On foot and in a skip's ride-off: the hero's own shot.
+   */
+  private chaseShot(dt: number): { x: number; z: number } | null {
+    const c = this.sim.chase
+    if (!c) return null
+    const w = this.sim.get(c.wagon)
+    const home = (): null => {
+      this.cam.pitch = null
+      this.cam.yaw = 0
+      if (this.chaseZoom !== 1) {
+        this.chaseZoom += (1 - this.chaseZoom) * (1 - Math.exp(-dt * 3))
+        if (Math.abs(this.chaseZoom - 1) < 0.004) this.chaseZoom = 1
+        this.cam.zoom = this.chaseZoom
+      }
+      return null
+    }
+    if (!w || c.phase === 'ground' || c.phase === 'leaving' || c.phase === 'done') return home()
+    const ease = (k: number): number => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k))
+    const k = ease((c.clock - HOP_AT) / SWING_S)
+    if (c.phase === 'intro' || k < 1) {
+      // From the north, low; round by the east to the south, rising to the usual pitch.
+      const yaw = Math.PI + Math.PI * k
+      this.cam.yaw = k >= 1 ? 0 : yaw
+      this.cam.pitch = k >= 1 ? null : (36 + (52 - 36) * k) * Math.PI / 180
+    } else { this.cam.pitch = null; this.cam.yaw = 0 }
+    // The shooting frame: the wagon near the top, every bandit still running in the picture below it. The furthest one sets how far
+    // the camera looks back and how far out it goes, so the frame tightens as they close in or fall.
+    let span = 2
+    for (const f of c.foes) {
+      const u = this.sim.live(f.id)
+      if (u && f.downT < 0) span = Math.max(span, u.z - w.z)
+    }
+    span = Math.min(span, 16)
+    const shootZ = w.z + 0.3 + span * 0.38
+    const shootZoom = Math.min(1.55, Math.max(1.1, 0.82 + span * 0.05))
+    let zoom = shootZoom
+    let x = w.x
+    let z = shootZ
+    if (c.phase === 'intro') {
+      const h = this.sim.hero.unit
+      // The hero and the wagon in one picture, the men behind; the swing settles on the shooting frame.
+      x = w.x * 0.6 + h.x * 0.4
+      z = (w.z + 1.5) * (1 - k) + shootZ * k
+      zoom = 0.92 + (shootZoom - 0.92) * k
+    } else if (c.phase === 'later' || c.phase === 'thanks') {
+      const h = this.sim.hero.unit
+      const tr = this.sim.get(c.trader) ?? h
+      x = (h.x + tr.x) / 2
+      z = (h.z + tr.z) / 2 + 0.4
+      zoom = 0.78
+    }
+    this.chaseZoom += (zoom - this.chaseZoom) * (1 - Math.exp(-dt * 2.5))
+    return { x, z }
+  }
+
+  /** Aboard the chase's wagon (#260): taps and clicks are for the bow; a mouse over a bandit marks him. */
+  private chaseInput(i: Input): void {
+    const sim = this.sim
+    const c = sim.chase!
+    setStick(sim, 0, 0)
+    this.hoverId = c.target
+    if (c.phase !== 'shoot') return
+    const pad = i.device === 'touch' ? 0.95 : 0.55
+    for (const t of i.taps) {
+      const u = this.unitAtScreen(t.x, t.y, pad)
+      let id = u && u.team === 1 && !u.carried ? u.id : 0
+      if (!id && this.cam.screenToGround(t.x, t.y, ground)) id = chaseFoeNear(sim, ground.x, ground.z, i.device === 'touch' ? 2.2 : 1.6)
+      if (id && chaseTap(sim, id)) { sfx('uiClick'); coach.use('target') }
+    }
+    if (!this.hoverId && i.hoverX >= 0 && i.device === 'mouse') {
+      const u = this.unitAtScreen(i.hoverX, i.hoverY, 0.4)
+      if (u && u.team === 1) this.hoverId = u.id
+    }
+  }
+
+  /** The chase's HUD (#260): the bandits, the mule, the hint, the skip, the black and the bow's mark. */
+  private syncChase(): void {
+    const c = this.sim.chase!
+    const v = chaseHud
+    v.active = true
+    const play = c.phase === 'shoot' || c.phase === 'stop' || c.phase === 'ground'
+    v.phase = c.phase === 'intro' ? 'cut' : play ? 'play' : 'end'
+    v.foot = c.phase === 'ground'
+    v.cut01 = Math.min(1, c.clock / (HOP_AT + HOP_S))
+    c.foes.forEach((f, q) => {
+      const down = f.downT >= 0 || !this.sim.get(f.id)?.alive
+      if (v.down[q] !== down) v.down[q] = down
+    })
+    v.mule = Math.max(0, 1 - c.muleHits / MULE_HITS)
+    v.muleDown = c.muleDown
+    v.hint = c.phase === 'shoot' && !c.target ? (c.kills ? 'next' : 'tap') : c.phase === 'ground' && c.t < 5 ? 'ground' : ''
+    v.skip = canSkipChase(this.sim)
+    v.veil = chaseVeil(c)
+    v.later = c.phase === 'later'
+    // The bow's mark: on the bandit it is on, or on the nearest one in reach, asking for the tap.
+    let mark = c.phase === 'shoot' ? this.sim.live(c.target) : null
+    v.locked = !!mark
+    if (!mark && c.phase === 'shoot') {
+      const h = this.sim.hero.unit
+      let best = BOW_RANGE
+      for (const f of c.foes) {
+        const u = this.sim.live(f.id)
+        if (!u || f.downT >= 0) continue
+        const d = Math.hypot(u.x - h.x, u.z - h.z)
+        if (d < best) { best = d; mark = u }
+      }
+    }
+    const p = { x: 0, y: 0 }
+    if (mark && this.project(mark.x, 1.9, mark.z, p)) {
+      v.aim = true
+      v.aimX = p.x
+      v.aimY = p.y
+    } else v.aim = false
+    // The chase's own music plays while the bandits are after him (`useSound.setChaseMusic`).
+    setChaseMusic(c.phase === 'intro' || play)
   }
 
   /**
@@ -2824,12 +3198,17 @@ export class ZoneMode implements GameMode {
 
   dispose(): void {
     setBossMusic(false)
+    setChaseMusic(false)
+    this.cam.pitch = null
+    this.cam.yaw = 0
+    this.chaseProps?.dispose()
     if (cameoPlaying(this.cameo)) { endCameo(this.sim, this.cameo!); endSceneCue(0.4) }
     hud.potionStop = false
     hud.rollStop = false
     hud.bashStop = false
     hud.bashSlot = -1
     hud.bagHint = false
+    hud.bagHintText = ''
     if (this.sim.siege) {
       siegeHud.active = false
       siegeActions.build = () => false
@@ -2852,8 +3231,10 @@ export class ZoneMode implements GameMode {
       assaultActions.skipCut = () => {}
       assaultActions.skipSiege = () => {}
     }
-    if (this.sim.under) { underHud.active = false; underActions.ride = () => {} }
+    if (this.sim.under) { underHud.active = false; underHud.hopStop = false; underActions.ride = () => {}; underActions.hop = () => {} }
+    if (this.sim.ride) { rideHud.active = false; rideHud.canRide = false; rideActions.ride = () => {} }
     this.underProps?.dispose()
+    this.rideProps?.dispose()
     this.assaultProps?.dispose()
     this.tricksFx?.dispose()
     this.rebelProps?.dispose()

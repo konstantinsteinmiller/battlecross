@@ -4,6 +4,7 @@ import type { Particles } from '../gfx/particles'
 import { groundAt } from '../gfx/ground'
 import { onboard } from './state'
 import { finder, nudgeWorld } from './world'
+import { hudLive } from '../state/hud'
 
 /**
  * ─── The nudges drawn in the scene (roadmap #69) ─────────────────────────────
@@ -145,7 +146,8 @@ export const peekOffset = (dt: number, hx: number, hz: number): { x: number; z: 
     const k = Math.min(FIND_LEAN, l * 0.8) / l
     tx = dx * k
     tz = dz * k
-  } else if (n && n.kind === 'peek' && nudgeWorld.chest) {
+  } else if (n && n.kind === 'peek' && nudgeWorld.chest && !hudLive.hintOn && !(onboard.lesson && onboard.shown)) {
+    // (Never while a lesson or a hint is up, #playtest-weakspots #3: the view does not pan away from what it is teaching.)
     const dx = nudgeWorld.cx - hx
     const dz = nudgeWorld.cz - hz
     const l = Math.hypot(dx, dz) || 1

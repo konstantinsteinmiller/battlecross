@@ -252,6 +252,10 @@ export default {
     continue: 'Continuar'
   },
   hud: {
+    equipHint: "Pon o teu equipo novo: a túa bolsa ábrese aquí!",
+    equipHintLater: "O teu equipo novo lévase desde o nivel {level}: a túa bolsa ábrese aquí!",
+    camps: { hollows: "Campamentos de trasnos", any: "Campamentos inimigos" },
+    bagKey: "ou preme {key}",
     level: 'Nv. {n}',
     health: 'Saúde {n} de {max}',
     mana: 'Maná {n} de {max}',
@@ -357,6 +361,8 @@ export default {
     chi: 'Chi'
   },
   toast: {
+    bossJoins: "{boss} únese á loita!",
+    bossPhase: "{boss} vólvese máis feroz! Fase {n}",
     cageLocked: 'Pechada con chave. A chave ten que estar nalgún lugar de aquí.',
     cageKey: 'Unha chave! Debe abrir a gaiola.',
     gateKey: 'Unha chave de prata! Debe de abrir a porta.',
@@ -469,8 +475,16 @@ export default {
   },
   wanted: { title: "Búscase" },
   tricks: { pot: "A pota do cociñeiro cura a manda. Cala primeiro o cociñeiro!", lever: "Unha panca! Tira dela para rolar as penas sobre a manda.", gallery: "Fondeiros no andamio, fóra de alcance! Corta a corda do poste para derrubalos." },
-  under: { goal: { corridor: "Segue o túnel e acende os braseiros.", ride: "Sobe ao vagón dianteiro e preme Subir!", cart: "Agárrate! Inclínate á esquerda ou á dereita para escoller vía no seguinte desvío e salta barrís e ocos.", stash: "O alixo dos contrabandistas. Coidado coa placa de presión!", thieves: "Ladróns! Queren recuperar o seu agocho. Rexéitaos!", warden: "A toupa perforadora! Esquiva os seus trebellos, evita a gaiola de pedra e golpea cando saia.", done: "A saída está aberta." }, ride: "Subir", toast: { drop: "O chan da gaiola cede: unha segunda trampilla!", purse: "A bolsa dos contrabandistas: +{gold} de ouro", out: "O túnel sae baixo a ferrería de Sunford." } },
+  under: { hop: "Saltar", hopStop: "Un barril diante! Salta por riba!", goal: { corridor: "Segue o túnel e acende os braseiros.", ride: "Sobe ao vagón dianteiro e preme Subir!", cart: "Agárrate! Inclínate á esquerda ou á dereita para escoller vía no seguinte desvío e salta barrís e ocos.", stash: "O alixo dos contrabandistas. Coidado coa placa de presión!", thieves: "Ladróns! Queren recuperar o seu agocho. Rexéitaos!", warden: "A toupa perforadora! Esquiva os seus trebellos, evita a gaiola de pedra e golpea cando saia.", done: "A saída está aberta." }, ride: "Subir", toast: { drop: "O chan da gaiola cede: unha segunda trampilla!", purse: "A bolsa dos contrabandistas: +{gold} de ouro", out: "O túnel sae baixo a ferrería de Sunford." } },
   tusker: { hint: "Atrae a carga de Tusker cara a un piar podre!", crash: "O teito desprómase sobre o Rei!" },
+  chase: {
+    title: "Bandidos no camiño!",
+    later: "…máis tarde",
+    mule: "Mula",
+    foes: "{n} de {total} bandidos abatidos",
+    hint: { tap: "Fai clic nun bandido para disparar!", tapTouch: "Toca un bandido para disparar!", next: "Fai clic no seguinte bandido!", nextTouch: "Toca o seguinte bandido!", ground: "A mula caeu! Faille fronte!" },
+    toast: { reward: "O agradecemento do mercador: {gold} de ouro", mule: "Os bandidos derrubaron a mula!" }
+  },
   assault: {
     title: 'Cerco á porta das Covas',
     skipCut: 'Saltar escena',
@@ -510,6 +524,7 @@ export default {
   },
 
   goal: {
+    camp: { hollows: "Vence o seguinte campamento de trasnos", any: "Vence o seguinte campamento inimigo" },
     dummy: 'Derruba o boneco de adestramento',
     clear: 'Limpa {place}',
     boss: 'Derrota a {foe}',
@@ -652,7 +667,7 @@ export default {
       bay: 'Baía dos Mercadores'
     },
     walkTouch: 'Toca o mapa para camiñar ata alí, ou guía co joystick',
-    walkMouse: 'Fai clic no mapa para camiñar ata alí, ou guía con WASD'
+    walkMouse: 'Fai clic no mapa para camiñar ata alí, ou guía con {keys}'
   },
   encounter: {
     kicker: 'Polo camiño',
@@ -3865,6 +3880,7 @@ export default {
     herbCount: '{plant}: {n}'
   },
   shop: {
+    sale: "{pct} % de desconto en todo!",
     buy: 'Mercar',
     sell: 'Vender',
     owned: 'Xa o tes',
@@ -3933,6 +3949,9 @@ export default {
     circle: 'O Círculo do Éter'
   },
   npc: {
+    weaponyLandfill: { name: "Weapony Landfill", talk: "Só armas máxicas, cun corenta por cento de desconto. Os trasnos xa non as usaban." },
+    caravanGuard: { name: "Garda da caravana" },
+    woodsTrader: { name: "Mercador ambulante" },
     'mysteriousWanderer': { 'name': "Andarego misterioso" },
     'fairPip': { 'name': "Pip" },
     'fairBess': { 'name': "A vella Bess" },
@@ -4947,6 +4966,7 @@ export default {
         '1': 'Nunca te vira. Es ti quen limpou o camiño?',
         '2': 'Bram. A forxa é miña. Se precisas unha folla, ven a min.'
       },
+      tunnel: { '1': "Un túnel baixo a miña forxa? Pensaba que eses golpes eran o meu fol." },
       kingDead: {
         '1': 'Souben que o Rei Trasno morreu. Non direi que o bote en falta.'
       },
@@ -5278,6 +5298,13 @@ export default {
       bye: {
         '1': 'Coídate aló fóra.'
       }
+    },
+    weaponyLandfill: {
+      hello: { '1': "Vaia, ola! Weapony Landfill, o mellor chatarreiro da zona.", '2': "Só armas máxicas, unha para cada xeito de loitar, e un escudo. Todo cun corenta por cento de desconto!" },
+      again: { '1': "Outra vez por aquí? Segue o corenta por cento, e todo segue sendo máxico." },
+      trade: { '1': "Escolle. Corenta menos, sen regatear." },
+      shopBack: { '1': "Boa elección! Agora ponllo. Na bolsa non serve de nada." },
+      bye: { '1': "Coidado cos trasnos. Case todo o que vendo era deles." }
     },
     goblinTrader: {
       hello: {
@@ -6362,10 +6389,12 @@ export default {
       }
     },
     bark: {
+      caravanGuard: { raiders: { 1: "Saqueadores… ao norte…" } },
+      woodsTrader: { hopOn: { 1: "Bandidos, sobe!" }, thanks: { 1: "Salváchesme a vida, o carro e a mula! Toma, é todo o que levo enriba." } },
       hero: { cage: { 1: 'Hai alguén berrando pedindo axuda?' }, hunt: { 1: 'Alguén máis está a cazar esa besta.' }, levelUp: { 1: 'Fíxenme máis forte!' }, king: { 1: "O Rei Goblin debe de estar agochado por aquí!" }, gnomes: { 1: "Quizais poida axudar a algúns dos gnomos rebeldes." }, introLeave: { 1: "Déixame en paz!" }, introHit: { 1: "Aaargh!" } },
-      trainerPyro: { help: { 1: 'Axuda, alguén!' }, clean: { 1: "Nin un rabuñazo! Presumido." } },
-      sbMasterSoulwarden: { help: { 1: 'Secuestráronnos!' }, hit: { 1: "Ai! Coidado cos barrís!" } },
-      sbMasterIronmonk: { help: { 1: 'Monstros! Axuda!' }, cart: { 1: "Agárrate forte!" } },
+      trainerPyro: { help: { 1: 'Axuda, alguén!' }, clean: { 1: "Nin un rabuñazo! Presumido." }, tally: { 1: "Marcas de conta. Estiveron contando caravanas." }, crown: { 1: "Unha coroa! Entón os bandidos obedecen ao Rei Trasno." } },
+      sbMasterSoulwarden: { help: { 1: 'Secuestráronnos!' }, hit: { 1: "Ai! Coidado cos barrís!" }, trapdoor: { 1: "Unha trapela baixo un carro. Así foi como nos colleron." } },
+      sbMasterIronmonk: { help: { 1: 'Monstros! Axuda!' }, cart: { 1: "Agárrate forte!" }, hoard: { 1: "Todo o que rouban remata aquí abaixo." } },
       sbMasterAether: { fight: { 1: 'Loita comigo, Pesadelo!' } },
       sbMasterBeastcaller: { introHelp: { 1: "Non te preocupes, labrego, vou derrotar este monstro!" }, introSure: { 1: "Podes estar seguro!" } },
       sphinx: {
@@ -6442,7 +6471,8 @@ export default {
         },
         road: { '1': 'Atopáchesnos! Os demos collérannos no camiño de Sunford. Imos ao Vao do Bastión: búscanos no forte.' },
         next: { '1': 'A Mara, en Sunford, recompensarate por salvarnos. Tamén hai que deter o Rei Trasno. A escolla é túa.' },
-        wanted: { 1: "Mira, unha recompensa polo Rei Goblin! Quen o derrube queda co seu tesouro." }, under: { 1: "Non marchamos sen o portador do farol. Veña!" }, won: { 1: "Sunford está xusto enriba. Ben feito, heroe!" }
+        wanted: { 1: "Mira, unha recompensa polo Rei Goblin! Quen o derrube queda co seu tesouro." }, under: { 1: "Non marchamos sen o portador do farol. Veña!" }, fear: { 1: "Esa riscárona. Sexa o que sexa, téñenlle medo." }, won: { 1: "Sunford está xusto enriba. Ben feito, heroe!" },
+        learn: { 1: "Veña, aprende a túa habilidade gratuíta con calquera de nós. Despois poderemos seguir." }, leave: { 1: "Marchemos deste lugar!" }
       },
       sfShadow: {
         road: { '1': 'Xa era hora de que viñese alguén. Marchamos ao Vao do Bastión. Búscanos no forte.' }
@@ -7783,6 +7813,7 @@ export default {
     hydraSpawn: 'Cría de hidra'
   },
   results: {
+    retryBoss: "Tentar o xefe de novo",
     trainer: 'Visitar un mestre',
     spend: 'Gastar puntos ({n})',
     careful: 'Vitoria prudente ×{mult}',

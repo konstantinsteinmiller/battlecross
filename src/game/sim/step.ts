@@ -17,8 +17,10 @@ import { stepWalk } from './autowalk'
 import { stepGate } from './gate'
 import { stepCorridor } from './corridor'
 import { stepAssault } from './assault'
+import { stepChase } from './chase'
 import { stepTricks } from './tricks'
 import { stepUndercroft } from './undercroft'
+import { stepRide } from './hollowsRide'
 import { stepMimics } from './mimic'
 import { stepRebels } from './rebels'
 import { stepCelebration } from './celebrate'
@@ -96,7 +98,8 @@ export const stepSim = (sim: Sim, plan: ZonePlan, dt: number): void => {
   sim.runTimers()
   sim.stepDangers()
   // The panorama of the besieged gate (#204): the hero stands still while the camera has the scene.
-  if (sim.assault?.phase === 'panorama' || sim.celebrate || sim.descent) {
+  // The wagon chase (#260) too, everywhere but the fight on foot: the scene moves him.
+  if (sim.assault?.phase === 'panorama' || sim.celebrate || sim.descent || (sim.chase && sim.chase.phase !== 'ground')) {
     sim.hero.stickX = sim.hero.stickZ = 0
     sim.hero.order = { kind: 'none', targetId: 0, x: sim.hero.unit.x, z: sim.hero.unit.z }
   }
@@ -110,6 +113,10 @@ export const stepSim = (sim: Sim, plan: ZonePlan, dt: number): void => {
   if (sim.assault) stepAssault(sim, dt)
   if (sim.tricks) stepTricks(sim, dt)
   if (sim.under) stepUndercroft(sim, dt)
+  // The Hollows' cart run to the King (after the hero's step: the cart holds him where it is).
+  if (sim.ride) stepRide(sim, dt)
+  // The wagon chase (#260): after the hero's step, the wagon holds him where it is.
+  if (sim.chase) stepChase(sim, dt)
   if (sim.mimics.length) stepMimics(sim)
   // The Hollows' chain gang (#205): the chains, the freed gnomes that ran, the King's stampedes.
   if (sim.rebels) stepRebels(sim, dt)
@@ -154,7 +161,7 @@ export const stepSim = (sim: Sim, plan: ZonePlan, dt: number): void => {
         if (u.alive && (u.anim === 'attack' || u.anim === 'cast')) { u.anim = 'idle'; u.animT = 0 }
       }
     }
-    if (!u.alive || u.rank === 'hero' || u.rank === 'npc') continue
+    if (!u.alive || u.rank === 'hero' || u.rank === 'npc' || u.scripted) continue
     // The fight is over either way: nobody presses on.
     // A lost fight, a hero on his way out, or the won main chain's leftovers:
     // nobody presses on. Side packs fight on after a win.

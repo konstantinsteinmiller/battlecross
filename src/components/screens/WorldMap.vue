@@ -136,7 +136,7 @@
     Transition(name="hint")
       span.wmap__skip(v-if="rushing") {{ t('map.skip') }}
     Transition(name="hint")
-      span.wmap__skip.wmap__hint(v-if="hint && !rushing && !showCard") {{ t(touch ? 'map.walkTouch' : 'map.walkMouse') }}
+      span.wmap__skip.wmap__hint(v-if="hint && !rushing && !showCard") {{ touch ? t('map.walkTouch') : t('map.walkMouse', { keys: walkKeys }) }}
     //- Steering on a touch screen: a stick in the corner of the sheet.
     div.mstick(v-if="touch" ref="stickEl" aria-hidden="true" :class="{ 'is-on': stick.on, 'is-away': !!sel && cardOpen }" @pointerdown.prevent="stickDown")
       span.mstick__knob(:style="{ transform: `translate(${stick.x * 72}%, ${stick.y * 72}%)` }")
@@ -227,6 +227,7 @@ import { input } from '@/game/boot'
 import { watchLostInput } from '@/game/engine/lostInput'
 import { ICON_ART, LANDMARK_ART, UI_ART } from '@/game/assets/overrides'
 import { sceneQuality } from '@/game/engine/quality'
+import { actionKeyLabel } from '@/game/engine/keyLabels'
 import { sfx } from '@/game/audio/sfx'
 import { registerQaAdTap } from '@/use/useQaAdTrigger'
 import { isGamePaused } from '@/use/useGamePause'
@@ -235,6 +236,7 @@ import { fmt } from '@/utils/format'
 import GameIcon from '@/components/icons/GameIcon.vue'
 import IconCoin from '@/components/icons/IconCoin.vue'
 import FButton from '@/components/atoms/FButton.vue'
+
 import KeyCap from '@/components/glyphs/KeyCap.vue'
 import { DEFAULT_BINDINGS } from '@/game/engine/keyBindings'
 import Portrait from '@/components/art/Portrait.vue'
@@ -253,6 +255,9 @@ import GoalTracker from '@/components/hud/GoalTracker.vue'
 import RestedNote from '@/components/hud/RestedNote.vue'
 import { arenaModOf } from '@/game/arenaWeek'
 import { nextMilestone, prizeOpen } from '@/game/data/arena'
+
+/** The walk keys as this keyboard prints them and as bound now ("WASD", "ZQSD" on AZERTY), for the steering hint. */
+const walkKeys = computed(() => ['KeyW', 'KeyA', 'KeyS', 'KeyD'].map(actionKeyLabel).join(''))
 
 /** The place the goal chip names ("Travel to Sunford"): a new player gets the same bobbing arrow a sought teacher's place has, so the way on is one thing to look for on a busy map (#178). */
 const goalNode = computed(() => ((onboard.goal?.id === 'travel' || onboard.goal?.id === 'mara') && !isVeteran() ? onboard.goal.place ?? '' : ''))

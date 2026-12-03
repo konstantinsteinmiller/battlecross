@@ -3,13 +3,21 @@
     //- The dark corridor: only a lit radius shows, the braziers widen it.
     div.under__veil(v-if="underHud.dark" :style="{ '--lit': underHud.lit }" aria-hidden="true")
     //- (Not in the fight: the boss's plate and chip are the goal then, and the telegraphs say the rest.)
-    div.under__goal(v-if="underHud.phase !== 'warden'") {{ t(`under.goal.${underHud.thieves ? 'thieves' : underHud.station && !underHud.riding ? 'ride' : underHud.phase}`) }}
+    //- On the cart the line sits low, under the train: the rails ahead (up the picture) stay clear (#playtest-weakspots #6).
+    div.under__goal(v-if="underHud.phase !== 'warden' && !underHud.hopStop" :class="{ 'is-low': underHud.riding }") {{ t(`under.goal.${underHud.thieves ? 'thieves' : underHud.station && !underHud.riding ? 'ride' : underHud.phase}`) }}
     //- The waiting train: the Ride button shows when he stands by the front cart.
     //- The standard button: the wheel glyph, the word, and on a keyboard the key that does the same.
     div.under__ride(v-if="underHud.canRide")
       FButton(type="success" size="lg" icon="steering" icon-position="left" attention data-ride :aria-label="t('under.ride')" @click="underActions.ride")
         span.under__ride-label {{ t('under.ride') }}
         KeyCap.under__ride-key(v-if="hud.device === 'mouse'" :code="interactCode")
+    //- The hop (#playtest-weakspots #6): a button of its own while the train rolls (a touch screen has no key), the key beside it
+    //- on a keyboard; at the first barrel the world stands still and it says so.
+    div.under__hop(v-if="underHud.riding" :class="{ 'is-stop': underHud.hopStop }")
+      div.under__hop-say(v-if="underHud.hopStop" role="status") {{ t('under.hopStop') }}
+      FButton(type="warning" :size="underHud.hopStop ? 'lg' : 'md'" icon="dodge" icon-position="left" :attention="underHud.hopStop" :is-disabled="!underHud.hopReady && !underHud.hopStop" data-hop :aria-label="t('under.hop')" @click="underActions.hop")
+        span.under__ride-label {{ t('under.hop') }}
+        KeyCap.under__ride-key(v-if="hud.device === 'mouse'" :code="rollCode")
     //- The three rails while he rides: the one he is on, and the one his lean has asked for at the next crossover.
     div.under__lanes(v-if="underHud.riding" aria-hidden="true")
       span.lane(v-for="n in 3" :key="n" :class="{ 'is-on': underHud.lane === n - 1, 'is-want': underHud.want === n - 1 }")
@@ -26,6 +34,7 @@ import KeyCap from '@/components/glyphs/KeyCap.vue'
 /** The Smugglers' Undercroft's overlay (#EXT-1): the dark veil, one line saying what to do, the Ride button and the lane marks. There is no skip: the fight and the loot are the point (#251). */
 const { t } = useI18n()
 const interactCode = DEFAULT_BINDINGS.interact[0]!
+const rollCode = DEFAULT_BINDINGS.roll[0]!
 </script>
 
 <style scoped lang="scss">
@@ -52,6 +61,37 @@ const interactCode = DEFAULT_BINDINGS.interact[0]!
   background: rgba(30, 22, 14, 0.82);
   color: var(--bc-stitch);
   font-weight: 700;
+  text-align: center;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.5);
+}
+.under__goal.is-low {
+  top: auto;
+  bottom: 6%;
+}
+/* The hop: low on the right, where a thumb rests; at the lesson's stop, in the middle under the train, with its line above it. */
+.under__hop {
+  position: absolute;
+  right: 4%;
+  bottom: 18%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  pointer-events: auto;
+}
+.under__hop.is-stop {
+  right: auto;
+  left: 50%;
+  bottom: 16%;
+  transform: translateX(-50%);
+}
+.under__hop-say {
+  max-width: min(80vw, 30rem);
+  padding: 8px 18px;
+  border-radius: 14px;
+  background: rgba(30, 22, 14, 0.88);
+  color: var(--bc-stitch);
+  font-weight: 800;
   text-align: center;
   box-shadow: 0 2px 0 rgba(0, 0, 0, 0.5);
 }

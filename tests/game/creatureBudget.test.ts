@@ -8,8 +8,9 @@ import { CREATURE_BUILDS } from '@/game/gfx/rigs/creatures'
  * drawn where the #74 models sit, to stop them creeping, not to starve them.
  * The big ones (golems, treants, the dragon) come one or two at a time.
  * Triangles of the skinned mesh (the outline is the same mesh again).
+ * The caravan's mule (#254) is the escort's cart with a hat on, and there is one of it, on one level.
  */
-const BUDGET: Record<string, number> = { boar: 4800, chimera: 4800, drake: 7500, dragon: 7500, ally: 7500, hydra: 7500, elderDragon: 7500, colossus: 5000, cinder: 5000, golem: 4600, matriarch: 4800, wyvern: 4800, treant: 4800, elder: 4800, thorn: 4800, blight: 4800 }
+const BUDGET: Record<string, number> = { mule: 4300, boar: 4800, chimera: 4800, drake: 7500, dragon: 7500, ally: 7500, hydra: 7500, elderDragon: 7500, colossus: 5000, cinder: 5000, golem: 4600, matriarch: 4800, wyvern: 4800, treant: 4800, elder: 4800, thorn: 4800, blight: 4800 }
 const DEFAULT = 4000
 
 const trisOf = (g: import('three').BufferGeometry): number => (g.index ? g.index.count : g.attributes.position!.count) / 3

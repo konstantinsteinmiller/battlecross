@@ -3,6 +3,7 @@ import { CLASSES, CLASS_IDS, PRESTIGE_IDS, endgameOf, skillsOf, type ClassId } f
 import { HERO_OUTFITS, heroPortraitId } from './heroPortrait'
 import { BRAND_REFS } from './brandRefs'
 import { ORNAMENTS } from './ornamentRefs'
+import { BOSS_HEADS, type BossHeadLook } from './bossHeadArt'
 import { BAR_FRAME_REFS } from './barFrameRefs'
 import { CG_BANNER, COVER_RECOMPOSED, COVER_SCENES, FAMILY_SIZE, VOID_DRAGON, type CoverScene } from './coverScenes'
 import { CLASS_EMBLEM_BLURBS, MARK_ICONS, SLOT_BLURBS, SLOT_GLYPH, STATUS_BLURBS, UI_ICONS } from './iconBlurbs'
@@ -102,11 +103,11 @@ export const ART_CATALOGUE: Readonly<Record<ArtKind, readonly string[]>> = {
   skills: CLASS_IDS.flatMap(c => [...skillsOf(c), ...endgameOf(c)].map(s => s.id)),
   portraits: [...TOWN_LOOKS, ...TRAINER_LOOKS, ...MASTER_LOOKS_A, ...MASTER_LOOKS_B, ...SPEAKER_LOOKS, ...PEOPLE_LOOKS_A, ...PEOPLE_LOOKS_B, ...PEOPLE_LOOKS_C, ...PEOPLE_LOOKS_D, ...PEOPLE_LOOKS_E, ...PEOPLE_LOOKS_F, ...HERO_LOOKS, ...HERO_F_LOOKS],
   // ... and the border-inset ornaments of the cel interface (`ORNAMENTS`).
-  ui: ['coin', 'cup', 'wanted', 'map', 'bg-trade', 'bg-inventory', 'bg-skills', 'bg-forge', 'bg-alchemy', 'bg-ore', ...ORNAMENTS.map(o => o.id), ...Object.keys(BAR_FRAME_REFS)],
+  ui: ['coin', 'cup', 'wanted', 'lesson-arrow', 'map', 'bg-trade', 'bg-inventory', 'bg-skills', 'bg-forge', 'bg-alchemy', 'bg-ore', ...ORNAMENTS.map(o => o.id), ...Object.keys(BAR_FRAME_REFS)],
   textures: ['ground'],
   // Defined below with their sheets (`ICON_CELLS`); a getter, because the
   // cells are built after this table.
-  get icons() { return ICON_CELLS.map(c => c.id) },
+  get icons() { return [...ICON_CELLS, ...BOSS_HEAD_CELLS].map(c => c.id) },
   // The painted badge and the loader's mascot (roadmap #65); the two painted
   // title candidates (roadmap #76).
   logo: ['emblem', 'mascot', 'wordmark'],
@@ -1175,6 +1176,26 @@ export const ICON_SETS: readonly ArtSet[] = [
 ]
 const ICON_CELLS: readonly SheetCell[] = ICON_SETS.flatMap(s => s.cells.flatMap(c => (c ? [c] : [])))
 
+// ─── The bosses' heads (#playtest-weakspots #2) ──────────────────────────────
+//
+// The "Try Boss again" button's painted head, one per final boss fight (`bossHeadArt.ts`). Their own prompt
+// (`bossHeadPrompt`): a character's head, not an object. The painted portraits of the Goblin King, the Arch Demon and
+// the drake go along as the finish and the hand.
+const BOSS_HEAD_FINISH = ['public/images/portraits/goblinKing.webp', 'public/images/portraits/archDemon.webp', 'public/images/portraits/dragon.webp'] as const
+const bossHeadCell = (b: BossHeadLook): SheetCell => ({
+  id: `boss-${b.kind}`, draw: 'svg', glyph: `boss-${b.kind}`, label: b.label, blurb: b.blurb, target: artTarget('icons', `boss-${b.kind}`), tint: b.tint, tintName: b.tintName
+})
+const bossHeadSet = (stem: string, title: string, looks: readonly BossHeadLook[], cols: number, rows: number): ArtSet => ({
+  stem, title, kind: 'icons', doc: 'PROMPTS-ICONS.md', cols, rows, maxEdge: 128, crop: 1, anchor: 'centre',
+  styleRefs: BOSS_HEAD_FINISH,
+  cells: grid(looks.map(bossHeadCell), cols, rows)
+})
+export const BOSS_HEAD_SETS: readonly ArtSet[] = [
+  bossHeadSet('sheet-icons-boss-1', 'Icons: the bosses\' heads (1 of 2)', BOSS_HEADS.slice(0, 12), 4, 3),
+  bossHeadSet('sheet-icons-boss-2', 'Icons: the bosses\' heads (2 of 2)', BOSS_HEADS.slice(12), 4, 2)
+]
+const BOSS_HEAD_CELLS: readonly SheetCell[] = BOSS_HEAD_SETS.flatMap(s => s.cells.flatMap(c => (c ? [c] : [])))
+
 // ─── The interface ornaments (roadmaps #127, #128) ───────────────────────────
 //
 // The gilded corner brackets, rivet, rule, crest and leaf scroll that the cel
@@ -1414,6 +1435,7 @@ export const SETS: readonly ArtSet[] = [
   ornamentSet2,
   ...barFrameSets,
   ...ICON_SETS,
+  ...BOSS_HEAD_SETS,
   ...LANDMARK_SETS
 ]
 
@@ -1428,6 +1450,11 @@ export const SINGLES: readonly ArtSet[] = [
   {
     stem: 'single-ui-cup', title: 'UI: the wooden cup', kind: 'ui', doc: 'PROMPTS-UI.md', cols: 1, rows: 1, maxEdge: 256, crop: 1, anchor: 'centre',
     cells: [{ id: 'cup', draw: 'svg', glyph: 'cup', label: 'Wooden cup', target: artTarget('ui', 'cup'), tint: '#b9793a', tintName: 'warm wood brown', blurb: 'a wooden shell-game cup seen from the side, standing upside down on the table: a tapered tumbler, narrow flat closed base on top and the wide open rim at the bottom, built of vertical wooden staves with visible wood grain and plank seams, two dark grey iron hoop bands around it and a lighter turned wooden disc on top; the broad middle between the hoops is plain wood with NO number, NO letters and NO marking' }]
+  },
+  // The bag lesson's arrow (#playtest-weakspots): from the lightbox's words to the hero's portrait. Laid along the line in code.
+  {
+    stem: 'single-ui-lesson-arrow', title: 'UI: the lesson arrow', kind: 'ui', doc: 'PROMPTS-UI.md', cols: 1, rows: 1, maxEdge: 256, crop: 1, anchor: 'centre',
+    cells: [{ id: 'lesson-arrow', draw: 'svg', glyph: 'lesson-arrow', label: 'Lesson arrow', target: artTarget('ui', 'lesson-arrow'), tint: '#ffd24a', tintName: 'warm gold', blurb: 'a chunky hand-painted arrow lying flat, pointing RIGHT: a long, slightly curved tapering shaft that starts thin at the left and swells toward a big bold arrowhead at the right, warm gold with a lighter highlight along its top edge, a darker amber underside, and a thick dark ink outline like every other piece of this game\'s interface; NO letters, NO feathers, NO glow, NO second arrow' }]
   },
   // The Goblin King's wanted poster (#EXT-8): the card in the teachers' camp. The title and the reward are the card's own text.
   {
@@ -2029,6 +2056,55 @@ const iconPrompt = (s: ArtSet, fits?: Fits): string => {
       '· Each panel holds exactly one thing and nothing else, and no ring, disc, button or badge sits around or behind it.',
       '· Every shape has a lit side and a shadow side: not one of them is a single flat colour.',
       '· Every panel would still be recognised 24 pixels wide.'
+    ]),
+    '',
+    output(width, height)
+  ].join('\n')
+}
+
+/** The bosses' heads: each panel one boss's head and shoulders, painted like the game's portraits, read at a glance on a button. */
+const bossHeadPrompt = (s: ArtSet, fits?: Fits): string => {
+  const { width, height } = sheetSize(s)
+  return [
+    heading(s.title, s.stem, 'images/icons/'),
+    '',
+    ...comesBack(s, 'head'),
+    ...attached(s),
+    '',
+    'EACH PANEL IS ONE BOSS\'S HEAD AND SHOULDERS — A CHARACTER, PAINTED, FACING THE VIEWER.',
+    '· The attached finished portraits of this game (the Goblin King, a horned crimson fiend, a winged wyrm) show the finish and the hand: the bold dark outline, the hard-edged two-step cel shading, the warm light from the upper left, the chunky friendly-menacing proportions. Paint every head in exactly that hand. They are NOT the layout: the last image is.',
+    '· In the layout reference each panel holds a plain coloured bust: it marks ONLY where the head sits, how big it is and its main hues. Replace it with the boss the panel\'s line describes; never copy the plain bust\'s flat shapes.',
+    '· The game shows each head small, on a button beside the words "Try Boss again": a big readable face, the boss\'s one most recognisable feature large (a crown, horns, tusks, one eye, a crest of flames), little fine detail.',
+    '· Nothing here sits on a tile, badge, ring, disc, frame or background of its own; no name, no letters.',
+    '',
+    'WHAT EACH PANEL IS:',
+    ...panelList(s, 'main'),
+    '',
+    'COLOUR — each panel\'s line names its main colour, and the reference bust shows it. Keep it: it is how a player tells one boss from another.',
+    '',
+    'THE VIEW — from the front or a slight three-quarter turn, the face clearly visible, cut at the shoulders by the bottom of the panel like the reference bust.',
+    '',
+    `ONE HAND — all ${s.cells.filter(c => c).length} are painted by the same artist in the same sitting: the same line weight, the same shading, the same light.`,
+    '',
+    FINISH,
+    '',
+    STYLE_PART,
+    NOTATION,
+    '',
+    READABLE_SMALL,
+    '',
+    ...sizeClause(s, fits),
+    '',
+    BACKGROUND,
+    '',
+    GLOW,
+    '',
+    SEE_THROUGH,
+    '',
+    ...checks(s, [
+      '· Each panel holds exactly one boss\'s head and shoulders and nothing else: no frame, ring, disc or badge around it, no letters.',
+      '· Every head has a lit side and a shadow side, in the hand of the attached portraits.',
+      '· Every boss would still be recognised 40 pixels wide.'
     ]),
     '',
     output(width, height)
@@ -2755,7 +2831,7 @@ export interface PromptBlock {
 }
 
 const setPrompt = (s: ArtSet, fits?: Fits): string =>
-  s.kind === 'landmarks' ? landmarkPrompt(s, fits) : s.kind === 'items' ? itemPrompt(s, fits) : s.kind === 'skills' ? skillPrompt(s, fits) : s.kind === 'icons' ? iconPrompt(s, fits) : s.kind === 'ui' ? (s.stem.startsWith('sheet-ui-bar-frame-') ? barFramePrompt(s, fits) : ornamentPrompt(s, fits)) : portraitPrompt(s, fits)
+  s.kind === 'landmarks' ? landmarkPrompt(s, fits) : s.kind === 'items' ? itemPrompt(s, fits) : s.kind === 'skills' ? skillPrompt(s, fits) : s.kind === 'icons' ? (s.stem.startsWith('sheet-icons-boss-') ? bossHeadPrompt(s, fits) : iconPrompt(s, fits)) : s.kind === 'ui' ? (s.stem.startsWith('sheet-ui-bar-frame-') ? barFramePrompt(s, fits) : ornamentPrompt(s, fits)) : portraitPrompt(s, fits)
 
 /** One block per reference, in document order. `text` is `# heading`, a blank line, the prompt. */
 export const promptBlocks = (fits?: Fits): PromptBlock[] => [

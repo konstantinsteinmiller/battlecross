@@ -252,6 +252,10 @@ export default {
     continue: 'Doorgaan'
   },
   hud: {
+    equipHint: "Trek je nieuwe uitrusting aan: hier open je je tas!",
+    equipHintLater: "Je nieuwe uitrusting past vanaf niveau {level}: hier open je je tas!",
+    camps: { hollows: "Goblinkampen", any: "Vijandelijke kampen" },
+    bagKey: "of druk op {key}",
     level: 'Lv {n}',
     health: 'Leven {n} van {max}',
     mana: 'Mana {n} van {max}',
@@ -357,6 +361,8 @@ export default {
     chi: 'Chi'
   },
   toast: {
+    bossJoins: "{boss} doet mee aan het gevecht!",
+    bossPhase: "{boss} wordt woester! Fase {n}",
     cageLocked: 'Op slot. De sleutel moet hier ergens zijn.',
     cageKey: 'Een sleutel! Die moet de kooi openen.',
     gateKey: 'Een zilveren sleutel! Die opent vast de poort.',
@@ -469,8 +475,16 @@ export default {
   },
   wanted: { title: "Gezocht" },
   tricks: { pot: "De pot van de kok geneest de bende. Breng eerst de kok tot zwijgen!", lever: "Een hendel! Trek eraan en de rotsblokken rollen op de bende af.", gallery: "Slingeraars op de steiger, buiten bereik! Kap de touwpaal door en ze storten neer." },
-  under: { goal: { corridor: "Volg de tunnel en steek de vuurschalen aan.", ride: "Stap in de voorste kar en druk op Rijden!", cart: "Hou je vast! Leun naar links of rechts om bij de volgende wissel een spoor te kiezen, en spring over tonnen en gaten.", stash: "De schuilplaats van de smokkelaars. Pas op voor de drukplaat!", thieves: "Dieven! Ze willen hun schuilplaats terug. Sla ze af!", warden: "De boormol! Ontwijk zijn boren, blijf uit de stenen kooi en sla toe als hij boven komt.", done: "De uitgang is open." }, ride: "Rijden", toast: { drop: "De vloer van de kooi geeft mee: een tweede valluik!", purse: "De buidel van de smokkelaars: +{gold} goud", out: "De tunnel komt uit onder de smederij in Sunford." } },
+  under: { hop: "Spring", hopStop: "Een ton vooruit! Spring eroverheen!", goal: { corridor: "Volg de tunnel en steek de vuurschalen aan.", ride: "Stap in de voorste kar en druk op Rijden!", cart: "Hou je vast! Leun naar links of rechts om bij de volgende wissel een spoor te kiezen, en spring over tonnen en gaten.", stash: "De schuilplaats van de smokkelaars. Pas op voor de drukplaat!", thieves: "Dieven! Ze willen hun schuilplaats terug. Sla ze af!", warden: "De boormol! Ontwijk zijn boren, blijf uit de stenen kooi en sla toe als hij boven komt.", done: "De uitgang is open." }, ride: "Rijden", toast: { drop: "De vloer van de kooi geeft mee: een tweede valluik!", purse: "De buidel van de smokkelaars: +{gold} goud", out: "De tunnel komt uit onder de smederij in Sunford." } },
   tusker: { hint: "Lok Tuskers aanval in een verrotte pilaar!", crash: "Het plafond stort op de Koning neer!" },
+  chase: {
+    title: "Bandieten op de weg!",
+    later: "…later",
+    mule: "Muilezel",
+    foes: "{n} van {total} bandieten verslagen",
+    hint: { tap: "Klik op een bandiet om te schieten!", tapTouch: "Tik op een bandiet om te schieten!", next: "Klik op de volgende bandiet!", nextTouch: "Tik op de volgende bandiet!", ground: "De muilezel is neer! Sla ze af!" },
+    toast: { reward: "De dank van de handelaar: {gold} goud", mule: "De bandieten hebben de muilezel neergeslagen!" }
+  },
   assault: {
     title: 'Belegering van de poort van de Holen',
     skipCut: 'Scène overslaan',
@@ -510,6 +524,7 @@ export default {
   },
 
   goal: {
+    camp: { hollows: "Versla het volgende goblinkamp", any: "Versla het volgende vijandelijke kamp" },
     dummy: 'Sla de trainingspop omver',
     clear: 'Zuiver {place}',
     boss: 'Versla {foe}',
@@ -652,7 +667,7 @@ export default {
       bay: 'Handelaarsbaai'
     },
     walkTouch: 'Tik op de kaart om erheen te lopen, of stuur met de stick',
-    walkMouse: 'Klik op de kaart om erheen te lopen, of stuur met WASD'
+    walkMouse: 'Klik op de kaart om erheen te lopen, of stuur met {keys}'
   },
   encounter: {
     kicker: 'Onderweg',
@@ -3865,6 +3880,7 @@ export default {
     herbCount: '{plant}: {n}'
   },
   shop: {
+    sale: "{pct}% korting op alles!",
     buy: 'Kopen',
     sell: 'Verkopen',
     owned: 'In bezit',
@@ -3933,6 +3949,9 @@ export default {
     circle: 'De Kring van Ether'
   },
   npc: {
+    weaponyLandfill: { name: "Weapony Landfill", talk: "Alleen magische wapens, veertig procent korting. De goblins gebruikten ze toch niet." },
+    caravanGuard: { name: "Karavaanwacht" },
+    woodsTrader: { name: "Rondtrekkende handelaar" },
     'mysteriousWanderer': { 'name': "Mysterieuze zwerver" },
     'fairPip': { 'name': "Pip" },
     'fairBess': { 'name': "Oude Bess" },
@@ -4936,6 +4955,7 @@ export default {
         '1': 'Jou heb ik hier nog niet gezien. Ben jij degene die de weg heeft vrijgemaakt?',
         '2': 'Bram. De smidse is van mij. Als je een kling nodig hebt, kom naar mij.'
       },
+      tunnel: { '1': "Een tunnel onder mijn smidse? Ik dacht dat dat geklop mijn blaasbalg was." },
       kingDead: {
         '1': 'Ik hoorde dat de Goblinkoning dood is. Ik zal hem niet missen.'
       },
@@ -5258,6 +5278,13 @@ export default {
       bye: {
         '1': 'Pas goed op jezelf daarbuiten.'
       }
+    },
+    weaponyLandfill: {
+      hello: { '1': "Hé, hallo daar! Weapony Landfill, de beste schroothandelaar in de wijde omtrek.", '2': "Alleen magische wapens, één voor elke manier van vechten, en een schild. Alles veertig procent korting!" },
+      again: { '1': "Alweer terug? Nog steeds veertig procent korting, nog steeds alles magisch." },
+      trade: { '1': "Kies maar. Veertig eraf, niet afdingen." },
+      shopBack: { '1': "Goede keus! Trek het nu aan. In je tas doet het niets." },
+      bye: { '1': "Pas op voor de goblins. Bijna alles hier was van hen." }
     },
     goblinTrader: {
       hello: {
@@ -6323,10 +6350,12 @@ export default {
       }
     },
     bark: {
+      caravanGuard: { raiders: { 1: "Rovers… noorden…" } },
+      woodsTrader: { hopOn: { 1: "Bandieten, spring erop!" }, thanks: { 1: "Je hebt mijn leven gered, mijn wagen en mijn muilezel! Hier, meer heb ik niet bij me." } },
       hero: { cage: { 1: 'Schreeuwt daar iemand om hulp?' }, hunt: { 1: 'Iemand anders jaagt ook op dat beest.' }, levelUp: { 1: 'Ik ben sterker geworden!' }, king: { 1: "De Goblinkoning moet zich hier ergens verstoppen!" }, gnomes: { 1: "Misschien kan ik een paar van de opstandige gnomen helpen." }, introLeave: { 1: "Laat me met rust!" }, introHit: { 1: "Aaargh!" } },
-      trainerPyro: { help: { 1: 'Help, is daar iemand!' }, clean: { 1: "Geen schrammetje! Opschepper." } },
-      sbMasterSoulwarden: { help: { 1: 'We zijn ontvoerd!' }, hit: { 1: "Au! Pas op voor de vaten!" } },
-      sbMasterIronmonk: { help: { 1: 'Monsters! Help!' }, cart: { 1: "Hou je vast!" } },
+      trainerPyro: { help: { 1: 'Help, is daar iemand!' }, clean: { 1: "Geen schrammetje! Opschepper." }, tally: { 1: "Turfstreepjes. Ze hebben karavanen geteld." }, crown: { 1: "Een kroon! Dus de bandieten gehoorzamen de Goblinkoning." } },
+      sbMasterSoulwarden: { help: { 1: 'We zijn ontvoerd!' }, hit: { 1: "Au! Pas op voor de vaten!" }, trapdoor: { 1: "Een valluik onder een wagen. Zo hebben ze ons dus gevangen." } },
+      sbMasterIronmonk: { help: { 1: 'Monsters! Help!' }, cart: { 1: "Hou je vast!" }, hoard: { 1: "Alles wat ze stelen, belandt hier beneden." } },
       sbMasterAether: { fight: { 1: 'Vecht tegen me, Nachtmerrie!' } },
       sbMasterBeastcaller: { introHelp: { 1: "Maak je geen zorgen, boer, ik versla dit monster!" }, introSure: { 1: "Wees gerust!" } },
       sphinx: {
@@ -6403,7 +6432,8 @@ export default {
         },
         road: { '1': 'Je hebt ons gevonden! De demonen grepen ons op de weg naar Sunford. We gaan naar de Bastionsoversteek: zoek ons in het fort.' },
         next: { '1': 'Mara in Sunford beloont je omdat je ons gered hebt. De Goblinkoning moet ook worden gestopt. Jij kiest.' },
-        wanted: { 1: "Kijk, een premie op de Goblinkoning! Wie hem velt, houdt zijn schat." }, under: { 1: "We gaan niet weg zonder de lantaarndrager. Kom!" }, won: { 1: "Sunford ligt recht boven ons. Goed gedaan, held!" }
+        wanted: { 1: "Kijk, een premie op de Goblinkoning! Wie hem velt, houdt zijn schat." }, under: { 1: "We gaan niet weg zonder de lantaarndrager. Kom!" }, fear: { 1: "Die hebben ze weggekrast. Wat het ook is, ze zijn er bang voor." }, won: { 1: "Sunford ligt recht boven ons. Goed gedaan, held!" },
+        learn: { 1: "Kom op, leer je gratis vaardigheid bij een van ons. Dan kunnen we verder." }, leave: { 1: "Laten we deze plek verlaten!" }
       },
       sfShadow: {
         road: { '1': 'Werd tijd dat er iemand kwam. We vertrekken naar de Bastionsoversteek. Zoek ons in het fort.' }
@@ -7742,6 +7772,7 @@ export default {
     hydraSpawn: 'Hydrabroed'
   },
   results: {
+    retryBoss: "Baas opnieuw proberen",
     trainer: 'Naar een leraar',
     spend: 'Punten besteden ({n})',
     careful: 'Voorzichtige zege ×{mult}',

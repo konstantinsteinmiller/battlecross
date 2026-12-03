@@ -252,6 +252,10 @@ export default {
     continue: 'Tiếp tục'
   },
   hud: {
+    equipHint: "Trang bị đồ mới của bạn: túi đồ mở ở đây!",
+    equipHintLater: "Đồ mới của bạn dùng được từ cấp {level}: túi đồ mở ở đây!",
+    camps: { hollows: "Trại goblin", any: "Trại địch" },
+    bagKey: "hoặc nhấn {key}",
     level: 'Cấp {n}',
     health: 'Máu {n} trên {max}',
     mana: 'Mana {n} trên {max}',
@@ -357,6 +361,8 @@ export default {
     chi: 'Khí'
   },
   toast: {
+    bossJoins: "{boss} tham chiến!",
+    bossPhase: "{boss} trở nên hung tợn hơn! Giai đoạn {n}",
     cageLocked: 'Bị khóa. Chìa khóa hẳn ở đâu đó quanh đây.',
     cageKey: 'Một chiếc chìa khóa! Chắc nó mở được cái lồng.',
     gateKey: 'Một chiếc chìa khóa bạc! Chắc nó mở được cánh cổng.',
@@ -468,8 +474,16 @@ export default {
   },
   wanted: { title: "Truy nã" },
   tricks: { pot: "Nồi của đầu bếp chữa lành cả bầy. Hãy hạ đầu bếp trước!", lever: "Một cần gạt! Kéo nó để lăn những tảng đá vào bầy.", gallery: "Xạ thủ ná cao su trên giàn giáo, ngoài tầm với! Cắt dây ở cột để hạ họ xuống." },
-  under: { goal: { corridor: "Đi theo đường hầm và thắp các chậu lửa.", ride: "Leo lên toa xe đầu và nhấn Lên xe!", cart: "Bám chắc! Nghiêng trái hoặc phải để chọn đường ray ở ghi tiếp theo, và nhảy qua thùng và chỗ hở.", stash: "Kho giấu của bọn buôn lậu. Coi chừng tấm áp lực!", thieves: "Trộm! Chúng muốn lấy lại chỗ cất giấu. Đánh lui chúng!", warden: "Chuột chũi khoan! Né mũi khoan của nó, đừng để bị nhốt trong lồng đá và ra đòn khi nó trồi lên.", done: "Lối ra đã mở." }, ride: "Lên xe", toast: { drop: "Sàn lồng sập xuống: cửa sập thứ hai!", purse: "Túi tiền của bọn buôn lậu: +{gold} vàng", out: "Đường hầm thông ra dưới lò rèn ở Sunford." } },
+  under: { hop: "Nhảy", hopStop: "Có thùng phía trước! Nhảy qua đi!", goal: { corridor: "Đi theo đường hầm và thắp các chậu lửa.", ride: "Leo lên toa xe đầu và nhấn Lên xe!", cart: "Bám chắc! Nghiêng trái hoặc phải để chọn đường ray ở ghi tiếp theo, và nhảy qua thùng và chỗ hở.", stash: "Kho giấu của bọn buôn lậu. Coi chừng tấm áp lực!", thieves: "Trộm! Chúng muốn lấy lại chỗ cất giấu. Đánh lui chúng!", warden: "Chuột chũi khoan! Né mũi khoan của nó, đừng để bị nhốt trong lồng đá và ra đòn khi nó trồi lên.", done: "Lối ra đã mở." }, ride: "Lên xe", toast: { drop: "Sàn lồng sập xuống: cửa sập thứ hai!", purse: "Túi tiền của bọn buôn lậu: +{gold} vàng", out: "Đường hầm thông ra dưới lò rèn ở Sunford." } },
   tusker: { hint: "Dụ cú húc của Tusker vào một cột mục!", crash: "Mái nhà sập xuống đầu Nhà Vua!" },
+  chase: {
+    title: "Cướp trên đường!",
+    later: "…một lúc sau",
+    mule: "Con la",
+    foes: "Đã hạ {n}/{total} tên cướp",
+    hint: { tap: "Nhấp vào một tên cướp để bắn!", tapTouch: "Chạm vào một tên cướp để bắn!", next: "Nhấp vào tên cướp tiếp theo!", nextTouch: "Chạm vào tên cướp tiếp theo!", ground: "Con la ngã rồi! Đánh lui chúng!" },
+    toast: { reward: "Lời cảm ơn của thương nhân: {gold} vàng", mule: "Bọn cướp đã quật ngã con la!" }
+  },
   assault: {
     title: 'Vây hãm cổng Hang động',
     skipCut: 'Bỏ qua cảnh',
@@ -509,6 +523,7 @@ export default {
   },
 
   goal: {
+    camp: { hollows: "Đánh bại trại goblin tiếp theo", any: "Đánh bại trại địch tiếp theo" },
     dummy: 'Hạ hình nhân tập luyện',
     clear: 'Dọn sạch {place}',
     boss: 'Hạ gục {foe}',
@@ -651,7 +666,7 @@ export default {
       bay: 'Vịnh Thương Nhân'
     },
     walkTouch: 'Chạm vào bản đồ để đi tới đó, hoặc điều khiển bằng cần xoay',
-    walkMouse: 'Nhấp vào bản đồ để đi tới đó, hoặc điều khiển bằng WASD'
+    walkMouse: 'Nhấp vào bản đồ để đi tới đó, hoặc điều khiển bằng {keys}'
   },
   encounter: {
     kicker: 'Trên đường',
@@ -3864,6 +3879,7 @@ export default {
     herbCount: '{plant}: {n}'
   },
   shop: {
+    sale: "Giảm {pct}% mọi thứ!",
     buy: 'Mua',
     sell: 'Bán',
     owned: 'Đã có',
@@ -3932,6 +3948,9 @@ export default {
     circle: 'Vòng Tròn Aether'
   },
   npc: {
+    weaponyLandfill: { name: "Weapony Landfill", talk: "Chỉ bán vũ khí phép thuật, giảm bốn mươi phần trăm. Lũ yêu tinh đằng nào cũng chẳng dùng." },
+    caravanGuard: { name: "Lính gác đoàn xe" },
+    woodsTrader: { name: "Thương nhân lữ hành" },
     'mysteriousWanderer': { 'name': "Lữ khách bí ẩn" },
     'fairPip': { 'name': "Pip" },
     'fairBess': { 'name': "Bà Bess" },
@@ -4932,6 +4951,7 @@ export default {
         '1': 'Chưa thấy mặt cậu bao giờ. Cậu là người đã dọn sạch con đường à?',
         '2': 'Bram. Tôi giữ lò rèn. Cần kiếm thì cứ đến tìm tôi.'
       },
+      tunnel: { '1': "Đường hầm dưới lò rèn của tôi à? Tôi cứ tưởng tiếng gõ đó là ống bễ." },
       kingDead: {
         '1': 'Nghe nói Vua Goblin chết rồi. Tôi chẳng tiếc gì nó đâu.'
       },
@@ -5253,6 +5273,13 @@ export default {
       bye: {
         '1': 'Ngoài kia nhớ giữ gìn bản thân.'
       }
+    },
+    weaponyLandfill: {
+      hello: { '1': "Ồ, chào nhé! Weapony Landfill, tay buôn đồ cũ giỏi nhất vùng này.", '2': "Chỉ có vũ khí phép thuật, mỗi lối đánh một món, thêm một tấm khiên. Tất cả giảm bốn mươi phần trăm!" },
+      again: { '1': "Lại đến à? Vẫn giảm bốn mươi phần trăm, vẫn toàn đồ phép thuật." },
+      trade: { '1': "Cứ chọn đi. Giảm bốn mươi, không mặc cả." },
+      shopBack: { '1': "Chọn hay lắm! Giờ trang bị vào đi. Để trong túi thì chẳng có ích gì." },
+      bye: { '1': "Coi chừng lũ yêu tinh. Gần hết hàng của ta từng là của chúng." }
     },
     goblinTrader: {
       hello: {
@@ -6312,10 +6339,12 @@ export default {
       }
     },
     bark: {
+      caravanGuard: { raiders: { 1: "Bọn cướp… phía bắc…" } },
+      woodsTrader: { hopOn: { 1: "Cướp kìa, nhảy lên!" }, thanks: { 1: "Cậu đã cứu mạng tôi, cỗ xe và con la của tôi! Đây, tôi chỉ có bấy nhiêu thôi." } },
       hero: { cage: { 1: 'Có ai đang kêu cứu không?' }, hunt: { 1: 'Còn có người khác đang săn con quái thú đó.' }, levelUp: { 1: 'Mình mạnh hơn rồi!' }, king: { 1: "Vua Goblin hẳn đang trốn ở đâu đó quanh đây!" }, gnomes: { 1: "Có lẽ mình giúp được vài người gnome nổi loạn." }, introLeave: { 1: "Để tôi yên!" }, introHit: { 1: "Áaaa!" } },
-      trainerPyro: { help: { 1: 'Cứu với, có ai không!' }, clean: { 1: "Không một vết xước! Khoe mẽ." } },
-      sbMasterSoulwarden: { help: { 1: 'Chúng tôi bị bắt cóc!' }, hit: { 1: "Ối! Coi chừng mấy cái thùng!" } },
-      sbMasterIronmonk: { help: { 1: 'Quái vật! Cứu với!' }, cart: { 1: "Bám chắc vào!" } },
+      trainerPyro: { help: { 1: 'Cứu với, có ai không!' }, clean: { 1: "Không một vết xước! Khoe mẽ." }, tally: { 1: "Vạch đếm. Chúng đã đếm các đoàn xe." }, crown: { 1: "Một vương miện! Vậy là bọn cướp phục tùng Vua Goblin." } },
+      sbMasterSoulwarden: { help: { 1: 'Chúng tôi bị bắt cóc!' }, hit: { 1: "Ối! Coi chừng mấy cái thùng!" }, trapdoor: { 1: "Một cửa sập dưới xe ngựa. Thì ra đó là cách chúng bắt chúng ta." } },
+      sbMasterIronmonk: { help: { 1: 'Quái vật! Cứu với!' }, cart: { 1: "Bám chắc vào!" }, hoard: { 1: "Mọi thứ chúng cướp được đều đổ về dưới này." } },
       sbMasterAether: { fight: { 1: 'Đấu với ta đi, Ác Mộng!' } },
       sbMasterBeastcaller: { introHelp: { 1: "Đừng lo, anh nông dân, ta sẽ đánh bại con quái vật này!" }, introSure: { 1: "Cứ yên tâm!" } },
       sphinx: {
@@ -6392,7 +6421,8 @@ export default {
         },
         road: { '1': 'Ngươi tìm thấy chúng ta rồi! Lũ quỷ bắt chúng ta trên đường tới Sunford. Chúng ta sẽ tới Ải Thành Lũy: hãy tìm chúng ta ở pháo đài.' },
         next: { '1': 'Mara ở Sunford sẽ thưởng cho bạn vì đã cứu chúng tôi. Vua Goblin cũng phải bị ngăn chặn. Lựa chọn là của bạn.' },
-        wanted: { 1: "Nhìn kìa, có tiền thưởng cho Vua Goblin! Ai hạ được hắn sẽ giữ kho báu của hắn." }, under: { 1: "Không có người cầm đèn thì chúng ta không đi. Nào!" }, won: { 1: "Sunford ngay phía trên chúng ta. Làm tốt lắm, anh hùng!" }
+        wanted: { 1: "Nhìn kìa, có tiền thưởng cho Vua Goblin! Ai hạ được hắn sẽ giữ kho báu của hắn." }, under: { 1: "Không có người cầm đèn thì chúng ta không đi. Nào!" }, fear: { 1: "Cái này bị cào xóa đi. Dù nó là gì, chúng cũng sợ nó." }, won: { 1: "Sunford ngay phía trên chúng ta. Làm tốt lắm, anh hùng!" },
+        learn: { 1: "Nào, hãy học kỹ năng miễn phí từ bất kỳ ai trong chúng tôi. Rồi chúng ta có thể đi tiếp." }, leave: { 1: "Hãy rời khỏi nơi này!" }
       },
       sfShadow: {
         road: { '1': 'Cuối cùng cũng có người tới. Chúng ta đi Ải Thành Lũy đây. Tìm chúng ta ở pháo đài nhé.' }
@@ -7731,6 +7761,7 @@ export default {
     hydraSpawn: 'Con Non Thủy Quái'
   },
   results: {
+    retryBoss: "Đấu lại trùm",
     trainer: 'Đến gặp thầy dạy',
     spend: 'Dùng điểm ({n})',
     careful: 'Chiến thắng cẩn trọng ×{mult}',

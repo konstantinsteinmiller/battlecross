@@ -42,6 +42,8 @@ export type SfxName =
   | 'mimicBurst' | 'mimicHop' | 'mimicChomp' | 'mimicLeap' | 'mimicLid'
   // The Undercroft (#EXT-1): bats crossing the dark corridor (a shriek and a beat of wings), the mine cart's rails and landings
   | 'batScreech' | 'batFlutter' | 'cartClack' | 'cartLand'
+  // The caravan's mule on the first level's road (#254): one bray at the hero
+  | 'muleBray'
   | 'denied' | 'uiClick' | 'uiOpen' | 'uiClose' | 'uiEquip' | 'uiBuy' | 'uiLearn' | 'uiPoint' | 'uiChoice' | 'mapMove'
 
 export const SFX_NAMES: readonly SfxName[] = [
@@ -58,7 +60,8 @@ export const SFX_NAMES: readonly SfxName[] = [
   'cameoLand', 'cameoShot', 'cameoTower', 'cameoTowerOut', 'cameoShield', 'cameoRoar', 'cameoLeap', 'cameoClaw', 'cameoStep',
   'cameoBreath', 'cameoLash',
   'mimicBurst', 'mimicHop', 'mimicChomp', 'mimicLeap', 'mimicLid',
-  'batScreech', 'batFlutter', 'cartClack', 'cartLand'
+  'batScreech', 'batFlutter', 'cartClack', 'cartLand',
+  'muleBray'
 ]
 
 type Player = (name: SfxName, pan: number, gain: number, muffle: number) => void

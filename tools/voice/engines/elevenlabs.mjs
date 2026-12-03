@@ -21,7 +21,7 @@ import { ffmpeg } from '../post.mjs'
 import { existsSync, readFileSync } from 'node:fs'
 import { ROOT } from '../lib.mjs'
 import { connect, signInWindow, sleep } from './browser.mjs'
-import { DE_CAST, DE_FIRST, DE_VOICES } from './elevenlabs-cast.mjs'
+import { DE_CAST, DE_FIRST, DE_VOICES, LANG_CAST } from './elevenlabs-cast.mjs'
 
 const URL = 'https://elevenlabs.io/app/speech-synthesis/text-to-speech'
 /** One library voice per speaker (the "My voices" defaults; search finds them by name). */
@@ -124,6 +124,8 @@ const SETTINGS = {
 }
 const voiceSettings = (tone) => {
   const [stability, style] = SETTINGS[tone] ?? SETTINGS.neutral
+  // Eleven v3 (EL_MODEL=eleven_v3, the breath tags of #255) takes three stabilities only: 0 creative, 0.5 natural, 1 robust.
+  if (MODEL.startsWith('eleven_v3')) return { stability: stability < 0.4 ? 0 : stability < 0.75 ? 0.5 : 1, similarity_boost: 0.8 }
   return { stability, similarity_boost: 0.8, style, use_speaker_boost: true }
 }
 /** Speakers meant to come first when the budget is short: the tutorial path. */
@@ -208,6 +210,9 @@ export default {
   signIn: () => signInWindow(URL),
   async voice({ speaker, lang }) {
     if (KEY) {
+      // A speaker cast per language (#257) has a native voice in each.
+      const own = LANG_CAST[speaker]?.[lang]
+      if (own) return { id: own.id }
       const name = lang === 'de' ? DE_CAST[speaker] : null
       if (!name) throw new Error(`ElevenLabs: no ${lang} voice for "${speaker}" yet; add it to elevenlabs-cast.mjs`)
       return { id: DE_VOICES[name] }

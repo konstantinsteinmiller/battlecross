@@ -1,5 +1,5 @@
 import {
-  ALIGHT_S, BARREL_HIT, BOARD_S, BRAZIER_R, CARS_BEHIND, CART_ACCEL, CART_GRACE, CART_SPEED, CART_STUMBLE, GAP_HIT, GAP_LEN, HOP_GAP, HOP_S, LANE_OFFS, MOLE, RIDE_R, SEGMENTS, STRETCHES, stashGold
+  ALIGHT_S, BARREL_HIT, FREE_HITS, HOP_LESSON_AHEAD, BOARD_S, BRAZIER_R, CARS_BEHIND, CART_ACCEL, CART_GRACE, CART_SPEED, CART_STUMBLE, GAP_HIT, GAP_LEN, HOP_GAP, HOP_S, LANE_OFFS, MOLE, RIDE_R, SEGMENTS, STRETCHES, bayGold, stashGold
 } from '../data/undercroft'
 import { stop } from './actors'
 import { followStep, resetFollower } from './party'
@@ -8,7 +8,7 @@ import { plainStats } from './stats'
 import { despawn } from './bosses/kit'
 import { spawnEnemy } from './spawn'
 import { LANE_X, ROOMS, UNDER_LAYOUT } from './undercroftMap'
-import { BRAKE_Z, STOP_Z, TRAIN_Z, carPose, railAt, stretchZ, xoverStart } from './mineTrack'
+import { BAY_LEN, BRAKE_Z, LOOT_BAYS, bayPurse, STOP_Z, TRAIN_Z, carPose, railAt, stretchZ, xoverStart } from './mineTrack'
 import { CELL, SOLID_LOW, SOLID_ROUND, nearestOpen, setCellBit } from './grid'
 import type { TrapState } from './tricks'
 import type { Sim } from './world'
@@ -77,6 +77,12 @@ export interface UnderState {
   said: Record<string, number>
   /** The bat flights already started (index into the layout's `bats`). */
   bats: boolean[]
+  /** The thumps of the digging above already heard (index into `THUMPS`, #254). */
+  thumps?: boolean[]
+  /** The chalk picture a teacher is about to read (#254): its brazier's index and when it caught (-1: none waiting). */
+  chalk?: { q: number; at: number }
+  /** The loot bays beside the rails already passed (index into `LOOT_BAYS`, #254), and whether each one's purse was grabbed. */
+  bays?: Array<0 | 2>
   /** The Bore Mole's peek as they land (#251): the staged mole (unit id, -1: not yet) and the seconds since it broke out. */
   peek: { id: number; t: number; done: boolean; mound: number; /** The hole it went in by has been opened. */ hole: boolean }
 }
@@ -87,9 +93,54 @@ export const UNDER_LINES = {
   cart: { who: 3, key: 'dlg.bark.sbMasterIronmonk.cart.1', gap: 0 },
   hit: { who: 2, key: 'dlg.bark.sbMasterSoulwarden.hit.1', gap: 9 },
   clean: { who: 1, key: 'dlg.bark.trainerPyro.clean.1', gap: 0 },
-  won: { who: 0, key: 'dlg.bark.trainerAegis.won.1', gap: 0 }
+  won: { who: 0, key: 'dlg.bark.trainerAegis.won.1', gap: 0 },
+  // The gang's chalk pictures by the braziers (#254, suggestion 4): a teacher reads each one as its brazier catches.
+  chalk0: { who: 1, key: 'dlg.bark.trainerPyro.tally.1', gap: 0 },
+  chalk1: { who: 2, key: 'dlg.bark.sbMasterSoulwarden.trapdoor.1', gap: 0 },
+  chalk2: { who: 3, key: 'dlg.bark.sbMasterIronmonk.hoard.1', gap: 0 },
+  chalk3: { who: 0, key: 'dlg.bark.trainerAegis.fear.1', gap: 0 },
+  chalk4: { who: 1, key: 'dlg.bark.trainerPyro.crown.1', gap: 0 }
 } as const
 export type UnderLine = keyof typeof UNDER_LINES
+
+/**
+ * Something is digging (#254): where the hero hears it, a dull thump in the rock with dust down the walls, louder each time as he
+ * goes north (z: when he passes it). Two in the corridor, two on the ride (each just past a stretch's obstacles, before the next
+ * crossover, where his eyes are free); none in the stash (the quiet before the arena); the arena's opening is the last and heaviest.
+ */
+/** How far (m, across) the rider may be from the outer lane's middle and still reach a bay's purse; on foot, how near he must come. */
+export const BAY_GRAB = 0.8
+export const BAY_REACH = 1.1
+
+/**
+ * The loot bays (#254, owner: lootable): each has a purse at its corner nearest the rails. Riding past it in the lane beside it, the
+ * hero grabs it (a lean the stretch before, and a hop if that lane has a barrel); a purse he rode past stays, for a walk back.
+ */
+const grabPurses = (sim: Sim, riding: boolean): void => {
+  const u = sim.under!
+  const h = sim.hero.unit
+  if (!h.alive) return
+  const bays = u.bays ?? (u.bays = LOOT_BAYS.map(() => 0))
+  LOOT_BAYS.forEach((b, k) => {
+    if (bays[k] === 2) return
+    const p = bayPurse(b)
+    const near = LANE_X + LANE_OFFS[b.side < 0 ? 0 : LANE_OFFS.length - 1]!
+    const reach = riding ? Math.abs(h.z - p.z) < 0.9 && Math.abs(h.x - near) <= BAY_GRAB : Math.hypot(h.x - p.x, h.z - p.z) <= BAY_REACH
+    if (!reach) return
+    bays[k] = 2
+    const gold = bayGold(sim.level)
+    sim.hero.gold += gold
+    sim.emit({ t: 'under', id: 'loot', n: k, x: p.x, z: p.z })
+    sim.emit({ t: 'purse', x: h.x, z: h.z, gold })
+  })
+}
+
+export const THUMPS: readonly number[] = [
+  (ROOMS.corridor.j1 - 18 + 0.5) * CELL,
+  (ROOMS.corridor.j1 - 31 + 0.5) * CELL,
+  stretchZ(1) - 3,
+  stretchZ(4) - 3
+]
 
 /** The four teachers of the cage: who they are (looks) and where they stand round the hero. */
 const TEACHERS = ['trainerAegis', 'trainerPyro', 'sbMasterSoulwarden', 'sbMasterIronmonk'] as const
@@ -97,16 +148,35 @@ const TEACHERS = ['trainerAegis', 'trainerPyro', 'sbMasterSoulwarden', 'sbMaster
 export const DROP_S = 1
 export const DROP_H = 7
 
-const say = (sim: Sim, line: UnderLine): void => {
+const say = (sim: Sim, line: UnderLine): boolean => {
   const u = sim.under!
   const l = UNDER_LINES[line]
   const last = u.said[line]
-  if (last !== undefined && (l.gap === 0 || u.t - last < l.gap)) return
+  if (last !== undefined && (l.gap === 0 || u.t - last < l.gap)) return false
   const id = u.teachers[l.who]
   const t = id !== undefined ? sim.get(id) : undefined
-  if (!t?.alive) return
+  if (!t?.alive) return false
   u.said[line] = u.t
   sim.emit({ t: 'bark', unit: t.id, key: l.key })
+  return true
+}
+
+/** A chalk picture is read this long after its brazier catches (s: the picture fades up first), only when no teacher has spoken for
+ *  `CHALK_QUIET` s, and not at all once `CHALK_GIVE_UP` s have passed (the hero has walked on). */
+export const CHALK_AFTER = 1.1
+export const CHALK_QUIET = 3.5
+export const CHALK_GIVE_UP = 7
+
+const stepChalk = (sim: Sim, u: UnderState): void => {
+  const c = u.chalk
+  if (!c || c.q < 0) return
+  const waited = u.t - c.at
+  if (waited < CHALK_AFTER) return
+  if (waited > CHALK_GIVE_UP || u.phase !== 'corridor') { c.q = -1; return }
+  const lastSaid = Math.max(-Infinity, ...Object.values(u.said))
+  if (u.t - lastSaid < CHALK_QUIET) return
+  say(sim, `chalk${c.q}` as UnderLine)
+  c.q = -1
 }
 
 /** The lanes' obstacles: in each stretch between two crossovers, a barrel or a gap in a lane (or two, with the middle lane left free). */
@@ -138,6 +208,14 @@ export const armUndercroft = (sim: Sim): void => {
   sim.tricks = { pots: [], lanes: [], galleries: [], traps: [trap] }
   // A brazier is a thing one walks round, not through.
   for (const b of L.braziers) setCellBit(sim.grid, Math.floor(b.x / CELL), Math.floor(b.z / CELL), SOLID_LOW | SOLID_ROUND, true)
+  // The card table and the stash's branded crates (#254) are walked round.
+  setCellBit(sim.grid, Math.floor(L.game.x / CELL), Math.floor(L.game.z / CELL), SOLID_LOW | SOLID_ROUND, true)
+  for (const c of L.crates) setCellBit(sim.grid, Math.floor(c.x / CELL), Math.floor(c.z / CELL), SOLID_LOW, true)
+  // So is a bay of the robbed caravans' loot beside the rails (#254): its cells by the wall.
+  for (const b of LOOT_BAYS) {
+    const i = Math.floor(b.x / CELL)
+    for (let j = Math.floor((b.z - BAY_LEN / 2) / CELL); j <= Math.floor((b.z + BAY_LEN / 2) / CELL); j++) setCellBit(sim.grid, i, j, SOLID_LOW, true)
+  }
   // Two moles dig up in the corridor: a pair of small, slow biters for the long walk, no threat to anyone with a weapon.
   for (const m of L.moles) spawnEnemy(sim, 'cragMole', m.x, m.z, -1)
   // The freed teachers come down with him (#EXT-1): they follow and comment (#EXT-12). Nobody aims at an NPC.
@@ -149,7 +227,7 @@ export const armUndercroft = (sim: Sim): void => {
   })
   sim.hero.unit.stunt = { lift: DROP_H, flip: 0 }
   sim.under = {
-    teachers, tFrom: teachers.map(() => ({ x: 0, z: 0 })), arrive: 0, said: {}, bats: L.bats.map(() => false), peek: { id: -1, t: 0, done: false, mound: 0, hole: false },
+    teachers, tFrom: teachers.map(() => ({ x: 0, z: 0 })), arrive: 0, said: {}, bats: L.bats.map(() => false), thumps: THUMPS.map(() => false), bays: LOOT_BAYS.map(() => 0), peek: { id: -1, t: 0, done: false, mound: 0, hole: false },
     phase: 'corridor', t: 0,
     braziers: L.braziers.map(b => ({ ...b, lit: false })),
     cart: {
@@ -347,6 +425,22 @@ export const cartLean = (sim: Sim, dir: number): boolean => {
   return true
 }
 
+/**
+ * The hop lesson's moment (#playtest-weakspots #6): the train rolls, the hop is ready, and the next thing on the rails in the hero's
+ * own lane is just ahead, close enough that a hop now carries him over it.
+ */
+export const hopLessonDue = (sim: Sim): boolean => {
+  const c = sim.under?.cart
+  if (!c || c.stage !== 'ride' || c.air > 0 || c.hopCd > 0 || c.grace > 0) return false
+  const hu = sim.hero.unit
+  for (const o of c.obstacles) {
+    if (o.hit || Math.abs(hu.x - o.x) > 1.0) continue
+    const d = hu.z - o.z - (o.len / 2 + 0.3)
+    if (d > 0 && d <= HOP_LESSON_AHEAD) return true
+  }
+  return false
+}
+
 /** The hop (the dodge key on the cart): the whole train lifts for a moment, over a barrel or a gap. */
 export const cartHop = (sim: Sim): boolean => {
   const c = sim.under?.cart
@@ -505,9 +599,12 @@ const stepCart = (sim: Sim, dt: number): void => {
     c.grace = CART_GRACE
     c.speed *= CART_STUMBLE
     say(sim, 'hit')
-    if (o.kind === 'barrel') { c.hits++; hurt(sim, BARREL_HIT); sim.emit({ t: 'under', id: 'barrel', n: c.hits, x: o.x, z: o.z }) }
-    else { c.falls++; hurt(sim, GAP_HIT); sim.emit({ t: 'under', id: 'gap', n: c.falls, x: hu.x, z: o.z }) }
+    // The first knocks are a lesson, not a wound (#playtest-weakspots #6).
+    const free = c.hits + c.falls < FREE_HITS
+    if (o.kind === 'barrel') { c.hits++; if (!free) hurt(sim, BARREL_HIT); sim.emit({ t: 'under', id: 'barrel', n: c.hits, x: o.x, z: o.z }) }
+    else { c.falls++; if (!free) hurt(sim, GAP_HIT); sim.emit({ t: 'under', id: 'gap', n: c.falls, x: hu.x, z: o.z }) }
   }
+  grabPurses(sim, true)
   if (c.z <= STOP_Z + 0.05 || (c.z < BRAKE_Z && c.speed < 1.7 && left < 1)) {
     c.stage = 'alight'
     c.t = 0
@@ -546,14 +643,30 @@ export const stepUndercroft = (sim: Sim, dt: number): void => {
   h.noFight = c.on
   // The braziers catch as he passes.
   for (const b of u.braziers) {
-    if (!b.lit && Math.hypot(b.x - h.x, b.z - h.z) < BRAZIER_R) { b.lit = true; sim.emit({ t: 'under', id: 'brazier', n: u.braziers.indexOf(b), x: b.x, z: b.z }) }
+    if (!b.lit && Math.hypot(b.x - h.x, b.z - h.z) < BRAZIER_R) {
+      b.lit = true
+      const q = u.braziers.indexOf(b)
+      sim.emit({ t: 'under', id: 'brazier', n: q, x: b.x, z: b.z })
+      // Its chalk picture fades up in the light; a teacher reads it (a later brazier's picture takes the place of one not yet read).
+      u.chalk = { q, at: u.t }
+    }
   }
+  stepChalk(sim, u)
+  if (!c.on && (u.phase === 'cart' || u.phase === 'stash')) grabPurses(sim, false)
   // The bats stir as he walks by: a flight each, from behind him, across the picture and away.
   if (u.phase === 'corridor') {
     L.bats.forEach((z, i) => {
       if (u.bats[i] || h.z > z) return
       u.bats[i] = true
       sim.emit({ t: 'under', id: 'bats', n: i, x: h.x, z: h.z })
+    })
+  }
+  // The digging above (#254): a thump as he passes each mark, on foot or on the cart; nothing more in the stash.
+  if (u.phase === 'corridor' || u.phase === 'cart') {
+    THUMPS.forEach((z, i) => {
+      if (!u.thumps || u.thumps[i] || h.z > z) return
+      u.thumps[i] = true
+      sim.emit({ t: 'under', id: 'thump', n: i, x: h.x, z: h.z })
     })
   }
   // The rails' room: the train waits at its station; the Ride button shows when he stands by the front car.

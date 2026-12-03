@@ -4,10 +4,12 @@
   button.goal(
     v-if="visible && goal"
     type="button"
-    :class="[`goal--${goal.id}`, { 'is-done': flashing }]"
+    :class="[`goal--${goal.id}`, { 'is-done': flashing, 'is-attn': attn }]"
     :aria-label="t('goal.show', { goal: text })"
     @click="show"
   )
+    //- A new goal (#playtest-weakspots): one ring of light thrown off the chip's middle, once.
+    span.goal__glow(v-if="attn" :key="`w${onboard.goalN}`" aria-hidden="true")
     span.goal__icon(:key="`i${who}`" aria-hidden="true")
       GameIcon(:name="ICON[goal.id]")
       //- A goal reached: a tick flashes over the icon as the next one comes in.
@@ -66,11 +68,15 @@ const who = computed(() => (goal.value ? `${goal.value.id}|${goal.value.place ??
 // After a win the Leave button (with its chest count) is the goal on screen
 // itself: the chip steps aside rather than stand beside it.
 // A zone's "clear" goal is the zone badge's own count: the chip steps aside for it too.
-const visible = computed(() => !flow.talk && !flow.modal && !flow.loading && !isAdShowing.value && goal.value?.id !== 'exit' && !(goal.value?.id === 'clear' && flow.screen === 'zone'))
+// (#playtest-weakspots #3: the chip always names the next step, the clearing too: "Beat the next goblin camp", the count on the badge.)
+const visible = computed(() => !flow.talk && !flow.modal && !flow.loading && !isAdShowing.value && goal.value?.id !== 'exit')
+/** In a zone the clearing's line is the next camp to beat (its count is the zone badge's own). */
+const campLine = computed(() => goal.value?.id === 'clear' && flow.screen === 'zone')
 
 const text = computed(() => {
   const g = goal.value
   if (!g) return ''
+  if (campLine.value) return t(flow.node === 'hollows' ? 'goal.camp.hollows' : 'goal.camp.any')
   return t(`goal.${g.id}`, {
     place: g.place ? t(`node.${g.place}.name`) : '',
     who: g.id === 'mara' ? t('npc.elderMara.name') : '',
@@ -80,7 +86,7 @@ const text = computed(() => {
 /** "1/3", or a lone count ("3" points), or nothing. */
 const count = computed(() => {
   const g = goal.value
-  if (!g || g.n === undefined) return ''
+  if (!g || g.n === undefined || campLine.value) return ''
   return g.of ? `${g.n}/${g.of}` : g.n > 0 ? String(g.n) : ''
 })
 
@@ -94,6 +100,23 @@ watch(() => onboard.goalDoneN, () => {
   flashing.value = true
   window.clearTimeout(timer)
   timer = window.setTimeout(() => { flashing.value = false }, 900)
+})
+
+/**
+ * A new goal on the chip (#playtest-weakspots): a very small bounce for two seconds and one glow off its middle, so the eye goes
+ * to it. Not for a count that only moves on, and not under a window.
+ */
+const ATTN_MS = 2000
+const attn = ref(false)
+let attnTimer = 0
+watch(() => onboard.goalN, () => {
+  attn.value = false
+  window.clearTimeout(attnTimer)
+  // (A frame apart, so a goal straight after another starts its bounce over.)
+  requestAnimationFrame(() => {
+    attn.value = true
+    attnTimer = window.setTimeout(() => { attn.value = false }, ATTN_MS)
+  })
 })
 
 const show = (): void => {
@@ -202,6 +225,36 @@ const show = (): void => {
   color: var(--bc-gold-hi)
   font-size: 0.92em
   animation: goal-bump 360ms var(--bc-ease-bounce) both
+// A new goal: a small bounce, four times in two seconds, and one ring of gold light off the middle.
+.goal.is-attn
+  animation: goal-attn 500ms ease-in-out 4
+.goal__glow
+  position: absolute
+  left: 50%
+  top: 50%
+  width: 100%
+  height: 100%
+  border-radius: var(--bc-r-pill)
+  pointer-events: none
+  background: radial-gradient(closest-side, rgba(255, 232, 140, 0.7), rgba(255, 210, 74, 0.3) 60%, rgba(255, 210, 74, 0) 100%)
+  mix-blend-mode: screen
+  transform: translate(-50%, -50%) scale(0.2)
+  opacity: 0
+  animation: goal-glow-out 900ms ease-out both
+@keyframes goal-attn
+  0%, 100%
+    transform: translateY(0) scale(1)
+  40%
+    transform: translateY(-3px) scale(1.03)
+  70%
+    transform: translateY(0) scale(0.995)
+@keyframes goal-glow-out
+  0%
+    opacity: 0.95
+    transform: translate(-50%, -50%) scale(0.2)
+  100%
+    opacity: 0
+    transform: translate(-50%, -50%) scale(1.9, 2.6)
 // Reached: a green tick over the icon, and a green glow round the chip.
 .goal__tick
   position: absolute
@@ -217,6 +270,9 @@ const show = (): void => {
     height: 70%
 .goal.is-done
   animation: goal-glow 900ms ease-out
+// (A goal reached hands over to the next at once: the tick's glow and the new goal's bounce run together.)
+.goal.is-done.is-attn
+  animation: goal-glow 900ms ease-out, goal-attn 500ms ease-in-out 4
 // Eight sparkles thrown off the icon, gold and white.
 .goal__burst
   position: absolute
@@ -283,8 +339,8 @@ const show = (): void => {
   30%
     box-shadow: var(--bc-drop), 0 0 0 3px var(--bc-green-hi), 0 0 1rem var(--bc-green-hi)
 @media (prefers-reduced-motion: reduce)
-  .goal__icon, .goal__text, .goal__count, .goal__tick, .goal.is-done
+  .goal__icon, .goal__text, .goal__count, .goal__tick, .goal.is-done, .goal.is-attn
     animation: none
-  .goal__burst
+  .goal__burst, .goal__glow
     display: none
 </style>

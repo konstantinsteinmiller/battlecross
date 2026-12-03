@@ -61,6 +61,7 @@ import { BOARD } from './townTasks'
 import { lesson, mapSpot, markMet, markTip, setMapPos, TUTORIAL_NODE, giftSkill } from './state/profile'
 import { kingHoardPicks, type HoardPick } from './data/hoard'
 import { ASSAULT_FLAG, assaultDue, sallyPurse } from './data/assault'
+import { CHASE_FLAG, CHASE_REWARD, chaseDue } from './data/woodsChase'
 import { UNDER_FLAG, UNDER_GIFT_SKILL, UNDER_XP, underDue, underPurse } from './data/undercroft'
 import { rebellionDue } from './data/rebellion'
 import { PARTY_TIP, partyDue } from './data/celebrate'
@@ -120,6 +121,9 @@ export interface ResultsData {
   mastery?: Mastery & { pct: number; bestBefore: number }
   /** A random encounter met on the map (`node` is its region's zone). */
   encounter?: boolean
+  /** A defeat at the zone's final boss (#playtest-weakspots #2): "Try Boss again" with this boss's head (the finale leader's kind)
+   *  takes the place of "Try again", and starts at the boss's door. */
+  bossRetry?: string
   /** The hero's very first visit (the opening fight): no ad follows it (#20). */
   opening?: boolean
   /** The colosseum (#10): the best wave before this climb is folded in, whether this climb beat it, and this week's best. */
@@ -224,8 +228,27 @@ export const townTheme = (town: TownId): ThemeId =>
  * journey that builds it; `assaultSkipped` lets the entry right after a skip go straight in.
  */
 let assaultNext = false
+/** Try Again after a fall (#playtest-weakspots): the level is built again from the seed it fell in, the same caves and camps. */
+let retrySeed: { node: NodeId; seed: number; boss?: boolean } | null = null
 let assaultSkipped = false
 export const assaultOnEntry = (node: string): boolean => node === 'hollows' && !assaultSkipped && !PREVIEW_ON && assaultDue(hasFlag)
+
+/**
+ * The wagon chase at the edge of the Whispering Woods (roadmap #260): shown ONCE, ever, on the first entry to the woods after the
+ * Goblin King's answer. Marked seen the moment it is built (a skip, a win, a closed tab never bring it back). `chaseNext` is set by
+ * the journey that builds it.
+ */
+let chaseNext = false
+export const chaseOnEntry = (node: string): boolean => node === 'woods' && !PREVIEW_ON && chaseDue(hasFlag)
+/** Build the chase without showing it (the browser probes cut to it). */
+export const buildChasePlace = (onProgress: (p01: number) => void): ReturnType<typeof buildNode> => {
+  chaseNext = true
+  return buildNode('woods', onProgress)
+}
+const chaseSetup = (): ZoneSetup => ({
+  kind: 'zone', zone: 'woods', theme: ZONES.woods.theme, seed: hashSeed('chase', profile.stats.runs), level: visitLevel(ZONES.woods, profile.level),
+  difficulty: 1, chase: true, flags: flagSet()
+})
 
 /** Build the besieged gate without showing it (the recorder and the browser probes cut to it). */
 export const buildAssaultPlace = (onProgress: (p01: number) => void): ReturnType<typeof buildNode> => {
@@ -394,11 +417,15 @@ const setupFor = (node: NodeId): ZoneSetup => {
   const invaded = profile.world.afterplay
   const zone = zoneOf(node as ZoneId, invaded)
   const hostile = hostileFaction()
+  const kept = retrySeed?.node === node ? retrySeed.seed : null
+  // "Try Boss again" (#playtest-weakspots #2): the same visit, set at the boss's door.
+  const bossDoor = kept !== null && !!retrySeed?.boss
+  retrySeed = null
   return {
     kind: 'zone',
     zone: zone.id,
     theme: zone.theme,
-    seed: hashSeed(node, visits),
+    seed: kept ?? hashSeed(node, visits),
     level: visitLevel(zone, profile.level),
     ...(invaded ? { invaded } : {}),
     difficulty: difficultyFactor(),
@@ -417,6 +444,7 @@ const setupFor = (node: NodeId): ZoneSetup => {
     cage: !!cageOf(node, invaded) && !hasFlag(cageOf(node, invaded)!.flag),
     // The gnome rebellion (#205): the Hollows' chain gang, until the Goblin King has fallen.
     rebels: node === 'hollows' && !invaded && rebellionDue(hasFlag),
+    ...(bossDoor ? { bossCheckpoint: true } : {}),
     flags
   }
 }
@@ -463,6 +491,8 @@ export interface VisitTally {
   invaded?: boolean
   /** Times the hero fell and got up again (Second wind): the Dragoon's trial asks none. */
   falls?: number
+  /** The visit reached its final boss's fight (the finale's leader kind, its icon's id): a defeat offers "Try Boss again". */
+  bossRetry?: string
   /** The Siege of Bastion: how it ended (`sim/siege.ts`). */
   siege?: { tier: SiegeTier; story: boolean; waves: number; earned: number; flawless: boolean; won: boolean }
 }
@@ -610,12 +640,15 @@ const buildZone = async (node: NodeId, onProgress: (p01: number) => void, encoun
   // A saved visit is rebuilt from the setup it was built with, not today's.
   const setup: ZoneSetup = saved
     ? { ...saved.setup, flags: new Set(saved.setup.flags) }
-    : encounter ? encounterSetup(encounter) : descentNext ? descentSetup() : underNext ? undercroftSetup() : partyNext ? partySetup() : assaultNext ? assaultSetup() : setupFor(node)
+    : encounter ? encounterSetup(encounter) : descentNext ? descentSetup() : underNext ? undercroftSetup() : partyNext ? partySetup() : assaultNext ? assaultSetup() : chaseNext ? chaseSetup() : setupFor(node)
   assaultNext = false
+  chaseNext = false
   partyNext = false
   descentNext = false
   const mode = await ZoneMode.create(setup, gameInput(), {
     onAssaultEnd: (how, held) => { void finishAssault(how, !!held) },
+    onChaseEnd: (how) => { void finishChase(how) },
+    onChaseReward: () => { profile.gold += CHASE_REWARD; saveProfile() },
     onUndercroftEnd: (how) => { void finishUndercroft(how) },
     onDescentEnd: () => { finishDescent() },
     onCelebrateEnd: () => { finishCelebration() },
@@ -656,6 +689,7 @@ const sceneKeyOf = (node: string, setup?: Partial<ZoneSetup>, encounter: Encount
   if (setup?.descent) return 'descent'
   if (setup?.undercroft) return 'undercroft'
   if (setup?.assault) return 'assault'
+  if (setup?.chase) return 'chase'
   if (setup?.celebrate) return 'party'
   return node
 }
@@ -846,7 +880,10 @@ export const travel = async (node: NodeId): Promise<void> => {
     assaultSkipped = false
     // Seen once, for good: marked as it begins (not only when won).
     if (assaultNext && !hasFlag(ASSAULT_FLAG)) { profile.world.flags.push(ASSAULT_FLAG); saveProfile() }
-    if (NODE_BY_ID[node]!.kind !== 'town' && !assaultNext) profile.world.visits[node] = (profile.world.visits[node] ?? 0) + 1
+    // The Whispering Woods' first entry after the Goblin King opens on the wagon chase (#260), seen once, marked as it begins.
+    chaseNext = !assaultNext && chaseOnEntry(node)
+    if (chaseNext && !hasFlag(CHASE_FLAG)) { profile.world.flags.push(CHASE_FLAG); saveProfile() }
+    if (NODE_BY_ID[node]!.kind !== 'town' && !assaultNext && !chaseNext) profile.world.visits[node] = (profile.world.visits[node] ?? 0) + 1
     const mode = await buildNode(node, (p) => { flow.loadProgress = p })
     enter(node, mode)
   } catch (e) {
@@ -854,8 +891,18 @@ export const travel = async (node: NodeId): Promise<void> => {
     app.setWanted(true)
   } finally {
     assaultNext = false
+    chaseNext = false
     flow.loading = false
   }
+}
+
+/** The wagon chase is over (#260): won (the trader's coins were paid as he handed them over) or skipped. The woods follow at once. */
+export const finishChase = async (how: 'won' | 'skipped'): Promise<void> => {
+  if (flow.loading) return
+  if (!hasFlag(CHASE_FLAG)) profile.world.flags.push(CHASE_FLAG)
+  saveProfile()
+  endScene('chase', how === 'won' ? 'won' : 'left')
+  await travel('woods')
 }
 
 /**
@@ -1106,6 +1153,7 @@ export const finishVisit = async (outcome: 'victory' | 'defeat' | 'retreat'): Pr
   await bankVisit(outcome, node, {
     xp: h.xp, xpBanked: h.xp, levelStart: mode.levelStart, gold: h.gold, goldBanked: mode.bankedGold, kills: h.kills, items: h.items, seconds: mode.sim.time, waves: mode.sim.wave.cleared,
     lost: h.lost, maxHp: h.unit.s.maxHp, invaded: !!mode.setup.invaded, falls: h.falls ?? 0,
+    ...(outcome === 'defeat' && mode.bossRetry ? { bossRetry: mode.bossRetry } : {}),
     chests: mode.sim.chests.length ? { opened: h.chests, total: mode.sim.chests.length } : undefined,
     special: mode.sim.specialOpened, rested: h.rested, killKinds: h.killKinds, herbs: h.herbs, ores: h.ores, pieces: h.pieces,
     // The flasks went in only where they may be drunk (not in a "No potions"
@@ -1224,7 +1272,8 @@ export const bankVisit = async (outcome: 'victory' | 'defeat' | 'retreat', node:
     seconds: h.seconds, firstClear, unlocked, waves: h.waves, chests: h.chests, ...(mastery ? { mastery } : {}), ...(encounter ? { encounter: true } : {}), ...(opening ? { opening: true } : {}),
     ...(arenaNew ? { arenaBest: arenaNew.best, arenaNewBest: arenaNew.isNew, arenaWeek: arenaNew.week } : {}),
     ...(careful > 1 ? { careful: { mult: Math.round(careful * 10) / 10, xp: carefulXp, gold: carefulGold, lostPct: Math.round((h.lost! / h.maxHp!) * 100) } } : {}),
-    ...(sieged ? { siege: sieged } : {})
+    ...(sieged ? { siege: sieged } : {}),
+    ...(outcome === 'defeat' && h.bossRetry ? { bossRetry: h.bossRetry } : {})
   }
   // An ad another placement started may still be up: never open under it.
   await waitForAdGate()
@@ -1483,6 +1532,8 @@ export const retreatVisit = async (): Promise<void> => {
   flow.modal = ''
   // The besieged gate is no visit to bank: back to the map, and the next entry plays it again (#204).
   if (liveZone()?.sim.assault) { endScene('assault', 'left'); openMap(); return }
+  // The wagon chase likewise (#260); it is not offered again.
+  if (liveZone()?.sim.chase) { endScene('chase', 'left'); openMap(); return }
   // The celebration is a film, not a visit: leaving it is skipping it.
   if (liveZone()?.sim.celebrate) { finishCelebration(); return }
   // The descent is a film too: leaving it is skipping it, and the Undercroft follows.
@@ -1501,9 +1552,30 @@ export const retryVisit = async (): Promise<void> => {
   const encounter = flow.encounter
   await adBreak()
   flow.results = null
-  // An encounter is met again as it was.
+  // An encounter is met again as it was; a level is built again as it was (the same layout: what was learned of it still holds).
   if (encounter) await startEncounter(encounter)
-  else await travel(node)
+  else {
+    const z = liveZone()
+    retrySeed = z && z.setup.kind === 'zone' && !z.setup.tutorial ? { node, seed: z.setup.seed } : null
+    await travel(node)
+    retrySeed = null
+  }
+}
+
+/**
+ * "Try Boss again" (#playtest-weakspots #2): a hero who fell at the zone's final boss starts over at its door, not at the zone's
+ * start. The same layout, every other camp beaten, the cart ridden, the potion belt full (`sim/bossCheckpoint.ts`). The same
+ * paced break as Try again runs first.
+ */
+export const retryBoss = async (): Promise<void> => {
+  const node = flow.node
+  const z = liveZone()
+  if (!node || leaving || !flow.results?.bossRetry || !z || z.setup.kind !== 'zone') return
+  await adBreak()
+  flow.results = null
+  retrySeed = { node, seed: z.setup.seed, boss: true }
+  await travel(node)
+  retrySeed = null
 }
 
 /** After a fall: from the result window straight to Sunford's trainers (the way to come back stronger). */
@@ -1636,6 +1708,8 @@ export const talkTo = (npcId: string): void => {
     if (CAMP_TEACHERS.some(t => t.npc === npc.id && !t.teaches)) {
       const k = zone?.sim.units.find(u => u.npc === npc.id)
       if (zone && k) zone.sim.emit({ t: 'bark', unit: k.id, key: CAMP_THANKS })
+      // He opens no lesson window: no lesson is being given (the knight's nudge, #257, waits for a real one).
+      lesson.camp = false
       return
     }
     const chosen = campWalk.npc === npc.id

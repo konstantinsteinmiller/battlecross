@@ -83,7 +83,8 @@ export const VOICE_LINES = MANIFEST.lines.map(l => {
     direction: [LINE_DELIVERY[l.id]?.direction ?? directionOf(l)],
     ...(LINE_DELIVERY[l.id]?.tone ? { tone: LINE_DELIVERY[l.id].tone } : {}),
     ...(LINE_DELIVERY[l.id]?.pause ? { pause: LINE_DELIVERY[l.id].pause } : {}),
-    max: maxOf(l.text),
+    // A line whose delivery takes longer than its words (gasps, a dying breath) carries its own length, in every language.
+    ...(LINE_DELIVERY[l.id]?.max ? { max: LINE_DELIVERY[l.id].max, fixedMax: true } : { max: maxOf(l.text) }),
     text: l.text,
     hash: textHashOf(l),
     ...(l.variantOf ? { variantOf: l.variantOf } : {})
@@ -127,7 +128,7 @@ export const hashFor = (line, lang, shown) => (lang === 'en' ? line.hash : hashT
 
 /** The seconds a line should take at an easy pace, from its words (or characters in Chinese and Japanese). */
 export const maxFor = (line, lang, shown) => {
-  if (lang === 'en') return line.max
+  if (lang === 'en' || line.fixedMax) return line.max
   const n = CJK.has(lang) ? [...shown.replace(/[\s\p{P}]/gu, '')].length / 3.2 : shown.split(/\s+/).filter(Boolean).length / 2.6
   return Math.round((n + 0.8) * 10) / 10
 }

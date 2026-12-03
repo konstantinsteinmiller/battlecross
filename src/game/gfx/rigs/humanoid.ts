@@ -95,6 +95,8 @@ export interface Look {
   /** The leather of the gloves and boots, where an item has a colour of its own (the hero's gear). */
   gloveCol?: string
   bootCol?: string
+  /** A badge on the chest: Sunford's sun, in this colour (the caravan's guards, #254 / #259). */
+  emblem?: string
 }
 
 /** 0 = a weak device, 1 = everybody, 2 = the hero. */
@@ -696,6 +698,17 @@ export const buildHumanoid = (l: Look, detail?: Detail): Rig => {
         b.part('torso', rbox(0.05, 0.2, 0.025, 0.5, 5, 4), tone(l.top, 1.22), { p: [0, 0.24, 0.158 * k], r: [-0.08, 0, 0] })
       }
       break
+    }
+  }
+  if (l.emblem && !skeletal) {
+    // Sunford's sun on the left of the chest (the strap crosses the other side): a disc and eight rays, proud of the coat.
+    const ex = 0.085 * k
+    const ey = 0.265
+    const ez = 0.158 * k
+    b.part('torso', ell(0.048 * k, 0.048, 0.02, 8, 4), l.emblem, { p: [ex, ey, ez], r: [-0.08, 0, 0], outline: false })
+    for (let q = 0; q < 8; q++) {
+      const a = (q / 8) * Math.PI * 2
+      b.part('torso', rcone(0.017, 0.003, 0.04, 0.003, 4), tone(l.emblem, 0.92), { p: [ex + Math.cos(a) * 0.068 * k, ey + Math.sin(a) * 0.068, ez - 0.004], r: [-0.08, 0, a - Math.PI / 2], s: [1, 1, 0.45], outline: false })
     }
   }
   if (l.pauldrons) {

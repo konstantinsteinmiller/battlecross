@@ -29,6 +29,21 @@ describe('the shield-bash lesson', () => {
     expect(hold).toContain('BASH_HOLD_MAX_S')
   })
 
+  it('never freezes for a key that cannot work (#playtest-weakspots #4): a lunge into reach, no stop out of it, and a short hold', () => {
+    const z = src('game/modes/zoneMode.ts')
+    const lunge = Number(z.match(/export const BASH_LUNGE = ([\d.]+)/)![1])
+    const hold = Number(z.match(/export const BASH_HOLD_MAX_S = ([\d.]+)/)![1])
+    // The lunge reaches past melee; the stop lets go within three seconds.
+    expect(lunge).toBeGreaterThan(SKILL_BY_ID[BASH_SKILL]!.range + 2)
+    expect(hold).toBeLessThanOrEqual(3)
+    const begin = z.slice(z.indexOf('private beginBashStop'), z.indexOf('private holdForBash'))
+    expect(begin).toContain('this.bashReach(src)')
+    const held = z.slice(z.indexOf('private holdForBash'), z.indexOf('/** Is the lesson\'s foe within'))
+    // The key lunges first, and an unanswered stop has the hero slam the blow aside himself.
+    expect(held).toContain('this.bashLunge() && castSkill(this.sim, hud.bashSlot, null)')
+    expect(held).toContain('!cast && this.bashHeld > BASH_HOLD_MAX_S && this.bashLunge()) castSkill')
+  })
+
   it('lights the skill\'s button and says it in every locale', () => {
     expect(src('components/hud/SkillBar.vue')).toContain('data-bash-spot')
     const dir = resolve(__dirname, '../../src/i18n/locales')

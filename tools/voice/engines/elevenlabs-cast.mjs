@@ -76,3 +76,57 @@ DE_VOICES.Susi = 'v3V1d2rk6528UrLKRuy8' // woman, effortless, confident
 
 /** Which speakers are voiced first when the credits run out (the tutorial path before the late game). */
 export const DE_FIRST = ['chronicler', 'scoutWren', 'elderMara', 'banditChief', 'captainHale', 'hero', 'heroine']
+
+/**
+ * A speaker's own voice in every language (#257): one native library voice per language, picked for the same man from his card
+ * (`src/game/audio/voiceCards.ts`), added to the account's "My voices" under "Ser Aldric <lang> - <library name>". It wins over
+ * DE_CAST, so `voice:gen --engine elevenlabs --lang <code>` reaches every language for these speakers.
+ * Ser Aldric, the Aegis knight: a firm, resonant baritone in his forties, warm and steady.
+ */
+export const LANG_CAST = {
+  trainerAegis: {
+    en: { name: 'Clyde - Full, Diplomatic and Inviting', id: 'wyWA56cQNU2KqUW4eCsI' }, // British, deep
+    de: { name: 'Anton - Formal and Strong', id: 'Ay1WwRHxUsu3hEeAp8JZ' }, // his German voice of #219 (DE_CAST)
+    fr: { name: 'François Louis - Deep, Warm and Poised', id: 'UBXZKOKbt62aLQHhc1Jm' },
+    es: { name: 'Jaime - Confident, Clear and Warm', id: '43h7ymOnaaYdWr3dRbsS' }, // Castilian
+    ru: { name: 'Nester Surovy - Gravely yet Refined', id: 'pM78bgjPVk0JXtaEnFoj' }, // a seasoned commander's calm
+    ja: { name: 'Takashi - Calm Narrator', id: 'ok4ERsdqy0XfV8XdOi3U' }, // Kanto, deep and mature
+    pt: { name: 'Cassio Cruz - Confident and Direct', id: 'TY3h8ANhQUsJaa0Bga5F' }, // Brazilian, deep
+    zh: { name: 'Haoran - Deep, Calm and Steady', id: 'pU9NaAwkoR3v0Mrg3uKz' } // Beijing Mandarin
+  },
+  // Weapony Landfill (#256): a cheerful, quirky trader. A road NPC of the first visit, so his lines are core: every language.
+  weaponyLandfill: {
+    en: { name: 'Wilf - Cheerful, Quirky & Northern', id: 'yZ3w1DL4ZAxIdOscv2t8' }, // British, a game character voice
+    de: { name: 'Holger - Friendly & Folksy', id: 'Cx9eG8CNCDtCPeLiemtm' }, // rural, lightly raspy
+    fr: { name: 'Julien - Dynamic, Cheerful and Bright', id: 'papd083UqIoSWdSkh3fG' },
+    es: { name: 'César Barona - Cheerful and Friendly', id: 'BALkepjFtWPcKCNjSuK0' },
+    ru: { name: 'Alexey - Character', id: 'gRp20jh5cr1dR3Lhhapi' },
+    ja: { name: 'Mitsuwo - Cheerful, Natural and Clear', id: 'zdWu2I1sJrZsmxJG5rie' },
+    pt: { name: 'Mário - Excited, Constant and Cheerful', id: 'YU8EsJtXFMyKMxYtheDk' },
+    zh: { name: 'Zicai - Expressive, Warm and Friendly', id: 'DVE92KG0Yd4X7RoMqy8J' } // standard Mandarin, sitcom timing
+  },
+  // The robbed caravan's dying guard (#255): a rough, worn voice of about forty, raspy by nature, so his last words can be choked
+  // and gasping (his line is read by Eleven v3 with its breath tags: `SAY` in tools/voice/collect.mjs).
+  caravanGuard: {
+    en: { name: 'Grizzled Man - Raspy, Natural Narrator', id: 'dEKbODj1fSHsx7xQNNLa' }, // British
+    de: { name: 'Commander Blake', id: 'Z2yQ1EdlDmcIgh9Pn4Lw' }, // a battle-worn soldier, with pain reactions
+    fr: { name: 'Michel - Trustworthy and Wise', id: 'L8phDrTxRtCrTSWMqqk2' }, // raspy
+    es: { name: 'Óscar - Raspy and Relaxed', id: 'vKrijaqLdcKyhGkrmwQM' }, // Castilian
+    ru: { name: 'Arty Grumson - Raspy and Calm', id: '2Zst4rvX5S2nMbiauLDN' }, // Moscow
+    ja: { name: 'Shimura - Husky voice', id: '3U6tYxUqUpcplL5Qep78' }, // Kanto, slightly hoarse
+    pt: { name: 'Cambero', id: 'u4nnk7CtuMd84PLhiRN9' }, // Brazilian, forty-odd
+    zh: { name: 'Alvinluo - Casual', id: 'wANHrjUjSeu6xPACDSus' } // Mandarin, husky
+  },
+  // The travelling trader of the wagon chase (#260): a weathered, slightly raspy man of about sixty who can yell in fear and thank
+  // warmly. Added to "My voices" as "Woods Trader <lang> - <library name>". His two lines are barks of the road: core, every language.
+  woodsTrader: {
+    en: { name: 'Gerald - Exciting Older Character', id: 'fGIZlgPQ75MMlvQ6WxgY' }, // British, raspy and colourful
+    de: { name: 'Gregory Grumble - Old Lovable Bedtime Bear', id: '8TMmdpPgqHKvDOGYP2lN' }, // gruff but warm, gravelly
+    fr: { name: 'Benoît - Gravelly and Assured', id: 'Om0Rk6FnvoV02akbMPq4' },
+    es: { name: 'Lalo - Husky Grandpa Character', id: 'w1rsvPqUG3rlqfR8qlTU' }, // Peruvian, warm and hoarse
+    ru: { name: 'Alexei - Gravelly, Measured', id: 'AcvYIdxAokX5Ipfbi2t0' },
+    ja: { name: 'Makoto - Calm 60s Japanese', id: 'C6EwdDpfpjUWhKn1xeaG' }, // Kansai: the merchants' own accent
+    pt: { name: 'Manoel Lopes', id: 'zoe2cQFqDDW4DteHDEWI' }, // Brazilian, elderly and warm
+    zh: { name: 'Martin Li - Raspy, Serious and Deep', id: 'WuLq5z7nEcrhppO0ZQJw' }
+  }
+}

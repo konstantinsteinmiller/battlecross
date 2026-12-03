@@ -35,7 +35,7 @@ const ENTRY_MIN = 7
 const SPEED = 3.6
 /** The walk is given up (she is simply there) after this long. */
 const WALK_MAX = 14
-/** A hero this far from her has walked on: the cue lets go of him. */
+/** (Before #playtest-weakspots #3 a hero this far from her had walked on and lost the cue; the cue now waits for him.) */
 export const MENTOR_LEFT = 26
 /** The shadow-violet of her class (the puffs). */
 const COLOR = '#9c7bff'
@@ -195,8 +195,9 @@ export const stepMentor = (sim: Sim, dt: number): MentorBeat | null => {
 
   if (!u) return null
   s.t += dt
-  // The hero walked on: the next pack woke, or he is a long way off.
-  if (!s.left && (sim.groups[1]?.awake || Math.hypot(hero.x - u.x, hero.z - u.z) > MENTOR_LEFT)) s.left = true
+  // The hero is in the next fight: the cue steps aside for it, and comes back once that pack is down (#playtest-weakspots #3: walking
+  // past her never loses the goal; "Talk to a trainer" stays until she has been spoken to).
+  s.left = !!sim.groups[1]?.awake && !sim.groups[1]?.cleared
 
   if (s.beat === 'walk') {
     u.anim = 'walk'

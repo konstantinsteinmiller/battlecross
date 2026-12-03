@@ -1,5 +1,6 @@
 import { CAR_PITCH, LANE_OFFS, OBSTACLE_AT, RUN_UP, SEGMENTS, SEG_LEN, XOVER_LEN, BRAKE_LEN } from '../data/undercroft'
-import { CART_END_Z, CART_START_Z, LANE_X } from './undercroftMap'
+import { CART_END_Z, CART_START_Z, LANE_X, ROOMS } from './undercroftMap'
+import { CELL } from './grid'
 
 /**
  * ─── The mine track (roadmap #EXT-1) ────────────────────────────────────────
@@ -15,6 +16,26 @@ export const TRAIN_Z = CART_START_Z - 9
 export const xoverStart = (k: number): number => TRAIN_Z - RUN_UP - k * SEG_LEN
 export const xoverEnd = (k: number): number => xoverStart(k) - XOVER_LEN
 export const stretchZ = (k: number): number => xoverEnd(k) - OBSTACLE_AT
+/**
+ * The robbed caravans' loot, stacked beside the rails (#254): a bay in the wall's margin of each stretch between the crossovers,
+ * level with the stretch's obstacles, west and east in turn; its contents (`kind`) are the caravan it was taken from, the last
+ * (the nearest the stash) the one robbed on the road above. `x` is the bay's middle, `side` -1 west, +1 east; it runs 4.4 m
+ * along the wall. The lanes' outer rails stay a metre clear.
+ */
+export const LOOT_KINDS = ['spice', 'cheese', 'coal', 'wheel', 'grain', 'guards'] as const
+export type LootKind = typeof LOOT_KINDS[number]
+export const BAY_LEN = 4.4
+export const LOOT_BAYS: ReadonlyArray<{ x: number; z: number; side: number; kind: LootKind }> = LOOT_KINDS.map((kind, k) => {
+  const side = k % 2 ? 1 : -1
+  return { x: side < 0 ? ROOMS.cart.i0 * CELL + 0.85 : (ROOMS.cart.i1 + 1) * CELL - 0.85, z: stretchZ(k), side, kind }
+})
+/** A bay's spot `w` metres out from the wall's foot and `l` along the rails (the renderer lays its loot by it). */
+export const bayAt = (b: { x: number; z: number; side: number }, w: number, l: number): { x: number; z: number } => ({ x: b.x + b.side * (0.55 - w), z: b.z + l })
+/** Each bay's purse (#254, lootable): at its front corner toward the rails, its south end (the end the train meets first). */
+export const BAY_PURSE_W = 1.75
+export const BAY_PURSE_L = 1.6
+export const bayPurse = (b: { x: number; z: number; side: number }): { x: number; z: number } => bayAt(b, BAY_PURSE_W, BAY_PURSE_L)
+
 /** Where the cart stops, and where the brakes begin. */
 export const STOP_Z = CART_END_Z + 2.5
 export const BRAKE_Z = CART_END_Z + BRAKE_LEN

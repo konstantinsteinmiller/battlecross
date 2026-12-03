@@ -20,6 +20,9 @@ import { populateOres } from './ores'
 import { populateCage } from './cages'
 import { populateRebels } from './rebels'
 import { populateCamp } from './camp'
+import { populateFallen } from './fallen'
+import { populateDig } from './digging'
+import { populateRoadStory } from './roadStory'
 import { spawnCaravan, stepCaravan } from './caravan'
 import { populateInvasion, stepInvasion } from './invasion'
 import { HASTE, SWARM_COUNT, SWARM_HP } from '../arenaWeek'
@@ -62,6 +65,7 @@ const ELITE_EVERY = 3
 const ladderPurse = (sim: Sim, full: boolean): number => Math.round((20 + sim.level * 14) * (full ? 2.5 : 1))
 
 import { layTricks } from './tricks'
+import { armRide } from './hollowsRide'
 import { rollMimics } from './mimic'
 
 export const applyPlan = (sim: Sim, plan: ZonePlan): void => {
@@ -96,6 +100,8 @@ export const populateZone = (sim: Sim, plan: ZonePlan, zone: ZoneId, owned: Iter
       const d = leader ? 0 : Math.min(p.r * 0.55, 1.6 + sim.rng() * 2.2)
       const u = spawnEnemy(sim, kind, p.x + Math.cos(a) * d, p.z + Math.sin(a) * d - (leader ? p.r * 0.2 : 0), gi)
       if (!u) return
+      // The caravan guard who went over to the raiders (#259): a bandit in his old coat.
+      if (p.turncoat === k) u.variant = 'turncoat'
       // Facing the way the hero will come from, or into the fire.
       u.facing = fire ? Math.atan2(fire.x - u.x, fire.z - u.z) : 0
       group.members.push(u.id)
@@ -116,6 +122,12 @@ export const populateZone = (sim: Sim, plan: ZonePlan, zone: ZoneId, owned: Iter
   // The stretched first level's long road: its purse and its cart.
   sim.purses = (plan.purses ?? []).map(p => ({ ...p, taken: false }))
   sim.cart = cartOf(plan.cart)
+  // The robbed caravan's guards on that road (#255): two dead, one dying by the first chest.
+  populateFallen(sim, plan.fallen)
+  populateDig(sim, plan.dig)
+  populateRoadStory(sim, plan.story)
+  // The Hollows' cart run up to the King's hall: the cart waits at the foot of its tunnel.
+  sim.ride = armRide(plan.ride, sim.grid)
   // The trail of webs to the Brood Mother's arena (#241): ground that holds whoever walks on it, as the war web does, but lightly.
   for (const w of plan.webs ?? []) {
     sim.fields.push({

@@ -103,7 +103,7 @@
           | {{ t('hud.rollStop') }}
           span.roll-spot__keys(v-if="hud.device === 'mouse'")
             KeyCap.roll-spot__key(:code="rollCode")
-            span.roll-spot__name {{ t('hud.rollStopKey') }}
+            span.roll-spot__name(v-if="boundCode(rollCode) === 'Space'") {{ t('hud.rollStopKey') }}
     //- The shield-bash stop's lightbox: a hole over the stun skill's button, what to do, and the key to press.
     Teleport(to="body")
       div.potion-spot(v-if="hud.bashStop && bashSpot" data-bash-spot aria-hidden="true")
@@ -195,7 +195,7 @@ import { addHudTicker, hud, hudLive } from '@/game/state/hud'
 import { ACTIVE_SLOTS, SKILL_BY_ID, type SkillDef } from '@/game/data/skills'
 import { input } from '@/game/boot'
 import { touchFirst } from '@/game/engine/input'
-import { DEFAULT_BINDINGS } from '@/game/engine/keyBindings'
+import { DEFAULT_BINDINGS, boundCode } from '@/game/engine/keyBindings'
 import { sceneQuality } from '@/game/engine/quality'
 import FSocket from '@/components/atoms/FSocket.vue'
 import GameIcon from '@/components/icons/GameIcon.vue'

@@ -1,5 +1,6 @@
 import type { Unit } from './types'
 import { SIDE_GROUP, type BranchState, type Sim } from './world'
+import { rideStation } from './hollowsRide'
 
 /**
  * ─── The zone as a graph, for whoever guides the player (roadmap #70) ────────
@@ -22,6 +23,8 @@ export interface Objective {
   group?: number
   /** The chest to open (`chest`). */
   chest?: number
+  /** The way to the pack runs through the Hollows' cart: this is where it waits (`hollowsRide.ts`). */
+  cart?: boolean
 }
 
 const NONE: Objective = { kind: 'none', x: 0, z: 0 }
@@ -40,6 +43,9 @@ export const nextObjective = (sim: Sim, hero: Unit = sim.hero.unit): Objective =
   }
   const g = sim.groups.find(x => !x.cleared)
   if (!g) return NONE
+  // The Hollows' King is reached by the cart up the tunnel: while it waits and the hero has not passed it, the way leads to the cart.
+  const cart = g.finale ? rideStation(sim) : null
+  if (cart && Math.hypot(hero.x - g.x, hero.z - g.z) > Math.hypot(cart.x - g.x, cart.z - g.z) - 2) return { kind: 'boss', x: cart.x, z: cart.z, group: g.id, cart: true }
   return { kind: g.finale && g.boss ? 'boss' : 'pack', x: g.x, z: g.z, group: g.id }
 }
 

@@ -252,6 +252,10 @@ export default {
     continue: 'Fortsätt'
   },
   hud: {
+    equipHint: "Ta på dig din nya utrustning: väskan öppnas här!",
+    equipHintLater: "Din nya utrustning passar från nivå {level}: väskan öppnas här!",
+    camps: { hollows: "Goblinläger", any: "Fiendeläger" },
+    bagKey: "eller tryck {key}",
     level: 'Nv {n}',
     health: 'Hälsa {n} av {max}',
     mana: 'Mana {n} av {max}',
@@ -357,6 +361,8 @@ export default {
     chi: 'Chi'
   },
   toast: {
+    bossJoins: "{boss} ansluter till striden!",
+    bossPhase: "{boss} blir vildare! Fas {n}",
     cageLocked: 'Låst. Nyckeln måste finnas någonstans här.',
     cageKey: 'En nyckel! Den måste öppna buren.',
     gateKey: 'En silvernyckel! Den måste öppna porten.',
@@ -468,8 +474,16 @@ export default {
   },
   wanted: { title: "Efterlyst" },
   tricks: { pot: "Kockens gryta läker gänget. Tysta kocken först!", lever: "En spak! Dra i den så rullar stenblocken ner över gänget.", gallery: "Slungare på ställningen, utom räckhåll! Kapa repstolpen så faller de ner." },
-  under: { goal: { corridor: "Följ tunneln och tänd eldskålarna.", ride: "Kliv upp i den främsta vagnen och tryck på Åk!", cart: "Håll i dig! Luta dig åt vänster eller höger för att välja spår vid nästa växel, och hoppa över tunnor och hål.", stash: "Smugglarnas gömställe. Se upp för tryckplattan!", thieves: "Tjuvar! De vill ha tillbaka sitt gömställe. Slå tillbaka dem!", warden: "Borrmullvaden! Undvik borrarna, håll dig ur stenburen och slå när den kommer upp.", done: "Vägen ut är öppen." }, ride: "Åk", toast: { drop: "Burens golv ger vika: en andra lucka!", purse: "Smugglarnas pung: +{gold} guld", out: "Tunneln kommer upp under smedjan i Sunford." } },
+  under: { hop: "Hoppa", hopStop: "En tunna framför! Hoppa över den!", goal: { corridor: "Följ tunneln och tänd eldskålarna.", ride: "Kliv upp i den främsta vagnen och tryck på Åk!", cart: "Håll i dig! Luta dig åt vänster eller höger för att välja spår vid nästa växel, och hoppa över tunnor och hål.", stash: "Smugglarnas gömställe. Se upp för tryckplattan!", thieves: "Tjuvar! De vill ha tillbaka sitt gömställe. Slå tillbaka dem!", warden: "Borrmullvaden! Undvik borrarna, håll dig ur stenburen och slå när den kommer upp.", done: "Vägen ut är öppen." }, ride: "Åk", toast: { drop: "Burens golv ger vika: en andra lucka!", purse: "Smugglarnas pung: +{gold} guld", out: "Tunneln kommer upp under smedjan i Sunford." } },
   tusker: { hint: "Locka Tuskers anfall in i en murken pelare!", crash: "Taket störtar ner över kungen!" },
+  chase: {
+    title: "Banditer på vägen!",
+    later: "…senare",
+    mule: "Mula",
+    foes: "{n} av {total} banditer nedslagna",
+    hint: { tap: "Klicka på en bandit för att skjuta!", tapTouch: "Tryck på en bandit för att skjuta!", next: "Klicka på nästa bandit!", nextTouch: "Tryck på nästa bandit!", ground: "Mulan har fallit! Slå tillbaka dem!" },
+    toast: { reward: "Handlarens tack: {gold} guld", mule: "Banditerna slog ner mulan!" }
+  },
   assault: {
     title: 'Belägringen av Grottornas port',
     skipCut: 'Hoppa över scenen',
@@ -509,6 +523,7 @@ export default {
   },
 
   goal: {
+    camp: { hollows: "Besegra nästa goblinläger", any: "Besegra nästa fiendeläger" },
     dummy: 'Slå ner övningsdockan',
     clear: 'Rensa {place}',
     boss: 'Besegra {foe}',
@@ -651,7 +666,7 @@ export default {
       bay: 'Handlarnas vik'
     },
     walkTouch: 'Tryck på kartan för att gå dit, eller styr med spaken',
-    walkMouse: 'Klicka på kartan för att gå dit, eller styr med WASD'
+    walkMouse: 'Klicka på kartan för att gå dit, eller styr med {keys}'
   },
   encounter: {
     kicker: 'På vägen',
@@ -3864,6 +3879,7 @@ export default {
     herbCount: '{plant}: {n}'
   },
   shop: {
+    sale: "{pct} % rabatt på allt!",
     buy: 'Köp',
     sell: 'Sälj',
     owned: 'Ägs',
@@ -3932,6 +3948,9 @@ export default {
     circle: 'Eterns cirkel'
   },
   npc: {
+    weaponyLandfill: { name: "Weapony Landfill", talk: "Bara magiska vapen, fyrtio procent rabatt. Vättarna använde dem ändå inte." },
+    caravanGuard: { name: "Karavanvakt" },
+    woodsTrader: { name: "Kringresande handlare" },
     'mysteriousWanderer': { 'name': "Mystisk vandrare" },
     'fairPip': { 'name': "Pip" },
     'fairBess': { 'name': "Gamla Bess" },
@@ -4932,6 +4951,7 @@ export default {
         '1': 'Har inte sett dig förut. Är du den som röjde vägen?',
         '2': 'Bram. Jag sköter smedjan. Behöver du ett blad, kom till mig.'
       },
+      tunnel: { '1': "En tunnel under min smedja? Jag trodde att knackandet var min blåsbälg." },
       kingDead: {
         '1': 'Jag hörde att Goblinkungen är död. Jag kommer inte sakna honom.'
       },
@@ -5253,6 +5273,13 @@ export default {
       bye: {
         '1': 'Ta hand om dig där ute.'
       }
+    },
+    weaponyLandfill: {
+      hello: { '1': "Nämen, hej där! Weapony Landfill, traktens bästa skrothandlare.", '2': "Bara magiska vapen, ett för varje sätt att slåss, och en sköld. Allt fyrtio procent billigare!" },
+      again: { '1': "Tillbaka igen? Fortfarande fyrtio procent rabatt, fortfarande allt magiskt." },
+      trade: { '1': "Välj fritt. Fyrtio procent av, inget prutande." },
+      shopBack: { '1': "Bra val! Ta på dig det nu. I väskan gör det ingen nytta." },
+      bye: { '1': "Akta dig för vättarna. Det mesta här var deras en gång." }
     },
     goblinTrader: {
       hello: {
@@ -6312,10 +6339,12 @@ export default {
       }
     },
     bark: {
+      caravanGuard: { raiders: { 1: "Plundrare… norrut…" } },
+      woodsTrader: { hopOn: { 1: "Banditer, hoppa upp!" }, thanks: { 1: "Du räddade mitt liv, min vagn och min mula! Här, det är allt jag har på mig." } },
       hero: { cage: { 1: 'Är det någon som skriker på hjälp?' }, hunt: { 1: 'Någon annan jagar också det odjuret.' }, levelUp: { 1: 'Jag blev starkare!' }, king: { 1: "Goblinkungen måste gömma sig här någonstans!" }, gnomes: { 1: "Kanske kan jag hjälpa några av de upproriska gnomerna." }, introLeave: { 1: "Lämna mig ifred!" }, introHit: { 1: "Aaargh!" } },
-      trainerPyro: { help: { 1: 'Hjälp, någon!' }, clean: { 1: "Inte en skråma! Skrytmåns." } },
-      sbMasterSoulwarden: { help: { 1: 'Vi blev kidnappade!' }, hit: { 1: "Aj! Se upp för tunnorna!" } },
-      sbMasterIronmonk: { help: { 1: 'Monster! Hjälp!' }, cart: { 1: "Håll i dig!" } },
+      trainerPyro: { help: { 1: 'Hjälp, någon!' }, clean: { 1: "Inte en skråma! Skrytmåns." }, tally: { 1: "Räknestreck. De har räknat karavaner." }, crown: { 1: "En krona! Så banditerna lyder under Goblinkungen." } },
+      sbMasterSoulwarden: { help: { 1: 'Vi blev kidnappade!' }, hit: { 1: "Aj! Se upp för tunnorna!" }, trapdoor: { 1: "En fallucka under en vagn. Så det var så de fångade oss." } },
+      sbMasterIronmonk: { help: { 1: 'Monster! Hjälp!' }, cart: { 1: "Håll i dig!" }, hoard: { 1: "Allt de stjäl hamnar här nere." } },
       sbMasterAether: { fight: { 1: 'Slåss mot mig, Mardröm!' } },
       sbMasterBeastcaller: { introHelp: { 1: "Oroa dig inte, bonde, jag ska besegra det här monstret!" }, introSure: { 1: "Var lugn!" } },
       sphinx: {
@@ -6392,7 +6421,8 @@ export default {
         },
         road: { '1': 'Du hittade oss! Demonerna fångade oss på vägen till Sunford. Vi beger oss till Bastionsvadet: hitta oss i fortet.' },
         next: { '1': 'Mara i Sunford belönar dig för att du räddade oss. Goblinkungen måste också stoppas. Valet är ditt.' },
-        wanted: { 1: "Titta, en dusör på Goblinkungen! Den som fäller honom behåller hans skatt." }, under: { 1: "Vi går inte utan lyktbäraren. Kom!" }, won: { 1: "Sunford ligger rakt ovanför oss. Bra jobbat, hjälte!" }
+        wanted: { 1: "Titta, en dusör på Goblinkungen! Den som fäller honom behåller hans skatt." }, under: { 1: "Vi går inte utan lyktbäraren. Kom!" }, fear: { 1: "Den där har de skrapat bort. Vad det än är, så fruktar de det." }, won: { 1: "Sunford ligger rakt ovanför oss. Bra jobbat, hjälte!" },
+        learn: { 1: "Kom igen, lär dig din gratis färdighet hos någon av oss. Sedan kan vi gå vidare." }, leave: { 1: "Låt oss lämna den här platsen!" }
       },
       sfShadow: {
         road: { '1': 'Det var på tiden att någon kom. Vi drar till Bastionsvadet. Leta efter oss i fortet.' }
@@ -7731,6 +7761,7 @@ export default {
     hydraSpawn: 'Hydraavkomma'
   },
   results: {
+    retryBoss: "Försök med bossen igen",
     trainer: 'Besök en lärare',
     spend: 'Använd poäng ({n})',
     careful: 'Försiktig seger ×{mult}',

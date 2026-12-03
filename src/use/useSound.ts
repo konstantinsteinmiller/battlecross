@@ -46,11 +46,14 @@ const bossAwake = ref(false)
  * skipped, see `stopIntroMusic`) until the game names the next place.
  */
 const introCue = ref(false)
+/** The wagon chase at the Whispering Woods is on (#260): its own music over the place's. */
+const chaseOn = ref(false)
 const synthTrack = (): TrackId => {
   const { userMusicTrack } = useUser()
   // "Calm" option: the town theme everywhere, a boss fight and the intro included.
   if (userMusicTrack.value === 'cozy') return 'town'
   if (introCue.value) return 'introFight'
+  if (chaseOn.value) return 'chase'
   return bossAwake.value ? 'boss' : gameTrack.value
 }
 /** Start the game's music (sets the play intent). Safe to call repeatedly. */
@@ -64,10 +67,11 @@ export const startGameMusic = (): void => {
  * place the intro was played over.
  */
 export const setMusicTrack = (id: TrackId): void => {
-  if (gameTrack.value === id && !bossAwake.value && !introCue.value) return
+  if (gameTrack.value === id && !bossAwake.value && !introCue.value && !chaseOn.value) return
   gameTrack.value = id
   bossAwake.value = false
   introCue.value = false
+  chaseOn.value = false
   if (scene) { scene = null; setCueClock(null) }
   retrackSynth?.()
 }
@@ -159,6 +163,16 @@ export const setBossMusic = (on: boolean): void => {
   bossAwake.value = on
   retrackSynth?.()
 }
+/**
+ * The wagon chase's music on / off (#260): on while the bandits are after the hero, off once they are beaten (or he skipped). Like
+ * `setBossMusic` it changes WHICH track is wanted, never whether music plays; safe to call every frame.
+ */
+export const setChaseMusic = (on: boolean): void => {
+  if (chaseOn.value === on) return
+  chaseOn.value = on
+  retrackSynth?.()
+}
+
 /** Whether the boss theme is the wanted track (it may still be gated silent). */
 export const isBossMusic = (): boolean => bossAwake.value
 

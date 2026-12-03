@@ -252,6 +252,10 @@ export default {
     continue: 'Continua'
   },
   hud: {
+    equipHint: "Posa't l'equip nou: la bossa s'obre aquí!",
+    equipHintLater: "El teu equip nou es porta des del nivell {level}: la bossa s'obre aquí!",
+    camps: { hollows: "Campaments de gòblins", any: "Campaments enemics" },
+    bagKey: "o prem {key}",
     level: 'Nv. {n}',
     health: 'Salut {n} de {max}',
     mana: 'Manà {n} de {max}',
@@ -357,6 +361,8 @@ export default {
     chi: 'Chi'
   },
   toast: {
+    bossJoins: "{boss} s’uneix a la lluita!",
+    bossPhase: "{boss} es torna més ferotge! Fase {n}",
     cageLocked: 'Tancada amb clau. La clau ha de ser en algun lloc d’aquí.',
     cageKey: 'Una clau! Deu obrir la gàbia.',
     gateKey: 'Una clau de plata! Deu obrir la porta.',
@@ -469,8 +475,16 @@ export default {
   },
   wanted: { title: "Es busca" },
   tricks: { pot: "L’olla del cuiner cura la colla. Fes callar primer el cuiner!", lever: "Una palanca! Tira-hi per fer rodar els pedrusquets sobre la colla.", gallery: "Fonyadors a la bastida, fora d’abast! Talla la corda del pal per fer-los caure." },
-  under: { goal: { corridor: "Segueix el túnel i encén els braser.", ride: "Puja al vagó del davant i prem «Pujar»!", cart: "Agafa’t fort! Inclina’t a l’esquerra o a la dreta per triar via a la propera agulla, i salta barrils i buits.", stash: "L'amagatall dels contrabandistes. Compte amb la placa de pressió!", thieves: "Lladres! Volen recuperar el seu amagatall. Rebutja’ls!", warden: "El talp perforador! Esquiva els seus trepants, evita la gàbia de pedra i colpeja quan surti.", done: "La sortida és oberta." }, ride: "Pujar", toast: { drop: "El terra de la gàbia cedeix: una segona trapa!", purse: "La bossa dels contrabandistes: +{gold} d'or", out: "El túnel surt sota la farreria de Sunford." } },
+  under: { hop: "Salta", hopStop: "Un barril al davant! Salta per sobre!", goal: { corridor: "Segueix el túnel i encén els braser.", ride: "Puja al vagó del davant i prem «Pujar»!", cart: "Agafa’t fort! Inclina’t a l’esquerra o a la dreta per triar via a la propera agulla, i salta barrils i buits.", stash: "L'amagatall dels contrabandistes. Compte amb la placa de pressió!", thieves: "Lladres! Volen recuperar el seu amagatall. Rebutja’ls!", warden: "El talp perforador! Esquiva els seus trepants, evita la gàbia de pedra i colpeja quan surti.", done: "La sortida és oberta." }, ride: "Pujar", toast: { drop: "El terra de la gàbia cedeix: una segona trapa!", purse: "La bossa dels contrabandistes: +{gold} d'or", out: "El túnel surt sota la farreria de Sunford." } },
   tusker: { hint: "Atrau la càrrega de Tusker cap a un pilar podrit!", crash: "El sostre s’enfonsa sobre el Rei!" },
+  chase: {
+    title: "Bandits al camí!",
+    later: "…més tard",
+    mule: "Mula",
+    foes: "{n} de {total} bandits abatuts",
+    hint: { tap: "Fes clic en un bandit per disparar!", tapTouch: "Toca un bandit per disparar!", next: "Fes clic en el següent bandit!", nextTouch: "Toca el següent bandit!", ground: "La mula ha caigut! Fes-los fora!" },
+    toast: { reward: "L'agraïment del mercader: {gold} d'or", mule: "Els bandits han abatut la mula!" }
+  },
   assault: {
     title: 'Setge de la porta dels Caus',
     skipCut: 'Salta l\'escena',
@@ -510,6 +524,7 @@ export default {
   },
 
   goal: {
+    camp: { hollows: "Venç el següent campament de gòblins", any: "Venç el següent campament enemic" },
     dummy: 'Tomba el maniquí d’entrenament',
     clear: 'Neteja {place}',
     boss: 'Derrota {foe}',
@@ -652,7 +667,7 @@ export default {
       bay: 'Badia dels Mercaders'
     },
     walkTouch: 'Toca el mapa per caminar-hi, o guia amb la palanca',
-    walkMouse: 'Fes clic al mapa per caminar-hi, o guia amb WASD'
+    walkMouse: 'Fes clic al mapa per caminar-hi, o guia amb {keys}'
   },
   encounter: {
     kicker: 'Pel camí',
@@ -3865,6 +3880,7 @@ export default {
     herbCount: '{plant}: {n}'
   },
   shop: {
+    sale: "{pct} % de descompte en tot!",
     buy: 'Compra',
     sell: 'Ven',
     owned: 'Ja el tens',
@@ -3933,6 +3949,9 @@ export default {
     circle: 'El Cercle de l’Èter'
   },
   npc: {
+    weaponyLandfill: { name: "Weapony Landfill", talk: "Només armes màgiques, amb un quaranta per cent de descompte. Els follets ja no les feien servir." },
+    caravanGuard: { name: "Guàrdia de la caravana" },
+    woodsTrader: { name: "Mercader ambulant" },
     'mysteriousWanderer': { 'name': "Rodamón misteriós" },
     'fairPip': { 'name': "Pip" },
     'fairBess': { 'name': "La vella Bess" },
@@ -4947,6 +4966,7 @@ export default {
         '1': 'Mai no t’havia vist. Ets tu qui ha netejat el camí?',
         '2': 'Bram. La farga és meva. Si necessites una fulla, vine a mi.'
       },
+      tunnel: { '1': "Un túnel sota la meva farga? Em pensava que aquells cops eren la manxa." },
       kingDead: {
         '1': 'He sentit que el Rei Gòblin és mort. No diré que el trobi a faltar.'
       },
@@ -5276,6 +5296,13 @@ export default {
       bye: {
         '1': 'Cuida’t allà fora.'
       }
+    },
+    weaponyLandfill: {
+      hello: { '1': "Vaja, hola! Weapony Landfill, el millor ferroveller de la contrada.", '2': "Només armes màgiques, una per a cada manera de lluitar, i un escut. Tot amb un quaranta per cent de descompte!" },
+      again: { '1': "Tornes a ser aquí? Encara quaranta per cent menys, encara tot màgic." },
+      trade: { '1': "Tria. Quaranta menys, sense regatejar." },
+      shopBack: { '1': "Bona tria! Ara posa-t'ho. A la bossa no serveix de res." },
+      bye: { '1': "Compte amb els follets. Gairebé tot el que venc era seu." }
     },
     goblinTrader: {
       hello: {
@@ -6359,10 +6386,12 @@ export default {
       }
     },
     bark: {
+      caravanGuard: { raiders: { 1: "Saquejadors… al nord…" } },
+      woodsTrader: { hopOn: { 1: "Bandits, puja!" }, thanks: { 1: "M'has salvat la vida, el carro i la mula! Té, és tot el que porto a sobre." } },
       hero: { cage: { 1: 'Algú crida demanant ajuda?' }, hunt: { 1: 'Algú altre també caça aquesta bèstia.' }, levelUp: { 1: "M'he fet més fort!" }, king: { 1: "El Rei Goblin deu estar amagat per aquí!" }, gnomes: { 1: "Potser puc ajudar alguns dels gnoms rebels." }, introLeave: { 1: "Deixa'm en pau!" }, introHit: { 1: "Aaargh!" } },
-      trainerPyro: { help: { 1: 'Ajuda, algú!' }, clean: { 1: "Ni una rascada! Presumit." } },
-      sbMasterSoulwarden: { help: { 1: 'Ens han segrestat!' }, hit: { 1: "Ai! Compte amb els barrils!" } },
-      sbMasterIronmonk: { help: { 1: 'Monstres! Ajuda!' }, cart: { 1: "Agafa't fort!" } },
+      trainerPyro: { help: { 1: 'Ajuda, algú!' }, clean: { 1: "Ni una rascada! Presumit." }, tally: { 1: "Marques de recompte. Han estat comptant caravanes." }, crown: { 1: "Una corona! Així que els bandits obeeixen el Rei Gòblin." } },
+      sbMasterSoulwarden: { help: { 1: 'Ens han segrestat!' }, hit: { 1: "Ai! Compte amb els barrils!" }, trapdoor: { 1: "Una trapa sota un carro. Així és com ens van atrapar." } },
+      sbMasterIronmonk: { help: { 1: 'Monstres! Ajuda!' }, cart: { 1: "Agafa't fort!" }, hoard: { 1: "Tot el que roben acaba aquí baix." } },
       sbMasterAether: { fight: { 1: 'Lluita amb mi, Malson!' } },
       sbMasterBeastcaller: { introHelp: { 1: "No et preocupis, pagès, derrotaré aquest monstre!" }, introSure: { 1: "Pots estar-ne segur!" } },
       sphinx: {
@@ -6439,7 +6468,8 @@ export default {
         },
         road: { '1': 'Ens has trobat! Els dimonis ens van atrapar al camí de Sunford. Anirem al Gual del Bastió: busca’ns al fort.' },
         next: { '1': 'La Mara, a Sunford, et recompensarà per salvar-nos. Cal aturar també el Rei Gòblin. Tu tries.' },
-        wanted: { 1: "Mira, una recompensa pel Rei Goblin! Qui l'abati es queda el seu tresor." }, under: { 1: "No podem marxar sense el portador del fanal. Vinga!" }, won: { 1: "Sunford és just a sobre nostre. Ben fet, heroi!" }
+        wanted: { 1: "Mira, una recompensa pel Rei Goblin! Qui l'abati es queda el seu tresor." }, under: { 1: "No podem marxar sense el portador del fanal. Vinga!" }, fear: { 1: "Aquesta l'han ratllada. Sigui el que sigui, li tenen por." }, won: { 1: "Sunford és just a sobre nostre. Ben fet, heroi!" },
+        learn: { 1: "Au, aprèn la teva habilitat gratuïta amb qualsevol de nosaltres. Després podrem continuar." }, leave: { 1: "Marxem d'aquest lloc!" }
       },
       sfShadow: {
         road: { '1': 'Ja era hora que vingués algú. Marxem cap al Gual del Bastió. Busca’ns al fort.' }
@@ -7780,6 +7810,7 @@ export default {
     hydraSpawn: 'Cria d\'hidra'
   },
   results: {
+    retryBoss: "Torna a provar el cap",
     trainer: 'Visitar un mestre',
     spend: 'Gastar punts ({n})',
     careful: 'Victòria prudent ×{mult}',

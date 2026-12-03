@@ -151,6 +151,33 @@ export const CARDS: Readonly<Record<string, VoiceCard>> = {
     reference: "Oh, a student? Lovely! I'm Ember Wren, and I teach fire. Mostly it does what I ask. Watch my hands, keep your sleeves back, and maybe stand a little further away.",
     notes: ''
   }),
+  // Weapony Landfill (#256): the weapon trader just inside the Goblin Hollows, a scrap dealer who sells what the goblins left lying about.
+  weaponyLandfill: card({
+    name: 'Weapony Landfill', gender: 'male', age: 'about 50', pitch: 'mid', pace: 'brisk',
+    timbre: 'cheerful, a little rough, a market-stall voice',
+    personality: 'A jolly scavenger who sells goblin leftovers as bargains: pleased with every deal, proud of his discount, never pushy.',
+    design: 'A cheerful man of about fifty with a bright, slightly rough voice, quick and friendly, a market trader who loves a bargain.',
+    reference: 'Come and have a look! Every blade on this cart is half what you would pay in town, and twice as sharp. Take your time, take your pick.',
+    notes: 'A trader: warm and quick, smiling through every line; the discount is his pride.'
+  }),
+  // The travelling trader at the edge of the Whispering Woods (#260): his mule-drawn wagon chased by bandits.
+  woodsTrader: card({
+    name: 'The travelling trader', gender: 'male', age: 'about 60', pitch: 'mid-low', pace: 'brisk',
+    timbre: 'weathered, a little raspy, warm underneath',
+    personality: 'A grey-bearded pedlar who drives his old mule and his wagon of goods from village to village; no fighter, quick to fear and quicker to be grateful.',
+    design: 'A man of about sixty with a weathered, slightly raspy voice, warm and earthy, a pedlar who has talked his way along every road.',
+    reference: 'Mind the ruts, old girl, nearly there. Pots, rope, good wool and a little salt, that is the lot of it. A fair price and a dry road, that is all a man needs.',
+    notes: 'Two lines only: a frightened shout over his shoulder as the bandits come, and a heartfelt thanks after.'
+  }),
+  // The robbed caravan's dying guard on the first level's road (#255): two words, his last, a knife in his belly.
+  caravanGuard: card({
+    name: 'The dying caravan guard', gender: 'male', age: 'about 40', pitch: 'mid-low', pace: 'slow',
+    timbre: 'rough, worn voice, weak and breathy',
+    personality: 'A hired caravan guard, plain and tough, bleeding out in the grass; he spends his last breath warning the stranger.',
+    design: 'A man of about forty with a rough, worn, mid-low voice, plain and honest, a hired guard used to the road.',
+    reference: 'We take the north road at first light. Keep the wagons close, eyes on the trees, and nobody wanders off after dark. Raiders like this stretch.',
+    notes: "Only his last words by the first chest (#255): choked, gasping, failing (his line's own delivery: LINE_DELIVERY)."
+  }),
   // The pyromancer's cry from the cage (#187) is a man's voice (the owner's call), not Ember Wren's: a card of its own.
   pyroCry: card({
     name: 'The caged pyromancer', gender: 'male', age: 'late 20s', pitch: 'mid', pace: 'brisk',
@@ -895,7 +922,28 @@ export const directionOf = (l: { emotion?: string; gesture?: string }): string =
  * that read them, and the job sheet a listener checks). Chatterbox steers by the tone alone; the text the model reads
  * (`SAY` in `tools/voice/collect.mjs`) carries the pauses.
  */
-export const LINE_DELIVERY: Readonly<Record<string, { direction: string; situation: string; tone?: Tone; pause?: readonly [number, number] }>> = {
+export const LINE_DELIVERY: Readonly<Record<string, { direction: string; situation: string; tone?: Tone; pause?: readonly [number, number]; /** Seconds it may run (its breaths count), every language. */ max?: number }>> = {
+  // The dying caravan guard (#255): two words from a man bleeding out, a knife in his belly.
+  // The wagon chase (#260): the trader sees the bandits behind and yells to the hero walking by the road.
+  'dlg.bark.woodsTrader.hopOn.1': {
+    direction: 'Yelled over his shoulder in alarm, loud and fast, a frightened old man urging a stranger to jump onto his moving wagon. "Bandits" sharp with fear, then "hop on" as a quick, pleading order.',
+    situation: 'A trader on the bench of his mule-drawn wagon looks back, sees bandits running out of the trees after him, and shouts to the hero by the road to jump aboard.',
+    tone: 'shout',
+    max: 2.4
+  },
+  // ... and, the bandits beaten and his mule back on her feet, thanks him with what he has.
+  'dlg.bark.woodsTrader.thanks.1': {
+    direction: 'Heartfelt and relieved, still a little out of breath: an old man who thought he would die today. Warm, grateful, a small rueful smile on the last words as he hands over his purse.',
+    situation: 'After the bandits are beaten, the trader climbs down from his wagon, pats his mule and thanks the hero who saved him, then gives him all the coins he carries.',
+    tone: 'warm',
+    max: 7.5
+  },
+  'dlg.bark.caravanGuard.raiders.1': {
+    direction: 'Choking and gasping, barely more than a whisper: a man dying with a knife in his belly. A wet, strained breath before each word, the second fading out. Not acted, not loud.',
+    situation: 'A wounded caravan guard sitting in the grass by the road, the caravan robbed, tells the stranger who came to him where the raiders went, then falls back and says no more.',
+    tone: 'pained',
+    max: 4.2
+  },
   // The cameo on the plains (#210): the aether master, out hunting, squares up to the chimera he has chased for years.
   'dlg.bark.sbMasterAether.fight.1': {
     direction: 'Shouted across a field, bitter and hard. "Fight me", then the shortest breath, then "Nightmare!" spat out as a name, with loathing and disgust. Not playful, not theatrical: a man who has hunted this beast for years.',
@@ -903,6 +951,30 @@ export const LINE_DELIVERY: Readonly<Record<string, { direction: string; situati
     tone: 'shout',
     // The silence between "Fight me" and the name (s), measured on every take (`tools/voice/pause.mjs`): QA fails the rest.
     pause: [0.12, 0.25]
+  },
+  // The bandits' chalk by the Undercroft's braziers (#254): the freed teachers read each picture as its brazier lights.
+  'dlg.bark.trainerPyro.tally.1': {
+    direction: 'Quick and curious, working it out aloud as she reads the marks, the second sentence landing with a little chill.',
+    situation: 'Ember Wren, freed from the bandits, looks at rows of tally marks chalked on a tunnel wall by a brazier and realises what they count.'
+  },
+  'dlg.bark.sbMasterSoulwarden.trapdoor.1': {
+    direction: 'Quiet and bitter, understanding at last: a woman who was snatched from a caravan seeing how it was done.',
+    situation: 'Warden Odalys, freed from the bandits, looks at a chalk drawing of a wagon over a trapdoor on a tunnel wall: the trick that caught her caravan.',
+    tone: 'sad'
+  },
+  'dlg.bark.sbMasterIronmonk.hoard.1': {
+    direction: 'Calm, low and certain, a monk stating a plain fact, a touch of distaste.',
+    situation: 'Master Oru, freed from the bandits, looks at a chalk drawing of wagons and coins flowing down a tunnel to a stash.',
+    tone: 'calm'
+  },
+  'dlg.bark.trainerAegis.fear.1': {
+    direction: 'Low and wary, slower than his usual command voice, a veteran knight uneasy at something he cannot name.',
+    situation: 'Ser Aldric looks at a chalk drawing of some clawed thing on the tunnel wall that the bandits scratched out in red.',
+    tone: 'calm'
+  },
+  'dlg.bark.trainerPyro.crown.1': {
+    direction: 'A sharp gasp of realisation on "A crown!", then fast and certain: she has worked out who the bandits serve.',
+    situation: 'Ember Wren looks at a chalk drawing of a crown over coins with an arrow pointing west, and understands who the bandits answer to.'
   }
 }
 

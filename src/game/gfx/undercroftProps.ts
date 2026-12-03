@@ -6,13 +6,17 @@ import {
 import { sfx } from '../audio/sfx'
 import { sceneQuality } from '../engine/quality'
 import { CAR_PITCH, CARS_BEHIND, CART_SPEED, HOP_S, LANE_OFFS, SEGMENTS, XOVER_LEN } from '../data/undercroft'
-import { CART_END_Z, CART_START_Z, LANE_X, UNDER_LAYOUT } from '../sim/undercroftMap'
-import { carPose, xoverEnd, xoverStart } from '../sim/mineTrack'
+import { CART_END_Z, CART_START_Z, LANE_X, ROOMS, UNDER_LAYOUT } from '../sim/undercroftMap'
+import { BAY_LEN, LOOT_BAYS, carPose, xoverEnd, xoverStart, type LootKind } from '../sim/mineTrack'
+import { CELL } from '../sim/grid'
+import { setPiece } from './setPieces'
 import type { SimEvent } from '../sim/types'
 import type { Sim } from '../sim/world'
 import { celVC, glowVC, outlineMat } from './cel'
 import { groundAt } from './ground'
-import { gradY, lathe, merge, paint, rbox, rcyl, sph, stripUv, xform } from './kit'
+import { ell, gradY, lathe, merge, paint, rbox, rcyl, sph, stripUv, torus, xform } from './kit'
+import { SHAPE } from './particles'
+import { bayBoardsGeo, chalkGeo, chalkSpot, gameGeo, gameGlowGeo, purseCoinGeo, purseGeo, purseSpots, smithGeo } from './undercroftStory'
 import type { Vfx } from './vfx'
 
 /**
@@ -23,7 +27,7 @@ import type { Vfx } from './vfx'
  * the corridor. Nothing is allocated per frame.
  */
 
-const P = (g: BufferGeometry, hex: string, p?: [number, number, number], r?: [number, number, number], s?: number | [number, number, number]): BufferGeometry =>
+export const P = (g: BufferGeometry, hex: string, p?: [number, number, number], r?: [number, number, number], s?: number | [number, number, number]): BufferGeometry =>
   xform(paint(g, hex), p, r, s ?? 1)
 
 const OAK = '#7a5434'
@@ -74,7 +78,8 @@ const hoardGeo = (chests: ReadonlyArray<{ x: number; z: number }>, plate: { x: n
         for (let q = 0; q < ring; q++) {
           const a = (q / ring) * Math.PI * 2 + layer * 0.9 + h
           const off = layer === 4 ? 0 : r * 0.55
-          coin(x + Math.cos(a) * off, z + Math.sin(a) * off, 0.03 + layer * 0.043, r * 0.55 + 0.04, [0, rnd() * 3, 0], layer + q + h)
+          // Each coin of a ring a little higher than the one before, so two that overlap never share a face (#254's check found them).
+          coin(x + Math.cos(a) * off, z + Math.sin(a) * off, 0.03 + layer * 0.043 + q * 0.008, r * 0.55 + 0.04, [0, rnd() * 3, 0], layer + q + h)
         }
       }
     })
@@ -92,6 +97,94 @@ const hoardGeo = (chests: ReadonlyArray<{ x: number; z: number }>, plate: { x: n
       coin(x, z, edge ? 0.15 : 0.03, 0.17 + rnd() * 0.05, edge ? [Math.PI / 2 - 0.15, rnd() * 3, 0] : [(rnd() - 0.5) * 0.25, rnd() * 3, (rnd() - 0.5) * 0.25], q)
     }
   })
+  const g = merge(parts)
+  for (const p of parts) p.dispose()
+  return g
+}
+
+/**
+ * The robbed caravans' loot, stacked in bays beside the rails (#254, `LOOT_BAYS`): each bay one caravan, its own colours, so the ride
+ * reads as a procession through the gang's robberies. Spice crates under red and saffron cloth; wheels of cheese; a heap of coal and
+ * its sacks; a broken wagon wheel on its planks; grain sacks; and nearest the stash the caravan from the road above: the guards' blue
+ * cloaks folded on a heap, a dented shield on it, its grain and coal. Big shapes that read at speed; the tall ones against the wall,
+ * nothing over a metre by the lanes. One merged mesh, built in world coordinates on the ground's own height; every piece sinks a
+ * little into the floor or stands a centimetre or more off its neighbour (never two faces in one plane). Fewer pieces on the low tier.
+ */
+const lootBaysGeo = (many: boolean): BufferGeometry => {
+  const parts: BufferGeometry[] = []
+  const pal = { rock: STONE, rock2: '#5a5248' }
+  /** Lay a set piece (`setPieces.ts`) at a bay's local spot: `w` metres out from the wall, `l` along it. */
+  const put = (b: typeof LOOT_BAYS[number], w: number, l: number, geos: BufferGeometry[], a = 0, s = 1): void => {
+    // (30 cm in from the wall's foot: the cave's rock leans over the first of it.)
+    const x = b.x + b.side * (0.55 - w)
+    const z = b.z + l
+    for (const g of geos) parts.push(xform(g, [x, groundAt(x, z), z], [0, a, 0], s))
+  }
+  const piece = (kind: Parameters<typeof setPiece>[0], seed: number): BufferGeometry[] => setPiece(kind, pal, seed).lit
+  const cloth = (hex: string, w: number, h: number, d: number, y: number, rot: number): BufferGeometry => P(rbox(w, h, d, 0.45, 6, 3), hex, [0, y, 0], [0, rot, 0])
+  const bay = (b: typeof LOOT_BAYS[number], kind: LootKind, k: number): void => {
+    const L = BAY_LEN / 2 - 0.5
+    switch (kind) {
+      case 'spice':
+        put(b, 0.4, -L + 0.6, piece('crates', 3 + k))
+        if (many) put(b, 0.45, L - 0.7, piece('crates', 6 + k), 1.2)
+        // Bundles under red and saffron cloth, a lid off one spilling paprika.
+        put(b, 1.15, 0, [P(ell(0.42, 0.3, 0.36, 9, 6), '#c8452a', [0, 0.2, 0]), P(ell(0.3, 0.22, 0.28, 8, 5), '#e08a2a', [0.05, 0.47, -0.04])])
+        put(b, 1.2, -0.9, [P(ell(0.4, 0.07, 0.3, 9, 4), '#b8381e', [0, 0.02, 0])])
+        break
+      case 'cheese':
+        // Stacks of cheese wheels, a centimetre between each, and one rolled out against the next.
+        for (const [w, l, n] of [[0.45, -0.9, 4], [0.5, 0.3, 3], [1.15, -0.2, 2]] as const) {
+          if (!many && n === 2) continue
+          const geos: BufferGeometry[] = []
+          for (let q = 0; q < n; q++) geos.push(P(rcyl(0.34 - q * 0.015, 0.16, 0.05, 14, 2), q % 2 ? '#e8c04a' : '#dcb03e', [0, 0.07 + q * 0.17, 0], [0, q * 0.5, 0]))
+          put(b, w, l, geos)
+        }
+        put(b, 1.2, L - 0.3, [P(rcyl(0.34, 0.16, 0.05, 14, 2), '#e8c04a', [0, 0.3, 0], [Math.PI / 2 - 0.2, 0, 0])])
+        break
+      case 'coal': {
+        // A heap of coal against the wall, the sacks it came in slumped beside it, nuggets rolled toward the rails.
+        put(b, 0.55, -0.2, [P(ell(0.8, 0.55, 1.1, 12, 7), '#2b2a2e', [0, 0.05, 0]), P(ell(0.5, 0.3, 0.6, 10, 6), '#3a3940', [0.05, 0.42, 0.1])])
+        put(b, 0.5, L - 0.2, piece('grainSack', 2), 0, 1.15)
+        put(b, 1.25, -1.0, piece('coal', 4 + k))
+        if (many) put(b, 1.3, 0.9, piece('coal', 7 + k))
+        break
+      }
+      case 'wheel':
+        // What is left of a wagon: a broken wheel on a few of its planks, a second wheel leant against the wall.
+        put(b, 0.8, -0.4, piece('wheelHeap', 1 + k), 0.4)
+        put(b, 0.3, L - 0.4, piece('wheel', 2 + k), Math.PI / 2)
+        if (many) put(b, 1.0, 0.9, [P(rbox(1.3, 0.08, 0.3, 0.3, 6, 3), OAK, [0, 0.03, 0], [0, 0.3, 0]), P(rbox(1.1, 0.08, 0.28, 0.3, 6, 3), OAK2, [0.05, 0.12, 0.25], [0, -0.2, 0])])
+        break
+      case 'grain':
+        // Grain sacks, stacked two high against the wall, and a split one.
+        put(b, 0.4, -1.1, piece('grainSack', 0), 0.3, 1.2)
+        put(b, 0.4, -0.2, piece('grainSack', 2), -0.4, 1.25)
+        put(b, 1.05, -0.65, piece('grainSack', 4), 1.1, 1.05)
+        put(b, 0.4, 0.8, piece('grainSack', 6), 0.2, 1.2)
+        if (many) put(b, 1.15, 0.2, piece('grainSack', 1), 0.9)
+        break
+      case 'guards': {
+        // The caravan from the road above: its guards' blue cloaks folded on a heap, a dented round shield leant on it; its grain and coal.
+        const geos: BufferGeometry[] = []
+        for (let q = 0; q < 4; q++) geos.push(cloth(q % 2 ? '#3f5a86' : '#34507a', 0.78 - q * 0.04, 0.08, 0.56, 0.04 + q * 0.09, (q - 1.5) * 0.35))
+        put(b, 0.6, -0.5, geos)
+        put(b, 0.95, -0.55, [
+          P(rcyl(0.4, 0.06, 0.02, 16, 1), '#8a8f98', [0, 0.42, 0], [Math.PI / 2 - 0.35, 0, 0]),
+          P(torus(0.4, 0.035, 5, 18), '#5a5e66', [0, 0.42, 0.012], [Math.PI / 2 - 0.35, 0, 0]),
+          P(sph(0.09, 8, 6), '#c9a86a', [0, 0.44, 0.06]),
+          P(ell(0.09, 0.03, 0.07, 7, 4), '#4a4e56', [0.17, 0.5, 0.05], [Math.PI / 2 - 0.35, 0, 0])
+        ], b.side > 0 ? Math.PI : 0)
+        put(b, 0.4, 0.7, piece('grainSack', 3), 0.6, 1.15)
+        put(b, 1.2, 0.9, piece('coal', 9))
+        if (many) put(b, 0.45, L - 0.1, piece('grainSack', 5), -0.8, 1.1)
+        break
+      }
+    }
+  }
+  LOOT_BAYS.forEach((b, k) => bay(b, b.kind, k))
+  // The gang's red hand on a board in each (#254, suggestion 10).
+  parts.push(...bayBoardsGeo())
   const g = merge(parts)
   for (const p of parts) p.dispose()
   return g
@@ -122,7 +215,7 @@ const tongueGeo = (w: number, h: number, base: string, tip: string): BufferGeome
 }
 
 /** A mine car: an open iron box, wider at the rim, a wooden rim, a coupling hook at each end; the wheels are their own meshes. */
-const carGeo = (): BufferGeometry => {
+export const carGeo = (): BufferGeometry => {
   const parts: BufferGeometry[] = [
     P(rbox(1.34, 0.08, 1.9, 0.3, 4, 3), IRON2, [0, 0.46, 0]),
     // The walls, leaning out a little toward the rim.
@@ -148,7 +241,7 @@ const carGeo = (): BufferGeometry => {
   return g
 }
 /** A wheel and its axle stub, turning round x: a rim, a hub and four spokes (a plain disc would not show it turn). */
-const wheelGeo = (): BufferGeometry => {
+export const wheelGeo = (): BufferGeometry => {
   const parts: BufferGeometry[] = [
     P(rcyl(0.26, 0.1, 0.03, 12, 1), IRON, [0, 0, 0], [0, 0, Math.PI / 2]),
     P(rcyl(0.07, 0.16, 0.02, 8, 1), IRON2, [0, 0, 0], [0, 0, Math.PI / 2]),
@@ -235,6 +328,12 @@ export class UndercroftProps {
   private clack = 0
   private spin = 0
   private lastStage = ''
+  /** The digging above (#254): how far the brazier flames are ducking (1 just after a thump, back to 0). */
+  private dip = 0
+  /** The loot bays' purses (#254, lootable): the bag and the coin turning over it, per bay. */
+  private purses: Array<{ bag: Group; coin: Group }> = []
+  /** The chalk pictures by the braziers (#254): each one's material and how far it has faded up. */
+  private chalk: Array<{ mat: MeshBasicMaterial; k: number }> = []
 
   /** The holes the Bore Mole breaks in the floor and the cracks it sends (`groundBreak.ts`). */
   private breaks: GroundBreaks
@@ -364,6 +463,51 @@ export class UndercroftProps {
     this.geos.push(hg)
     const hoard = this.mesh(hg, celVC(), false)
     this.root.add(hoard)
+    // The robbed caravans' loot in its bays beside the rails (#254).
+    const lb = lootBaysGeo(!this.low)
+    this.geos.push(lb)
+    this.root.add(this.mesh(lb))
+    // Each bay's purse, with a coin turning over it while it is there to be taken.
+    const bagG = purseGeo()
+    const pc = purseCoinGeo()
+    this.geos.push(bagG, pc)
+    purseSpots().forEach((p, k) => {
+      const bag = this.mesh(bagG)
+      bag.position.set(p.x, p.y, p.z)
+      const coin = this.mesh(pc)
+      coin.position.set(p.x, p.y + 0.95, p.z)
+      const taken = u.bays?.[k] === 2
+      bag.visible = coin.visible = !taken
+      this.root.add(bag, coin)
+      this.purses.push({ bag, coin })
+    })
+    // The smith's mark (#254): branded crates in the stash, the winch at the way out.
+    const sg = smithGeo()
+    this.geos.push(sg)
+    this.root.add(this.mesh(sg))
+    // The game nobody finished (#254): the card table, the bored hole, the boot-prints; the lantern still burns.
+    const gg = gameGeo()
+    const gl = gameGlowGeo()
+    this.geos.push(gg, gl)
+    this.root.add(this.mesh(gg))
+    const lamp = new Mesh(gl, glowVC())
+    lamp.frustumCulled = false
+    this.root.add(lamp)
+    // The chalk pictures (#254): drawn on the floor by each brazier, unseen until it burns, then fading up in its light. Decals: no
+    // depth written, pulled toward the camera, never fighting the floor.
+    UNDER_LAYOUT.braziers.forEach((_, q) => {
+      const geo = chalkGeo(q)
+      const mat = new MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: u.braziers[q]?.lit ? 0.9 : 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })
+      this.geos.push(geo)
+      this.mats.push(mat)
+      const m = new Mesh(geo, mat)
+      const s = chalkSpot(q)
+      m.position.set(s.x, groundAt(s.x, s.z) + 0.02, s.z)
+      m.frustumCulled = false
+      m.renderOrder = 1
+      this.root.add(m)
+      this.chalk.push({ mat, k: u.braziers[q]?.lit ? 1 : 0 })
+    })
     // The braziers: a cold bowl until the hero passes, then a flame of three tongues round a bright core and a pool of light.
     const brg = brazierGeo()
     const tg = [tongueGeo(0.2, 0.95, '#ff5a14', '#ffd24a'), tongueGeo(0.16, 0.75, '#ff7a1a', '#ffe27a'), tongueGeo(0.14, 0.6, '#ff6a18', '#ffc83a')]
@@ -494,6 +638,16 @@ export class UndercroftProps {
           this.vfx.particles.emit({ x: e.x + Math.cos(a) * 0.8, y: 0.2, z: e.z + Math.sin(a) * 0.8, vx: Math.cos(a) * (2 + Math.random() * 2), vy: 1 + Math.random() * 2, vz: Math.sin(a) * (2 + Math.random() * 2), color: q % 2 ? '#b3a48c' : '#7a5a3a', size: 0.35, sizeEnd: 0.08, life: 1, gravity: 3, drag: 1 })
         }
         break
+      case 'thump':
+        this.thump(e.x, e.z, e.n, false)
+        break
+      case 'loot': {
+        // A bay's purse grabbed (#254): it is gone, a flash of gold where it lay (the coins and the number are the purse event's).
+        const p = this.purses[e.n]
+        if (p) p.bag.visible = p.coin.visible = false
+        this.vfx.ring(e.x, e.z, 0.2, 1.4, '#ffd84a', 0.35)
+        break
+      }
       case 'brazier':
         sfx('castFire', 0, 0.5)
         this.vfx.ring(e.x, e.z, 0.3, 2.6, '#ffb02a', 0.5)
@@ -548,11 +702,47 @@ export class UndercroftProps {
       case 'warden':
         sfx('bossIntro', 0, 0.9)
         this.trauma(0.7)
+        // The last and heaviest of the digging's thumps (#254): what was heard all the way up is here.
+        this.thump(this.sim.hero.unit.x, this.sim.hero.unit.z, 5, true)
         break
       case 'won':
         sfx('crowdCheer', 0, 0.8)
         this.vfx.ring(e.x, e.z + 4, 0.5, 5, '#ffd24a', 0.7)
         break
+    }
+  }
+
+  /**
+   * The digging above (#254): a dull, muffled thump in the rock, louder each time (`n`); dust trickles down both walls round (and,
+   * on the cart, ahead of) the hero, pebbles hop on the floor, the brazier flames duck. A small shake on foot, none on the cart
+   * (its own clacks and hits shake it enough). `heavy`: the arena's, dust across the whole room.
+   */
+  private thump(x: number, z: number, n: number, heavy: boolean): void {
+    const riding = !!this.sim.under?.cart.on
+    sfx('quake', 0, Math.min(1, 0.32 + n * 0.1), heavy ? 0.35 : 0.7)
+    sfx('hitHeavy', 0, 0.25 + n * 0.05, 0.8)
+    if (!riding) this.trauma(heavy ? 0.35 : 0.12 + n * 0.04)
+    this.dip = 1
+    const room = heavy ? ROOMS.warden : z < (ROOMS.corridor.j0) * CELL ? ROOMS.cart : ROOMS.corridor
+    const wx0 = room.i0 * CELL + 0.7
+    const wx1 = (room.i1 + 1) * CELL - 0.7
+    const puffs = this.low ? (heavy ? 8 : 4) : heavy ? 22 : 10 + n * 2
+    for (let q = 0; q < puffs; q++) {
+      const west = q % 2 === 0
+      const px = heavy ? wx0 + Math.random() * (wx1 - wx0) : west ? wx0 + Math.random() * 0.9 : wx1 - Math.random() * 0.9
+      const pz = heavy ? z - 4 - Math.random() * 14 : riding ? z - 3 - Math.random() * 14 : z - 7 + Math.random() * 12
+      // A curtain of dust down the wall: a falling stream and the cloud it spreads into, light against the rock.
+      // (Shaped, unlit puffs: the soft particles glow like lamps against the dark rock.)
+      this.vfx.sprites.emit({ x: px, y: 2.4 + Math.random() * 0.8, z: pz, vx: (Math.random() - 0.5) * 0.3, vy: -0.9 - Math.random() * 0.6, vz: (Math.random() - 0.5) * 0.3, color: q % 3 ? '#a39784' : '#8c8070', size: 0.5, sizeEnd: 1.5, life: 1.6 + Math.random() * 0.6, gravity: 0.8, drag: 1.0, shape: SHAPE.puff, add: 0 })
+      this.vfx.sprites.emit({ x: px + (Math.random() - 0.5) * 0.4, y: 2.8, z: pz + (Math.random() - 0.5) * 0.4, vx: 0, vy: -1.6, vz: 0, color: '#b5aa96', size: 0.22, sizeEnd: 0.45, life: 0.9, gravity: 2.5, drag: 0.3, shape: SHAPE.puff, add: 0 })
+      if (q % 3 === 0) this.vfx.particles.emit({ x: px, y: 2.8, z: pz, vx: 0, vy: -1, vz: 0, color: '#6a6258', size: 0.08, sizeEnd: 0.06, life: 1.1, gravity: 9, drag: 0.2 })
+    }
+    if (!riding) {
+      for (let q = 0; q < (this.low ? 3 : 8); q++) {
+        const a = Math.random() * Math.PI * 2
+        const d = 0.8 + Math.random() * 2.5
+        this.vfx.particles.emit({ x: x + Math.cos(a) * d, y: 0.06, z: z + Math.sin(a) * d, vx: Math.cos(a) * 0.3, vy: 1.6 + Math.random() * 1.2, vz: Math.sin(a) * 0.3, color: '#7a7064', size: 0.07, sizeEnd: 0.05, life: 0.55, gravity: 12, drag: 0.2 })
+      }
     }
   }
 
@@ -573,6 +763,8 @@ export class UndercroftProps {
     if (!u) return
     this.breaks.update(dt)
     this.pulse += dt
+    this.dip = Math.max(0, this.dip - dt * 1.6)
+    const duck = 1 - 0.5 * this.dip * this.dip
     const hero = this.sim.hero.unit
     // The flames.
     u.braziers.forEach((b, q) => {
@@ -584,7 +776,7 @@ export class UndercroftProps {
       const t = this.pulse
       f.tongues.forEach((m, i) => {
         const flick = 0.78 + Math.sin(t * (11 + i * 3.7) + q * 1.7 + i * 2) * 0.16 + Math.sin(t * (23 + i * 5) + i) * 0.08
-        m.scale.set(1 + Math.sin(t * 9 + i) * 0.1, flick * f.k, 1 + Math.cos(t * 8 + i * 2) * 0.1)
+        m.scale.set(1 + Math.sin(t * 9 + i) * 0.1, flick * f.k * duck, 1 + Math.cos(t * 8 + i * 2) * 0.1)
         m.rotation.z = Math.sin(t * (4 + i) + q) * 0.18
         m.rotation.x = Math.cos(t * (3.3 + i) + q * 2) * 0.18
       })
@@ -595,6 +787,17 @@ export class UndercroftProps {
       }
     })
     for (const { g, i } of this.barrels) g.visible = !u.cart.obstacles[i]!.hit
+    // The purses' coins turn and bob; the chalk fades up as its brazier catches.
+    this.purses.forEach((p, k) => {
+      if (!p.coin.visible) return
+      p.coin.rotation.y = this.pulse * 2.4 + k
+      p.coin.position.y = p.bag.position.y + 0.95 + Math.sin(this.pulse * 3 + k) * 0.08
+    })
+    this.chalk.forEach((c, q) => {
+      if (!u.braziers[q]?.lit || c.k >= 1) return
+      c.k = Math.min(1, c.k + dt / 0.6)
+      c.mat.opacity = 0.9 * c.k
+    })
     // The train: each car at its place on the rails, rolling in the curves, lifting for a hop; the wheels turn with the distance.
     const c = u.cart
     if (c.z !== this.zCur) { this.zPrev = Number.isNaN(this.zCur) ? c.z : this.zCur; this.zCur = c.z }
