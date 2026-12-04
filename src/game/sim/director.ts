@@ -1,4 +1,5 @@
 import { coinMulFor } from '../data/difficulty'
+import { markRusher, stepRush } from './rush'
 import { ARENA_WAVES, ZONES } from '../data/zones'
 import { milestoneAt, prizeOpen } from '../data/arena'
 import { CELL } from './grid'
@@ -105,6 +106,9 @@ export const populateZone = (sim: Sim, plan: ZonePlan, zone: ZoneId, owned: Iter
       if (!u) return
       // The caravan guard who went over to the raiders (#259): a bandit in his old coat.
       if (p.turncoat === k) u.variant = 'turncoat'
+      // The goblin rush (#277): crouched in its patch of tall grass, one blow fells it.
+      const spot = p.rush?.[k]
+      if (spot) { u.x = u.px = spot.x; u.z = u.pz = spot.z; markRusher(u) }
       // Facing the way the hero will come from, or into the fire.
       u.facing = fire ? Math.atan2(fire.x - u.x, fire.z - u.z) : 0
       group.members.push(u.id)
@@ -411,6 +415,7 @@ export const stepDirector = (sim: Sim, plan: ZonePlan, dt: number): void => {
     sim.emit({ t: 'groupDone', done: sim.groupsDone, total: sim.groups.length })
     if (g.finale && !sim.caravan) win(sim, plan)
   }
+  stepRush(sim)
 }
 
 /** Seconds a routed foe runs before it is gone (#playtest-weakspots round 2 #4). */

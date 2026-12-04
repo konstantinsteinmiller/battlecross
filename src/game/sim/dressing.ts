@@ -54,6 +54,8 @@ export type DressKind =
   | 'wheelHeap'
   // What fell off the robbed caravan's wagons as they fled up that road (#255): a grain sack, a few nuggets of coal (walked over).
   | 'grainSack' | 'coal'
+  // The goblin rush's hiding place (#277): a clump of tall grass, walked through.
+  | 'tallGrass'
   // Something digging under the road (#254): a line of fresh earth mounds toward the camp, the last one burst open (walked over).
   | 'digMound' | 'digBurst'
   | 'roadSign' | 'warnPost' | 'pennant' | 'guardCloak' | 'trophyHelm' | 'trophyPennant'
@@ -80,7 +82,7 @@ export const DRESS_FOOT: Readonly<Record<DressKind, readonly [number, number]>> 
   pylon: [1, 1], gateTower: [0, 0], warBanner: [1, 1], shard: [0, 0],
   ruin: [1, 1], scar: [0, 0],
   wagon: [2, 3], wheel: [0, 0], spikes: [0, 0], wheelHeap: [1, 1],
-  grainSack: [0, 0], coal: [0, 0],
+  grainSack: [0, 0], coal: [0, 0], tallGrass: [0, 0],
   digMound: [0, 0], digBurst: [0, 0],
   roadSign: [1, 1], warnPost: [1, 1], pennant: [0, 0], guardCloak: [0, 0], trophyHelm: [0, 0], trophyPennant: [0, 0]
 }
@@ -102,7 +104,7 @@ export const DRESS_ROLE: Readonly<Record<DressKind, 'solid' | 'walk'>> = {
   pylon: 'solid', gateTower: 'solid', warBanner: 'solid', shard: 'solid',
   ruin: 'solid', scar: 'walk',
   wagon: 'solid', wheel: 'walk', spikes: 'walk', wheelHeap: 'solid',
-  grainSack: 'walk', coal: 'walk',
+  grainSack: 'walk', coal: 'walk', tallGrass: 'walk',
   digMound: 'walk', digBurst: 'walk',
   roadSign: 'solid', warnPost: 'solid', pennant: 'walk', guardCloak: 'walk', trophyHelm: 'walk', trophyPennant: 'walk'
 }

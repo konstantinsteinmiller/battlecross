@@ -318,6 +318,8 @@ export default {
   level: {
     exitTitle: "Poistutaanko alueelta?",
     exitLead: "Valo vie sinut täältä pois.",
+    mentorLead: "{name} opettaa sinulle taidon {skill}",
+    mentorTake: "Ota se",
     stay: "Jää",
     mine: 'Louhi',
     open: 'Avaa',
@@ -380,6 +382,8 @@ export default {
     cageKey: 'Avain! Sen täytyy avata häkki.',
     gateKey: 'Hopea-avain! Sen täytyy avata portti.',
     kingKey: "Peikkokuninkaan kultainen avain! Se avaa hänen vankiensa häkin.",
+    bladeUp: "{item}: +{n} vahinkoa!",
+    virtualDex: "Käyttämättömät {n} pistettäsi taistelevat Ketteryytenä, kunnes Kuningas kaatuu. Käytä ne milloin vain.",
     kingCageLocked: "Lukossa. Avain on Peikkokuninkaalla.",
     ore: 'Louhittu: {n} × {ore}',
     mineBusy: 'Ei vihollisten lähellä!',
@@ -1811,6 +1815,7 @@ export default {
     dps: '{n} sekunnissa'
   },
   source: {
+    gift: "Löytyy alueen {zone} ensimmäisestä arkusta.",
     'siege': "Voitettu Bastionin ylityspaikan piirityksessä.",
     'infernal': "Helvetillinen kaksonen: putoaa vallatulla alueella {zone} tai sepän takomana.",
     arena: 'Voitettu Kolosseumin aaltotaisteluissa.',
@@ -3239,6 +3244,9 @@ export default {
     },
     rustedShortsword: {
       name: 'Ruostunut lyhytmiekka'
+    },
+    sunfordBlade: {
+      name: "Sunfordin terä"
     },
     apprenticeStaff: {
       name: 'Oppipojan sauva'

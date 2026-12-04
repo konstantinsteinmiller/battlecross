@@ -318,6 +318,8 @@ export default {
   level: {
     exitTitle: "Het gebied verlaten?",
     exitLead: "Het licht brengt je hier weg.",
+    mentorLead: "{name} leert je {skill}",
+    mentorTake: "Neem het",
     stay: "Blijven",
     mine: 'Delven',
     open: 'Openen',
@@ -380,6 +382,8 @@ export default {
     cageKey: 'Een sleutel! Die moet de kooi openen.',
     gateKey: 'Een zilveren sleutel! Die opent vast de poort.',
     kingKey: "De gouden sleutel van de Goblinkoning! Hij opent de kooi van zijn gevangenen.",
+    bladeUp: "{item}: +{n} schade!",
+    virtualDex: "Je {n} ongebruikte punten vechten als Behendigheid tot de Koning valt. Verdeel ze wanneer je wilt.",
     kingCageLocked: "Op slot. De Goblinkoning draagt de sleutel.",
     ore: 'Gedolven: {n} × {ore}',
     mineBusy: 'Niet met vijanden in de buurt!',
@@ -1812,6 +1816,7 @@ export default {
     dps: '{n} per seconde'
   },
   source: {
+    gift: "Gevonden in de eerste kist van {zone}.",
     'siege': "Gewonnen in het Beleg van Bastionsoversteek.",
     'infernal': "Een helse tweeling: valt in het bezette {zone} of wordt door een smid gesmeed.",
     arena: 'Gewonnen in het Colosseum.',
@@ -3240,6 +3245,9 @@ export default {
     },
     rustedShortsword: {
       name: 'Roestig Kortzwaard'
+    },
+    sunfordBlade: {
+      name: "Zwaard van Sunford"
     },
     apprenticeStaff: {
       name: 'Leerlingstaf'

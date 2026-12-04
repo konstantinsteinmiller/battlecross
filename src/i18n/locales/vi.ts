@@ -318,6 +318,8 @@ export default {
   level: {
     exitTitle: "Rời khỏi khu vực?",
     exitLead: "Ánh sáng sẽ đưa bạn rời khỏi đây.",
+    mentorLead: "{name} dạy bạn {skill}",
+    mentorTake: "Nhận lấy",
     stay: "Ở lại",
     mine: 'Đào',
     open: 'Mở',
@@ -380,6 +382,8 @@ export default {
     cageKey: 'Một chiếc chìa khóa! Chắc nó mở được cái lồng.',
     gateKey: 'Một chiếc chìa khóa bạc! Chắc nó mở được cánh cổng.',
     kingKey: "Chìa khóa vàng của Vua Yêu Tinh! Nó mở chiếc lồng giam tù nhân của hắn.",
+    bladeUp: "{item}: +{n} sát thương!",
+    virtualDex: "{n} điểm chưa dùng của bạn chiến đấu như Khéo léo cho đến khi Vua gục ngã. Dùng chúng bất cứ lúc nào.",
     kingCageLocked: "Đã khóa. Vua Yêu Tinh giữ chìa khóa.",
     ore: 'Đã đào: {n} × {ore}',
     mineBusy: 'Kẻ thù đang ở gần!',
@@ -1811,6 +1815,7 @@ export default {
     dps: '{n} mỗi giây'
   },
   source: {
+    gift: "Tìm thấy trong rương đầu tiên ở {zone}.",
     'siege': "Giành được trong Cuộc vây hãm Ải Thành Lũy.",
     'infernal': "Song sinh luyện ngục: rơi ở {zone} bị xâm chiếm, hoặc do thợ rèn rèn ra.",
     arena: 'Giành được trên bảng xếp hạng Đấu Trường.',
@@ -3239,6 +3244,9 @@ export default {
     },
     rustedShortsword: {
       name: 'Đoản Kiếm Gỉ'
+    },
+    sunfordBlade: {
+      name: "Lưỡi kiếm Sunford"
     },
     apprenticeStaff: {
       name: 'Trượng Học Trò'

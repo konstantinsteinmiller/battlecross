@@ -318,6 +318,8 @@ export default {
   level: {
     exitTitle: "Lasciare la zona?",
     exitLead: "La luce ti porta via da qui.",
+    mentorLead: "{name} ti insegna {skill}",
+    mentorTake: "Prendilo",
     stay: "Resta",
     mine: 'Scava',
     open: 'Apri',
@@ -380,6 +382,8 @@ export default {
     cageKey: 'Una chiave! Deve aprire la gabbia.',
     gateKey: 'Una chiave d’argento! Deve aprire il cancello.',
     kingKey: "La chiave d’oro del Re dei goblin! Apre la gabbia dei suoi prigionieri.",
+    bladeUp: "{item}: +{n} danni!",
+    virtualDex: "I tuoi {n} punti non spesi combattono come Destrezza finché il Re non cade. Spendili quando vuoi.",
     kingCageLocked: "Chiusa. La chiave ce l’ha il Re dei goblin.",
     ore: 'Estratto: {n} × {ore}',
     mineBusy: 'Non con nemici nei paraggi!',
@@ -1812,6 +1816,7 @@ export default {
     dps: '{n} al secondo'
   },
   source: {
+    gift: "Si trova nel primo forziere di {zone}.",
     'siege': "Vinto nell'Assedio del Guado del Bastione.",
     'infernal': "Un gemello infernale: trovato in {zone} invasa, o forgiato da un fabbro.",
     arena: 'Vinto nel Colosseo.',
@@ -3240,6 +3245,9 @@ export default {
     },
     rustedShortsword: {
       name: 'Spada corta arrugginita'
+    },
+    sunfordBlade: {
+      name: "Lama di Sunford"
     },
     apprenticeStaff: {
       name: 'Bastone da apprendista'

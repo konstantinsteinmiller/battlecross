@@ -318,6 +318,8 @@ export default {
   level: {
     exitTitle: "离开这片区域？",
     exitLead: "这道光会带你离开这里。",
+    mentorLead: "{name}教你{skill}",
+    mentorTake: "收下",
     stay: "留下",
     mine: '开采',
     open: '打开',
@@ -380,6 +382,8 @@ export default {
     cageKey: '一把钥匙！一定能打开笼子。',
     gateKey: '银钥匙！它一定能打开大门。',
     kingKey: "哥布林王的金钥匙！它能打开关押俘虏的笼子。",
+    bladeUp: "{item}：伤害 +{n}！",
+    virtualDex: "你未分配的 {n} 点在国王倒下前会化为敏捷参战。随时都能分配。",
     kingCageLocked: "锁着。钥匙在哥布林王身上。",
     ore: '采到：{n} × {ore}',
     mineBusy: '敌人就在附近！',
@@ -1811,6 +1815,7 @@ export default {
     dps: '每秒 {n}'
   },
   source: {
+    gift: "在{zone}的第一个宝箱中找到。",
     'siege': "在堡垒渡口攻防战中赢得。",
     'infernal': "炼狱双生：在被入侵的{zone}掉落，或由铁匠锻造。",
     arena: '在斗技场的天梯中赢得。',
@@ -3239,6 +3244,9 @@ export default {
     },
     rustedShortsword: {
       name: '生锈的短剑'
+    },
+    sunfordBlade: {
+      name: "桑福德之刃"
     },
     apprenticeStaff: {
       name: '学徒法杖'

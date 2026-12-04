@@ -318,6 +318,8 @@ export default {
   level: {
     exitTitle: "Das Gebiet verlassen?",
     exitLead: "Das Licht bringt dich von hier fort.",
+    mentorLead: "{name} bringt dir {skill} bei",
+    mentorTake: "Nimm es",
     stay: "Bleiben",
     mine: 'Abbauen',
     open: 'Öffnen',
@@ -380,6 +382,8 @@ export default {
     cageKey: 'Ein Schlüssel! Er muss den Käfig öffnen.',
     gateKey: 'Ein Silberschlüssel! Er muss das Tor öffnen.',
     kingKey: "Der goldene Schlüssel des Goblinkönigs! Er öffnet den Käfig seiner Gefangenen.",
+    bladeUp: "{item}: +{n} Schaden!",
+    virtualDex: "Deine {n} unverteilten Punkte kämpfen als Geschick, bis der König fällt. Verteile sie jederzeit.",
     kingCageLocked: "Verschlossen. Den Schlüssel trägt der Goblinkönig.",
     ore: 'Abgebaut: {n} × {ore}',
     mineBusy: 'Nicht mit Feinden in der Nähe!',
@@ -1812,6 +1816,7 @@ export default {
     dps: '{n} pro Sekunde'
   },
   source: {
+    gift: "In der ersten Truhe in {zone} gefunden.",
     'siege': "In der Belagerung von Bastionsfurt errungen.",
     'infernal': "Ein höllischer Zwilling: erbeutet im besetzten Gebiet {zone} oder von einem Schmied geschmiedet.",
     arena: 'Im Kolosseum als Preis erkämpft.',
@@ -3240,6 +3245,9 @@ export default {
     },
     rustedShortsword: {
       name: 'Rostiges Kurzschwert'
+    },
+    sunfordBlade: {
+      name: "Sunford-Klinge"
     },
     apprenticeStaff: {
       name: 'Lehrlingsstab'

@@ -119,10 +119,12 @@ describe('the opening fight for a player who plays it', () => {
     expect(fast!.hp).toBeGreaterThanOrEqual(mid!.hp * 0.9)
   })
 
-  it('the first level-up waits for the result screen: nothing refills the fight', () => {
+  it('the goblin rush pays level 2 at once (#277); every later level-up waits for the boss: nothing else refills the fight', () => {
     const r = naiveRun()
-    expect(r.level).toBe(1)
-    expect(r.trace.some(l => l.includes('full heal'))).toBe(false)
+    expect(r.level).toBe(2)
+    const heals = r.trace.filter(l => l.includes('full heal'))
+    expect(heals).toHaveLength(1)
+    expect(heals[0]).toMatch(/level 2/)
   })
 
   it('a replay of the plains is the zone as tabled (only the first visit is the opening)', () => {

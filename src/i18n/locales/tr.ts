@@ -318,6 +318,8 @@ export default {
   level: {
     exitTitle: "Bölgeden ayrılmak mı?",
     exitLead: "Işık seni buradan çıkarır.",
+    mentorLead: "{name} sana {skill} öğretiyor",
+    mentorTake: "Al",
     stay: "Kal",
     mine: 'Kaz',
     open: 'Aç',
@@ -380,6 +382,8 @@ export default {
     cageKey: 'Bir anahtar! Kafesi açıyor olmalı.',
     gateKey: 'Gümüş bir anahtar! Kapıyı açıyor olmalı.',
     kingKey: "Goblin Kralı’nın altın anahtarı! Esirlerinin kafesini açıyor.",
+    bladeUp: "{item}: +{n} hasar!",
+    virtualDex: "Harcanmamış {n} puanın Kral düşene kadar Çeviklik olarak savaşır. İstediğin zaman harca.",
     kingCageLocked: "Kilitli. Anahtar Goblin Kralı’nda.",
     ore: 'Kazıldı: {n} × {ore}',
     mineBusy: 'Düşmanlar yakındayken olmaz!',
@@ -1811,6 +1815,7 @@ export default {
     dps: 'saniyede {n}'
   },
   source: {
+    gift: "{zone} bölgesindeki ilk sandıkta bulunur.",
     'siege': "Burç Geçidi Kuşatması'nda kazanıldı.",
     'infernal': "Cehennemî ikiz: istila edilmiş {zone} bölgesinde düşer ya da bir demirci döver.",
     arena: 'Kolezyum sıralamasında kazanıldı.',
@@ -3239,6 +3244,9 @@ export default {
     },
     rustedShortsword: {
       name: 'Paslı Kısa Kılıç'
+    },
+    sunfordBlade: {
+      name: "Sunford Kılıcı"
     },
     apprenticeStaff: {
       name: 'Çırak Asası'

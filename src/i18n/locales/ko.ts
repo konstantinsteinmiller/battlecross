@@ -318,6 +318,8 @@ export default {
   level: {
     exitTitle: "이 지역을 떠날까요?",
     exitLead: "빛이 당신을 이곳에서 데려갑니다.",
+    mentorLead: "{name}이(가) {skill}을(를) 가르쳐 줘",
+    mentorTake: "받기",
     stay: "머무르기",
     mine: '채굴',
     open: '열기',
@@ -380,6 +382,8 @@ export default {
     cageKey: '열쇠다! 우리를 여는 열쇠가 틀림없어.',
     gateKey: '은열쇠다! 분명 문을 여는 열쇠일 거야.',
     kingKey: "고블린 왕의 황금 열쇠! 그가 가둔 포로들의 우리를 여는 열쇠다.",
+    bladeUp: "{item}: 피해 +{n}!",
+    virtualDex: "쓰지 않은 {n}포인트는 왕이 쓰러질 때까지 민첩으로 싸워. 언제든 분배할 수 있어.",
     kingCageLocked: "잠겨 있다. 열쇠는 고블린 왕이 가지고 있다.",
     ore: '채굴: {n} × {ore}',
     mineBusy: '적이 가까이 있어!',
@@ -1811,6 +1815,7 @@ export default {
     dps: '초당 {n}'
   },
   source: {
+    gift: "{zone}의 첫 상자에서 발견된다.",
     'siege': "바스티온 크로싱 공방전에서 획득.",
     'infernal': "지옥불 쌍둥이: 침공당한 {zone}에서 떨어지거나 대장장이가 단조한다.",
     arena: '콜로세움 연승전에서 쟁취했다.',
@@ -3239,6 +3244,9 @@ export default {
     },
     rustedShortsword: {
       name: '녹슨 숏소드'
+    },
+    sunfordBlade: {
+      name: "선포드의 검"
     },
     apprenticeStaff: {
       name: '견습생의 지팡이'

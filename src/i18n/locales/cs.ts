@@ -318,6 +318,8 @@ export default {
   level: {
     exitTitle: "Opustit oblast?",
     exitLead: "Světlo tě odsud odnese.",
+    mentorLead: "{name} tě učí {skill}",
+    mentorTake: "Vezmi si to",
     stay: "Zůstat",
     mine: 'Těžit',
     open: 'Otevřít',
@@ -380,6 +382,8 @@ export default {
     cageKey: 'Klíč! Ten musí otevírat klec.',
     gateKey: 'Stříbrný klíč! Ten musí otevírat bránu.',
     kingKey: "Zlatý klíč Skřetího krále! Otevírá klec jeho zajatců.",
+    bladeUp: "{item}: +{n} poškození!",
+    virtualDex: "Tvých {n} neutracených bodů bojuje jako Obratnost, dokud Král nepadne. Utrať je kdykoli.",
     kingCageLocked: "Zamčeno. Klíč nosí Skřetí král.",
     ore: 'Vytěženo: {n} × {ore}',
     mineBusy: 'Ne s nepřáteli poblíž!',
@@ -1814,6 +1818,7 @@ export default {
     dps: '{n} za sekundu'
   },
   source: {
+    gift: "Nalezeno v první truhle v {zone}.",
     'siege': "Získáno v obléhání Baštového brodu.",
     'infernal': "Pekelné dvojče: padá v obsazené oblasti {zone}, nebo ho ukove kovář.",
     arena: 'Vybojováno v Koloseu.',
@@ -3242,6 +3247,9 @@ export default {
     },
     rustedShortsword: {
       name: 'Rezavý krátký meč'
+    },
+    sunfordBlade: {
+      name: "Sunfordská čepel"
     },
     apprenticeStaff: {
       name: 'Učednická hůl'

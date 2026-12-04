@@ -8,7 +8,7 @@ import { startAttrs } from '@/game/data/attributes'
 import { OPENING, ZONES } from '@/game/data/zones'
 import { CELL, SOLID_TERRAIN, cellOf, centerOf } from '@/game/sim/grid'
 import { stride } from '@/game/sim/actors'
-import { CAGE_SEEN_M, HELP_CALLS, HELP_MONOLOG, heroBusy, stepHelp } from '@/game/sim/camp'
+import { CAGE_SEEN_M, HELP_CALLS, HELP_MONOLOG, SIGN_PAST_M, TROUBLE_AWAKE_M, TROUBLE_PEACE_S, HELP_CALM_S, HELP_FIRST_S, cageCryDue, heroBusy, heroInTrouble, stepHelp } from '@/game/sim/camp'
 import { plainStats } from '@/game/sim/stats'
 import en from '@/i18n/locales/en'
 
@@ -38,6 +38,11 @@ const cries = (sim: Sim, secs: number): string[] => {
   }
   return keys
 }
+/** The first chest open and every training dummy down: what the cage waits for (#277, "no film over the first action"). */
+const firstDone = (sim: Sim): void => {
+  for (const c of sim.chests) if (c.role === 'tutorial') c.state = 'open'
+  for (const u of sim.units) if (u.kind === 'trainingDummy') { u.hp = 0; u.alive = false }
+}
 const dummyNear = (sim: Sim): number => {
   const h = sim.hero.unit
   return sim.addUnit({ kind: 'trainingDummy', team: 1, rank: 'normal', level: 1, x: h.x + 1.2, z: h.z, r: 0.4, h: 1.4, s: plainStats({ hp: 100, dmg: 0, speed: 0 }), facing: 0 }).id
@@ -56,6 +61,7 @@ describe('the cage waits for the hero to be done (playtest of #261)', () => {
     expect(heroBusy(sim)).toBe(true)
     expect(cries(sim, 12)).toEqual([])
     h.targetId = 0
+    firstDone(sim)
     expect(heroBusy(sim)).toBe(false)
     const keys = cries(sim, 6)
     expect(keys[0]).toBe(HELP_MONOLOG)
@@ -65,6 +71,7 @@ describe('the cage waits for the hero to be done (playtest of #261)', () => {
   it('the first cry waits, too, when he takes the dummy on between the monologue and the cry', () => {
     const sim = level1(7)
     const h = sim.hero.unit
+    firstDone(sim)
     cries(sim, DT)
     h.x += 3
     expect(cries(sim, 0.5)).toEqual([HELP_MONOLOG])
@@ -76,6 +83,7 @@ describe('the cage waits for the hero to be done (playtest of #261)', () => {
 
   it('nor while a chest lid is lifting', () => {
     const sim = level1(9)
+    firstDone(sim)
     cries(sim, DT)
     sim.hero.unit.x += 3
     sim.hero.opening = 0
@@ -83,6 +91,91 @@ describe('the cage waits for the hero to be done (playtest of #261)', () => {
     expect(cries(sim, 6)).toEqual([])
     sim.hero.opening = -1
     expect(cries(sim, 6)).toContain(HELP_CALLS[0]!.key)
+  })
+
+  it('no monologue and no cry before the first chest is open and the dummy down (#277), unless he has gone on past the signpost', () => {
+    const sim = level1(5)
+    const h = sim.hero.unit
+    const x0 = h.x
+    const z0 = h.z
+    cries(sim, DT)
+    h.x += 3
+    // The chest still shut: nothing, however long.
+    expect(cries(sim, 10)).toEqual([])
+    for (const c of sim.chests) if (c.role === 'tutorial') c.state = 'open'
+    // A dummy still standing: nothing.
+    dummyNear(sim)
+    expect(cries(sim, 6)).toEqual([])
+    for (const u of sim.units) if (u.kind === 'trainingDummy') { u.hp = 0; u.alive = false }
+    expect(cries(sim, 6)).toContain(HELP_MONOLOG)
+    // Another first visit: the hero walks on past the signpost without doing either, and the cage cries all the same.
+    const b = level1(5)
+    const sign = b.roadSign
+    expect(sign, 'the road has its signpost').toBeTruthy()
+    cries(b, DT)
+    const dx = sign!.x - x0
+    const dz = sign!.z - z0
+    const len = Math.hypot(dx, dz)
+    b.hero.unit.x = sign!.x + (dx / len) * (SIGN_PAST_M + 1)
+    b.hero.unit.z = sign!.z + (dz / len) * (SIGN_PAST_M + 1)
+    // (The first goblins out of the way: past the signpost he is by them, and no cry comes over a fight.)
+    for (const u of b.units) if (u.team === 1 && u.group === 0) { u.hp = 0; u.alive = false }
+    expect(cries(b, 6)).toContain(HELP_MONOLOG)
+  })
+
+  it('no cry over a fight, nor when he is about to be in one: it waits until three seconds after the fight is over', () => {
+    const sim = level1(5)
+    firstDone(sim)
+    const h = sim.hero.unit
+    cries(sim, DT)
+    h.x += 3
+    // Armed (the monologue), then a goblin awake beside him: the first cry, the one the view cuts to, waits, however long.
+    expect(cries(sim, 0.5)).toEqual([HELP_MONOLOG])
+    const g = sim.units.find(u => u.team === 1 && u.kind === 'goblin' && u.alive)!
+    g.x = g.px = h.x + 2
+    g.z = g.pz = h.z
+    g.awake = true
+    expect(heroInTrouble(sim)).toBe(true)
+    expect(cries(sim, 10)).toEqual([])
+    // It falls: nothing for the two seconds after, then the cry.
+    g.hp = 0
+    g.alive = false
+    expect(heroInTrouble(sim)).toBe(false)
+    expect(cries(sim, TROUBLE_PEACE_S - 0.2)).toEqual([])
+    expect(cries(sim, 4)).toContain(HELP_CALLS[0]!.key)
+  })
+
+  it('the road teacher lets the first cry and its cut go first: due once the first actions are done, not after it or with the cage open', () => {
+    const sim = level1(5)
+    cries(sim, DT)
+    expect(cageCryDue(sim)).toBe(false)
+    firstDone(sim)
+    expect(cageCryDue(sim)).toBe(true)
+    sim.hero.unit.x += 3
+    expect(cries(sim, HELP_CALM_S + HELP_FIRST_S + 1)).toContain(HELP_CALLS[0]!.key)
+    expect(cageCryDue(sim)).toBe(false)
+  })
+
+  it('a sleeping pack he has all but walked into is trouble too; one far off is not', () => {
+    const sim = level1(5)
+    const h = sim.hero.unit
+    const g = sim.units.find(u => u.team === 1 && u.kind === 'goblin' && u.alive && !u.awake)!
+    h.x = h.px = g.x
+    h.z = h.pz = g.z + 40
+    expect(heroInTrouble(sim)).toBe(false)
+    h.z = h.pz = g.z + 6
+    expect(heroInTrouble(sim)).toBe(true)
+    // An awake one far off (beyond TROUBLE_AWAKE_M) is not on him.
+    for (const u of sim.units) if (u.team === 1 && u.group === g.group) { u.hp = 0; u.alive = false }
+    const far = sim.units.find(u => u.team === 1 && u.alive && !u.npc && u.kind !== 'trainingDummy')
+    if (far) {
+      far.awake = true
+      h.x = h.px = far.x
+      h.z = h.pz = far.z + TROUBLE_AWAKE_M + 2
+      const others = sim.units.filter(u => u !== far && u.team === 1 && u.alive && Math.hypot(u.x - h.x, u.z - h.z) < 30)
+      for (const u of others) { u.hp = 0; u.alive = false }
+      expect(heroInTrouble(sim)).toBe(false)
+    }
   })
 
   it('the cage is found once he comes within sight of it, not before', () => {

@@ -318,6 +318,8 @@ export default {
   level: {
     exitTitle: "Sortir de la zona?",
     exitLead: "La llum t’emporta fora d’aquí.",
+    mentorLead: "{name} t'ensenya {skill}",
+    mentorTake: "Agafa-ho",
     stay: "Quedar-se",
     mine: 'Pica',
     open: 'Obre',
@@ -380,6 +382,8 @@ export default {
     cageKey: 'Una clau! Deu obrir la gàbia.',
     gateKey: 'Una clau de plata! Deu obrir la porta.',
     kingKey: "La clau d’or del Rei Goblin! Obre la gàbia dels seus presoners.",
+    bladeUp: "{item}: +{n} de dany!",
+    virtualDex: "Els teus {n} punts sense gastar lluiten com a Destresa fins que el Rei caigui. Gasta'ls quan vulguis.",
     kingCageLocked: "Tancada. La clau la porta el Rei Goblin.",
     ore: 'Extret: {n} × {ore}',
     mineBusy: 'No amb enemics a prop!',
@@ -1812,6 +1816,7 @@ export default {
     dps: '{n} per segon'
   },
   source: {
+    gift: "Es troba al primer cofre de {zone}.",
     'siege': "Guanyat al Setge del Gual del Bastió.",
     'infernal': "Un bessó infernal: cau a {zone} envaït o el forja un ferrer.",
     arena: 'Guanyat al Colosseu.',
@@ -3240,6 +3245,9 @@ export default {
     },
     rustedShortsword: {
       name: 'Espasa Curta Rovellada'
+    },
+    sunfordBlade: {
+      name: "Fulla de Sunford"
     },
     apprenticeStaff: {
       name: 'Bastó d’Aprenent'

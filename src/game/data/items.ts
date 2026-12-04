@@ -45,6 +45,8 @@ export type ZoneId =
 /** Where it comes from inside its zone ('smith': made at a forge, #99; 'arena': a
  *  colosseum milestone, #117; neither is ever dropped). */
 export type DropSource = 'mob' | 'chest' | 'boss' | 'secret' | 'smith' | 'arena'
+  // The first level's first chest (#277): given there, in no table.
+  | 'gift'
   // The afterplay (phase 8): a siege milestone, and an Infernal twin (invaded zones, a smith).
   | 'siege' | 'infernal'
 
@@ -71,6 +73,9 @@ export interface ItemDef {
   /** One of a boss pair (afterplay §2.4): both worn add the set's bonus (`SET_BONUS`). */
   set?: string
 }
+
+/** The first level's first chest holds this (#277), and it goes on at once. */
+export const FIRST_BLADE = 'sunfordBlade'
 
 const melee = (scale: Attr, interval = 0.95, heavy = false) => ({ scale, style: 'melee' as const, range: 2.1, interval, heavy })
 const ranged = (scale: Attr, interval = 0.9) => ({ scale, style: 'ranged' as const, range: 9.5, interval })
@@ -102,6 +107,8 @@ const scaled = (it: ItemDef): ItemDef => {
 const ITEM_TABLE: readonly ItemDef[] = [
   // ── Weapons (main hand) ───────────────────────────────────────────────────
   { id: 'rustedShortsword', slot: 'main', kind: 'sword', tier: 1, level: 1, mods: { str: 4, dex: 2 }, weapon: melee('str'), drop: { zone: 'plains', src: 'mob' } },
+  // The first chest's blade (#277, "a visible upgrade"): put on at once, a longer blade with a glowing fuller, about +6 damage.
+  { id: FIRST_BLADE, slot: 'main', kind: 'sword', tier: 2, level: 1, mods: { str: 13, dex: 4, damagePct: 0.04 }, weapon: melee('str'), drop: { zone: 'plains', src: 'gift' } },
   { id: 'apprenticeStaff', slot: 'main', kind: 'staff', tier: 1, level: 1, mods: { int: 5, manaDiscount: 0.05 }, weapon: magic(), unique: true, drop: { zone: 'plains', src: 'chest' } },
   { id: 'scoutsHandgun', slot: 'main', kind: 'gun', tier: 1, level: 2, mods: { skl: 5, attackSpeed: 0.05 }, weapon: ranged('skl'), unique: true, drop: { zone: 'hollows', src: 'boss' } },
   { id: 'ironBroadsword', slot: 'main', kind: 'sword', tier: 2, level: 6, mods: { str: 12, end: 5, block: 0.05 }, weapon: melee('str'), unique: true, drop: { zone: 'woods', src: 'mob' } },

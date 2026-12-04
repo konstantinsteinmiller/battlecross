@@ -325,6 +325,8 @@ export default {
   level: {
     exitTitle: "هل تغادر المنطقة؟",
     exitLead: "النور يخرجك من هنا.",
+    mentorLead: "{name} تعلّمك {skill}",
+    mentorTake: "خذها",
     stay: "ابقَ",
     mine: 'تعدين',
     open: 'فتح',
@@ -388,6 +390,8 @@ export default {
     cageKey: 'مفتاح! لا بد أنه يفتح القفص.',
     gateKey: 'مفتاح فضي! لا بد أنه يفتح البوابة.',
     kingKey: "المفتاح الذهبي لملك الغيلان! إنه يفتح قفص أسراه.",
+    bladeUp: "{item}: +{n} ضرر!",
+    virtualDex: "نقاطك غير المصروفة ({n}) تقاتل كبراعة حتى يسقط الملك. أنفقها متى شئت.",
     kingCageLocked: "مقفل. المفتاح مع ملك الغيلان.",
     ore: 'استخرجت: {n} × {ore}',
     mineBusy: 'ليس والأعداء قريبون!',
@@ -1882,6 +1886,7 @@ export default {
     dps: '{n} في الثانية'
   },
   source: {
+    gift: "وُجد في أول صندوق في {zone}.",
     'siege': "غُنم في حصار معبر الحصن.",
     'infernal': "توأم جحيمي: يسقط في {zone} المجتاحة، أو يصوغه حدّاد.",
     arena: 'يُنال على سلّم الكولوسيوم.',
@@ -3310,6 +3315,9 @@ export default {
     },
     rustedShortsword: {
       name: 'سيف قصير صدئ'
+    },
+    sunfordBlade: {
+      name: "نصل سانفورد"
     },
     apprenticeStaff: {
       name: 'عصا المتدرّب'

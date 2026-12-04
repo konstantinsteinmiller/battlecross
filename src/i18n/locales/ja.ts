@@ -318,6 +318,8 @@ export default {
   level: {
     exitTitle: "このエリアを出ますか？",
     exitLead: "この光があなたをここから連れ出します。",
+    mentorLead: "{name}が{skill}を教えてくれる",
+    mentorTake: "受け取る",
     stay: "とどまる",
     mine: '掘る',
     open: '開ける',
@@ -380,6 +382,8 @@ export default {
     cageKey: '鍵だ！きっと檻の鍵だ。',
     gateKey: '銀の鍵だ！ きっと門を開けられる。',
     kingKey: "ゴブリン王の金の鍵！ 捕虜たちの檻を開ける鍵だ。",
+    bladeUp: "{item}：ダメージ +{n}！",
+    virtualDex: "未使用の{n}ポイントは、王が倒れるまで器用さとして戦う。いつでも割り振れるよ。",
     kingCageLocked: "鍵がかかっている。鍵はゴブリン王が持っている。",
     ore: '採掘した：{n} × {ore}',
     mineBusy: '敵が近くにいる！',
@@ -1811,6 +1815,7 @@ export default {
     dps: '毎秒 {n}'
   },
   source: {
+    gift: "{zone}の最初の宝箱で見つかる。",
     'siege': "バスティオン・クロッシング攻防戦で獲得。",
     'infernal': "業火の双子：侵略された{zone}で落ちるか、鍛冶屋が鍛える。",
     arena: 'コロシアムの勝ち抜き戦で勝ち取った品。',
@@ -3239,6 +3244,9 @@ export default {
     },
     rustedShortsword: {
       name: '錆びたショートソード'
+    },
+    sunfordBlade: {
+      name: "サンフォードの剣"
     },
     apprenticeStaff: {
       name: '見習いの杖'

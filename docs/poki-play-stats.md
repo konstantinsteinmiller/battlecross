@@ -55,6 +55,26 @@ or a fight on the road (`encounter`, `siege`). The world map is not a scene.
 
 The 0.12.2 fit test (#Event-Analysis, `reports/event-analysis-report.html`) showed that the leave rows arrive for only about one session in six: a leave is sent on `pagehide`, which an iframe on Poki often never gets. The `step` and `alive` rows are sent while the player plays, so they arrive for every session, and the first level's funnel can be read beat by beat.
 
+### The first level's numbered rows (#277)
+
+In the first level the main beats carry a number, so the rows sort in the order a player meets them and the drop between two neighbours is the share lost there:
+
+| Row | The beat |
+| --- | --- |
+| `plains:01-dummy` | The training dummy knocked down. |
+| `plains:02-chest` | The first chest opened (its blade put on). |
+| `plains:03-pack1` | The first pack (the goblin rush) beaten. |
+| `plains:04-nettle` | The road teacher's skill taken from her card. |
+| `plains:05-dodge` | The dodge lesson. |
+| `plains:06-raiders` | The ambush (the trapdoor and the raiders in their wagons) beaten. |
+| `plains:07-wolves` | The wolves beaten. |
+| `plains:08-key` | The four with the palisade key beaten. |
+| `plains:09-chief` | The bandit chief beaten. |
+| `plains:10-cage` | The cage opened. |
+| `plains:11-victory` | The level won. |
+
+Unnumbered rows of the same level say what the player saw, not what they did: `plains:drake1` and `plains:drake2` (the drake crossed the sky, at about 0:20 and 1:15 of play), `plains:balloon1`, `plains:bolt2` and on (each surprise of the quiet stretches, numbered in the order they came, at most three). The heartbeat (`alive`) is unchanged.
+
 ## When a leave is reported
 
 A leave is reported when the tab goes out of view (on a phone this is the only

@@ -488,6 +488,22 @@ const grainSack = (seed: number): PieceGeo => {
   return { lit, glow: [] }
 }
 
+const tallGrass = (seed: number): PieceGeo => {
+  // The goblin rush's hiding place (#277): a clump of tall blades, waist-high on the hero, leaning out every way. Each blade its
+  // own thin cone from its own root, a few centimetres from the next, so no two share a face.
+  const greens = ['#4f9a3e', '#5fae4a', '#3f8a38', '#6cbc50']
+  const lit: BufferGeometry[] = []
+  const n = 11
+  for (let q = 0; q < n; q++) {
+    const a = (q / n) * Math.PI * 2 + (seed % 7) * 0.3
+    const r = 0.08 + ((q * 37 + seed) % 5) * 0.06
+    const hgt = 0.9 + ((q * 53 + seed * 3) % 7) * 0.09
+    const lean = 0.18 + ((q * 29) % 4) * 0.07
+    lit.push(P(rcone(0.07, 0.008, hgt, 0.01, 5), greens[(q + seed) % greens.length]!, [Math.cos(a) * r, hgt * 0.47, Math.sin(a) * r], [Math.sin(a) * lean, 0, -Math.cos(a) * lean]))
+  }
+  return { lit, glow: [] }
+}
+
 // ─── The rest of the first level's road (#254, `sim/roadStory.ts`) ────────────
 
 const CARAVAN_BLUE = '#3f5a86'
@@ -721,6 +737,7 @@ export const setPiece = (kind: DressKind, pal: PiecePalette, seed: number): Piec
     case 'wheelHeap': return wheelHeap(seed)
     case 'spikes': return spikes(seed)
     case 'grainSack': return grainSack(seed)
+    case 'tallGrass': return tallGrass(seed)
     case 'coal': return coal(seed)
     case 'digMound': return digMound(seed)
     case 'digBurst': return digBurst(seed)

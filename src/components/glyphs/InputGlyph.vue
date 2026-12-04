@@ -29,17 +29,21 @@
       circle.m-glow(:cx="MOUSE_MID.x" :cy="MOUSE_MID.y" r="62" :fill="`url(#${glowId})`")
       path(v-for="p in MOUSE_HOLD[lit]" :key="p.cls" :class="p.cls" :d="p.d" :pathLength="p.len")
     g(:class="{ sway: drag || move }")
-      rect.body(v-bind="MOUSE_BODY")
-      //- the lit button's well: a dark rim shows round its top when it sinks
-      path.well(v-if="lit" :d="MOUSE_BUTTONS[lit].d")
-      path(v-for="s in MOUSE_SIDES" :key="s" :d="MOUSE_BUTTONS[s].d" :class="s === lit ? 'hot' : 'btn'" :data-button="s")
-      line(x1="70" y1="12" x2="70" y2="52" class="seam")
-      line(x1="41" y1="52" x2="99" y2="52" class="seam")
-      rect(x="67.5" y="22" width="5" height="13" rx="2.5" class="wheel")
+      //- the painted mouse with its button lit (images/ui/mouse-<side>.webp): it acts the click out as a whole
+      g.m-paint(v-if="paint" :class="`toward-${lit}`" :data-painted="lit")
+        image(:href="paint" v-bind="MOUSE_PAINT")
+      template(v-else)
+        rect.body(v-bind="MOUSE_BODY")
+        //- the lit button's well: a dark rim shows round its top when it sinks
+        path.well(v-if="lit" :d="MOUSE_BUTTONS[lit].d")
+        path(v-for="s in MOUSE_SIDES" :key="s" :d="MOUSE_BUTTONS[s].d" :class="s === lit ? 'hot' : 'btn'" :data-button="s")
+        line(x1="70" y1="12" x2="70" y2="52" class="seam")
+        line(x1="41" y1="52" x2="99" y2="52" class="seam")
+        rect(x="67.5" y="22" width="5" height="13" rx="2.5" class="wheel")
       //- the press: a ripple from the lit button's own centre
-      circle.m-ripple(v-if="lit && (mouseMode === 'click' || mouseMode === 'hold')" :cx="MOUSE_BUTTONS[lit].cx" :cy="MOUSE_BUTTONS[lit].cy" r="12")
+      circle.m-ripple(v-if="lit && (mouseMode === 'click' || mouseMode === 'hold' || (paint && mouseMode === 'lit'))" :cx="MOUSE_BUTTONS[lit].cx" :cy="MOUSE_BUTTONS[lit].cy" r="12")
     //- a click: marks thrown off the lit button's outer corner
-    path.m-marks(v-if="lit && mouseMode === 'click'" :d="MOUSE_BUTTONS[lit].marks")
+    path.m-marks(v-if="lit && (mouseMode === 'click' || (paint && mouseMode === 'lit'))" :d="MOUSE_BUTTONS[lit].marks")
 
   //- ── Ghost joystick with a circling thumb ──
   svg.glyph(v-else-if="kind === 'joystick'" viewBox="0 0 120 120" aria-hidden="true")
@@ -120,8 +124,17 @@
  * corner. A hold keeps it down while a ring round the mouse (on a faint track
  * with a stopwatch tick, so any frame shows a timer) fills toward that side
  * and a glow builds, then lets go.
+ *
+ * Where the painter has returned the mouse with that button lit
+ * (`images/ui/mouse-left.webp`, `mouse-right.webp`: `UI_ART`), the painting
+ * stands in for the drawing and acts the click out as a whole, to catch the
+ * eye: a small lift, then a press that tips it toward the lit button and
+ * squashes it, the ripple and the marks on the same beat. A hold presses it
+ * and keeps it down; a mouse that only moves keeps the drawing (no painting
+ * of it with no button lit).
  */
 import { computed, useId } from 'vue'
+import { UI_ART } from '@/game/assets/overrides'
 import { actionKeyLabel } from '@/game/engine/keyLabels'
 import { boundCode } from '@/game/engine/keyBindings'
 import {
@@ -167,6 +180,12 @@ const isWide = computed(() => props.wide && (!props.code || boundCode(props.code
 const lit = computed<MouseSide | null>(() => props.move || props.button === 'none' ? null : props.button)
 /** What the mouse glyph acts out. */
 const mouseMode = computed(() => props.move ? 'move' : props.drag ? 'drag' : props.hold ? 'hold' : props.click ? 'click' : 'lit')
+/** The painted mouse with the lit button, if the painter has returned it. */
+const paint = computed(() => (lit.value ? UI_ART.get(`mouse-${lit.value}`) ?? '' : ''))
+/** Where the painting sits: the drawn body's height and a little more (its cable), its own 159:260 shape, centred on the body. */
+const PAINT_H = 104
+const PAINT_W = Math.round((PAINT_H * 159) / 260 * 10) / 10
+const MOUSE_PAINT = { x: 70 - PAINT_W / 2, y: 4, width: PAINT_W, height: PAINT_H }
 /** The hold glow's gradient, one per glyph on screen. */
 const glowId = `mglow-${useId()}`
 /** The ∞ finger, in motion and at rest. */
@@ -245,6 +264,27 @@ const POSES = ['live', 'rest'] as const
   stroke-width: 7
 .m-glow
   opacity: 0
+// The painted mouse: it presses as a whole, from its foot, tipping toward the lit button.
+.m-paint
+  transform-box: fill-box
+  transform-origin: 50% 100%
+  --m-tilt: -4deg
+  &.toward-right
+    --m-tilt: 4deg
+.m-click .m-paint
+  animation: m-paint-click var(--m-beat) ease-in-out infinite
+// Only lit (a card that names the button): the same click, slower.
+.m-lit .m-paint
+  animation: m-paint-click 2.4s ease-in-out infinite
+.m-lit
+  .m-ripple
+    animation: m-ripple-click 2.4s ease-out infinite
+  .m-marks
+    animation: m-marks-click 2.4s ease-out infinite
+.m-hold .m-paint
+  animation: m-paint-hold 2.4s ease-in-out infinite
+.m-drag .m-paint
+  transform: translateY(3px) rotate(var(--m-tilt)) scale(0.98, 0.96)
 // One short press and release, on a 1.2 s beat (a parry card retimes it with
 // --m-click-dur / --m-click-delay to land as its ring closes).
 .m-click
@@ -379,6 +419,22 @@ const POSES = ['live', 'rest'] as const
   30%, 42%
     transform: translateY(3px)
     fill: #f0ae22
+// A lift (the finger comes down), the press on the ripple's beat, a little bounce back.
+@keyframes m-paint-click
+  0%, 8%, 60%, 100%
+    transform: translateY(0) rotate(0) scale(1)
+  18%
+    transform: translateY(-4px) rotate(calc(var(--m-tilt) * -0.4)) scale(1.03)
+  28%, 40%
+    transform: translateY(3px) rotate(var(--m-tilt)) scale(0.97, 0.93)
+    filter: brightness(1.12)
+  50%
+    transform: translateY(-1px) rotate(0) scale(1.01)
+@keyframes m-paint-hold
+  0%, 6%, 90%, 100%
+    transform: translateY(0) rotate(0) scale(1)
+  12%, 84%
+    transform: translateY(3px) rotate(var(--m-tilt)) scale(0.97, 0.94)
 @keyframes m-ripple-click
   0%, 24%
     transform: scale(0.3)
@@ -490,12 +546,12 @@ const POSES = ['live', 'rest'] as const
 // on the lit button; a hold keeps that button down inside a ring standing
 // three quarters round on its side, softly lit.
 @media (prefers-reduced-motion: reduce)
-  .sway, .press, .hold-press, .knob, .ripple, .arrow, .hot, .hold-ring, .m-ripple, .m-marks, .m-fill-edge, .m-fill, .m-glow
+  .sway, .press, .hold-press, .knob, .ripple, .arrow, .hot, .hold-ring, .m-ripple, .m-marks, .m-fill-edge, .m-fill, .m-glow, .m-paint
     animation: none
   // The mouse's press cycles are set under .m-click / .m-hold, which outrank
   // the flat rule above: still them at the same weight.
-  .m-click, .m-hold
-    .hot, .m-ripple, .m-marks, .m-fill-edge, .m-fill, .m-glow
+  .m-click, .m-hold, .m-lit
+    .hot, .m-ripple, .m-marks, .m-fill-edge, .m-fill, .m-glow, .m-paint
       animation: none
   .ripple
     transform: scale(1.7)
@@ -506,7 +562,7 @@ const POSES = ['live', 'rest'] as const
     display: none
   .inf-rest
     display: inline
-  .m-click
+  .m-click, .m-lit
     .m-ripple
       transform: scale(0.9)
       opacity: 0.8
@@ -516,6 +572,8 @@ const POSES = ['live', 'rest'] as const
     .hot
       transform: translateY(3px)
       fill: #f0ae22
+    .m-paint
+      transform: translateY(3px) rotate(var(--m-tilt)) scale(0.97, 0.94)
     .hold-edge, .hold-arc
       display: inline
     .m-fill-edge, .m-fill

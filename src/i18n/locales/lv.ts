@@ -318,6 +318,8 @@ export default {
   level: {
     exitTitle: "Pamest apvidu?",
     exitLead: "Gaisma tevi aiznesīs prom no šejienes.",
+    mentorLead: "{name} tev māca {skill}",
+    mentorTake: "Ņem",
     stay: "Palikt",
     mine: 'Rakt',
     open: 'Atvērt',
@@ -380,6 +382,8 @@ export default {
     cageKey: 'Atslēga! Tai jāatver būris.',
     gateKey: 'Sudraba atslēga! Tā noteikti atver vārtus.',
     kingKey: "Goblinu karaļa zelta atslēga! Tā atslēdz viņa gūstekņu būri.",
+    bladeUp: "{item}: +{n} bojājumi!",
+    virtualDex: "Tavi {n} neiztērētie punkti cīnās kā Veiklība, līdz Karalis krīt. Iztērē tos jebkurā laikā.",
     kingCageLocked: "Aizslēgts. Atslēga ir Goblinu karalim.",
     ore: 'Izrakts: {n} × {ore}',
     mineBusy: 'Ne, kad tuvumā ir ienaidnieki!',
@@ -1811,6 +1815,7 @@ export default {
     dps: '{n} sekundē'
   },
   source: {
+    gift: "Atrodams pirmajā lādē: {zone}.",
     'siege': "Izcīnīts Bastiona brasla aplenkumā.",
     'infernal': "Elles dvīnis: krīt ieņemtajā {zone} zonā vai to izkaļ kalējs.",
     arena: 'Izcīnīts Kolizeja reitingā.',
@@ -3239,6 +3244,9 @@ export default {
     },
     rustedShortsword: {
       name: 'Sarūsējis īsais zobens'
+    },
+    sunfordBlade: {
+      name: "Sanfordas asmens"
     },
     apprenticeStaff: {
       name: 'Mācekļa zizlis'

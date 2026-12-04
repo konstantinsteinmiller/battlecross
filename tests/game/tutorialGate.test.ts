@@ -33,7 +33,9 @@ describe('the first level: four before the boss, and a palisade gate', () => {
     for (const seed of [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 23, 42, 99, 123, 777]) {
       const plan = generateZone(ZONES.plains, seed, { tutorial: true, openingPack: OPENING.pack })
       expect(OPENING.pack).toBe(4)
-      expect(plan.packs[0]!.kinds).toHaveLength(2)
+      expect(plan.packs[0]!.kinds.every(k => k === 'goblin')).toBe(true)
+      // The goblin rush (#277), or the old pair where the clearing has no room for it.
+      expect(plan.packs[0]!.kinds).toHaveLength(plan.packs[0]!.rush?.length ?? 2)
       expect(plan.packs[1]!.kinds).toHaveLength(4)
       expect(plan.gate, `seed ${seed}`).toBeTruthy()
       const door = plan.doors.find(d => d.id === plan.gate!.door)!

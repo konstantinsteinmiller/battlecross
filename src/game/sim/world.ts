@@ -323,6 +323,8 @@ export class Sim {
   dig: DigState | null = null
   /** The caravan's mule on the first level's road (#254): has it seen the hero yet. */
   mule: MuleState | null = null
+  /** The first level's signpost by the landing (#277, `roadStory.ts`), from the plan. */
+  roadSign: { x: number; z: number } | null = null
   /** The people in that cage, and once freed, on their way home (`cages.ts`). */
   captives: CaptiveState[] = []
   /** The first visit's camp of rescued teachers (`camp.ts`, roadmap #156); null elsewhere. */
@@ -394,6 +396,12 @@ export class Sim {
   /** XP is earned but the level-up waits for the result screen (the opening
    *  fight: a refill there would undo its tuning). */
   holdLevelUp = false
+  /** The goblin rush (#277, `rush.ts`): its slam has landed; its level-up is paid. */
+  rushSlammed = false
+  rushPaid = false
+  /** The view is away from the fight, or about to be: the cut to the cages is owed or playing (`zoneMode`, each frame). The road
+   *  teacher does not step in meanwhile. */
+  cutAway = false
   /** The colosseum's weekly modifier (roadmap #10; '' everywhere else). */
   arenaMod: ArenaMod | '' = ''
   /** The colosseum wave's own scenario while it stands (`arenaWaves.ts`). */

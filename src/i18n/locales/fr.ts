@@ -318,6 +318,8 @@ export default {
   level: {
     exitTitle: "Quitter la zone ?",
     exitLead: "La lumière t’emmène loin d’ici.",
+    mentorLead: "{name} t'enseigne {skill}",
+    mentorTake: "Je le prends",
     stay: "Rester",
     mine: 'Miner',
     open: 'Ouvrir',
@@ -380,6 +382,8 @@ export default {
     cageKey: 'Une clé ! Elle doit ouvrir la cage.',
     gateKey: 'Une clé d’argent ! Elle doit ouvrir la porte.',
     kingKey: "La clé d’or du Roi gobelin ! Elle ouvre la cage de ses prisonniers.",
+    bladeUp: "{item} : +{n} dégâts !",
+    virtualDex: "Tes {n} points non dépensés combattent comme Dextérité jusqu'à la chute du Roi. Dépense-les quand tu veux.",
     kingCageLocked: "Verrouillé. C’est le Roi gobelin qui porte la clé.",
     ore: 'Extrait : {n} × {ore}',
     mineBusy: 'Pas avec des ennemis dans les parages !',
@@ -1812,6 +1816,7 @@ export default {
     dps: '{n} par seconde'
   },
   source: {
+    gift: "Trouvé dans le premier coffre de {zone}.",
     'siege': "Remporté lors du siège du Gué-du-Bastion.",
     'infernal': "Un jumeau infernal : trouvé dans {zone} envahi, ou forgé par un forgeron.",
     arena: 'Remporté au Colisée.',
@@ -3240,6 +3245,9 @@ export default {
     },
     rustedShortsword: {
       name: 'Épée courte rouillée'
+    },
+    sunfordBlade: {
+      name: "Lame de Sunford"
     },
     apprenticeStaff: {
       name: 'Bâton d’apprenti'

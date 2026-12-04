@@ -277,6 +277,8 @@ export default {
   'level': {
     'exitTitle': "Leave the area?",
     'exitLead': "The light takes you out of here.",
+    'mentorLead': "{name} teaches you {skill}",
+    'mentorTake': "Take it",
     'stay': "Stay",
     'open': 'Open',
     // The prompt over an ore outcrop (#99).
@@ -341,6 +343,8 @@ export default {
     'cageKey': 'A key! It must open the cage.',
     'gateKey': 'A silver key! It must open the gate.',
     'kingKey': "The Goblin King's golden key! It opens his prisoners' cage.",
+    'bladeUp': "{item}: +{n} damage!",
+    'virtualDex': "Your {n} unspent points fight as Dexterity until the King falls. Spend them any time.",
     'kingCageLocked': "Locked. The Goblin King carries its key.",
     'cageLocked': 'Locked. The key must be somewhere in this place.',
     'ore': 'Mined: {n} × {ore}',
@@ -1111,6 +1115,7 @@ export default {
     'dps': '{n} per second'
   },
   'source': {
+    'gift': "Found in the first chest of {zone}.",
     'siege': "Won in the Siege of Bastion.",
     'infernal': "An Infernal twin: dropped in invaded {zone}, or forged by a smith.",
     'mob': 'Dropped by the monsters of {zone}.',
@@ -1657,6 +1662,7 @@ export default {
     'smithMasterAdamantGreaves': { 'name': 'Masterwork Adamant Greaves' },
     'smithMasterAetheriteGreaves': { 'name': 'Masterwork Aetherite Greaves' },
     'rustedShortsword': { 'name': 'Rusted Shortsword' },
+    'sunfordBlade': { 'name': "Sunford Blade" },
     'apprenticeStaff': { 'name': 'Apprentice Staff' },
     'scoutsHandgun': { 'name': 'Scout\'s Handgun' },
     'ironBroadsword': { 'name': 'Iron Broadsword' },

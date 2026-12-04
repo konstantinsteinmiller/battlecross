@@ -318,6 +318,8 @@ export default {
   level: {
     exitTitle: "Sair da área?",
     exitLead: "A luz leva você para fora daqui.",
+    mentorLead: "{name} te ensina {skill}",
+    mentorTake: "Aceitar",
     stay: "Ficar",
     mine: 'Minerar',
     open: 'Abrir',
@@ -380,6 +382,8 @@ export default {
     cageKey: 'Uma chave! Ela deve abrir a jaula.',
     gateKey: 'Uma chave de prata! Deve abrir o portão.',
     kingKey: "A chave de ouro do Rei Goblin! Ela abre a jaula dos prisioneiros dele.",
+    bladeUp: "{item}: +{n} de dano!",
+    virtualDex: "Seus {n} pontos não gastos lutam como Destreza até o Rei cair. Gaste-os quando quiser.",
     kingCageLocked: "Trancada. Quem carrega a chave é o Rei Goblin.",
     ore: 'Minerado: {n} × {ore}',
     mineBusy: 'Não com inimigos por perto!',
@@ -1812,6 +1816,7 @@ export default {
     dps: '{n} por segundo'
   },
   source: {
+    gift: "Encontrado no primeiro baú de {zone}.",
     'siege': "Conquistado no Cerco do Passo do Bastião.",
     'infernal': "Um gêmeo infernal: cai em {zone} invadido, ou é forjado por um ferreiro.",
     arena: 'Conquistado no Coliseu.',
@@ -3240,6 +3245,9 @@ export default {
     },
     rustedShortsword: {
       name: 'Espada curta enferrujada'
+    },
+    sunfordBlade: {
+      name: "Lâmina de Sunford"
     },
     apprenticeStaff: {
       name: 'Cajado de aprendiz'

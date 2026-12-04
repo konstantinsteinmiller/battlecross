@@ -318,6 +318,8 @@ export default {
   level: {
     exitTitle: "Hududni tark etasizmi?",
     exitLead: "Nur sizni bu yerdan olib ketadi.",
+    mentorLead: "{name} senga {skill} o‘rgatadi",
+    mentorTake: "Ol",
     stay: "Qolish",
     mine: 'Qazish',
     open: 'Ochish',
@@ -380,6 +382,8 @@ export default {
     cageKey: 'Kalit! Qafasni shu ochsa kerak.',
     gateKey: 'Kumush kalit! U darvozani ochsa kerak.',
     kingKey: "Goblin qirolining oltin kaliti! U uning asirlari qafasini ochadi.",
+    bladeUp: "{item}: +{n} zarar!",
+    virtualDex: "Sarflanmagan {n} ochkoing Qirol yiqilguncha Chaqqonlik sifatida jang qiladi. Ularni istalgan vaqtda sarfla.",
     kingCageLocked: "Qulflangan. Kalit Goblin qirolida.",
     ore: 'Qazildi: {n} × {ore}',
     mineBusy: 'Dushmanlar yaqinda — mumkin emas!',
@@ -1811,6 +1815,7 @@ export default {
     dps: 'soniyasiga {n}'
   },
   source: {
+    gift: "{zone} hududidagi birinchi sandiqda topiladi.",
     'siege': "Qalʼa kechuvi qamalida qoʻlga kiritilgan.",
     'infernal': "Doʻzaxiy egizak: bosib olingan {zone} hududida tushadi yoki temirchi yasaydi.",
     arena: 'Kolizey reytingida yutib olingan.',
@@ -3239,6 +3244,9 @@ export default {
     },
     rustedShortsword: {
       name: 'Zanglagan kalta qilich'
+    },
+    sunfordBlade: {
+      name: "Sanford tig‘i"
     },
     apprenticeStaff: {
       name: 'Shogird hassasi'

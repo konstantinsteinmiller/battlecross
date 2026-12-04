@@ -49,7 +49,7 @@ const run = (sim: Sim, secs: number, o = { ready: true, quiet: true }): string[]
 }
 
 describe('the robbed caravan on the first level (#255)', () => {
-  it('lays a dead guard by the start, a dying one up and to the right of the first chest, and a dead one just past the cart', () => {
+  it('lays a dead guard where the rune stone stood, a dying one up and to the right of the first chest, and a dead one just past the cart', () => {
     for (const seed of SEEDS) {
       const p = plan(seed)
       const g = p.fallen?.guards ?? []
@@ -64,7 +64,9 @@ describe('the robbed caravan on the first level (#255)', () => {
       expect(Math.cos(dying!.a - Math.atan2(p.start.x - dying!.x, p.start.z - dying!.z)), `seed ${seed}: faces the start`).toBeGreaterThan(0.99)
       const spear = by('spear')
       expect(spear, `seed ${seed}: the guard with the spear`).toBeTruthy()
-      expect(Math.hypot(spear!.x - p.start.x, spear!.z - p.start.z), `seed ${seed}`).toBeLessThan(10)
+      // Where the rune stone stood (the owner's pick), or a step beside it; by the start where the level has no such place.
+      if (p.stoneSpot) expect(Math.hypot(spear!.x - p.stoneSpot.x, spear!.z - p.stoneSpot.z), `seed ${seed}: at the stone`).toBeLessThanOrEqual(2.1)
+      else expect(Math.hypot(spear!.x - p.start.x, spear!.z - p.start.z), `seed ${seed}`).toBeLessThan(10)
       const slain = by('slain')
       expect(slain, `seed ${seed}: the guard past the cart`).toBeTruthy()
       expect(slain!.z, `seed ${seed}: on the far side of the cart`).toBeLessThan(p.cart!.z)

@@ -318,6 +318,8 @@ export default {
   level: {
     exitTitle: "Palikti vietovę?",
     exitLead: "Šviesa išneš tave iš čia.",
+    mentorLead: "{name} tave moko: {skill}",
+    mentorTake: "Imk",
     stay: "Likti",
     mine: 'Kasti',
     open: 'Atidaryti',
@@ -380,6 +382,8 @@ export default {
     cageKey: 'Raktas! Jis turbūt atrakina narvą.',
     gateKey: 'Sidabrinis raktas! Turbūt atrakina vartus.',
     kingKey: "Goblinų karaliaus auksinis raktas! Jis atrakina jo belaisvių narvą.",
+    bladeUp: "{item}: +{n} žalos!",
+    virtualDex: "Tavo {n} neišleisti taškai kovoja kaip Vikrumas, kol Karalius kris. Išleisk juos bet kada.",
     kingCageLocked: "Užrakinta. Raktą nešioja Goblinų karalius.",
     ore: 'Iškasta: {n} × {ore}',
     mineBusy: 'Ne, kai šalia priešai!',
@@ -1811,6 +1815,7 @@ export default {
     dps: '{n} per sekundę'
   },
   source: {
+    gift: "Randama pirmoje {zone} skrynioje.",
     'siege': "Laimėta Bastiono brastos apgultyje.",
     'infernal': "Pragariškas dvynys: krenta užimtoje {zone} zonoje arba jį nukala kalvis.",
     arena: 'Laimėta Koliziejaus reitinge.',
@@ -3239,6 +3244,9 @@ export default {
     },
     rustedShortsword: {
       name: 'Surūdijęs trumpas kalavijas'
+    },
+    sunfordBlade: {
+      name: "Sanfordo ašmenys"
     },
     apprenticeStaff: {
       name: 'Mokinio lazda'

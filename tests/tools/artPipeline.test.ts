@@ -59,11 +59,13 @@ const fakeFits = (): Fits => Object.fromEntries([...manifestTargets().keys()]
 describe('the manifest covers the game', () => {
   const targets = manifestTargets()
 
-  it('every item has a panel: 210 ids on nineteen 4x3 sheets (105 of them, the gap-fill set, on nine of their own), the 438 forged and mythic ones on the rest, in items.ts order', () => {
-    const TABLED = ITEMS.filter(i => !CHARISMA_ITEMS.has(i.id) && !DEXTERITY_ITEMS.has(i.id) && !GAPFILL_ITEMS.has(i.id))
+  it('every item has a panel: 211 ids on twenty 4x3 sheets (105 of them, the gap-fill set, on nine of their own), the 438 forged and mythic ones on the rest, in items.ts order', () => {
+    const TABLED = ITEMS.filter(i => !CHARISMA_ITEMS.has(i.id) && !DEXTERITY_ITEMS.has(i.id) && !GAPFILL_ITEMS.has(i.id) && i.drop.src !== 'gift')
     const main = TABLED.filter(i => i.slot === 'main').map(i => i.id)
     const bySlot = (slot: string): string[] => TABLED.filter(i => i.slot === slot).map(i => i.id)
-    expect(ITEMS).toHaveLength(210)
+    expect(ITEMS).toHaveLength(211)
+    // The first chest's blade (#277): a sheet of its own, so the slot sheets did not shift.
+    expect(idsOf('sheet-items-gift')).toEqual(['sunfordBlade'])
     // The gap-fill set (items-gap-audit.md): nine sheets, 105 panels in the audit's order, three blank.
     const fill = ITEMS.filter(i => GAPFILL_ITEMS.has(i.id)).map(i => i.id)
     expect(fill).toHaveLength(105)
@@ -91,7 +93,7 @@ describe('the manifest covers the game', () => {
       'sheet-items-dexterity-arms', 'sheet-items-dexterity-armor', 'sheet-items-dexterity-boots',
       ...Array.from({ length: 9 }, (_, n) => `sheet-items-fill-${n + 1}`), 'sheet-items-mythic',
       // The afterplay's pieces: the demon king's drops, the Oracle's Lens, and the Infernal smith's six sheets.
-      'sheet-items-after-1', 'sheet-items-after-2', 'sheet-items-oracle', ...Array.from({ length: 6 }, (_, n) => `sheet-items-infernal-${n + 1}`),
+      'sheet-items-after-1', 'sheet-items-after-2', 'sheet-items-oracle', 'sheet-items-gift', ...Array.from({ length: 6 }, (_, n) => `sheet-items-infernal-${n + 1}`),
       'sheet-items-smith-iron', 'sheet-items-smith-silver', 'sheet-items-smith-gold', 'sheet-items-smith-mithril', 'sheet-items-smith-adamant', 'sheet-items-smith-aetherite',
       ...['dex', 'int', 'skl', 'cha', 'end'].flatMap(l => ['iron', 'silver', 'gold', 'mithril', 'adamant', 'aetherite'].map(m => `sheet-items-smith-${l}-${m}`))])
     // The colosseum's six prizes on one sheet; each ore's twelve forge pieces on its own.
@@ -293,7 +295,7 @@ describe('the manifest covers the game', () => {
     // ... and the bosses' heads and the bag lesson's arrow (#playtest-weakspots: `BOSS_HEAD_SETS`, the last +1), and the wagon
     // chase's bandit and mule (#261: `CHASE_HEAD_SETS`).
     const heads = [...BOSS_HEAD_SETS, ...CHASE_HEAD_SETS].reduce((n, s) => n + s.cells.filter(c => c).length, 0)
-    expect(seen.size).toBe(heads + 1 + 210 + SMITHED.length + 6 + AFTER_ITEMS.length + INFERNALS.length + SKILLS.length + ENDGAME_SKILLS.length + ART_CATALOGUE.portraits.length + 1 + 2 + 6 + ORNAMENTS.length + Object.keys(BAR_FRAME_REFS).length + icons + 2 + 1 + 1 + 1 + MAP.length + RUINED_TOWNS.length)
+    expect(seen.size).toBe(heads + 1 + 211 + SMITHED.length + 6 + AFTER_ITEMS.length + INFERNALS.length + SKILLS.length + ENDGAME_SKILLS.length + ART_CATALOGUE.portraits.length + 1 + 2 + 6 + ORNAMENTS.length + Object.keys(BAR_FRAME_REFS).length + icons + 2 + 1 + 1 + 1 + MAP.length + RUINED_TOWNS.length)
     // The catalogue `pnpm art:status` reports on is exactly what the sheets write.
     const catalogue = Object.entries(ART_CATALOGUE).flatMap(([kind, ids]) => ids.map(id => artTarget(kind as keyof typeof ART_CATALOGUE, id)))
     expect([...catalogue].sort()).toEqual([...seen].sort())
@@ -884,7 +886,8 @@ describe('the slicer knows a painting by its name, and only by its name', () => 
     // Seventy-five sheets are 1024x768 (items and icons) and seventeen
     // are 768x576: shape says nothing.
     // (+1: the first sheet of the bosses' heads, #playtest-weakspots #2.)
-    expect(targets.filter(t => t.width === 1024 && t.height === 768)).toHaveLength(76)
+    // (+1: the first chest's blade, #277.)
+    expect(targets.filter(t => t.width === 1024 && t.height === 768)).toHaveLength(77)
     // (Two skill sheets for every class, the portraits, and the ornaments.)
     // (and a third for each class with its endgame six, #168)
     expect(targets.filter(t => t.width === 768 && t.height === 576 && t.kind === 'cells')).toHaveLength(CLASS_IDS.length * 2 + CLASS_IDS.filter(c => endgameOf(c).length).length + 5)

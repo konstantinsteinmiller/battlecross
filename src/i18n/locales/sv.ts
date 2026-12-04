@@ -318,6 +318,8 @@ export default {
   level: {
     exitTitle: "Lämna området?",
     exitLead: "Ljuset tar dig härifrån.",
+    mentorLead: "{name} lär dig {skill}",
+    mentorTake: "Ta den",
     stay: "Stanna",
     mine: 'Bryt',
     open: 'Öppna',
@@ -380,6 +382,8 @@ export default {
     cageKey: 'En nyckel! Den måste öppna buren.',
     gateKey: 'En silvernyckel! Den måste öppna porten.',
     kingKey: "Goblinkungens gyllene nyckel! Den öppnar hans fångars bur.",
+    bladeUp: "{item}: +{n} skada!",
+    virtualDex: "Dina {n} oanvända poäng kämpar som Smidighet tills Kungen faller. Använd dem när du vill.",
     kingCageLocked: "Låst. Goblinkungen bär nyckeln.",
     ore: 'Brutet: {n} × {ore}',
     mineBusy: 'Inte med fiender i närheten!',
@@ -1811,6 +1815,7 @@ export default {
     dps: '{n} per sekund'
   },
   source: {
+    gift: "Hittas i den första kistan i {zone}.",
     'siege': "Vunnen i belägringen av Bastionsvadet.",
     'infernal': "En helvetestvilling: faller i det invaderade {zone} eller smids av en smed.",
     arena: 'Vunnen i Colosseum.',
@@ -3239,6 +3244,9 @@ export default {
     },
     rustedShortsword: {
       name: 'Rostigt kortsvärd'
+    },
+    sunfordBlade: {
+      name: "Sunford-klingan"
     },
     apprenticeStaff: {
       name: 'Lärlingsstav'

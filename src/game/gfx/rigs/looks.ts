@@ -321,6 +321,8 @@ export const heroLook = (equipped: Record<EquipSlot, string | null>, gender: Her
     pauldrons: outfit === 'plate',
     cape: tier >= 3 ? (bodyPal ? bodyPal[1] : trim) : '#c9483a',
     metal: mainTier >= 5 ? HERO_GOLD : mainTier >= 3 ? '#bfe6ff' : '#d8dde8',
+    // The blade grows with the weapon's quality, and a better one glows along its fuller (#277: the first chest's blade shows).
+    ...(main && mainTier >= 2 ? { edge: Math.min(mainTier, 5) } : {}),
     glow: main ? TIER_COLOR[mainTier]! : '#7ff4ff'
   })
 }
@@ -330,5 +332,5 @@ export const lookKey = (l: Look): string =>
   [
     l.skin, l.hair, l.head, l.top, l.bottom, l.trim, l.outfit, l.held, l.off, l.metal, l.glow, l.ears, l.eyeGlow, l.cape,
     l.wings, l.tail, l.beard, l.pauldrons ? 1 : 0, l.bulk ?? 1, l.eye, l.cowl ? 1 : 0, l.hero ? 1 : 0, l.style, l.headCol,
-    l.headTrim, l.gloves, l.gloveTrim, l.gloveCol, l.boots, l.bootTrim, l.bootCol, l.fem ? 1 : 0, l.ribbon, l.fierce ? 1 : 0
+    l.headTrim, l.gloves, l.gloveTrim, l.gloveCol, l.boots, l.bootTrim, l.bootCol, l.fem ? 1 : 0, l.ribbon, l.fierce ? 1 : 0, l.edge ?? 0
   ].join('|')

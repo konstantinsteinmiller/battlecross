@@ -381,7 +381,16 @@ describe('the mouse says which button, and click or hold', () => {
     const reduced = src.slice(src.indexOf('@media (prefers-reduced-motion: reduce)'))
     expect(reduced).toMatch(/\.m-hold\n\s+\.hot\n\s+transform: translateY\(3px\)/)
     expect(reduced).toMatch(/\.hold-edge, \.hold-arc\n\s+display: inline/)
-    expect(reduced).toMatch(/\.m-click\n\s+\.m-ripple/)
+    expect(reduced).toMatch(/\.m-click(?:, \.m-lit)?\n\s+\.m-ripple/)
+  })
+
+  it('the painted mouse: mouse-<side>.webp stands in for the drawing and acts a click out (lift, press, tip toward the lit side)', () => {
+    const src = readFileSync(resolve(__dirname, '../../src/components/glyphs/InputGlyph.vue'), 'utf8').replace(/\r\n/g, '\n')
+    expect(src).toMatch(/UI_ART\.get\(`mouse-\$\{lit\.value\}`\)/)
+    const kf = src.match(/@keyframes m-paint-click\n((?:  .*\n)+)/)?.[1] ?? ''
+    expect(kf).toMatch(/translateY\(-4px\)/)
+    expect(kf).toMatch(/translateY\(3px\) rotate\(var\(--m-tilt\)\)/)
+    expect(src).toMatch(/&\.toward-right\n\s+--m-tilt: 4deg/)
   })
 
   it('reduced motion stills the mouse\'s press cycles too, at the weight they are set with', () => {
@@ -392,8 +401,10 @@ describe('the mouse says which button, and click or hold', () => {
     const at = src.indexOf('@media (prefers-reduced-motion: reduce)')
     const before = src.slice(0, at)
     const reduced = src.slice(at)
-    const stilled = reduced.match(/\n  \.m-click, \.m-hold\n    ([^\n]+)\n      animation: none/)?.[1]?.split(', ') ?? []
-    for (const mode of ['m-click', 'm-hold']) {
+    const stilled = reduced.match(/\n  \.m-click, \.m-hold(?:, \.m-lit)?\n    ([^\n]+)\n      animation: none/)?.[1]?.split(', ') ?? []
+    // The painted mouse's press (a one-line rule under each mode) is stilled with them.
+    expect(stilled).toContain('.m-paint')
+    for (const mode of ['m-click', 'm-hold', 'm-lit']) {
       const block = '\n' + (before.match(new RegExp(`\\n\\.${mode}\\n((?:  .*\\n)+)`))?.[1] ?? '')
       const animated = [...block.matchAll(/\n  ([^\n]+)\n    animation: /g)].flatMap(m => m[1]!.split(', '))
       expect(animated.length, mode).toBeGreaterThan(0)

@@ -274,6 +274,25 @@ export const noteStep = (beat: string, sceneKey: string = scene?.key ?? ''): voi
   track('step', { scene: sceneKey, beat, s: scene && scene.key === sceneKey ? sceneSeconds(scene) : undefined })
 }
 
+/**
+ * The first level's story beats, numbered (#277, "step rows inside the first level"): `step / plains:01-dummy` … `10-victory`, so
+ * the dashboard's rows read as the level's funnel in order. The rune is gone from the level (#273), so the numbers close up; the
+ * drake's passes and the surprises are rows of their own words (`drake1`, `balloon1`, `bolt2`), not numbered: they come by time.
+ */
+export const FIRST_LEVEL_BEATS: Readonly<Record<string, string>> = {
+  dummy: '01-dummy',
+  chest: '02-chest',
+  pack1: '03-pack1',
+  nettle: '04-nettle',
+  'lesson-dodge': '05-dodge',
+  raiders: '06-raiders',
+  wolves: '07-wolves',
+  key: '08-key',
+  chief: '09-chief',
+  cage: '10-cage',
+  won: '11-victory'
+}
+
 /** The heartbeat's minutes: an `alive / mNN` row when the session has been in view that long. */
 export const ALIVE_MINUTES: readonly number[] = [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 30]
 

@@ -55,6 +55,24 @@ const fell = (sim: Sim, plan: ZonePlan): void => {
 }
 
 describe('the road teacher: when she comes', () => {
+  it('not mid-fight (#277, owner): a breath after the last goblin of the rush is down, and after the cut to the cages', () => {
+    const { sim, plan } = visit()
+    const g = plan.packs[0]!
+    sim.hero.unit.x = sim.hero.unit.px = g.x
+    sim.hero.unit.z = sim.hero.unit.pz = g.z + 4
+    // The pack falls while the view is away on the cut to the cages (or it is owed): she does not come.
+    for (const u of sim.units) if (u.team === 1 && u.group === 0) { u.hp = 0; u.alive = false }
+    sim.cutAway = true
+    for (let i = 0; i < 30 * 8; i++) tick(sim, plan)
+    expect(mentorUnit(sim)).toBeNull()
+    // The view is back: a breath, then she comes.
+    sim.cutAway = false
+    for (let t = 0; t < 0.5; t += DT) tick(sim, plan)
+    expect(mentorUnit(sim)).toBeNull()
+    for (let t = 0; t < MENTOR_DELAY + 0.5; t += DT) tick(sim, plan)
+    expect(mentorUnit(sim)).not.toBeNull()
+  })
+
   it('not while the first pack stands, however long the hero waits', () => {
     const { sim, plan } = visit()
     for (let i = 0; i < 30 * 12; i++) tick(sim, plan)
@@ -71,9 +89,11 @@ describe('the road teacher: when she comes', () => {
     expect(mentorBeat(sim)).toBeNull()
   })
 
-  it('the first pack is the two goblins, and she is seen a beat after they fall — not before', () => {
+  it('the first pack is the goblin rush, and she is seen a beat after they fall — not before', () => {
     const { sim, plan } = visit()
-    expect(plan.packs[0]!.kinds).toHaveLength(2)
+    expect(plan.packs[0]!.kinds.every(k => k === 'goblin')).toBe(true)
+    // The goblin rush (#277), or the old pair where the clearing has no room for it.
+    expect(plan.packs[0]!.kinds).toHaveLength(plan.packs[0]!.rush?.length ?? 2)
     fell(sim, plan)
     expect(mentorUnit(sim)).toBeNull()
     for (let t = 0; t < MENTOR_DELAY - 0.2; t += DT) tick(sim, plan)
@@ -99,7 +119,7 @@ describe('the road teacher: not before the hero is past the training dummy', () 
       expect(mentorUnit(sim), `#${seed} waits`).toBeNull()
       // Past it: she comes after her beat.
       sim.hero.unit.z = sim.hero.unit.pz = d.z - dir * 1.5
-      for (let i = 0; i < 30 * 3; i++) tick(sim, plan)
+      for (let i = 0; i < 30 * (MENTOR_DELAY + 1); i++) tick(sim, plan)
       expect(mentorUnit(sim), `#${seed} comes`).not.toBeNull()
     }
   })

@@ -318,6 +318,8 @@ export default {
   level: {
     exitTitle: "Ĉu forlasi la regionon?",
     exitLead: "La lumo forportas vin de ĉi tie.",
+    mentorLead: "{name} instruas al vi {skill}",
+    mentorTake: "Prenu ĝin",
     stay: "Resti",
     mine: 'Elfosi',
     open: 'Malfermi',
@@ -380,6 +382,8 @@ export default {
     cageKey: 'Ŝlosilo! Ĝi certe malfermas la kaĝon.',
     gateKey: 'Arĝenta ŝlosilo! Ĝi certe malfermas la pordegon.',
     kingKey: "La ora ŝlosilo de la Goblena Reĝo! Ĝi malfermas la kaĝon de liaj kaptitoj.",
+    bladeUp: "{item}: +{n} damaĝo!",
+    virtualDex: "Viaj {n} neelspezitaj poentoj batalas kiel Lerteco ĝis la Reĝo falos. Elspezu ilin iam ajn.",
     kingCageLocked: "Ŝlosita. La Goblena Reĝo portas la ŝlosilon.",
     ore: 'Elfosita: {n} × {ore}',
     mineBusy: 'Ne kun malamikoj ĉirkaŭe!',
@@ -1811,6 +1815,7 @@ export default {
     dps: '{n} sekunde'
   },
   source: {
+    gift: "Trovita en la unua kesto de {zone}.",
     'siege': "Gajnita en la sieĝo de Bastiona Transirejo.",
     'infernal': "Infera ĝemelo: falas en invadita {zone}, aŭ forĝita de forĝisto.",
     arena: 'Gajnita en la Koloseo.',
@@ -3239,6 +3244,9 @@ export default {
     },
     rustedShortsword: {
       name: 'Rusta Mallonga Glavo'
+    },
+    sunfordBlade: {
+      name: "Klingo de Sunford"
     },
     apprenticeStaff: {
       name: 'Bastono de Lernanto'

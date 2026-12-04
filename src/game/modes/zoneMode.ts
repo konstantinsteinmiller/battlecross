@@ -1,4 +1,4 @@
-import { campPending, CAMP_NEXT, CAMP_NEXT_TIP, CAMP_SPEAKER, CAMP_THANKS, CAMP_WANTED, CAMP_WANTED_GAP, CAMP_WANTED_TIP, HELP_CALLS } from '../sim/camp'
+import { campPending, CAMP_NEXT, CAMP_NEXT_TIP, CAMP_SPEAKER, CAMP_THANKS, CAMP_WANTED, CAMP_WANTED_GAP, CAMP_WANTED_TIP, HELP_CALLS, TROUBLE_PEACE_S, heroInTrouble } from '../sim/camp'
 import { TRAP_HOLD_S } from '../data/altTutorial'
 import { applyStatus, removeStatus } from '../sim/combat'
 import { introWake } from '../intro/state'
@@ -20,6 +20,8 @@ import { createSlicer, yieldToBrowser, type Slice } from '../engine/slicer'
 import { sceneQuality } from '../engine/quality'
 import { sfx, type SfxName } from '../audio/sfx'
 import { playBossSfx } from '../audio/synth'
+import { SKY_HALF, SKY_PASSES_S, SkyDrake } from '../gfx/skyDrake'
+import { SURPRISE_GAP_S, Surprises } from '../gfx/surprises'
 import { BOSS_ABILITY_SFX, BOSS_SWING_SFX, QUIET, bossPhaseSfx } from '../audio/bossSounds'
 import { ENEMY_BY_ID, MINIONS } from '../data/enemies'
 import { SPIRIT_COLOR } from '../sim/spawn'
@@ -28,12 +30,12 @@ import { BOSS_SCRIPTS } from '../sim/bosses'
 import { ACTIVE_SLOTS, SKILL_BY_ID } from '../data/skills'
 import { IMPACT_SOUND, castSoundOf, skillElement } from '../data/skillSounds'
 import { ARENA_WAVES, CAMPAIGN_HARDER, OPENING, TOWNS, ZONES, ZONE_XP_MUL, unitLevelTier, type ThemeId, type TownId } from '../data/zones'
-import { ITEM_BY_ID, type ZoneId } from '../data/items'
+import { FIRST_BLADE, ITEM_BY_ID, type ZoneId } from '../data/items'
 import { applyPlan, populateTown, populateZone, summonDragonAlly } from '../sim/director'
 import { arenaKinds, leaveLadder, leaveVisit } from '../sim/director'
 import { waveKind } from '../sim/arenaWaves'
 import type { ArenaMod } from '../arenaWeek'
-import { CELL, cellOf, hasLineOfSight, isSolidAt } from '../sim/grid'
+import { CELL, cellOf, hasLineOfSight, isSolidAt, nearestOpen } from '../sim/grid'
 import { armBossCheckpoint } from '../sim/bossCheckpoint'
 import { preloadBossHead } from '../assets/bossHeads'
 import { castSkill, createHero, cycleTarget, orderAttack, orderMove, setStick, slotState, usePotion } from '../sim/hero'
@@ -43,6 +45,7 @@ import { generateArena, generateEncounter, generateZone, type ZonePlan } from '.
 import { Sim, outOfReach } from '../sim/world'
 import { captureBaseline, restoreSim, snapshotSim, type SimBaseline, type SimSnapshot } from '../sim/snapshot'
 import type { DamageType, SimEvent, Unit } from '../sim/types'
+import { RUSH_SLAM_R } from '../sim/rush'
 import { REBEL_KIND } from '../sim/rebelHurt'
 import { Xray } from '../gfx/xray'
 import { setCelMood, updateCelFrame, updateSeeThrough } from '../gfx/cel'
@@ -112,13 +115,14 @@ import { townExitAt } from '../sim/townCells'
 import { townSim, townSimReady } from '../sim/townHooks'
 import { loadTownSim } from '../sim/townSimLoader'
 import { loadTalk } from '../talkLoader'
-import { POTION_CD, ROLL_CD, ROLL_DIST, cycleElixir, readyDodge, rollHero, useElixir, useManaPotion } from '../sim/hero'
+import { POTION_CD, ROLL_CD, ROLL_DIST, cycleElixir, readyDodge, refreshHeroStats, rollHero, useElixir, useManaPotion } from '../sim/hero'
 import { nearChest, orderOpen, pickChest } from '../sim/interact'
 import { nearOre, orderMine, pickOre } from '../sim/ores'
 import { hud, hudLive, pushHud, sayBark, tickHud, type SkillSlotView, type TextKind } from '../state/hud'
 import { onboard } from '../coach/state'
 import { KING_CAGE_FLAGS } from '../sim/kingCage'
 import { raiseFlags } from '../state/profile'
+import { equipItem, gainItem } from '../state/profile'
 import { bagHasUpgrade, CAMEO_TIP, CAMP_GIFT_TIP, equippedIn, hasFlag, lesson, meetMimic, grantXp as grantProfileXp, heroBuild, loadoutActive, markTip, profile, saveProfile, TUTORIAL_NODE, tutorialLevelOpen } from '../state/profile'
 import { isUpgrade } from '../data/upgrade'
 import { coach, hintGeo, hintPath } from '../coach'
@@ -141,7 +145,7 @@ import { markRevealUsed } from '../coach/reveal'
 import { PREVIEW_FEED } from '../previewFlags'
 import { endSceneCue, holdSceneCue, setBossMusic, setChaseMusic, startSceneCue } from '@/use/useSound'
 import { heroStatusView, sameChips, targetStackView } from '../state/statusView'
-import { noteFirstInput, noteHeroDown, noteStep, sceneHasInput } from '../playStats'
+import { FIRST_LEVEL_BEATS, noteFirstInput, noteHeroDown, noteStep, sceneHasInput } from '../playStats'
 
 /**
  * ─── A zone visit ────────────────────────────────────────────────────────────
@@ -548,6 +552,8 @@ export class ZoneMode implements GameMode {
   private helpShown = false
   /** The cut is owed: it waits for the dummy and any lesson (#playtest-weakspots round 2 #6: it panned away mid-dummy). */
   private helpOwed = false
+  /** Seconds the hero has been out of any fight, on him or about to be (`heroInTrouble`): the owed cut to the cages waits for two. */
+  private peaceT = 0
   /** The tutorial level (the plains before their first clear): revives are free and unlimited, big blows are capped. */
   readonly tutorialLevel: boolean
   private stepSfx = 0
@@ -610,6 +616,18 @@ export class ZoneMode implements GameMode {
   private bagShownT = 0
   /** The hero coming to after the film's faint: seconds since the level opened (-1: not waking). He lies, then gets up; no order is his until then. */
   private wakeT = -1
+  /** Something big crosses the sky (#277): the first level's drake passes, the seconds of play counted for them, and how many flew. */
+  private sky: SkyDrake | null = null
+  private skyT = 0
+  private skyN = 0
+  /** One surprise every 20–30 seconds (#277): the balloon and the lightning, the play second of the last surprise, how many came. */
+  private surprises: Surprises | null = null
+  private lastSurprise = 0
+  private surpriseN = 0
+  /** The Goblin King's fight entered with points unspent (#277): how many fight as Dexterity for it (0: none). */
+  private dexVirtual = 0
+  /** The first level's packs already counted for its numbered step rows (#277). */
+  private beatGroups = new Set<number>()
   private dodgeUp = false
   private bashHeld = 0
   private bashDone = !!profile.tips[BASH_TIP]
@@ -916,6 +934,16 @@ export class ZoneMode implements GameMode {
       m.assaultProps = new AssaultProps(sim, m.vfx, n => m.cam.addTrauma(n))
       m.assaultProps.build(m.scene)
     }
+    // The first level's sky drake (#277): it passes twice, view only.
+    if (m.tutorialLevel) m.sky = new SkyDrake(m.scene, m.vfx, (what, x) => {
+      if (what === 'roar') { if (!playBossSfx('roarSkyfire', m.pan(x), 0.8)) sfx('roar', m.pan(x)) } else if (!playBossSfx('skyBreath', m.pan(x), 0.8)) sfx('telegraph', m.pan(x))
+    })
+    if (m.tutorialLevel) m.surprises = new Surprises(m.scene, m.vfx, (what, x) => {
+      const pan = m.pan(x)
+      if (what === 'thunder') { sfx('quake', pan); sfx('castShock', pan, 0.7) } else if (what === 'land') sfx('cartLand', pan)
+      else if (what === 'pop') sfx('poison', pan, 0.4)
+      else sfx('castWind', pan, 0.6)
+    }, () => { pushHud({ t: 'flash', color: '#eef6ff', strength: 0.7 }); m.cam.addTrauma(0.35) })
     if (setup.chase) {
       // The rigs the scene reaches into (#261): the arrow on the hero's string, the trader's hands on the reins.
       m.chaseProps = new ChaseProps(sim, m.vfx, n => m.cam.addTrauma(n, true), x => m.pan(x), () => { m.slowT = SLOW_MO }, id => m.views.get(id)?.v.rig ?? null)
@@ -1009,6 +1037,33 @@ export class ZoneMode implements GameMode {
   private heroLookNow(bow: boolean): ReturnType<typeof heroLook> {
     const look = heroLook(profile.inv.equipped, profile.hero.gender)
     return bow ? { ...look, held: 'bow', off: 'none' } : look
+  }
+
+  /**
+   * The first chest's blade (#277): owned and worn at once (not at the visit's end, where it would only be a find on the result
+   * screen), the hero's stats and rig rebuilt, and a toast with the damage it adds. False when it could not be put on.
+   */
+  private takeFirstBlade(x: number, z: number): boolean {
+    const sim = this.sim
+    const u = sim.hero.unit
+    const before = u.s.baseDmg * u.s.damageMul
+    gainItem(FIRST_BLADE)
+    if (!equipItem(FIRST_BLADE)) return false
+    // Owned now: the visit's end must not count it again (a second copy is sold for gold).
+    const at = sim.hero.items.indexOf(FIRST_BLADE)
+    if (at >= 0) sim.hero.items.splice(at, 1)
+    sim.owned.add(FIRST_BLADE)
+    saveProfile()
+    refreshHeroStats(sim, heroBuild())
+    const n = Math.max(1, Math.round(u.s.baseDmg * u.s.damageMul - before))
+    this.restyleHero()
+    this.vfx.lootBeam(x, z, ITEM_BY_ID[FIRST_BLADE]?.tier ?? 2)
+    this.vfx.ring(u.x, u.z, 0.3, 2.4, '#67e08a', 0.6)
+    pushHud({ t: 'toast', key: 'toast.bladeUp', params: { item: 'item.' + FIRST_BLADE + '.name', n }, icon: FIRST_BLADE, at: { x: u.x, y: 1.4, z: u.z } })
+    pushHud({ t: 'flash', color: '#c8ffd8', strength: 0.35 })
+    this.cam.punchZoom(0.9, 0.12, 0.4)
+    sfx('lootRare', this.pan(x))
+    return true
   }
 
   /** The hero was picked or switched (roadmap #71, the hero choice): the rig
@@ -1696,6 +1751,20 @@ export class ZoneMode implements GameMode {
             else if (e.unit) townSimReady()?.townGreet(sim, e.unit)
             break
           }
+          // The goblin rush's slam (#277): a shockwave over the grass, the screen shakes, the world in slow motion for a beat.
+          if (e.id === 'rushSlam') {
+            const r = e.r ?? 8
+            this.vfx.ring(e.x, e.z, 0.6, r, '#ffe7a0', 0.55)
+            this.vfx.ring(e.x, e.z, 0.3, r * 0.7, '#ffffff', 0.4, 0.1)
+            this.vfx.ring(e.x, e.z, 1, r * 1.15, '#ffc24a', 0.8, 0.04)
+            this.cam.addTrauma(TRAUMA_HEAVY)
+            this.cam.punchZoom(0.86, 0.08, 0.5)
+            this.hitStop(HIT_STOP_HEAVY)
+            this.slowT = 0
+            sfx('quake', this.pan(e.x))
+            sfx('impactShock', this.pan(e.x))
+            break
+          }
           if (e.id === 'moleHereSay') { pushHud({ t: 'word', x: e.x, y: 1.6, z: e.z, key: 'under.here', kind: 'status' }); break }
           this.vfx.play(e, id => sim.get(id)?.h ?? 1.2)
           if (e.id.startsWith('cameo:')) { this.cameoSound(e.id.slice(6), e.x, e.z); break }
@@ -1744,6 +1813,8 @@ export class ZoneMode implements GameMode {
             pushHud({ t: 'num', x: e.x, y: 1.2, z: e.z, amount: e.gold, kind: 'gold' })
             sfx('coin', this.pan(e.x))
           }
+          // The first chest's blade (#277): on at once, the hero's look changes, and the toast says by how much he hits harder.
+          if (e.item === FIRST_BLADE && this.takeFirstBlade(e.x, e.z)) break
           if (e.item) {
             // A find is an event: a beam in its tier's colour, a fanfare by tier,
             // and its icon flying from the drop to the bag (`FloatLayer`).
@@ -1754,6 +1825,7 @@ export class ZoneMode implements GameMode {
           }
           break
         case 'purse':
+          this.surprises?.taken(e.x, e.z)
           // A purse lying on the road: its coins pop up, a number floats, and they fly to the coins badge.
           this.vfx.coins(e.x, e.z, Math.ceil(e.gold / 10))
           pushHud({ t: 'num', x: e.x, y: 1.2, z: e.z, amount: e.gold, kind: 'gold' })
@@ -1870,18 +1942,24 @@ export class ZoneMode implements GameMode {
    */
   private statsBeat(e: SimEvent): void {
     switch (e.t) {
-      case 'groupDone': noteStep(`pack${e.done}`); break
-      case 'chest': if (e.state === 'open' && this.chestsOpened < 6) noteStep(`chest${++this.chestsOpened}`); break
+      case 'groupDone': if (this.tutorialLevel) this.packBeats(); else noteStep(`pack${e.done}`); break
+      case 'chest': {
+        if (e.state !== 'open') break
+        const role = this.sim.chests.find(c => c.id === e.id)?.role
+        if (this.tutorialLevel && (role === 'tutorial' || role === 'cage')) { this.stepRow(role === 'tutorial' ? 'chest' : 'cage'); break }
+        if (this.chestsOpened < 6) noteStep(`chest${++this.chestsOpened}`)
+        break
+      }
       case 'plate': if (e.solved) noteStep('rune'); break
       case 'cageKey': noteStep(e.gate ? 'gate-key' : 'cage-key'); break
-      case 'awake': if (e.boss && ENEMY_BY_ID[e.boss]?.rank === 'boss') noteStep(`boss-${e.boss}`); break
+      case 'awake': this.noteSurprise(); if (e.boss) this.kingDex(e.boss); if (e.boss && ENEMY_BY_ID[e.boss]?.rank === 'boss') noteStep(`boss-${e.boss}`); break
       case 'levelUp': noteStep(`level${e.level}`); break
-      case 'victory': noteStep('won'); break
+      case 'victory': this.stepRow('won'); break
       case 'defeat': noteStep('lost'); break
       case 'under': if (e.id === 'brazier' || e.id === 'cartStart' || e.id === 'cartEnd' || e.id === 'warden' || e.id === 'won') noteStep(`under-${e.id}`); break
       case 'assault': if (e.id === 'tower' || e.id === 'breach' || e.id === 'sally') noteStep(`${e.id}${e.id === 'tower' ? e.n : ''}`); break
       case 'ride': if (e.id === 'leap' || e.id === 'clear') noteStep(`ride-${e.id}`); break
-      case 'trapSprung': noteStep('trap'); break
+      case 'trapSprung': noteStep('trap'); this.noteSurprise(); break
       case 'mimic': if (e.id === 'wake') noteStep('mimic'); break
     }
   }
@@ -1974,12 +2052,16 @@ export class ZoneMode implements GameMode {
       noteStep('lesson-kingPrep')
       return
     }
-    // The owed cut to the cages: once the dummy is down and no lesson, talk or fight is on.
-    if (this.helpOwed && !(this.dummy && !profile.tips.dummy) && !this.talkOn && !this.sim.ended && !this.sim.units.some(u => u.alive && u.awake && u.team === 1 && !isDummy(u))) {
+    // The owed cut to the cages: once the dummy is down and no lesson or talk is on, and no fight is on the hero or about to be
+    // (a sleeping pack he has all but walked into counts), for two seconds after the last one ended. Queued, never dropped.
+    this.peaceT = heroInTrouble(this.sim) ? 0 : this.peaceT + dt
+    // (Nor over the drake's pass: the view stays on the sky while it crosses.)
+    if (this.helpOwed && !(this.dummy && !profile.tips.dummy) && !this.talkOn && !this.sim.ended && this.peaceT >= TROUBLE_PEACE_S && !this.sky?.flying) {
       this.helpOwed = false
       this.helpShotT = 0
       this.cam.snap()
     }
+    this.sim.cutAway = this.helpOwed || this.helpShotT >= 0 || this.helpBackT > 0
     // The cut to the cages and the way back: nobody fights or walks while the view is away from the fight.
     if (this.helpShotT >= 0 || this.helpBackT > 0) {
       if (this.helpShotT < 0) this.helpBackT -= dt
@@ -2025,6 +2107,9 @@ export class ZoneMode implements GameMode {
       this.trapT -= simDt
       if (this.trapT <= 0) this.beginTrapStop()
     }
+    // The goblin rush (#277): once three of them are on the hero, one swinging, the same lesson stops the world, so the first
+    // Shield Slam lands among them (`rushSlam`). A goblin's plain blow has no wind-up to arm it, and they fall to one blow each.
+    this.armRushBash()
     // The shield-bash lesson: a moment into the first foe's wind-up the world stops (`beginBashStop`).
     if (this.bashT >= 0) {
       this.bashT -= simDt
@@ -2058,9 +2143,11 @@ export class ZoneMode implements GameMode {
     // A truce never outlives its conversation (#153).
     watchTruce(this.sim, this.truceWatch, dt, this.talkOn || !!this.cb.menuOpen?.())
     // The dummy knocked apart (or walked past): the opening beat is done for good.
-    if (stepDummy(this.sim)) { markTip('dummy'); noteStep('dummy') }
+    if (stepDummy(this.sim)) { markTip('dummy'); this.stepRow('dummy') }
     stepMentor(this.sim, simDt)
     stepShadowDemo(this.sim, simDt)
+    this.stepSky(simDt)
+    this.stepSurprises(simDt)
     if (this.setup.kind === 'zone' && this.setup.zone === 'woods') stepWoodsFolk(this.sim, this.talkOn, simDt)
     this.stepCameo(dt, first)
     // A skill learned on the way (hers) joins the hero in the scene at once.
@@ -2182,6 +2269,140 @@ export class ZoneMode implements GameMode {
     const real = gap > 1 ? dt : gap
     this.cameoWall = now
     if (stepCameo(this.sim, c, real)) endSceneCue()
+  }
+
+  /**
+   * Something big crosses the sky (#277): at `SKY_PASSES_S` seconds of play in the first level (the world running: a lesson's
+   * stop, a window or a talk holds the count) the drake flies over, across the view a little up the screen from the hero, and
+   * spits fire at a tree of the edge beyond him. Not while the cut to the cages or a lesson has the view.
+   */
+  private stepSky(dt: number): void {
+    const sky = this.sky
+    if (!sky) return
+    sky.update(dt, this.time)
+    if (sky.flying || this.skyN >= SKY_PASSES_S.length || this.sim.ended || this.talkOn) return
+    this.skyT += dt
+    if (this.skyT < SKY_PASSES_S[this.skyN]!) return
+    const h = this.sim.hero.unit
+    if (!h.alive || hud.bagHint) return
+    const side = this.skyN % 2 ? -1 : 1
+    this.skyN++
+    noteStep(`drake${this.skyN}`)
+    const from = { x: h.x - SKY_HALF * side, z: h.z - 5 }
+    const to = { x: h.x + SKY_HALF * side, z: h.z - 13 }
+    sky.fly(h, from, to, this.burnSpot(h.x + 5 * side, h.z - 13))
+    this.lastSurprise = this.skyT
+  }
+
+  /**
+   * One surprise every 20–30 seconds (#277): after `SURPRISE_GAP_S` seconds of play with nothing surprising (a pack charging, the
+   * drake, a trapdoor, a find), and while it is quiet round the hero, a goblin balloon drops a crate of loot ahead of him, or
+   * lightning strikes a tree of the edge and bares a little chest. Three at most, in turn.
+   */
+  private stepSurprises(dt: number): void {
+    const s = this.surprises
+    if (!s) return
+    s.update(dt, this.time)
+    if (this.surpriseN >= 3 || this.sim.ended || this.talkOn || hud.bagHint || this.sky?.flying) return
+    const now = this.skyT
+    if (now - this.lastSurprise < SURPRISE_GAP_S || now < 12) return
+    const h = this.sim.hero.unit
+    if (!h.alive || this.sim.units.some(u => u.alive && u.awake && u.team === 1 && !isDummy(u) && Math.hypot(u.x - h.x, u.z - h.z) < 16)) return
+    // Ahead: toward the next pack still standing.
+    const next = this.sim.groups.find(g => !g.cleared)
+    const dx = next ? next.x - h.x : 0
+    const dz = next ? next.z - h.z : -1
+    const dl = Math.hypot(dx, dz) || 1
+    const ux = dx / dl
+    const uz = dz / dl
+    const at: [number, number] = [0, 0]
+    const gold = (base: number): number => base + this.sim.level * 3
+    this.lastSurprise = now
+    const side = this.surpriseN % 2 ? -1 : 1
+    if (this.surpriseN % 2 === 0) {
+      if (!nearestOpen(this.sim.grid, h.x + ux * 6.5, h.z + uz * 6.5, at)) return
+      const drop = { x: at[0], z: at[1] }
+      s.balloon({ x: h.x, z: h.z }, drop, side, () => { this.sim.purses.push({ x: drop.x, z: drop.z, gold: gold(12), taken: false }) })
+      noteStep(`balloon${this.surpriseN + 1}`)
+    } else {
+      const tree = this.burnSpot(h.x + ux * 7 - uz * 6 * side, h.z + uz * 7 + ux * 6 * side)
+      if (!tree || !nearestOpen(this.sim.grid, tree.x, tree.z, at)) return
+      const cache = { x: at[0], z: at[1] }
+      s.bolt(tree, cache, () => { this.sim.purses.push({ x: cache.x, z: cache.z, gold: gold(20), taken: false }) })
+      noteStep(`bolt${this.surpriseN + 1}`)
+    }
+    this.surpriseN++
+  }
+
+  /** Something surprising just happened (a pack charging, a trapdoor, a find): the next set surprise waits its gap from now. */
+  private noteSurprise(): void { this.lastSurprise = this.skyT }
+
+  /**
+   * A play-stats beat (#277, "step rows inside the first level"): in the first level the beats of its story are numbered, so the
+   * dashboard lists them in order (`FIRST_LEVEL_BEATS`); elsewhere the beat's own word.
+   */
+  private stepRow(b: string): void {
+    noteStep(this.tutorialLevel ? FIRST_LEVEL_BEATS[b] ?? b : b)
+  }
+
+  /** Points the hero could spend now: the banked ones and those of levels gained in this visit. */
+  private unspentPoints(): number {
+    return profile.hero.points + Math.max(0, this.sim.hero.unit.level - profile.level) * POINTS_PER_LEVEL
+  }
+
+  /**
+   * The Goblin King's fight entered with points unspent (#277): they fight as Dexterity, as if spent there, for this visit only.
+   * Spending any of them (the character window, closed) puts the real build back (`flow.closeModal` asks `heroBuildNow`), and the
+   * visit's end forgets it: nothing is saved.
+   */
+  private kingDex(boss: string): void {
+    if (this.dexVirtual || this.setup.kind !== 'zone' || this.setup.zone !== 'hollows' || this.setup.invaded) return
+    if (this.plan.packs.find(p => p.finale)?.boss !== boss) return
+    const n = this.unspentPoints()
+    if (n <= 0) return
+    this.dexVirtual = n
+    refreshHeroStats(this.sim, this.heroBuildNow())
+    pushHud({ t: 'toast', key: 'toast.virtualDex', params: { n } })
+  }
+
+  /**
+   * The hero's build for the scene: the profile's, with the King fight's unspent points as Dexterity while none of them has been
+   * spent (#277). A point spent (fewer unspent than when the fight began) ends it for good.
+   */
+  heroBuildNow(): ReturnType<typeof heroBuild> {
+    if (this.dexVirtual > 0 && this.unspentPoints() < this.dexVirtual) this.dexVirtual = -1
+    if (this.dexVirtual <= 0) return heroBuild()
+    const a = profile.hero.attrs
+    return heroBuild({ ...a, dex: a.dex + this.dexVirtual })
+  }
+
+  /** The first level's packs by what they are (the rush, the raiders, the wolves, the key's four, the chief): its numbered rows. */
+  private packBeats(): void {
+    const plan = this.plan
+    for (const g of this.sim.groups) {
+      if (!g.cleared || this.beatGroups.has(g.id)) continue
+      this.beatGroups.add(g.id)
+      const p = plan.packs[g.id]
+      const b = !p ? '' : p.finale ? 'chief' : p.rush ? 'pack1' : p.ambush ? 'raiders' : plan.gate?.pack === g.id ? 'key' : p.kinds.some(k => k.startsWith('wolf')) ? 'wolves' : ''
+      if (b) this.stepRow(b)
+    }
+  }
+
+  /** The edge's tree nearest a point, for the drake's fire: a solid cell with open ground beside it (none within 10 m: no fire). */
+  private burnSpot(x: number, z: number): { x: number; z: number } | null {
+    const g = this.sim.grid
+    let best: { x: number; z: number; d: number } | null = null
+    for (let dz = -10; dz <= 10; dz += 1) {
+      for (let dx = -10; dx <= 10; dx += 1) {
+        const px = x + dx
+        const pz = z + dz
+        if (!isSolidAt(g, px, pz)) continue
+        if (!isSolidAt(g, px + 1.5, pz) && !isSolidAt(g, px - 1.5, pz) && !isSolidAt(g, px, pz + 1.5) && !isSolidAt(g, px, pz - 1.5)) continue
+        const d = Math.hypot(dx, dz)
+        if (!best || d < best.d) best = { x: px, z: pz, d }
+      }
+    }
+    return best ? { x: best.x, z: best.z } : null
   }
 
   /** The ground under a point of the view (fractions of its width and height), for the cameo's stage. */
@@ -2332,7 +2553,7 @@ export class ZoneMode implements GameMode {
     if (!h.unit.alive || this.sim.ended || this.dodgeStop) return
     this.readyDodge()
     this.dodgeStop = true
-    hud.rollStop = true; noteStep('lesson-dodge')
+    hud.rollStop = true; this.stepRow('lesson-dodge')
     this.dodgeUp = true
   }
 
@@ -2355,7 +2576,7 @@ export class ZoneMode implements GameMode {
     if (!h.unit.alive || sim.ended || !src || !src.alive || !src.action || src.action.done) return
     this.readyDodge()
     this.dodgeStop = true
-    hud.rollStop = true; noteStep('lesson-dodge')
+    hud.rollStop = true; this.stepRow('lesson-dodge')
   }
 
   /** The slot the stun skill sits in, ready to cast (-1: none). */
@@ -2376,6 +2597,25 @@ export class ZoneMode implements GameMode {
     if (Math.hypot(src.x - hero.x, src.z - hero.z) - src.r > BASH_REACH || this.bashSlotOf() < 0) return
     this.bashFoe = src.id
     this.bashT = BASH_STOP_AFTER_S
+  }
+
+  /** The rush's moment for the bash lesson: three goblins of it within the slam's reach, one of them swinging at the hero. */
+  private armRushBash(): void {
+    const sim = this.sim
+    if (!this.tutorialLevel || this.bashDone || this.bashT >= 0 || this.bashStop || this.dodgeStop || this.dodgeT >= 0 || sim.rushSlammed) return
+    const hero = sim.hero.unit
+    if (!hero.alive || this.bashSlotOf() < 0) return
+    let near = 0
+    let swing: Unit | null = null
+    for (const u of sim.units) {
+      if (!u.rush || !u.alive || !u.awake) continue
+      if (Math.hypot(u.x - hero.x, u.z - hero.z) > RUSH_SLAM_R - 1) continue
+      near++
+      if (!swing && u.action && !u.action.done && this.bashReach(u)) swing = u
+    }
+    if (near < 3 || !swing) return
+    this.bashFoe = swing.id
+    this.bashT = 0.12
   }
 
   /** A moment in: the world stops and the stun skill's button is lit. A foe that was stunned or struck down meanwhile: it waits for the next. */
@@ -3119,7 +3359,15 @@ export class ZoneMode implements GameMode {
     // burst and the toast), instead of waiting for the result screen with the hero at level 1 through the whole boss fight.
     if (boss && sim.holdLevelUp && this.setup.kind === 'zone' && this.setup.tutorial) {
       sim.holdLevelUp = false
+      const was = h.level
       grantXp(sim, 1)
+      // The goblin rush paid level 2 early (#277): when what was banked since is no new level, the breather comes all the same.
+      if (h.level === was && h.unit.alive) {
+        const got = h.unit.s.maxHp - h.unit.hp
+        h.unit.hp = h.unit.s.maxHp
+        h.unit.mana = h.unit.s.maxMana
+        if (got >= 1) sim.emit({ t: 'heal', tgt: h.unit.id, x: h.unit.x, z: h.unit.z, h: h.unit.h, amount: Math.round(got) })
+      }
     }
     hud.bossHp01 = boss ? boss.hp / boss.s.maxHp : 0
     hud.bossLevel = boss?.level ?? 0
@@ -3683,6 +3931,8 @@ export class ZoneMode implements GameMode {
     this.cam.pitch = null
     this.cam.yaw = 0
     this.chaseProps?.dispose()
+    this.sky?.dispose()
+    this.surprises?.dispose()
     if (cameoPlaying(this.cameo)) { endCameo(this.sim, this.cameo!); endSceneCue(0.4) }
     hud.potionStop = false
     hud.rollStop = false

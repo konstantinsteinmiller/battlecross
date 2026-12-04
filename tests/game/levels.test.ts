@@ -190,7 +190,12 @@ describe('the plan: everything a visit holds can be walked to', () => {
           const off = ((plan.w - 40) / 2) * CELL
           // The first visit has the camp's rows above its chain (#156): the chain is the same, set down by them.
           const offZ = 'tutorial' in o ? CAMP_ROOM * CELL : 0
-          const s = JSON.stringify(plan.packs.map(p => ({ ...p, x: p.x - off, z: p.z - offZ })))
+          // The first visit's goblin rush (#277) is laid over its pair of goblins after the packs are placed: read it as the pair.
+          const s = JSON.stringify(plan.packs.map(p => {
+            const q = { ...p, x: p.x - off, z: p.z - offZ }
+            if (q.rush) { delete q.rush; q.kinds = [q.kinds[0]!, q.kinds[0]!] }
+            return q
+          }))
           for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619)
         }
       }

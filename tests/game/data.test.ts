@@ -19,7 +19,7 @@ import { QUESTS } from '@/game/data/quests'
 
 const NEW_SLOTS = ['head', 'hands', 'feet'] as const
 /** The named sets with rules of their own (Charisma, Dexterity, the gap-fill set of items-gap-audit.md, whose rules are in itemMatrix.test.ts). */
-const SETS = (id: string): boolean => CHARISMA_ITEMS.has(id) || DEXTERITY_ITEMS.has(id) || GAPFILL_ITEMS.has(id)
+const SETS = (id: string): boolean => CHARISMA_ITEMS.has(id) || DEXTERITY_ITEMS.has(id) || GAPFILL_ITEMS.has(id) || ITEM_BY_ID[id]?.drop.src === 'gift'
 
 describe('items (GDD §6)', () => {
   it('is the master database: the 44 named items of the tables (14 weapons, 8 off-hands, 12 armours, 10 trinkets), and nothing twice', () => {
@@ -29,7 +29,8 @@ describe('items (GDD §6)', () => {
     // Every item is in a slot the hero has; what is not in the tables is head, hands or feet.
     const slots = new Set<ItemSlot>(EQUIP_SLOTS.map(slotOf))
     for (const i of ITEMS) expect(slots.has(i.slot), i.id).toBe(true)
-    expect(ITEMS).toHaveLength(44 + NEW_SLOTS.reduce((n, s) => n + by(s), 0) + CHARISMA_ITEMS.size + DEXTERITY_ITEMS.size + GAPFILL_ITEMS.size)
+    // (+ the first chest's blade, #277: in no table.)
+    expect(ITEMS).toHaveLength(44 + NEW_SLOTS.reduce((n, s) => n + by(s), 0) + CHARISMA_ITEMS.size + DEXTERITY_ITEMS.size + GAPFILL_ITEMS.size + ITEMS.filter(i => i.drop.src === 'gift').length)
   })
 
   it('a pure Charisma build has gear: a CHA weapon in every stage of the game, and every slot filled', () => {
@@ -72,6 +73,8 @@ describe('items (GDD §6)', () => {
   it('keeps every item inside its tier\'s level band (§6.2)', () => {
     const band: Record<number, [number, number]> = { 1: [1, 5], 2: [6, 10], 3: [11, 15], 4: [16, 20], 5: [21, 25], 6: [26, 30] }
     for (const i of ITEMS) {
+      // The first chest's blade (#277) is a quality above its level on purpose: the first find shows.
+      if (i.drop.src === 'gift') continue
       const [lo, hi] = band[i.tier]!
       expect(i.level, i.id).toBeGreaterThanOrEqual(lo)
       expect(i.level, i.id).toBeLessThanOrEqual(hi)

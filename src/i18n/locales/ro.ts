@@ -318,6 +318,8 @@ export default {
   level: {
     exitTitle: "Părăsești zona?",
     exitLead: "Lumina te duce departe de aici.",
+    mentorLead: "{name} te învață {skill}",
+    mentorTake: "Ia-o",
     stay: "Rămâi",
     mine: 'Minează',
     open: 'Deschide',
@@ -380,6 +382,8 @@ export default {
     cageKey: 'O cheie! Trebuie să deschidă cușca.',
     gateKey: 'O cheie de argint! Trebuie să deschidă poarta.',
     kingKey: "Cheia de aur a Regelui Goblin! Deschide cușca prizonierilor lui.",
+    bladeUp: "{item}: +{n} daune!",
+    virtualDex: "Cele {n} puncte necheltuite luptă ca Dexteritate până cade Regele. Cheltuie-le oricând.",
     kingCageLocked: "Încuiată. Cheia o poartă Regele Goblin.",
     ore: 'Ai minat: {n} × {ore}',
     mineBusy: 'Nu cu dușmani prin preajmă!',
@@ -1811,6 +1815,7 @@ export default {
     dps: '{n} pe secundă'
   },
   source: {
+    gift: "Găsit în primul cufăr din {zone}.",
     'siege': "Câștigat în Asediul Vadului Bastionului.",
     'infernal': "Un geamăn infernal: cade în {zone} invadat sau e forjat de un fierar.",
     arena: 'Câștigat în clasamentul Colosseumului.',
@@ -3239,6 +3244,9 @@ export default {
     },
     rustedShortsword: {
       name: 'Sabie Scurtă Ruginită'
+    },
+    sunfordBlade: {
+      name: "Lama din Sunford"
     },
     apprenticeStaff: {
       name: 'Toiag de Ucenic'

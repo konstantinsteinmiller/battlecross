@@ -90,7 +90,8 @@ export const referenceBuild = (o: RefBuildOpts): { build: HeroBuild; skills: str
       return (it.mods[a] ?? 0) * 2 + (it.mods[b] ?? 0) + (it.mods.end ?? 0) * 0.5 + (it.armor ?? 0) * 0.2 + it.tier
     }
     const best = (slot: ItemSlot, skip?: string | null): string | null => {
-      const pool = ITEMS.filter(i => i.slot === slot && i.level <= o.level && i.id !== skip)
+      // The tables' gear only: the first chest's blade (#277) is the tutorial's own gift, not part of a reference kit.
+      const pool = ITEMS.filter(i => i.slot === slot && i.level <= o.level && i.id !== skip && i.drop.src !== 'gift')
       // A weapon must be one the class's attribute actually swings.
       const fit = slot === 'main' ? pool.filter(i => i.weapon?.scale === a || i.weapon?.scale === b) : pool
       const list = (fit.length ? fit : pool).sort((x, y) => score(y.id) - score(x.id))

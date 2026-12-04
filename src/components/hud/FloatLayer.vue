@@ -16,6 +16,9 @@
         I18nT.toast__text(v-if="x.name" :keypath="x.key" tag="span" scope="global")
           template(#item)
             span.toast__name(:style="{ '--tier': x.tier }") {{ x.name }}
+          //- Its other parameters, as they are (the first chest's blade says by how much, #277).
+          template(v-for="(v, k) in x.rest" :key="k" #[k])
+            span {{ v }}
         span.toast__text(v-else) {{ x.text }}
         //- Better than what is worn in its slot: the green arrow (`data/upgrade.ts`).
         span.toast__up(v-if="x.up")
@@ -56,7 +59,7 @@ const flash = ref<HTMLElement | null>(null)
 const hurt = ref<HTMLElement | null>(null)
 const low = computed(() => hud.phase === 'play' && hud.hp > 0 && hud.hp < hud.maxHp * 0.3)
 
-interface Toast { id: number; text: string; item: string; key: string; name: string; tier: string; up: boolean }
+interface Toast { id: number; text: string; item: string; key: string; name: string; tier: string; up: boolean; rest?: Record<string, string | number> }
 const toasts = ref<Toast[]>([])
 let toastId = 0
 
@@ -221,8 +224,11 @@ onMounted(() => {
         const id = ++toastId
         const it = e.icon ? ITEM_BY_ID[e.icon] : undefined
         const nameKey = typeof e.params?.item === 'string' ? e.params.item : ''
+        const params = resolve(e.params)
+        const rest: Record<string, string | number> = {}
+        for (const k in params) if (k !== 'item') rest[k] = params[k]!
         queueToast({
-          id, text: t(e.key, resolve(e.params)), item: e.icon ?? '', key: e.key,
+          id, text: t(e.key, params), item: e.icon ?? '', key: e.key, rest,
           name: it && nameKey && te(nameKey) ? t(nameKey) : '',
           tier: it ? TIER_COLOR[it.tier] ?? '' : '',
           up: !!it && isUpgrade(it.id, profile.inv.equipped, profile.hero.attrs, profile.inv.upgrades)

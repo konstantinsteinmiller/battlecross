@@ -49,7 +49,7 @@ export interface HoardPick {
 const MAX_TIER = 3
 const LEVEL_SLACK = 3
 /** Where a piece can never come from: a forge, a ladder, a siege, an Infernal twin. */
-const NEVER = new Set(['smith', 'arena', 'siege', 'infernal'])
+const NEVER = new Set(['smith', 'arena', 'siege', 'infernal', 'gift'])
 /** A weapon of the build's own strongest attribute. */
 const STYLE_EDGE = 4
 

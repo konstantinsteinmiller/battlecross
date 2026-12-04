@@ -105,6 +105,7 @@ const MODULES: Record<string, string> = {
   'gfx/roadProps.ts': 'not audited yet (open item): the stretched first level\'s purse (a bag with coins spilled round it and one set on its top), the bait coins and the cart across the road are separate bodies on the ground',
   'gfx/rideProps.ts': 'not audited yet (open item): the Hollows cart run: its rails and car are separate bodies on the ground (the car is the one the Undercroft rides)',
   'gfx/undercroftProps.ts': 'not audited yet (open item): the Undercroft\'s rails, barrels, braziers and cart are separate bodies on the ground',
+  'gfx/surprises.ts': 'the first level\'s surprises (#277): a goblin balloon, a crate of loot and a small chest; each part an ellipsoid or a rounded box sunk into the next, the bands 2 cm proud of the planks; the balloon only ever seen in the air',
   'gfx/batFlight.ts': 'a bat: a small body with a head and ears, and two thin wings that flap from its sides; seen only in flight, never near a surface',
   'gfx/undercroftStory.ts': 'not audited yet (open item): the Undercroft story props (#254): its purses, the chalk (flat decals in polygon offset), the branded crates, the winch and the card table are separate bodies',
   'gfx/marks.ts': 'the shared marks (#254: red hand, sun, anvil, crowned face): thin reliefs laid on a surface; audited where they are worn, as part of each set piece',

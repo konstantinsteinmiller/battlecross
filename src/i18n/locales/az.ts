@@ -318,6 +318,8 @@ export default {
   level: {
     exitTitle: "Ərazini tərk edirsən?",
     exitLead: "İşıq səni buradan aparacaq.",
+    mentorLead: "{name} sənə {skill} öyrədir",
+    mentorTake: "Götür",
     stay: "Qal",
     mine: 'Qaz',
     open: 'Aç',
@@ -380,6 +382,8 @@ export default {
     cageKey: 'Açar! Yəqin ki, qəfəsi açır.',
     gateKey: 'Gümüş açar! Yəqin ki, darvazanı açır.',
     kingKey: "Qoblin Kralının qızıl açarı! O, əsirlərinin qəfəsini açır.",
+    bladeUp: "{item}: +{n} zərər!",
+    virtualDex: "Xərclənməmiş {n} xalın Kral yıxılana qədər Çeviklik kimi döyüşür. Onları istədiyin vaxt xərclə.",
     kingCageLocked: "Kilidlidir. Açar Qoblin Kralındadır.",
     ore: 'Qazıldı: {n} × {ore}',
     mineBusy: 'Düşmənlər yaxındaykən olmaz!',
@@ -1811,6 +1815,7 @@ export default {
     dps: 'saniyədə {n}'
   },
   source: {
+    gift: "{zone} ərazisindəki ilk sandıqda tapılır.",
     'siege': "Qala Keçidinin mühasirəsində qazanılıb.",
     'infernal': "Cəhənnəmi əkiz: işğal olunmuş {zone} ərazisində düşür və ya dəmirçi döyür.",
     arena: 'Kolizey reytinqində qazanılıb.',
@@ -3239,6 +3244,9 @@ export default {
     },
     rustedShortsword: {
       name: 'Paslı Qısa Qılınc'
+    },
+    sunfordBlade: {
+      name: "Sanford qılıncı"
     },
     apprenticeStaff: {
       name: 'Şagird Əsası'

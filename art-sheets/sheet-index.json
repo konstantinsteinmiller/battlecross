@@ -4177,6 +4177,40 @@
       ]
     },
     {
+      "id": "sheet-items-gift",
+      "kind": "set",
+      "title": "Item icons: the first chest's blade",
+      "files": {
+        "clean": "sheet-items-gift.png",
+        "key": "sheet-items-gift-key.png"
+      },
+      "width": 1024,
+      "height": 768,
+      "cols": 4,
+      "rows": 3,
+      "maxEdge": 192,
+      "crop": 1,
+      "anchor": "centre",
+      "cells": [
+        {
+          "id": "sunfordBlade",
+          "label": "Sunford Blade",
+          "variant": "items",
+          "x": 0,
+          "y": 0,
+          "w": 256,
+          "h": 256,
+          "target": "images/items/sunfordBlade.webp",
+          "fit": {
+            "h": 0.84,
+            "w": 0.723,
+            "bottom": 0.918,
+            "cx": 0.502
+          }
+        }
+      ]
+    },
+    {
       "id": "sheet-items-infernal-1",
       "kind": "set",
       "title": "Item icons: the Infernal twins, 1 of 6",

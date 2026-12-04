@@ -318,6 +318,8 @@ export default {
   level: {
     exitTitle: "Forlate området?",
     exitLead: "Lyset tar deg bort herfra.",
+    mentorLead: "{name} lærer deg {skill}",
+    mentorTake: "Ta den",
     stay: "Bli",
     mine: 'Utvinn',
     open: 'Åpne',
@@ -380,6 +382,8 @@ export default {
     cageKey: 'En nøkkel! Den må åpne buret.',
     gateKey: 'En sølvnøkkel! Den må åpne porten.',
     kingKey: "Goblinkongens gyldne nøkkel! Den åpner buret til fangene hans.",
+    bladeUp: "{item}: +{n} skade!",
+    virtualDex: "De {n} ubrukte poengene dine kjemper som Smidighet til Kongen faller. Bruk dem når som helst.",
     kingCageLocked: "Låst. Goblinkongen bærer nøkkelen.",
     ore: 'Utvunnet: {n} × {ore}',
     mineBusy: 'Ikke med fiender i nærheten!',
@@ -1811,6 +1815,7 @@ export default {
     dps: '{n} i sekundet'
   },
   source: {
+    gift: "Funnet i den første kisten i {zone}.",
     'siege': "Vunnet i beleiringen av Bastionsvadet.",
     'infernal': "En helvetestvilling: faller i det invaderte {zone} eller smis av en smed.",
     arena: 'Vunnet i Colosseum.',
@@ -3239,6 +3244,9 @@ export default {
     },
     rustedShortsword: {
       name: 'Rustent kortsverd'
+    },
+    sunfordBlade: {
+      name: "Sunford-klingen"
     },
     apprenticeStaff: {
       name: 'Lærlingstav'

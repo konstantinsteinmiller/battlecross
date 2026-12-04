@@ -34,6 +34,8 @@ export const MULE_LOOK_S = 2.6
 
 export interface RoadStoryPlan {
   mule?: { x: number; z: number; a: number }
+  /** The signpost by the landing (#277: walked past, the cage's first cry may come though the dummy and the chest wait). */
+  sign?: { x: number; z: number }
 }
 
 export interface MuleState { id: number; seen: boolean; t: number }
@@ -156,6 +158,7 @@ export const placeRoadStory = (c: RoadStoryCtx, dresser: Dresser): RoadStoryPlan
 
   // ── The signpost, where the road leaves the landing's clearing (its boards face the camera; a = 0) ──
   const hatchLen = lengthOf(c.toHatch)
+  let sign: { x: number; z: number } | undefined
   if (hatchLen > 12) {
     const side = rng() < 0.5 ? -1 : 1
     // Anywhere along those metres in plain view first; only then a spot the trees may hide.
@@ -165,6 +168,7 @@ export const placeRoadStory = (c: RoadStoryCtx, dresser: Dresser): RoadStoryPlan
       // …or on the road's outer edge, in front of the trees (the road keeps two cells of its three).
       if (view) for (const d of [7, 8.5, 5.5, 10]) if (!placed && standBeside(c.toHatch, d, 'roadSign', side, () => 0, [true], true)) placed = true
     }
+    if (placed) { const t = taken[taken.length - 1]!; sign = { x: t.x, z: t.z } }
   }
 
   // ── The raiders' posts: from past the cart toward the palisade, closer together nearer it; three at most ──
@@ -268,7 +272,7 @@ export const placeRoadStory = (c: RoadStoryCtx, dresser: Dresser): RoadStoryPlan
       dresser.lay('grainSack', best.x + Math.sin(best.a) * 1.25, best.z + Math.cos(best.a) * 1.25, best.a + 1)
     }
   }
-  return mule ? { mule } : {}
+  return { ...(mule ? { mule } : {}), ...(sign ? { sign } : {}) }
 }
 
 // ─── The sim ─────────────────────────────────────────────────────────────────
@@ -276,6 +280,7 @@ export const placeRoadStory = (c: RoadStoryCtx, dresser: Dresser): RoadStoryPlan
 /** The mule, standing in its harness (an npc: nothing fights it, nothing pushes it). */
 export const populateRoadStory = (sim: Sim, plan: RoadStoryPlan | undefined): void => {
   sim.mule = null
+  sim.roadSign = plan?.sign ? { ...plan.sign } : null
   const m = plan?.mule
   if (!m) return
   const u = sim.addUnit({ kind: MULE_KIND, team: 0, rank: 'npc', level: 1, x: m.x, z: m.z, r: 0.6, h: 1.4, s: plainStats({ hp: 1000, dmg: 0, speed: 0 }), facing: m.a })

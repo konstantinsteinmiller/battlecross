@@ -222,6 +222,8 @@ export interface Unit {
   rooted?: boolean
   /** Which look of a kind it wears (a mimic: the tier of the chest it hid in). */
   variant?: string
+  /** One of the first level's goblin rush (#277, `rush.ts`): one blow fells it. */
+  rush?: boolean
   /** Hands full (the siege's lever and ram): no swing, no cast, no auto-engage while it is set. */
   noFight?: boolean
   /** An NPC that moves in a crowd (the siege's storming party): it is a body like any other in the separation pass, not a fixed one. */

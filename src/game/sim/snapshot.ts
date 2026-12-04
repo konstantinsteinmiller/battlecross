@@ -106,6 +106,8 @@ export interface SimSnapshot {
   dig?: DigState | null
   /** The caravan's mule (#254): whether it has brayed. */
   mule?: MuleState | null
+  /** The first level's signpost (#277). */
+  roadSign?: { x: number; z: number } | null
   /** The Hollows' cart run to the King (#playtest-weakspots): waiting, or where it stopped. */
   ride?: RideState | null
   /** The Hollows' set fights (the cook's pot, the lane, the gallery, the false floor): what has been told, cut or fallen. */
@@ -200,6 +202,7 @@ export const snapshotSim = (sim: Sim, base: SimBaseline): SimSnapshot => {
     fallen: plain(sim.fallen),
     dig: plain(sim.dig),
     mule: plain(sim.mule),
+    roadSign: plain(sim.roadSign),
     tricks: plain(sim.tricks),
     ride: plain(sim.ride),
     frenzy: sim.units.flatMap(u => { const f = frenzyOf(u); return f ? [[u.id, { ...f }] as [number, FrenzyState]] : [] }),
@@ -266,6 +269,7 @@ export const restoreSim = (sim: Sim, base: SimBaseline, s: SimSnapshot): boolean
   if (s.fallen !== undefined) sim.fallen = plain(s.fallen)
   if (s.dig !== undefined) sim.dig = plain(s.dig)
   if (s.mule !== undefined) sim.mule = plain(s.mule)
+  if (s.roadSign !== undefined) sim.roadSign = plain(s.roadSign)
   if (s.tricks !== undefined) sim.tricks = plain(s.tricks)
   if (s.ride !== undefined) { sim.ride = plain(s.ride); settleRide(sim) }
   for (const [id, f] of s.frenzy ?? []) { const u = sim.get(id); if (u) setFrenzyOf(u, { ...f }) }

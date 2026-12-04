@@ -33,7 +33,8 @@ describe('the stretched first level', () => {
     for (const seed of [1, 2, 3, 5, 7, 11, 42, 99]) {
       const { plan } = start(seed)
       expect(plan.packs, `seed ${seed}`).toHaveLength(ALT_SECTIONS)
-      expect(plan.packs.map(p => p.kinds.length)).toEqual([2, 0, 4, OPENING.pack, plan.packs[4]!.kinds.length])
+      // The first is the goblin rush (#277), or the old pair where the clearing has no room for it.
+      expect(plan.packs.map(p => p.kinds.length)).toEqual([plan.packs[0]!.rush?.length ?? 2, 0, 4, OPENING.pack, plan.packs[4]!.kinds.length])
       expect(plan.packs[2]!.kinds).toEqual(['wolf', 'wolfSire', 'wolfPup', 'wolfPup'])
       expect(plan.packs[1]!.ambush!.kinds).toEqual([...ALT_AMBUSH_KINDS])
       expect(plan.packs[4]!.finale).toBe(true)
@@ -149,7 +150,7 @@ describe('the stretched first level', () => {
     expect(sim.gate!.opened).toBe(true)
   })
 
-  it('pays about level 2 and a half by the fall of the boss (the siege then makes it 3)', () => {
+  it('pays level 2 at the goblin rush and about 2.8 by the fall of the boss (the siege then makes it 3)', () => {
     const { sim, plan } = start(5, 1)
     sim.xpMul = OPENING.xpMul
     sim.holdLevelUp = true
@@ -161,9 +162,9 @@ describe('the stretched first level', () => {
       sim.events.length = 0
     }
     expect(sim.ended).toBe('victory')
-    // Level 2 and a half is 75 (the first bar) + half of 192 (the second): 171 XP.
-    expect(sim.hero.xp).toBeGreaterThan(150)
-    expect(sim.hero.xp).toBeLessThan(200)
+    // The rush pays the first bar whole (75) when it falls (#277), the rest as before: 75 + about four fifths of 192.
+    expect(sim.hero.xp).toBeGreaterThan(200)
+    expect(sim.hero.xp).toBeLessThan(250)
   })
 })
 

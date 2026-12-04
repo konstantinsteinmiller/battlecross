@@ -178,7 +178,9 @@ describe('the cameo: its script is cut to the intro\'s fight cue', () => {
 describe('the cameo: when it comes', () => {
   it('not while the pack of four stands, however long the hero waits', () => {
     const { sim, plan } = visit()
-    expect(plan.packs[0]!.kinds).toHaveLength(2)
+    expect(plan.packs[0]!.kinds.every(k => k === 'goblin')).toBe(true)
+    // The goblin rush (#277), or the old pair where the clearing has no room for it.
+    expect(plan.packs[0]!.kinds).toHaveLength(plan.packs[0]!.rush?.length ?? 2)
     expect(plan.packs[1]!.kinds).toHaveLength(OPENING.pack)
     const s = armCameo()
     for (const u of sim.units) if (u.team === 1 && u.group === 0) { u.hp = 0; u.alive = false }

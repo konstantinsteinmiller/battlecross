@@ -11,7 +11,8 @@ import type { Sim } from './world'
  *
  * The story of the forest, told before anyone says a word: a caravan was robbed here, and the robbers are close.
  *
- *   • by the start, a guard lies dead on his face, arms and legs flung wide, a spear in his back;
+ *   • where the rune stone stood (#273 took the puzzle away and kept its place), a guard lies dead on his face, arms and legs flung
+ *     wide, a spear in his back (by the start, where the level has no such place);
  *   • up and to the right of the first chest, a second guard sits in the grass with a knife in his belly. When the hero is on
  *     his feet he raises a hand and waves (again now and then, while the hero is not near); when the hero comes right up to
  *     him he says his last words, "Raiders… north…", without being spoken to, then falls back, a hand on his chest, and
@@ -75,6 +76,8 @@ export interface FallenCtx {
   /** Where the hero lands, and the first chest (with the spot he opens it from). */
   start: { x: number; z: number }
   chest: { x: number; z: number; sx: number; sz: number } | null
+  /** Where the first visit's rune stone stood (#273): the speared guard lies there. */
+  stone?: { x: number; z: number }
   /** The road up to the trapdoor's clearing (metres, start first; the last point the hatch), and on from there to the palisade. */
   toHatch: ReadonlyArray<{ x: number; z: number }>
   toGate: ReadonlyArray<{ x: number; z: number }>
@@ -129,9 +132,22 @@ export const placeFallen = (c: FallenCtx, dresser: Dresser): FallenPlan => {
       break
     }
   }
-  // The guard with the spear in his back: near the landing spot, on the side away from the chest, a little ahead (north), lying
-  // across the way so his spread limbs read from above.
-  {
+  // The guard with the spear in his back: where the rune stone stood (the owner's pick, after #273 took the stone away), lying
+  // across the way so his spread limbs read from above; a step to a side where something stands right on the spot.
+  let speared = false
+  if (c.stone) {
+    const s = c.stone
+    for (const [dx, dz] of [[0, 0], [0.6, 0], [-0.6, 0], [0, 0.6], [0, -0.6], [0.9, 0.9], [-0.9, 0.9], [0.9, -0.9], [-0.9, -0.9], [1.4, 0], [-1.4, 0], [0, 1.4], [0, -1.4], [2, 0], [-2, 0], [1.4, 1.4], [-1.4, 1.4], [1.4, -1.4], [-1.4, -1.4], [0, 2], [0, -2]] as const) {
+      const x = s.x + dx
+      const z = s.z + dz
+      if (!fits(x, z, 0.8, false)) continue
+      add({ x, z, a: (rng() < 0.5 ? -1 : 1) * (Math.PI / 2) + (rng() - 0.5) * 0.6, pose: 'spear' }, 1.6)
+      speared = true
+      break
+    }
+  }
+  // Else near the landing spot, on the side away from the chest, a little ahead (north).
+  if (!speared) {
     const away = c.chest && c.chest.x > c.start.x ? -1 : 1
     const si = Math.floor(c.start.x / CELL)
     const sj = Math.floor(c.start.z / CELL)

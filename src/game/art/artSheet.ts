@@ -130,6 +130,7 @@ export const artTarget = (kind: ArtKind, id: string): string => `images/${kind}/
 
 const ITEM_BLURBS: Readonly<Record<string, string>> = {
   // Main hand
+  sunfordBlade: 'a one-handed arming sword, a hand longer than a shortsword: a bright straight steel blade with a glowing green line down its fuller, a brass crossguard, a blue leather grip and a brass pommel shaped like a small sun',
   rustedShortsword: 'a short one-handed sword: a stubby straight blade of pitted, rust-flecked iron, a plain bar crossguard, a leather-wrapped grip and a round pommel',
   apprenticeStaff: 'a plain, slightly knotted wooden staff topped with one smooth round crystal ball held in a simple curved wooden fork',
   scoutsHandgun: 'a small single-barrel pistol: a short steel barrel, a curved wooden grip and one small sight block on top',
@@ -1035,7 +1036,9 @@ const grid = (cells: SheetCell[], cols: number, rows: number): Array<SheetCell |
 }
 
 // The Charisma set has its own sheet; the slot sheets keep the tables' pieces.
-const TABLED = ITEMS.filter(i => !CHARISMA_ITEMS.has(i.id) && !DEXTERITY_ITEMS.has(i.id) && !GAPFILL_ITEMS.has(i.id))
+// The first chest's blade (#277) is on a sheet of its own: added late, it must not shift the painted slot sheets.
+const TABLED = ITEMS.filter(i => !CHARISMA_ITEMS.has(i.id) && !DEXTERITY_ITEMS.has(i.id) && !GAPFILL_ITEMS.has(i.id) && i.drop.src !== 'gift')
+const gifts = ITEMS.filter(i => i.drop.src === 'gift')
 const charisma = ITEMS.filter(i => CHARISMA_ITEMS.has(i.id))
 // The Dexterity set: ten weapons and off-hands, twelve head, body and hands, nine boots and trinkets.
 const dexterity = ITEMS.filter(i => DEXTERITY_ITEMS.has(i.id))
@@ -1385,6 +1388,7 @@ export const SETS: readonly ArtSet[] = [
   itemSet('sheet-items-after-1', 'Item icons: the afterplay bosses and the siege, 1 of 2', AFTER_ITEMS.slice(0, 12)),
   itemSet('sheet-items-after-2', 'Item icons: the afterplay bosses and the siege, 2 of 2', AFTER_ITEMS.slice(12).filter(i => i.id !== 'oraclesHourglass')),
   itemSet('sheet-items-oracle', 'Item icons: the Oracle hourglass', AFTER_ITEMS.filter(i => i.id === 'oraclesHourglass')),
+  itemSet('sheet-items-gift', "Item icons: the first chest's blade", gifts),
   ...Array.from({ length: INFERNAL_SHEETS }, (_, n) => infernalSet(n)),
   // The strength line keeps its sheets' names; every other build's (#148) carries the attribute.
   ...SMITH_LINES.flatMap(line => (Object.keys(SMITH_METAL) as SmithMetal[]).map(metal => line === 'str'

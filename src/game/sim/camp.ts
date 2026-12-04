@@ -5,6 +5,7 @@ import { nearestOpen } from './grid'
 import { CELL } from './grid'
 import { applyStatus } from './combat'
 import { fallenSpeaking } from './fallen'
+import { ENEMY_BY_ID } from '../data/enemies'
 import { mulberry32 } from './rng'
 import { plainStats } from './stats'
 import { K_BLOCK, K_GROUND, type ChestPlan } from './zoneFeatures'
@@ -343,6 +344,57 @@ export const heroBusy = (sim: Sim): boolean => {
   return on(u.targetId) || on(u.action?.targetId)
 }
 
+/** A foe awake this near (m) is a fight on. */
+export const TROUBLE_AWAKE_M = 18
+/** A sleeping foe whose waking reach is this much short of the hero (m): he is about to be seen. */
+export const TROUBLE_SOON_M = 4
+/** After the trouble is over, the cut to the cage waits this long (s): the owner's "two seconds after the fight has ended", then
+ *  three ("give the player 3 seconds to breathe and process what has happened first", after the goblin rush's slam). */
+export const TROUBLE_PEACE_S = 3
+/** The training dummies are no trouble. */
+const DUMMY_KINDS: ReadonlySet<string> = new Set(['trainingDummy', 'demoDummy'])
+
+/**
+ * The hero is in a fight, or about to be (the owner, after the cut to the cage came mid-fight with the first goblins): a foe awake
+ * within `TROUBLE_AWAKE_M`, or a sleeping one he has all but walked into (inside its waking reach and `TROUBLE_SOON_M` more). No
+ * cut-away and no cry for help then; they wait until `TROUBLE_PEACE_S` after it is over.
+ */
+export const heroInTrouble = (sim: Sim): boolean => {
+  const h = sim.hero?.unit
+  if (!h || !h.alive) return false
+  for (const u of sim.units) {
+    if (!u.alive || u.team !== 1 || u.npc || u.truce || DUMMY_KINDS.has(u.kind)) continue
+    const d = Math.hypot(u.x - h.x, u.z - h.z)
+    if (u.awake) { if (d < TROUBLE_AWAKE_M) return true; continue }
+    const def = ENEMY_BY_ID[u.kind]
+    if (!def) continue
+    const cap = sim.groupById(u.group)?.wakeR
+    if (d < Math.min(def.aggro, cap ?? Infinity) + TROUBLE_SOON_M) return true
+  }
+  return false
+}
+
+/**
+ * #277 ("No film over the first action"): the cage's first cry, and the cut to it, wait until the first chest is open and the
+ * training dummy is down, or until the hero has walked on past the signpost by the landing (toward the first goblins).
+ */
+export const firstActionsDone = (sim: Sim): boolean => {
+  const chest = sim.chests.find(q => q.role === 'tutorial')
+  return (!chest || chest.state === 'open') && !sim.units.some(u => u.alive && u.kind === 'trainingDummy')
+}
+/** Metres past the signpost (along the way from where he began) that count as walked past it. */
+export const SIGN_PAST_M = 1.5
+export const pastSign = (sim: Sim, x0: number, z0: number): boolean => {
+  const s = sim.roadSign
+  if (!s) return false
+  const dx = s.x - x0
+  const dz = s.z - z0
+  const len = Math.hypot(dx, dz)
+  if (len < 0.5) return false
+  const h = sim.hero.unit
+  return ((h.x - x0) * dx + (h.z - z0) * dz) / len > len + SIGN_PAST_M
+}
+
 /** Every step, in the first visit before the cage is open: the monologue, then the calls. */
 export const stepHelp = (sim: Sim, dt: number): void => {
   const c = sim.camp
@@ -355,8 +407,10 @@ export const stepHelp = (sim: Sim, dt: number): void => {
   // The robbed caravan's dying guard says his last words (#255): the cage waits, its clock held.
   if (fallenSpeaking(sim)) return
   // Until the first cry (the one the view cuts to), the cage waits for the hero to be done with the dummy or a chest.
+  // …and for any fight on him, or about to be, to be over two seconds (`heroInTrouble`).
   if (s.n === 0) {
     if (heroBusy(sim)) { s.calm = 0; return }
+    if (heroInTrouble(sim)) { s.calm = HELP_CALM_S - TROUBLE_PEACE_S; return }
     s.calm = (s.calm ?? HELP_CALM_S) + dt
     if (s.calm < HELP_CALM_S) return
   }
@@ -364,6 +418,7 @@ export const stepHelp = (sim: Sim, dt: number): void => {
     // #223: the call starts with the hero's first steps (not only once a chest is open).
     if (s.x0 === undefined) { s.x0 = h.unit.x; s.z0 = h.unit.z }
     if (h.chests <= 0 && Math.hypot(h.unit.x - s.x0, h.unit.z - (s.z0 ?? 0)) < HELP_MOVE_M) return
+    if (!firstActionsDone(sim) && !pastSign(sim, s.x0, s.z0 ?? 0)) return
     s.armed = true
     s.t = 0
     s.n = 0
@@ -377,6 +432,20 @@ export const stepHelp = (sim: Sim, dt: number): void => {
   s.t = 0
   s.n++
   if (who) sim.emit({ t: 'bark', unit: who.unit, key: call.key })
+}
+
+/** The cage's first cry, the one the view cuts to, is still to come and nothing keeps it back but the quiet it waits for (the
+ *  first actions are done or the hero is past the signpost). The road teacher lets it go first (#277: the owner saw the cut
+ *  sweep the view away from her as she walked in). */
+export const cageCryDue = (sim: Sim): boolean => {
+  const c = sim.camp
+  if (!c) return false
+  const cage = sim.chests.find(q => q.role === 'cage')
+  if (!cage || cage.state === 'open') return false
+  const s = c.help
+  if (s && s.n > 0) return false
+  if (s?.armed || firstActionsDone(sim)) return true
+  return s?.x0 !== undefined && pastSign(sim, s.x0, s.z0 ?? 0)
 }
 
 /** Nettle's pace, and the walk given up after this long (she is simply there, in a puff). */

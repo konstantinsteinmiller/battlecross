@@ -387,6 +387,19 @@ export class Vfx {
     p.mesh.visible = !!kind && shotOf(kind).body === 'matter'
   }
 
+  /** A burning thing (#277: the tree the sky drake set alight): a few flames rising, `k` (0..1) how strongly it still burns. Call often. */
+  flames(x: number, z: number, r: number, k = 1): void {
+    const sp = this.sprites
+    const y0 = groundAt(x, z)
+    const n = Math.max(1, Math.round(this.n(5) * k))
+    for (let q = 0; q < n; q++) {
+      const a = Math.random() * Math.PI * 2
+      const d = Math.random() * r
+      sp.emit({ x: x + Math.cos(a) * d, y: y0 + 0.4 + Math.random() * 2.2 * k, z: z + Math.sin(a) * d, vx: (Math.random() - 0.5) * 0.6, vy: 2 + Math.random() * 2.5, vz: (Math.random() - 0.5) * 0.6, color: Math.random() < 0.5 ? '#ffd27a' : '#ff7a1a', size: 0.55 * (0.6 + k * 0.4), sizeEnd: 0.08, life: 0.55 + Math.random() * 0.4, drag: 0.6, shape: SHAPE.dot })
+    }
+    if (Math.random() < 0.45) sp.emit({ x: x + (Math.random() - 0.5) * r, y: y0 + 2.4 * k + 0.6, z: z + (Math.random() - 0.5) * r, vx: 0.3, vy: 1.4, vz: 0, color: '#4a4440', size: 0.7, sizeEnd: 1.6, life: 1.6, drag: 0.3, shape: SHAPE.dot })
+  }
+
   /** A column of light standing on the ground for `dur` seconds. */
   pillar(x: number, z: number, r: number, h: number, color: string, dur: number): void {
     // It strikes: a flash where it lands, light streaming up, a ring at its foot.

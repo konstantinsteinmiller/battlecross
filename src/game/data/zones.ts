@@ -805,12 +805,14 @@ export const dangerOf = (zone: ZoneDef, heroLevel: number): 0 | 1 | 2 | 3 => {
  * (owner, 2026-10-04; `tests/game/openingBalance.test.ts`; re-fitted for the #109 health curve and, at 2.84, for the Bandit Chief's arrows, spears and gnomes, #136). Only that visit:
  * a replay of the plains is the zone as tabled.
  *
- *   pack   enemies in each pack after the first (the first is the two
- *          goblins the controls are learned on)
+ *   pack   enemies in each pack after the first (the first is the goblin
+ *          rush of #277, or the two goblins where the clearing has no room for it)
  *   dmg    enemy damage multiplier
  *   skillHp  enemy health multiplier once the hero knows the road teacher's
  *          free skill (Shadowstep): the foes still standing at that moment and
- *          every one born later (`boostOpeningFoes`); without the skill, 1
+ *          every one born later (`boostOpeningFoes`); without the skill, 1.
+ *          2.1 until #277: with the goblin rush in front, one slow player of
+ *          twelve lost at 2.1; 2.0 wins all twelve, the median at 24 %
  */
 /**
  * What a kill pays in each place of the campaign, against the formula (#250): a hero who clears the Goblin Hollows (after the
@@ -823,7 +825,7 @@ export const ZONE_XP_MUL: Readonly<Partial<Record<ZoneId, number>>> = {
   hollows: 0.7, woods: 0.8, outskirts: 0.7, crags: 0.7, mines: 0.7, tundra: 0.7, temple: 0.7, citadel: 0.7, peak: 0.7, fortress: 0.6, rift: 0.6
 }
 
-export const OPENING = { pack: 4, dmg: 2.84, skillHp: 2.1, xpMul: 0.82 } as const
+export const OPENING = { pack: 4, dmg: 2.84, skillHp: 2.0, xpMul: 0.82 } as const
 
 export const visitLevel = (zone: ZoneDef, heroLevel: number): number =>
   Math.max(zone.min, Math.min(zone.max, heroLevel))

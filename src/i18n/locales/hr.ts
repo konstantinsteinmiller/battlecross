@@ -318,6 +318,8 @@ export default {
   level: {
     exitTitle: "Napustiti područje?",
     exitLead: "Svjetlo te odnosi odavde.",
+    mentorLead: "{name} te uči {skill}",
+    mentorTake: "Uzmi",
     stay: "Ostani",
     mine: 'Iskopaj',
     open: 'Otvori',
@@ -380,6 +382,8 @@ export default {
     cageKey: 'Ključ! Sigurno otvara kavez.',
     gateKey: 'Srebrni ključ! Sigurno otvara vrata.',
     kingKey: "Zlatni ključ Goblinskog kralja! Otvara kavez njegovih zarobljenika.",
+    bladeUp: "{item}: +{n} štete!",
+    virtualDex: "Tvojih {n} nepotrošenih bodova bori se kao Spretnost dok Kralj ne padne. Potroši ih kad god želiš.",
     kingCageLocked: "Zaključano. Ključ nosi Goblinski kralj.",
     ore: 'Iskopano: {n} × {ore}',
     mineBusy: 'Ne dok su neprijatelji blizu!',
@@ -1814,6 +1818,7 @@ export default {
     dps: '{n} u sekundi'
   },
   source: {
+    gift: "Pronađeno u prvoj škrinji u {zone}.",
     'siege': "Osvojeno u opsadi Bastionskog prijelaza.",
     'infernal': "Paklenski blizanac: pada u osvojenom području {zone} ili ga kuje kovač.",
     arena: 'Osvojeno u Koloseumu.',
@@ -3242,6 +3247,9 @@ export default {
     },
     rustedShortsword: {
       name: 'Zahrđali kratki mač'
+    },
+    sunfordBlade: {
+      name: "Sunfordska oštrica"
     },
     apprenticeStaff: {
       name: 'Šegrtski štap'

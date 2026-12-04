@@ -318,6 +318,8 @@ export default {
   level: {
     exitTitle: "Forlade området?",
     exitLead: "Lyset bringer dig væk herfra.",
+    mentorLead: "{name} lærer dig {skill}",
+    mentorTake: "Tag den",
     stay: "Bliv",
     mine: 'Udvind',
     open: 'Åbn',
@@ -380,6 +382,8 @@ export default {
     cageKey: 'En nøgle! Den må åbne buret.',
     gateKey: 'En sølvnøgle! Den må åbne porten.',
     kingKey: "Nissekongens gyldne nøgle! Den åbner hans fangers bur.",
+    bladeUp: "{item}: +{n} skade!",
+    virtualDex: "Dine {n} ubrugte point kæmper som Smidighed, til Kongen falder. Brug dem når som helst.",
     kingCageLocked: "Låst. Nissekongen bærer nøglen.",
     ore: 'Udvundet: {n} × {ore}',
     mineBusy: 'Ikke med fjender i nærheden!',
@@ -1811,6 +1815,7 @@ export default {
     dps: '{n} i sekundet'
   },
   source: {
+    gift: "Fundet i den første kiste i {zone}.",
     'siege': "Vundet i belejringen af Bastionsvadestedet.",
     'infernal': "En helvedestvilling: falder i det invaderede {zone} eller smedes af en smed.",
     arena: 'Vundet i Colosseum.',
@@ -3239,6 +3244,9 @@ export default {
     },
     rustedShortsword: {
       name: 'Rustent kortsværd'
+    },
+    sunfordBlade: {
+      name: "Sunford-klingen"
     },
     apprenticeStaff: {
       name: 'Lærlingestav'

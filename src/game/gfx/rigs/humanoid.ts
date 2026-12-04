@@ -78,6 +78,8 @@ export interface Look {
   /** A foe's face (#74): brows drawn down over the inner corner, a scowl
    *  over the eye, fangs, no blush. Set on every enemy as its rig is made. */
   fierce?: boolean
+  /** The hero's weapon quality (2..5, #277): the sword's blade grows with it and glows along its fuller. None: the plain blade. */
+  edge?: number
   /** A girl's face (the girl hero, roadmap #71): lashes, finer arched brows,
    *  rosier lips and cheeks. Same head, same proportions. */
   fem?: boolean
@@ -167,18 +169,25 @@ const headGeo = (ws: number, hs: number): BufferGeometry => {
   return stripUv(g)
 }
 
-const weaponParts = (b: RigBuilder, held: Held, metal: string, glowHex: string, q: Detail): void => {
+const weaponParts = (b: RigBuilder, held: Held, metal: string, glowHex: string, q: Detail, edge = 0): void => {
   const w = 'weapon'
   const hi = q === 2
   const along: V3 = [Math.PI / 2, 0, 0]
   const steel = (g: BufferGeometry): BufferGeometry => gradY(g, tone(metal, 0.86), tone(metal, 1.1))
   switch (held) {
-    case 'sword':
-      b.painted(w, steel(blade(0.5, 0.085, 0.03, 0.72, hi ? 8 : 6)), { p: [0, 0, 0.07] })
+    case 'sword': {
+      // A better sword is longer and broader, and a glowing strip runs through the blade along its fuller (#277). The strip is
+      // thicker than the blade, so it shows on both faces and shares no face with it.
+      const up = edge >= 2 ? Math.min(edge, 5) - 1 : 0
+      const len = 0.5 * (1 + 0.16 * up)
+      const wide = 0.085 * (1 + 0.1 * up)
+      b.painted(w, steel(blade(len, wide, 0.03, 0.72, hi ? 8 : 6)), { p: [0, 0, 0.07] })
+      if (up) b.part(w, rbox(wide * 0.26, 0.052, len * 0.66, 0.6, 6, 4), glowHex, { p: [0, 0, 0.07 + len * 0.4], glow: true, outline: false })
       b.part(w, rbox(0.2, 0.05, 0.05, 0.6, 5, 3), GOLD, { p: [0, 0, 0.06] })
       b.part(w, rod(0.024, 0.13), WOOD, { p: [0, 0, 0], r: along })
       b.part(w, sph(0.034, 5, 3), GOLD, { p: [0, 0, -0.07] })
       break
+    }
     case 'dagger':
       b.painted(w, steel(blade(0.27, 0.07, 0.026, 0.6, 6)), { p: [0, 0, 0.05] })
       b.part(w, rbox(0.12, 0.04, 0.04, 0.6, 4, 3), GOLD, { p: [0, 0, 0.045] })
@@ -864,7 +873,7 @@ export const buildHumanoid = (l: Look, detail?: Detail): Rig => {
     })
   }
 
-  weaponParts(b, l.held, metal, glowHex, q)
+  weaponParts(b, l.held, metal, glowHex, q, l.edge ?? 0)
   offParts(b, l.off, metal, l.trim, glowHex)
 
   const rig = b.build({ height: 1.42 })

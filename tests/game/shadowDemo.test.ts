@@ -76,6 +76,8 @@ describe('the shadowstep dummy: where it stands', () => {
 describe('the shadowstep dummy: the player\u2019s to hit from the start (#271)', () => {
   it('can be picked and hurt before she has come, never wakes, and knocked apart pays its coins once, as the first dummy', () => {
     const { sim, plan } = visit()
+    // The goblin rush (#277) kept out of it (and its pack standing, as the old pair stood): one of its one-blow goblins felled beside the dummy pays coins of its own.
+    for (const u of sim.units) if (u.rush) u.truce = true
     const d = demoDummy(sim)!
     const h = sim.hero.unit
     h.x = h.px = d.x
@@ -155,9 +157,10 @@ describe('the shadowstep dummy: her demonstration', () => {
   it('waits while the hero is far away, or a fight is on near her, and shows it when he comes', () => {
     const { sim, plan } = visit()
     falls(sim, plan)
+    // Far off, back at the start (not on toward the next pack, whose waking would end the lesson).
     for (let i = 0; i < 30 * 30 && mentorBeat(sim) !== 'stand'; i++) {
-      sim.hero.unit.x = sim.hero.unit.px = sim.groups[0]!.x
-      sim.hero.unit.z = sim.hero.unit.pz = sim.groups[0]!.z + 40
+      sim.hero.unit.x = sim.hero.unit.px = plan.start.x
+      sim.hero.unit.z = sim.hero.unit.pz = plan.start.z
       tick(sim, plan)
     }
     const n = mentorUnit(sim)!
@@ -168,7 +171,8 @@ describe('the shadowstep dummy: her demonstration', () => {
     // Near, but a foe awake by her: still nothing.
     sim.hero.unit.x = sim.hero.unit.px = n.x
     sim.hero.unit.z = sim.hero.unit.pz = n.z + 3
-    const foe = sim.units.find(u => u.team === 1 && !isDummy(u) && u.alive)
+    // (Not of the next pack: its waking ends the lesson by itself.)
+    const foe = sim.units.find(u => u.team === 1 && !isDummy(u) && u.alive && u.group !== 1)
     if (foe) { foe.x = foe.px = n.x + 2; foe.z = foe.pz = n.z; foe.awake = true }
     for (let i = 0; i < 30 * 3; i++) { stepSim(sim, plan, DT); stepMentor(sim, DT); if (foe) { foe.awake = true; foe.x = foe.px = n.x + 2; foe.z = foe.pz = n.z }; stepShadowDemo(sim, DT) }
     if (foe) expect(demoPhase(sim)).toBe('wait')

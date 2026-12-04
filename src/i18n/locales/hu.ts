@@ -318,6 +318,8 @@ export default {
   level: {
     exitTitle: "Elhagyod a területet?",
     exitLead: "A fény elvisz innen.",
+    mentorLead: "{name} megtanítja neked: {skill}",
+    mentorTake: "Elfogadom",
     stay: "Maradok",
     mine: 'Bányászás',
     open: 'Kinyitás',
@@ -380,6 +382,8 @@ export default {
     cageKey: 'Egy kulcs! Biztosan a ketrecet nyitja.',
     gateKey: 'Egy ezüstkulcs! Biztos a kaput nyitja.',
     kingKey: "A Goblinkirály aranykulcsa! Ez nyitja a foglyai ketrecét.",
+    bladeUp: "{item}: +{n} sebzés!",
+    virtualDex: "A {n} el nem költött pontod Ügyességként harcol, amíg a Király el nem esik. Bármikor elköltheted őket.",
     kingCageLocked: "Zárva. A kulcs a Goblinkirálynál van.",
     ore: 'Kibányászva: {n} × {ore}',
     mineBusy: 'Nem, amíg ellenség van a közelben!',
@@ -1811,6 +1815,7 @@ export default {
     dps: '{n} másodpercenként'
   },
   source: {
+    gift: "Ebben található: {zone}, az első ládában.",
     'siege': "A Bástyagázló ostromában nyerve.",
     'infernal': "Pokoli iker: a megszállt {zone} területén esik, vagy kovács kovácsolja.",
     arena: 'A Kolosszeum ranglistáján elnyerhető.',
@@ -3239,6 +3244,9 @@ export default {
     },
     rustedShortsword: {
       name: 'Rozsdás rövidkard'
+    },
+    sunfordBlade: {
+      name: "Sunfordi penge"
     },
     apprenticeStaff: {
       name: 'Tanoncbot'

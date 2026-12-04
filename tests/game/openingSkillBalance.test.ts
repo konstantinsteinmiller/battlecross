@@ -147,8 +147,10 @@ describe('the opening fight with the road teacher\'s skill', () => {
     createHero(sim, { build: { level: 1, attrs: startAttrs(), equipped: noGear(), passives: [] }, skills: ['shieldSlam'], x: plan.start.x, z: plan.start.z, xpInto: 0, potions: 0 })
     populateZone(sim, plan, 'plains', [], [])
     const dummy = spawnDummy(sim, plan)!
-    const foes = sim.units.filter(e => e.team === 1 && e !== dummy && e.alive)
-    expect(foes.length).toBeGreaterThan(5)
+    // The goblin rush (#277) is left as it is: one blow fells each.
+    const rush = sim.units.filter(e => e.rush)
+    const foes = sim.units.filter(e => e.team === 1 && e !== dummy && e.alive && !e.rush)
+    expect(foes.length).toBeGreaterThan(4)
     foes[0]!.hp *= 0.5
     const before = foes.map(e => [e.hp, e.s.maxHp] as const)
     const dummyHp = dummy.s.maxHp
@@ -159,6 +161,7 @@ describe('the opening fight with the road teacher\'s skill', () => {
     })
     expect(foes[0]!.hp / foes[0]!.s.maxHp).toBeCloseTo(0.5)
     expect(dummy.s.maxHp).toBe(dummyHp)
+    for (const e of rush) expect(e.s.maxHp).toBe(1)
     // A second call (the same lesson heard twice, a resumed visit) changes nothing.
     expect(boostOpeningFoes(sim, OPENING.skillHp)).toBe(false)
     expect(foes[1]!.s.maxHp).toBeCloseTo(before[1]![1] * OPENING.skillHp)

@@ -89,7 +89,7 @@ import { countFairClear } from './state/fair'
 
 export type Screen = 'boot' | 'zone' | 'town' | 'map'
 export type Modal =
-  | '' | 'results' | 'secondWind' | 'contracts' | 'siege' | 'pause' | 'character' | 'skills' | 'inventory' | 'journal' | 'shop' | 'trainer' | 'healer' | 'alchemy' | 'smithing' | 'sellOre' | 'memory' | 'itemBattle' | 'cups' | 'whack' | 'ring' | 'arm' | 'ending' | 'help' | 'unlock' | 'campPick' | 'arenaUnlock' | 'kingHoard' | 'cheat' | 'arenaStart' | 'exitPortal'
+  | '' | 'results' | 'mentorCard' | 'secondWind' | 'contracts' | 'siege' | 'pause' | 'character' | 'skills' | 'inventory' | 'journal' | 'shop' | 'trainer' | 'healer' | 'alchemy' | 'smithing' | 'sellOre' | 'memory' | 'itemBattle' | 'cups' | 'whack' | 'ring' | 'arm' | 'ending' | 'help' | 'unlock' | 'campPick' | 'arenaUnlock' | 'kingHoard' | 'cheat' | 'arenaStart' | 'exitPortal'
 /** A conversation in progress (`talk.ts`, drawn by `DialogLayer`): with a
  *  townsperson in the scene, with a trainer met on the map, or a quest's
  *  decision. It is not a window — the world keeps running under it — and it
@@ -1810,9 +1810,18 @@ export const talkTo = (npcId: string): void => {
   if (npc.role === 'trainer') metTeacher(npc.cls)
   // The Wanderer teaches every prestige class whose trial is passed: the first of them to begin with.
   flow.trainerCls = npc.classes?.find(c => flagSet().has(trialFlag(c))) ?? npc.cls ?? ''
-  // The road teacher (#136) teaches her one skill for nothing, once, as a gift.
-  lesson.free = npc.id === MENTOR_NPC ? MENTOR_SKILL : ''
-  if (npc.id === MENTOR_NPC) markTip(MENTOR_MET_TIP)
+  // The road teacher (#136) teaches her one skill for nothing, once, as a gift. A lighter Nettle (#277): on the road that is a
+  // single card, "Nettle teaches you Shadowstep: Take it", not the trainer's window; once learned she only has a parting word.
+  lesson.free = ''
+  if (npc.id === MENTOR_NPC) {
+    markTip(MENTOR_MET_TIP)
+    flow.npc = null
+    if (!profile.hero.learned.includes(MENTOR_SKILL)) { flow.modal = 'mentorCard'; return }
+    const zone = liveZone()
+    const her = zone?.sim.units.find(u => u.npc === MENTOR_NPC && u.alive)
+    if (zone && her) zone.sim.emit({ t: 'bark', unit: her.id, key: 'dlg.sfShadowRoad.bye.1' })
+    return
+  }
   // A rescued teacher in the first visit's camp (#156): their lessons and
   // nothing else (no small talk out here), the first one on them.
   const zone = liveZone()
@@ -1883,7 +1892,8 @@ export const closeModal = (): void => {
   // Points spent, gear put on and skills set in a level count at once (#221).
   if ((flow.modal === 'character' || flow.modal === 'skills' || flow.modal === 'inventory' || flow.modal === 'journal') && flow.screen === 'zone') {
     const z = liveZone()
-    if (z) { refreshHeroStats(z.sim, heroBuild()); setHeroLoadout(z.sim, loadoutActive()) }
+    // (The Goblin King's fight keeps unspent points as Dexterity until one is spent, #277: `heroBuildNow`.)
+    if (z) { refreshHeroStats(z.sim, z.heroBuildNow()); setHeroLoadout(z.sim, loadoutActive()) }
   }
   flow.modal = back
   if (back) return

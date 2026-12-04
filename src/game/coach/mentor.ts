@@ -4,6 +4,7 @@ import { CELL, isSolidAt, nearestOpen } from '../sim/grid'
 import { face, setGoal, walk } from '../sim/actors'
 import { mulberry32 } from '../sim/rng'
 import { heroPastDummy } from './dummy'
+import { cageCryDue, heroInTrouble } from '../sim/camp'
 import { plainStats } from '../sim/stats'
 import type { Sim } from '../sim/world'
 import type { Unit } from '../sim/types'
@@ -25,8 +26,12 @@ import type { Unit } from '../sim/types'
  * so a saved visit that restored her needs no state of its own.
  */
 
-/** Seconds after the first pack falls before she is seen (#271: at once, so her shadowstep comes before the player's blows). */
-export const MENTOR_DELAY = 0.3
+/** Seconds of quiet after the first pack falls before she is seen (#271 had her at once, 0.3 s; after the goblin rush of #277 the
+ *  owner saw her "mid-fight with the goblins": now a breath after the last of them, with no fight on the hero or about to be, and
+ *  after the cut to the cages when that is owed, which comes at three seconds). */
+export const MENTOR_DELAY = 3.5
+/** How long, at most, she lets the cage's first cry and its cut go first (s, after her own quiet). */
+export const MENTOR_CAGE_WAIT = 8
 /** How far above her place (toward the top of the screen) she starts, at most. */
 export const MENTOR_ENTRY = 15
 /** …and at least this far, or she steps in on the spot instead. */
@@ -173,7 +178,13 @@ export const stepMentor = (sim: Sim, dt: number): MentorBeat | null => {
     if (!sim.groups[0]?.cleared || sim.ended || !hero.alive) return null
     // Not before the hero is past the training dummy's line: she comes to a hero who has walked on, not one still at the start.
     if (!heroPastDummy(sim)) return null
+    // A fight on him (a goblin of the rush still up, another pack he has walked into): the quiet starts again after it.
+    if (heroInTrouble(sim) || sim.units.some(q => q.rush && q.alive)) { s.t = 0; return null }
     s.t += dt
+    // The view is away on the cut to the cages (or it is owed): she comes a second after it is back.
+    if (sim.cutAway) { s.t = Math.min(s.t, MENTOR_DELAY - 1); return null }
+    // The cut is about to be owed (the cage's first cry is due): it goes first, for a while; then she comes anyway.
+    if (s.t >= MENTOR_DELAY && cageCryDue(sim) && s.t < MENTOR_DELAY + MENTOR_CAGE_WAIT) return null
     if (s.t < MENTOR_DELAY) return null
     const spot = placeOf(sim)
     if (!spot) return null
@@ -249,7 +260,8 @@ export const boostOpeningFoes = (sim: Sim, mul: number): boolean => {
   sim.enemyHpMul = mul
   for (const e of sim.units) {
     // Only the bestiary's own (not the straw dummy, not her).
-    if (!e.alive || e.team !== 1 || e.npc || !ENEMY_BY_ID[e.kind]) continue
+    // (Nor the first level's goblin rush, #277: one blow fells each.)
+    if (!e.alive || e.team !== 1 || e.npc || e.rush || !ENEMY_BY_ID[e.kind]) continue
     e.s.maxHp *= mul
     e.hp *= mul
   }

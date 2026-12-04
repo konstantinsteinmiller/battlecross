@@ -318,6 +318,8 @@ export default {
   level: {
     exitTitle: "離開這片區域？",
     exitLead: "這道光會帶你離開這裡。",
+    mentorLead: "{name}教你{skill}",
+    mentorTake: "收下",
     stay: "留下",
     mine: '開採',
     open: '打開',
@@ -380,6 +382,8 @@ export default {
     cageKey: '一把鑰匙！一定能打開籠子。',
     gateKey: '銀鑰匙！它一定能打開大門。',
     kingKey: "哥布林王的金鑰匙！它能打開關押俘虜的籠子。",
+    bladeUp: "{item}：傷害 +{n}！",
+    virtualDex: "你未分配的 {n} 點在國王倒下前會化為敏捷參戰。隨時都能分配。",
     kingCageLocked: "鎖著。鑰匙在哥布林王身上。",
     ore: '採到：{n} × {ore}',
     mineBusy: '敵人就在附近！',
@@ -1811,6 +1815,7 @@ export default {
     dps: '每秒 {n}'
   },
   source: {
+    gift: "在{zone}的第一個寶箱中找到。",
     'siege': "在堡壘渡口攻防戰中贏得。",
     'infernal': "煉獄雙生：在被入侵的{zone}掉落，或由鐵匠鍛造。",
     arena: '在競技場的天梯中贏得。',
@@ -3239,6 +3244,9 @@ export default {
     },
     rustedShortsword: {
       name: '生鏽的短劍'
+    },
+    sunfordBlade: {
+      name: "桑福德之刃"
     },
     apprenticeStaff: {
       name: '學徒法杖'

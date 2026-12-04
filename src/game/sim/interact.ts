@@ -1,6 +1,6 @@
 import { coinMulFor } from '../data/difficulty'
 import { maybeMimic } from './mimic'
-import { ITEM_BY_ID, sellValue, type ZoneId } from '../data/items'
+import { FIRST_BLADE, ITEM_BY_ID, sellValue, type ZoneId } from '../data/items'
 import { freeCaptives } from './cages'
 import {
   POTION_BELT_MAX, POTION_HEAL, ZONE_LOOT, finaleGold, manaPotionGold, secretGold, type ChestTable, type ChestTier
@@ -382,6 +382,9 @@ export const populateFeatures = (sim: Sim, plan: ZonePlan, zone: ZoneId, opened:
       draws = [{ kind: 'gold', gold: secretGold(sim.level) * 3, u: 0, item: '' }]
       const prize = prizeOf(4, sim.owned, (sim.seed ^ LOOT_SALT) >>> 0)
       if (prize) draws.push({ kind: 'item', gold: 0, u: 0, item: prize.id })
+    } else if (c.role === 'tutorial' && !sim.owned.has(FIRST_BLADE)) {
+      // The first chest (#277): a blade that goes on at once (`zoneMode`), and a little purse.
+      draws = [{ kind: 'item', gold: 0, u: 0, item: FIRST_BLADE }, ...rollChest(loot.tables[c.tier], rng).filter(d => d.kind === 'gold')]
     } else draws = rollChest(loot.tables[c.tier], rng)
     sim.chests.push({
       id: c.id, x: c.x, z: c.z, sx: c.sx, sz: c.sz, tier, role: c.role, state: c.door >= 0 ? 'hidden' : 'closed',

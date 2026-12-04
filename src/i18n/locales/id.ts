@@ -318,6 +318,8 @@ export default {
   level: {
     exitTitle: "Tinggalkan area ini?",
     exitLead: "Cahaya itu membawamu keluar dari sini.",
+    mentorLead: "{name} mengajarimu {skill}",
+    mentorTake: "Ambil",
     stay: "Tetap di sini",
     mine: 'Tambang',
     open: 'Buka',
@@ -380,6 +382,8 @@ export default {
     cageKey: 'Sebuah kunci! Pasti untuk membuka kurungan itu.',
     gateKey: 'Kunci perak! Pasti untuk membuka gerbang.',
     kingKey: "Kunci emas Raja Goblin! Kunci ini membuka kandang para tawanannya.",
+    bladeUp: "{item}: +{n} kerusakan!",
+    virtualDex: "{n} poinmu yang belum dipakai bertarung sebagai Ketangkasan sampai Raja tumbang. Pakai kapan saja.",
     kingCageLocked: "Terkunci. Kuncinya dibawa Raja Goblin.",
     ore: 'Ditambang: {n} × {ore}',
     mineBusy: 'Musuh ada di dekat!',
@@ -1811,6 +1815,7 @@ export default {
     dps: '{n} per detik'
   },
   source: {
+    gift: "Ditemukan di peti pertama {zone}.",
     'siege': "Dimenangkan dalam Pengepungan Penyeberangan Benteng.",
     'infernal': "Kembaran neraka: jatuh di {zone} yang diserbu, atau ditempa pandai besi.",
     arena: 'Dimenangkan di tangga Koloseum.',
@@ -3239,6 +3244,9 @@ export default {
     },
     rustedShortsword: {
       name: 'Pedang Pendek Berkarat'
+    },
+    sunfordBlade: {
+      name: "Pedang Sunford"
     },
     apprenticeStaff: {
       name: 'Tongkat Murid'

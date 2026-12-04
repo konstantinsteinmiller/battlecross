@@ -318,6 +318,8 @@ export default {
   level: {
     exitTitle: "Opuścić obszar?",
     exitLead: "Światło zabierze cię stąd.",
+    mentorLead: "{name} uczy cię: {skill}",
+    mentorTake: "Bierz",
     stay: "Zostań",
     mine: 'Wydobądź',
     open: 'Otwórz',
@@ -380,6 +382,8 @@ export default {
     cageKey: 'Klucz! Musi otwierać klatkę.',
     gateKey: 'Srebrny klucz! Na pewno otwiera bramę.',
     kingKey: "Złoty klucz Króla Goblinów! Otwiera klatkę jego jeńców.",
+    bladeUp: "{item}: +{n} obrażeń!",
+    virtualDex: "Twoje {n} niewydane punkty walczą jako Zręczność, dopóki Król nie padnie. Wydaj je kiedy chcesz.",
     kingCageLocked: "Zamknięte. Klucz nosi Król Goblinów.",
     ore: 'Wydobyto: {n} × {ore}',
     mineBusy: 'Nie, gdy wrogowie są blisko!',
@@ -1812,6 +1816,7 @@ export default {
     dps: '{n} na sekundę'
   },
   source: {
+    gift: "Znaleziono w pierwszej skrzyni w {zone}.",
     'siege': "Zdobyte w Oblężeniu Przeprawy Bastionu.",
     'infernal': "Piekielny bliźniak: wypada w najechanej strefie {zone} albo wykuwa go kowal.",
     arena: 'Zdobyte w Koloseum.',
@@ -3240,6 +3245,9 @@ export default {
     },
     rustedShortsword: {
       name: 'Zardzewiały krótki miecz'
+    },
+    sunfordBlade: {
+      name: "Ostrze z Sunford"
     },
     apprenticeStaff: {
       name: 'Kostur ucznia'

@@ -318,6 +318,8 @@ export default {
   level: {
     exitTitle: "¿Salir de la zona?",
     exitLead: "La luz te saca de aquí.",
+    mentorLead: "{name} te enseña {skill}",
+    mentorTake: "Tómalo",
     stay: "Quedarse",
     mine: 'Picar',
     open: 'Abrir',
@@ -380,6 +382,8 @@ export default {
     cageKey: '¡Una llave! Debe de abrir la jaula.',
     gateKey: '¡Una llave de plata! Debe de abrir la puerta.',
     kingKey: "¡La llave de oro del Rey Goblin! Abre la jaula de sus prisioneros.",
+    bladeUp: "{item}: ¡+{n} de daño!",
+    virtualDex: "Tus {n} puntos sin gastar luchan como Destreza hasta que caiga el Rey. Gástalos cuando quieras.",
     kingCageLocked: "Cerrada. La llave la lleva el Rey Goblin.",
     ore: 'Extraído: {n} × {ore}',
     mineBusy: '¡No con enemigos cerca!',
@@ -1812,6 +1816,7 @@ export default {
     dps: '{n} por segundo'
   },
   source: {
+    gift: "Se encuentra en el primer cofre de {zone}.",
     'siege': "Ganado en el Asedio del Paso del Bastión.",
     'infernal': "Un gemelo infernal: cae en {zone} invadido o lo forja un herrero.",
     arena: 'Ganado en el Coliseo.',
@@ -3240,6 +3245,9 @@ export default {
     },
     rustedShortsword: {
       name: 'Espada corta oxidada'
+    },
+    sunfordBlade: {
+      name: "Hoja de Sunford"
     },
     apprenticeStaff: {
       name: 'Bastón de aprendiz'

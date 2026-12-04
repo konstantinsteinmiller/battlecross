@@ -23,6 +23,7 @@ import { buildWall } from './ambush'
 import { placeFallen, type FallenPlan } from './fallen'
 import { placeDigging, type DigPlan } from './digging'
 import { placeRoadStory, type RoadStoryPlan } from './roadStory'
+import { rushSpots } from './rush'
 import { LAID_SHAPES, STRETCHED_LAID, carveDisc, shapeStretch, carveLine, carveRect, layOut, layoutHeight, wallFace, type Chamber, type Fixture, type Guide, type Laid } from './layouts'
 import { dressPlace, makeDresser, type DressPlan } from './dressing'
 import { widenWays, type Target } from './widen'
@@ -65,6 +66,8 @@ export interface PackPlan {
   boss: string
   /** Which of `kinds` is the caravan guard who went over to the raiders (#259, the stretched first level's palisade): his index. */
   turncoat?: number
+  /** The goblin rush (#277, `rush.ts`): where each of `kinds` crouches in the tall grass. */
+  rush?: Array<{ x: number; z: number }>
   /** A pack lying in wait under a trapdoor (the stretched tutorial, `ambush.ts`): its kinds, the trapdoor, the wagons it hides in. */
   ambush?: { kinds: string[]; x: number; z: number; carts: Array<{ x: number; z: number }>; smash?: { x: number; z: number; a: number; cells: number[] } }
 }
@@ -673,7 +676,7 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
       continue
     }
     if (o.tutorial && k === 1) {
-      // Two plain goblins: something to learn the controls on.
+      // Two plain goblins: something to learn the controls on. (The level proper turns them into the rush, #277: below.)
       kinds.push(def.kinds[0]!.kind, def.kinds[0]!.kind)
       size = 0
     } else if (o.tutorial && o.openingPack) size = o.openingPack
@@ -860,6 +863,26 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
     const rows = [rb + 4, rb + 7, rb + 10].filter(j => j <= altRoad.bottom - 2)
     rows.forEach((j, q) => { dresser.stand('wheelHeap', altRoad.i + (q % 2 ? 1 : -1), j, ((q * 1.3) % 3) - 1.5, { clear: 0 }) })
     altPurses.push({ x: (altRoad.i + 0.5) * CELL, z: (rb + 5.5 + 0.5) * CELL, gold: PURSE_GOLD })
+  }
+  // The goblin rush (#277, `rush.ts`): the first pack crouches in tall grass round the far rim of its clearing.
+  const rushPack = o.tutorial && !o.bare && packs[0] && !packs[0].ambush && !packs[0].finale ? packs[0] : null
+  if (rushPack) {
+    const startAt = { x: (cs[0]!.i + 0.5) * CELL, z: (cs[0]!.j + 0.5) * CELL }
+    // Not over where the rune stone stood: the speared guard lies there in sight (`fallen.ts`), not hidden in the grass.
+    const stone = features.stoneSpot
+    const clearOfStone = (i: number, j: number): boolean => !stone || Math.hypot((i + 0.5) * CELL - stone.x, (j + 0.5) * CELL - stone.z) > 3.2
+    const spots = rushSpots(rushPack, (i, j) => i > 0 && j > 0 && i < Wd - 1 && j < h - 1 && !solid[j * Wd + i] && !sealed[j * Wd + i] && clearOfStone(i, j), startAt)
+    if (spots.length >= 4) {
+      rushPack.kinds = spots.map(() => def.kinds[0]!.kind)
+      rushPack.rush = spots
+      const grng = mulberry32((seed ^ 0x6a55e1) >>> 0)
+      for (const s of spots) {
+        dresser.lay('tallGrass', s.x, s.z, grng() * Math.PI * 2)
+        // A second clump beside each, so the goblin is hidden in a patch, not behind one tuft.
+        const a = grng() * Math.PI * 2
+        dresser.lay('tallGrass', s.x + Math.cos(a) * 0.9, s.z + Math.sin(a) * 0.9, grng() * Math.PI * 2)
+      }
+    }
   }
   const camp = campCut ? dressCamp(dresser, { w: Wd, h, solid, kind, sealed, ...campCut }) : null
   for (const k of secretCells) masonry[k] = 0
@@ -1068,6 +1091,7 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
     fallen = placeFallen({
       seed, w: Wd, h, solid, kind, sealed, start,
       chest: tut ? { x: tut.x, z: tut.z, sx: tut.sx, sz: tut.sz } : null,
+      ...(features.stoneSpot ? { stone: { ...features.stoneSpot } } : {}),
       toHatch: [start, ...Array.from({ length: ALT_AMBUSH_SECTION - 1 }, (_, q) => at(q + 1)), { x: hatch.x, z: hatch.z }],
       toGate,
       ...(cart ? { cart: { x: cart.x, z: cart.z } } : {}),

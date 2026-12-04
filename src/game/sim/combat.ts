@@ -29,6 +29,7 @@ import { DEATH_BARKS, barkKey } from '../data/dialogs/bosses'
 import { ENEMY_BY_ID, RANK_REWARD } from '../data/enemies'
 import { SOUL_RISE_LIFE, isSpirit, spawnEnemy, spawnSpirit } from './spawn'
 import { killGold, killXp, addXp, xpToNext } from '../data/progression'
+import { RUSH_REWARD } from './rush'
 import { pylonAura } from './invasion'
 import { CHAMPION_REWARD } from '../data/loot'
 import { RESTED_XP } from '../rested'
@@ -695,10 +696,11 @@ export const kill = (sim: Sim, u: Unit, by: Unit | null): void => {
   const summoned = u.ownerId !== 0
   if (def && h && !summoned) {
     // A champion pays like several of its kind: the reward for a fight nobody had to take.
-    const mul = RANK_REWARD[u.rank] * def.reward * (u.champion ? CHAMPION_REWARD : 1)
+    // The first level's goblin rush (#277) pays in a level-up when beaten, and its coins are the old pair's, split seven ways.
+    const mul = RANK_REWARD[u.rank] * def.reward * (u.champion ? CHAMPION_REWARD : 1) * (u.rush ? RUSH_REWARD : 1)
     const cha = h.unit.s.power.cha
     // An invaded zone pays the afterplay's multiplier (`sim.xpMul`, §2.1).
-    const xp = Math.round(killXp(u.level, mul, h.level) * (h.rested > 0 ? RESTED_XP : 1) * sim.xpMul)
+    const xp = u.rush ? 0 : Math.round(killXp(u.level, mul, h.level) * (h.rested > 0 ? RESTED_XP : 1) * sim.xpMul)
     // The Ashen Syndicate's blessing (+5 standing, #15): more gold from every kill.
     const blessing = h.build.blessings?.includes('syndicate') ? 1 + BLESSING.syndicate.goldPct : 1
     // The difficulty setting pays on top: Easy a tenth less, Hard 30% more (`data/difficulty.ts`).

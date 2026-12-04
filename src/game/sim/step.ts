@@ -1,4 +1,5 @@
 import { ENEMY_BY_ID, MINIONS } from '../data/enemies'
+import { RUSH_SLAM_R, rushSlam } from './rush'
 import { SKILL_BY_ID } from '../data/skills'
 import { resolveAbility } from './abilities'
 import { SCRIPTED, landScripted } from './bosses'
@@ -83,6 +84,8 @@ const land = (sim: Sim, u: Unit): void => {
     const def = SKILL_BY_ID[a.id]
     const fn = HERO_SKILLS[a.id]
     if (def && fn) fn({ sim, h: sim.hero, u, def: masteredDef(def, sim.hero.build.mastered), target: sim.live(a.targetId) ?? null, x: a.x, z: a.z, a: a.a })
+    // The goblin rush (#277): the first Shield Slam among it fells every one in reach, a shockwave (`zoneMode`).
+    if (a.id === 'shieldSlam' && u === sim.hero.unit && rushSlam(sim) > 0) sim.emit({ t: 'fx', id: 'rushSlam', x: u.x, z: u.z, r: RUSH_SLAM_R })
     return
   }
   if (a.ability === SCRIPTED) landScripted(sim, u, a)
