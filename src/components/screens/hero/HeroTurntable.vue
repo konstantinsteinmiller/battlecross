@@ -21,7 +21,7 @@ import { onMounted, onUnmounted, ref, watch } from 'vue'
 import { Box3, PerspectiveCamera, Scene, SRGBColorSpace, WebGLRenderer } from 'three'
 import { setCelViewLight, updateCelFrame } from '@/game/gfx/cel'
 import { makeBlobShadow } from '@/game/gfx/markers'
-import { makeRigView, type RigView } from '@/game/gfx/rigs'
+import { disposeRigView, makeRigView, type RigView } from '@/game/gfx/rigs'
 import { animate, squash } from '@/game/gfx/rigs/anim'
 import { heroLook, lookKey } from '@/game/gfx/rigs/looks'
 import type { Unit } from '@/game/sim/types'
@@ -112,7 +112,7 @@ const measure = (v: RigView): void => {
 
 const build = (): void => {
   if (!scene) return
-  if (view) { scene.remove(view.rig.root); view.rig.material.dispose() }
+  if (view) { scene.remove(view.rig.root); disposeRigView(view) }
   unit = standIn()
   unit.facing = yaw
   view = makeRigView(unit, heroLook(profile.inv.equipped, profile.hero.gender))
@@ -204,7 +204,7 @@ const stop = (): void => {
   cancelAnimationFrame(raf)
   raf = 0
   onUp()
-  if (view && scene) { scene.remove(view.rig.root); view.rig.material.dispose() }
+  if (view && scene) { scene.remove(view.rig.root); disposeRigView(view) }
   view = null
   if (renderer) {
     renderer.domElement.removeEventListener('webglcontextlost', onLost)

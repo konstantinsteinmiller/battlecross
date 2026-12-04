@@ -1190,3 +1190,18 @@ The guide to reading the rows is `docs/poki-play-stats.md`.
 - **The light:** a pale blue warp light (a ring on the ground, a translucent column, rising motes), rising once the level may be left (the boss down; on the first visit also the cage open and a lesson window seen). It stands 3.8–6.6 m from where the boss fell, on the side away from the hero first, at least 4 m from the hero, on open ground with a straight line of sight from the body, and reachable. Where no boss fell, it rises the same way from where the hero stands. Not in the scenes that end themselves (the Undercroft, the siege, the wagon chase, the assault) nor in the colosseum.
 - **Stepping into it asks "Leave the area?"**, with the count of chests still closed when there are any. Leave is the Leave button; Stay closes, and it does not ask again until the hero has stepped more than 2.2 m out of it. It never asks during a conversation or over another window (it asks as soon as they are gone).
 - **A walk by a tap on the goal chip now also works after a win** (it was refused once the level was won); it still stops for a foe close by.
+
+## #267 Tripo3D models: defaults chosen
+
+- **The five characters whose parts are made:** the male hero, the female hero, Nettle Quickhand, a goblin and a bandit
+  (the two foes are the commonest humanoids of the first zones, so the 20-character crowd looks like a real early fight).
+- **Their parts:** 5 heads, 5 equipment pieces (the hero's sword, the heroine's helm, Nettle's dagger, the goblin's club, the
+  bandit's hood or bow) and ONE shared body (torso, arms with hands, legs with feet), coloured per character by a tint per
+  region in code. The goblin wears the shared body too, smaller and green; if that reads wrong, a goblin body is one more part.
+- **Split of the 3,500 budget:** head about 1,200, torso about 900, arms and hands about 600, legs and feet about 500, the
+  equipment piece about 300.
+- **Budget:** 3,500 triangles and 512 px textures for players with a good GPU (your call); the procedural rigs stay for the
+  low quality tier and weak devices. 2,500 measured about the same on the weak-GPU stand-in, so it stays the fallback if the
+  real files cost more than the stand-ins did.
+- **Animation:** the models are skinned to the game's own skeleton, so every existing animation plays unchanged; Tripo's own
+  animations are not used.

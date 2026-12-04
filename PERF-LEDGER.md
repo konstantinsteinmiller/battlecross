@@ -861,3 +861,49 @@ Steady fps in emulation: inside the noise (8-14 fps both builds; the old
 build also reached rung 3 within seconds at ~10 fps). Draws 47-48,
 triangles 69-73 k unchanged. The 1-3 fps phase does not reproduce on
 SwiftShader: the real-device answer is the new `perf_sample` events.
+
+## 2026-12-04: Tripo3D models in a fight, before any exist (#265, crowd probe)
+
+Twenty characters (ten looks, each twice, walking and swinging) in `/3d-lab` under the game's camera (`__lab3d.crowd(20, mode)`,
+`gfx/labCrowd.ts`). The model variants are the game's own rigs cut finer, triangle by triangle, to a model's count (same shape,
+same bones, so the animator is unchanged) and painted with a noise texture of the model's size. Headed Chrome, canvas
+1324×934, interleaved A/B/C, 3 reps × 6 s, medians.
+
+| Variant | Triangles drawn | Textures | SwiftShader frame (p50 / p95) | Real GPU, CPU 4× (p50 / main thread) |
+| --- | --- | --- | --- | --- |
+| Today's rigs | 61–74 k | 0 | 87 / 114 ms | 18.4 / 12.2 ms |
+| Tripo H3.5 as generated (19,136 tris + hull, 2K texture per look) | 765 k | 10 × ~22 MB | 453 / 590 ms (**5.2×**) | 11.8 / 7.5 ms |
+| Lean budget (4,500 tris + hull, one shared 1K texture) | 180 k | 1 × ~5.6 MB | 180 / 217 ms (**2.1×**) | 14.9 / 10.1 ms |
+
+- The CPU side is a null result: skinning runs on the GPU and the bones are the same, so the main thread is unchanged
+  (spread between reps ±3 ms is larger than any difference). Draw calls are equal (63) as long as a model stays one mesh.
+- SwiftShader rasterises in software (frame ∝ triangles and fragments), the weak-GPU stand-in used above. A phone's tiler is
+  cheaper per vertex than this, so read 5.2× as an upper bound for triangle cost; texture memory (≈ 220 MB for ten 2K
+  looks) is not in these frame times at all and is the bigger risk on a 3–4 GB phone. Real-device numbers: a Poki playtest.
+- Budget that matches today on the GPU: about 2–2.5 k triangles per body (today's median), not 4.5 k.
+- Found on the way: a dropped rig never frees its skeletons' bone textures (2 per character; `zoneMode.dropView` disposes the
+  material only), and `makeCel` cloned its texture through `UniformsUtils.merge`, so disposing a texture freed nothing (fixed:
+  the uniform holds the texture itself).
+
+### Same probe, the lean budgets (merged parts, one shared 512 px compressed texture)
+
+Each character put together from seven parts (body, head, gloves, boots, cape, weapon, off hand), merged into one mesh once
+before its first frame, all twenty on ONE 512 px texture in the GPU's own compressed format (BC1 here, ETC2 on phones: 4 bits a
+texel, mips included, 0.17 MB). `parts3000` leaves the seven parts as seven meshes. 3 reps interleaved, medians.
+
+| Variant | Triangles drawn | Calls | SwiftShader frame p50 / p95 | Real GPU, CPU 4×: frame p50 / main thread | Merge, 20 characters (CPU 4×) |
+| --- | --- | --- | --- | --- | --- |
+| Today's rigs | 61–73 k | 63 | 82 / 100 ms | 10.2 / 6.5 ms | — |
+| 3,500 merged | 140 k | 43 | 120 / 144 ms (1.45×) | 9.2 / 5.6 ms | 87 ms |
+| 3,000 merged | 120 k | 43 | 122 / 147 ms (1.5×) | 9.9 / 5.9 ms | 66 ms |
+| 2,500 merged | 100 k | 43 | 114 / 146 ms (1.4×) | 10.9 / 7.0 ms | 69 ms |
+| 3,000 as 7 parts | 120 k | 283 | 128 / 147 ms | 14.4 / 10.2 ms (+45 % / +70 %) | — |
+
+- The three budgets are within each other's noise on the software GPU (fragments and the texture fetch weigh as much as the
+  triangles there); all cost about 1.4–1.5× today's rigs, against 5.2× for the models as generated and 2.1× for 4,500 tris
+  with a 1K texture.
+- Merging is the CPU win: 7 parts unmerged cost +4.3 ms main thread a frame at 4× for twenty characters (283 calls vs 43).
+  Merged, a model draws in fewer calls than today's rig (2 vs ~3: the rig's glow part is its own draw).
+- The merge itself: 3–4 ms a character at 4× CPU (0.6–1.2 ms unthrottled). Do it behind the loader or when gear changes, once
+  per look (copies share it), never on a spawn mid-fight.
+- Today's characters in this crowd average about 1.6–1.8 k triangles a body, so even 2,500 is about +40 % triangles.

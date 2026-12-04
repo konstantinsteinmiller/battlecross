@@ -167,6 +167,9 @@ const LOOPS: Record<string, (st: Pose, set: ClipSet) => LoopClip> = {
   play: st => loop(st, 0.7, [[0, { rootY: 0, aRz: 0.6, aLz: 0.6, kL: 0.4, kR: 0.4, mouth: 0.6 }, easeOut], [0.45, { rootY: 0.22, aRx: 0, aLx: 0, aRz: 1.9, aLz: 1.9, eR: 0.3, eL: 0.3, mouth: 1, brow: 0.8 }, easeOut]])
 }
 
+/** Every loop a townsperson can play (the 3D lab lists them). */
+export const TOWN_LOOP_NAMES: readonly string[] = Object.keys(LOOPS)
+
 const loops = new WeakMap<ClipSet, Map<string, LoopClip>>()
 
 /** The loop of a town pose over a way of carrying, mirrored to the left hand on request. */

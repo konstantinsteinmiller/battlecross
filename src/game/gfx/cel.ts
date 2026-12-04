@@ -338,8 +338,7 @@ const makeCel = (o: CelOptions = {}): CelMaterial => {
         uOpacity: { value: 1 },
         uUnlit: { value: 0 },
         uRim: { value: new Color(0, 0, 0) },
-        uRimK: { value: 0 },
-        uMap: { value: o.map ?? null }
+        uRimK: { value: 0 }
       }
     ]),
     vertexShader: CEL_VERT,
@@ -355,6 +354,8 @@ const makeCel = (o: CelOptions = {}): CelMaterial => {
   m.uniforms.uAmbient = sharedAmbient
   m.uniforms.uLight = sharedLight
   m.uniforms.uThreshold = sharedThreshold
+  // The texture itself, not `merge`'s clone of it: a clone holds the upload, so disposing the texture would free nothing.
+  m.uniforms.uMap = { value: o.map ?? null }
   if (o.map) m.defines.USE_CEL_MAP = ''
   if (o.ink !== false) m.defines.CEL_INK = ''
   return m
@@ -400,6 +401,9 @@ export const celVCMap = (map: Texture): CelMaterial => {
   mapCache.set(map, m)
   return m
 }
+
+/** A cel material over a model's own texture and no vertex colours (a Tripo3D mesh in the 3D lab, #265). Not cached. */
+export const celTextured = (map: Texture): CelMaterial => makeCel({ map, vertexColors: false })
 
 const mapEdgeCache = new Map<Texture, CelMaterial>()
 /** `celVCMap` that sinks into the edge haze (the land beyond the playfield). */

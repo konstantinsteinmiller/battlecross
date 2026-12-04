@@ -52,7 +52,7 @@ import { clearGround, groundAt, setGround } from '../gfx/ground'
 import type { HeightField } from '../sim/ground'
 import { blowOf, trackUnit } from '../gfx/combatFx'
 import { animate, squash, struck } from '../gfx/rigs/anim'
-import { makeRigView, prewarmKinds, prewarmLook, type RigView } from '../gfx/rigs'
+import { disposeRigView, makeRigView, prewarmKinds, prewarmLook, type RigView } from '../gfx/rigs'
 import { townLoop } from '../gfx/rigs/townClips'
 import { heroLook } from '../gfx/rigs/looks'
 import { WallRocks, buildChest, buildTerrain, setZoneFog, type Terrain } from '../gfx/terrain'
@@ -962,8 +962,7 @@ export class ZoneMode implements GameMode {
     if (!w) return
     this.scene.remove(w.v.rig.root, w.shadow)
     this.town?.drop(id)
-    w.v.rig.material.dispose()
-    w.v.rider?.material.dispose()
+    disposeRigView(w.v)
     this.views.delete(id)
   }
 

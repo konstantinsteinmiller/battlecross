@@ -1,0 +1,216 @@
+import { EQUIP_SLOTS, type EquipSlot } from '../../data/items'
+import { ENEMIES, ENEMY_BY_ID, MINIONS } from '../../data/enemies'
+import type { Action, StatusId, Unit } from '../../sim/types'
+import { ABILITY_CAST, SKILL_CAST, type CastName } from './clips'
+import type { Held, Look } from './humanoid'
+import { LOOKS, heroLook } from './looks'
+import { TOWN_LOOP_NAMES, townLoop } from './townClips'
+import type { RigView } from './index'
+
+/**
+ * ─── The 3D lab's catalogue (DEV only, roadmap #266) ─────────────────────────
+ *
+ * Every character the game draws and every animation each one has, for `/3d-lab` (`gfx/lab3d.ts`): the heroes, every look
+ * (townsfolk, teachers, quest people, the humanoid foes' outfits), every enemy and boss, every minion. An animation is the
+ * state the game's own animator (`anim.ts`) is driven with, so the lab shows exactly what a player sees:
+ *
+ *   move       standing, walking, running
+ *   attack     each basic attack of the rig's set, taken in turn in a fight
+ *   cast       each cast clip (heroes and humanoids: every one the clip set has; foes: their own abilities)
+ *   react      a hit, a stun, a knock-down, a knock-up, the death, the spawn
+ *   town       each loop a townsperson plays at work (humanoids)
+ *
+ * Pure data and one driver (`driveAnim`): the test plays every animation of every character without a renderer.
+ */
+
+export type LabGroup = 'Heroes' | 'People' | 'Enemies' | 'Bosses' | 'Minions'
+
+export interface LabChar {
+  /** Unique in the catalogue: 'hero-m', 'look:miner', 'enemy:goblin', 'minion:wolf'. */
+  id: string
+  name: string
+  group: LabGroup
+  /** What builds it: a hero gender, a look id, an enemy id or a minion id. */
+  kind: 'hero' | 'look' | 'enemy' | 'minion'
+  ref: string
+}
+
+export type AnimKind = 'move' | 'attack' | 'cast' | 'react' | 'town'
+
+export interface LabAnim {
+  /** Unique per character: 'idle', 'attack:1', 'cast:slam', 'ability:2', 'react:death', 'town:hammer'. */
+  id: string
+  name: string
+  kind: AnimKind
+  /** Seconds one round lasts before it starts again. */
+  period: number
+}
+
+const words = (id: string): string => id.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, c => c.toUpperCase())
+
+/** Every character, grouped. */
+export const labCharacters = (): LabChar[] => {
+  const out: LabChar[] = [
+    { id: 'hero-m', name: 'Hero (boy)', group: 'Heroes', kind: 'hero', ref: 'm' },
+    { id: 'hero-f', name: 'Hero (girl)', group: 'Heroes', kind: 'hero', ref: 'f' }
+  ]
+  for (const id of Object.keys(LOOKS).sort()) out.push({ id: `look:${id}`, name: words(id), group: 'People', kind: 'look', ref: id })
+  for (const e of ENEMIES) {
+    out.push({ id: `enemy:${e.id}`, name: words(e.id), group: e.rank === 'boss' ? 'Bosses' : 'Enemies', kind: 'enemy', ref: e.id })
+  }
+  for (const id of Object.keys(MINIONS).sort()) out.push({ id: `minion:${id}`, name: words(id), group: 'Minions', kind: 'minion', ref: id })
+  return out
+}
+
+/** A unit the animator can be driven with, standing at the origin facing the camera a little. */
+export const labUnit = (c: LabChar, style: 'melee' | 'ranged' | 'magic' = 'melee'): Unit => {
+  const e = c.kind === 'enemy' ? ENEMY_BY_ID[c.ref] : undefined
+  const m = c.kind === 'minion' ? MINIONS[c.ref] : undefined
+  const atk = e?.style ?? m?.style ?? style
+  return {
+    id: 1, kind: c.kind === 'hero' ? 'hero' : c.ref, team: c.kind === 'enemy' || c.kind === 'minion' ? 1 : 0,
+    rank: c.kind === 'hero' ? 'hero' : c.kind === 'look' ? 'npc' : c.kind === 'minion' ? 'minion' : e?.rank ?? 'normal',
+    level: 1, x: 0, z: 0, px: 0, pz: 0, vx: 0, vz: 0, facing: 0.5, aim: 0, walkAtk: false, r: 0.45, h: 1.45,
+    hp: 10, mana: 0, shield: 0, shieldT: 0, alive: true, deadT: 0,
+    s: { atkStyle: atk, atkHeavy: false, dual: 0, maxHp: 10 } as Unit['s'],
+    statuses: [], targetId: 0, hasGoal: false, goalX: 0, goalZ: 0, path: [], pathI: 0, repathT: 0, attackCd: 0, action: null,
+    cds: [], ai: 'idle', aiT: 0, homeX: 0, homeZ: 0, group: -1, awake: true, ownerId: 0, life: -1, kx: 0, kz: 0,
+    anim: 'idle', animT: 1, animStyle: 0, flinch: 0, swings: 0, phase: 1, icd: {}
+  }
+}
+
+/** The hero in a starter sword (whatever slots the game has), as the given gender. */
+export const labHeroLook = (gender: 'm' | 'f', held?: Held): Look => {
+  const eq = { ...(Object.fromEntries(EQUIP_SLOTS.map(s => [s, null])) as Record<EquipSlot, string | null>), main: 'rustedShortsword' }
+  const l = heroLook(eq, gender)
+  return held ? { ...l, held } : l
+}
+
+/** The look a character is built with (null: the game's enemy / minion spec). */
+export const labLook = (c: LabChar, held?: Held): Look | null =>
+  c.kind === 'hero' ? labHeroLook(c.ref as 'm' | 'f', held) : c.kind === 'look' ? (held ? { ...LOOKS[c.ref]!, held } : LOOKS[c.ref]!) : null
+
+/** An action id that plays each cast clip (`clipOf` in anim.ts): a skill or an ability mapped to it. */
+const CAST_ACTION: Partial<Record<CastName, string>> = (() => {
+  const out: Partial<Record<CastName, string>> = { open: 'open', mine: 'mine' }
+  for (const [id, name] of [...Object.entries(SKILL_CAST), ...Object.entries(ABILITY_CAST)]) if (!out[name]) out[name] = id
+  return out
+})()
+
+const REACTS: Array<[string, string, number]> = [
+  ['hit', 'Hit', 1.2], ['stun', 'Stunned', 2.4], ['knockdown', 'Knocked down', 2.4], ['knockup', 'Knocked up', 2],
+  ['death', 'Death', 3], ['spawn', 'Spawn', 1.6]
+]
+
+/** The action's timing: when it lands and when it ends (seconds). */
+interface Timing { hitAt: number; end: number }
+
+const ATTACK: Timing = { hitAt: 0.22, end: 0.66 }
+const CAST: Timing = { hitAt: 0.45, end: 1.05 }
+
+/** What the character can do, after its rig is built (its clip set says how many attacks and which casts). */
+export const labAnims = (c: LabChar, v: RigView): LabAnim[] => {
+  const out: LabAnim[] = [
+    { id: 'idle', name: 'Idle', kind: 'move', period: 4 },
+    { id: 'walk', name: 'Walk', kind: 'move', period: 4 },
+    { id: 'run', name: 'Run', kind: 'move', period: 4 }
+  ]
+  const humanoid = v.family === 'humanoid' || v.family === 'naga'
+  const n = humanoid ? v.set.attacks.length : 1
+  for (let i = 0; i < n; i++) out.push({ id: `attack:${i}`, name: n > 1 ? `Attack ${i + 1}` : 'Attack', kind: 'attack', period: ATTACK.end + 0.7 })
+  const e = c.kind === 'enemy' ? ENEMY_BY_ID[c.ref] : undefined
+  if (e) {
+    e.abilities.forEach((a, i) => {
+      out.push({ id: `ability:${i}`, name: `${words(a.kind)} (ability)`, kind: 'cast', period: a.windup + a.recover + 0.8 })
+    })
+  }
+  if (humanoid && c.kind !== 'enemy' && c.kind !== 'minion') {
+    // Every cast clip (a clip set builds them as they are first asked for, so its own list is only the ones played so far).
+    for (const name of Object.keys(CAST_ACTION).sort() as CastName[]) out.push({ id: `cast:${name}`, name: words(name), kind: 'cast', period: CAST.end + 0.8 })
+  }
+  for (const [id, name, period] of REACTS) out.push({ id: `react:${id}`, name, kind: 'react', period })
+  if (humanoid) for (const name of TOWN_LOOP_NAMES) out.push({ id: `town:${name}`, name: words(name), kind: 'town', period: 6 })
+  return out
+}
+
+const status = (u: Unit, id: StatusId, t: number): void => {
+  u.statuses.length = 0
+  u.statuses.push({ id, t, dur: t, v: 1 } as Unit['statuses'][number])
+}
+
+/**
+ * The round's action. The animator starts a clip when the action OBJECT changes (`beginClip`, which also moves a basic
+ * attack's combo on), so one object lasts the round and only its clock moves; a new round (the clock went back) makes a new one.
+ */
+const roundAction = (v: RigView, id: string, t: number, tm: Timing, ability = -1, combo = -1): Action => {
+  const r = rounds.get(v)
+  let a = r?.a
+  if (!a || !r || t < r.t || a.id !== id || a.ability !== ability) {
+    // A basic attack: the combo is moved on as the clip begins, so it is set one short of the swing wanted.
+    if (combo >= 0) v.combo = combo - 1
+    a = { id, t, hitAt: tm.hitAt, end: tm.end, done: false, targetId: 0, x: 0, z: 3, sx: 0, sz: 0, a: 0, ability, slot: id === 'attack' ? -1 : 0 }
+  }
+  a.t = t
+  a.done = t >= tm.hitAt
+  rounds.set(v, { a, t })
+  return a
+}
+const rounds = new WeakMap<RigView, { a: Action; t: number }>()
+
+/**
+ * Set the unit (and the view's loop and combo) for `anim` at `t` seconds into its round. Called every frame before `animate`;
+ * a round restarts at `t = 0` (the caller wraps it at `period`).
+ */
+export const driveAnim = (c: LabChar, v: RigView, u: Unit, anim: LabAnim, t: number): void => {
+  // Back to a plain stance first: nothing of the last animation is left on.
+  u.vx = u.vz = 0
+  u.anim = 'idle'
+  u.action = null
+  u.flinch = Math.max(0, u.flinch - 0.05)
+  u.alive = true
+  u.deadT = 0
+  if (anim.kind !== 'react') u.statuses.length = 0
+  if (anim.kind !== 'town') v.loop = null
+  const [kind, arg] = anim.id.includes(':') ? anim.id.split(':') as [string, string] : [anim.id, '']
+  const fwd = (sp: number): void => { u.anim = 'walk'; u.vx = Math.sin(u.facing) * sp; u.vz = Math.cos(u.facing) * sp }
+  switch (kind) {
+    case 'walk': fwd(2.2); break
+    case 'run': fwd(5.2); break
+    case 'attack': {
+      if (t > ATTACK.end) { rounds.delete(v); break }
+      u.anim = 'attack'
+      u.action = roundAction(v, 'attack', t, ATTACK, -1, Number(arg))
+      break
+    }
+    case 'ability': {
+      const def = ENEMY_BY_ID[c.ref]?.abilities[Number(arg)]
+      if (!def) break
+      const tm = { hitAt: def.windup, end: def.windup + def.recover }
+      if (t > tm.end) { rounds.delete(v); break }
+      u.anim = 'cast'
+      u.action = roundAction(v, def.kind, t, tm, Number(arg))
+      break
+    }
+    case 'cast': {
+      if (t > CAST.end) { rounds.delete(v); break }
+      u.anim = 'cast'
+      u.action = roundAction(v, CAST_ACTION[arg as CastName] ?? arg, t, CAST)
+      break
+    }
+    case 'react':
+      switch (arg) {
+        case 'hit': if (t < 1 / 60) u.flinch = 1; u.anim = t < 0.3 ? 'hit' : 'idle'; break
+        case 'stun': if (t < 1.8) { u.anim = 'stun'; status(u, 'stun', 1.8 - t) } else u.statuses.length = 0; break
+        case 'knockdown': if (t < 1.4) status(u, 'knockdown', 1.4 - t); else u.statuses.length = 0; break
+        case 'knockup': if (t < 0.8) status(u, 'knockup', 0.8 - t); else u.statuses.length = 0; break
+        case 'death': u.alive = false; u.anim = 'dead'; u.deadT = t; break
+        case 'spawn': u.anim = t < 0.6 ? 'spawn' : 'idle'; u.animT = t; break
+      }
+      break
+    case 'town':
+      // Built once per clip set and name (`townLoop` keeps them).
+      v.loop = townLoop(v.set, arg)
+      v.loopT = t
+      break
+  }
+}

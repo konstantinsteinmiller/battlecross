@@ -10,7 +10,7 @@ import type { Action, Unit } from '../../sim/types'
 import { animate } from './anim'
 import { LOOKS, heroLook } from './looks'
 import type { GearKind, HeadGear, Held, Look, OffHand } from './humanoid'
-import { makeRigView, type RigView } from './index'
+import { disposeRigView, makeRigView, type RigView } from './index'
 
 /**
  * ─── The rig bench (DEV only) ────────────────────────────────────────────────
@@ -107,7 +107,7 @@ export const mountBench = (host: HTMLElement): Bench => {
   const clear = (): void => {
     for (const a of actors) {
       scene.remove(a.v.rig.root, a.shadow)
-      a.v.rig.material.dispose()
+      disposeRigView(a.v)
       a.own?.dispose()
     }
     actors = []

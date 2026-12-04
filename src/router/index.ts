@@ -9,7 +9,9 @@ const routes: RouteRecordRaw[] = [
   ...(import.meta.env.DEV
     ? [
         { path: '/models', name: 'models', component: () => import('@/views/ModelLab.vue') },
-        { path: '/art-sheets', name: 'art-sheets', component: () => import('@/views/ArtSheets.vue') }
+        { path: '/art-sheets', name: 'art-sheets', component: () => import('@/views/ArtSheets.vue') },
+        // Every character and every animation it has, and the first Tripo3D models (#265, #266).
+        { path: '/3d-lab', name: '3d-lab', component: () => import('@/views/ThreeLab.vue') }
       ]
     : []),
   { path: '/:pathMatch(.*)*', redirect: '/' }

@@ -1,4 +1,4 @@
-import type { Object3D } from 'three'
+import type { Object3D, Skeleton } from 'three'
 import { ENEMY_BY_ID, MINIONS } from '../../data/enemies'
 import { SPIRIT_COLOR } from '../../sim/spawn'
 import { setCelRim, setCelTint } from '../cel'
@@ -228,6 +228,17 @@ const specFor = (rig: string, look: string, foe = false): Spec => {
       return humanoid(foe ? { ...l, fierce: true } : l)
     }
   }
+}
+
+/**
+ * What a rig view holds on the GPU, freed once it is off the stage: its materials and every skeleton's bone texture (a cloned rig
+ * has its own skeleton for the body and another for the outline hull, a rider two more). Removing the rig alone leaves them: a few
+ * KB of GPU memory and a texture object per unit, for the rest of the session. Safe to call twice.
+ */
+export const disposeRigView = (v: RigView): void => {
+  v.rig.material.dispose()
+  v.rider?.material.dispose()
+  for (const root of [v.rig.root, v.rider?.root]) root?.traverse((o) => { (o as Object3D & { skeleton?: Skeleton }).skeleton?.dispose() })
 }
 
 /** The rig for a unit. `heroLook` is the hero's gear-derived look. */

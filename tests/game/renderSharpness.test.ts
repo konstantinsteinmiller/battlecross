@@ -56,7 +56,7 @@ describe('render sharpness: the canvas draws at native pixel ratio', () => {
 
   it('nothing in the game lowers the pixel ratio behind the renderer\'s back', () => {
     // Only the renderer module and the dev benches may set a pixel ratio.
-    const allowed = new Set(['engine/renderer.ts', 'gfx/fxBench.ts', 'gfx/rigs/bench.ts'])
+    const allowed = new Set(['engine/renderer.ts', 'gfx/fxBench.ts', 'gfx/rigs/bench.ts', 'gfx/lab3d.ts'])
     const root = join(__dirname, '../../src/game')
     const walk = (d: string): string[] => readdirSync(d).flatMap((f) => {
       const p = join(d, f)
