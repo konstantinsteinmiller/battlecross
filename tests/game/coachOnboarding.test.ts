@@ -140,6 +140,8 @@ describe('feature lessons are learned by use, per hand', () => {
 
   it('a feature already used never comes up: learned lessons are not wanted', () => {
     p.gainItem('trailBoots')
+    // The Hollows have taught the bag (#273: until then the town does not point at it).
+    p.profile.tips[f.BAG_TIP] = true
     const here = ctx({ screen: 'town' }, [])
     p.profile.tips['reveal:bag'] = 2
     expect(f.wantedHere(here, id => c.coach.learned(id))).toContain('equip')
@@ -168,6 +170,8 @@ describe('feature lessons are learned by use, per hand', () => {
 describe('what each feature lesson points at', () => {
   it('equip: the bag button (once revealed), then — on a phone — tap the find, read the numbers, tap its socket', () => {
     p.gainItem('trailBoots')
+    // The Hollows have taught the bag (#273: until then the town does not point at it).
+    p.profile.tips[f.BAG_TIP] = true
     expect(f.equipCandidate()).toEqual({ id: 'trailBoots', slot: 'feet' })
     // The bag button is not on the HUD yet: nothing to point at.
     expect(f.stepOf('equip', ctx())).toBeNull()
@@ -240,6 +244,8 @@ describe('what each feature lesson points at', () => {
 
   it('on a screen, the lesson that acts there goes before one that only points to another screen', () => {
     p.gainItem('trailBoots')
+    // The Hollows have taught the bag (#273: until then the town does not point at it).
+    p.profile.tips[f.BAG_TIP] = true
     p.profile.tips['reveal:bag'] = 1
     p.profile.tips['reveal:hero'] = 1
     p.profile.hero.points = 3

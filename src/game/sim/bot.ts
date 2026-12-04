@@ -1,5 +1,5 @@
 import { gateGoal } from './gate'
-import { boardRide, rideStation, riding } from './hollowsRide'
+import { boardRide, canJump, jumpRide, rideStation, riding } from './hollowsRide'
 import { CART_HALF_Z } from '../data/altTutorial'
 import { startAttrs, ATTRS, type Attr, type AttrBlock } from '../data/attributes'
 import { POINTS_PER_LEVEL } from '../data/attributes'
@@ -179,8 +179,8 @@ export const botThink = (sim: Sim, explore = false): void => {
     if (c && c.state === 'closed' && h.order.kind === 'none' && !u.action) orderOpen(sim, c.id)
     return
   }
-  // In the Hollows' cart (#playtest-weakspots): nothing to do but ride.
-  if (riding(sim)) return
+  // On the cart: the jump over the crate once it is in sight (a player's reaction), nothing else.
+  if (riding(sim)) { if (canJump(sim) && sim.ride!.warn === 'jump') jumpRide(sim); return }
   if (u.hp < u.s.maxHp * 0.4) usePotion(sim)
   if (dodge(sim)) return
   if (h.manaPotions > 0 && h.manaPotionCd <= 0 && u.mana < u.s.maxMana * 0.25) useManaPotion(sim)

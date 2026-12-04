@@ -10,6 +10,7 @@
   )
     //- A new goal (#playtest-weakspots): one ring of light thrown off the chip's middle, once.
     span.goal__glow(v-if="attn" :key="`w${onboard.goalN}`" aria-hidden="true")
+    //- "Defeat the Goblin King" (#273): a very small bounce now and then, for as long as it is the goal.
     span.goal__icon(:key="`i${who}`" aria-hidden="true")
       GameIcon(:name="goal.prisoners === 'rescue' ? 'unlock' : ICON[goal.id]")
       //- A goal reached: a tick flashes over the icon as the next one comes in.
@@ -39,7 +40,7 @@
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { flow, askLeave, rescueTeachers, walkToObjective } from '@/game/flow'
+import { flow, askLeave, rescueTeachers, travel, walkToObjective } from '@/game/flow'
 import { onboard } from '@/game/coach/state'
 import { pointToGoal } from '@/game/coach/onboarding'
 import type { GoalId } from '@/game/coach/goal'
@@ -50,6 +51,8 @@ import GameIcon from '@/components/icons/GameIcon.vue'
 import type { GameIconName } from '@/components/icons/iconNames'
 import KeyCap from '@/components/glyphs/KeyCap.vue'
 import { hud } from '@/game/state/hud'
+import { assaultHud } from '@/game/state/assaultHud'
+import { underHud } from '@/game/state/underHud'
 
 const props = defineProps<{
   /** The badge at the top of a level ("Quest UI is blocking the view", players on phones): it shows at full strength for
@@ -65,7 +68,7 @@ const DIM_MS = 12000
 
 const ICON: Record<GoalId, GameIconName> = {
   dummy: 'sword', clear: 'sword', boss: 'skull', rescue: 'unlock', campLesson: 'book', choice: 'map', exit: 'forward', accompany: 'forward', wave: 'trophy', fight: 'sword', escort: 'shield',
-  trainer: 'chat', learn: 'book', points: 'plus', leave: 'map', travel: 'map', decide: 'chat', explore: 'map', mara: 'chat'
+  trainer: 'chat', learn: 'book', points: 'plus', leave: 'map', travel: 'map', decide: 'chat', explore: 'map', mara: 'chat', smith: 'chat', king: 'skull'
 }
 
 /** Goals that are done on one of the hero's sheets: the tap opens it. */
@@ -80,7 +83,13 @@ const who = computed(() => (goal.value ? `${goal.value.id}|${goal.value.place ??
 // A zone's "clear" goal is the zone badge's own count: the chip steps aside for it too.
 // (#playtest-weakspots #3: the chip always names the next step, the clearing too: "Beat the next goblin camp", the count on the badge.)
 // #268: the chip says "Leave the area" too (a playtester missed the button alone), and a tap walks him to the way out's light.
-const visible = computed(() => !flow.talk && !flow.modal && !flow.loading && !isAdShowing.value && !(goal.value?.id === 'boss' && !!hud.bossKey))
+const visible = computed(() => !flow.talk && !flow.modal && !flow.loading && !isAdShowing.value && !(goal.value?.id === 'boss' && !!hud.bossKey) && !setPieceSays.value)
+/**
+ * A set piece's own banner names the step (#playtest-weakspots round 2 #1: the chip said "Beat the next goblin camp" with a 0/0 in
+ * the Undercroft and at the siege, beside the banner's real goal): the siege's banner, and the Undercroft's until the Bore Mole's
+ * arena, where the banner goes and the chip names the boss, then the way out.
+ */
+const setPieceSays = computed(() => assaultHud.active || (underHud.active && underHud.phase !== 'warden' && underHud.phase !== 'done'))
 /** In a zone the clearing's line is the next camp to beat (its count is the zone badge's own). */
 const campLine = computed(() => goal.value?.id === 'clear' && flow.screen === 'zone')
 
@@ -89,12 +98,13 @@ const text = computed(() => {
   if (!g) return ''
   // The first visit's road names what it is for: the caged teachers (playtest of #261).
   if (g.prisoners) return t(g.prisoners === 'find' ? 'goal.find' : 'goal.rescue')
+  if (underHud.active) return underHud.phase === 'done' ? t('goal.exit') : t('goal.boss', { foe: t('enemy.boreMole') })
   if (campLine.value) return t(flow.node === 'hollows' ? 'goal.camp.hollows' : 'goal.camp.any')
   // Out of the cage, the teachers' free lesson: "Talk to a trainer".
   if (g.id === 'campLesson') return t('goal.trainer')
   return t(`goal.${g.id}`, {
     place: g.place ? t(`node.${g.place}.name`) : '',
-    who: g.id === 'mara' ? t('npc.elderMara.name') : '',
+    who: g.id === 'mara' ? t('npc.elderMara.name') : g.id === 'smith' ? t('npc.sunfordSmith.name') : '',
     foe: g.foe ? t(`enemy.${g.foe}`) : ''
   })
 })
@@ -159,6 +169,11 @@ const show = (): void => {
     flow.modal = panel
     return
   }
+  // "Defeat the Goblin King" (#273): straight to the Hollows (their siege first, when it is still to come), no walk on the map.
+  if (goal.value?.id === 'king' && (flow.screen === 'town' || flow.screen === 'map') && !flow.loading && !flow.modal && !flow.talk) {
+    void travel('hollows')
+    return
+  }
   // "Leave for …" in a town: the map opens and the hero walks over (without entering).
   if (goal.value?.id === 'leave' && goal.value.place && flow.screen === 'town' && !flow.loading && !flow.modal && !flow.talk) {
     askLeave(goal.value.place as NodeId)
@@ -205,8 +220,11 @@ const show = (): void => {
   -webkit-user-select: none
   transition: transform var(--bc-t-release) var(--bc-ease-bounce), opacity 450ms ease
   // Dimmed between its bright spells (the top badge): most of the screen stays clear; a hover or focus brings it back.
+  // Still readable on grass (#playtest-weakspots round 2 #6: at 0.3 the paper chip vanished): 0.62, on a dark slip of its own.
   &.is-dim
-    opacity: 0.3
+    opacity: 0.62
+    background: rgba(20, 12, 8, 0.78)
+    color: var(--bc-gold-hi)
     &:hover, &:focus-visible
       opacity: 1
   // The tap area is a little larger than the chip (44 px on a phone).
@@ -266,6 +284,14 @@ const show = (): void => {
 // A new goal: a small bounce, four times in two seconds, and one ring of gold light off the middle.
 .goal.is-attn
   animation: goal-attn 500ms ease-in-out 4
+// The Goblin King (#273): one very small hop every 3.5 s while it is the goal.
+.goal.goal--king:not(.is-attn):not(.is-done)
+  animation: goal-nudge 3.5s ease-in-out 1s infinite
+@keyframes goal-nudge
+  0%, 88%, 100%
+    transform: translateY(0)
+  93%
+    transform: translateY(-2px)
 .goal__glow
   position: absolute
   left: 50%
@@ -377,7 +403,7 @@ const show = (): void => {
   30%
     box-shadow: var(--bc-drop), 0 0 0 3px var(--bc-green-hi), 0 0 1rem var(--bc-green-hi)
 @media (prefers-reduced-motion: reduce)
-  .goal__icon, .goal__text, .goal__count, .goal__tick, .goal.is-done, .goal.is-attn
+  .goal__icon, .goal__text, .goal__count, .goal__tick, .goal.is-done, .goal.is-attn, .goal.goal--king
     animation: none
   .goal__burst, .goal__glow
     display: none

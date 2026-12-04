@@ -1758,6 +1758,24 @@ export const wallParts = (): Record<string, BufferGeometry[]> => ({
     P(rcone(0.3, 0.55, 0.35, 0.04, 10), '#5a4a40', [0, 1.15, 0]),
     P(ell(0.42, 0.12, 0.42, 9, 5), '#ff7a2a', [0, 1.28, 0])
   ],
+  // The Goblin King's throne (#270): a wagon seat on a heap of stolen gold, a red cushion, rough armrests, a tall plank back
+  // crowned with a boar's skull and its tusks, bone spikes at its corners. It faces the camera (+z, `WallRocks` turns no throne).
+  throne: [
+    P(ell(0.62, 0.22, 0.32, 10, 5), '#d9a83a', [0, 0.2, 0.12]),
+    P(rock(0.15, 53, 7, 5), '#f0c85a', [0.46, 0.17, 0.4]),
+    P(rbox(0.86, 0.5, 0.6, 0.06, 6, 4), '#6a4a2e', [0, 0.5, 0.1]),
+    P(ell(0.38, 0.1, 0.27, 9, 5), '#b0302a', [0, 0.8, 0.1]),
+    P(rbox(0.92, 1.84, 0.16, 0.05, 6, 8), '#5a3e26', [0, 0.94, -0.3]),
+    P(rbox(0.12, 0.13, 0.56, 0.04, 4, 4), '#4e3420', [0.48, 0.99, 0.1]),
+    P(rbox(0.12, 0.13, 0.56, 0.04, 4, 4), '#4e3420', [-0.48, 0.99, 0.1]),
+    P(rcyl(0.05, 0.34, 0.02, 7, 1), '#4e3420', [0.49, 0.8, 0.3]),
+    P(rcyl(0.05, 0.34, 0.02, 7, 1), '#4e3420', [-0.49, 0.8, 0.3]),
+    P(ell(0.24, 0.19, 0.15, 9, 6), '#e8dcc0', [0, 2.04, -0.3]),
+    P(rcone(0.05, 0.012, 0.36, 0.01, 6), '#f4ecd8', [0.13, 1.98, -0.14], [-0.7, 0, -0.55]),
+    P(rcone(0.05, 0.012, 0.36, 0.01, 6), '#f4ecd8', [-0.13, 1.98, -0.14], [-0.7, 0, 0.55]),
+    P(rcone(0.05, 0.012, 0.32, 0.01, 6), '#d8d0b8', [0.4, 2, -0.3]),
+    P(rcone(0.05, 0.012, 0.32, 0.01, 6), '#d8d0b8', [-0.4, 2, -0.3])
+  ],
   // The Elder Dragon's rift: a standing rune stone, its rune set proud of the face, glowing.
   rune: [
     P(rbox(0.7, 2, 0.34, 0.08, 6, 8), '#5a5068', [0, 1, 0]),
@@ -1798,7 +1816,8 @@ export class WallRocks {
         const j = (cell - i) / gridW
         r.mesh.geometry = r.line.geometry = geo
         r.mesh.position.set((i + 0.5) * CELL, groundAt((i + 0.5) * CELL, (j + 0.5) * CELL), (j + 0.5) * CELL)
-        r.mesh.rotation.y = (cell * 2.39996) % (Math.PI * 2)
+        // A throne faces the camera (#270); every other prop stands at its own angle.
+        r.mesh.rotation.y = fx === 'throne' ? 0 : (cell * 2.39996) % (Math.PI * 2)
         r.cell = cell
         // A boss arena's props stand there already when the zone comes in.
         r.t = ARENA_PROPS.has(fx) ? 1 : 0

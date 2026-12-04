@@ -77,7 +77,7 @@ export const VECTOR_ONLY: readonly string[] = ['down', 'up', 'right']
 
 /** The status effects, shown round in the hero's frame, in their family colour. */
 export const STATUS_BLURBS: Readonly<Record<string, string>> = {
-  stun: 'a five-pointed star burst with a white middle, the dizzy star of a knock on the head',
+  stun: 'DIZZY: three small golden stars circling on a tilted white orbit ring above the round top of a head, the cartoon daze after a knock on the head; the stars clearly separate, the ring clearly an orbit',
   knockup: 'a thick white arrow pointing up, above a short ground line',
   knockdown: 'a thick white arrow pointing down, below a short line',
   stasis: 'an hourglass with gold end plates, set in the middle of a solid pale disc',

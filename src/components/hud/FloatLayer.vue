@@ -60,6 +60,44 @@ interface Toast { id: number; text: string; item: string; key: string; name: str
 const toasts = ref<Toast[]>([])
 let toastId = 0
 
+/**
+ * One toast at a time (#playtest-weakspots round 2 #3, #8: "Tusker grows fiercer!" and "The Goblin King joins the fight!" stood
+ * one over the other, with a speech bubble beside them). The rest wait in line: a toast stays TOAST_MS alone, TOAST_BUSY_MS while
+ * others wait; a boss's news goes to the front; at most TOAST_QUEUE wait (the oldest find is dropped, never a boss's news).
+ */
+const TOAST_MS = 2800
+const TOAST_BUSY_MS = 1500
+const TOAST_QUEUE = 4
+const waiting: Toast[] = []
+let toastTimer = 0
+let toastShownAt = 0
+const isBossNews = (key: string): boolean => key.startsWith('toast.boss') || key.startsWith('tusker.') || key === 'toast.rout'
+const showNext = (): void => {
+  window.clearTimeout(toastTimer)
+  const next = waiting.shift()
+  toasts.value = next ? [next] : []
+  hud.toastUp = !!next
+  if (!next) return
+  toastShownAt = performance.now()
+  toastTimer = window.setTimeout(showNext, waiting.length ? TOAST_BUSY_MS : TOAST_MS)
+}
+const queueToast = (x: Toast): void => {
+  if (isBossNews(x.key)) {
+    let k = 0
+    while (k < waiting.length && isBossNews(waiting[k]!.key)) k++
+    waiting.splice(k, 0, x)
+  } else waiting.push(x)
+  while (waiting.length > TOAST_QUEUE) {
+    const drop = waiting.findIndex(w => !isBossNews(w.key))
+    waiting.splice(drop >= 0 ? drop : 0, 1)
+  }
+  if (!toasts.value.length) { showNext(); return }
+  // Someone is waiting now: the one on screen has had its busy share already, or gets the rest of it.
+  const left = TOAST_BUSY_MS - (performance.now() - toastShownAt)
+  window.clearTimeout(toastTimer)
+  toastTimer = window.setTimeout(showNext, Math.max(0, left))
+}
+
 /** A find on its way to the bag: from (x, y) on the surface. */
 interface Fly { id: number; item: string; x: number; y: number; started: boolean }
 const flies = ref<Fly[]>([])
@@ -183,21 +221,16 @@ onMounted(() => {
         const id = ++toastId
         const it = e.icon ? ITEM_BY_ID[e.icon] : undefined
         const nameKey = typeof e.params?.item === 'string' ? e.params.item : ''
-        toasts.value = [...toasts.value.slice(-2), {
+        queueToast({
           id, text: t(e.key, resolve(e.params)), item: e.icon ?? '', key: e.key,
           name: it && nameKey && te(nameKey) ? t(nameKey) : '',
           tier: it ? TIER_COLOR[it.tier] ?? '' : '',
           up: !!it && isUpgrade(it.id, profile.inv.equipped, profile.hero.attrs, profile.inv.upgrades)
-        }]
+        })
         const zone = currentZone()
         if (it && e.at && zone && zone.project(e.at.x, e.at.y, e.at.z, at)) {
           flies.value = [...flies.value.slice(-3), { id, item: it.id, x: at.x, y: at.y, started: false }]
         }
-        const timer = setTimeout(() => {
-          timers.delete(timer)
-          toasts.value = toasts.value.filter(x => x.id !== id)
-        }, 2800)
-        timers.add(timer)
       } else if (e.t === 'coins') {
         // Coins found in the world: out of where they lay, over to the coins badge, which takes them with a bump.
         const zone = currentZone()
@@ -218,6 +251,9 @@ onMounted(() => {
 onUnmounted(() => {
   removeTicker?.()
   for (const timer of timers) clearTimeout(timer)
+  window.clearTimeout(toastTimer)
+  waiting.length = 0
+  hud.toastUp = false
   flies.value = []
   pool.length = 0
 })

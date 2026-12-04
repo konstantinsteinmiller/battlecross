@@ -8,6 +8,8 @@ import { celVC, glowVC, outlineMat } from './cel'
 import { groundAt } from './ground'
 import { merge, paint, rbox, rcyl, sph, xform } from './kit'
 import { crackedSlabTexture } from './textures'
+import { decal, discGeo, ease, rgba, ribbon } from './descentProps'
+import { mulberry32 } from '../sim/rng'
 import type { Vfx } from './vfx'
 
 /**
@@ -41,6 +43,29 @@ const scaffoldGeo = (): BufferGeometry => merge([
   P(rbox(0.1, 0.5, 1.8, 0.3, 3, 6), OAK2, [1.15, GALLERY_LIFT + 0.3, 0]),
   P(rbox(0.12, 1.5, 0.1, 0.3, 3, 3), IRON, [0.0, 0.8, -0.9], [0.6, 0, 0])
 ])
+/**
+ * The false floor's slab, broken: six to eight pieces of it lying in the sunken pit and tipped on its lip, each sunk a little into the
+ * earth and tilted toward the middle (where the floor dropped). Built round (0, 0), the trap's middle, `r` its radius.
+ */
+export const trapShardsGeo = (r: number, seed: number, n = 7): BufferGeometry => {
+  const rng = mulberry32(seed >>> 0)
+  const parts: BufferGeometry[] = []
+  for (let q = 0; q < n; q++) {
+    const a = (q / n) * Math.PI * 2 + (rng() - 0.5) * 0.7
+    // Most lie down in the pit; every other one hangs on the lip, half over the edge.
+    const d = r * (q % 2 ? 0.74 + rng() * 0.12 : 0.3 + rng() * 0.3)
+    const w = 0.45 + rng() * 0.4
+    const l = 0.3 + rng() * 0.35
+    const h = 0.07 + rng() * 0.05
+    const tip = (q % 2 ? 0.35 : 0.15) + rng() * 0.25
+    parts.push(P(rbox(w, h, l, 0.25, 3, 3), q % 3 ? '#7a6a56' : '#665846', [Math.cos(a) * d, h * 0.2 - 0.03, Math.sin(a) * d], [0, -a + (rng() - 0.5) * 0.6, tip]))
+  }
+  return merge(parts)
+}
+
+/** The sunken pit a false floor leaves (built round its middle): the layers, from the outside in. */
+interface Pit { g: Group; mats: MeshBasicMaterial[]; seams: Mesh[]; shards: Group; t: number }
+
 const leverGeo = (): BufferGeometry => merge([
   P(rbox(0.5, 0.3, 0.5, 0.2, 4, 4), ROCK, [0, 0.15, 0]),
   P(rcyl(0.1, 1.3, 0.03, 8, 1), OAK2, [0, 0.9, 0]),
@@ -57,6 +82,8 @@ export class HollowsTricks {
   private posts: Group[] = []
   private floors: Mesh[] = []
   private floorMats: MeshBasicMaterial[] = []
+  private pits: Pit[] = []
+  private mats: MeshBasicMaterial[] = []
   private levers: Group[] = []
   private boulders: Mesh[][] = []
   private ringT = 0
@@ -150,8 +177,65 @@ export class HollowsTricks {
       this.root.add(m)
       this.floors.push(m)
       this.floorMats.push(mat)
+      const pit = this.makePit(tp.x, tp.z, tp.r, this.pits.length)
+      // Already given way when the place is built (a resumed visit): the pit as it lies, no fall.
+      if (tp.state === 'gone') pit.t = 10
+      this.pits.push(pit)
     }
     scene.add(this.root)
+  }
+
+  /**
+   * What the false floor leaves (instead of a flat black disc): the slab dropped into a shallow pit of loose dark earth. A halo of
+   * stirred ground, a lip of turned soil, the slope going dark toward the middle (never a bottomless black: the earth and the rubble
+   * still read), cracks run out into the floor round it, and the slab's broken pieces lie in it and on its edge. Laid on the ground as
+   * decals (no depth write, pulled toward the camera; the ground itself cannot be cut), the pieces as small solid stones.
+   */
+  private makePit(x: number, z: number, r: number, q: number): Pit {
+    const rng = mulberry32((0x7a11 + q * 977) >>> 0)
+    const g = new Group()
+    g.visible = false
+    g.position.set(x, groundAt(x, z) + 0.03, z)
+    const mats: MeshBasicMaterial[] = []
+    const lay = (geo: BufferGeometry, f: number, order: number): Mesh => {
+      this.geos.push(geo)
+      const mat = decal(f)
+      mat.opacity = 0
+      mats.push(mat)
+      this.mats.push(mat)
+      const m = new Mesh(geo, mat)
+      m.frustumCulled = false
+      m.renderOrder = order
+      g.add(m)
+      return m
+    }
+    lay(discGeo(rng, 0.16, rgba('#3b2d1e', 0.6), rgba('#3b2d1e', 0), r * 1.45), -1, 10)
+    const seams: Mesh[] = []
+    const n = this.low ? 4 : 7
+    for (let k = 0; k < n; k++) {
+      const a = (k / n) * Math.PI * 2 + (rng() - 0.5) * 0.6
+      const len = r * (0.45 + rng() * 0.6)
+      const sx = Math.cos(a) * r * 0.82
+      const sz = Math.sin(a) * r * 0.82
+      const seed = Math.floor(rng() * 1e9)
+      const wide = lay(ribbon(sx, sz, a, len, 0.12, mulberry32(seed >>> 0), 0, rgba('#5e4830', 0.85), rgba('#8c7048', 0), undefined, 0.7), -2, 11)
+      const deep = lay(ribbon(sx, sz, a, len, 0.05, mulberry32(seed >>> 0), 0, rgba('#120c07', 1), rgba('#1a110a', 0.3), undefined, 0.7), -3, 12)
+      seams.push(wide, deep)
+    }
+    lay(discGeo(rng, 0.2, rgba('#56402a', 1), rgba('#a2865a', 0), r * 1.1, r * 0.82), -2, 13)
+    lay(discGeo(rng, 0.14, rgba('#1d150d', 1), rgba('#4b3824', 1), r * 0.88), -3, 14)
+    lay(discGeo(rng, 0.12, rgba('#0d0906', 1), rgba('#1d150d', 0), r * 0.5), -4, 15)
+    const sg = trapShardsGeo(r, 0x5a1b + q * 131, this.low ? 5 : 7)
+    this.geos.push(sg)
+    const shards = new Group()
+    const body = new Mesh(sg, celVC())
+    const line = new Mesh(sg, outlineMat())
+    line.renderOrder = -1
+    body.frustumCulled = line.frustumCulled = false
+    shards.add(body, line)
+    g.add(shards)
+    this.root.add(g)
+    return { g, mats, seams, shards, t: -1 }
   }
 
   onEvent(e: SimEvent): void {
@@ -235,8 +319,12 @@ export class HollowsTricks {
     tr.traps.forEach((tp, q) => {
       const mat = this.floorMats[q]
       if (!mat) return
-      // A slab at rest; it glows red as it gives; then it is a hole.
-      if (tp.state === 'armed') { mat.opacity = 0.85; mat.color.set('#ffffff') } else if (tp.state === 'cracking') { mat.opacity = 0.95; mat.color.setRGB(1, 0.55 + 0.25 * Math.sin(this.pulse * 40), 0.45) } else { mat.opacity = 0.92; mat.color.set('#000000') }
+      // A slab at rest; it glows red as it gives; then it drops, and the pit it leaves comes up in its place.
+      const pit = this.pits[q]
+      if (tp.state === 'armed') { mat.opacity = 0.85; mat.color.set('#ffffff') } else if (tp.state === 'cracking') { mat.opacity = 0.95; mat.color.setRGB(1, 0.55 + 0.25 * Math.sin(this.pulse * 40), 0.45) } else if (pit) {
+        pit.t = pit.t < 0 ? 0 : pit.t + dt
+        this.stepPit(pit, mat)
+      } else { mat.opacity = 0.92; mat.color.set('#000000') }
       if (tp.state === 'cracking' && !this.low && Math.random() < dt * 12) {
         this.vfx.particles.emit({ x: tp.x + (Math.random() - 0.5) * tp.r * 1.6, y: 0.1, z: tp.z + (Math.random() - 0.5) * tp.r * 1.6, vx: 0, vy: 0.8, vz: 0, color: '#b3a48c', size: 0.2, sizeEnd: 0.05, life: 0.5, gravity: 2 })
       }
@@ -264,13 +352,32 @@ export class HollowsTricks {
     })
   }
 
+  /** The slab falls away (a quarter second), the pit comes up (0.4 s), its cracks run out, and the pieces drop into it. */
+  private stepPit(p: Pit, slab: MeshBasicMaterial): void {
+    const k = ease(p.t / 0.4)
+    slab.color.set('#7a6a56')
+    slab.opacity = 0.92 * (1 - ease(p.t / 0.25))
+    p.g.visible = true
+    for (const m of p.mats) m.opacity = k
+    const run = ease(p.t / 0.55)
+    for (const s of p.seams) {
+      const n = s.geometry.index?.count ?? 0
+      s.geometry.setDrawRange(0, Math.floor((n * run) / 3) * 3)
+    }
+    const drop = ease(p.t / 0.35)
+    p.shards.position.y = 0.35 * (1 - drop)
+    p.shards.visible = p.t > 0.05
+  }
+
   dispose(): void {
     this.root.parent?.remove(this.root)
     for (const g of this.geos) g.dispose()
+    for (const m of this.mats) m.dispose()
     this.geos.length = 0
+    this.mats.length = 0
   }
 }
 
 /** The pot and the lever as the poke-through audit reads them. */
-export const hollowsTrickParts = (): Record<'pot' | 'lever' | 'scaffold', { lit: BufferGeometry[]; glow: BufferGeometry[] }> =>
-  ({ pot: { lit: [potGeo()], glow: [brewGeo()] }, lever: { lit: [leverGeo()], glow: [] }, scaffold: { lit: [scaffoldGeo()], glow: [] } })
+export const hollowsTrickParts = (): Record<'pot' | 'lever' | 'scaffold' | 'trapShards', { lit: BufferGeometry[]; glow: BufferGeometry[] }> =>
+  ({ pot: { lit: [potGeo()], glow: [brewGeo()] }, lever: { lit: [leverGeo()], glow: [] }, scaffold: { lit: [scaffoldGeo()], glow: [] }, trapShards: { lit: [trapShardsGeo(2.1, 0x5a1b)], glow: [] } })

@@ -12,8 +12,11 @@ import { UNDER_FLAG } from '../undercroft'
 const sunfordSmith = conversation('sunfordSmith', {
   name: 'npc.sunfordSmith.name', look: 'smith', mood: 'gruff',
   greet: [
+    // Met first as the hero climbs out of the Undercroft under his forge (#playtest-weakspots round 2 #12: he greeted him as a stranger
+    // from the road); then the tunnel's news is said.
+    news('helloTunnel', { met: false, flags: [UNDER_FLAG] }, { lines: 'nn' }),
     { id: 'hello', when: { met: false }, lines: 'nn' },
-    news('tunnel', { flags: [UNDER_FLAG] }),
+    { id: 'tunnel', when: { flags: [UNDER_FLAG], unsaid: ['tunnel', 'helloTunnel'] } },
     news('kingDead', { quest: { goblinKing: 'slay' } }),
     news('kingPact', { quest: { goblinKing: 'pact' } }),
     news('kingRansom', { quest: { goblinKing: 'ransom' } }),

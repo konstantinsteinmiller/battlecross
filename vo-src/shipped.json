@@ -169,6 +169,11 @@
     "at": "2026-11-16",
     "hash": "a626859ceb"
   },
+  "de/dlg.bark.goblinKing.throne.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-04",
+    "hash": "3d71120196"
+  },
   "de/dlg.bark.hero.bags.1": {
     "engine": "chatterbox",
     "at": "2026-12-03",
@@ -200,14 +205,14 @@
     "hash": "bd0d38ce0d"
   },
   "de/dlg.bark.hero.gnomes.1": {
-    "engine": "elevenlabs",
-    "at": "2026-11-18",
-    "hash": "ae0ee72af3"
+    "engine": "chatterbox",
+    "at": "2026-12-04",
+    "hash": "c28d79d949"
   },
   "de/dlg.bark.hero.gnomes.1__f": {
-    "engine": "elevenlabs",
-    "at": "2026-11-18",
-    "hash": "ae0ee72af3"
+    "engine": "chatterbox",
+    "at": "2026-12-04",
+    "hash": "c28d79d949"
   },
   "de/dlg.bark.hero.hunt.1": {
     "engine": "elevenlabs",
@@ -6979,6 +6984,16 @@
     "at": "2026-11-16",
     "hash": "b7be99de47"
   },
+  "de/dlg.sunfordSmith.helloTunnel.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-04",
+    "hash": "093c61ff81"
+  },
+  "de/dlg.sunfordSmith.helloTunnel.2": {
+    "engine": "chatterbox",
+    "at": "2026-12-04",
+    "hash": "b7be99de47"
+  },
   "de/dlg.sunfordSmith.kingDead.1": {
     "engine": "elevenlabs",
     "at": "2026-11-16",
@@ -8424,6 +8439,11 @@
     "at": "2026-10-05",
     "hash": "c7ce2969d2"
   },
+  "en/dlg.bark.goblinKing.throne.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-04",
+    "hash": "6285ca2f12"
+  },
   "en/dlg.bark.hero.bags.1": {
     "engine": "chatterbox",
     "at": "2026-12-03",
@@ -8456,13 +8476,13 @@
   },
   "en/dlg.bark.hero.gnomes.1": {
     "engine": "chatterbox",
-    "at": "2026-11-18",
-    "hash": "d8287a3786"
+    "at": "2026-12-04",
+    "hash": "775282b72d"
   },
   "en/dlg.bark.hero.gnomes.1__f": {
     "engine": "chatterbox",
-    "at": "2026-11-18",
-    "hash": "d8287a3786"
+    "at": "2026-12-04",
+    "hash": "775282b72d"
   },
   "en/dlg.bark.hero.hunt.1": {
     "engine": "chatterbox",
@@ -15234,6 +15254,16 @@
     "at": "2026-10-04",
     "hash": "5ac5162269"
   },
+  "en/dlg.sunfordSmith.helloTunnel.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-04",
+    "hash": "38eacf9f52"
+  },
+  "en/dlg.sunfordSmith.helloTunnel.2": {
+    "engine": "chatterbox",
+    "at": "2026-12-04",
+    "hash": "5ac5162269"
+  },
   "en/dlg.sunfordSmith.kingDead.1": {
     "engine": "chatterbox",
     "at": "2026-10-04",
@@ -16679,6 +16709,11 @@
     "at": "2026-10-18",
     "hash": "2ca46e13ba"
   },
+  "es/dlg.bark.goblinKing.throne.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-04",
+    "hash": "fdaefa41d9"
+  },
   "es/dlg.bark.hero.bags.1": {
     "engine": "chatterbox",
     "at": "2026-12-03",
@@ -16711,13 +16746,13 @@
   },
   "es/dlg.bark.hero.gnomes.1": {
     "engine": "chatterbox",
-    "at": "2026-11-18",
-    "hash": "88c4f51a90"
+    "at": "2026-12-04",
+    "hash": "131db3db5b"
   },
   "es/dlg.bark.hero.gnomes.1__f": {
     "engine": "chatterbox",
-    "at": "2026-11-18",
-    "hash": "88c4f51a90"
+    "at": "2026-12-04",
+    "hash": "131db3db5b"
   },
   "es/dlg.bark.hero.hunt.1": {
     "engine": "chatterbox",
@@ -18709,6 +18744,11 @@
     "at": "2026-10-18",
     "hash": "186d31d555"
   },
+  "fr/dlg.bark.goblinKing.throne.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-04",
+    "hash": "283188e851"
+  },
   "fr/dlg.bark.hero.bags.1": {
     "engine": "chatterbox",
     "at": "2026-12-03",
@@ -18741,13 +18781,13 @@
   },
   "fr/dlg.bark.hero.gnomes.1": {
     "engine": "chatterbox",
-    "at": "2026-11-18",
-    "hash": "7174e33d31"
+    "at": "2026-12-04",
+    "hash": "8b071e0455"
   },
   "fr/dlg.bark.hero.gnomes.1__f": {
     "engine": "chatterbox",
-    "at": "2026-11-18",
-    "hash": "7174e33d31"
+    "at": "2026-12-04",
+    "hash": "8b071e0455"
   },
   "fr/dlg.bark.hero.hunt.1": {
     "engine": "chatterbox",
@@ -24964,6 +25004,11 @@
     "at": "2026-10-18",
     "hash": "8d86d0def8"
   },
+  "ja/dlg.bark.goblinKing.throne.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-04",
+    "hash": "02e96806cc"
+  },
   "ja/dlg.bark.hero.bags.1": {
     "engine": "chatterbox",
     "at": "2026-12-03",
@@ -24996,13 +25041,13 @@
   },
   "ja/dlg.bark.hero.gnomes.1": {
     "engine": "chatterbox",
-    "at": "2026-11-18",
-    "hash": "aee9670396"
+    "at": "2026-12-04",
+    "hash": "eff762959d"
   },
   "ja/dlg.bark.hero.gnomes.1__f": {
     "engine": "chatterbox",
-    "at": "2026-11-18",
-    "hash": "aee9670396"
+    "at": "2026-12-04",
+    "hash": "eff762959d"
   },
   "ja/dlg.bark.hero.hunt.1": {
     "engine": "chatterbox",
@@ -27009,6 +27054,11 @@
     "at": "2026-10-18",
     "hash": "2dddfdc415"
   },
+  "pt/dlg.bark.goblinKing.throne.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-04",
+    "hash": "aa6bbf0a0c"
+  },
   "pt/dlg.bark.hero.bags.1": {
     "engine": "chatterbox",
     "at": "2026-12-03",
@@ -27041,13 +27091,13 @@
   },
   "pt/dlg.bark.hero.gnomes.1": {
     "engine": "chatterbox",
-    "at": "2026-11-18",
-    "hash": "2dbeba82d4"
+    "at": "2026-12-04",
+    "hash": "f5783ff39c"
   },
   "pt/dlg.bark.hero.gnomes.1__f": {
     "engine": "chatterbox",
-    "at": "2026-11-18",
-    "hash": "2dbeba82d4"
+    "at": "2026-12-04",
+    "hash": "f5783ff39c"
   },
   "pt/dlg.bark.hero.hunt.1": {
     "engine": "chatterbox",
@@ -29039,6 +29089,11 @@
     "at": "2026-10-18",
     "hash": "ba5e634619"
   },
+  "ru/dlg.bark.goblinKing.throne.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-04",
+    "hash": "aa30583e0c"
+  },
   "ru/dlg.bark.hero.bags.1": {
     "engine": "chatterbox",
     "at": "2026-12-03",
@@ -29071,13 +29126,13 @@
   },
   "ru/dlg.bark.hero.gnomes.1": {
     "engine": "chatterbox",
-    "at": "2026-11-18",
-    "hash": "327f1b4444"
+    "at": "2026-12-04",
+    "hash": "8af5e42d82"
   },
   "ru/dlg.bark.hero.gnomes.1__f": {
     "engine": "chatterbox",
-    "at": "2026-11-18",
-    "hash": "327f1b4444"
+    "at": "2026-12-04",
+    "hash": "8af5e42d82"
   },
   "ru/dlg.bark.hero.hunt.1": {
     "engine": "chatterbox",
@@ -31069,6 +31124,11 @@
     "at": "2026-10-18",
     "hash": "a81f1629b3"
   },
+  "zh/dlg.bark.goblinKing.throne.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-04",
+    "hash": "451c878172"
+  },
   "zh/dlg.bark.hero.bags.1": {
     "engine": "chatterbox",
     "at": "2026-12-03",
@@ -31101,13 +31161,13 @@
   },
   "zh/dlg.bark.hero.gnomes.1": {
     "engine": "chatterbox",
-    "at": "2026-11-18",
-    "hash": "31f91d9b46"
+    "at": "2026-12-04",
+    "hash": "d6ecdb6328"
   },
   "zh/dlg.bark.hero.gnomes.1__f": {
     "engine": "chatterbox",
-    "at": "2026-11-18",
-    "hash": "31f91d9b46"
+    "at": "2026-12-04",
+    "hash": "d6ecdb6328"
   },
   "zh/dlg.bark.hero.hunt.1": {
     "engine": "chatterbox",

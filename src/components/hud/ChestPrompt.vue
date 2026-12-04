@@ -1,5 +1,5 @@
 <template lang="pug">
-  div.chest-prompt(v-show="(hud.interactChest || hud.interactOre) && !flow.modal && !flow.talk")
+  div.chest-prompt(v-show="(hud.interactChest || (hud.interactOre && !hud.foesNear)) && !flow.modal && !flow.talk")
     div.chest-prompt__pin(ref="pin" :class="`chest-prompt__pin--${hud.interactChest || (hud.interactOre ? 'ore' : 'wood')}`")
       button.chest-prompt__btn(v-if="hud.interactChest || hud.interactOre" type="button" :aria-label="label" @click="open")
         span.chest-prompt__row

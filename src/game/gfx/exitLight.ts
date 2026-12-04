@@ -1,6 +1,6 @@
 import {
   AdditiveBlending, BufferAttribute, CircleGeometry, CylinderGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, NormalBlending,
-  RingGeometry, type BufferGeometry, type Scene
+  type BufferGeometry, type Scene
 } from 'three'
 import { groundAt } from './ground'
 import type { Particles } from './particles'
@@ -10,12 +10,12 @@ import { EXIT_R } from '../sim/exitLight'
 /**
  * ─── The way out, drawn (#268) ───────────────────────────────────────────────
  *
- * A warp light of pale blue: a soft disc and a bright ring laid on the ground, a tall column of light fading to nothing at the
+ * A warp light of pale blue: a soft pool of light on the ground that fades to nothing at its rim (no drawn ring: an outline on
+ * the grass read as a UI marker, not as light), a tall column of light fading to nothing at the
  * top with a whiter core inside it, motes drifting up it, the whole of it breathing slowly. It rises out of the ground in a
  * second and sinks away as the hero leaves. Nothing in it writes depth (a decal and glows), so it can never fight the ground.
  */
 const BLUE = '#5cc2ff'
-const RING = '#3aa8f5'
 const CORE = '#a8e4ff'
 
 /** An open tube whose alpha runs from `foot` at the bottom to 0 at the top. */
@@ -57,10 +57,8 @@ const mat = (color: string, additive: boolean, decal = false): MeshBasicMaterial
 export class ExitLightFx {
   readonly root = new Group()
   private disc: Mesh
-  private ring: Mesh
   private column: Mesh
   private core: Mesh
-  private ringMat: MeshBasicMaterial
   private discMat: MeshBasicMaterial
   private colMat: MeshBasicMaterial
   private coreMat: MeshBasicMaterial
@@ -72,23 +70,16 @@ export class ExitLightFx {
     // Laid OVER the ground, not added to it (an added blue on bright grass turns white, as the loot beams found); only the
     // thin core is added, faintly, for the glow.
     this.discMat = mat(BLUE, false, true)
-    this.ringMat = mat(RING, false, true)
     this.colMat = mat(BLUE, false)
     this.coreMat = mat(CORE, true)
-    this.disc = new Mesh(softDisc(0.25), this.discMat)
-    const ringGeo = new RingGeometry(EXIT_R * 0.86, EXIT_R, 48)
-    ringGeo.rotateX(-Math.PI / 2)
-    this.ring = new Mesh(ringGeo, this.ringMat)
-    // (A ring has no vertex alpha: it is drawn whole.)
-    this.ringMat.vertexColors = false
+    this.disc = new Mesh(softDisc(0), this.discMat)
     this.column = new Mesh(fadeTube(0.55), this.colMat)
     this.core = new Mesh(fadeTube(0.9), this.coreMat)
     this.disc.renderOrder = 5
-    this.ring.renderOrder = 6
     this.column.renderOrder = 7
     this.core.renderOrder = 8
-    for (const m of [this.disc, this.ring, this.column, this.core]) m.frustumCulled = false
-    this.root.add(this.disc, this.ring, this.column, this.core)
+    for (const m of [this.disc, this.column, this.core]) m.frustumCulled = false
+    this.root.add(this.disc, this.column, this.core)
     this.root.visible = false
     scene.add(this.root)
   }
@@ -106,14 +97,11 @@ export class ExitLightFx {
     const breathe = 0.5 + 0.5 * Math.sin(e.t * 2.2)
     const h = 5.2 * rise
     this.disc.position.y = 0.03
-    this.ring.position.y = 0.04
     this.disc.scale.setScalar(EXIT_R * 1.25)
-    this.ring.scale.setScalar(0.94 + 0.06 * breathe)
     this.column.scale.set(EXIT_R * 0.9, h, EXIT_R * 0.9)
     this.core.scale.set(EXIT_R * 0.42, h * 0.92, EXIT_R * 0.42)
     this.core.rotation.y += dt * 0.6
-    this.discMat.opacity = rise * (0.32 + 0.1 * breathe)
-    this.ringMat.opacity = rise * (0.7 + 0.2 * breathe)
+    this.discMat.opacity = rise * (0.42 + 0.12 * breathe)
     this.colMat.opacity = rise * (0.3 + 0.08 * breathe)
     this.coreMat.opacity = rise * (0.22 + 0.1 * breathe)
     // Motes drifting up the column.
@@ -130,7 +118,7 @@ export class ExitLightFx {
 
   dispose(): void {
     this.root.removeFromParent()
-    for (const m of [this.disc, this.ring, this.column, this.core]) {
+    for (const m of [this.disc, this.column, this.core]) {
       m.geometry.dispose()
       ;(m.material as MeshBasicMaterial).dispose()
     }

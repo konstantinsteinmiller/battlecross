@@ -45,7 +45,9 @@ export const nextObjective = (sim: Sim, hero: Unit = sim.hero.unit): Objective =
   if (!g) return NONE
   // The Hollows' King is reached by the cart up the tunnel: while it waits and the hero has not passed it, the way leads to the cart.
   const cart = g.finale ? rideStation(sim) : null
-  if (cart && Math.hypot(hero.x - g.x, hero.z - g.z) > Math.hypot(cart.x - g.x, cart.z - g.z) - 2) return { kind: 'boss', x: cart.x, z: cart.z, group: g.id, cart: true }
+  // (#playtest-weakspots round 2 #7: a hero a few metres past the cart was sent up the rails on foot, the cart behind him. The way
+  // goes back to it unless he is already more than half way up.)
+  if (cart && Math.hypot(hero.x - g.x, hero.z - g.z) > Math.hypot(cart.x - g.x, cart.z - g.z) * 0.5) return { kind: 'boss', x: cart.x, z: cart.z, group: g.id, cart: true }
   return { kind: g.finale && g.boss ? 'boss' : 'pack', x: g.x, z: g.z, group: g.id }
 }
 

@@ -15,7 +15,8 @@ import { isDummy } from '@/game/coach/dummy'
 import { adoptDemoDummy, demoDummy, demoPhase, spawnDemoDummy, stepShadowDemo } from '@/game/coach/shadowDemo'
 
 /**
- * #245: Nettle shows her shadowstep on a training dummy below the puzzle's stone, and the dummy cannot be hit before she has.
+ * #245: Nettle shows her shadowstep on a training dummy by the puzzle's stone. #271: it stands a little up and to the right of the
+ * stone, the player may hit it from the start (and knocks it apart for coins, as the first one), and she comes in at once.
  */
 
 const SEEDS = [...Array.from({ length: 24 }, (_, k) => k + 1), 1234, 99991]
@@ -38,22 +39,25 @@ const tick = (sim: Sim, plan: ZonePlan): void => {
   stepShadowDemo(sim, DT)
 }
 describe('the shadowstep dummy: where it stands', () => {
-  it('below the puzzle stone, near where she waits, on open ground clear of the plates and chests, in every layout', () => {
+  it('a little up and to the right of the puzzle stone, on open ground clear of the plates, the chests and her place, in every layout', () => {
+    let byStone = 0
     for (const seed of SEEDS) {
       const { sim, plan } = visit(seed)
       const d = demoDummy(sim)!
       expect(d, `#${seed}`).toBeTruthy()
       expect(isDummy(d)).toBe(true)
-      const hint = plan.puzzle!.hint
-      expect(d.z, `#${seed} below the stone`).toBeGreaterThan(hint.z + 2.7)
+      // Where the rune stone stood (#273: the puzzle is gone, its place kept).
+      const hint = plan.stoneSpot!
+      // Up (toward the top of the screen) and to the right, a few steps off: where the eye goes from the stone.
+      if (d.x > hint.x + 1.2 && d.z < hint.z - 1.2 && Math.hypot(d.x - hint.x, d.z - hint.z) < 6.2) byStone++
       const g = sim.groups[0]!
-      const gap = Math.hypot(d.x - g.x, d.z - g.z)
-      expect(gap, `#${seed} gap`).toBeGreaterThan(4.7)
-      expect(gap, `#${seed} gap`).toBeLessThan(12.1)
+      expect(Math.hypot(d.x - g.x, d.z - g.z), `#${seed} off her place`).toBeGreaterThan(2.1)
       for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) expect(isSolidAt(sim.grid, d.x + dx * 0.9, d.z + dz * 0.9), `#${seed} open`).toBe(false)
-      for (const p of plan.plates) expect(Math.hypot(p.x - d.x, p.z - d.z), `#${seed} plate`).toBeGreaterThan(2.3)
+      for (const p of plan.plates) expect(Math.hypot(p.x - d.x, p.z - d.z), `#${seed} plate`).toBeGreaterThan(1.9)
       for (const c of plan.chests) expect(Math.hypot(c.x - d.x, c.z - d.z), `#${seed} chest`).toBeGreaterThan(2.3)
     }
+    // Nearly every layout has the room there (the rest fall back to below the stone).
+    expect(byStone).toBeGreaterThanOrEqual(SEEDS.length - 4)
   })
 
   it('is born on a stream of its own: the fights fall as they did without it', () => {
@@ -69,19 +73,27 @@ describe('the shadowstep dummy: where it stands', () => {
   })
 })
 
-describe('the shadowstep dummy: nobody may hit it before she has', () => {
-  it('is out of reach: the hero cannot pick it, hurt it, or wake it, however long he stands by it', () => {
+describe('the shadowstep dummy: the player\u2019s to hit from the start (#271)', () => {
+  it('can be picked and hurt before she has come, never wakes, and knocked apart pays its coins once, as the first dummy', () => {
     const { sim, plan } = visit()
     const d = demoDummy(sim)!
     const h = sim.hero.unit
     h.x = h.px = d.x
     h.z = h.pz = d.z + 1.5
-    expect(outOfReach(d)).toBe(true)
-    expect(dealDamage(sim, h, d, 50, { type: 'physical' })).toBe(0)
-    for (let i = 0; i < 90; i++) tick(sim, plan)
-    expect(d.hp).toBe(d.s.maxHp)
+    expect(outOfReach(d)).toBe(false)
+    expect(dealDamage(sim, h, d, 5, { type: 'physical' })).toBeGreaterThan(0)
+    for (let i = 0; i < 30; i++) tick(sim, plan)
     expect(d.awake).toBe(false)
-    expect(demoPhase(sim)).toBe('wait')
+    const gold = sim.hero.gold
+    dealDamage(sim, h, d, d.s.maxHp * 2, { type: 'physical' })
+    sim.events.length = 0
+    for (let i = 0; i < 10; i++) tick(sim, plan)
+    expect(d.alive).toBe(false)
+    expect(sim.hero.gold).toBeGreaterThan(gold)
+    const paid = sim.hero.gold
+    for (let i = 0; i < 30; i++) tick(sim, plan)
+    expect(sim.hero.gold).toBe(paid)
+    expect(demoPhase(sim)).toBe('done')
   })
 
   it('does not slide when pushed', () => {
@@ -166,10 +178,9 @@ describe('the shadowstep dummy: her demonstration', () => {
     expect(demoPhase(sim)).toBe('done')
   })
 
-  it('the hero walking on to the next pack frees it, shown or not', () => {
+  it('the hero walking on to the next pack ends the wait, shown or not', () => {
     const { sim, plan } = visit()
     const d = demoDummy(sim)!
-    expect(outOfReach(d)).toBe(true)
     const g1 = sim.groups[1]
     if (g1) g1.awake = true
     tick(sim, plan)
@@ -179,12 +190,11 @@ describe('the shadowstep dummy: her demonstration', () => {
     }
   })
 
-  it('a saved visit gives the dummy back: untouched, it waits again; already struck, it is the player\'s', () => {
+  it('a saved visit gives the dummy back: untouched, it waits for her again (and can be hit); already struck, it is shown', () => {
     const { sim, plan } = visit()
     const d = demoDummy(sim)!
-    d.truce = false
     expect(adoptDemoDummy(sim)).toBe(true)
-    expect(outOfReach(d)).toBe(true)
+    expect(outOfReach(d)).toBe(false)
     expect(demoPhase(sim)).toBe('wait')
     d.hp = d.s.maxHp * 0.6
     expect(adoptDemoDummy(sim)).toBe(true)

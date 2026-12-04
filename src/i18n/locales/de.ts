@@ -274,6 +274,9 @@ export default {
     bagHintFirst: "Öffne Tasche und Ausrüstung über dein Porträt!",
     bagHint: 'Öffne Tasche und Ausrüstung über dein Porträt, genau wie in der Stadt!',
     bashStop: 'Stoppe den Angriff mit {skill}!',
+    'kingPrep': "Der Goblinkönig ist nah! Verteile deine Attributpunkte und leg deine beste Ausrüstung an.",
+    'tapContinue': "Tippen zum Fortfahren",
+    'clickContinue': "Klicken zum Fortfahren",
     minimap: 'Stadtplan: Lehrer, Händler, Schmiede und Heiler',
     minimapOpen: 'Die ganze Stadtkarte öffnen',
     groups: '{n} von {total} Gegnergruppen besiegt',
@@ -369,11 +372,15 @@ export default {
     chi: 'Chi'
   },
   toast: {
+    'belt': "Trankgürtel aufgefüllt: {n}",
+    'rout': "Der Rest flieht!",
     bossJoins: "{boss} greift ein!",
     bossPhase: "{boss} wird wilder! Phase {n}",
     cageLocked: 'Verschlossen. Der Schlüssel muss hier irgendwo sein.',
     cageKey: 'Ein Schlüssel! Er muss den Käfig öffnen.',
     gateKey: 'Ein Silberschlüssel! Er muss das Tor öffnen.',
+    kingKey: "Der goldene Schlüssel des Goblinkönigs! Er öffnet den Käfig seiner Gefangenen.",
+    kingCageLocked: "Verschlossen. Den Schlüssel trägt der Goblinkönig.",
     ore: 'Abgebaut: {n} × {ore}',
     mineBusy: 'Nicht mit Feinden in der Nähe!',
     pressureUp: 'Deine Feinde werden grimmiger {skulls}',
@@ -472,7 +479,8 @@ export default {
       }
     }
   },
-  celebrate: { kept: "Die Raubzüge sind vorbei!",
+  celebrate: {
+    'ransom': "Der Schatz des Königs gehört dir!", kept: "Die Raubzüge sind vorbei!",
     title: 'Die Höhlen sind frei!'
   },
   rebels: {
@@ -483,8 +491,9 @@ export default {
   },
   wanted: { title: "Gesucht" },
   tricks: { pot: "Der Eintopf des Kochs heilt das Rudel. Erst den Koch zum Schweigen bringen!", lever: "Ein Hebel! Zieh ihn, und die Felsbrocken rollen ins Rudel.", gallery: "Schleuderer auf dem Gerüst, außer Reichweite! Kappe den Seilpfosten, dann stürzen sie ab." },
-  under: { place: "Das Untergewölbe", hop: "Hüpfen", hopStop: "Ein Fass voraus! Spring drüber!", goal: { corridor: "Folge dem Tunnel und entzünde die Feuerschalen.", ride: "Steig in den vorderen Wagen und drücke Fahren!", cart: "Festhalten! Lehne dich nach links oder rechts, um an der nächsten Weiche das Gleis zu wählen, und hüpfe über Fässer und Lücken.", stash: "Das Schmugglerlager. Vorsicht vor der Druckplatte!", thieves: "Diebe! Sie wollen ihr Versteck zurück. Wehr sie ab!", warden: "Der Bohrmaulwurf! Weiche den Bohrern aus, lass dich nicht einmauern und schlage zu, wenn er auftaucht.", done: "Der Weg nach draußen ist frei." }, ride: "Fahren", toast: { drop: "Der Käfigboden gibt nach: eine zweite Falltür!", purse: "Die Schmugglerbeute: +{gold} Gold", out: "Der Tunnel kommt unter der Schmiede in Sunford heraus." } },
-  tusker: { hint: "Lock Tuskers Ansturm in einen morschen Pfeiler!", crash: "Die Decke stürzt auf den König!" },
+  under: {
+    'here': "Hier kommt er!", place: "Das Untergewölbe", hop: "Hüpfen", hopStop: "Ein Fass voraus! Spring drüber!", jump: "Springen", dynamite: "Dynamit auf den Schienen! Spring!", goal: { corridor: "Folge dem Tunnel und entzünde die Feuerschalen.", ride: "Steig in den vorderen Wagen und drücke Fahren!", cart: "Festhalten! Lehne dich nach links oder rechts, um an der nächsten Weiche das Gleis zu wählen, und hüpfe über Fässer und Lücken.", stash: "Das Schmugglerlager.", thieves: "Diebe! Sie wollen ihr Versteck zurück. Wehr sie ab!", warden: "Der Bohrmaulwurf! Weiche den Bohrern aus, lass dich nicht einmauern und schlage zu, wenn er auftaucht.", done: "Der Weg nach draußen ist frei." }, ride: "Fahren", toast: { drop: "Der Käfigboden gibt nach: eine zweite Falltür!", purse: "Die Schmugglerbeute: +{gold} Gold", out: "Der Tunnel kommt unter der Schmiede in Sunford heraus." } },
+  tusker: { hint: "Lock Tuskers Ansturm in einen morschen Pfeiler!", crash: "Die Decke stürzt auf den König!", throne: "Der Thron des Goblinkönigs: ein gestohlener Wagensitz auf einem Haufen gestohlenen Goldes, gekrönt vom Schädel von Tuskers Großmutter.", throneRuin: "Splitter und Münzen: alles, was vom Thron des Goblinkönigs übrig ist." },
   chase: {
     title: "Banditen auf der Straße!",
     later: "…später",
@@ -525,13 +534,15 @@ export default {
     over: 'Besser als {item}'
   },
   arenaUnlock: {
-    title: 'Kolosseum freigeschaltet!',
-    body: 'Stelle dein Können im Kampf gegen Monsterhorden auf die Probe.',
+    title: "Zwei Wege stehen offen!",
+    body: "Folge der Geschichte in den Wald oder stelle dein Können in der Arena gegen Monsterhorden auf die Probe.",
     go: 'Zum Kolosseum',
     woods: 'In den Flüsterwald'
   },
 
   goal: {
+    'smith': "Besuche {who} für bessere Ausrüstung",
+    'king': "Besiege den Goblinkönig",
     camp: { hollows: "Besiege das nächste Goblinlager", any: "Besiege das nächste Feindlager" },
     dummy: 'Wirf die Trainingspuppe um',
     clear: '{place} säubern',
@@ -4947,6 +4958,7 @@ export default {
       play: 'Ich bin dabei.'
     },
     sunfordSmith: {
+      'helloTunnel': { '1': "Durch meinen Boden gekommen, was? Dann war das Klopfen also nicht mein Blasebalg.", '2': "Bram. Mir gehört die Schmiede. Brauchst du eine Klinge, komm zu mir." },
       forge: {
         '1': 'Die Esse ist heiß. Pass auf deine Finger auf.'
       },
@@ -6369,7 +6381,7 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Räuber… Norden…" } },
       woodsTrader: { hopOn: { 1: "Banditen, spring auf!" }, thanks: { 1: "Du hast mein Leben gerettet, meinen Wagen und mein Maultier! Hier, mehr hab ich nicht dabei." } },
-      hero: { follow: { 1: "Mir nach, wenn ihr euch rächen wollt!" }, bags: { 1: "Ich sollte mal in meine Taschen schauen. Vielleicht ist da etwas Besseres zum Ausrüsten." }, cage: { 1: 'Schreit da jemand um Hilfe?' }, hunt: { 1: 'Noch jemand jagt diese Bestie.' }, levelUp: { 1: 'Ich bin stärker geworden!' }, king: { 1: "Der Goblinkönig muss sich hier irgendwo verstecken!" }, gnomes: { 1: "Vielleicht kann ich einigen der rebellierenden Gnome helfen." }, introLeave: { 1: "Lass mich in Ruhe!" }, introHit: { 1: "Aaargh!" } },
+      hero: { follow: { 1: "Mir nach, wenn ihr euch rächen wollt!" }, bags: { 1: "Ich sollte mal in meine Taschen schauen. Vielleicht ist da etwas Besseres zum Ausrüsten." }, cage: { 1: 'Schreit da jemand um Hilfe?' }, hunt: { 1: 'Noch jemand jagt diese Bestie.' }, levelUp: { 1: 'Ich bin stärker geworden!' }, king: { 1: "Der Goblinkönig muss sich hier irgendwo verstecken!" }, gnomes: { 1: "Gnome in Ketten? Vielleicht kann ich ein paar von ihnen befreien." }, introLeave: { 1: "Lass mich in Ruhe!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Hilfe, ist da jemand?' }, clean: { 1: "Kein Kratzer! Angeber." }, tally: { 1: "Strichlisten. Die haben Karawanen gezählt." }, crown: { 1: "Eine Krone! Die Banditen dienen also dem Goblinkönig." } },
       sbMasterSoulwarden: { help: { 1: 'Wir wurden entführt!' }, hit: { 1: "Autsch! Pass auf die Fässer auf!" }, trapdoor: { 1: "Eine Falltür unter einem Wagen. So haben sie uns also gefangen." } },
       sbMasterIronmonk: { help: { 1: 'Monster! Hilfe!' }, cart: { 1: "Halt dich fest!" }, hoard: { 1: "Alles, was sie stehlen, landet hier unten." } },
@@ -6508,6 +6520,9 @@ export default {
         },
         return: {
           '1': 'Tusker! Noch einmal!'
+        },
+        throne: {
+          '1': "Mein Königssitz! Tusker, du Trampeltier!"
         }
       },
       dragon: {
@@ -7790,6 +7805,7 @@ export default {
     hydraSpawn: 'Hydrabrut'
   },
   results: {
+    'bossesMore': "{n} weitere auf den Seitenwegen",
     retryBoss: "Boss noch mal",
     trainer: 'Zum Lehrer',
     spend: 'Punkte verteilen ({n})',
@@ -7797,7 +7813,7 @@ export default {
     victory: 'Sieg!',
     defeat: 'Besiegt',
     retreat: 'Rückzug',
-    firstClear: 'Erster Sieg!',
+    details: "Details",
     next: 'Als Nächstes: {place}',
     nextTown: 'Als Nächstes: {place}, wo Lehrmeister und Händler warten',
     waves: 'Überstandene Wellen: {n}',

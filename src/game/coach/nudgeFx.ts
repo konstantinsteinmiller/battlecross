@@ -47,6 +47,7 @@ export const findChest = (sim: Sim): boolean => {
     if (c.state !== 'closed' && c.state !== 'opening') continue
     // A cage without its key (#100) is pointed at once the key is found.
     if (c.role === 'cage' && !sim.cageKey?.taken) continue
+    if (c.role === 'kingCage' && !sim.kingKey?.taken) continue
     const d = Math.hypot(c.x - u.x, c.z - u.z)
     if (d < bd) { bd = d; best = c.id }
   }

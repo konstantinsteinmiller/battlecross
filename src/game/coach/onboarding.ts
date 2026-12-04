@@ -1,4 +1,5 @@
 import { campPending } from '../sim/camp'
+import { kingCagePending } from '../sim/kingCage'
 import { campLessonPending } from './campLesson'
 import { watch, type WatchStopHandle } from 'vue'
 import { EQUIP_SLOTS } from '../data/items'
@@ -16,7 +17,7 @@ import { markTip, profile } from '../state/profile'
 import { coach, RECALL } from '../coach'
 import { isAdShowing } from '@/use/useGamePause'
 import { heroChoice } from '../heroChoice'
-import { equipCandidate, stepOf, wantedHere, type FeatureCtx, type Step } from './features'
+import { bagTaught, equipCandidate, stepOf, wantedHere, type FeatureCtx, type Step } from './features'
 import { Nudger, type NudgeCand } from './nudge'
 import { nudgeWorld } from './world'
 import { MAP } from '../data/zones'
@@ -80,7 +81,8 @@ export const liveGoalCtx = (): GoalCtx => {
           escort: !!flow.encounter?.escort,
           ended: z.sim.ended || '',
           dummy: dummyBeat(z.sim) === 'on',
-          camp: z.sim.ended === 'victory' ? (campPending(z.sim) ? 'cage' : campLessonPending(z.sim) ? 'lesson' : '') : '',
+          // The Goblin King's prisoners (#269) are a cage to open too (the way out stays open meanwhile).
+          camp: z.sim.ended === 'victory' ? (campPending(z.sim) || kingCagePending(z.sim) ? 'cage' : campLessonPending(z.sim) ? 'lesson' : '') : '',
           teachers: !!z.sim.camp && z.sim.ended === 'victory' && !campPending(z.sim) && !campLessonPending(z.sim),
           mentor: mentorCue(z.sim) && !profile.hero.learned.includes(MENTOR_SKILL),
           prisoners: !z.sim.ended && campPending(z.sim) ? (z.sim.camp?.seen ? 'rescue' : 'find') : '',
@@ -208,12 +210,14 @@ const nudgeCands = (): Array<NudgeCand & { sel: string; place: string }> => {
     }
     if (g?.id === 'points') add('bounce:hero', 'bounce', '[data-coach="menu-character"]')
     if (g?.id === 'leave') add('bounce:map', 'bounce', '[data-coach="menu-map"]')
+    // "Defeat the Goblin King" (#273): the map button jumps by itself (`MenuButtons`), and Elder Mara is led to by the coach's path.
   } else if (flow.screen === 'map') {
     if ((g?.id === 'travel' || g?.id === 'mara') && g.place) add(`mapWay:${g.place}`, 'mapWay', `.node[data-node="${g.place}"] .node__art`, g.place)
   }
   // An upgrade in the bag is worth a hop, but only once the goal's own cues
   // have had their say (or there are none): the goal comes first.
-  if ((flow.screen === 'town' || flow.screen === 'map') && revealed('bag') && equipCandidate() && out.every(c => nudger.backedOff(c.id))) {
+  // (Not before the Hollows have taught the bag, #273.)
+  if ((flow.screen === 'town' || flow.screen === 'map') && revealed('bag') && bagTaught() && equipCandidate() && out.every(c => nudger.backedOff(c.id))) {
     add('bounce:bag', 'bounce', '[data-coach="menu-inventory"]')
   }
   return out

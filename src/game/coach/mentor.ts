@@ -25,8 +25,8 @@ import type { Unit } from '../sim/types'
  * so a saved visit that restored her needs no state of its own.
  */
 
-/** Seconds after the first pack falls before she is seen. */
-export const MENTOR_DELAY = 1.1
+/** Seconds after the first pack falls before she is seen (#271: at once, so her shadowstep comes before the player's blows). */
+export const MENTOR_DELAY = 0.3
 /** How far above her place (toward the top of the screen) she starts, at most. */
 export const MENTOR_ENTRY = 15
 /** …and at least this far, or she steps in on the spot instead. */

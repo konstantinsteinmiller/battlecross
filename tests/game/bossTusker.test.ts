@@ -4,7 +4,7 @@ import { createHero } from '@/game/sim/hero'
 import { spawnEnemy } from '@/game/sim/spawn'
 import { stepSim } from '@/game/sim/step'
 import { generateArena } from '@/game/sim/zoneGen'
-import { applyPlan } from '@/game/sim/director'
+import { applyPlan, ROUT_S } from '@/game/sim/director'
 import { startAttrs } from '@/game/data/attributes'
 import { laneLength } from '@/game/sim/bosses/kit'
 import { TUSKER_TUNING } from '@/game/sim/bosses/tusker'
@@ -184,5 +184,45 @@ describe('Tusker the war boar (#74)', () => {
     }
     expect(dashes).toBe(3)
     expect(k.boss!.mode).toBe('dazed')
+  })
+
+  it('his first charge waits for the hero to come within three quarters of his sight, and runs three quarters as far', () => {
+    expect(TUSKER_TUNING.FIRST_CHARGE_RANGE).toBeCloseTo(14 * 0.75)
+    expect(TUSKER_TUNING.FIRST_GORE.max).toBeCloseTo(TUSKER_TUNING.GORE.max * 0.75)
+    const sim = arena()
+    const h = sim.hero.unit
+    h.s.maxHp = h.hp = 1e6
+    const t = boar(sim)
+    // The hero stands 12.5 m off: seen, but no charge yet.
+    const a = Math.atan2(h.x - t.x, h.z - t.z)
+    t.x = h.x - Math.sin(a) * 12.5; t.z = h.z - Math.cos(a) * 12.5; t.px = t.x; t.pz = t.z
+    h.rooted = true
+    step(sim, 0.3)
+    expect(t.action?.id).not.toBe('charge')
+    expect(t.boss!.marks).not.toContain('gored')
+  })
+
+  it("when the finale's boss falls, the rest of his pack runs and is gone, so the hall is won (#playtest-weakspots round 2 #4)", () => {
+    const sim = arena()
+    const h = sim.hero.unit
+    h.s.maxHp = h.hp = 1e6
+    // The hall's pack: the King and a slinger he called (the arena's plan has no finale of its own).
+    for (const g of sim.groups) g.cleared = true
+    const fin = { id: sim.groups.length, members: [] as number[], awake: true, cleared: false, finale: true, boss: 'goblinKing' }
+    sim.groups.push(fin)
+    const king = spawnEnemy(sim, 'goblinKing', h.x + 4, h.z, fin.id)!
+    const slinger = spawnEnemy(sim, 'goblinSlinger', h.x - 9, h.z, fin.id, king)!
+    king.awake = slinger.awake = true
+    fin.awake = true
+    step(sim, 0.2)
+    expect(slinger.alive).toBe(true)
+    // The King falls; the slinger flees and is gone a moment later.
+    king.hp = 0; king.alive = false
+    step(sim, 0.1)
+    expect(hasStatus(slinger, 'fear')).toBe(true)
+    step(sim, ROUT_S + 0.3)
+    expect(slinger.alive).toBe(false)
+    step(sim, 0.5)
+    expect(fin.cleared).toBe(true)
   })
 })

@@ -24,21 +24,23 @@ import {
 import { overrunFlag, rebuiltFlag, rebuiltTiers } from './data/breaking'
 import { WANDERER_FLAG, trialFlag, visitTrialFlags } from './data/prestige'
 import { hud, pushHud } from './state/hud'
-import { freeCaptives, heroBuild, loadoutActive } from './state/profile'
+import { AUTO_EQUIP_OFF_TIP, autoEquipBetter, freeCaptives, heroBuild, loadoutActive } from './state/profile'
 import { refreshHeroStats, setHeroLoadout } from './sim/hero'
 import { cageOf } from './data/cages'
 import { addHerbs, addOres, addPieces, markTreasureDug, treasureFor, setElixirs, countContracts, countErrands, countTasks, finishEscortTasks, markChestsOpened, recordArenaWaves, recordMastery, setManaPotions } from './state/profile'
 import { zoneMastery, type Mastery } from './sim/route'
 import { inCamp } from './sim/camp'
+import { KING_CAGE_FLAG, isKingMaster, startKingRescue } from './sim/kingCage'
 import { playJingle } from './audio/music'
 import { flushSaveNow } from '@/use/useSaveStatus'
 import { resumeMusicAfterAd, setMusicTrack, startGameMusic } from '@/use/useSound'
 import { exposeAnalytics } from '@/use/useAnalytics'
-import { beginScene, currentScene, endScene, installPlayStats, noteHeroLevel, setQuitProbe, type QuitPoint } from './playStats'
+import { beginScene, currentScene, endScene, installPlayStats, lastSceneKey, noteHeroLevel, noteStep, setQuitProbe, type QuitPoint } from './playStats'
 import { showMidgameAd } from '@/use/useAds'
 import { canOfferReward, canShowInterstitial, claimReward, isRewardGated, markInterstitialShown } from '@/use/useAdGate'
 import { breakAllowed } from '@/game/adPacing'
 import { campLessonPending } from '@/game/coach/campLesson'
+import { SMITH_MET_TIP, SMITH_NPC } from '@/game/coach/goal'
 import { startRescue } from '@/game/sim/rescue'
 import { startWalk } from '@/game/sim/autowalk'
 import { leaveVisit } from '@/game/sim/director'
@@ -56,6 +58,7 @@ import { difficultyFactor } from '@/use/useUser'
 import { trackForTheme } from './audio/themes'
 import { PREVIEW_ON } from './previewFlags'
 import { INTRO_ENABLED, INTRO_TIP, introBoot } from './intro/state'
+import { loadIntroRunner } from './intro/runnerLoader'
 import { classifyOnboarding, isVeteran } from './coach/reveal'
 import { chestReward, escortPacks, merchantTiers, type EncounterSpec } from './data/encounters'
 import { dayKey } from './rareShelf'
@@ -164,6 +167,8 @@ export const flow = reactive({
   loading: false,
   loadProgress: 0,
   loadingNode: '' as NodeId | '',
+  /** The loader's place when it is no map node of its own (an i18n key: the Undercroft), else '' and the node's name. */
+  loadingLabel: '' as string,
   /** The colosseum's start-wave offer (#230): the best wave, and the wave its power warrants. */
   arenaOffer: { best: 0, rec: 1 },
   /** The townsperson a shop / trainer / talk modal belongs to. */
@@ -287,6 +292,8 @@ export const buildPartyPlace = (onProgress: (p01: number) => void, freed = 4): R
  * (#EXT-9): the cage's floor gives way and the hero drops into the tunnels. It ends in Sunford, under the smithy.
  */
 let underNext = false
+/** The next town is walked into up the Undercroft's tunnel (#EXT-9): the hero comes up at its smithy. */
+let tunnelNext = false
 let hoardOnClaim: ((id: string) => void) | null = null
 const undercroftSetup = (): ZoneSetup => ({
   kind: 'zone', zone: 'hollows', theme: ZONES.hollows.theme, seed: hashSeed('undercroft', profile.stats.runs), level: visitLevel(ZONES.hollows, profile.level),
@@ -320,6 +327,8 @@ export const startDescent = async (then: () => void): Promise<void> => {
   flow.loading = true
   flow.loadProgress = 0
   flow.loadingNode = 'hollows'
+  // The descent lands in the Undercroft: the loader names it, not the Hollows above (#playtest-weakspots round 2 #1).
+  flow.loadingLabel = 'under.place'
   descentThen = then
   try {
     await afterPaint()
@@ -354,6 +363,7 @@ export const startUndercroft = async (): Promise<void> => {
   flow.loading = true
   flow.loadProgress = 0
   flow.loadingNode = 'hollows'
+  flow.loadingLabel = 'under.place'
   try {
     await afterPaint()
     app.setWanted(false)
@@ -378,7 +388,8 @@ export const finishUndercroft = async (how: 'won' | 'skipped'): Promise<void> =>
   if (!hasFlag(UNDER_FLAG)) { profile.world.flags.push(UNDER_FLAG); saveProfile() }
   endScene('undercroft', how === 'won' ? 'won' : 'left')
   const out = async (): Promise<void> => {
-    await travel('sunford')
+    tunnelNext = true
+    try { await travel('sunford') } finally { tunnelNext = false }
     if (how === 'won') pushHud({ t: 'toast', key: 'under.toast.out' })
   }
   if (how === 'won') {
@@ -394,7 +405,7 @@ export const finishUndercroft = async (how: 'won' | 'skipped'): Promise<void> =>
       hoard.picks = picks
       // The Bore Mole's room holds the smugglers' stash: its title says so (#playtest-weakspots #9).
       hoard.under = true
-      hoardOnClaim = (id) => { gainItem(id); saveProfile(); void out() }
+      hoardOnClaim = (id) => { gainItem(id); autoEquipBetter(); saveProfile(); void out() }
       flow.modal = 'kingHoard'
       return
     }
@@ -413,7 +424,7 @@ const setupFor = (node: NodeId): ZoneSetup => {
   const flags = flagSet()
   if (def.kind === 'town') {
     const town = node as TownId
-    return { kind: 'town', town, theme: townTheme(town), seed: hashSeed(node, 7), level: profile.level, difficulty: 1, flags }
+    return { kind: 'town', town, theme: townTheme(town), seed: hashSeed(node, 7), level: profile.level, difficulty: 1, flags, ...(tunnelNext ? { tunnelOut: true } : {}) }
   }
   if (def.kind === 'arena') {
     // The wave chosen at the gate is spent on this one build; the next visit asks again.
@@ -450,6 +461,9 @@ const setupFor = (node: NodeId): ZoneSetup => {
     // A cage (#100), until it has been opened.
     // In the afterplay, Sunford's teachers held on its road (#164), until freed or the zone purged.
     cage: !!cageOf(node, invaded) && !hasFlag(cageOf(node, invaded)!.flag),
+    // The Goblin King's prisoners (#269): two of Silverbridge's masters in a cage in his hall, until freed.
+    // Only while the Goblin King lives: they teach in Silverbridge too, so a visit after his fall never holds them again.
+    kingCage: node === 'hollows' && !invaded && rebellionDue(hasFlag) && !hasFlag(KING_CAGE_FLAG),
     // The gnome rebellion (#205): the Hollows' chain gang, until the Goblin King has fallen.
     rebels: node === 'hollows' && !invaded && rebellionDue(hasFlag),
     ...(bossDoor ? { bossCheckpoint: true } : {}),
@@ -756,10 +770,16 @@ export const startPlayStats = (): void => {
   if (import.meta.env.DEV) exposeAnalytics()
   setQuitProbe(quitPoint)
   watch(() => profile.level, noteHeroLevel, { immediate: true })
+  // The beats of the story's first scenes (#Event-Analysis): a window opened, a person spoken to, the map opened from a place.
+  watch(() => flow.modal, (m) => { if (m) noteStep(`menu-${m}`) })
+  watch(() => flow.talk, (t) => { if (t === 'npc' && flow.npc) noteStep(`talk-${flow.npc.id}`) })
+  watch(() => flow.screen, (s) => { if (s === 'map') noteStep('map', lastSceneKey()) })
 }
 
 const enter = (node: NodeId, mode: BuiltPlace): void => {
   const def = NODE_BY_ID[node]!
+  // The Whispering Woods reached: from here on the hero's gear is the player's to choose (auto-equip ends, round 2 #9).
+  if (node === 'woods' && profile.tips[AUTO_EQUIP_OFF_TIP] !== true) { profile.tips[AUTO_EQUIP_OFF_TIP] = true; saveProfile() }
   flow.node = node
   flow.modal = ''
   flow.results = null
@@ -813,7 +833,8 @@ export const createBootMode = async (onProgress: (p01: number) => void = () => {
   // hero choice shows over its black, the film plays, and the opening level is built behind the last fade.
   if (INTRO_ENABLED && !PREVIEW_ON && isFreshProfile() && profile.tips[INTRO_TIP] !== true) {
     try {
-      const { prepareIntro } = await import('./intro/runner')
+      // Through its loader (`intro/runnerLoader.ts`): an obfuscated build once shipped this path as a 404.
+      const { prepareIntro } = await loadIntroRunner()
       const mode = await prepareIntro(onProgress)
       introBoot.value = true
       flow.node = 'plains'
@@ -887,6 +908,7 @@ export const travel = async (node: NodeId): Promise<void> => {
   flow.loading = true
   flow.loadProgress = 0
   flow.loadingNode = node
+  flow.loadingLabel = ''
   try {
     // The veil is on screen before the build starts, and the old scene stops
     // drawing behind it: the build gets the whole CPU.
@@ -1167,6 +1189,7 @@ export const finishVisit = async (outcome: 'victory' | 'defeat' | 'retreat'): Pr
   const h = mode.sim.hero
   mode.bankRunGold()
   mode.bankRunXp()
+  hud.beltLast = mode.setup.kind === 'zone' && mode.setup.arenaMod !== 'nopotions' ? h.potions : -1
   await bankVisit(outcome, node, {
     xp: h.xp, xpBanked: h.xp, levelStart: mode.levelStart, gold: h.gold, goldBanked: mode.bankedGold, kills: h.kills, items: h.items, seconds: mode.sim.time, waves: mode.sim.wave.cleared,
     lost: h.lost, maxHp: h.unit.s.maxHp, invaded: !!mode.setup.invaded, falls: h.falls ?? 0,
@@ -1211,6 +1234,8 @@ export const bankVisit = async (outcome: 'victory' | 'defeat' | 'retreat', node:
     const r = gainItem(id)
     items.push({ id, added: r.added, gold: r.gold })
   }
+  // Until the Woods, a strictly better find goes on by itself; the result screen marks it "Equipped" (#playtest-weakspots round 2 #9).
+  autoEquipBetter()
   // What the chests held beside gold and gear: the stock of mana potions as
   // it stands, and the one-time chests that are now empty for good.
   if (h.manaPotions !== undefined) setManaPotions(h.manaPotions)
@@ -1421,6 +1446,7 @@ const startCelebration = async (then: () => void): Promise<void> => {
   flow.loading = true
   flow.loadProgress = 0
   flow.loadingNode = 'hollows'
+  flow.loadingLabel = ''
   partyThen = then
   try {
     await afterPaint()
@@ -1715,7 +1741,7 @@ export const walkToNpc = (npcId: string): boolean => {
 /** The goal "Free the caged teachers", tapped: the hero walks to the gold key, then to the cage and opens it. */
 export const rescueTeachers = (): boolean => {
   const z = liveZone()
-  return !!z && !flow.modal && !flow.talk && startRescue(z.sim)
+  return !!z && !flow.modal && !flow.talk && (startRescue(z.sim) || startKingRescue(z.sim))
 }
 
 /**
@@ -1774,6 +1800,8 @@ export const talkTo = (npcId: string): void => {
   if (npcId === BOARD) { flow.modal = 'contracts'; return }
   const npc = npcById(npcId)
   if (!npc) return
+  // Bram met: Sunford's "visit the smith" step is done.
+  if (npcId === SMITH_NPC && profile.tips[SMITH_MET_TIP] !== true) { profile.tips[SMITH_MET_TIP] = true; saveProfile() }
   // The conversations' code is a lazy chunk (roadmap #142): a town is never
   // entered without it, so only a road NPC met in its first seconds waits.
   if (!talkCodeReady()) { void loadTalk().then(() => talkTo(npcId), () => {}); return }
@@ -1804,6 +1832,8 @@ export const talkTo = (npcId: string): void => {
     flow.modal = !chosen && zone && campLessonPending(zone.sim) ? 'campPick' : roleWindow(npc)
     return
   }
+  // The Goblin King's freed masters in his hall (#269): their lessons and nothing else (their Silverbridge talk would not fit here).
+  if (zone && isKingMaster(zone.sim, npc.id)) { flow.modal = roleWindow(npc); return }
   const conv = conversationOf(npc.id)
   // Everyone has a conversation (a test holds the data to it); without one
   // the trade itself is still reachable.

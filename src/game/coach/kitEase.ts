@@ -30,6 +30,15 @@ export const KIT_FLOOR = { dmg: 0.6, hp: 0.76 } as const
 
 export type KitLevel = keyof typeof KIT_LEVELS
 
+/**
+ * The first visit of the Whispering Woods (#273): a first-timer lands there on the journey, straight off the wagon chase, and
+ * struggled; every foe has a fifth less health and hits a fifth softer, that visit only (and never once the woods are won).
+ */
+export const FIRST_WOODS_EASE: KitEase = { dmg: 0.8, hp: 0.8 }
+/** The first visit's ease for a place (`visits`: this visit counted in, as `travel` counts it before the build). */
+export const firstVisitEase = (zone: string | undefined, visits: number, won: boolean): KitEase | null =>
+  zone === 'woods' && visits <= 1 && !won ? FIRST_WOODS_EASE : null
+
 export const isKitLevel = (id: string | undefined): id is KitLevel => !!id && id in KIT_LEVELS
 
 /** The multipliers for a level and the number of skills the hero has learned. */

@@ -55,6 +55,15 @@ export const hud = shallowReactive({
   wanted: 0,
   /** A speech bubble is up over someone's head (a bark and its recording): the next one waits for it (`BossBarkLayer`, #247). */
   barkUp: false,
+  /** The health potions the last visit ended with (-1: none yet this session): the next visit says when its belt was refilled to
+   *  another count (#playtest-weakspots round 2 #9: 5 became 3 without a word). */
+  beltLast: -1,
+  /** An awake foe is within a few metres of the hero: the Talk pins and the Mine prompt step aside. */
+  foesNear: false,
+  /** The scene is playing a film of its own (the descent, the siege's panorama, a camera cut): the HUD's corners step aside. */
+  film: false,
+  /** A toast is on screen (`FloatLayer`): speech bubbles stand aside for it (#playtest-weakspots round 2 #3). */
+  toastUp: false,
   /** The opening fight's potion stop (#154): the world waits for a drink; an arrow bounces on the flask. */
   potionStop: false,
   /** The tutorial's dodge stop: the world waits for the dodge roll while the first charge winds up; its button is lit. */
@@ -62,8 +71,16 @@ export const hud = shallowReactive({
   /** The tutorial's shield-bash stop (#216): the world waits for the stun skill while a foe winds up; the slot it sits in. */
   bashStop: false,
   bashSlot: -1,
+  /** A skill press refused (no target, cooling down, no mana): its slot, and a count that ticks so its button shakes again. */
+  deniedSlot: -1,
+  deniedN: 0,
   /** The bag lesson (#221): a lightbox on the portrait says it opens the bag and the loadout, here too. */
   bagHint: false,
+  /**
+   * Out of the Hollows' cart at the top, before the Goblin King (#273): the world stops, the same lightbox on the portrait says to
+   * spend the points and put on the best gear, and a tap or click anywhere goes on (the portrait itself opens the book).
+   */
+  prepStop: false,
   /** The same lightbox with other words ('' the bag lesson's own): Weapony's "put on what you bought" (#256), and its arguments. */
   bagHintText: '' as string,
   bagHintArgs: {} as Record<string, string | number>,

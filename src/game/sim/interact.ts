@@ -92,6 +92,8 @@ export const chestLock = (sim: Sim, c: ChestState): '' | 'guard' | 'finale' | 'g
   if (c.role === 'cage' && sim.camp && sim.ended !== 'victory') return 'finale'
   // A cage (#100): its key first.
   if (c.role === 'cage' && !sim.cageKey?.taken) return 'key'
+  // The Goblin King's prisoners (#269): the key he drops.
+  if (c.role === 'kingCage' && !sim.kingKey?.taken) return 'key'
   if (c.role === 'finale' && sim.ended !== 'victory') return 'finale'
   if (c.guard >= 0 && !sim.sideGroups[c.guard]?.cleared) return 'guard'
   return ''
@@ -143,6 +145,19 @@ export const orderOpen = (sim: Sim, id: number): boolean => {
   return true
 }
 
+/** A health potion found at (x, z): into the belt, or drunk on the spot when the belt is full. */
+export const givePotion = (sim: Sim, x: number, z: number): void => {
+  const h = sim.hero
+  if (h.potions < POTION_BELT_MAX) {
+    h.potions++
+    h.potionsMax = Math.max(h.potionsMax, h.potions)
+    sim.emit({ t: 'pickup', what: 'potion', x, z })
+  } else {
+    heal(sim, h.unit, h.unit.s.maxHp * POTION_HEAL)
+    sim.emit({ t: 'pickup', what: 'heal', x, z })
+  }
+}
+
 /** The hero has reached the chest: the lid starts to lift. */
 export const beginOpen = (sim: Sim, c: ChestState): void => {
   const h = sim.hero
@@ -180,7 +195,7 @@ export const openChest = (sim: Sim, c: ChestState): void => {
   if (h.opening === c.id) h.opening = -1
   if (c.special) sim.specialOpened.push(c.special)
   sim.emit({ t: 'chest', id: c.id, x: c.x, z: c.z, state: 'open' })
-  if (c.role === 'cage') {
+  if (c.role === 'cage' || c.role === 'kingCage') {
     freeCaptives(sim, c)
     // Freeing people is worth experience, paid at once (about an eighth of the bar).
     grantXp(sim, Math.round(xpToNext(sim.hero.level) * 0.12))
@@ -209,15 +224,7 @@ export const openChest = (sim: Sim, c: ChestState): void => {
       h.items.push(id)
       sim.emit({ t: 'loot', x: at.x, z: at.z, gold: 0, item: id })
     } else if (d.kind === 'potion') {
-      if (h.potions < POTION_BELT_MAX) {
-        h.potions++
-        h.potionsMax = Math.max(h.potionsMax, h.potions)
-        sim.emit({ t: 'pickup', what: 'potion', x: at.x, z: at.z })
-      } else {
-        // A full belt: the potion is drunk on the spot.
-        heal(sim, u, u.s.maxHp * POTION_HEAL)
-        sim.emit({ t: 'pickup', what: 'heal', x: at.x, z: at.z })
-      }
+      givePotion(sim, at.x, at.z)
     } else if (h.manaPotions < h.manaPotionsMax) {
       // Into the stock: his to drink when he chooses, this visit or a later one.
       h.manaPotions++
@@ -361,6 +368,9 @@ export const populateFeatures = (sim: Sim, plan: ZonePlan, zone: ZoneId, opened:
           draws.push({ kind: 'item', gold: 0, u: rng(), item: '' })
         }
       }
+    } else if (c.role === 'kingCage') {
+      // The King's prisoners (#269): the people and a purse; what freeing them sets is saved at once (`zoneMode`).
+      draws = [{ kind: 'gold', gold: Math.round(secretGold(sim.level) * 0.5), u: 0, item: '' }]
     } else if (c.role === 'cage') {
       // A cage (#100): nothing in it but the people, and their thanks. The
       // first visit's camp (#156) is its own key: it frees no cage's captive.

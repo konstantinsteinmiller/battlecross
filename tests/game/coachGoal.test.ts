@@ -80,7 +80,20 @@ describe('the next goal through the first hour', () => {
     expect(p.learnSkill('fireball')).toBe(true)
     expect(g.nextGoal(at('town', 'sunford'))).toEqual({ id: 'points', n: 3, of: 0 })
     p.spendPoint('int', 3)
+    // Bram, Sunford's smith, until the hero has talked to him once (#playtest-weakspots round 2 #9).
+    expect(g.nextGoal(at('town', 'sunford'))).toEqual({ id: 'smith' })
+    p.profile.tips[g.SMITH_MET_TIP] = true
     expect(g.nextGoal(at('town', 'sunford'))).toEqual({ id: 'leave', place: 'hollows' })
+  })
+
+  it('the smith step is in Sunford only, and gone once the Hollows are won', () => {
+    p.clearNode('plains')
+    p.clearNode('sunford')
+    p.profile.gold = 0
+    expect(g.nextGoal(at('town', 'sunford'))).toEqual({ id: 'smith' })
+    expect(g.nextGoal(at('map', 'sunford'))).toEqual({ id: 'travel', place: 'hollows' })
+    p.clearNode('hollows')
+    expect(g.smithPending()).toBe(false)
   })
 
   it('points he chose to keep (the sheet closed on some) do not hold him in town', () => {
@@ -89,7 +102,7 @@ describe('the next goal through the first hour', () => {
     p.profile.gold = 0
     p.grantXp(xpToNext(1))
     expect(g.nextGoal(at('town', 'sunford'))).toEqual({ id: 'points', n: 3, of: 0 })
-    expect(g.nextGoal(at('town', 'sunford', { pointsKept: true }))).toEqual({ id: 'leave', place: 'hollows' })
+    expect(g.nextGoal(at('town', 'sunford', { pointsKept: true }))).toEqual({ id: 'smith' })
   })
 
   it('no trainer goal where nothing can be learned (no gold, no level): straight on', () => {
@@ -97,6 +110,7 @@ describe('the next goal through the first hour', () => {
     p.clearNode('sunford')
     p.profile.gold = 0
     expect(g.teachersIn('sunford')).toEqual([])
+    p.profile.tips[g.SMITH_MET_TIP] = true
     expect(g.nextGoal(at('town', 'sunford'))).toEqual({ id: 'leave', place: 'hollows' })
   })
 

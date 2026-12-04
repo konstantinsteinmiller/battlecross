@@ -456,7 +456,9 @@ export const GLYPHS: Readonly<Record<string, string>> = {
   'skill.grandFinale': G('translate(-2 10) scale(0.8)', LUTE('a')) + star(35, 13, 12, 6.5, 8, 'g', 0) + C(35, 13, 3, 'w'),
 
   // ── Statuses ──
-  'status.stun': star(24, 24, 20, 9, 5, 'g') + C(24, 24, 4, 'w'),
+  // Dizzy (#playtest-weakspots round 2, the boss hall's stun badge): three little stars circling on a tilted ring over a bump on the head. A lone star read as
+  // "favourite" or a reward, not as "stunned".
+  'status.stun': C(24, 44, 12, 'b') + P('M5 22a19 8 0 1 0 38 0a19 8 0 1 0-38 0', 'n') + star(9, 20, 7, 3, 5, 'g') + star(27, 13, 8.5, 3.6, 5, 'g') + star(38, 27, 6.5, 2.8, 5, 'g'),
   'status.knockup': P('M24 3l15 16h-9v12H18V19H9z', 'w') + P('M12 40h24', 'n'),
   'status.knockdown': P('M24 45L9 29h9V17h12v12h9z', 'w') + P('M12 8h24', 'n'),
   'status.stasis': C(24, 24, 21, 'b') + G('translate(8.4 8.4) scale(0.65)', HOURGLASS('a')),

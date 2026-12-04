@@ -20840,9 +20840,9 @@
           "target": "images/icons/status-stun.webp",
           "round": true,
           "fit": {
-            "h": 0.762,
-            "w": 0.797,
-            "bottom": 0.883,
+            "h": 0.844,
+            "w": 0.734,
+            "bottom": 0.922,
             "cx": 0.5
           }
         },

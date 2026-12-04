@@ -1081,9 +1081,13 @@ const RECIPES: Record<SfxName, (pan: number, g: number) => void> = {
     bell(A5, 0.1 * g, 0.4, 0.3)
   },
   // ── UI ──
+  // A refused press: two falling "nope" notes, pitched where a phone's speaker plays them (#playtest-weakspots round 2 #5: the old
+  // 110-180 Hz pair was silent on phones, and a Fireball tapped with no foe in reach seemed to do nothing at all).
   denied: (_p, g) => {
-    tone({ wave: 'tri', f0: 180, f1: 130, dur: 0.12, vol: 0.16 * g })
-    tone({ wave: 'tri', f0: 150, f1: 110, dur: 0.14, vol: 0.14 * g, at: 0.09 })
+    tone({ wave: 'p50', f0: 520, f1: 400, dur: 0.08, vol: 0.07 * g })
+    tone({ wave: 'tri', f0: 520, f1: 400, dur: 0.09, vol: 0.12 * g })
+    tone({ wave: 'p50', f0: 390, f1: 290, dur: 0.12, vol: 0.07 * g, at: 0.1 })
+    tone({ wave: 'tri', f0: 390, f1: 290, dur: 0.13, vol: 0.12 * g, at: 0.1 })
   },
   uiClick: (_p, g) => {
     tone({ wave: 'sine', f0: 1100, f1: 760, dur: 0.05, vol: 0.12 * g })

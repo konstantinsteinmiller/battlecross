@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { generateZone } from '@/game/sim/zoneGen'
 import { ZONES } from '@/game/data/zones'
-import { CELL, SOLID_LOW } from '@/game/sim/grid'
+import { CELL, SOLID_LOW, hasLineOfSight, isSolidAt } from '@/game/sim/grid'
 import { Sim } from '@/game/sim/world'
 import { applyPlan, populateZone } from '@/game/sim/director'
 import { createHero } from '@/game/sim/hero'
@@ -9,13 +9,18 @@ import { stepSim } from '@/game/sim/step'
 import { botThink, referenceBuild, setupRun } from '@/game/sim/bot'
 import { spawnEnemy, spawnMinion } from '@/game/sim/spawn'
 import { REBEL_KIND } from '@/game/sim/rebelHurt'
-import { CATCH_UP_BACK, RIDE_R, boardRide, canRide, railPoint, rideStation, riding, settleRide } from '@/game/sim/hollowsRide'
+import {
+  CATCH_UP_BACK, CRATE_AT, CRATE_SLOW, RIDE_R, WRECK_HURT, boardRide, canJump, canRide, jumpRide, railPoint, rideStation, riding, settleRide
+} from '@/game/sim/hollowsRide'
+import type { SimEvent } from '@/game/sim/types'
 import { nextObjective } from '@/game/sim/route'
 import { coach, hintPath } from '@/game/coach'
 
 /**
- * #playtest-weakspots: past the Hollows' last camp a cart waits at the foot of a tunnel. The hero climbs in, rolls up to the King's
- * hall and climbs out a short walk below it; the freed gnomes do not ride, they fall behind and come back in from below.
+ * #playtest-weakspots: past the Hollows' last camp a cart waits at the foot of a long tunnel. The hero climbs in, rolls up to the King's
+ * hall and climbs out a short walk below it; the freed gnomes do not ride, they fall behind and come back in from below. The cart runs
+ * both ways; two flights of bats a run; on the first run up a dynamite crate stands on the rails three quarters of the way: jumped, or
+ * the cart burns and he is thrown clear and walks the rest.
  */
 
 const STEP = 1 / 30
@@ -63,8 +68,11 @@ describe('the Hollows cart run', () => {
     put(sim, at.x, at.z)
     run(sim, plan, 0.1)
     expect(canRide(sim)).toBe(true)
-    // A goblin awake close by: no ride until it is dealt with.
-    const g = spawnEnemy(sim, 'goblin', at.x + 4, at.z)!
+    // A goblin awake close by, in plain sight (one behind a wall does not count, round 2 #7): no ride until it is dealt with.
+    const spot = [[4, 0], [-4, 0], [0, 4], [0, -4], [3, 3], [-3, 3], [3, -3], [-3, -3]].map(([dx, dz]) => ({ x: at.x + dx!, z: at.z + dz! }))
+      .find(p => !isSolidAt(sim.grid, p.x, p.z) && hasLineOfSight(sim.grid, at.x, at.z, p.x, p.z))!
+    expect(spot).toBeTruthy()
+    const g = spawnEnemy(sim, 'goblin', spot.x, spot.z)!
     g.awake = true
     run(sim, plan, STEP)
     expect(canRide(sim)).toBe(false)
@@ -88,16 +96,19 @@ describe('the Hollows cart run', () => {
     expect(lowAt(sim, st.x, st.z)).toBe(false)
     let t = 0
     let maxLift = 0
-    for (; t < 15 && r.stage !== 'done'; t += STEP) {
+    for (; t < 40 && !(r.stage === 'wait' && r.end === 1); t += STEP) {
+      if (canJump(sim) && r.warn === 'jump') jumpRide(sim)
       stepSim(sim, plan, STEP)
       maxLift = Math.max(maxLift, sim.hero.unit.stunt?.lift ?? 0)
       // He neither fights nor is ordered about on the way.
       if (riding(sim)) expect(sim.hero.unit.noFight).toBe(true)
     }
-    expect(r.stage).toBe('done')
-    // A breather, not a trek: a few seconds up the rails.
-    expect(t).toBeGreaterThan(2)
-    expect(t).toBeLessThan(8)
+    expect(r.stage).toBe('wait')
+    expect(r.end).toBe(1)
+    expect(r.crate!.state).toBe('cleared')
+    // A real ride now (four times the old tunnel): over ten seconds up the rails, not half a minute.
+    expect(t).toBeGreaterThan(10)
+    expect(t).toBeLessThan(20)
     expect(maxLift).toBeGreaterThan(0.4)
     const h = sim.hero.unit
     expect(Math.hypot(h.x - r.out.x, h.z - r.out.z)).toBeLessThan(0.3)
@@ -125,9 +136,155 @@ describe('the Hollows cart run', () => {
     run(sim, plan, 2)
     expect(r.stage).toBe('ride')
     settleRide(sim)
-    expect(r.stage).toBe('done')
+    expect(r.stage).toBe('wait')
+    expect(r.end).toBe(1)
     expect(Math.hypot(sim.hero.unit.x - r.out.x, sim.hero.unit.z - r.out.z)).toBeLessThan(0.01)
     expect(sim.hero.unit.noFight).toBeFalsy()
+  })
+})
+
+/** Ride from where the cart waits to the other end, jumping the crate (or not); the events of the way. */
+const rideOnce = (sim: Sim, plan: ReturnType<typeof scene>['plan'], jump: boolean): SimEvent[] => {
+  const r = sim.ride!
+  const p = railPoint(r.path, r.end === 1 ? r.len : 0, { x: 0, z: 0, yaw: 0 })
+  put(sim, p.x + 1.7, p.z)
+  run(sim, plan, 0.1)
+  expect(boardRide(sim)).toBe(true)
+  const seen: SimEvent[] = []
+  for (let t = 0; t < 40 && riding(sim); t += STEP) {
+    if (jump && canJump(sim) && r.warn === 'jump') jumpRide(sim)
+    stepSim(sim, plan, STEP)
+    seen.push(...sim.events)
+    sim.events.length = 0
+  }
+  return seen
+}
+
+describe('the cart run both ways, the bats and the dynamite crate', () => {
+  it('two flights of bats on every run, up and down', () => {
+    const { sim, plan } = scene()
+    const up = rideOnce(sim, plan, true)
+    expect(up.filter(e => e.t === 'ride' && e.id === 'bats').length).toBe(2)
+    const down = rideOnce(sim, plan, true)
+    expect(down.filter(e => e.t === 'ride' && e.id === 'bats').length).toBe(2)
+  })
+
+  it('takes him back down from the top, and up again: both ways, as often as he likes; the crate only once', () => {
+    const { sim, plan } = scene()
+    const r = sim.ride!
+    rideOnce(sim, plan, true)
+    expect(r.end).toBe(1)
+    // From the top, back down to the foot: he climbs out beside the station.
+    const down = rideOnce(sim, plan, false)
+    expect(r.stage).toBe('wait')
+    expect(r.end).toBe(0)
+    expect(Math.hypot(sim.hero.unit.x - r.foot.x, sim.hero.unit.z - r.foot.z)).toBeLessThan(0.3)
+    expect(down.some(e => e.t === 'ride' && (e.id === 'warn' || e.id === 'blow'))).toBe(false)
+    // The chevrons no longer lead to the cart (the run up is made), and the cart still goes: up again, no crate.
+    expect(rideStation(sim)).toBeNull()
+    const again = rideOnce(sim, plan, false)
+    expect(r.end).toBe(1)
+    expect(again.some(e => e.t === 'ride' && e.id === 'blow')).toBe(false)
+    expect(r.runs).toBe(3)
+  })
+
+  it('the crate: a warning, then half speed while it is in sight, 2.5 to 3 real seconds to it; jumped, the cart flies over it', () => {
+    const { sim, plan } = scene()
+    const r = sim.ride!
+    expect(r.crate!.s).toBeCloseTo(r.len * CRATE_AT, 3)
+    let slowSim = 0
+    let warned = false
+    let leapt = false
+    let pressedAt = -1
+    const p = railPoint(r.path, 0, { x: 0, z: 0, yaw: 0 })
+    put(sim, p.x + 1.7, p.z)
+    run(sim, plan, 0.1)
+    boardRide(sim)
+    for (let t = 0; t < 40 && riding(sim); t += STEP) {
+      if (r.warn === 'ahead') warned = true
+      // Pressed as soon as it may be: the jump waits for the crate (the full window counts).
+      if (canJump(sim) && pressedAt < 0) { pressedAt = slowSim; jumpRide(sim) }
+      if (r.slow) slowSim += STEP
+      stepSim(sim, plan, STEP)
+      for (const e of sim.events) if (e.t === 'ride' && e.id === 'leap') leapt = true
+      sim.events.length = 0
+    }
+    expect(warned).toBe(true)
+    expect(leapt).toBe(true)
+    expect(r.crate!.state).toBe('cleared')
+    expect(r.end).toBe(1)
+    // The slow stretch, in real seconds (the world runs at half speed): about 2.5 to 3, with the leap's own flight over it.
+    const real = slowSim / CRATE_SLOW
+    expect(real).toBeGreaterThan(2.5)
+    expect(real).toBeLessThan(4)
+    expect(r.slow).toBe(false)
+  })
+
+  it('not jumped: the cart hits it three quarters up, burns there, he is thrown clear (a tenth of his health) and walks on', () => {
+    const { sim, plan } = scene()
+    const r = sim.ride!
+    const h = sim.hero.unit
+    const hp0 = h.hp
+    const ev = rideOnce(sim, plan, false)
+    expect(ev.some(e => e.t === 'ride' && e.id === 'blow')).toBe(true)
+    expect(r.crate!.state).toBe('blown')
+    expect(r.stage).toBe('done')
+    // Real seconds from the crate coming into sight to the blast: the window to jump.
+    expect(r.s).toBeGreaterThan(r.len * CRATE_AT - 2)
+    expect(r.s).toBeLessThan(r.len * CRATE_AT)
+    // The blast's own hit: a tenth of his health exactly (he heals a little after, as always).
+    const hit = ev.find(e => e.t === 'hit' && e.tgt === h.id && e.src === 0 && e.type === 'true' && e.heavy)
+    expect(hit && hit.t === 'hit' ? hit.amount : 0).toBe(Math.round(h.s.maxHp * WRECK_HURT))
+    expect(hp0 - h.hp).toBeGreaterThan(h.s.maxHp * WRECK_HURT * 0.8)
+    expect(h.noFight).toBeFalsy()
+    expect(h.stunt).toBeUndefined()
+    expect(riding(sim)).toBe(false)
+    // He stands beside the rails, ahead of the wreck, and the burnt cart is in the way where it stands; it takes no one again.
+    const w = railPoint(r.path, r.s, { x: 0, z: 0, yaw: 0 })
+    expect(Math.hypot(h.x - w.x, h.z - w.z)).toBeLessThan(5)
+    expect(lowAt(sim, w.x, w.z)).toBe(true)
+    put(sim, w.x + 1.7, w.z)
+    run(sim, plan, 0.2)
+    expect(canRide(sim)).toBe(false)
+  })
+
+  it('the blast never kills: at a sliver of health he is left at one', () => {
+    const { sim, plan } = scene()
+    sim.hero.unit.hp = 3
+    rideOnce(sim, plan, false)
+    expect(sim.hero.unit.alive).toBe(true)
+    expect(sim.hero.unit.hp).toBeGreaterThanOrEqual(1)
+  })
+
+  it('the time it takes from sight to the crate is 2.5 to 3 real seconds at half speed', () => {
+    const { sim, plan } = scene()
+    const r = sim.ride!
+    let slowSim = 0
+    const p = railPoint(r.path, 0, { x: 0, z: 0, yaw: 0 })
+    put(sim, p.x + 1.7, p.z)
+    run(sim, plan, 0.1)
+    boardRide(sim)
+    for (let t = 0; t < 40 && (r.stage === 'board' || r.stage === 'ride'); t += STEP) {
+      if (r.slow) slowSim += STEP
+      stepSim(sim, plan, STEP)
+    }
+    expect(r.stage).toBe('wreck')
+    const real = slowSim / CRATE_SLOW
+    expect(real).toBeGreaterThanOrEqual(2.5)
+    expect(real).toBeLessThanOrEqual(3)
+  })
+
+  it('a save from before the way back (one run up, then the stop) reads as the cart waiting at the top, no crate', () => {
+    const { sim } = scene()
+    const r = sim.ride! as unknown as Record<string, unknown>
+    for (const k of ['end', 'dir', 'runs', 'crate', 'warn', 'slow', 'air', 'bats', 'land', 'foot']) delete r[k]
+    r.stage = 'done'
+    settleRide(sim)
+    const s = sim.ride!
+    expect(s.stage).toBe('wait')
+    expect(s.end).toBe(1)
+    expect(s.crate).toBeNull()
+    expect(rideStation(sim)).toBeNull()
   })
 })
 
@@ -163,7 +320,7 @@ describe('the way to the King (#playtest-weakspots)', () => {
     expect(hintPath.lead).toBe(false)
     // After the ride: to the King.
     boardRide(sim)
-    run(sim, plan, 15, () => sim.ride!.stage === 'done')
+    run(sim, plan, 40, () => !riding(sim))
     const fin = sim.groups.find(g => g.finale)!
     const o2 = nextObjective(sim)
     expect(o2.cart).toBeFalsy()
@@ -187,7 +344,9 @@ describe('the yardstick bot', () => {
       if (sim.ride && riding(sim)) rode = true
     }
     expect(rode).toBe(true)
-    expect(sim.ride!.stage).toBe('done')
+    // It jumped the crate (a player's reaction once it is in sight) and rode to the top.
+    expect(sim.ride!.crate!.state).toBe('cleared')
+    expect(sim.ride!.end).toBe(1)
     expect(sim.ended).toBe('victory')
   }, 120_000)
 })

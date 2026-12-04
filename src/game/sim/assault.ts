@@ -1,6 +1,6 @@
 import {
   BREACH_S, CATAPULT_FLIGHT, CATAPULT_WIND, CRIES, CRY_FIRST_S, HINT_IDLE_S, LEVER_REACH, PANORAMA_S, RAM_BLOW_GAP, RAM_BLOWS, RAM_CREEP,
-  RAM_HALF_X, RAM_HALF_Z, RAM_PUSH, RAM_REACH, RAM_RIDE_Z, RAM_STOP, SALLY_CAP_S, SALLY_FLOOR, SALLY_GNOMES, SALLY_GOBLINS, SALLY_SWING, SALLY_SWING_GAP, SALLY_WAVES,
+  RAM_HALF_X, RAM_HALF_Z, RAM_PUSH, RAM_REACH, RAM_RIDE_Z, RAM_SIDE_REACH, RAM_STOP, SALLY_CAP_S, SALLY_FLOOR, SALLY_GNOMES, SALLY_GOBLINS, SALLY_SWING, SALLY_SWING_GAP, SALLY_WAVES,
   cryKey, cryPeriod, type Cry
 } from '../data/assault'
 import { ASSAULT_LAYOUT, BREACH_I0, BREACH_I1, PAL2_J, PAL_J, SALLY_GATE_I0, SALLY_GATE_I1, palisade2Cells, palisadeCells } from './assaultMap'
@@ -275,6 +275,10 @@ const stepRams = (sim: Sim, dt: number): void => {
   // The one the hero is at: the one he rides, else the nearest that still has a tower to break.
   const h = sim.hero.unit
   let best = a.rams.find(q => q.riding)
+  // The ram already chosen stays the one until its tower is down (#playtest-weakspots round 2 #2: the nearest one changed as the
+  // hero walked between them, and the chevrons swapped towers every few seconds).
+  const kept = a.ram && !a.towers[a.ram.tower]!.down && a.ram.mode !== 'spent' ? a.ram : undefined
+  if (!best) best = kept
   if (!best) {
     let bd = Infinity
     for (const q of a.rams) {
@@ -298,10 +302,14 @@ const stepRam = (sim: Sim, r: RamState, dt: number): void => {
     // Each ram is for its own tower: one that has fallen (to a stone) leaves its ram alone.
     if (a.towers[r.tower]!.down) { r.mode = 'spent'; return }
     if (a.towers[r.tower]!.incoming || a.rams.some(q => q.riding)) return
-    const away = Math.hypot(r.x - h.x, r.z + RAM_RIDE_Z - h.z)
+    // Any side (#playtest-weakspots round 2 #2: a hero at the ram's front or flank did nothing): beside its body counts as well
+    // as behind it, where he rides.
+    const behind = Math.hypot(r.x - h.x, r.z + RAM_RIDE_Z - h.z)
+    const side = Math.hypot(Math.max(0, Math.abs(h.x - r.x) - RAM_HALF_X), Math.max(0, Math.abs(h.z - r.z) - RAM_HALF_Z))
+    const near = behind <= RAM_REACH || side <= RAM_SIDE_REACH
     // After a ride the hero steps out from under it before it takes him in again.
-    if (away > RAM_REACH + 1) r.armed = true
-    if (away > RAM_REACH || !r.armed) return
+    if (behind > RAM_REACH + 1 && side > RAM_SIDE_REACH + 1) r.armed = true
+    if (!near || !r.armed) return
     // Under the ram: it rolls to its own tower.
     const best = r.tower
     r.mode = 'roll'
@@ -364,7 +372,9 @@ const stepRam = (sim: Sim, r: RamState, dt: number): void => {
  */
 const keepOutOfRam = (sim: Sim): void => {
   const a = sim.assault!
-  for (const r of a.rams) keepOutOf(sim, r)
+  // A spent ram (its tower down) is left where it stopped, by the wall: it no longer shuts anyone into the corner between itself,
+  // the palisade and the tower's legs (#playtest-weakspots round 2 #2: a playtester's stick could not get him out of there).
+  for (const r of a.rams) if (r.mode !== 'spent') keepOutOf(sim, r)
 }
 const keepOutOf = (sim: Sim, r: RamState): void => {
   const cz = r.z + 0.05

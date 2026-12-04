@@ -37,6 +37,10 @@ import { onPageLeave } from '@/use/pageLeave'
  *       quit_time      <m bucket>              how long the session had been going
  *       quit_peak      <scene>                 the furthest scene of the story this session reached
  *       quit_deaths    n00 … n10, n11+         falls this session
+ *       step           <scene>:<beat>          a beat of the story's first scenes, once per session (#Event-Analysis:
+ *                                              the leave row arrives for about one session in six, a beat row for all)
+ *       alive          m01, m02, m03 … m30     the session is still in view at that many minutes (a heartbeat)
+ *       load           s00-05 … s40+           seconds from the page's start to the end of the loader
  *
  *  2. `track()` (the in-memory ring, `window.__analytics` in debug, and the
  *     portal sink — Poki's `customEvent`): the same moments with exact numbers
@@ -127,11 +131,17 @@ export const countBucket = (n: number): string => (n > 10 ? 'n11+' : `n${pad2(Ma
 // ─── State ──────────────────────────────────────────────────────────────────
 
 let scene: Scene | null = null
+/** The last scene begun (it stays after the scene ends: the map opened from it). */
+let lastKey = ''
 let deaths = 0
 let peak = -1
 let peakKey = ''
 let heroLevel = 0
 let quitProbe: () => QuitPoint = () => ({ phase: 'unknown' })
+/** The beats already sent this session (`noteStep`), and the heartbeat minutes. */
+const stepsSent = new Set<string>()
+let aliveNext = 0
+let aliveTimer: ReturnType<typeof setInterval> | null = null
 let unhook: (() => void) | null = null
 /** Hidden time is not play: the session clock skips it. */
 let hiddenMs = 0
@@ -159,6 +169,7 @@ export const beginScene = (key: string, o: { level: boolean; cleared?: () => num
   if (!key) return
   if (scene) endScene(scene.key, 'left')
   scene = { key, level: o.level, at: activeMs(), input: -1, deaths: 0, cleared: o.cleared ?? (() => null) }
+  lastKey = key
   const rank = STORY_ORDER.indexOf(key)
   if (rank > peak) { peak = rank; peakKey = key }
   if (!peakKey) peakKey = key
@@ -196,6 +207,8 @@ const safeShare = (s: Scene): number | null => {
 
 /** The scene open now (tests, the quit probe). */
 export const currentScene = (): string => scene?.key ?? ''
+/** The scene open now, or the last one that was. */
+export const lastSceneKey = (): string => scene?.key ?? lastKey
 
 // ─── Moments inside a scene ─────────────────────────────────────────────────
 
@@ -238,6 +251,61 @@ export const noteHeroLevel = (level: number): void => {
   }
 }
 
+// ─── Beats, the heartbeat, the load ─────────────────────────────────────────
+
+/**
+ * The scenes whose beats are counted: the story up to the Goblin Hollows, where nearly every session ends (#Event-Analysis:
+ * 75 % of the fit test's players left inside the first level, and its one `level` row could not say at which beat).
+ */
+export const STEP_SCENES: ReadonlySet<string> = new Set(['intro', 'plains', 'descent', 'undercroft', 'sunford', 'assault', 'hollows'])
+
+/**
+ * A beat of the scene happened (the dummy fell, the second pack was beaten, the trainer was spoken to): a `step` row
+ * `<scene>:<beat>`, once per session. Sent the moment it happens, not at the leave, so it arrives for every session and the
+ * dashboard's Gameplays column reads as a funnel inside the level. Beats are short fixed words (`dummy`, `pack2`,
+ * `talk-nettle`, `won`): the vocabulary is in `docs/poki-play-stats.md`.
+ */
+export const noteStep = (beat: string, sceneKey: string = scene?.key ?? ''): void => {
+  if (!sceneKey || !beat || !STEP_SCENES.has(sceneKey)) return
+  const k = `${sceneKey}:${beat}`
+  if (stepsSent.has(k)) return
+  stepsSent.add(k)
+  milestone('step', k)
+  track('step', { scene: sceneKey, beat, s: scene && scene.key === sceneKey ? sceneSeconds(scene) : undefined })
+}
+
+/** The heartbeat's minutes: an `alive / mNN` row when the session has been in view that long. */
+export const ALIVE_MINUTES: readonly number[] = [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 30]
+
+/** Send the heartbeat rows that are due (the page's timer calls this; exported for the specs). */
+export const tickAlive = (): void => {
+  const m = activeMs() / 60000
+  while (aliveNext < ALIVE_MINUTES.length && m >= ALIVE_MINUTES[aliveNext]!) {
+    milestone('alive', `m${pad2(ALIVE_MINUTES[aliveNext]!)}`)
+    aliveNext++
+  }
+}
+
+/** Seconds from the page's start to the loader's end: s00-05, s05-10, s10-20, s20-40, s40+. */
+export const loadBucket = (seconds: number): string => {
+  const s = Math.max(0, seconds)
+  if (s < 5) return 's00-05'
+  if (s < 10) return 's05-10'
+  if (s < 20) return 's10-20'
+  if (s < 40) return 's20-40'
+  return 's40+'
+}
+
+let loadSent = false
+/** The loader is done: how long it took from the page's start (`load / sXX`), once. */
+export const noteLoaded = (seconds: number = now() / 1000): void => {
+  if (loadSent) return
+  loadSent = true
+  const s = seconds
+  milestone('load', loadBucket(s))
+  track('loaded', { s })
+}
+
 // ─── The leave ──────────────────────────────────────────────────────────────
 
 /** Where the session is, for the leave report: the flow sets this (it knows the screen, the modal and the hero). */
@@ -273,6 +341,8 @@ export const installPlayStats = (): void => {
   }, () => {
     if (hiddenSince >= 0) { hiddenMs += now() - hiddenSince; hiddenSince = -1 }
   })
+  // The heartbeat: checked every few seconds; hidden time does not count (`activeMs`).
+  if (!aliveTimer && typeof setInterval !== 'undefined') aliveTimer = setInterval(tickAlive, 5000)
 }
 
 /** Test seam. */
@@ -287,4 +357,9 @@ export const __resetPlayStats = (): void => {
   hiddenMs = 0
   hiddenSince = -1
   quitProbe = () => ({ phase: 'unknown' })
+  stepsSent.clear()
+  lastKey = ''
+  aliveNext = 0
+  loadSent = false
+  if (aliveTimer) { clearInterval(aliveTimer); aliveTimer = null }
 }

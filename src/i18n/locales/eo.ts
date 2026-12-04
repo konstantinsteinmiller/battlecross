@@ -274,6 +274,9 @@ export default {
     bagHintFirst: "Malfermu vian sakon kaj ekipaĵon per via portreto!",
     bagHint: 'Malfermu vian sakon kaj ekipaĵon per via portreto, same kiel en la urbo!',
     bashStop: 'Haltigu la atakon per {skill}!',
+    'kingPrep': "La Kobolda Reĝo estas proksima! Elspezu viajn atributpoentojn kaj surmetu vian plej bonan ekipaĵon.",
+    'tapContinue': "Tuŝetu por daŭrigi",
+    'clickContinue': "Klaku por daŭrigi",
     minimap: 'Urbmapo: instruistoj, komercistoj, forĝistoj kaj resanigistoj',
     minimapOpen: 'Malfermi la plenan urbomapon',
     groups: '{n} el {total} malamikaj grupoj venkitaj',
@@ -369,11 +372,15 @@ export default {
     chi: 'Vivenergio'
   },
   toast: {
+    'belt': "Pociozono replenigita: {n}",
+    'rout': "La aliaj forkuras!",
     bossJoins: "{boss} aliĝas al la batalo!",
     bossPhase: "{boss} furioziĝas! Fazo {n}",
     cageLocked: 'Ŝlosita. La ŝlosilo devas esti ie en ĉi tiu loko.',
     cageKey: 'Ŝlosilo! Ĝi certe malfermas la kaĝon.',
     gateKey: 'Arĝenta ŝlosilo! Ĝi certe malfermas la pordegon.',
+    kingKey: "La ora ŝlosilo de la Goblena Reĝo! Ĝi malfermas la kaĝon de liaj kaptitoj.",
+    kingCageLocked: "Ŝlosita. La Goblena Reĝo portas la ŝlosilon.",
     ore: 'Elfosita: {n} × {ore}',
     mineBusy: 'Ne kun malamikoj ĉirkaŭe!',
     pressureUp: 'Viaj malamikoj fariĝas pli furiozaj {skulls}',
@@ -471,7 +478,8 @@ export default {
       }
     }
   },
-  celebrate: { kept: "La atakoj finiĝis!",
+  celebrate: {
+    'ransom': "La trezoro de la reĝo estas via!", kept: "La atakoj finiĝis!",
     title: 'La Kavernoj estas liberaj!'
   },
   rebels: {
@@ -482,8 +490,9 @@ export default {
   },
   wanted: { title: "Serĉata" },
   tricks: { pot: "La poto de la kuiristo resanigas la bandon. Unue silentigu la kuiriston!", lever: "Levilo! Tiru ĝin por ruli la rokojn sur la bandon.", gallery: "Ĵetistoj sur la fasto, ekster atingo! Distranĉu la ŝnurpoŝton por faligi ilin." },
-  under: { place: "La Subvolbo", hop: "Saltu", hopStop: "Barelo antaŭe! Saltu super ĝin!", goal: { corridor: "Sekvu la tunelon kaj ŝaltu la fajrujojn.", ride: "Supreniru en la antaŭan vagonon kaj premu «Veturi»!", cart: "Tenu vin! Klinu maldekstren aŭ dekstren por elekti reton ĉe la sekva ŝanĝilo, kaj saltu super bareloj kaj truoj.", stash: "La kaŝejo de la kontrabandistoj. Atentu la premplaton!", thieves: "Ŝtelistoj! Ili volas rehavi sian kaŝejon. Forpelu ilin!", warden: "La bortalpo! Evitu ĝiajn borilojn, ne enfalu en la ŝtonan kaĝon kaj frapu kiam ĝi eliras.", done: "La elirejo estas libera." }, ride: "Veturi", toast: { drop: "La planko de la kaĝo cedas: dua klapo!", purse: "La monujo de la kontrabandistoj: +{gold} oro", out: "La tunelo eliras sub la forĝejo en Sunford." } },
-  tusker: { hint: "Logu la ŝargon de Tusker en putran kolonon!", crash: "La plafono falas sur la Reĝon!" },
+  under: {
+    'here': "Ĝi estas ĉi tie!", place: "La Subvolbo", hop: "Saltu", hopStop: "Barelo antaŭe! Saltu super ĝin!", jump: "Saltu", dynamite: "Dinamito sur la reloj! Saltu!", goal: { corridor: "Sekvu la tunelon kaj ŝaltu la fajrujojn.", ride: "Supreniru en la antaŭan vagonon kaj premu «Veturi»!", cart: "Tenu vin! Klinu maldekstren aŭ dekstren por elekti reton ĉe la sekva ŝanĝilo, kaj saltu super bareloj kaj truoj.", stash: "La kaŝejo de la kontrabandistoj.", thieves: "Ŝtelistoj! Ili volas rehavi sian kaŝejon. Forpelu ilin!", warden: "La bortalpo! Evitu ĝiajn borilojn, ne enfalu en la ŝtonan kaĝon kaj frapu kiam ĝi eliras.", done: "La elirejo estas libera." }, ride: "Veturi", toast: { drop: "La planko de la kaĝo cedas: dua klapo!", purse: "La monujo de la kontrabandistoj: +{gold} oro", out: "La tunelo eliras sub la forĝejo en Sunford." } },
+  tusker: { hint: "Logu la ŝargon de Tusker en putran kolonon!", crash: "La plafono falas sur la Reĝon!", throne: "La trono de la Goblena Reĝo: ŝtelita ĉarseĝo sur amaso da ŝtelita oro, kronita per la kranio de la avino de Tusker.", throneRuin: "Splitoj kaj moneroj: jen ĉio, kio restas de la trono de la Goblena Reĝo." },
   chase: {
     title: "Banditoj sur la vojo!",
     later: "…poste",
@@ -524,13 +533,15 @@ export default {
     over: 'Pli bona ol {item}'
   },
   arenaUnlock: {
-    title: 'Koloseo malŝlosita!',
-    body: 'Provu vian lertecon venkante hordojn de monstroj.',
+    title: "Du vojoj malfermiĝas!",
+    body: "Sekvu la rakonton en la arbaron, aŭ provu vian lertecon kontraŭ hordoj de monstroj en la areno.",
     go: 'Al la Koloseo',
     woods: 'En la Flustrantan Arbaron'
   },
 
   goal: {
+    'smith': "Vizitu {who} por pli bona ekipaĵo",
+    'king': "Venku la Koboldan Reĝon",
     camp: { hollows: "Venku la sekvan koboldan tendaron", any: "Venku la sekvan malamikan tendaron" },
     dummy: 'Faligu la ekzercan pupon',
     clear: 'Purigu {place}',
@@ -4943,6 +4954,7 @@ export default {
       play: 'Mi partoprenas.'
     },
     sunfordSmith: {
+      'helloTunnel': { '1': "Vi elvenis tra mia planko, ĉu? Do tiu frapado ne estis mia blovilo.", '2': "Bram. Mi prizorgas la forĝejon. Se vi bezonas klingon, venu al mi." },
       forge: {
         '1': 'La forĝejo estas varma. Atentu viajn fingrojn.'
       },
@@ -6349,7 +6361,7 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Rabistoj… norden…" } },
       woodsTrader: { hopOn: { 1: "Banditoj, saltu sur!" }, thanks: { 1: "Vi savis mian vivon, mian ĉaron kaj mian mulon! Jen, tio estas ĉio, kion mi havas ĉe mi." } },
-      hero: { follow: { 1: "Sekvu min, se vi volas venĝon!" }, bags: { 1: "Mi kontrolu miajn sakojn. Eble estas io pli bona por ekipi." }, cage: { 1: 'Ĉu iu krias pri helpo?' }, hunt: { 1: 'Iu alia ankaŭ ĉasas tiun beston.' }, levelUp: { 1: 'Mi plifortiĝis!' }, king: { 1: "La Koboldreĝo certe kaŝas sin ie ĉi tie!" }, gnomes: { 1: "Eble mi povas helpi kelkajn el la ribelantaj gnomoj." }, introLeave: { 1: "Lasu min trankvila!" }, introHit: { 1: "Aaargh!" } },
+      hero: { follow: { 1: "Sekvu min, se vi volas venĝon!" }, bags: { 1: "Mi kontrolu miajn sakojn. Eble estas io pli bona por ekipi." }, cage: { 1: 'Ĉu iu krias pri helpo?' }, hunt: { 1: 'Iu alia ankaŭ ĉasas tiun beston.' }, levelUp: { 1: 'Mi plifortiĝis!' }, king: { 1: "La Koboldreĝo certe kaŝas sin ie ĉi tie!" }, gnomes: { 1: "Gnomoj en ĉenoj? Eble mi povas liberigi kelkajn el ili." }, introLeave: { 1: "Lasu min trankvila!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Helpon, ĉu iu!' }, clean: { 1: "Eĉ ne grataĵo! Fanfaronulo." }, tally: { 1: "Kalkulaj strekoj. Ili kalkulis karavanojn." }, crown: { 1: "Krono! Do la banditoj obeas la Koboldan Reĝon." } },
       sbMasterSoulwarden: { help: { 1: 'Ni estis kidnapitaj!' }, hit: { 1: "Aj! Atentu la barelojn!" }, trapdoor: { 1: "Klappordo sub ĉaro. Do tiel ili kaptis nin." } },
       sbMasterIronmonk: { help: { 1: 'Monstroj! Helpon!' }, cart: { 1: "Tenu vin forte!" }, hoard: { 1: "Ĉio, kion ili ŝtelas, finiĝas ĉi tie malsupre." } },
@@ -6488,6 +6500,9 @@ export default {
         },
         return: {
           '1': 'Dentegulo! Ankoraŭ unu fojon!'
+        },
+        throne: {
+          '1': "Mia trono! Tusker, vi granda harplena mallertulo!"
         }
       },
       dragon: {
@@ -7769,6 +7784,7 @@ export default {
     hydraSpawn: 'Hidrido'
   },
   results: {
+    'bossesMore': "Ankoraŭ {n} sur la flankaj vojoj",
     retryBoss: "Reprovi la estron",
     trainer: 'Viziti instruiston',
     spend: 'Elspezi poentojn ({n})',
@@ -7776,7 +7792,7 @@ export default {
     victory: 'Venko!',
     defeat: 'Malvenko',
     retreat: 'Retiriĝo',
-    firstClear: 'Unua venko!',
+    details: "Detaloj",
     next: 'Sekva: {place}',
     nextTown: 'Sekva: {place}, kie instruistoj kaj vendejoj atendas',
     waves: 'Ondoj travivitaj: {n}',

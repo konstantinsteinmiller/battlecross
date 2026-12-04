@@ -274,6 +274,9 @@ export default {
     bagHintFirst: "Otevři batoh a výbavu z portrétu!",
     bagHint: 'Otevři batoh a výbavu z portrétu, stejně jako ve městě!',
     bashStop: 'Zastav útok pomocí {skill}!',
+    'kingPrep': "Král goblinů je blízko! Utrať body vlastností a obleč si nejlepší výbavu.",
+    'tapContinue': "Klepnutím pokračuj",
+    'clickContinue': "Kliknutím pokračuj",
     minimap: 'Mapa města: učitelé, obchodníci, kováři a léčitelé',
     minimapOpen: 'Otevřít celou mapu města',
     groups: 'Poražené skupiny nepřátel: {n} z {total}',
@@ -369,11 +372,15 @@ export default {
     chi: 'Čchi'
   },
   toast: {
+    'belt': "Opasek s lektvary doplněn: {n}",
+    'rout': "Ostatní prchají!",
     bossJoins: "{boss} se zapojuje do boje!",
     bossPhase: "{boss} zuří víc! Fáze {n}",
     cageLocked: 'Zamčeno. Klíč musí být někde tady.',
     cageKey: 'Klíč! Ten musí otevírat klec.',
     gateKey: 'Stříbrný klíč! Ten musí otevírat bránu.',
+    kingKey: "Zlatý klíč Skřetího krále! Otevírá klec jeho zajatců.",
+    kingCageLocked: "Zamčeno. Klíč nosí Skřetí král.",
     ore: 'Vytěženo: {n} × {ore}',
     mineBusy: 'Ne s nepřáteli poblíž!',
     pressureUp: 'Tví nepřátelé jsou zuřivější {skulls}',
@@ -474,7 +481,8 @@ export default {
       }
     }
   },
-  celebrate: { kept: "Nájezdy skončily!",
+  celebrate: {
+    'ransom': "Králův poklad je tvůj!", kept: "Nájezdy skončily!",
     title: 'Jeskyně jsou svobodné!'
   },
   rebels: {
@@ -485,8 +493,9 @@ export default {
   },
   wanted: { title: "Hledá se" },
   tricks: { pot: "Kuchařův hrnec léčí smečku. Nejdřív umlč kuchaře!", lever: "Páka! Zatáhni a valouny se skutálejí na smečku.", gallery: "Prakovníci na lešení, mimo dosah! Přeřízni lano u sloupku a srazíš je dolů." },
-  under: { place: "Podzemí", hop: "Skok", hopStop: "Před tebou sud! Přeskoč ho!", goal: { corridor: "Následuj tunel a zapal ohniště.", ride: "Nastup do předního vozíku a stiskni Jet!", cart: "Drž se! Nakloň se doleva nebo doprava a vyber si kolej na další výhybce, barely a mezery přeskoč.", stash: "Pašerácká skrýš. Pozor na tlakovou desku!", thieves: "Zloději! Chtějí zpět svou skrýš. Odrazte je!", warden: "Vrtný krtek! Uhýbej jeho vrtákům, nenech se zavřít do kamenné klece a udeř, když vyskočí.", done: "Cesta ven je volná." }, ride: "Jet", toast: { drop: "Podlaha klece se propadá: druhý padací poklop!", purse: "Pašerácká měna: +{gold} zlata", out: "Tunel ústí pod kovárnou v Sunfordu." } },
-  tusker: { hint: "Nalákej Tuskerův nájezd do shnilého sloupu!", crash: "Strop se zřítil na Krále!" },
+  under: {
+    'here': "Je tady!", place: "Podzemí", hop: "Skok", hopStop: "Před tebou sud! Přeskoč ho!", jump: "Skok", dynamite: "Dynamit na kolejích! Skoč!", goal: { corridor: "Následuj tunel a zapal ohniště.", ride: "Nastup do předního vozíku a stiskni Jet!", cart: "Drž se! Nakloň se doleva nebo doprava a vyber si kolej na další výhybce, barely a mezery přeskoč.", stash: "Pašerácká skrýš.", thieves: "Zloději! Chtějí zpět svou skrýš. Odrazte je!", warden: "Vrtný krtek! Uhýbej jeho vrtákům, nenech se zavřít do kamenné klece a udeř, když vyskočí.", done: "Cesta ven je volná." }, ride: "Jet", toast: { drop: "Podlaha klece se propadá: druhý padací poklop!", purse: "Pašerácká měna: +{gold} zlata", out: "Tunel ústí pod kovárnou v Sunfordu." } },
+  tusker: { hint: "Nalákej Tuskerův nájezd do shnilého sloupu!", crash: "Strop se zřítil na Krále!", throne: "Trůn Skřetího krále: ukradené sedátko z vozu na hromadě ukradeného zlata, korunované lebkou Tuskerovy babičky.", throneRuin: "Třísky a mince: vše, co zbylo z trůnu Skřetího krále." },
   chase: {
     title: "Bandité na cestě!",
     later: "…později",
@@ -527,13 +536,15 @@ export default {
     over: 'Lepší než {item}'
   },
   arenaUnlock: {
-    title: 'Koloseum odemčeno!',
-    body: 'Vyzkoušej své schopnosti v boji proti hordám příšer.',
+    title: "Otevřely se dvě cesty!",
+    body: "Následuj příběh do lesa, nebo vyzkoušej své schopnosti proti hordám příšer v aréně.",
     go: 'Do Kolosea',
     woods: 'Do Šeptajícího hvozdu'
   },
 
   goal: {
+    'smith': "Navštiv kováře — {who}",
+    'king': "Poraz krále goblinů",
     camp: { hollows: "Poraz další goblinní tábor", any: "Poraz další nepřátelský tábor" },
     dummy: 'Skoť cvičného panáka',
     clear: 'Vyčisti: {place}',
@@ -4962,6 +4973,7 @@ export default {
       play: 'Jdu do toho.'
     },
     sunfordSmith: {
+      'helloTunnel': { '1': "Vylezls mi podlahou, co? Takže to klepání nebyl můj měch.", '2': "Bram. Mám kovárnu. Jestli potřebuješ čepel, přijď za mnou." },
       forge: {
         '1': 'Výheň je rozpálená. Pozor na prsty.'
       },
@@ -6448,7 +6460,7 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Lupiči… na sever…" } },
       woodsTrader: { hopOn: { 1: "Bandité, naskoč!" }, thanks: { 1: "Zachránil jsi mi život, vůz i mezka! Tady, víc u sebe nemám." } },
-      hero: { follow: { 1: "Pojďte za mnou, jestli chcete pomstu!" }, bags: { 1: "Mrknu do zavazadel. Možná tam najdu něco lepšího na sebe." }, cage: { 1: 'Volá tam někdo o pomoc?' }, hunt: { 1: 'Tu bestii loví ještě někdo jiný.' }, levelUp: { 1: 'Zesílil jsem!' }, king: { 1: "Goblinský král se tu musí někde skrývat!" }, gnomes: { 1: "Možná můžu pomoct některým vzbouřeným skřítkům." }, introLeave: { 1: "Nech mě být!" }, introHit: { 1: "Aaargh!" } },
+      hero: { follow: { 1: "Pojďte za mnou, jestli chcete pomstu!" }, bags: { 1: "Mrknu do zavazadel. Možná tam najdu něco lepšího na sebe." }, cage: { 1: 'Volá tam někdo o pomoc?' }, hunt: { 1: 'Tu bestii loví ještě někdo jiný.' }, levelUp: { 1: 'Zesílil jsem!' }, king: { 1: "Goblinský král se tu musí někde skrývat!" }, gnomes: { 1: "Skřítci v řetězech? Možná některé z nich dokážu osvobodit." }, introLeave: { 1: "Nech mě být!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Pomoc, je tu někdo!' }, clean: { 1: "Ani škrábnutí! Chvástal." }, tally: { 1: "Čárky. Počítali karavany." }, crown: { 1: "Koruna! Takže bandité poslouchají goblinského krále." } },
       sbMasterSoulwarden: { help: { 1: 'Byli jsme unesení!' }, hit: { 1: "Au! Pozor na sudy!" }, trapdoor: { 1: "Padací dveře pod vozem. Tak takhle nás chytili." } },
       sbMasterIronmonk: { help: { 1: 'Příšery! Pomoc!' }, cart: { 1: "Drž se pevně!" }, hoard: { 1: "Všechno, co ukradnou, skončí tady dole." } },
@@ -6587,6 +6599,9 @@ export default {
         },
         return: {
           '1': 'Tuskere! Ještě jednou!'
+        },
+        throne: {
+          '1': "Můj trůn! Tuskere, ty velký chlupatý nemotoro!"
         }
       },
       dragon: {
@@ -7870,6 +7885,7 @@ export default {
     hydraSpawn: 'Hydří potomek'
   },
   results: {
+    'bossesMore': "Dalších {n} na vedlejších stezkách",
     retryBoss: "Zkusit bosse znovu",
     trainer: 'K učiteli',
     spend: 'Utratit body ({n})',
@@ -7877,7 +7893,7 @@ export default {
     victory: 'Vítězství!',
     defeat: 'Porážka',
     retreat: 'Ústup',
-    firstClear: 'První vyčištění!',
+    details: "Podrobnosti",
     next: 'Dál: {place}',
     nextTown: 'Dál: {place}, kde čekají učitelé a obchody',
     waves: 'Přežité vlny: {n}',

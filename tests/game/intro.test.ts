@@ -48,7 +48,8 @@ describe('the flag', () => {
   it('the scene never mounts or fetches the intro with the flag off: both chunks only behind INTRO_ENABLED, never imported statically', () => {
     const scene = read('views/GameScene.vue')
     expect(scene).toContain("defineAsyncComponent(() => import('@/components/screens/intro/IntroLayer.vue'))")
-    expect(scene).toMatch(/IntroLayer\(v-if="introOn \|\| introBoot"\)/)
+    // (#272: and while its overlay is warmed up under the loader)
+    expect(scene).toMatch(/IntroLayer\(v-if="introOn \|\| introBoot \|\| introWarm"\)/)
     expect(scene).toContain('const introOn = computed(() => INTRO_ENABLED && introPlaying.value)')
     const play = scene.slice(scene.indexOf('const playIntro'), scene.indexOf('const onHeroPicked'))
     expect(play).toMatch(/if \(!INTRO_ENABLED \|\| introPlaying\.value\) return[\s\S]*import\('@\/game\/intro\/runner'\)/)
@@ -101,8 +102,20 @@ describe('the first boot (#189)', () => {
     const flowSrc = read('game/flow.ts')
     const boot = flowSrc.slice(flowSrc.indexOf('export const createBootMode'), flowSrc.indexOf('export const startFirstLevel'))
     expect(boot).toMatch(/INTRO_ENABLED && !PREVIEW_ON && isFreshProfile\(\) && profile\.tips\[INTRO_TIP\] !== true/)
-    expect(boot.indexOf("import('./intro/runner')")).toBeGreaterThan(0)
+    // Through the loader the obfuscator leaves alone: a dynamic import in flow.ts itself shipped as a 404 path, and every
+    // obfuscated build built the film's scene after the hero pick instead (3 fps on a weak phone, 2026-12-03).
+    expect(boot.indexOf('await loadIntroRunner()')).toBeGreaterThan(0)
+    expect(read('game/intro/runnerLoader.ts')).toContain("import('./runner')")
     expect(boot.indexOf('prepareIntro')).toBeLessThan(boot.indexOf('buildNode(node, onProgress)'))
+  })
+
+  it('the two who ride in and the pack are built under the loader too, not as each appears mid-film', () => {
+    const runner = read('game/intro/runner.ts')
+    const prep = runner.slice(runner.indexOf('export const prepareIntro'), runner.indexOf('const FILM_SOUNDS'))
+    expect(prep).toContain("prewarmKinds(['introMage', 'introBeast', ...new Set(PACK.map(p => p[0]))])")
+    expect(prep.indexOf('prewarmKinds')).toBeLessThan(prep.indexOf('prepared = { mode: m, cast }'))
+    // …and the summon throws in exactly that pack.
+    expect(runner).toContain('for (const [kind, dx, dz] of PACK)')
   })
 
   it('the film plays on that scene, and the opening level is built behind its last black', () => {
@@ -177,7 +190,8 @@ describe('the script', () => {
     // The game's own input walks him (not a fresh one nobody reaches), and the surface is live under the film until he is out.
     expect(runner).toContain('ZoneMode.create(setup(), gameInput, NONE)')
     expect(runner).toContain('introPlayable.value = false')
-    expect(read('views/GameScene.vue')).toContain('v-show="(!introOn || introPlayable)')
+    // (And once the film is over: its layer no longer takes the first tap, #playtest-weakspots round 2 #5.)
+    expect(read('views/GameScene.vue')).toContain('v-show="(!introOn || introPlayable || introOver)')
   })
 
   it('knocks the hero out about twice as fast: both fireballs land inside 3 s of the start', () => {

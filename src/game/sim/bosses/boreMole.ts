@@ -41,15 +41,23 @@ interface MoleState {
   mound: number
   /** The pound in flight is the far one (the dive follows it either way). */
   far: boolean
+  /** Seconds to the next pulse of the coming-up place's ring. */
+  ring: number
+  /** It has come up for the kill (at `LAST_STAND` of its health it stays above ground, once dazed long). */
+  last: boolean
 }
 const states = new WeakMap<BossState, MoleState>()
 const state = (b: BossState): MoleState => {
   let s = states.get(b)
-  if (!s) { s = { stage: '', t: 0, tx: 0, tz: 0, hx: 0, hz: 0, sx: 0, sz: 0, follow: 0, mound: 0, far: false }; states.set(b, s) }
+  if (!s) { s = { stage: '', t: 0, tx: 0, tz: 0, hx: 0, hz: 0, sx: 0, sz: 0, follow: 0, mound: 0, far: false, ring: 0, last: false }; states.set(b, s) }
   return s
 }
 
 const COLOR = '#9a8aa0'
+/** Below this share of its health it no longer goes under the floor (#playtest-weakspots round 2 #11: at about 1 % it burrowed for
+ *  another whole cycle): no dive, no cage; it lies open once for `LAST_OPEN_S`, then only throws its drills. */
+export const LAST_STAND = 0.05
+const LAST_OPEN_S = 3.5
 const open2: [number, number] = [0, 0]
 /** How far in front of it the hole is bored (m), and how steeply it noses down going in (rad). */
 const HEAD_REACH = 1.9
@@ -149,6 +157,12 @@ const boreMole: BossScript = {
   },
   tick(sim, u, dt) {
     const s = state(u.boss!)
+    // Down to its last: it comes up for the kill (and stays up).
+    if (!s.last && u.alive && u.hp <= u.s.maxHp * LAST_STAND && !s.stage) {
+      s.last = true
+      s.follow = 0
+      daze(sim, u, LAST_OPEN_S, 0.5)
+    }
     // The dive that follows a pound: it goes down a moment after the stone has risen.
     if (s.follow > 0 && u.alive) {
       s.follow -= dt
@@ -213,6 +227,9 @@ const boreMole: BossScript = {
         u.z = u.pz = s.tz
         warn(sim, u, { shape: 'circle', x: s.tx, z: s.tz, r: MOLE.dive.radius, w: 0, a: 0, dur: D.lock })
         hole(sim, s.tx, s.tz)
+        // "It's here!": a word over the place, once, and a ring pulsing on it (#playtest-weakspots round 2 #11).
+        sim.emit({ t: 'fx', id: 'moleHereSay', x: s.tx, z: s.tz, sfx: '-' })
+        s.ring = 0
         sim.emit({ t: 'fx', id: 'burst:rock', x: s.tx, z: s.tz, r: 1.6, color: COLOR, sfx: 'drillWind' })
       }
       return true
@@ -224,6 +241,8 @@ const boreMole: BossScript = {
         s.mound = 0.14
         sim.emit({ t: 'fx', id: 'mound', x: s.tx + Math.sin(s.t * 37) * 0.7, z: s.tz + Math.cos(s.t * 29) * 0.7, r: 1.1, dur: 0.9, sfx: '-' })
       }
+      s.ring -= dt
+      if (s.ring <= 0) { s.ring = 0.3; sim.emit({ t: 'fx', id: 'moleHere', x: s.tx, z: s.tz, r: MOLE.dive.radius, sfx: '-' }) }
       if (s.t >= D.lock) rise(sim, u, s)
       return true
     }
@@ -244,6 +263,15 @@ const boreMole: BossScript = {
     const s = state(b)
     // A pound's dive is on its way: nothing else begins.
     if (s.follow > 0) return true
+    // At its last it fights from where it stands: drills only.
+    if (s.last) {
+      if ((b.cd.volley ?? 0) <= 0 && hasLineOfSight(sim.grid, u.x, u.z, tgt.x, tgt.z)) {
+        b.cd.volley = 3.8
+        const act = move(sim, u, 'volley', 0.9, 0.6, tgt, tgt.x, tgt.z, 1, 'moleDrills')
+        warn(sim, u, { shape: 'cone', x: u.x, z: u.z, r: MOLE.cone.range, w: MOLE.cone.half, a: aimAt(u, act.x, act.z), dur: 0.9, wind: 0.9 })
+      }
+      return true
+    }
     const d = Math.hypot(tgt.x - u.x, tgt.z - u.z)
     const two = b.phase >= 2
     const far = d > MOLE.slam.far

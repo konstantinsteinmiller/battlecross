@@ -70,7 +70,8 @@ export const resolvePlatformPolicy = ({ isPoki, isPlaygama = false, qaTools = fa
 export const DEV_TOOL_STUBS = {
   '@/use/useCheats': 'src/use/useCheats.stub.ts',
   '@/game/cheats': 'src/game/cheats.stub.ts',
-  '@/use/useCheatWord': 'src/use/useCheatWord.stub.ts'
+  '@/use/useCheatWord': 'src/use/useCheatWord.stub.ts',
+  '@/use/useAutopilotDoor': 'src/use/useAutopilotDoor.stub.ts'
 } as const
 
 /**
@@ -84,7 +85,8 @@ export const DEV_TOOL_MARKERS: ReadonlyArray<{ text: string; why: string }> = [
   { text: '[CHEAT]', why: 'dev cheats, src/use/useCheats.ts' },
   { text: 'ctrl+shift+alt+', why: 'cheat shortcuts, src/game/cheats.ts' },
   { text: 'cmarc', why: 'typed debug-mode toggle, src/use/useCheats.ts' },
-  { text: 'cmonc', why: 'typed cheat-menu word, src/use/useCheatWord.ts' }
+  { text: 'cmonc', why: 'typed cheat-menu word, src/use/useCheatWord.ts' },
+  { text: 'cmpnc', why: 'typed training-run word, src/use/useAutopilotDoor.ts' }
 ]
 
 /** The `resolve.alias` entries a build with this policy needs for its dev

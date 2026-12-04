@@ -49,7 +49,9 @@ describe('wiring', () => {
     const menu = src('src/components/hud/HudMenu.vue')
     expect(menu).toMatch(/\n\s+FMuteButton\n/)
     const button = src('src/components/atoms/FMuteButton.vue')
-    expect(button).toMatch(/@click="toggleGameMute"/)
+    // The click toggles the game's mute first (then counts the tap for the training run's door, #263).
+    expect(button).toContain('@click="press"')
+    expect(button).toContain('const press = (e: Event): void => { toggleGameMute(); muteTap(e) }')
     expect(button).toMatch(/gameMuted \? 'sound-off' : 'sound'/)
   })
 

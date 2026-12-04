@@ -769,8 +769,11 @@ export class AssaultProps {
     if (this.ringT <= 0 && a.phase === 'play') {
       this.ringT = a.idle > 6 ? 0.9 : 1.7
       const col = a.idle > 6 ? '#fff0a0' : '#ffd24a'
-      a.catapults.forEach((c, q) => { if (c.state === 'ready') this.vfx.ring(L.catapults[q]!.lever.x, L.catapults[q]!.lever.z, 0.25, a.idle > 6 ? 2.2 : 1.6, col, 0.8, 0.07) })
-      for (const r of a.rams) if (r.mode === 'idle') this.vfx.ring(r.x, r.z + 1.1, 0.3, a.idle > 6 ? 2.6 : 1.9, col, 0.8, 0.07)
+      a.catapults.forEach((c, q) => { if (c.state === 'ready') this.vfx.ring(L.catapults[q]!.lever.x, L.catapults[q]!.lever.z, 0.3, a.idle > 6 ? 3 : 2.4, col, 0.8, 0.09) })
+      // The ram's ring stands well clear of its body, gold, round the one ram the chevrons point from (#playtest-weakspots round 2
+      // #2: the old 1.9 m ring was hidden under the ram itself and, on a phone, under the HUD).
+      const r = a.ram
+      if (r && r.mode === 'idle') this.vfx.ring(r.x, r.z + 0.4, 0.6, a.idle > 6 ? 4.2 : 3.4, a.idle > 6 ? '#fff0a0' : '#ffc21a', 0.9, 0.12)
     }
     // Shots in the air.
     for (const s of this.arrows) this.placeShot(s, dt, true)

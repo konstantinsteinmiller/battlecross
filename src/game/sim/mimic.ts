@@ -19,7 +19,7 @@ const SALT = 0x6d1f3a57
 export const MIMIC_P1 = 0.75
 export const MIMIC_P2 = 0.1
 /** Chests that stay what they are: a cage, the finale's, the tutorial's, a one-time prize. */
-const NEVER: ReadonlySet<string> = new Set(['cage', 'finale', 'tutorial', 'branch', 'secret', 'treasure'])
+const NEVER: ReadonlySet<string> = new Set(['cage', 'kingCage', 'finale', 'tutorial', 'branch', 'secret', 'treasure'])
 
 export interface MimicState { chest: number; unit: number; paid: boolean }
 

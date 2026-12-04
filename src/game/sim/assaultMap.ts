@@ -104,7 +104,9 @@ const catapult = (i0: number, j0: number, at: number, leverSide: 1 | -1): Assaul
 
 const layoutOf = (): AssaultLayout => {
   const towers = [tower(8, PAL_J - 1), tower(26, PAL_J - 1)]
-  const catapults = [catapult(5, 22, 0, 1), catapult(28, 22, 1, -1)]
+  // Their levers in the picture's middle part (#playtest-weakspots round 2 #2: at the field's edges, a phone showed them under the
+  // thumb stick and the ?/sound buttons).
+  const catapults = [catapult(8, 22, 0, 1), catapult(25, 22, 1, -1)]
   const storm: Array<{ x: number; z: number }> = []
   for (let i = 6; i <= 29; i += 2) storm.push({ x: mid(i), z: (PAL_J + 2.2) * CELL })
   const rally: Array<{ x: number; z: number }> = []

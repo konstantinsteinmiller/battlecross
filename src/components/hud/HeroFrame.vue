@@ -42,11 +42,20 @@
         FHudBadge.hero-frame__points(v-if="pending > 0" tone="red") +{{ pending }}
     //- The bag lesson's lightbox (#221): a hole over the portrait, and what it opens.
     Teleport(to="body")
-      div.bag-spot(v-if="hud.bagHint && spot" data-bag-spot aria-hidden="true")
+      //- Before the Goblin King (#273) the same lightbox stops the world: a tap or click anywhere goes on, the portrait opens the book.
+      div.bag-spot(
+        v-if="(hud.bagHint || hud.prepStop) && spot"
+        data-bag-spot
+        :data-prep-stop="hud.prepStop ? '' : undefined"
+        :class="{ 'is-stop': hud.prepStop }"
+        :aria-hidden="hud.prepStop ? undefined : 'true'"
+        :role="hud.prepStop ? 'dialog' : undefined"
+        @click="tapStop"
+      )
         span.bag-spot__hole(:style="spot")
         span.bag-spot__text(ref="spotText")
           //- "Just like in town" only once he has been to one (the Undercroft's lesson comes before Sunford).
-          | {{ hud.bagHintText ? t(hud.bagHintText, hud.bagHintArgs) : t(profile.world.cleared.includes('sunford') ? 'hud.bagHint' : 'hud.bagHintFirst') }}
+          | {{ hud.prepStop ? t('hud.kingPrep') : hud.bagHintText ? t(hud.bagHintText, hud.bagHintArgs) : t(profile.world.cleared.includes('sunford') ? 'hud.bagHint' : 'hud.bagHintFirst') }}
           //- On a keyboard, the key that opens the same page (the layout's own letter).
           span.bag-spot__key(v-if="hud.device === 'mouse'")
             | {{ keyLine[0] }}
@@ -57,6 +66,8 @@
           img(v-if="arrowArt" :src="arrowArt" alt="" draggable="false")
           svg(v-else viewBox="0 0 120 40" preserveAspectRatio="none")
             path(d="M4 26 C 34 30, 66 30, 92 22 L 90 34 L 116 17 L 84 4 L 88 15 C 62 22, 34 21, 6 16 Z")
+        //- At the bottom, just above the skills row: how to go on, blinking slowly.
+        span.bag-spot__go(v-if="hud.prepStop" :style="goAt" data-prep-continue) {{ t(hud.device === 'mouse' ? 'hud.clickContinue' : 'hud.tapContinue') }}
     div.hero-frame__bars
       //- Fifty taps here inside forty seconds open the cheat menu (a phone's "cmonc": see `useCheatTap`). Silent on purpose.
       FBar.hero-frame__hp(
@@ -145,7 +156,16 @@ const pending = computed(() => flow.screen !== 'zone' ? 0 : profile.hero.points 
 /** The portrait (and its points badge) open the attributes sheet, in a level too. */
 const canOpen = computed(() => flow.screen === 'zone' && !flow.modal && !flow.talk && !flow.loading)
 // The portrait opens the bag (and from it the rest of the book), in a level as in a town (#221).
-const openSheet = (): void => { if (canOpen.value) { hud.bagHint = false; openBook('inventory') } }
+const openSheet = (): void => { if (canOpen.value) { hud.bagHint = false; hud.prepStop = false; openBook('inventory') } }
+/** The stop before the King (#273): a tap on the portrait's hole opens the book, anywhere else goes on. */
+const tapStop = (e: MouseEvent): void => {
+  if (!hud.prepStop) return
+  const r = document.querySelector<HTMLElement>('[data-hero-face]')?.getBoundingClientRect()
+  if (r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) { openSheet(); return }
+  hud.prepStop = false
+}
+/** Where "Tap to continue" sits: centred, a little above the skills row. */
+const goAt = ref<Record<string, string>>({ bottom: '22vh' })
 
 /** The bag lesson's hole follows the portrait (the layout may move it) while the hint is up; opening any window ends the hint. */
 const spot = ref<Record<string, string> | null>(null)
@@ -186,14 +206,19 @@ const followSpot = (): void => {
       if (!o || o.left !== w.left || o.top !== w.top || o.width !== w.width || o.transform !== w.transform) arrow.value = w
     }
   }
-  if (hud.bagHint) spotRaf = requestAnimationFrame(followSpot)
+  if (hud.prepStop) {
+    const bar = document.querySelector<HTMLElement>('.skill-bar')?.getBoundingClientRect()
+    const bottom = bar && bar.height > 0 ? `${Math.round(window.innerHeight - bar.top + 12)}px` : '22vh'
+    if (goAt.value.bottom !== bottom) goAt.value = { bottom }
+  }
+  if (hud.bagHint || hud.prepStop) spotRaf = requestAnimationFrame(followSpot)
 }
-watch(() => hud.bagHint, (on) => {
+watch(() => hud.bagHint || hud.prepStop, (on) => {
   cancelAnimationFrame(spotRaf)
   if (on) followSpot()
   else { spot.value = null; arrow.value = null; hud.bagHintText = '' }
 }, { immediate: true })
-watch(() => flow.modal, (m) => { if (m) hud.bagHint = false })
+watch(() => flow.modal, (m) => { if (m) { hud.bagHint = false; hud.prepStop = false } })
 onUnmounted(() => cancelAnimationFrame(spotRaf))
 
 /** A level gained mid-fight: the number on the rim pops (roadmap #6). Entering
@@ -290,6 +315,29 @@ onUnmounted(() => clearTimeout(popTimer))
 @keyframes bag-spot-in
   from
     opacity: 0
+// The stop before the King (#273): the whole layer takes the tap.
+.bag-spot.is-stop
+  pointer-events: auto
+  cursor: pointer
+  touch-action: manipulation
+.bag-spot__go
+  position: fixed
+  left: 50%
+  transform: translateX(-50%)
+  white-space: nowrap
+  font-size: max(10px, calc(clamp(15px, 3.2vmin, 26px) * var(--hud-s, 1)))
+  font-weight: 800
+  color: var(--bc-white)
+  text-shadow: 0 2px 0 var(--bc-ink), 0 -2px 0 var(--bc-ink), 2px 0 0 var(--bc-ink), -2px 0 0 var(--bc-ink)
+  animation: bag-go-blink 2.4s ease-in-out infinite
+@keyframes bag-go-blink
+  0%, 100%
+    opacity: 1
+  50%
+    opacity: 0.25
+@media (prefers-reduced-motion: reduce)
+  .bag-spot__go
+    animation: none
 
 // ── The medallion ────────────────────────────────────────────────────────────
 .hero-frame__face

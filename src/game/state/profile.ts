@@ -17,6 +17,7 @@ import { ATTRS, ATTR_START, POINTS_PER_LEVEL, startAttrs, type Attr, type AttrBl
 import { AFTER_MAX_LEVEL, MASTERY_MIN_SKILLS, MAX_SKILL_RANK, addXp, levelCap, masteryEarned, rankLevel, rankPrice, xpToNext, xpToReach } from '../data/progression'
 import { ACTIVE_SLOTS, MAX_PASSIVE_SLOTS, PASSIVE_SLOTS, SKILL_BY_ID, meetsSkill, slotLevel, slotOpenAt, slotsOpenAt, priceOf as skillPriceOf, CLASSES, isPrestige } from '../data/skills'
 import { knowsParents, prestigeDerived, trialPassed } from '../data/prestige'
+import { attrWeights, isUpgrade, itemScore } from '../data/upgrade'
 import { EQUIP_SLOTS, ITEM_BY_ID, noGear, priceOf as itemPriceOf, sellValue, sellable, slotOf, type EquipSlot } from '../data/items'
 import { FORGE_MAX, MAX_FORGE_LEVEL, clampForgeLevel, forgeCost } from '../data/forge'
 import { HERB_CAP, isPlant } from '../data/plants'
@@ -1074,6 +1075,52 @@ export const equipItem = (id: string, into?: EquipSlot): EquipSlot | null => {
   return slot
 }
 
+// ─── Auto-equip (#playtest-weakspots round 2 #9) ─────────────────────────────
+
+/** Set once the hero first reaches the Whispering Woods: from there on, what he wears is his own choice. */
+export const AUTO_EQUIP_OFF_TIP = 'woodsReached'
+/** A piece must beat the worn one by more than this (in `itemScore` points) to be put on by itself: strictly better, not a tie. */
+const AUTO_EQUIP_MARGIN = 0.5
+
+export const autoEquipOn = (): boolean => profile.tips[AUTO_EQUIP_OFF_TIP] !== true
+
+/** The bag holds a piece, not worn, that is better for this build than what it would replace (the bag lesson's reason to show). */
+export const bagHasUpgrade = (): boolean => profile.inv.items.some(id => !equippedIn(id) && isUpgrade(id, profile.inv.equipped, profile.hero.attrs, profile.inv.upgrades))
+
+/**
+ * Put on every piece in the bag that is strictly better for this build than what is worn, until the Woods (#playtest-weakspots
+ * round 2 #9: players found gear and never wore it; the owner's rule: "a dexterity character goes for dexterity gear"). Better is the
+ * bag's own build-weighted score (`data/upgrade.ts`: the attributes the build has put points into count most), by a margin. A weapon
+ * is only swapped for one of the same style (melee, ranged, magic) whose attribute the build weighs at least as much as the worn
+ * one's. Returns the pieces put on.
+ */
+export const autoEquipBetter = (): string[] => {
+  if (!autoEquipOn()) return []
+  const w = attrWeights(profile.hero.attrs)
+  const ups = profile.inv.upgrades
+  const score = (id: string): number => itemScore(ITEM_BY_ID[id]!, w, ups[id] ?? 0)
+  const out: string[] = []
+  for (let guard = 0; guard < EQUIP_SLOTS.length * 2; guard++) {
+    let best: { id: string; slot: EquipSlot; gain: number } | null = null
+    for (const id of profile.inv.items) {
+      const it = ITEM_BY_ID[id]
+      if (!it || equippedIn(id)) continue
+      for (const slot of EQUIP_SLOTS) {
+        if (slotOf(slot) !== it.slot) continue
+        const worn = profile.inv.equipped[slot]
+        const wornIt = worn ? ITEM_BY_ID[worn] : undefined
+        if (it.weapon && wornIt?.weapon && (it.weapon.style !== wornIt.weapon.style || w[it.weapon.scale] < w[wornIt.weapon.scale])) continue
+        const gain = score(id) - (wornIt ? score(worn!) : -Infinity)
+        if (gain > AUTO_EQUIP_MARGIN && (!best || gain > best.gain)) best = { id, slot, gain }
+      }
+    }
+    if (!best) break
+    if (!equipItem(best.id, best.slot)) break
+    out.push(best.id)
+  }
+  return out
+}
+
 export const unequip = (slot: EquipSlot): void => {
   if (!EQUIP_SLOTS.includes(slot)) return
   profile.inv.equipped[slot] = null
@@ -1634,6 +1681,13 @@ export const freeCaptives = (zone: string): void => {
   if (!c) return
   for (const f of [c.flag, c.found, ...(c.also ?? [])]) if (f && !profile.world.flags.includes(f)) profile.world.flags.push(f)
   saveProfile()
+}
+
+/** Flags raised at once, mid-visit, and saved (#269: the King's prisoners freed find the Frostwarden's class on the spot). */
+export const raiseFlags = (flags: readonly string[]): void => {
+  let changed = false
+  for (const f of flags) if (!profile.world.flags.includes(f)) { profile.world.flags.push(f); changed = true }
+  if (changed) saveProfile()
 }
 
 // ─── The ore pouch (roadmap #99) ──────────────────────────────────────────────

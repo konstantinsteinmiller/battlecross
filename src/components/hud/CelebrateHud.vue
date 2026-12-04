@@ -4,7 +4,7 @@
     div.party__bar.party__bar--top(aria-hidden="true")
     div.party__bar.party__bar--bottom(aria-hidden="true")
     Transition(name="party-fade")
-      h2.party__title(v-if="v.title") {{ t(v.kept ? 'celebrate.kept' : 'celebrate.title') }}
+      h2.party__title(v-if="v.title") {{ t(v.ransom ? 'celebrate.ransom' : v.kept ? 'celebrate.kept' : 'celebrate.title') }}
     //- A film that fades from black and to it (the descent).
     div.party__veil(v-if="v.veil > 0.001" :style="{ opacity: v.veil }" aria-hidden="true")
     div.party__skip

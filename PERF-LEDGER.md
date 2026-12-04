@@ -862,6 +862,55 @@ build also reached rung 3 within seconds at ~10 fps). Draws 47-48,
 triangles 69-73 k unchanged. The 1-3 fps phase does not reproduce on
 SwiftShader: the real-device answer is the new `perf_sample` events.
 
+## 2026-12-03: the intro was built after the hero pick in every obfuscated build
+
+Report: a Poki playtester (Mali-G52 MC2, pixel ratio 2.8125, Samsung Internet 29)
+saw 3 fps for the first 5 s of the intro and quit.
+
+Method: production builds with source maps, served privately; headed Chrome
+(real GPU), phone landscape 853 × 384 at 2.8125, touch, `?device=weak`, CPU
+6× from navigation; from the tap on the hero: every frame interval, long
+tasks, GL links / compiles / uploads, fetches, a CPU profile mapped to source
+files. A: the shipped code, B: the fix; interleaved, 3 reps each.
+
+Found: `flow.ts` is obfuscated, and the obfuscator moved its
+`import('./intro/runner')` into its string table, so the bundler never
+rewrote it to the hashed chunk: it shipped as `./intro/runner`, a 404. The
+boot's `prepareIntro` failed and fell back to the opening level, and after
+the pick `runIntro` built the film's whole tundra scene (geometry merges,
+3.4 MB of vertex data, precompile, warm-up) beside the live opening level.
+On a Samsung user agent the film never played at all: it waits for the colour
+check, which only opens over the boot-time intro. The guard test
+(`obfuscatorExcludes.test.ts`) checked only `@/` imports, not relative ones.
+
+Fix: the import moved to `intro/runnerLoader.ts`, on the obfuscator's exclude
+list (as `talkLoader.ts`); the guard now covers relative paths.
+
+| First 6 s after the pick, 6× CPU | A (shipped) | B (fix) |
+| --- | --- | --- |
+| Frames (median of 3 reps) | 78 | 241 |
+| Frame interval p95 | 249 ms | 51 ms |
+| Long-task time | 2744 ms | 454 ms |
+| Worst second | 4 frames | 26 frames |
+| Boot to the hero choice | 11-12 s | 10.8-11 s |
+
+Kept.
+
+Then: the two who ride in and the beast caller's pack built their rigs as each
+appeared (hitches of 0.17-0.29 s). Their templates are now built in
+`prepareIntro`, under the loader. 4.5-10 s after the pick, 3 reps each:
+long-task time 577 → 306 ms (ranges 543-673 vs 284-350), worst frame
+316 → 266 ms, long tasks 3 → 2, boot 10.9 → 10.8 s. Kept.
+
+Left: two hitches of about 0.25 s at 6× CPU in the film's middle, and the
+first second after the pick (the hero's rebuild for the chosen face, the
+pick's pop): not attributed yet. GPU-side cost on a Mali is not visible on
+this rig: the real-device answer is the next Poki playtest's `perf_sample`.
+
+Follow-up, same day: the obfuscator is off in every build (the owner's call).
+`VITE_ENABLE_OBFUSCATION` now only keeps source maps out of a build that sets
+it. The loader stays, and the exclude-list guard test went with the plugin.
+
 ## 2026-12-04: Tripo3D models in a fight, before any exist (#265, crowd probe)
 
 Twenty characters (ten looks, each twice, walking and swinging) in `/3d-lab` under the game's camera (`__lab3d.crowd(20, mode)`,
@@ -907,3 +956,31 @@ texel, mips included, 0.17 MB). `parts3000` leaves the seven parts as seven mesh
 - The merge itself: 3–4 ms a character at 4× CPU (0.6–1.2 ms unthrottled). Do it behind the loader or when gear changes, once
   per look (copies share it), never on a spawn mid-fight.
 - Today's characters in this crowd average about 1.6–1.8 k triangles a body, so even 2,500 is about +40 % triangles.
+
+## 2026-12-04: the film froze for a moment after the hero pick (#272)
+
+Report: "the player lands in the intro and then the screen freezes for 2 seconds".
+
+Method: unminified production builds, served privately; headed Chrome (real GPU, Dawn/Graphite raster), phone landscape
+844 × 390 at DPR 2, touch, CPU 4×; a Chrome trace (renderer AND GPU process) and a CPU profile of the 5 s after the tap on the
+hero; frames counted per 250 ms. A: the shipped code, B: the fix; interleaved, 3 reps each.
+
+Found: not the game's own code (its frames cost about 5-6 ms of script at 4×). The page's first paint of the film's overlay
+(the Skip button above all: its glyph's four stacked drop-shadows, the cel fill; then the speech bubble on its own layer and
+the stick) made the GPU process build Skia's drawing pipelines for them: `RasterDecoderImpl::DoEndRasterCHROMIUM` blocked the
+GPU main thread for 249 + 161 ms (670 ms in all), and the WebGL frames queued behind it. Hiding the Skip button alone halved it.
+Then ~60 ms of the far-scenery upload (`warmStep`, #190), which in the film starts at the tap.
+
+Fix: the overlay's pieces are drawn once at 1 % opacity while the loader is up (`introWarm`, `IntroLayer.vue`), and the loader
+stays until three frames in a row come under 50 ms (cap 3 s); the film's far scenery is uploaded under the loader too
+(`ZoneMode.warmFar`).
+
+| After the pick, 4× CPU | A (shipped) | B (fix) |
+| --- | --- | --- |
+| GPU raster blocking, first 3 s | 672-676 ms (worst block 192-249 ms) | 192-196 ms (worst 96-112 ms; the portrait's own "picked" pop) |
+| Frames in the first 2 s (3 reps) | 82 / 76 / 77 | 98 / 102 / 98 |
+| Worst 250 ms | 0-2 frames | 8-10 frames |
+| Load to the hero choice | 5.8-6.2 s | 6.4-6.6 s |
+
+Kept. The loader is ~0.6 s longer by design (the owner's call: the loader stays until the film can run smoothly). Mali GPU cost
+is not visible on this rig: the next Poki playtest's `perf_sample` and the `intro:shown*` step rows are the real-device answer.

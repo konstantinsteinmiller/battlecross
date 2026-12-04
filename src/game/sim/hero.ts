@@ -7,7 +7,7 @@ import { hasLineOfSight, moveCircle } from './grid'
 import { face, fire, inAttackRange, setGoal, setHeroOnHit, startAttack, stop, stride, walk } from './actors'
 import { applyStatus, cdrOf, cleanse, dealDamage, giveMana, heal, isControlled, attackSpeedOf, removeStatus } from './combat'
 import { FREE_AIM, addHeat } from './heroSkills'
-import { CHEST_REACH, beginOpen, cancelOpen, chestLock } from './interact'
+import { CHEST_NEAR, CHEST_REACH, beginOpen, cancelOpen, chestLock } from './interact'
 import { MINE_REACH, beginMine, committed } from './ores'
 import { heroStats, minionMul, type HeroBuild } from './stats'
 import { notePotion } from './pressure'
@@ -268,11 +268,11 @@ export const castSkill = (sim: Sim, slot: number, aim: { x: number; z: number } 
   const st = slotState(sim, slot)
   const def = st.def
   if (!def || !u.alive || sim.ended === 'defeat' || sim.leaving) return false
-  if (u.noFight) { sim.emit({ t: 'denied', why: 'locked' }); return false }
-  if (st.cd > 0) { sim.emit({ t: 'denied', why: 'cooldown' }); return false }
-  if (st.locked) { sim.emit({ t: 'denied', why: 'locked' }); return false }
-  if (st.noMana) { sim.emit({ t: 'denied', why: 'mana' }); return false }
-  if (def.hpCost && u.hp <= 2) { sim.emit({ t: 'denied', why: 'hp' }); return false }
+  if (u.noFight) { sim.emit({ t: 'denied', why: 'locked', slot }); return false }
+  if (st.cd > 0) { sim.emit({ t: 'denied', why: 'cooldown', slot }); return false }
+  if (st.locked) { sim.emit({ t: 'denied', why: 'locked', slot }); return false }
+  if (st.noMana) { sim.emit({ t: 'denied', why: 'mana', slot }); return false }
+  if (def.hpCost && u.hp <= 2) { sim.emit({ t: 'denied', why: 'hp', slot }); return false }
   if (u.action && u.action.id !== 'attack') return false
 
   let target: Unit | null = null
@@ -284,7 +284,7 @@ export const castSkill = (sim: Sim, slot: number, aim: { x: number; z: number } 
     if (target && target.team !== 1) target = null
     if (!target && !aim) target = sim.nearest(1, u.x, u.z, def.range + 5) ?? null
     if (!target) {
-      if (!aim || !FREE_AIM.has(def.id)) { sim.emit({ t: 'denied', why: 'target' }); return false }
+      if (!aim || !FREE_AIM.has(def.id)) { sim.emit({ t: 'denied', why: 'target', slot }); return false }
       x = aim.x
       z = aim.z
     } else {
@@ -631,7 +631,8 @@ export const stepHero = (sim: Sim, dt: number): void => {
   if (h.order.kind === 'chest') {
     const c = sim.chests[h.order.targetId]
     if (!c || chestLock(sim, c)) { h.order.kind = 'none'; u.anim = 'idle'; return }
-    if (Math.hypot(c.x - u.x, c.z - u.z) <= CHEST_REACH) {
+    const cd = Math.hypot(c.x - u.x, c.z - u.z)
+    if (cd <= CHEST_REACH) {
       h.order.kind = 'none'
       beginOpen(sim, c)
       return
@@ -641,7 +642,14 @@ export const stepHero = (sim: Sim, dt: number): void => {
       u.repathT = 0.5
       setGoal(sim, u, c.sx, c.sz)
     }
-    walk(sim, u, dt)
+    // From any side (#playtest-weakspots round 2 #5): a hero behind a chest, or one whose open side he cannot reach, opens it
+    // from where he stands once he is as near as its prompt offered it; he used to stand there with the prompt up and nothing
+    // happening.
+    if (!walk(sim, u, dt) && cd <= CHEST_NEAR) {
+      h.order.kind = 'none'
+      beginOpen(sim, c)
+      return
+    }
     u.anim = 'walk'
     return
   }

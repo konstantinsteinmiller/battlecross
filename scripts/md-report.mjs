@@ -60,8 +60,10 @@ for (const [dev, label] of [['desktop', 'Desktop'], ['phone', 'Phone portrait'],
   shots.push(`<h2>Screenshots: ${label}</h2><div class="g">${steps.map(s => `<figure><img loading="lazy" src="tf-${dev}/${s.shot}" alt=""><figcaption><b>${s.step}. ${esc(s.key)}</b>${s.goal ? '<br>goal: ' + esc(s.goal) : ''}${s.note ? '<br>' + esc(s.note) : ''}</figcaption></figure>`).join('')}</div>`)
 }
 
+// The page is named after the report's first heading (it was always the tutorial funnel's).
+const pageTitle = (md.match(/^# (.+)$/m)?.[1] ?? 'Report').replace(/[*`]/g, '')
 const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tutorial funnel report</title><style>
+<title>${esc(pageTitle)}</title><style>
 :root{--bg:#fbf7ee;--fg:#2a2118;--mut:#6b5d4a;--line:#e0d3b8;--acc:#9a5b12;--code:#efe5cf}
 @media (prefers-color-scheme:dark){:root{--bg:#1c1812;--fg:#efe6d4;--mut:#b3a58c;--line:#3a3226;--acc:#f2b24a;--code:#2a241b}}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}

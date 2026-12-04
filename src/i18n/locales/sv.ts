@@ -274,6 +274,9 @@ export default {
     bagHintFirst: "Öppna väskan och utrustningen från ditt porträtt!",
     bagHint: 'Öppna väskan och utrustningen från ditt porträtt, precis som i staden!',
     bashStop: 'Stoppa attacken med {skill}!',
+    'kingPrep': "Goblinkungen är nära! Spendera dina egenskapspoäng och sätt på dig din bästa utrustning.",
+    'tapContinue': "Tryck för att fortsätta",
+    'clickContinue': "Klicka för att fortsätta",
     minimap: 'Stadskarta: lärare, handlare, smeder och helare',
     minimapOpen: 'Öppna hela stadskartan',
     groups: '{n} av {total} fiendegrupper besegrade',
@@ -369,11 +372,15 @@ export default {
     chi: 'Chi'
   },
   toast: {
+    'belt': "Elixirbältet påfyllt: {n}",
+    'rout': "Resten flyr!",
     bossJoins: "{boss} ansluter till striden!",
     bossPhase: "{boss} blir vildare! Fas {n}",
     cageLocked: 'Låst. Nyckeln måste finnas någonstans här.',
     cageKey: 'En nyckel! Den måste öppna buren.',
     gateKey: 'En silvernyckel! Den måste öppna porten.',
+    kingKey: "Goblinkungens gyllene nyckel! Den öppnar hans fångars bur.",
+    kingCageLocked: "Låst. Goblinkungen bär nyckeln.",
     ore: 'Brutet: {n} × {ore}',
     mineBusy: 'Inte med fiender i närheten!',
     pressureUp: 'Dina fiender blir vildare {skulls}',
@@ -471,7 +478,8 @@ export default {
       }
     }
   },
-  celebrate: { kept: "Plundringarna är över!",
+  celebrate: {
+    'ransom': "Kungens skatt är din!", kept: "Plundringarna är över!",
     title: 'Grottorna är fria!'
   },
   rebels: {
@@ -482,8 +490,9 @@ export default {
   },
   wanted: { title: "Efterlyst" },
   tricks: { pot: "Kockens gryta läker gänget. Tysta kocken först!", lever: "En spak! Dra i den så rullar stenblocken ner över gänget.", gallery: "Slungare på ställningen, utom räckhåll! Kapa repstolpen så faller de ner." },
-  under: { place: "Undervalvet", hop: "Hoppa", hopStop: "En tunna framför! Hoppa över den!", goal: { corridor: "Följ tunneln och tänd eldskålarna.", ride: "Kliv upp i den främsta vagnen och tryck på Åk!", cart: "Håll i dig! Luta dig åt vänster eller höger för att välja spår vid nästa växel, och hoppa över tunnor och hål.", stash: "Smugglarnas gömställe. Se upp för tryckplattan!", thieves: "Tjuvar! De vill ha tillbaka sitt gömställe. Slå tillbaka dem!", warden: "Borrmullvaden! Undvik borrarna, håll dig ur stenburen och slå när den kommer upp.", done: "Vägen ut är öppen." }, ride: "Åk", toast: { drop: "Burens golv ger vika: en andra lucka!", purse: "Smugglarnas pung: +{gold} guld", out: "Tunneln kommer upp under smedjan i Sunford." } },
-  tusker: { hint: "Locka Tuskers anfall in i en murken pelare!", crash: "Taket störtar ner över kungen!" },
+  under: {
+    'here': "Den är här!", place: "Undervalvet", hop: "Hoppa", hopStop: "En tunna framför! Hoppa över den!", jump: "Hoppa", dynamite: "Dynamit på rälsen! Hoppa!", goal: { corridor: "Följ tunneln och tänd eldskålarna.", ride: "Kliv upp i den främsta vagnen och tryck på Åk!", cart: "Håll i dig! Luta dig åt vänster eller höger för att välja spår vid nästa växel, och hoppa över tunnor och hål.", stash: "Smugglarnas gömställe.", thieves: "Tjuvar! De vill ha tillbaka sitt gömställe. Slå tillbaka dem!", warden: "Borrmullvaden! Undvik borrarna, håll dig ur stenburen och slå när den kommer upp.", done: "Vägen ut är öppen." }, ride: "Åk", toast: { drop: "Burens golv ger vika: en andra lucka!", purse: "Smugglarnas pung: +{gold} guld", out: "Tunneln kommer upp under smedjan i Sunford." } },
+  tusker: { hint: "Locka Tuskers anfall in i en murken pelare!", crash: "Taket störtar ner över kungen!", throne: "Goblinkungens tron: ett stulet vagnssäte på en hög stulet guld, krönt med Tuskers mormors skalle.", throneRuin: "Flisor och mynt: allt som är kvar av Goblinkungens tron." },
   chase: {
     title: "Banditer på vägen!",
     later: "…senare",
@@ -524,13 +533,15 @@ export default {
     over: 'Slår din {item}'
   },
   arenaUnlock: {
-    title: 'Kolosseum upplåst!',
-    body: 'Testa din skicklighet genom att besegra horder av monster.',
+    title: "Två vägar ligger öppna!",
+    body: "Följ berättelsen in i skogen, eller testa din skicklighet mot horder av monster på arenan.",
     go: 'Till Kolosseum',
     woods: 'In i Viskande skogen'
   },
 
   goal: {
+    'smith': "Besök {who} för bättre utrustning",
+    'king': "Besegra Goblinkungen",
     camp: { hollows: "Besegra nästa goblinläger", any: "Besegra nästa fiendeläger" },
     dummy: 'Slå ner övningsdockan',
     clear: 'Rensa {place}',
@@ -4943,6 +4954,7 @@ export default {
       play: 'Jag är med.'
     },
     sunfordSmith: {
+      'helloTunnel': { '1': "Kom du upp genom mitt golv? Då var knackandet alltså inte min blåsbälg.", '2': "Bram. Jag sköter smedjan. Behöver du ett blad, kom till mig." },
       forge: {
         '1': 'Ässjan är het. Akta fingrarna.'
       },
@@ -6349,7 +6361,7 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Plundrare… norrut…" } },
       woodsTrader: { hopOn: { 1: "Banditer, hoppa upp!" }, thanks: { 1: "Du räddade mitt liv, min vagn och min mula! Här, det är allt jag har på mig." } },
-      hero: { follow: { 1: "Följ mig, om ni vill ha hämnd!" }, bags: { 1: "Jag borde kolla i väskorna. Kanske finns det något bättre att utrusta mig med." }, cage: { 1: 'Är det någon som skriker på hjälp?' }, hunt: { 1: 'Någon annan jagar också det odjuret.' }, levelUp: { 1: 'Jag blev starkare!' }, king: { 1: "Goblinkungen måste gömma sig här någonstans!" }, gnomes: { 1: "Kanske kan jag hjälpa några av de upproriska gnomerna." }, introLeave: { 1: "Lämna mig ifred!" }, introHit: { 1: "Aaargh!" } },
+      hero: { follow: { 1: "Följ mig, om ni vill ha hämnd!" }, bags: { 1: "Jag borde kolla i väskorna. Kanske finns det något bättre att utrusta mig med." }, cage: { 1: 'Är det någon som skriker på hjälp?' }, hunt: { 1: 'Någon annan jagar också det odjuret.' }, levelUp: { 1: 'Jag blev starkare!' }, king: { 1: "Goblinkungen måste gömma sig här någonstans!" }, gnomes: { 1: "Gnomer i kedjor? Kanske kan jag befria några av dem." }, introLeave: { 1: "Lämna mig ifred!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Hjälp, någon!' }, clean: { 1: "Inte en skråma! Skrytmåns." }, tally: { 1: "Räknestreck. De har räknat karavaner." }, crown: { 1: "En krona! Så banditerna lyder under Goblinkungen." } },
       sbMasterSoulwarden: { help: { 1: 'Vi blev kidnappade!' }, hit: { 1: "Aj! Se upp för tunnorna!" }, trapdoor: { 1: "En fallucka under en vagn. Så det var så de fångade oss." } },
       sbMasterIronmonk: { help: { 1: 'Monster! Hjälp!' }, cart: { 1: "Håll i dig!" }, hoard: { 1: "Allt de stjäl hamnar här nere." } },
@@ -6488,6 +6500,9 @@ export default {
         },
         return: {
           '1': 'Tusker! En gång till!'
+        },
+        throne: {
+          '1': "Min tron! Tusker, din stora håriga klumpeduns!"
         }
       },
       dragon: {
@@ -7769,6 +7784,7 @@ export default {
     hydraSpawn: 'Hydraavkomma'
   },
   results: {
+    'bossesMore': "{n} till på sidostigarna",
     retryBoss: "Försök med bossen igen",
     trainer: 'Besök en lärare',
     spend: 'Använd poäng ({n})',
@@ -7776,7 +7792,7 @@ export default {
     victory: 'Seger!',
     defeat: 'Besegrad',
     retreat: 'Reträtt',
-    firstClear: 'Första segern!',
+    details: "Detaljer",
     next: 'Nästa: {place}',
     nextTown: 'Nästa: {place}, där lärare och butiker väntar',
     waves: 'Överlevda vågor: {n}',

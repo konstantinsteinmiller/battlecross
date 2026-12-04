@@ -26,8 +26,8 @@ const ALLY_SEEN = 4
 
 export type XrayKind = 'ally' | 'foe'
 
-const pass = (o: { ref: number; write: number; func?: StencilFunc; mask?: number; op?: StencilOp; color?: string; depth?: boolean; offset?: boolean }): MeshBasicMaterial => {
-  const m = new MeshBasicMaterial({ color: o.color ?? '#ffffff', transparent: !!o.color, opacity: o.color ? 0.55 : 1, depthWrite: false, depthTest: !!o.depth, fog: false })
+const pass = (o: { ref: number; write: number; func?: StencilFunc; mask?: number; op?: StencilOp; color?: string; depth?: boolean; offset?: boolean; opacity?: number }): MeshBasicMaterial => {
+  const m = new MeshBasicMaterial({ color: o.color ?? '#ffffff', transparent: !!o.color, opacity: o.color ? (o.opacity ?? 0.55) : 1, depthWrite: false, depthTest: !!o.depth, fog: false })
   m.colorWrite = !!o.color
   m.stencilWrite = true
   m.stencilRef = o.ref
@@ -48,7 +48,8 @@ export class Xray {
     ally: [
       pass({ ref: ALLY_HID, write: ALLY_HID }),
       pass({ ref: ALLY_SEEN, write: ALLY_HID | ALLY_SEEN, depth: true, offset: true }),
-      pass({ ref: ALLY_HID, write: ALLY_HID, func: EqualStencilFunc, mask: ALLY_HID, op: ZeroStencilOp, color: '#ffe27a' })
+      // The hero's own silhouette is the strongest (#playtest-weakspots round 2 #3: at 0.55 it was lost in Tusker's brown hide).
+      pass({ ref: ALLY_HID, write: ALLY_HID, func: EqualStencilFunc, mask: ALLY_HID, op: ZeroStencilOp, color: '#ffe27a', opacity: 0.78 })
     ],
     foe: [
       pass({ ref: FOE_HID, write: FOE_HID }),

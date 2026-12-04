@@ -2,15 +2,14 @@
   FModal.results-modal(:model-value="true" :title="t(`results.${r ? r.outcome : 'victory'}`)" :is-closable="false" surface="parchment" :tone="tone")
     div.results(v-if="r" :class="`results--${r.outcome}`")
       div.results__top
+        //- No place name and no "First clear!" (owner, #results): the player knows where he was, and a first clear tells a first-timer nothing.
         p.results__place(v-if="r.siege" data-siege-result) {{ t('siege.result.tier', { tier: t(`siege.tier.${r.siege.tier}`) }) }}
-        p.results__place(v-else) {{ r.encounter ? t('encounter.result', { place: t(`node.${r.node}.name`) }) : t(`node.${r.node}.name`) }}
         //- The siege (afterplay §8): the waves held, the Marks kept, the Demonglass, the milestones.
         template(v-if="r.siege")
           p.results__first {{ t('siege.result.waves', { n: r.siege.waves, total: SIEGE_WAVES }) }}
           p.results__place {{ t('siege.result.marks', { banked: r.siege.banked, earned: r.siege.earned }) }}
           p.results__place(v-if="r.siege.glass") {{ t('siege.result.glass', { n: r.siege.glass }) }}
           p.results__first(v-for="m in r.siege.milestones" :key="m" data-siege-milestone) {{ t(`siege.milestone.${m}`) }}
-        p.results__first(v-if="r.firstClear") {{ t('results.firstClear') }}
         //- The way on, above the numbers (#178): a landscape phone scrolls the rest away.
         p.results__next(v-if="nextStop" data-next-step)
           GameIcon.results__next-icon(name="forward")
@@ -74,7 +73,17 @@
         p.results__open(v-if="r.unlocked.length") {{ t('results.unlocked', { places: r.unlocked.map(n => t(`node.${n}.name`)).join(', ') }) }}
         p.results__tip(v-if="r.outcome === 'defeat'") {{ t('results.tip') }}
         FButton.results__spend(v-if="profile.hero.points > 0" :label="t('results.spend', { n: profile.hero.points })" type="warning" :size="compact ? 'sm' : 'md'" icon="up" data-spend-points @click="openCharacter")
-      dl.results__stats
+      //- The numbers, folded away until asked for (owner, #results): a player who wants them opens them.
+      button.results__toggle(
+        type="button"
+        :aria-expanded="statsOpen"
+        aria-controls="results-stats"
+        data-stats-toggle
+        @click="statsOpen = !statsOpen"
+      )
+        span {{ t('results.details') }}
+        GameIcon.results__chev(name="down" :class="{ 'is-open': statsOpen }")
+      dl#results-stats.results__stats(v-show="statsOpen")
         div
           dt {{ t('results.xp') }}
           dd.xp +{{ fmt(r.xp) }}
@@ -108,6 +117,8 @@
         div(v-if="r.mastery && r.mastery.bossesTotal" data-mastery-bosses)
           dt {{ t('results.bosses') }}
           dd {{ r.mastery.bosses }} / {{ r.mastery.bossesTotal }}
+            //- The rest stand on the side paths (#playtest-weakspots round 2 #12: "Bosses 1/3" with no word on where the other two were).
+            span.results__more(v-if="r.mastery.bosses < r.mastery.bossesTotal") {{ t('results.bossesMore', { n: r.mastery.bossesTotal - r.mastery.bosses }) }}
         div(v-if="r.mastery" data-mastery)
           dt {{ t('results.mastery') }}
           dd.mastery
@@ -176,6 +187,8 @@ const tone = computed(() => (!r.value || r.value.outcome === 'victory' ? 'gold' 
 const wear = (id: string): void => { sfx(equipItem(id) ? 'uiEquip' : 'denied') }
 /** The find whose enlarged card is open (an index into the loot; -1: none). */
 const inspected = ref(-1)
+/** The numbers row (experience, gold, foes, chests, mastery, time): shut until the player opens it. */
+const statsOpen = ref(false)
 const takePurse = async (): Promise<void> => { if (await triplePurse()) { sfx('coin'); sfx('uiBuy') } }
 </script>
 
@@ -321,6 +334,36 @@ const takePurse = async (): Promise<void> => { if (await triplePurse()) { sfx('c
       display: inline-flex
       align-items: center
       gap: 0.2em
+.results__toggle
+  display: inline-flex
+  align-items: center
+  gap: 0.35em
+  padding: 0.25rem 0.7rem
+  border: 0
+  background: none
+  color: var(--bc-on-soft)
+  font: inherit
+  font-size: clamp(0.72rem, 3vmin, 0.9rem)
+  font-weight: 700
+  cursor: pointer
+  +cel.cell(var(--bc-r-md))
+  &:focus-visible
+    outline: 2px solid var(--bc-on)
+    outline-offset: 2px
+.results__chev
+  width: 1em
+  height: 1em
+  transition: transform 160ms ease
+  &.is-open
+    transform: rotate(180deg)
+@media (prefers-reduced-motion: reduce)
+  .results__chev
+    transition: none
+.results__more
+  display: block
+  font-size: 0.62em
+  font-weight: 600
+  opacity: 0.8
 .results__best
   padding: 0 0.4em
   border-radius: var(--bc-r-md)

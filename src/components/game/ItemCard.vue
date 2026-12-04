@@ -41,7 +41,7 @@
       span.item-card__versus-icon
         ItemIcon(:id="worn.id")
       | {{ t('bag.versus', { item: t(`item.${worn.id}.name`) }) }}
-    p.item-card__from(v-if="showSource") {{ t(`source.${item.drop.src}`, { zone: t(`node.${item.drop.zone}.name`) }) }}
+    p.item-card__from(v-if="showSource && sourceKnown") {{ t(`source.${item.drop.src}`, { zone: t(`node.${item.drop.zone}.name`) }) }}
 </template>
 
 <script setup lang="ts">
@@ -56,7 +56,8 @@ import { useI18n } from 'vue-i18n'
 import { ITEM_BY_ID, TIER_COLOR, setPartner } from '@/game/data/items'
 import { forgedArmor, forgedMods } from '@/game/data/forge'
 import { ATTR_COLOR, type Attr } from '@/game/data/attributes'
-import { heroicRank, upgradeLevel } from '@/game/state/profile'
+import { heroicRank, isNodeOpen, profile, upgradeLevel } from '@/game/state/profile'
+import { NODE_BY_ID, type NodeId } from '@/game/data/zones'
 import { SET_BONUS } from '@/game/data/relics'
 import ItemIcon from '@/components/art/ItemIcon.vue'
 import { compareMods, modLines, signed, type ModCompare } from './modLines'
@@ -74,6 +75,15 @@ const props = withDefaults(defineProps<{
 }>(), { showSource: false, against: null, flat: false, headless: false })
 const { t } = useI18n()
 const item = computed(() => ITEM_BY_ID[props.id])
+/** Where it comes from is said only of a place the hero knows: open on his map or been to (#playtest-weakspots round 2 #12: item text
+ *  named places he had never heard of). Sources that name no place (a smithy, the siege, the colosseum) always show. */
+const NO_PLACE = new Set(['siege', 'smith', 'arena'])
+const sourceKnown = computed(() => {
+  const d = item.value?.drop
+  if (!d) return false
+  if (NO_PLACE.has(d.src) || !NODE_BY_ID[d.zone]) return true
+  return profile.world.cleared.includes(d.zone) || isNodeOpen(d.zone as NodeId)
+})
 const worn = computed(() => (props.against && props.against !== props.id ? ITEM_BY_ID[props.against] : undefined))
 const tint = computed(() => TIER_COLOR[item.value?.tier ?? 1])
 // An owned piece is shown as the smith left it (roadmap #90): its level, and

@@ -307,7 +307,8 @@ describe('a quest decision', () => {
     expect(p.decideQuest('goblinKing', 'ransom')).toBe(false)
 
     expect(f.flow.screen).not.toBe('map')
-    expect(hear()).toEqual(['dlg.quest.goblinKing.slay.say', 'dlg.quest.goblinKing.slay.1', 'dlg.quest.goblinKing.slay.2', 'dlg.quest.goblinKing.slay.3'])
+    // His last word first, then the storyteller's "he falls" (#playtest-weakspots round 2 #12: he spoke after the story had him gone).
+    expect(hear()).toEqual(['dlg.quest.goblinKing.slay.say', 'dlg.quest.goblinKing.slay.3', 'dlg.quest.goblinKing.slay.1', 'dlg.quest.goblinKing.slay.2'])
     expect(f.flow.talk).toBe('')
     expect(f.flow.quest).toBe('')
     if (f.flow.modal === 'arenaUnlock') f.closeArenaUnlock('map')

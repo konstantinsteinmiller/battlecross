@@ -28,6 +28,8 @@ export const BREACH_S = 5
 /** How near (m) the hero stands to a catapult's lever to pull it, and to the ram to take its handles. */
 export const LEVER_REACH = 2.1
 export const RAM_REACH = 2.6
+/** …or this far from the ram's body on any side (its front and flanks: #playtest-weakspots round 2 #2). */
+export const RAM_SIDE_REACH = 1.2
 
 /** A catapult's wind-up (the arm cranks back) and its stone's flight to the tower, seconds. */
 export const CATAPULT_WIND = 1.1

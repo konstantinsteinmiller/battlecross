@@ -18,7 +18,8 @@
       span.zone__level(v-if="!isTown") {{ t('hud.level', { n: hud.zoneLevel }) }}
       //- The colosseum's week (#10): its modifier, always on show.
       span.zone__mod(v-if="hud.zoneKey === 'arena' && hud.arenaMod" data-arena-mod) {{ t(`ladder.mod.${hud.arenaMod}`) }}
-    span.zone__progress(v-if="!isTown" role="img" :aria-label="progressLabel" :class="{ 'is-wave': isArena }")
+    //- (A place with no camps to count, the Undercroft, has no count: it read "0/0", #playtest-weakspots round 2 #1.)
+    span.zone__progress(v-if="!isTown && (isArena || hud.groupsTotal > 0)" role="img" :aria-label="progressLabel" :class="{ 'is-wave': isArena }")
       //- What the count counts (#playtest-weakspots #1): "Goblin camps 0/4".
       span.zone__line
         span.zone__what(v-if="!isArena") {{ campsWord }}

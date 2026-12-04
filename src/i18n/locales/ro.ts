@@ -274,6 +274,9 @@ export default {
     bagHintFirst: "Deschide rucsacul și echipamentul din portretul tău!",
     bagHint: 'Deschide rucsacul și echipamentul din portretul tău, ca în oraș!',
     bashStop: 'Oprește atacul cu {skill}!',
+    'kingPrep': "Regele Goblin e aproape! Cheltuie-ți punctele de atribut și pune-ți cel mai bun echipament.",
+    'tapContinue': "Atinge pentru a continua",
+    'clickContinue': "Dă clic pentru a continua",
     minimap: 'Harta orașului: maeștri, negustori, fierari și vindecători',
     minimapOpen: 'Deschide harta completă a orașului',
     groups: '{n} din {total} grupuri de inamici învinse',
@@ -369,11 +372,15 @@ export default {
     chi: 'Chi'
   },
   toast: {
+    'belt': "Centura de poțiuni reumplută: {n}",
+    'rout': "Ceilalți fug!",
     bossJoins: "{boss} intră în luptă!",
     bossPhase: "{boss} devine mai feroce! Faza {n}",
     cageLocked: 'Încuiat. Cheia trebuie să fie pe undeva pe aici.',
     cageKey: 'O cheie! Trebuie să deschidă cușca.',
     gateKey: 'O cheie de argint! Trebuie să deschidă poarta.',
+    kingKey: "Cheia de aur a Regelui Goblin! Deschide cușca prizonierilor lui.",
+    kingCageLocked: "Încuiată. Cheia o poartă Regele Goblin.",
     ore: 'Ai minat: {n} × {ore}',
     mineBusy: 'Nu cu dușmani prin preajmă!',
     pressureUp: 'Dușmanii tăi devin mai feroce {skulls}',
@@ -471,7 +478,8 @@ export default {
       }
     }
   },
-  celebrate: { kept: "Raidurile s-au terminat!",
+  celebrate: {
+    'ransom': "Comoara regelui e a ta!", kept: "Raidurile s-au terminat!",
     title: 'Peșterile sunt libere!'
   },
   rebels: {
@@ -482,8 +490,9 @@ export default {
   },
   wanted: { title: "Căutat" },
   tricks: { pot: "Oala bucătarului vindecă ceata. Redu mai întâi bucătarul la tăcere!", lever: "O pârghie! Trage-o ca să rostogolești bolovanii peste ceată.", gallery: "Praștieri pe schelă, la distanță! Taie coarda stâlpului ca să cadă." },
-  under: { place: "Cripta", hop: "Sari", hopStop: "Un butoi în față! Sari peste el!", goal: { corridor: "Urmează tunelul și aprinde jarurile.", ride: "Urcă în vagonetul din față și apasă Urcă!", cart: "Ține-te bine! Înclină-te la stânga sau la dreapta ca să alegi linia la următoarea macaz și sari peste butoaie și goluri.", stash: "Ascunzătoarea contrabandiștilor. Atenție la placa de presiune!", thieves: "Hoți! Vor să-și recapete ascunzătoarea. Respinge-i!", warden: "Cârtița burghiu! Ferește-te de burghiele ei, evită cușca de piatră și lovește când iese la suprafață.", done: "Calea afară este deschisă." }, ride: "Urcă", toast: { drop: "Podeaua cuștii cedează: a doua trapă!", purse: "Punga contrabandiștilor: +{gold} aur", out: "Tunelul iese sub fierăria din Sunford." } },
-  tusker: { hint: "Atrage atacul lui Tusker într-un stâlp putred!", crash: "Tavanul se prăbușește peste Rege!" },
+  under: {
+    'here': "E aici!", place: "Cripta", hop: "Sari", hopStop: "Un butoi în față! Sari peste el!", jump: "Sari", dynamite: "Dinamită pe șine! Sari!", goal: { corridor: "Urmează tunelul și aprinde jarurile.", ride: "Urcă în vagonetul din față și apasă Urcă!", cart: "Ține-te bine! Înclină-te la stânga sau la dreapta ca să alegi linia la următoarea macaz și sari peste butoaie și goluri.", stash: "Ascunzătoarea contrabandiștilor.", thieves: "Hoți! Vor să-și recapete ascunzătoarea. Respinge-i!", warden: "Cârtița burghiu! Ferește-te de burghiele ei, evită cușca de piatră și lovește când iese la suprafață.", done: "Calea afară este deschisă." }, ride: "Urcă", toast: { drop: "Podeaua cuștii cedează: a doua trapă!", purse: "Punga contrabandiștilor: +{gold} aur", out: "Tunelul iese sub fierăria din Sunford." } },
+  tusker: { hint: "Atrage atacul lui Tusker într-un stâlp putred!", crash: "Tavanul se prăbușește peste Rege!", throne: "Tronul Regelui Goblin: un scaun de căruță furat pe o grămadă de aur furat, încoronat cu craniul bunicii lui Tusker.", throneRuin: "Așchii și monede: tot ce a rămas din tronul Regelui Goblin." },
   chase: {
     title: "Bandiți pe drum!",
     later: "…mai târziu",
@@ -524,13 +533,15 @@ export default {
     over: 'Mai bun decât {item}'
   },
   arenaUnlock: {
-    title: 'Colosseum deblocat!',
-    body: 'Pune-ți abilitatea la încercare învingând hoarde de monștri.',
+    title: "Două drumuri sunt deschise!",
+    body: "Urmează povestea în pădure sau pune-ți abilitatea la încercare împotriva hoardelor de monștri în arenă.",
     go: 'Către Colosseum',
     woods: 'În Pădurea Șoaptelor'
   },
 
   goal: {
+    'smith': "Vizitează-l pe {who} pentru echipament mai bun",
+    'king': "Învinge-l pe Regele Goblin",
     camp: { hollows: "Învinge următoarea tabără de goblini", any: "Învinge următoarea tabără inamică" },
     dummy: 'Doboară manechinul de antrenament',
     clear: 'Curăță {place}',
@@ -4949,6 +4960,7 @@ export default {
       play: 'Joc și eu.'
     },
     sunfordSmith: {
+      'helloTunnel': { '1': "Ai ieșit prin podeaua mea, da? Deci bătăile alea nu erau de la foale.", '2': "Bram. Eu țin forja. Dacă ai nevoie de o lamă, vino la mine." },
       forge: {
         '1': 'Forja e încinsă. Ai grijă la degete.'
       },
@@ -6391,7 +6403,7 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Jefuitori… spre nord…" } },
       woodsTrader: { hopOn: { 1: "Bandiți, sari sus!" }, thanks: { 1: "Mi-ai salvat viața, căruța și catârul! Poftim, e tot ce am la mine." } },
-      hero: { follow: { 1: "Urmați-mă, dacă vreți răzbunare!" }, bags: { 1: "Ar trebui să mă uit în genți. Poate am ceva mai bun de echipat." }, cage: { 1: 'Strigă cineva după ajutor?' }, hunt: { 1: 'Mai vânează cineva fiara aceea.' }, levelUp: { 1: 'M-am întărit!' }, king: { 1: "Regele Goblinilor trebuie să se ascundă pe aici pe undeva!" }, gnomes: { 1: "Poate pot ajuta câțiva dintre gnomii rebeli." }, introLeave: { 1: "Lasă-mă în pace!" }, introHit: { 1: "Aaargh!" } },
+      hero: { follow: { 1: "Urmați-mă, dacă vreți răzbunare!" }, bags: { 1: "Ar trebui să mă uit în genți. Poate am ceva mai bun de echipat." }, cage: { 1: 'Strigă cineva după ajutor?' }, hunt: { 1: 'Mai vânează cineva fiara aceea.' }, levelUp: { 1: 'M-am întărit!' }, king: { 1: "Regele Goblinilor trebuie să se ascundă pe aici pe undeva!" }, gnomes: { 1: "Gnomi în lanțuri? Poate reușesc să eliberez câțiva." }, introLeave: { 1: "Lasă-mă în pace!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Ajutor, cineva!' }, clean: { 1: "Nici o zgârietură! Fălosule." }, tally: { 1: "Linii de numărat. Au numărat caravane." }, crown: { 1: "O coroană! Deci bandiții ascultă de Regele Goblin." } },
       sbMasterSoulwarden: { help: { 1: 'Am fost răpiți!' }, hit: { 1: "Au! Ai grijă la butoaie!" }, trapdoor: { 1: "O trapă sub o căruță. Deci așa ne-au prins." } },
       sbMasterIronmonk: { help: { 1: 'Monștri! Ajutor!' }, cart: { 1: "Ține-te bine!" }, hoard: { 1: "Tot ce fură ajunge aici, jos." } },
@@ -6530,6 +6542,9 @@ export default {
         },
         return: {
           '1': 'Tusker! Încă o dată!'
+        },
+        throne: {
+          '1': "Tronul meu! Tusker, mare nătâng păros!"
         }
       },
       dragon: {
@@ -7813,6 +7828,7 @@ export default {
     hydraSpawn: 'Odraslă de hidră'
   },
   results: {
+    'bossesMore': "Încă {n} pe cărările laterale",
     retryBoss: "Încearcă iar șeful",
     trainer: 'La un maestru',
     spend: 'Cheltuiește punctele ({n})',
@@ -7820,7 +7836,7 @@ export default {
     victory: 'Victorie!',
     defeat: 'Înfrângere',
     retreat: 'Retragere',
-    firstClear: 'Prima victorie!',
+    details: "Detalii",
     next: 'Urmează: {place}',
     nextTown: 'Urmează: {place}, unde te așteaptă profesori și magazine',
     waves: 'Valuri trecute: {n}',

@@ -252,9 +252,11 @@ const roomy = useMedia('(min-aspect-ratio: 1/1) and (min-height: 34rem)')
 const rows = computed(() => {
   const now = computeStats()
   const id = sel.value
-  // Worn: what taking it off would cost. In the bag: what wearing it would give.
-  const slot = id ? wornSlot.value ?? (canEquip(id) ? slotFor(id) : null) : null
-  const next = slot ? statsWith(slot, wornSlot.value ? null : id) : now
+  // Worn: what it gives, in green (#playtest-weakspots round 2 #9: the cost of taking it off, in red, was the first thing shown after
+  // putting on a better piece). In the bag: what wearing it would give.
+  if (id && wornSlot.value) return statRows(statsWith(wornSlot.value, null), now, roomy.value ? undefined : KEY_STATS)
+  const slot = id && canEquip(id) ? slotFor(id) : null
+  const next = slot ? statsWith(slot, id) : now
   return statRows(now, next, roomy.value ? undefined : KEY_STATS)
 })
 

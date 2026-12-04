@@ -68,9 +68,9 @@ const goalKey = computed(() => (underHud.thieves ? 'thieves' : underHud.station 
   text-align: center;
   box-shadow: 0 2px 0 rgba(0, 0, 0, 0.5);
 }
+/* Aboard: high, under the lane marks, never under the skill bar (#playtest-weakspots round 2 #8). */
 .under__goal.is-low {
-  top: auto;
-  bottom: 6%;
+  top: calc(24% + 54px);
 }
 /* The hop: low on the right, where a thumb rests; at the lesson's stop, in the middle under the train, with its line above it. */
 .under__hop {
@@ -138,7 +138,8 @@ const goalKey = computed(() => (underHud.thieves ? 'thieves' : underHud.station 
   background: var(--bc-gold);
 }
 /* A set piece's line steps back after two seconds (#playtest-weakspots #5). */
+/* Said, then gone (#playtest-weakspots round 2 #8: at 0.4 the line stayed over the play for the whole stretch). */
 @keyframes under-step-back {
-  to { opacity: 0.4; }
+  to { opacity: 0; visibility: hidden; }
 }
 </style>

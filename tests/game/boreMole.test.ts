@@ -9,6 +9,7 @@ import { generateUndercroft, UNDER_LAYOUT, ROOMS } from '@/game/sim/undercroftMa
 import { PEEK, armUndercroft, underTarget } from '@/game/sim/undercroft'
 import { DROP_S } from '@/game/sim/undercroft'
 import { MOLE } from '@/game/data/undercroft'
+import { LAST_STAND } from '@/game/sim/bosses/boreMole'
 import { ENEMY_BY_ID } from '@/game/data/enemies'
 import { isSolidAt, CELL } from '@/game/sim/grid'
 import type { SimEvent } from '@/game/sim/types'
@@ -337,6 +338,26 @@ describe('the way through the dark', () => {
     const hud = await import('node:fs').then(f => f.readFileSync('src/components/hud/UndercroftHud.vue', 'utf8'))
     expect(hud).not.toMatch(/SkipButton|data-under-skip/)
   })
-})
 
-void ({} as Unit)
+  it('at its last 5 % it comes up for the kill: dazed once, and never dives again (#playtest-weakspots round 2 #11)', () => {
+    const { sim, plan, boss } = fight()
+    boss.hp = boss.s.maxHp * LAST_STAND * 0.6
+    boss.boss!.cd.dive = 0
+    boss.boss!.cd.slam = 0
+    const seen: SimEvent[] = []
+    step(sim, plan, 0.2, seen)
+    expect(boss.statuses.some(x => x.id === 'stun')).toBe(true)
+    step(sim, plan, 12, seen)
+    expect(seen.some(e => e.t === 'fx' && e.id === 'hole')).toBe(false)
+    expect(boss.boss!.mode).not.toBe('air')
+  })
+
+  it('the place it comes up in pulses, and says so once', () => {
+    const { sim, plan, boss } = fight()
+    boss.boss!.cd.dive = 0
+    const seen: SimEvent[] = []
+    step(sim, plan, MOLE.dive.under + 1, seen)
+    expect(seen.filter(e => e.t === 'fx' && e.id === 'moleHereSay').length).toBe(1)
+    expect(seen.filter(e => e.t === 'fx' && e.id === 'moleHere').length).toBeGreaterThan(1)
+  })
+})

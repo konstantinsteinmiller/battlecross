@@ -97,12 +97,6 @@
       "painting": "2d28a68f013b",
       "at": "2026-10-18T12:26:32.324Z"
     },
-    "sheet-icons-status-1.jpg": {
-      "sheet": "sheet-icons-status-1",
-      "rev": "3b679b490b8f",
-      "painting": "41cf1cb74be2",
-      "at": "2026-10-18T12:26:33.973Z"
-    },
     "sheet-icons-status-2.jpg": {
       "sheet": "sheet-icons-status-2",
       "rev": "6a52868c9374",
@@ -1104,6 +1098,12 @@
       "rev": "80ca4e9f8b07",
       "painting": "68d05327aded",
       "at": "2026-12-03T01:59:42.468Z"
+    },
+    "sheet-icons-status-1.jpg": {
+      "sheet": "sheet-icons-status-1",
+      "rev": "067f29abe193",
+      "painting": "ecd18a379314",
+      "at": "2026-12-04T16:31:59.665Z"
     }
   }
 }

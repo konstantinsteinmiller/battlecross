@@ -945,6 +945,10 @@ export class Vfx {
     const h = e.unit ? heightOf(e.unit) : 1.2
     if (id.startsWith('cameo:')) { this.cameo(id.slice(6), e, c, h); return }
     switch (id) {
+      case 'moleHere':
+        // The Bore Mole's coming-up place (#playtest-weakspots round 2 #11): a gold ring swelling outward, sent again and again while it is fixed.
+        this.ring(e.x, e.z, (e.r ?? 2.4) * 0.35, e.r ?? 2.4, '#ffd24a', 0.55, 0.09)
+        break
       case 'rootTell': {
         // The treant gathers itself: the ground at its feet trembles, dust lifts along the way the roots will go.
         this.ring(e.x, e.z, 2.2, 0.6, c, e.dur ?? 1.2)

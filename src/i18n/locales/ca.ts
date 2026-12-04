@@ -274,6 +274,9 @@ export default {
     bagHintFirst: "Obre la bossa i l'equipament des del teu retrat!",
     bagHint: "Obre la bossa i l'equipament des del teu retrat, com a la ciutat!",
     bashStop: "Atura l'atac amb {skill}!",
+    'kingPrep': "El Rei Gòblin és a prop! Gasta els teus punts d'atribut i posa't el millor equip.",
+    'tapContinue': "Toca per continuar",
+    'clickContinue': "Fes clic per continuar",
     minimap: 'Mapa del poble: mestres, comerciants, ferrers i curanderes',
     minimapOpen: 'Obre el mapa complet de la vila',
     groups: '{n} de {total} grups enemics derrotats',
@@ -369,11 +372,15 @@ export default {
     chi: 'Chi'
   },
   toast: {
+    'belt': "Cinturó de pocions recarregat: {n}",
+    'rout': "La resta fuig!",
     bossJoins: "{boss} s’uneix a la lluita!",
     bossPhase: "{boss} es torna més ferotge! Fase {n}",
     cageLocked: 'Tancada amb clau. La clau ha de ser en algun lloc d’aquí.',
     cageKey: 'Una clau! Deu obrir la gàbia.',
     gateKey: 'Una clau de plata! Deu obrir la porta.',
+    kingKey: "La clau d’or del Rei Goblin! Obre la gàbia dels seus presoners.",
+    kingCageLocked: "Tancada. La clau la porta el Rei Goblin.",
     ore: 'Extret: {n} × {ore}',
     mineBusy: 'No amb enemics a prop!',
     pressureUp: 'Els teus enemics es tornen més ferotges {skulls}',
@@ -472,7 +479,8 @@ export default {
       }
     }
   },
-  celebrate: { kept: "Les incursions han acabat!",
+  celebrate: {
+    'ransom': "El tresor del rei és teu!", kept: "Les incursions han acabat!",
     title: 'Els Caus són lliures!'
   },
   rebels: {
@@ -483,8 +491,9 @@ export default {
   },
   wanted: { title: "Es busca" },
   tricks: { pot: "L’olla del cuiner cura la colla. Fes callar primer el cuiner!", lever: "Una palanca! Tira-hi per fer rodar els pedrusquets sobre la colla.", gallery: "Fonyadors a la bastida, fora d’abast! Talla la corda del pal per fer-los caure." },
-  under: { place: "La Cripta", hop: "Salta", hopStop: "Un barril al davant! Salta per sobre!", goal: { corridor: "Segueix el túnel i encén els braser.", ride: "Puja al vagó del davant i prem «Pujar»!", cart: "Agafa’t fort! Inclina’t a l’esquerra o a la dreta per triar via a la propera agulla, i salta barrils i buits.", stash: "L'amagatall dels contrabandistes. Compte amb la placa de pressió!", thieves: "Lladres! Volen recuperar el seu amagatall. Rebutja’ls!", warden: "El talp perforador! Esquiva els seus trepants, evita la gàbia de pedra i colpeja quan surti.", done: "La sortida és oberta." }, ride: "Pujar", toast: { drop: "El terra de la gàbia cedeix: una segona trapa!", purse: "La bossa dels contrabandistes: +{gold} d'or", out: "El túnel surt sota la farreria de Sunford." } },
-  tusker: { hint: "Atrau la càrrega de Tusker cap a un pilar podrit!", crash: "El sostre s’enfonsa sobre el Rei!" },
+  under: {
+    'here': "És aquí!", place: "La Cripta", hop: "Salta", hopStop: "Un barril al davant! Salta per sobre!", jump: "Salta", dynamite: "Dinamita a les vies! Salta!", goal: { corridor: "Segueix el túnel i encén els braser.", ride: "Puja al vagó del davant i prem «Pujar»!", cart: "Agafa’t fort! Inclina’t a l’esquerra o a la dreta per triar via a la propera agulla, i salta barrils i buits.", stash: "L'amagatall dels contrabandistes.", thieves: "Lladres! Volen recuperar el seu amagatall. Rebutja’ls!", warden: "El talp perforador! Esquiva els seus trepants, evita la gàbia de pedra i colpeja quan surti.", done: "La sortida és oberta." }, ride: "Pujar", toast: { drop: "El terra de la gàbia cedeix: una segona trapa!", purse: "La bossa dels contrabandistes: +{gold} d'or", out: "El túnel surt sota la farreria de Sunford." } },
+  tusker: { hint: "Atrau la càrrega de Tusker cap a un pilar podrit!", crash: "El sostre s’enfonsa sobre el Rei!", throne: "El tron del Rei Goblin: un seient de carro robat sobre un munt d’or robat, coronat amb la calavera de l’àvia d’en Tusker.", throneRuin: "Estelles i monedes: tot el que queda del tron del Rei Goblin." },
   chase: {
     title: "Bandits al camí!",
     later: "…més tard",
@@ -525,13 +534,15 @@ export default {
     over: 'Supera el teu {item}'
   },
   arenaUnlock: {
-    title: 'Coliseu desbloquejat!',
-    body: 'Posa a prova la teva destresa derrotant hordes de monstres.',
+    title: "Dos camins oberts!",
+    body: "Segueix la història cap al bosc, o posa a prova la teva destresa contra hordes de monstres a l'arena.",
     go: 'Al Coliseu',
     woods: 'Al Bosc dels Murmuris'
   },
 
   goal: {
+    'smith': "Visita {who} per a un equip millor",
+    'king': "Derrota el Rei Gòblin",
     camp: { hollows: "Venç el següent campament de gòblins", any: "Venç el següent campament enemic" },
     dummy: 'Tomba el maniquí d’entrenament',
     clear: 'Neteja {place}',
@@ -4958,6 +4969,7 @@ export default {
       play: 'Reparteix, que jugo.'
     },
     sunfordSmith: {
+      'helloTunnel': { '1': "Has sortit per terra de la meva farga, eh? Doncs aquells cops no eren la manxa.", '2': "Bram. La farga és meva. Si necessites una fulla, vine a mi." },
       forge: {
         '1': 'La farga és calenta. Compte amb els dits.'
       },
@@ -6396,7 +6408,7 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Saquejadors… al nord…" } },
       woodsTrader: { hopOn: { 1: "Bandits, puja!" }, thanks: { 1: "M'has salvat la vida, el carro i la mula! Té, és tot el que porto a sobre." } },
-      hero: { follow: { 1: "Seguiu-me, si voleu venjança!" }, bags: { 1: "Hauria de mirar les bosses. Potser hi ha alguna cosa millor per equipar." }, cage: { 1: 'Algú crida demanant ajuda?' }, hunt: { 1: 'Algú altre també caça aquesta bèstia.' }, levelUp: { 1: "M'he fet més fort!" }, king: { 1: "El Rei Goblin deu estar amagat per aquí!" }, gnomes: { 1: "Potser puc ajudar alguns dels gnoms rebels." }, introLeave: { 1: "Deixa'm en pau!" }, introHit: { 1: "Aaargh!" } },
+      hero: { follow: { 1: "Seguiu-me, si voleu venjança!" }, bags: { 1: "Hauria de mirar les bosses. Potser hi ha alguna cosa millor per equipar." }, cage: { 1: 'Algú crida demanant ajuda?' }, hunt: { 1: 'Algú altre també caça aquesta bèstia.' }, levelUp: { 1: "M'he fet més fort!" }, king: { 1: "El Rei Goblin deu estar amagat per aquí!" }, gnomes: { 1: "Gnoms encadenats? Potser puc alliberar-ne uns quants." }, introLeave: { 1: "Deixa'm en pau!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Ajuda, algú!' }, clean: { 1: "Ni una rascada! Presumit." }, tally: { 1: "Marques de recompte. Han estat comptant caravanes." }, crown: { 1: "Una corona! Així que els bandits obeeixen el Rei Gòblin." } },
       sbMasterSoulwarden: { help: { 1: 'Ens han segrestat!' }, hit: { 1: "Ai! Compte amb els barrils!" }, trapdoor: { 1: "Una trapa sota un carro. Així és com ens van atrapar." } },
       sbMasterIronmonk: { help: { 1: 'Monstres! Ajuda!' }, cart: { 1: "Agafa't fort!" }, hoard: { 1: "Tot el que roben acaba aquí baix." } },
@@ -6535,6 +6547,9 @@ export default {
         },
         return: {
           '1': 'Tusker! Una vegada més!'
+        },
+        throne: {
+          '1': "El meu tron! Tusker, grandàs pelut i maldestre!"
         }
       },
       dragon: {
@@ -7818,6 +7833,7 @@ export default {
     hydraSpawn: 'Cria d\'hidra'
   },
   results: {
+    'bossesMore': "{n} més als camins laterals",
     retryBoss: "Torna a provar el cap",
     trainer: 'Visitar un mestre',
     spend: 'Gastar punts ({n})',
@@ -7825,7 +7841,7 @@ export default {
     victory: 'Victòria!',
     defeat: 'Derrota',
     retreat: 'Retirada',
-    firstClear: 'Primera victòria!',
+    details: "Detalls",
     next: 'Següent: {place}',
     nextTown: 'Següent: {place}, on t’esperen mestres i botigues',
     waves: 'Onades superades: {n}',

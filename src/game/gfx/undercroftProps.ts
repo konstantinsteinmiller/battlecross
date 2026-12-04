@@ -1,4 +1,5 @@
 import { GroundBreaks } from './groundBreak'
+import { BatFlights } from './batFlight'
 import {
   AdditiveBlending, BoxGeometry, DataTexture, DoubleSide, ExtrudeGeometry, Group, LinearFilter, Mesh, MeshBasicMaterial, PlaneGeometry, RGBAFormat, Shape,
   type BufferGeometry, type Scene
@@ -252,42 +253,6 @@ export const wheelGeo = (): BufferGeometry => {
   return g
 }
 
-/** A bat's wing: a scalloped membrane on bony fingers, flat in the x–z plane, root at the origin, tip out along +x. */
-const wingGeo = (): BufferGeometry => {
-  const s = new Shape()
-  s.moveTo(0, 0.05)
-  s.lineTo(0.2, 0.16)
-  s.lineTo(0.5, 0.14)
-  s.lineTo(0.72, 0.06)
-  s.lineTo(0.62, -0.02)
-  s.lineTo(0.55, -0.16)
-  s.lineTo(0.42, -0.04)
-  s.lineTo(0.32, -0.2)
-  s.lineTo(0.2, -0.05)
-  s.lineTo(0.08, -0.14)
-  s.lineTo(0, -0.1)
-  s.closePath()
-  const g = new ExtrudeGeometry(s, { depth: 0.02, bevelEnabled: false, curveSegments: 2 })
-  g.translate(0, 0, -0.01)
-  g.rotateX(Math.PI / 2)
-  g.computeVertexNormals()
-  g.setIndex(Array.from({ length: g.attributes.position!.count }, (_, i) => i))
-  return paint(stripUv(g), '#8a68a8')
-}
-const batBodyGeo = (): BufferGeometry => {
-  const parts: BufferGeometry[] = [
-    P(sph(0.1, 8, 6), '#54405e', [0, 0, 0], [0, 0, 0], [0.9, 0.85, 1.5]),
-    P(sph(0.075, 8, 6), '#54405e', [0, 0.02, 0.17]),
-    P(rbox(0.03, 0.1, 0.03, 0.4, 2, 2), '#54405e', [-0.04, 0.1, 0.17], [0, 0, 0.2]),
-    P(rbox(0.03, 0.1, 0.03, 0.4, 2, 2), '#54405e', [0.04, 0.1, 0.17], [0, 0, -0.2]),
-    P(sph(0.014, 4, 3), '#ff4a4a', [-0.03, 0.04, 0.23]),
-    P(sph(0.014, 4, 3), '#ff4a4a', [0.03, 0.04, 0.23])
-  ]
-  const g = merge(parts)
-  for (const p of parts) p.dispose()
-  return g
-}
-
 /** A soft round pool of light: white in the middle, nothing at the rim (a texture made in code, no DOM). */
 const poolTexture = (): DataTexture => {
   const n = 32
@@ -308,8 +273,6 @@ const poolTexture = (): DataTexture => {
 }
 
 interface Flame { g: Group; tongues: Mesh[]; core: Mesh; pool: Mesh; k: number }
-interface Bat { g: Group; wingL: Mesh; wingR: Mesh; t: number; dur: number; x0: number; z0: number; x1: number; z1: number; yLow: number; ph: number }
-const BAT_POOL = 5
 
 export class UndercroftProps {
   private root = new Group()
@@ -321,7 +284,7 @@ export class UndercroftProps {
   private cars: Group[] = []
   private wheels: Mesh[][] = []
   private links: Mesh[] = []
-  private bats: Bat[] = []
+  private bats: BatFlights | null = null
   private pits: MeshBasicMaterial[] = []
   private pulse = 0
   private roll = 0
@@ -573,52 +536,9 @@ export class UndercroftProps {
         this.root.add(l)
       }
     }
-    // The bats: a few, kept out of sight until a flight is called.
-    const bb = batBodyGeo()
-    const wing = wingGeo()
-    this.geos.push(bb, wing)
-    for (let q = 0; q < BAT_POOL; q++) {
-      const g = new Group()
-      const body = this.mesh(bb)
-      const wingL = new Mesh(wing, celVC())
-      const wingR = new Mesh(wing, celVC())
-      wingL.scale.x = -1
-      wingL.frustumCulled = wingR.frustumCulled = false
-      wingL.position.set(-0.05, 0.02, 0)
-      wingR.position.set(0.05, 0.02, 0)
-      g.add(body, wingL, wingR)
-      g.visible = false
-      this.root.add(g)
-      this.bats.push({ g, wingL, wingR, t: 1, dur: 1, x0: 0, z0: 0, x1: 0, z1: 0, yLow: 1.5, ph: 0 })
-    }
+    // The bats: a few, kept out of sight until a flight is called (`batFlight.ts`, shared with the Hollows' cart run).
+    this.bats = new BatFlights(this.root, this.low, n => this.trauma(n))
     scene.add(this.root)
-  }
-
-  /** A flight of bats: they burst out behind the hero, sweep low across the picture past him and away up the corridor. */
-  private flight(hx: number, hz: number, n: number): void {
-    const count = this.low ? 2 : n === 1 ? 4 : 3
-    let started = 0
-    for (const b of this.bats) {
-      if (started >= count) break
-      if (b.t < b.dur) continue
-      const side = (started + n) % 2 ? 1 : -1
-      b.t = 0
-      b.dur = 1.5 + Math.random() * 0.5
-      b.x0 = hx + side * (6 + Math.random() * 2)
-      b.z0 = hz + 7 + started * 1.4
-      b.x1 = hx - side * (7 + Math.random() * 2)
-      b.z1 = hz - 15 - Math.random() * 4
-      b.yLow = 1.6 + Math.random() * 0.7
-      b.ph = Math.random() * 6
-      b.g.visible = true
-      b.g.scale.setScalar(1.8)
-      started++
-    }
-    if (started) {
-      sfx('batScreech', 0, 0.9)
-      sfx('batFlutter', 0, 0.8)
-      this.trauma(0.3)
-    }
   }
 
   onEvent(e: SimEvent): void {
@@ -653,7 +573,7 @@ export class UndercroftProps {
         this.vfx.ring(e.x, e.z, 0.3, 2.6, '#ffb02a', 0.5)
         break
       case 'bats':
-        this.flight(e.x, e.z, e.n)
+        this.bats?.flight(e.x, e.z, e.n)
         break
       case 'board':
         // He hops over the side into the car.
@@ -826,24 +746,12 @@ export class UndercroftProps {
       if (!this.low && c.speed > 4 && Math.random() < dt * 4) this.sparks(hero.x, hero.z + 0.6, 2)
     }
     if (c.stage !== this.lastStage) { this.lastStage = c.stage; this.clack = 0 }
-    // The bats: a sweep from one side to the other, low past the hero, wings beating, a little weave.
-    for (const b of this.bats) {
-      if (b.t >= b.dur) { b.g.visible = false; continue }
-      b.t += dt
-      const k = Math.min(1, b.t / b.dur)
-      const x = b.x0 + (b.x1 - b.x0) * k + Math.sin(k * 9 + b.ph) * 0.8
-      const z = b.z0 + (b.z1 - b.z0) * k
-      const y = b.yLow + 2.2 * (1 - Math.sin(Math.PI * Math.min(1, k * 1.15))) + Math.sin(k * 14 + b.ph) * 0.25
-      b.g.position.set(x, groundAt(x, z) + y, z)
-      b.g.rotation.set(Math.sin(k * 14 + b.ph) * 0.2, Math.atan2(b.x1 - b.x0, b.z1 - b.z0), Math.sin(k * 9 + b.ph) * 0.35)
-      const flap = Math.sin(this.pulse * 38 + b.ph) * 0.95
-      b.wingR.rotation.z = flap
-      b.wingL.rotation.z = -flap
-    }
+    this.bats?.update(dt)
   }
 
   dispose(): void {
     this.breaks.dispose()
+    this.bats?.dispose()
     this.root.parent?.remove(this.root)
     for (const g of this.geos) g.dispose()
     for (const m of this.pits) m.dispose()

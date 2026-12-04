@@ -168,10 +168,16 @@ describe('the stretched first level', () => {
 })
 
 describe('the rune puzzle pays experience', () => {
-  it('solving it is worth a fifth of the bar to the next level, once', async () => {
+  it('solving it is worth a fifth of the bar to the next level, once (in the Hollows: the first level has none, #273)', async () => {
     const { stepPlates } = await import('@/game/sim/interact')
     const { xpToNext } = await import('@/game/data/progression')
-    const { sim } = start(5, 1)
+    const seed = Array.from({ length: 30 }, (_, k) => k + 1).find(s => generateZone(ZONES.hollows, s).puzzle)!
+    const plan = generateZone(ZONES.hollows, seed)
+    const ref = referenceBuild({ cls: 'aegis', level: 1 })
+    const sim = new Sim({ seed, w: plan.w, h: plan.h, level: 1, difficulty: 1, mode: 'zone', zone: 'hollows' })
+    applyPlan(sim, plan)
+    createHero(sim, { build: ref.build, skills: ref.skills, x: plan.start.x, z: plan.start.z, xpInto: 0, potions: 3 })
+    populateZone(sim, plan, 'hollows', [])
     const p = sim.puzzle!
     const xp0 = sim.hero.xp
     for (const id of p.order) {

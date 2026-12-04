@@ -1,5 +1,6 @@
 <template lang="pug">
-  div.bark(aria-live="polite")
+  //- Under a toast the bubble fades out of the way (one message at a time, #playtest-weakspots round 2 #3): its recording plays on.
+  div.bark(aria-live="polite" :class="{ 'is-quiet': hud.toastUp }")
     SpeechBubble.bark__line(
       v-if="line"
       :key="line.key + line.unit"
@@ -82,6 +83,10 @@ onUnmounted(() => { remove?.(); hud.barkUp = false })
 </script>
 
 <style scoped lang="sass">
+.bark
+  transition: opacity 0.2s
+  &.is-quiet
+    opacity: 0
 .bark
   position: absolute
   inset: 0

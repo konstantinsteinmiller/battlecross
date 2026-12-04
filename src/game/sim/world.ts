@@ -148,6 +148,10 @@ export interface GroupState {
   cleared: boolean
   /** The pack that ends the zone (its boss or elite). */
   finale: boolean
+  /** The finale's boss has stood in it (`stepRout`): once none is left, the rest of the pack flees. */
+  hadBoss?: boolean
+  /** Its pack has been sent running. */
+  routed?: boolean
   boss: string
   /** A side pack off the main chain: it never counts for the win or the HUD's
    *  pips, and it only notices a hero who walks right up to it. */
@@ -302,6 +306,12 @@ export class Sim {
   ores: OreState[] = []
   /** A cage's key lying in the place (`cages.ts`, roadmap #100). */
   cageKey: CageKeyState | null = null
+  /** The Goblin King's golden key to his prisoners' cage (`kingCage.ts`, #269): nowhere (`drop` -1) until he falls. */
+  kingKey: CageKeyState | null = null
+  /** "Rescue the prisoners" tapped in the King's hall: the walk to the key, then the cage (`kingCage.ts`). */
+  kingAuto: { kind: '' | 'move' | 'chest' } | null = null
+  /** The Goblin King's throne in his hall (#270): where it stands, and whether Tusker has smashed it. */
+  throne: { x: number; z: number; broken: boolean; told?: boolean } | null = null
   /** The first visit's palisade gate and the key that opens it (`gate.ts`); null elsewhere. */
   gate: GateState | null = null
   /** The stretched first level's road after the ambush: the purse lying on it and the cart across it (`corridor.ts`). */

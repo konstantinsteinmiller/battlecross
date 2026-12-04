@@ -144,11 +144,11 @@ describe('the lightbox after a purchase', () => {
     for (let i = 0; i < 45; i++) expect(stepWeaponyHint(1 / 30, false)).toBe('')
   })
 
-  it('says to put it on, or from which level it fits', () => {
+  it('says to put it on, at any level: every piece he owns can be worn (#98, #playtest-weakspots round 2 #9)', () => {
     const id = WEAPONY_WARES[0]!
     const lvl = ITEM_BY_ID[id]!.level
     expect(weaponyHint(id, lvl)).toEqual({ key: 'hud.equipHint', args: {} })
-    expect(weaponyHint(id, lvl - 1)).toEqual({ key: 'hud.equipHintLater', args: { level: lvl } })
+    expect(weaponyHint(id, lvl - 1)).toEqual({ key: 'hud.equipHint', args: {} })
     expect(en.hud.equipHintLater).toContain('{level}')
   })
 })

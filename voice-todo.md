@@ -22,7 +22,7 @@ rewrites it, and a test fails when it is stale. Do not edit by hand.
 | sfShadow | 18 | 18 |
 | smalltalkIronhold | 21 | 21 |
 | weaponyLandfill | 6 | 6 |
-| sunfordSmith | 26 | 26 |
+| sunfordSmith | 28 | 28 |
 | sunfordPeddler | 15 | 15 |
 | trainerAegis | 27 | 27 |
 | trainerPyro | 15 | 15 |
@@ -80,7 +80,7 @@ rewrites it, and a test fails when it is stale. Do not edit by hand.
 | sbMasterSoulwarden | 16 | 16 |
 | sbMasterIronmonk | 16 | 16 |
 | sbMasterBard | 14 | 14 |
-| goblinKing | 14 | 14 |
+| goblinKing | 15 | 15 |
 | warlord | 5 | 5 |
 | oracle | 7 | 7 |
 | dragon | 6 | 6 |
@@ -113,7 +113,7 @@ rewrites it, and a test fails when it is stale. Do not edit by hand.
 | caravanGuard | 1 | 1 |
 | woodsTrader | 2 | 2 |
 | heroine | 219 | 219 |
-| **All** | **1651** | **1651** |
+| **All** | **1654** | **1654** |
 
 ## Other languages voiced in full
 
@@ -121,22 +121,22 @@ English and German voice every line. A line with no file there is a silent bubbl
 
 | Language | Voiced | Lines |
 | --- | --- | --- |
-| de | 1651 | 1651 |
+| de | 1654 | 1654 |
 
 ## Other languages: the core lines only
 
-English and German are voiced in full. Every other voiced language ships only the **core**: 406 of 1651 lines (79 of them the girl hero's `__f` twins, limit 406), set in data/voice-core.json by id pattern plus an explicit list. Core: the hero's "Will you teach me?" and goodbye lines, the main quest decisions with their boss monologues (Goblin King, Krag, the Colossus core, the oracle, the dragon, the Arch-Demon's throne), the five endings, the story beats of Elder Mara, Captain Hale, Mayor Brenna, Madam Ash and the exiled Sovereign, the intro, the first visit's road teacher (Nettle) and the camp's thanks, every bark (bosses, the siege, freed captives), the afterplay's story (its beats, Scout Wren, the fort's Hale and Mara, the seal decision and its epilogue) and the Wanderer's greeting. Not core: smalltalk, shops, gamblers, the fair's barkers, trainer and master Q&A, trade and heal chatter. A non-core line is a silent bubble; a test fails when a language folder holds a file outside the core.
+English and German are voiced in full. Every other voiced language ships only the **core**: 407 of 1654 lines (79 of them the girl hero's `__f` twins, limit 407), set in data/voice-core.json by id pattern plus an explicit list. Core: the hero's "Will you teach me?" and goodbye lines, the main quest decisions with their boss monologues (Goblin King, Krag, the Colossus core, the oracle, the dragon, the Arch-Demon's throne), the five endings, the story beats of Elder Mara, Captain Hale, Mayor Brenna, Madam Ash and the exiled Sovereign, the intro, the first visit's road teacher (Nettle) and the camp's thanks, every bark (bosses, the siege, freed captives), the afterplay's story (its beats, Scout Wren, the fort's Hale and Mara, the seal decision and its epilogue) and the Wanderer's greeting. Not core: smalltalk, shops, gamblers, the fair's barkers, trainer and master Q&A, trade and heal chatter. A non-core line is a silent bubble; a test fails when a language folder holds a file outside the core.
 Make them with `voice:gen --engine chatterbox --lang <code>` (then `--retry 2`); `voice:collect` builds jobs for the core lines only.
 Indonesian (id) and Vietnamese (vi) are not voiced: Chatterbox cannot speak them. pt-PT keeps English too.
 
 | Language | Core voiced | Core lines |
 | --- | --- | --- |
-| fr | 404 | 406 |
-| es | 406 | 406 |
-| ru | 406 | 406 |
-| ja | 406 | 406 |
-| pt | 406 | 406 |
-| zh | 406 | 406 |
+| fr | 405 | 407 |
+| es | 407 | 407 |
+| ru | 407 | 407 |
+| ja | 407 | 407 |
+| pt | 407 | 407 |
+| zh | 407 | 407 |
 
 ## Parked takes (decision 2026-10-18)
 
@@ -147,7 +147,7 @@ To widen a language beyond the core, change data/voice-core.json and settle the 
 
 Nothing: every line has its recording.
 
-## Every line (1651)
+## Every line (1654)
 
 | File | Who | Scene | English | EN |
 | --- | --- | --- | --- | --- |
@@ -204,6 +204,8 @@ Nothing: every line has its recording.
 | `dlg.weaponyLandfill.trade.1` | Weapony Landfill (weaponyLandfill) | weaponyLandfill | Take your pick. Forty off, no haggling. | elevenlabs |
 | `dlg.weaponyLandfill.shopBack.1` | Weapony Landfill (weaponyLandfill) | weaponyLandfill | Good choice! Now put it on. It does nothing in your bag. | elevenlabs |
 | `dlg.weaponyLandfill.bye.1` | Weapony Landfill (weaponyLandfill) | weaponyLandfill | Mind the goblins. Most of my stock used to be theirs. | elevenlabs |
+| `dlg.sunfordSmith.helloTunnel.1` | Bram the Smith (sunfordSmith) | sunfordSmith | Came up through my floor, did you? So that knocking wasn't my bellows. | chatterbox |
+| `dlg.sunfordSmith.helloTunnel.2` | Bram the Smith (sunfordSmith) | sunfordSmith | Bram. I keep the forge. If you need a blade, come to me. | chatterbox |
 | `dlg.sunfordSmith.hello.1` | Bram the Smith (sunfordSmith) | sunfordSmith | Haven't seen you before. You're the one who cleared the road? | chatterbox |
 | `dlg.sunfordSmith.hello.2` | Bram the Smith (sunfordSmith) | sunfordSmith | Bram. I keep the forge. If you need a blade, come to me. | chatterbox |
 | `dlg.sunfordSmith.tunnel.1` | Bram the Smith (sunfordSmith) | sunfordSmith | A tunnel under my forge? I thought that knocking was my bellows. | chatterbox |
@@ -1195,9 +1197,9 @@ Nothing: every line has its recording.
 | `dlg.quest.goblinKing.ask.2` | The Goblin King (goblinKing) | quest.goblinKing | My people raid because they are hungry. That is the truth. | chatterbox |
 | `dlg.quest.goblinKing.ask.3` | The Goblin King (goblinKing) | quest.goblinKing | Let us make a deal instead. Your kind and mine. | chatterbox |
 | `dlg.quest.goblinKing.slay.say` | The hero (hero) | quest.goblinKing | No deals. Your raids end here. | chatterbox |
+| `dlg.quest.goblinKing.slay.3` | The Goblin King (goblinKing) | quest.goblinKing | Tell Tusker... he was always the better king. | chatterbox |
 | `dlg.quest.goblinKing.slay.1` | The hero, telling the story (hero) | quest.goblinKing | The Goblin King falls, and the Hollows empty. | chatterbox |
 | `dlg.quest.goblinKing.slay.2` | The hero, telling the story (hero) | quest.goblinKing | Sunford sleeps easier, and the Iron Order hears your name. | chatterbox |
-| `dlg.quest.goblinKing.slay.3` | The Goblin King (goblinKing) | quest.goblinKing | Tell Tusker... he was always the better king. | chatterbox |
 | `dlg.quest.goblinKing.pact.say` | The hero (hero) | quest.goblinKing | Stop the raids and trade with Sunford instead. Swear to it. | chatterbox |
 | `dlg.quest.goblinKing.pact.1` | The Goblin King (goblinKing) | quest.goblinKing | Trade. Yes. I swear it, on my crown. | chatterbox |
 | `dlg.quest.goblinKing.pact.2` | The hero, telling the story (hero) | quest.goblinKing | Goblin traders set up in Sunford's square, selling things no smith there could make. | chatterbox |
@@ -1469,6 +1471,7 @@ Nothing: every line has its recording.
 | `dlg.bark.goblinKing.horn.1` | The Goblin King (goblinKing) | bark.goblinKing | To me, lads! Goblins, to me! | chatterbox |
 | `dlg.bark.goblinKing.dismount.1` | The Goblin King (goblinKing) | bark.goblinKing | Go on, Tusker, run! I'll finish this myself! | chatterbox |
 | `dlg.bark.goblinKing.return.1` | The Goblin King (goblinKing) | bark.goblinKing | Tusker! One more time! | chatterbox |
+| `dlg.bark.goblinKing.throne.1` | The Goblin King (goblinKing) | bark.goblinKing | My throne! Tusker, you great hairy oaf! | chatterbox |
 | `dlg.bark.dragon.takeoff.1` | The Void Dragon (dragon) | bark.dragon | Enough. Let the sky burn you. | chatterbox |
 | `dlg.bark.dragon.flight2.1` | The Void Dragon (dragon) | bark.dragon | I am not finished with you! | chatterbox |
 | `dlg.bark.archDemon.gate.1` | The Arch-Demon (archDemon) | bark.archDemon | The gate is open. No one leaves. | chatterbox |
@@ -1522,7 +1525,7 @@ Nothing: every line has its recording.
 | `dlg.bark.hero.cage.1` | The hero (hero) | bark.hero | Is there somebody screaming for help? | chatterbox |
 | `dlg.bark.hero.hunt.1` | The hero (hero) | bark.hero | Someone else is hunting that beast. | chatterbox |
 | `dlg.bark.hero.king.1` | The hero (hero) | bark.hero | The Goblin King must be hiding here somewhere! | chatterbox |
-| `dlg.bark.hero.gnomes.1` | The hero (hero) | bark.hero | Maybe I can help some of the rebelling gnomes. | chatterbox |
+| `dlg.bark.hero.gnomes.1` | The hero (hero) | bark.hero | Gnomes in chains? Maybe I can set some of them free. | chatterbox |
 | `dlg.bark.hero.levelUp.1` | The hero (hero) | bark.hero | I got stronger! | chatterbox |
 | `dlg.bark.hero.bags.1` | The hero (hero) | bark.hero | I should check my bags. Maybe there is something better to equip. | chatterbox |
 | `dlg.bark.hero.follow.1` | The hero (hero) | bark.hero | Follow me, if you want revenge! | chatterbox |
@@ -1778,7 +1781,7 @@ Nothing: every line has its recording.
 | `dlg.bark.hero.cage.1__f` | The girl hero (heroine) | bark.hero | Is there somebody screaming for help? | chatterbox |
 | `dlg.bark.hero.hunt.1__f` | The girl hero (heroine) | bark.hero | Someone else is hunting that beast. | chatterbox |
 | `dlg.bark.hero.king.1__f` | The girl hero (heroine) | bark.hero | The Goblin King must be hiding here somewhere! | chatterbox |
-| `dlg.bark.hero.gnomes.1__f` | The girl hero (heroine) | bark.hero | Maybe I can help some of the rebelling gnomes. | chatterbox |
+| `dlg.bark.hero.gnomes.1__f` | The girl hero (heroine) | bark.hero | Gnomes in chains? Maybe I can set some of them free. | chatterbox |
 | `dlg.bark.hero.levelUp.1__f` | The girl hero (heroine) | bark.hero | I got stronger! | chatterbox |
 | `dlg.bark.hero.bags.1__f` | The girl hero (heroine) | bark.hero | I should check my bags. Maybe there is something better to equip. | chatterbox |
 | `dlg.bark.hero.follow.1__f` | The girl hero (heroine) | bark.hero | Follow me, if you want revenge! | chatterbox |

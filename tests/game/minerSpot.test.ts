@@ -9,7 +9,8 @@ describe('the first level\'s ore rock', () => {
     const seeds = Array.from({ length: 30 }, (_, i) => 100 + i * 37)
     for (const seed of seeds) {
       const plan = generateZone(ZONES.plains, seed, { tutorial: true, openingPack: OPENING.pack })
-      const hint = plan.puzzle?.hint
+      // Where the rune stone stood (#273: the puzzle is gone, its place kept).
+      const hint = plan.puzzle?.hint ?? plan.stoneSpot
       const ore = plan.ores[0]
       expect(ore, `seed ${seed}`).toBeTruthy()
       if (!hint || !ore) continue

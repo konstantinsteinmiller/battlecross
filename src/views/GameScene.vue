@@ -1,7 +1,7 @@
 <template lang="pug">
   div.scene-root
     div.canvas-host(ref="canvasHost")
-    div.input-surface(v-show="(!introOn || introPlayable) && (flow.screen === 'zone' || flow.screen === 'town')" ref="surface")
+    div.input-surface(v-show="(!introOn || introPlayable || introOver) && (flow.screen === 'zone' || flow.screen === 'town')" ref="surface")
     GameHud(v-if="!introOn && !introBoot && (flow.screen === 'zone' || flow.screen === 'town')" @options="optionsOpen = true")
     WorldMap(v-if="flow.screen === 'map'" @options="optionsOpen = true")
     //- A conversation: bubbles over the running scene, never a window.
@@ -17,7 +17,7 @@
     //- A new save picks the boy or the girl hero over the opening fight.
     HeroChoice(v-if="!introOn" @done="onHeroPicked")
     //- The intro (#130): its own chunk, mounted only while it plays.
-    IntroLayer(v-if="introOn || introBoot")
+    IntroLayer(v-if="introOn || introBoot || introWarm")
     //- Debug only (the debug flag or `?perfhud=1`): what a playtest reports (#Perf1-3).
     div.perf-detail(v-if="perfLines.length")
       div(v-for="l in perfLines" :key="l") {{ l }}
@@ -26,6 +26,7 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, watch } from 'vue'
 import { app } from '@/game/engine/app'
+import { noteStep } from '@/game/playStats'
 import { attachInput, consumeEdges } from '@/game/engine/input'
 import { loadKeyboardLayout } from '@/game/engine/keyLabels'
 import { input, adoptBootMode, currentZone } from '@/game/boot'
@@ -43,6 +44,7 @@ import { afterPaint, yieldToBrowser } from '@/game/engine/slicer'
 import { toggleGameMute } from '@/use/useGameMute'
 import { registerGameCheats } from '@/game/cheats'
 import { installCheatWord } from '@/use/useCheatWord'
+import { installAutopilotDoor } from '@/use/useAutopilotDoor'
 import { PREVIEW_ON } from '@/game/previewFlags'
 import GameHud from '@/components/hud/GameHud.vue'
 import { SCREEN_CHUNKS, queueScreens } from '@/components/screens/chunks'
@@ -60,7 +62,7 @@ import LessonLayer from '@/components/onboarding/LessonLayer.vue'
 import HeroChoice from '@/components/screens/hero/HeroChoice.vue'
 import { recallHere } from '@/game/coach/onboarding'
 import { useHudScale } from '@/use/useHudScale'
-import { INTRO_ENABLED, INTRO_TIP, introBoot, introPlayable, introPlaying } from '@/game/intro/state'
+import { INTRO_ENABLED, INTRO_TIP, introBoot, introOver, introPlayable, introPlaying, introWarm } from '@/game/intro/state'
 import { whenSamsungCheckAnswered } from '@/use/useSamsungFix'
 import { whenForcedDarkGuardClear } from '@/use/useForcedDarkModeGuard'
 
@@ -81,6 +83,7 @@ const IntroLayer = defineAsyncComponent(() => import('@/components/screens/intro
  */
 registerGameCheats()
 let removeCheatWord: (() => void) | null = null
+let removeAutopilotDoor: (() => void) | null = null
 // `--hud-s`: the HUD's sizes shrink on a very small viewport (see the composable).
 useHudScale()
 
@@ -128,6 +131,7 @@ const playIntro = async (next: Parameters<typeof app.setMode>[0] = null): Promis
  * plays, over the opening fight held still behind it; a save that has seen it (or a build without it) just plays on.
  */
 const onHeroPicked = (): void => {
+  noteStep('pick', 'intro')
   if (INTRO_ENABLED && !PREVIEW_ON && profile.tips[INTRO_TIP] !== true) void playIntro()
 }
 /** "Watch the intro" in the options: over the place the player is in, which waits behind it. */
@@ -178,6 +182,7 @@ onMounted(async () => {
   app.setSuspended(isGamePaused.value)
   window.addEventListener('keydown', onKey)
   removeCheatWord = installCheatWord()
+  removeAutopilotDoor = installAutopilotDoor()
   if (import.meta.env.DEV) {
     // Probe hooks for browser checks. Folds away in production.
     ;(window as unknown as Record<string, unknown>).__game = { app, input, flow, hud, profile, travel, openMap, zone: currentZone, coach, talk, talkTo, visitHiddenTrainer }
@@ -285,6 +290,7 @@ onUnmounted(() => {
   detachInput?.()
   window.removeEventListener('keydown', onKey)
   removeCheatWord?.()
+  removeAutopilotDoor?.()
   app.setWanted(false)
   app.detach()
 })

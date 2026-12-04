@@ -20,6 +20,7 @@ import { populateOres } from './ores'
 import { populateCage } from './cages'
 import { populateRebels } from './rebels'
 import { populateCamp } from './camp'
+import { populateKingCage } from './kingCage'
 import { populateFallen } from './fallen'
 import { populateDig } from './digging'
 import { populateRoadStory } from './roadStory'
@@ -67,6 +68,8 @@ const ladderPurse = (sim: Sim, full: boolean): number => Math.round((20 + sim.le
 import { layTricks } from './tricks'
 import { armRide } from './hollowsRide'
 import { rollMimics } from './mimic'
+import { applyStatus } from './combat'
+import { despawn } from './bosses/kit'
 
 export const applyPlan = (sim: Sim, plan: ZonePlan): void => {
   sim.arenaCx = (plan.w / 2) * CELL
@@ -115,6 +118,8 @@ export const populateZone = (sim: Sim, plan: ZonePlan, zone: ZoneId, owned: Iter
   // The first visit's camp holds the teachers (#156); elsewhere a cage holds its captive.
   if (plan.camp) populateCamp(sim, plan.camp, plan.cageKey)
   else populateCage(sim, plan.cageKey, plan.start)
+  // The Goblin King's prisoners (#269): after the place's own cage, which starts the list afresh.
+  populateKingCage(sim, plan.kingKey)
   // The Hollows' chain gang (#205), while the King lives.
   populateRebels(sim, plan.rebels)
   // The first visit's palisade gate and its key (`gate.ts`).
@@ -395,6 +400,7 @@ export const stepDirector = (sim: Sim, plan: ZonePlan, dt: number): void => {
   counts.length = sim.groups.length
   counts.fill(0)
   for (const u of sim.units) if (u.alive && u.team === 1 && u.group >= 0 && u.group < SIDE_GROUP) counts[u.group]!++
+  stepRout(sim, dt)
   clearSideGroups(sim)
   stepAmbush(sim)
   for (const g of sim.groups) {
@@ -404,6 +410,38 @@ export const stepDirector = (sim: Sim, plan: ZonePlan, dt: number): void => {
     sim.groupsDone++
     sim.emit({ t: 'groupDone', done: sim.groupsDone, total: sim.groups.length })
     if (g.finale && !sim.caravan) win(sim, plan)
+  }
+}
+
+/** Seconds a routed foe runs before it is gone (#playtest-weakspots round 2 #4). */
+export const ROUT_S = 1.2
+
+/**
+ * The finale's boss is down: the rest of its pack flees (#playtest-weakspots round 2 #4). The King's goblins and slingers are
+ * summoned into his own pack, and a slinger kiting off screen used to keep the hall unwon after the King fell, with nothing on
+ * screen to say why. Now they run from the hero and are gone a moment later, so the place is won and the way out opens.
+ */
+const stepRout = (sim: Sim, dt: number): void => {
+  for (const g of sim.groups) {
+    if (!g.finale || g.cleared) continue
+    let bosses = 0
+    for (const u of sim.units) if (u.alive && u.team === 1 && u.group === g.id && u.rank === 'boss') bosses++
+    if (bosses > 0) { g.hadBoss = true; continue }
+    if (!g.hadBoss || g.routed) continue
+    g.routed = true
+    let n = 0
+    for (const u of sim.units) {
+      if (!u.alive || u.team !== 1 || u.group !== g.id) continue
+      u.routT = ROUT_S
+      applyStatus(sim, u, 'fear', ROUT_S + 1, 1, sim.hero.unit)
+      n++
+    }
+    if (n > 0) sim.emit({ t: 'rout', n, x: sim.hero.unit.x, z: sim.hero.unit.z })
+  }
+  for (const u of sim.units) {
+    if (u.routT === undefined || !u.alive) continue
+    u.routT -= dt
+    if (u.routT <= 0) { u.routT = undefined; despawn(sim, u) }
   }
 }
 

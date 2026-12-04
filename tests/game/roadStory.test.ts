@@ -163,7 +163,21 @@ describe('Bram hears the tunnel', () => {
     expect(k).toBeLessThan(ids.indexOf('kingDead'))
     const b = bram.greet[k]!
     expect(b.when?.flags).toEqual([UNDER_FLAG])
-    expect(b.when?.unsaid).toEqual(['tunnel'])
+    // Not again after the greeting that met him coming up through the floor.
+    expect(b.when?.unsaid).toEqual(['tunnel', 'helloTunnel'])
     expect((en as Record<string, any>).dlg.sunfordSmith.tunnel['1']).toMatch(/tunnel/i)
+  })
+
+  it('met first coming up through his floor, he does not greet the hero as a stranger from the road (#playtest-weakspots round 2 #12)', () => {
+    const bram = SUNFORD_TALK.find(c => c.id === 'sunfordSmith')!
+    const ids = bram.greet.map(b => b.id)
+    const k = ids.indexOf('helloTunnel')
+    expect(k).toBeGreaterThanOrEqual(0)
+    expect(k).toBeLessThan(ids.indexOf('hello'))
+    const b = bram.greet[k]!
+    expect(b.when?.met).toBe(false)
+    expect(b.when?.flags).toEqual([UNDER_FLAG])
+    expect(b.when?.unsaid).toEqual(['helloTunnel'])
+    expect((en as Record<string, any>).dlg.sunfordSmith.helloTunnel['1']).toMatch(/floor/i)
   })
 })

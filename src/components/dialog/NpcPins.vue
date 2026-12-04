@@ -1,5 +1,6 @@
 <template lang="pug">
-  div.pins(v-show="!flow.talk && !flow.modal")
+  //- (In a fight the pins step aside: #playtest-weakspots round 2 #8.)
+  div.pins(v-show="!flow.talk && !flow.modal && !hud.foesNear")
     div.pin(
       v-for="p in pins"
       :key="p.id"

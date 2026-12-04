@@ -3,7 +3,7 @@
   "full": [
     "de"
   ],
-  "max": 406,
+  "max": 407,
   "patterns": [
     "^dlg\\.quest\\.",
     "^ending\\.(order|syndicate|circle|free|unbound)\\.text$",

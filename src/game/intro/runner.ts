@@ -16,6 +16,8 @@ import { CELL } from '../sim/grid'
 import { K_BLOCK, K_GROUND } from '../sim/zoneFeatures'
 import type { ZonePlan } from '../sim/zoneGen'
 import { heroLook, LOOKS } from '../gfx/rigs/looks'
+import { prewarmKinds } from '../gfx/rigs'
+import { createSlicer } from '../engine/slicer'
 import type { Look } from '../gfx/rigs/humanoid'
 import { stopSpeech } from '../audio/speech'
 import { setZoneFog } from '../gfx/terrain'
@@ -23,10 +25,11 @@ import { trackForTheme } from '../audio/themes'
 import { setMusicTrack, startGameMusic, startIntroMusic, stopIntroMusic } from '@/use/useSound'
 import { INTRO_FIGHT_AT } from '../audio/songs'
 import { isGamePaused } from '@/use/useGamePause'
-import { INTRO_TIP, introBoot, introPlayable, introWake } from './state'
+import { INTRO_TIP, introBoot, introOver, introPlayable, introWake, warmIntroOverlay } from './state'
 import { setSfxGate, sfx } from '../audio/sfx'
 import { QUIET } from '../audio/bossSounds'
 import { buildFirstLevel, enterFirstLevel, startFirstLevel } from '../flow'
+import { noteStep } from '../playStats'
 import {
   BUILD_CAP_S, INTRO_ACTS, INTRO_BEAST, INTRO_DRAGON, INTRO_FOE_LEVEL, INTRO_LENGTH, INTRO_MAGE, INTRO_PACK, INTRO_SEED, INTRO_ZONE,
   ENTRY_AT, ENTRY_S, FIREBALLS, FIREBALL_FLIGHT, INTRO_BARKS, INTRO_ZOOMS, LABEL_AT, NO_SKIP_AT, PRE_S, SCENE_AT, createIntroClock, labelAt, veilAt, type IntroAct
@@ -131,6 +134,8 @@ const build = async (): Promise<ZoneMode> => {
   m.banksRun = false
   await precompile(m)
   await m.warmUp(async () => {})
+  // Its far scenery too (#272): in a game scene it is uploaded a little each frame, in the film that was its first seconds.
+  await m.warmFar(createSlicer(12))
   return m
 }
 
@@ -405,10 +410,7 @@ const play = (m: ZoneMode, c: Cast, t: number, act: IntroAct, who: 'beast' | 'ma
       // The pack, thrown in: three wolves, a bear and a hawk run at the drake and bite.
       pose(c.beast, 'wildHunt', d)
       shake(0.25)
-      const pack: Array<[string, number, number]> = [
-        ['packWolf', -1.6, -1.2], ['packWolf', 0.6, -2.2], ['packWolf', -3, -0.2], ['packBear', 1.8, -0.8], ['packHawk', 0, -1.6]
-      ]
-      for (const [kind, dx, dz] of pack) {
+      for (const [kind, dx, dz] of PACK) {
         const mn = spawnMinion(sim, kind, c.beast.x + dx, c.beast.z + dz, 12, false)
         if (!mn) continue
         mn.s.maxHp *= 200
@@ -624,12 +626,24 @@ const stepDrag = (c: Cast, t: number, dt: number): void => {
   h.facing = Math.atan2(-g.dir.x, -g.dir.z)
 }
 
+/** The beast caller's pack, thrown in by `summon`: three wolves, a bear and a hawk, where each starts round her. */
+const PACK: ReadonlyArray<readonly [string, number, number]> = [
+  ['packWolf', -1.6, -1.2], ['packWolf', 0.6, -2.2], ['packWolf', -3, -0.2], ['packBear', 1.8, -0.8], ['packHawk', 0, -1.6]
+]
+
 /** Build and stage the film's scene now (the boot's first mode); `runIntro` takes it. */
 export const prepareIntro = async (onProgress: (p01: number) => void = () => {}): Promise<ZoneMode> => {
   onProgress(0.05)
   const m = await build()
   const cast = stage(m)
   if (!cast) { m.dispose(); throw new Error('the intro scene could not be staged') }
+  // The two who ride in and the pack are otherwise built mid-film, as each appears: their rigs are made here, under the loader
+  // (PERF-LEDGER 2026-12-03: the film's long-task time as they come in, 577 → 306 ms at 6× CPU; the load unchanged).
+  const slice = createSlicer(12)
+  for (const job of prewarmKinds(['introMage', 'introBeast', ...new Set(PACK.map(p => p[0]))])) { job(); await slice() }
+  onProgress(0.96)
+  // The film's overlay is drawn once under the loader, and the loader stays until frames are steady again (#272).
+  await warmIntroOverlay()
   onProgress(1)
   prepared = { mode: m, cast }
   return m
@@ -680,6 +694,7 @@ export const runIntro = (next: GameMode | null = null): Promise<void> => new Pro
   let shown = !!pre
   const boot = !!pre
   introBoot.value = false
+  introOver.value = false
   bootRun = boot
   building = null
   setSfxGate(soundGate())
@@ -697,6 +712,9 @@ export const runIntro = (next: GameMode | null = null): Promise<void> => new Pro
   const finish = (): void => {
     if (over) return
     over = true
+    // The play stats' beat (#Event-Analysis): the film watched to its end, or skipped.
+    noteStep(clock.done ? 'done' : 'skipped', 'intro')
+    introOver.value = true
     end = null
     if (boot) introWake.pending = true
     introPlayable.value = false
@@ -778,8 +796,8 @@ export const runIntro = (next: GameMode | null = null): Promise<void> => new Pro
     const dt = isGamePaused.value ? 0 : real
     wall += dt
     const m = mode
-    if (!shown && m && clock.t >= SCENE_AT) show(m)
-    if (!shown && wall > BUILD_CAP_S) { finish(); return }
+    if (!shown && m && clock.t >= SCENE_AT) { show(m); noteStep(wall < 3 ? 'shown' : wall < 6 ? 'shown-late' : 'shown-slow', 'intro') }
+    if (!shown && wall > BUILD_CAP_S) { noteStep('no-build', 'intro'); finish(); return }
     const t = clock.tick(dt, shown)
     introView.t = t
     introView.canSkip = t < NO_SKIP_AT
@@ -814,7 +832,7 @@ export const runIntro = (next: GameMode | null = null): Promise<void> => new Pro
       // "Prologue" comes up on the black with the chapters' chime (`ChapterCard.vue` plays the same one for the others).
       if (!chimed && t >= LABEL_AT) { chimed = true; sfx('chapter') }
       // The player's part is over: the stick goes with it (#playtest-weakspots #3: never drawn over a film it cannot steer).
-      if (t >= PRE_S && introPlayable.value) introPlayable.value = false
+      if (t >= PRE_S && introPlayable.value) { introPlayable.value = false; noteStep('film', 'intro') }
       // What they say: the hero's cries, then the beast caller's two lines once he has landed.
       while (bark < INTRO_BARKS.length && t >= INTRO_BARKS[bark]!.at) {
         const b = INTRO_BARKS[bark++]!

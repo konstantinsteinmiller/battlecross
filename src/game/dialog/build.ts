@@ -132,6 +132,8 @@ export interface DecisionSpec {
   ask: string
   /** What follows each choice, one letter per line (default: the storyteller, once). */
   results?: Record<string, string>
+  /** The order the numbered lines of a choice's ending are said in (1-based; default 1, 2, 3 …): their ids and texts stay. */
+  order?: Record<string, readonly number[]>
 }
 
 /**
@@ -140,6 +142,8 @@ export interface DecisionSpec {
  * Everything that is a RULE (who may pick what, what it changes) is read from
  * the quest table, so the two cannot disagree.
  */
+const ordered = (ls: LineDef[], order: readonly number[] | undefined): LineDef[] => (order ? order.map(n => ls[n - 1]!) : ls)
+
 export const decision = (quest: QuestDef, spec: DecisionSpec): ConversationDef => {
   const id = `quest.${quest.id}`
   const p = `dlg.${id}`
@@ -150,7 +154,7 @@ export const decision = (quest: QuestDef, spec: DecisionSpec): ConversationDef =
     once: true,
     icon: 'decision',
     tone: c.tone,
-    replies: [{ id: c.id, lines: linesOf(`${p}.${c.id}`, spec.results?.[c.id] ?? 'x', spec.mood, undefined) }],
+    replies: [{ id: c.id, lines: ordered(linesOf(`${p}.${c.id}`, spec.results?.[c.id] ?? 'x', spec.mood, undefined), spec.order?.[c.id]) }],
     effects: [{ t: 'decide', quest: quest.id, choice: c.id }],
     end: true,
     note: c.gold ? { key: 'quest.gold', params: { n: c.gold } } : undefined

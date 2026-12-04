@@ -228,6 +228,9 @@ export default {
     'bagHintFirst': "Open your bag and loadout from your portrait!",
     'bagHint': 'Open your bag and loadout from your portrait, just like in town!',
     'bashStop': 'Stun the attack with {skill}!',
+    'kingPrep': "The Goblin King is near! Spend your stat points and put on your best gear.",
+    'tapContinue': "Tap to continue",
+    'clickContinue': "Click to continue",
     'minimap': 'Town map: teachers, traders, smiths and healers',
     'minimapOpen': 'Open the full town map',
     'elixir': '{name} ({n} left)',
@@ -329,12 +332,16 @@ export default {
     'elixirShadow': 'Thirsting Blade'
   },
   'toast': {
+    'belt': "Potion belt refilled: {n}",
+    'rout': "The rest of them flee!",
     'bossJoins': "{boss} joins the fight!",
     'bossPhase': "{boss} grows fiercer! Phase {n}",
     'item': 'Found: {item}',
     'herb': 'Picked: {plant}',
     'cageKey': 'A key! It must open the cage.',
     'gateKey': 'A silver key! It must open the gate.',
+    'kingKey': "The Goblin King's golden key! It opens his prisoners' cage.",
+    'kingCageLocked': "Locked. The Goblin King carries its key.",
     'cageLocked': 'Locked. The key must be somewhere in this place.',
     'ore': 'Mined: {n} × {ore}',
     'mineBusy': 'Not with enemies about!',
@@ -437,7 +444,8 @@ export default {
       }
     }
   },
-  'celebrate': { 'kept': "The raids are over!",
+  'celebrate': {
+    'ransom': "The King's treasure is yours!", 'kept': "The raids are over!",
     'title': 'The Hollows are free!'
   },
   'rebels': {
@@ -448,8 +456,9 @@ export default {
   },
   'wanted': { 'title': "Wanted" },
   'tricks': { 'pot': "The cook's stew pot mends the pack. Silence the cook first!", 'lever': "A lever! Pull it to roll the boulders onto the pack.", 'gallery': "Slingers on the scaffold, out of reach! Cut its rope post to bring them down." },
-  'under': { 'place': "The Undercroft", 'hop': "Hop", 'hopStop': "A barrel ahead! Hop over it!", 'goal': { 'corridor': "Follow the tunnel and light the braziers.", 'ride': "Climb into the front cart and press Ride!", 'cart': "Hold on! Lean left or right to pick a track at the next switch, and hop over barrels and gaps.", 'stash': "The smugglers' stash. Mind the pressure plate!", 'thieves': "Thieves! They want their stash back. Fight them off!", 'warden': "The Bore Mole! Dodge its drills, stay out of the stone cage, and strike when it comes up.", 'done': "The way out is open." }, 'ride': "Ride", 'toast': { 'drop': "The cage's floor gives way: a second trapdoor!", 'purse': "The smugglers' purse: +{gold} gold", 'out': "The tunnel comes out under the smithy in Sunford." } },
-  'tusker': { 'hint': "Lure Tusker's charge into a rotten pillar!", 'crash': "The roof falls on the King!" },
+  'under': {
+    'here': "It's here!", 'place': "The Undercroft", 'hop': "Hop", 'hopStop': "A barrel ahead! Hop over it!", 'jump': "Jump", 'dynamite': "Dynamite on the rails! Jump!", 'goal': { 'corridor': "Follow the tunnel and light the braziers.", 'ride': "Climb into the front cart and press Ride!", 'cart': "Hold on! Lean left or right to pick a track at the next switch, and hop over barrels and gaps.", 'stash': "The smugglers' stash.", 'thieves': "Thieves! They want their stash back. Fight them off!", 'warden': "The Bore Mole! Dodge its drills, stay out of the stone cage, and strike when it comes up.", 'done': "The way out is open." }, 'ride': "Ride", 'toast': { 'drop': "The cage's floor gives way: a second trapdoor!", 'purse': "The smugglers' purse: +{gold} gold", 'out': "The tunnel comes out under the smithy in Sunford." } },
+  'tusker': { 'hint': "Lure Tusker's charge into a rotten pillar!", 'crash': "The roof falls on the King!", 'throne': "The Goblin King's throne: a stolen wagon seat on a heap of stolen gold, crowned with the skull of Tusker's grandmother.", 'throneRuin': "Splinters and coins: all that is left of the Goblin King's throne." },
   'chase': {
     'title': "Bandits on the Road!",
     'later': "…later",
@@ -490,13 +499,15 @@ export default {
     'over': 'Beats your {item}'
   },
   'arenaUnlock': {
-    'title': 'Colosseum unlocked!',
-    'body': 'Test your skill by defeating hordes of monsters.',
+    'title': "Two roads lie open!",
+    'body': "Follow the story into the woods, or test your skill against hordes of monsters in the arena.",
     'go': 'To Colosseum',
     'woods': 'Into the Whispering Woods'
   },
 
   'goal': {
+    'smith': "Visit {who} for better gear",
+    'king': "Defeat the Goblin King",
     'camp': { 'hollows': "Beat the next goblin camp", 'any': "Beat the next enemy camp" },
     'dummy': 'Knock down the training dummy',
     'clear': 'Clear {place}',
@@ -3135,6 +3146,7 @@ export default {
 
     // ── Sunford ──
     'sunfordSmith': {
+      'helloTunnel': { '1': "Came up through my floor, did you? So that knocking wasn't my bellows.", '2': "Bram. I keep the forge. If you need a blade, come to me." },
       'forgeBack': { '1': 'Not bad. Not good either. Keep at it.' },
       'ore': { '1': 'Ore, eh? Show me. I pay by the nugget, fair weight.' },
       'sellBack': { '1': 'Fair weight, fair coin. Bring more when you find it.' },
@@ -3919,7 +3931,7 @@ export default {
     'bark': {
       'caravanGuard': { 'raiders': { '1': "Raiders… north…" } },
       'woodsTrader': { 'hopOn': { '1': "Bandits, hop on!" }, 'thanks': { '1': "You saved my life, my wagon and my mule! Here, it's all I have on me." } },
-      'hero': { 'follow': { '1': "Follow me, if you want revenge!" }, 'bags': { '1': "I should check my bags. Maybe there is something better to equip." }, 'cage': { '1': 'Is there somebody screaming for help?' }, 'hunt': { '1': 'Someone else is hunting that beast.' }, 'levelUp': { '1': 'I got stronger!' }, 'king': { '1': "The Goblin King must be hiding here somewhere!" }, 'gnomes': { '1': "Maybe I can help some of the rebelling gnomes." }, 'introLeave': { '1': "Leave me alone!" }, 'introHit': { '1': "Aarghh!" } },
+      'hero': { 'follow': { '1': "Follow me, if you want revenge!" }, 'bags': { '1': "I should check my bags. Maybe there is something better to equip." }, 'cage': { '1': 'Is there somebody screaming for help?' }, 'hunt': { '1': 'Someone else is hunting that beast.' }, 'levelUp': { '1': 'I got stronger!' }, 'king': { '1': "The Goblin King must be hiding here somewhere!" }, 'gnomes': { '1': "Gnomes in chains? Maybe I can set some of them free." }, 'introLeave': { '1': "Leave me alone!" }, 'introHit': { '1': "Aarghh!" } },
       'trainerPyro': { 'help': { '1': 'Help! Anybody!' }, 'clean': { '1': "Not a scratch! Show-off." }, 'tally': { '1': "Tally marks. They've been counting caravans." }, 'crown': { '1': "A crown! So the bandits answer to the Goblin King." } },
       'sbMasterSoulwarden': { 'help': { '1': 'We were kidnapped!' }, 'hit': { '1': "Ouch! Watch the barrels!" }, 'trapdoor': { '1': "A trapdoor under a wagon. So that's how they caught us." } },
       'sbMasterIronmonk': { 'help': { '1': 'Monsters! Help!' }, 'cart': { '1': "Hold on tight!" }, 'hoard': { '1': "Everything they steal ends up down here." } },
@@ -4016,6 +4028,9 @@ export default {
         },
         'return': {
           '1': 'Tusker! One more time!'
+        },
+        'throne': {
+          '1': "My throne! Tusker, you great hairy oaf!"
         }
       },
       'dragon': {
@@ -4230,6 +4245,7 @@ export default {
 
   // ─── End of a visit ───────────────────────────────────────────────────────
   'results': {
+    'bossesMore': "{n} more on the side paths",
     'retryBoss': "Try Boss again",
     'trainer': 'Visit a trainer',
     'spend': 'Spend points ({n})',
@@ -4238,7 +4254,7 @@ export default {
     'victory': 'Victory!',
     'defeat': 'Defeated',
     'retreat': 'Retreated',
-    'firstClear': 'First clear!',
+    'details': "Details",
     'next': 'Next: {place}',
     'nextTown': 'Next: {place}, where teachers and shops are waiting',
     'waves': 'Waves survived: {n}',

@@ -13,6 +13,7 @@ import type { TownPlan } from './town'
 import { placeHerbs, placePieces, placeTreasure, type HerbPlan, type PiecePlan } from './herbs'
 import { placeOres, type OrePlan } from './ores'
 import { placeCage } from './cages'
+import { placeKingCage } from './kingCage'
 import { placeRebels, type RebelSite } from './rebelSite'
 import { CAMP_ROOM, dressCamp, placeCamp, type CampPlan } from './camp'
 import { placeGate, type GatePlan } from './gate'
@@ -123,6 +124,8 @@ export interface ZonePlan {
   chests: ChestPlan[]
   plates: PlatePlan[]
   puzzle: PuzzlePlan | null
+  /** The first visit: where its rune stone would stand (#273: no puzzle any more; what stood by it still does). */
+  stoneSpot?: { x: number; z: number }
   doors: DoorPlan[]
   /** Side packs off the main chain: they never count for the win. */
   optionalPacks: OptionalPackPlan[]
@@ -154,6 +157,8 @@ export interface ZonePlan {
   ores?: OrePlan[]
   /** A cage's key lying in the place (roadmap #100); the cage is a chest. */
   cageKey?: { x: number; z: number }
+  /** The Goblin King's prisoners' cage (#269): where his key falls should his body not be found (the cage is a chest). */
+  kingKey?: { x: number; z: number }
   /** The Hollows' chain gang of gnome diggers while the King lives (#205, `rebelSite.ts`). */
   rebels?: RebelSite
   /** The first visit's palisade gate before the boss and the pack that keeps its key (`gate.ts`). */
@@ -199,9 +204,9 @@ const STRETCH_HALF = 2.1
 const STRETCH_BEND: [number, number] = [2.5, 4.5]
 const STRETCH_ROOM = 2.6
 /** The Hollows' cart run (cells): the rails' length, the walk from the stop to the King's hall, the rows the map grows by for them. */
-export const RIDE_LEN = 16
+export const RIDE_LEN = 64
 export const RIDE_WALK = 7
-const RIDE_ROWS = 19
+const RIDE_ROWS = 67
 /** The tunnel's half width (cells): the cart's track and a walk beside it. */
 const RIDE_HALF = 1.6
 const STRETCH_SALT = 0x3b9d1e57
@@ -341,6 +346,8 @@ export interface ZoneGenOpts {
   treasure?: boolean
   /** Somebody is held here in a cage (roadmap #100). */
   cage?: boolean
+  /** The Goblin King holds two of Silverbridge's masters in a cage in his hall (#269), until they are freed. */
+  kingCage?: boolean
   /** The Hollows' chain gang of gnome diggers (#205): laid while the Goblin King lives. */
   rebels?: boolean
 }
@@ -895,7 +902,7 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
   const brannRock = def.id === 'woods' && !o.tutorial && !o.alt && !o.bare
     ? placeOres({ ...spots, cave }, def.min, oreAvoid, 1, undefined, WOODS_ROCK_REACH)
     : []
-  const ores = o.bare ? [] : [...brannRock, ...placeOres({ ...spots, cave }, def.min, [...oreAvoid, ...brannRock], o.tutorial ? 1 : undefined, o.tutorial ? features.puzzle?.hint : undefined, undefined, brannRock.length)]
+  const ores = o.bare ? [] : [...brannRock, ...placeOres({ ...spots, cave }, def.min, [...oreAvoid, ...brannRock], o.tutorial ? 1 : undefined, o.tutorial ? features.puzzle?.hint ?? features.stoneSpot : undefined, undefined, brannRock.length)]
   if (x) {
     // Its cell is its own, like any chest's (it stood on open ground with
     // nothing to stop a body walking into it).
@@ -905,6 +912,11 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
   // A cage (#100), last of all and on its own stream.
   const cage = o.cage && !o.tutorial && !o.bare ? placeCage(spots, [...herbs, ...pieces, ...ores, ...gangKeep, ...(x ? [x] : [])], def.id === 'temple' && finalePack ? { x: finalePack.x, z: finalePack.z } : undefined) : null
   if (cage) features.chests.push({ id: features.chests.length, ...cage.chest })
+  // The Goblin King's prisoners (#269), by his floor; after everything else, so no other piece moves for it.
+  const king = o.kingCage && !o.tutorial && !o.bare && finalePack
+    ? placeKingCage(spots, finalePack, [...herbs, ...pieces, ...ores, ...gangKeep, ...(x ? [x] : []), ...(cage ? [cage.key] : [])])
+    : null
+  if (king) features.chests.push({ id: features.chests.length, ...king.chest })
   // A way two cells across from the start to every place one goes to, cut
   // through the rock where the layout left only a gap (`widen.ts`).
   // It runs before the relief is raised: a cliff it turns to ramp is ramp in the ground too.
@@ -1097,6 +1109,7 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
     herbs,
     ores,
     ...(cageKey ? { cageKey } : {}),
+    ...(king ? { kingKey: king.key } : {}),
     ...(camp ? { camp } : {}),
     ...(rebels ? { rebels } : {}),
     ...(gate ? { gate } : {}),

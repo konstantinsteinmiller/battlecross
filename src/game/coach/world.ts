@@ -170,6 +170,7 @@ export const senseWorld = (host: SenseHost, goal: string): void => {
   for (const c of sim.chests) {
     if (c.state !== 'closed' || c.role === 'finale') continue
     if (c.role === 'cage' && !sim.cageKey?.taken) continue
+    if (c.role === 'kingCage' && !sim.kingKey?.taken) continue
     if (c.guard >= 0 && !sim.sideGroups[c.guard]?.cleared) continue
     // The opening's puzzle chest is not pointed at before the first fight is won.
     if (c.role === 'puzzle' && host.setup.tutorial && !sim.groups[0]?.cleared) continue

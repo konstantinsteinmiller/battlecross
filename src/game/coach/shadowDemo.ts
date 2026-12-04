@@ -1,4 +1,4 @@
-import { DEMO_DUMMY_KIND } from './dummy'
+import { DEMO_DUMMY_KIND, dummyPurse } from './dummy'
 import { mentorBeat, mentorResume, mentorUnit } from './mentor'
 import { dealDamage } from '../sim/combat'
 import { face } from '../sim/actors'
@@ -12,17 +12,19 @@ import type { ZonePlan } from '../sim/zoneGen'
 /**
  * ─── Nettle's shadowstep on the training dummy (roadmap #245) ────────────────
  *
- * A straw dummy stands in the first fight's clearing, a few steps below the puzzle's carved stone and a little way from the place
- * Nettle Quickhand walks to once the first pack is down. Until she has shown her skill on it, it cannot be picked, targeted or hurt
- * (a `truce`, as a person in a conversation): she walks in from the top of the screen, and the moment the dummy is within her reach
- * she steps in a puff of shadow to behind it and strikes, without a pause, then walks on to her place. From then on it is the player's to hit. The skill is hers to teach (`data/mentor.ts`); this is what it looks like.
+ * A straw dummy stands in the first fight's clearing, a little up and to the right of the puzzle's carved stone (#271), a little way
+ * from the place Nettle Quickhand walks to once the first pack is down. It is the player's to hit from the start, like the first
+ * dummy, and bursts with a few coins the same way (#271: players took the one that could not be hit yet for a broken one). She comes
+ * in at once from the top of the screen, and the moment the dummy is within her (long) reach she steps in a puff of shadow to behind
+ * it and strikes, without a pause, then walks on to her place; a dummy the player has already knocked apart is simply not shown on.
+ * The skill is hers to teach (`data/mentor.ts`); this is what it looks like.
  *
  * A scene beat, like the road teacher's entrance: deterministic and dice-free (the dummy is born on a stream of its own), a unit of
  * the enemy team of a kind no enemy table knows, so it never acts and pays nothing; drawn as a prop (`gfx/dummyProp.ts`).
  */
 
-/** The dummy is within her reach (m): on her way in, the step happens the moment she is this near it. */
-export const DEMO_REACH = 10.2
+/** The dummy is within her reach (m): on her way in, the step happens the moment she is this near it (#271: from where she appears). */
+export const DEMO_REACH = 16
 /** What her blow takes off it, as a share of its health: it is still standing for the player to finish. */
 export const DEMO_SHARE = 0.3
 /** The scene must be in view: the hero within this many metres of her and of the dummy. */
@@ -38,6 +40,8 @@ export type DemoPhase = 'wait' | 'done'
 
 interface DemoState {
   id: number
+  /** Its coins have been paid (it fell). */
+  paid?: boolean
   phase: DemoPhase
   t: number
   /** Where she stands to teach: she steps back here. */
@@ -60,16 +64,38 @@ export const demoDummy = (sim: Sim): Unit | null => {
 export const demoPhase = (sim: Sim): DemoPhase | null => states.get(sim)?.phase ?? null
 
 /**
- * Below the stone, near where she will wait: open ground, clear of the plates and chests, in the first fight's clearing. The first
- * place that fits, from the stone straight down to either side; else just beyond her place.
+ * Where it stands by the stone (#271), in metres from it: a little up (-z, the top of the screen) and to the right (+x), the nearest
+ * that fits first.
+ */
+const BY_STONE: ReadonlyArray<readonly [number, number]> = [
+  [2.4, -2.2], [3.2, -2.2], [2.4, -3], [3.2, -3], [1.6, -2.6], [2.4, -1.6], [4, -2.2], [4, -3], [1.6, -3.4], [3.2, -3.8], [4.8, -2.6], [4, -3.8],
+  [1.4, -1.8], [4.8, -1.6], [5.2, -3.4], [1.6, -4.4], [4.4, -4.6], [5.6, -2]
+]
+
+/**
+ * A little up and to the right of the stone (#271): open ground, clear of the plates and chests and of her place. Where nothing
+ * fits there (or the visit has no stone), below the stone near where she will wait, as before; else just beyond her place.
  */
 export const placeDemoDummy = (sim: Sim, plan: ZonePlan): { x: number; z: number } | null => {
   const g = sim.groups[0]
   if (!g) return null
-  const base = plan.puzzle?.hint ?? g
+  // Where the rune stone stood (#273: the puzzle is gone, its place is kept).
+  const base = plan.puzzle?.hint ?? plan.stoneSpot ?? g
   const clear = (x: number, z: number): boolean => {
     for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) if (isSolidAt(sim.grid, x + dx * 0.9, z + dz * 0.9)) return false
     return true
+  }
+  const roomy = (x: number, z: number): boolean => {
+    for (const p of plan.plates) if (Math.hypot(p.x - x, p.z - z) < 2.0) return false
+    for (const c of plan.chests) if (Math.hypot(c.x - x, c.z - z) < 2.4 || Math.hypot(c.sx - x, c.sz - z) < 2.4) return false
+    return Math.hypot(x - g.x, z - g.z) >= 2.2 && Math.hypot(x - plan.start.x, z - plan.start.z) >= 7
+  }
+  if (plan.puzzle || plan.stoneSpot) {
+    for (const [dx, dz] of BY_STONE) {
+      const x = base.x + dx
+      const z = base.z + dz
+      if (clear(x, z) && roomy(x, z)) return { x, z }
+    }
   }
   let best: { x: number; z: number } | null = null
   let bestScore = Infinity
@@ -110,20 +136,33 @@ export const spawnDemoDummy = (sim: Sim, plan: ZonePlan): Unit | null => {
       s: plainStats({ hp, dmg: 0, speed: 0 }), facing: Math.atan2(sim.groups[0]!.x - at.x, sim.groups[0]!.z - at.z) + Math.PI
     })
   })
-  u.truce = true
+  // The player's to hit from the start (#271).
+  u.truce = false
   u.awake = false
   states.set(sim, { id: u.id, phase: 'wait', t: 0, homeX: 0, homeZ: 0, x: u.x, z: u.z })
   return u
 }
 
-/** A saved visit gave the dummy back: still waiting if nobody has hurt it, else it is the player's. */
+/** A saved visit gave the dummy back: still waiting for her if nobody has hurt it, else it is shown already. */
 export const adoptDemoDummy = (sim: Sim): boolean => {
   const u = sim.units.find(q => q.kind === DEMO_DUMMY_KIND && q.alive)
   if (!u) return false
   const fresh = u.hp >= u.s.maxHp - 0.01
-  u.truce = fresh
+  u.truce = false
   states.set(sim, { id: u.id, phase: fresh ? 'wait' : 'done', t: 0, homeX: 0, homeZ: 0, x: u.x, z: u.z })
   return true
+}
+
+/** Knocked apart (by anyone): its coins, once, as the first dummy's (`dummy.ts`). */
+const payOut = (sim: Sim): void => {
+  const s = states.get(sim)
+  if (!s || s.paid) return
+  const d = sim.get(s.id)
+  if (d && d.alive) return
+  s.paid = true
+  const gold = dummyPurse(sim.level)
+  sim.hero.gold += gold
+  sim.emit({ t: 'loot', x: s.x, z: s.z, gold, item: '' })
 }
 
 const puff = (sim: Sim, x: number, z: number): void => {
@@ -140,6 +179,7 @@ const release = (s: DemoState, u: Unit | null): void => {
 export const stepShadowDemo = (sim: Sim, dt: number): void => {
   void dt
   holdDemoDummy(sim)
+  payOut(sim)
   const s = states.get(sim)
   if (!s || s.phase === 'done') return
   const d = sim.get(s.id)

@@ -177,7 +177,7 @@
           FButton(v-if="trainer" :label="t('map.trainer', { cls: t(`class.${trainer.cls}.name`) })" type="secondary" size="sm" icon="book" @click="visitHiddenTrainer(sel.id)")
           //- The iOS demo ends at the Goblin King: a place beyond it offers the unlock.
           FButton(v-if="sel.demoLocked" :label="t('iap.locked')" type="success" size="md" icon="lock" attention data-demo-locked @click="openUnlock('map')")
-          FButton(v-else-if="sel.enterable" :label="t(sel.kind === 'town' ? 'map.enter' : sel.kind === 'arena' ? 'map.fight' : sel.cleared ? 'map.again' : 'map.travel')" type="success" size="md" :icon="sel.kind === 'town' ? 'home' : 'sword'" attention @click="go(sel.id)")
+          FButton(v-else-if="sel.enterable" :label="t(sel.kind === 'town' ? 'map.enter' : sel.kind === 'arena' ? 'map.fight' : sel.cleared ? 'map.again' : 'map.travel')" type="success" size="md" :icon="sel.kind === 'town' ? 'home' : 'sword'" attention data-map-go @click="go(sel.id)")
             | {{ t(sel.kind === 'town' ? 'map.enter' : sel.kind === 'arena' ? 'map.fight' : sel.cleared ? 'map.again' : 'map.travel') }}
             KeyCap.card__key(v-if="hud.device === 'mouse'" :code="interactCode")
           p.card__locked(v-else)

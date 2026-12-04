@@ -3,6 +3,8 @@ import { skillsOf, type ClassId } from '../data/skills'
 import { MAP, NODE_BY_ID, TOWNS, townNpcs, type NodeId, type TownId } from '../data/zones'
 import { flagSet, isNodeOpen, learnBlock, profile } from '../state/profile'
 import { CAMP_NEXT_TIP } from '../sim/camp'
+import { UNDER_FLAG } from '../data/undercroft'
+import { KING_DONE_FLAG } from '../data/assault'
 import type { FeatureId } from './state'
 
 /**
@@ -31,7 +33,7 @@ export const MARA_TOLD_FLAG = 'maraWoods'
 
 export type GoalId =
   | 'dummy' | 'clear' | 'boss' | 'rescue' | 'campLesson' | 'choice' | 'exit' | 'accompany' | 'wave' | 'fight' | 'escort'
-  | 'trainer' | 'learn' | 'points' | 'leave' | 'travel' | 'decide' | 'explore' | 'mara'
+  | 'trainer' | 'learn' | 'points' | 'leave' | 'travel' | 'decide' | 'explore' | 'mara' | 'smith' | 'king'
 
 export interface Goal {
   id: GoalId
@@ -135,6 +137,27 @@ export const maraPending = (): boolean => {
 export const choicePending = (): boolean =>
   !!profile.tips[CAMP_NEXT_TIP] && !profile.world.cleared.includes('sunford') && !profile.world.cleared.includes('hollows')
 
+/** What Elder Mara's Goblin King topic leaves in the save once heard (`talkCode`'s quest hint). */
+export const KING_HINT = 'hint.goblinKing'
+/** The Bore Mole is beaten (the hero came up into Sunford through the Undercroft) and the Goblin King lives: the Hollows are the next
+ *  push (#273). */
+const kingRoad = (): boolean => {
+  const f = flagSet()
+  return f.has(UNDER_FLAG) && !f.has(KING_DONE_FLAG) && !profile.world.cleared.includes('hollows') && isNodeOpen('hollows')
+}
+/** …and Elder Mara has not yet told him of the King: the chip leads him to her first (#273). */
+export const kingTalkPending = (): boolean => kingRoad() && !profile.world.said.includes(KING_HINT)
+/** …and she has: "Defeat the Goblin King", whose tap takes him straight to the Hollows' siege (#273). */
+export const kingGoalDue = (): boolean => kingRoad() && profile.world.said.includes(KING_HINT)
+
+/** The one-time flag (in `profile.tips`) that the hero has talked to Bram, Sunford's smith. */
+export const SMITH_MET_TIP = 'smithMet'
+/** Sunford's smith and the NPC the step leads to. */
+export const SMITH_NPC = 'sunfordSmith'
+/** Nothing in Sunford pointed to the smith (#playtest-weakspots round 2 #9): until the hero has talked to Bram once, a step says
+ *  "Visit Bram for better gear" (the first hour's guide: not once the Hollows are won). */
+export const smithPending = (): boolean => profile.tips[SMITH_MET_TIP] !== true && !profile.world.cleared.includes('hollows')
+
 const travelGoal = (id: 'leave' | 'travel'): Goal => {
   const next = nextNode()
   return next ? { id, place: next } : { id: 'explore' }
@@ -161,16 +184,20 @@ export const nextGoal = (c: GoalCtx): Goal | null => {
     if (!learnedFromTrainer() && teachersIn(c.node).length) return { id: c.modal === 'trainer' ? 'learn' : 'trainer' }
     if (maraPending()) return c.node === 'sunford' ? { id: 'mara' } : { id: 'mara', place: 'sunford' }
     if (profile.hero.points > 0 && !c.pointsKept) return { id: 'points', n: profile.hero.points, of: 0 }
+    if (c.node === 'sunford' && smithPending()) return { id: 'smith' }
+    // #273: in Sunford with the Bore Mole beaten, Elder Mara tells of the Goblin King; then the King is the goal.
+    if (c.node === 'sunford' && kingTalkPending()) return { id: 'mara' }
+    if (kingGoalDue()) return { id: 'king' }
     return travelGoal('leave')
   }
-  if (c.screen === 'map') return maraPending() ? { id: 'mara', place: 'sunford' } : choicePending() ? { id: 'choice' } : travelGoal('travel')
+  if (c.screen === 'map') return maraPending() ? { id: 'mara', place: 'sunford' } : kingGoalDue() ? { id: 'king' } : choicePending() ? { id: 'choice' } : travelGoal('travel')
   return null
 }
 
 /** The lesson a goal's pointer is (tapping the tracker brings it back). */
 export const GOAL_LESSON: Partial<Record<GoalId, FeatureId | 'move'>> = {
   dummy: 'move', clear: 'move', boss: 'move',
-  trainer: 'talk', learn: 'learn', points: 'attr', leave: 'exit', travel: 'travel', accompany: 'exit'
+  trainer: 'talk', learn: 'learn', points: 'attr', leave: 'exit', travel: 'travel', accompany: 'exit', smith: 'talk'
 }
 
 /** Is the finale of this plan's zone a boss? Its kind, else ''. */

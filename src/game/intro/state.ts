@@ -36,3 +36,34 @@ export const introWake = { pending: false }
 
 /** The intro is on screen: no HUD, no lessons, no gameplay bracket, no ad. */
 export const introPlaying = ref(false)
+
+/**
+ * The film is over and the black is lifting off the level (#playtest-weakspots round 2 #5): the overlay lets every touch through
+ * and the scene's gesture surface is up, so the player's first tap is an order, not a tap on a fading veil.
+ */
+export const introOver = ref(false)
+
+/**
+ * The film's overlay is drawn once, unseen, while the loader is still up (#272): its Skip button, a speech bubble and the
+ * chapter card. Their first paint made the browser's GPU process build its drawing pipelines for them at the very moment
+ * the film began (measured at 4x CPU: the picture stood for about 1.2 s, the Skip button alone blocking the GPU for a
+ * quarter of a second). `warmIntroOverlay` raises the flag the overlay draws the copies under, and resolves once frames run
+ * smoothly again (`introWarmSettled`), or after `capMs`.
+ */
+export const introWarm = ref(false)
+let warmDone: (() => void) | null = null
+
+export const warmIntroOverlay = (capMs = 3000): Promise<void> => new Promise<void>((resolve) => {
+  const done = (): void => {
+    if (warmDone !== done) return
+    warmDone = null
+    introWarm.value = false
+    resolve()
+  }
+  warmDone = done
+  introWarm.value = true
+  setTimeout(done, capMs)
+})
+
+/** The overlay's copies have been drawn and frames are steady again. */
+export const introWarmSettled = (): void => { warmDone?.() }

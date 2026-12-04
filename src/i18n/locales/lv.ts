@@ -274,6 +274,9 @@ export default {
     bagHintFirst: "Atver somu un ekipējumu no sava portreta!",
     bagHint: 'Atver somu un ekipējumu no sava portreta, tāpat kā pilsētā!',
     bashStop: 'Aptur uzbrukumu ar {skill}!',
+    'kingPrep': "Goblinu karalis ir tuvu! Iztērē īpašību punktus un uzvelc labāko ekipējumu.",
+    'tapContinue': "Pieskaries, lai turpinātu",
+    'clickContinue': "Noklikšķini, lai turpinātu",
     minimap: 'Pilsētas karte: skolotāji, tirgotāji, kalēji un dziednieki',
     minimapOpen: 'Atvērt pilnu pilsētas karti',
     groups: 'Sakautas ienaidnieku grupas: {n} no {total}',
@@ -369,11 +372,15 @@ export default {
     chi: 'Či'
   },
   toast: {
+    'belt': "Dziru josta papildināta: {n}",
+    'rout': "Pārējie bēg!",
     bossJoins: "{boss} iesaistās cīņā!",
     bossPhase: "{boss} kļūst niknāks! {n}. fāze",
     cageLocked: 'Aizslēgts. Atslēgai jābūt kaut kur šajā vietā.',
     cageKey: 'Atslēga! Tai jāatver būris.',
     gateKey: 'Sudraba atslēga! Tā noteikti atver vārtus.',
+    kingKey: "Goblinu karaļa zelta atslēga! Tā atslēdz viņa gūstekņu būri.",
+    kingCageLocked: "Aizslēgts. Atslēga ir Goblinu karalim.",
     ore: 'Izrakts: {n} × {ore}',
     mineBusy: 'Ne, kad tuvumā ir ienaidnieki!',
     pressureUp: 'Tavi ienaidnieki kļūst niknāki {skulls}',
@@ -471,7 +478,8 @@ export default {
       }
     }
   },
-  celebrate: { kept: "Uzbrukumi ir beigušies!",
+  celebrate: {
+    'ransom': "Karaļa dārgumi ir tavi!", kept: "Uzbrukumi ir beigušies!",
     title: 'Alas ir brīvas!'
   },
   rebels: {
@@ -482,8 +490,9 @@ export default {
   },
   wanted: { title: "Meklēts" },
   tricks: { pot: "Pavāra katls dziedē bariņu. Vispirms apklusini pavāru!", lever: "Svira! Pavelc to, lai laukakmeņi ripo bariņam virsū.", gallery: "Katapultētāji uz sastatnēm, nesasniedzami! Pārgriez virves stabu, lai viņi nokristu." },
-  under: { place: "Pazemes velves", hop: "Lēkt", hopStop: "Priekšā muca! Pārlec tai pāri!", goal: { corridor: "Seko tunelim un aizdedzini ugunskurus.", ride: "Kāp priekšējā vagonetē un spied «Braukt»!", cart: "Turies! Sasveries pa kreisi vai pa labi, lai nākamajā pārmijā izvēlētos sliedi, un pārlec mucām un spraugām.", stash: "Kontrabandistu slēptuve. Uzmanies no spiediena plātnes!", thieves: "Zagļi! Viņi grib atgūt savu slēptuvi. Atvaldi tos!", warden: "Urbjkurmis! Izvairies no tā urbjiem, netiec akmens būrī un sit, kad tas uznirst.", done: "Izeja ir vaļā." }, ride: "Braukt", toast: { drop: "Būra grīda iebrūk: otrs lūkas!", purse: "Kontrabandistu maks: +{gold} zelta", out: "Tunelis iznāk zem Sanfordas kalēja darbnīcas." } },
-  tusker: { hint: "Ievilini Taskera triecienu satrunējušā stabā!", crash: "Griesti sabrūk uz Karali!" },
+  under: {
+    'here': "Tas ir te!", place: "Pazemes velves", hop: "Lēkt", hopStop: "Priekšā muca! Pārlec tai pāri!", jump: "Lēciens", dynamite: "Dinamīts uz sliedēm! Lec!", goal: { corridor: "Seko tunelim un aizdedzini ugunskurus.", ride: "Kāp priekšējā vagonetē un spied «Braukt»!", cart: "Turies! Sasveries pa kreisi vai pa labi, lai nākamajā pārmijā izvēlētos sliedi, un pārlec mucām un spraugām.", stash: "Kontrabandistu slēptuve.", thieves: "Zagļi! Viņi grib atgūt savu slēptuvi. Atvaldi tos!", warden: "Urbjkurmis! Izvairies no tā urbjiem, netiec akmens būrī un sit, kad tas uznirst.", done: "Izeja ir vaļā." }, ride: "Braukt", toast: { drop: "Būra grīda iebrūk: otrs lūkas!", purse: "Kontrabandistu maks: +{gold} zelta", out: "Tunelis iznāk zem Sanfordas kalēja darbnīcas." } },
+  tusker: { hint: "Ievilini Taskera triecienu satrunējušā stabā!", crash: "Griesti sabrūk uz Karali!", throne: "Goblinu karaļa tronis: zagts vezuma sēdeklis uz zagta zelta kaudzes, vainagots ar Taskera vecmāmiņas galvaskausu.", throneRuin: "Šķembas un monētas: tas ir viss, kas palicis no Goblinu karaļa troņa." },
   chase: {
     title: "Laupītāji uz ceļa!",
     later: "…vēlāk",
@@ -524,13 +533,15 @@ export default {
     over: 'Labāks par {item}'
   },
   arenaUnlock: {
-    title: 'Kolizejs atbloķēts!',
-    body: 'Pārbaudi savas prasmes, uzvarot briesmoņu bariem.',
+    title: "Atvērti divi ceļi!",
+    body: "Seko stāstam mežā vai pārbaudi savas prasmes pret briesmoņu bariem arēnā.",
     go: 'Uz Kolizeju',
     woods: 'Čukstošajā mežā'
   },
 
   goal: {
+    'smith': "Apmeklē kalēju – {who}",
+    'king': "Uzvari goblinu karali",
     camp: { hollows: "Uzvari nākamo goblinu nometni", any: "Uzvari nākamo ienaidnieku nometni" },
     dummy: 'Nogāz treniņa lelli',
     clear: 'Iztīri: {place}',
@@ -4955,6 +4966,7 @@ export default {
       play: 'Dali arī man.'
     },
     sunfordSmith: {
+      'helloTunnel': { '1': "Izlīdi caur manu grīdu, ko? Tātad tā klauvēšana nebija manas plēšas.", '2': "Brams. Es pieskatu smēdi. Ja vajag asmeni, nāc pie manis." },
       forge: {
         '1': 'Ēze ir karsta. Uzmanies ar pirkstiem.'
       },
@@ -6421,7 +6433,7 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Laupītāji… uz ziemeļiem…" } },
       woodsTrader: { hopOn: { 1: "Laupītāji, lec augšā!" }, thanks: { 1: "Tu izglābi manu dzīvību, ratus un mūli! Še, tas ir viss, kas man ir līdzi." } },
-      hero: { follow: { 1: "Sekojiet man, ja gribat atriebties!" }, bags: { 1: "Man vajadzētu apskatīt somas. Varbūt tur ir kaut kas labāks, ko uzvilkt." }, cage: { 1: 'Vai kāds sauc palīgā?' }, hunt: { 1: 'Vēl kāds medī to zvēru.' }, levelUp: { 1: 'Es kļuvu stiprāks!' }, king: { 1: "Goblinu karalim jābūt paslēpušamies kaut kur šeit!" }, gnomes: { 1: "Varbūt es varu palīdzēt dažiem dumpīgajiem rūķiem." }, introLeave: { 1: "Liec mani mierā!" }, introHit: { 1: "Aaargh!" } },
+      hero: { follow: { 1: "Sekojiet man, ja gribat atriebties!" }, bags: { 1: "Man vajadzētu apskatīt somas. Varbūt tur ir kaut kas labāks, ko uzvilkt." }, cage: { 1: 'Vai kāds sauc palīgā?' }, hunt: { 1: 'Vēl kāds medī to zvēru.' }, levelUp: { 1: 'Es kļuvu stiprāks!' }, king: { 1: "Goblinu karalim jābūt paslēpušamies kaut kur šeit!" }, gnomes: { 1: "Rūķi važās? Varbūt dažus no viņiem varu atbrīvot." }, introLeave: { 1: "Liec mani mierā!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Palīgā, vai kāds ir!' }, clean: { 1: "Ne skrāpējuma! Plātīgais." }, tally: { 1: "Skaitīšanas svītras. Viņi skaitīja karavānas." }, crown: { 1: "Kronis! Tātad laupītāji klausa Goblinu karalim." } },
       sbMasterSoulwarden: { help: { 1: 'Mūs nolaupīja!' }, hit: { 1: "Au! Uzmanies no mucām!" }, trapdoor: { 1: "Lūka zem ratiem. Tātad tā viņi mūs noķēra." } },
       sbMasterIronmonk: { help: { 1: 'Briesmoņi! Palīgā!' }, cart: { 1: "Turies cieši!" }, hoard: { 1: "Viss, ko viņi nozog, nonāk šeit lejā." } },
@@ -6560,6 +6572,9 @@ export default {
         },
         return: {
           '1': 'Tasker! Vēl vienu reizi!'
+        },
+        throne: {
+          '1': "Mans tronis! Tasker, tu lielais spalvainais lempi!"
         }
       },
       dragon: {
@@ -7844,6 +7859,7 @@ export default {
     hydraSpawn: 'Hidras pēcnācējs'
   },
   results: {
+    'bossesMore': "Vēl {n} sānu takās",
     retryBoss: "Vēlreiz pret bosu",
     trainer: 'Pie skolotāja',
     spend: 'Iztērēt punktus ({n})',
@@ -7851,7 +7867,7 @@ export default {
     victory: 'Uzvara!',
     defeat: 'Sakāve',
     retreat: 'Atkāpšanās',
-    firstClear: 'Pirmā iztīrīšana!',
+    details: "Sīkāk",
     next: 'Tālāk: {place}',
     nextTown: 'Tālāk: {place}, kur gaida skolotāji un veikali',
     waves: 'Izturēti viļņi: {n}',

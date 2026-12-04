@@ -289,13 +289,14 @@ const headOf = (leader: boolean): string => (leader ? chiefHead || banditHead : 
     filter: grayscale(1) brightness(0.72)
   .chase__mule-bar i
     background: var(--bc-red-lo)
+// In the top band under the goal (#playtest-weakspots round 2 #8: low in the middle it covered the bandits it named).
 .chase__hint
   position: absolute
   left: 50%
-  bottom: calc(env(safe-area-inset-bottom, 0px) + clamp(5.5rem, 17vmin, 9rem))
+  top: calc(max(58px, calc(4.4rem * var(--hud-s, 1))) + max(34px, calc(2.8rem * var(--hud-s, 1))))
   transform: translateX(-50%)
   margin: 0
-  max-width: min(34rem, 88vw)
+  max-width: min(30rem, 62vw)
   padding: 0.5rem 1rem
   border-radius: 0.9rem
   background: rgba(20, 12, 8, 0.8)

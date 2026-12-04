@@ -33,8 +33,8 @@
  * WHERE the action happens and shows the gesture itself:
  *
  *   move    a finger tapping the ground ahead (a mouse clicking it, and the WASD keys beside it);
- *   target  a finger dragging from the hero onto the enemy, the line it draws
- *           behind it (a mouse clicking the enemy);
+ *   target  a finger tapping the enemy (a mouse clicking it); no line from the hero: a drawn
+ *           way read as "swipe" (#playtest-weakspots round 2 #11), and a tap is what targets;
  *   skill   a ring closing on the skill button, a finger pressing it from
  *           above (its key, on a keyboard);
  *   aim     a finger (a held mouse) dragging from the button out to the enemy;
@@ -63,7 +63,7 @@ import InputGlyph from '@/components/glyphs/InputGlyph.vue'
 const { t } = useI18n()
 
 const isButton = (id: string): boolean => id === 'skill' || id === 'potion' || id === 'mana'
-const isDrag = (id: string): boolean => (hud.device === 'touch' && id === 'target') || id === 'aim' || id === 'talk'
+const isDrag = (id: string): boolean => id === 'aim' || id === 'talk'
 
 const glyph = (id: string): Record<string, unknown> => {
   if (hud.device === 'touch') return { kind: 'finger', mode: 'tap' }
@@ -172,12 +172,6 @@ onMounted(() => {
           y = r.top + r.height / 2
           size = r.width
         }
-      } else if (id === 'target' && hud.device === 'touch') {
-        const k = dragPhase()
-        const [tx, ty] = clampIn(g.x1, g.y1, edge)
-        setLineXY(lines.target, g.x0, g.y0, g.x0 + (tx - g.x0) * k, g.y0 + (ty - g.y0) * k)
-        x = g.x0 + (tx - g.x0) * k
-        y = g.y0 + (ty - g.y0) * k
       } else if (id === 'talk') {
         // The way there, drawn whole; the finger waits on the trainer.
         ;[x, y] = clampIn(g.x1, g.y1, edge)

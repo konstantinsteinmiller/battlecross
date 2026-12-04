@@ -1,5 +1,9 @@
 <template lang="pug">
   div.skill-bar(:class="{ 'is-mouse': hud.device === 'mouse', 'is-lite': lite, 'is-wide': wide }")
+    //- Why the skills are padlocked (#playtest-weakspots round 2 #3: a knock-down locked them with no word): its icon and name.
+    div.skill-bar__cc(v-if="ccId" :key="ccId" role="status" data-skill-cc)
+      ArtIcon.skill-bar__cc-icon(:glyph="`status.${ccId}`" :tint="statusTint(ccId)" :src="ICON_ART.get(`status-${ccId}`)" frame="round")
+      span.skill-bar__cc-word {{ t(`status.${ccId}`) }}
     //- The dodge roll (every class): beside the bar, nearest the thumb's sweep.
     button.roll(
       ref="rollBtn"
@@ -30,7 +34,7 @@
       :key="s.slot"
       type="button"
       :data-skill-slot="s.slot"
-      :class="{ 'is-ready': s.v.ready, 'is-nomana': s.v.noMana && !s.v.locked, 'is-locked': s.v.locked, 'is-aiming': aiming === s.slot }"
+      :class="{ 'is-ready': s.v.ready, 'is-nomana': s.v.noMana && !s.v.locked, 'is-locked': s.v.locked, 'is-aiming': aiming === s.slot, 'is-denied': shaking === s.slot }"
       :style="{ '--tint': s.def.color, '--i': s.slot }"
       :aria-label="t(`skill.${s.v.id}.name`)"
       @pointerdown.prevent="onDown($event, s.slot)"
@@ -208,6 +212,7 @@ import { glowing, revealed } from '@/game/coach/reveal'
 import ArtIcon from '@/components/art/ArtIcon.vue'
 import { CHI_BEADS, CHI_SPENDERS } from '@/game/state/statusView'
 import { statusTint } from '@/components/art/tints'
+import { HARD_CC, type StatusId } from '@/game/sim/types'
 import { ELIXIR_BY_ID, ELIXIR_CAP, isElixir } from '@/game/data/elixirs'
 
 const { t } = useI18n()
@@ -458,6 +463,23 @@ const onElixirNext = (e: PointerEvent): void => {
   device(e)
   input.elixirNextQueued = true
 }
+
+/** The hard control the hero is under (stunned, knocked down, frozen …), if any: the bar says it over its padlocks. */
+const ccId = computed(() => hud.statuses.find(s => HARD_CC.has(s.id as StatusId))?.id ?? '')
+
+/** The slot whose press was just refused: its button shakes for a moment (#playtest-weakspots round 2 #5). */
+const shaking = ref(-1)
+let shakeTimer = 0
+watch(() => hud.deniedN, () => {
+  window.clearTimeout(shakeTimer)
+  // Off, then on in the next frame: a second refusal restarts the shake.
+  shaking.value = -1
+  requestAnimationFrame(() => {
+    shaking.value = hud.deniedSlot
+    shakeTimer = window.setTimeout(() => { shaking.value = -1 }, 380)
+  })
+})
+onUnmounted(() => window.clearTimeout(shakeTimer))
 </script>
 
 <style scoped lang="sass">
@@ -663,6 +685,52 @@ const onElixirNext = (e: PointerEvent): void => {
   .slot__cost
     +cel.tone('red')
     animation: slot-short 0.9s ease-in-out infinite alternate
+// The hard control's word over the bar: above its top row, centred, in the status's own colour.
+.skill-bar__cc
+  position: absolute
+  left: 50%
+  bottom: calc(100% + 0.35rem)
+  translate: -50% 0
+  display: flex
+  align-items: center
+  gap: 0.35rem
+  padding: 0.15rem 0.7rem 0.15rem 0.2rem
+  border-radius: 999px
+  border: var(--bc-ol-thin) solid var(--bc-ink)
+  background: rgba(20, 12, 8, 0.82)
+  color: var(--bc-gold-hi)
+  +cel.label
+  font-size: max(10px, calc(clamp(0.72rem, 2.6vmin, 0.95rem) * var(--hud-s, 1)))
+  white-space: nowrap
+  pointer-events: none
+  animation: skill-cc-in 0.22s ease-out
+.skill-bar__cc-icon
+  width: 1.9em
+  height: 1.9em
+  animation: skill-cc-spin 1.4s linear infinite
+@keyframes skill-cc-in
+  from
+    opacity: 0
+    scale: 0.7
+@keyframes skill-cc-spin
+  0%, 100%
+    rotate: -12deg
+  50%
+    rotate: 12deg
+// A refused press: a short shake.
+.is-denied
+  animation: slot-deny 0.34s ease-out
+@keyframes slot-deny
+  0%, 100%
+    translate: 0 0
+  15%
+    translate: -5px 0
+  35%
+    translate: 5px 0
+  55%
+    translate: -3px 0
+  75%
+    translate: 2px 0
 // Locked by a status: no colour, dull metal, a padlock.
 .is-locked
   .slot__face
@@ -891,7 +959,7 @@ const onElixirNext = (e: PointerEvent): void => {
     opacity: 1
     transform: scale(1.1)
 @media (prefers-reduced-motion: reduce)
-  .is-ready .slot__shine, .is-nomana .slot__cost, .is-aiming .slot__aim, .reveal-enter-active, .slot--mana.is-glow::before
+  .is-ready .slot__shine, .is-nomana .slot__cost, .is-aiming .slot__aim, .reveal-enter-active, .slot--mana.is-glow::before, .is-denied, .skill-bar__cc, .skill-bar__cc-icon
     animation: none
   .slot
     transition: none

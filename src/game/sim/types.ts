@@ -168,6 +168,8 @@ export interface Unit {
   alive: boolean
   /** Seconds since death (the view fades the body, the sim removes it). */
   deadT: number
+  /** Seconds left before a routed foe is gone (the finale's boss is down: `director.stepRout`). */
+  routT?: number
   s: UnitStats
   statuses: Status[]
   // Orders and movement
@@ -441,9 +443,9 @@ export type SimEvent =
    *  its guard lives or the finale stands. */
   | { t: 'chest'; id: number; x: number; z: number; state: 'reveal' | 'opening' | 'open' | 'closed' | 'locked'; why?: 'guard' | 'finale' | 'key' }
   /** A cage's key picked up (#100). */
-  | { t: 'cageKey'; x: number; z: number; gate?: boolean }
+  | { t: 'cageKey'; x: number; z: number; gate?: boolean; king?: boolean }
   /** The boss let the camp's key fall (#182). */
-  | { t: 'cageKeyDrop'; x: number; z: number; gate?: boolean }
+  | { t: 'cageKeyDrop'; x: number; z: number; gate?: boolean; king?: boolean }
   /** Something from a chest that is not gold or gear: a health potion for the
    *  belt, a full belt's potion drunk on the spot, a mana potion for the stock. */
   | { t: 'pickup'; what: 'potion' | 'heal' | 'mana'; x: number; z: number }
@@ -493,16 +495,22 @@ export type SimEvent =
   | { t: 'mimic'; id: 'wake' | 'fall'; chest: number; unit: number; x: number; z: number; tier?: string }
   /** The Undercroft's beats (#EXT-1): a brazier catches, the cart starts, a barrel or a rail gap hits, the cart ends, the warden wakes, he falls. */
   | { t: 'descent'; id: 'quake' | 'crack' | 'open' | 'fall'; n: number; x: number; z: number }
+  /** The Hollows' cart run (`hollowsRide.ts`): bat flights (n: which), the crate's warning, its coming into sight, the jump pressed
+   *  (brace), the leap, the landing, the crate knocked off the rails (clear) or gone up with the cart (blow), and the hero down after it. */
+  | { t: 'ride'; id: 'bats' | 'warn' | 'sight' | 'brace' | 'leap' | 'land' | 'clear' | 'blow' | 'thrown'; n: number; x: number; z: number }
   | { t: 'under'; id: 'brazier' | 'board' | 'cartStart' | 'switch' | 'hop' | 'hopLand' | 'bats' | 'peek' | 'barrel' | 'gap' | 'cartEnd' | 'warden' | 'won' | 'drop' | 'land' | 'thump' | 'loot'; n: number; x: number; z: number }
-  | { t: 'tusker'; id: 'beams' | 'crash'; x: number; z: number }
+  | { t: 'tusker'; id: 'beams' | 'crash' | 'throne' | 'lore' | 'ruin'; x: number; z: number }
   | { t: 'rebel'; id: 'snap' | 'flee' | 'stab' | 'guarded'; n: number; x: number; z: number }
   | { t: 'overheat'; on: boolean }
-  | { t: 'denied'; why: 'mana' | 'cooldown' | 'range' | 'target' | 'locked' | 'hp' }
+  /** A press refused; `slot`: the skill slot it was (its button shakes). */
+  | { t: 'denied'; why: 'mana' | 'cooldown' | 'range' | 'target' | 'locked' | 'hp'; slot?: number }
   /** A potion is drunk: the health one, or (`mana`) a mana potion. */
   | { t: 'potion'; mana?: boolean; elixir?: boolean }
   /** Adaptive pressure stepped (#124): up or down, and its skull pips now. */
   | { t: 'pressure'; up: boolean; pips: number }
   | { t: 'victory' }
+  /** The finale's boss is down and the rest of its pack runs. */
+  | { t: 'rout'; n: number; x: number; z: number }
   | { t: 'defeat' }
 
 export type { Attr, Mods }

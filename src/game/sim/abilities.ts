@@ -131,6 +131,8 @@ export const rainSpan = (a: AbilityDef): number => ((a.hits ?? 4) - 1) * (a.gap 
 export const spearSpan = (a: AbilityDef): number => ((a.hits ?? 3) - 1) * (a.gap ?? 0.3) + SPEAR_LINGER
 const BARRAGE_GAP = 0.22
 const BARRAGE_WARN = 0.95
+/** A barrage hits any one body at most this often per volley (#playtest-weakspots round 2 #3). */
+export const BARRAGE_HITS_MAX = 2
 
 const strike = (sim: Sim, u: Unit, a: AbilityDef, t: Unit, mul = 1): void => {
   // A charged blow is a share of the target's health, not of the attacker's hit (#147).
@@ -292,6 +294,9 @@ export const resolveAbility = (sim: Sim, u: Unit, act: Action): void => {
       const t = sim.live(act.targetId)
       const cx = t?.x ?? act.x
       const cz = t?.z ?? act.z
+      // One volley hits any one body at most BARRAGE_HITS_MAX times (#playtest-weakspots round 2 #3: the King's six bombs took a hero
+      // from 248 to 106 in four seconds, each blow under the 20 % cap and the carpet far over it).
+      const struck = new Map<number, number>()
       for (let i = 0; i < n; i++) {
         // The first circle is on the target; the rest scatter round it.
         const ang = sim.rng() * Math.PI * 2
@@ -307,7 +312,12 @@ export const resolveAbility = (sim: Sim, u: Unit, act: Action): void => {
         sim.after(delay + BARRAGE_WARN, () => {
           if (!u.alive) return
           sim.emit({ t: 'fx', id: 'burst:' + (a.fx ?? 'bomb'), x, z, r, color })
-          for (const v of sim.inCircle(other(u), x, z, r, hits)) strike(sim, u, a, v)
+          for (const v of sim.inCircle(other(u), x, z, r, hits)) {
+            const k = struck.get(v.id) ?? 0
+            if (k >= BARRAGE_HITS_MAX) continue
+            struck.set(v.id, k + 1)
+            strike(sim, u, a, v)
+          }
         })
       }
       break

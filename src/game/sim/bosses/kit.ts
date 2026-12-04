@@ -104,7 +104,7 @@ export interface ChargeOpts {
   /** Carries whoever it hits (a gore); else knocks them aside and runs on (a dash). */
   carry: boolean
   /** What ramming the wall at (x, z) does: seconds dazed (0: it just stops). Overrides `daze`. */
-  wallDaze?: (sim: Sim, x: number, z: number) => number
+  wallDaze?: (sim: Sim, x: number, z: number, u: Unit) => number
   /** The recorded sounds of the run (#249, `audio/bossSounds.ts`): the wind-up, the run, the pin on the wall, the ram that daze it, and by the kind of prop it rams (a pillar, an ice spike) instead. */
   sfx?: { wind?: string; run?: string; pin?: string; daze?: string; prop?: Readonly<Record<string, string>> }
 }
@@ -235,7 +235,7 @@ const ram = (sim: Sim, u: Unit, o: ChargeOpts, carried: Unit | undefined): void 
     u.aiT = 1.2
     return
   }
-  const d = o.wallDaze ? o.wallDaze(sim, u.x + b.dx * (u.r + 0.4), u.z + b.dz * (u.r + 0.4)) : o.daze
+  const d = o.wallDaze ? o.wallDaze(sim, u.x + b.dx * (u.r + 0.4), u.z + b.dz * (u.r + 0.4), u) : o.daze
   if (d > 0) daze(sim, u, d)
   else u.aiT = 0.6
 }
@@ -243,7 +243,7 @@ const ram = (sim: Sim, u: Unit, o: ChargeOpts, carried: Unit | undefined): void 
 // ─── The arena's props ──────────────────────────────────────────────────────
 
 /** The props a script may raise (`WallRocks` draws each; the view raises them without a quake). */
-export const ARENA_PROPS: ReadonlySet<string> = new Set(['pillar', 'wagon', 'beam', 'isle', 'brazier', 'rune'])
+export const ARENA_PROPS: ReadonlySet<string> = new Set(['pillar', 'wagon', 'beam', 'isle', 'brazier', 'rune', 'throne'])
 /** A prop stands the whole fight (until a run breaks it). */
 const PROP_DUR = 1e6
 
@@ -283,6 +283,30 @@ export const raiseProps = (sim: Sim, u: Unit, fx: string, n: number, rMin: numbe
     }
   }
   return made
+}
+
+/**
+ * Raise one prop of kind `fx` `rMin`-`rMax` metres from the boss's home, as near the bearing `a` (radians, atan2(dx, dz)) as
+ * the ground allows: the same rules as `raiseProps` (open all round, clear of chests and bodies). Where it stood, or null.
+ */
+export const raisePropToward = (sim: Sim, u: Unit, fx: string, a: number, rMin: number, rMax: number): { x: number; z: number } | null => {
+  const g = sim.grid
+  for (let t = 0; t < 40; t++) {
+    const aa = a + (t % 2 ? 1 : -1) * Math.ceil(t / 2) * 0.16
+    for (const f of [0, 0.5, 1]) {
+      const r = rMin + f * (rMax - rMin)
+      const i = Math.floor((u.homeX + Math.sin(aa) * r) / CELL)
+      const j = Math.floor((u.homeZ + Math.cos(aa) * r) / CELL)
+      if (i < 1 || j < 1 || i >= g.w - 1 || j >= g.h - 1 || !openAround(sim, i, j)) continue
+      const cx = (i + 0.5) * CELL
+      const cz = (j + 0.5) * CELL
+      if (sim.chests.some(c => Math.hypot(c.x - cx, c.z - cz) < 3 || Math.hypot(c.sx - cx, c.sz - cz) < 2)) continue
+      if (sim.units.some(q => q.alive && Math.hypot(q.x - cx, q.z - cz) < CELL + q.r)) continue
+      raiseWall(sim, [j * g.w + i], PROP_DUR, fx)
+      return { x: cx, z: cz }
+    }
+  }
+  return null
 }
 
 /** The prop standing on the cell at (x, z), if any: its kind, or ''. */

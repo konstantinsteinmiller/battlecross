@@ -47,6 +47,13 @@ or a fight on the road (`encounter`, `siege`). The world map is not a scene.
 | `quit_time` | `<m bucket>` | How long the session had been running at the leave. |
 | `quit_peak` | `<scene>` | The furthest scene of the story the session reached (`intro` → `plains` → `descent` → `undercroft` → `sunford` → `assault` → `hollows` → `party` → `woods` → …). This is the "highest level reached". |
 | `quit_deaths` | `n00` … `n11+` | Deaths in the session, counted at the leave. |
+| `step` | `<scene>:<beat>` | A beat of the story's first scenes (`intro`, `plains`, `descent`, `undercroft`, `sunford`, `assault`, `hollows`), sent once a session the moment it happens. Gameplays = sessions that got there, so sorted by Gameplays the rows of one scene read as its funnel. Beats: the intro's `pick`, `shown` / `shown-late` / `shown-slow` (the scene was on screen after under 3 s, 3–6 s, or more), `no-build`, `film`, `done`, `skipped`; in a level `dummy`, `chest1`…, `pack1`…, `rune`, `gate-key`, `cage-key`, `trap`, `mimic`, `lesson-dodge`, `lesson-bash`, `lesson-potion`, `lesson-bag`, `level<n>`, `boss-<kind>`, `won`, `lost`; the Undercroft's `under-brazier`, `under-cartStart`, `under-cartEnd`, `under-warden`, `under-won`; the siege's `tower<n>`, `breach`, `sally`; the Hollows cart's `ride-leap`, `ride-clear`; anywhere `talk-<npc>`, `menu-<window>` and `map` (the map opened from that scene). |
+| `alive` | `m01`, `m02`, `m03`, `m04`, `m05`, `m06`, `m08`, `m10`, `m12`, `m15`, `m20`, `m30` | A heartbeat: the session has been in view that many minutes. Gameplays of `m05` = sessions that played 5 minutes, which matches the fit test's curve without relying on the leave row. |
+| `load` | `s00-05`, `s05-10`, `s10-20`, `s20-40`, `s40+` | Seconds from the page's start to the end of the loader. |
+
+## Why the beats and the heartbeat exist
+
+The 0.12.2 fit test (#Event-Analysis, `reports/event-analysis-report.html`) showed that the leave rows arrive for only about one session in six: a leave is sent on `pagehide`, which an iframe on Poki often never gets. The `step` and `alive` rows are sent while the player plays, so they arrive for every session, and the first level's funnel can be read beat by beat.
 
 ## When a leave is reported
 

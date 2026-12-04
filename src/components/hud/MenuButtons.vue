@@ -3,7 +3,8 @@
     //- Each button arrives when it first matters (`coach/reveal.ts`): it pops
     //- in, and glows softly until it is used. A returning player has them all.
     Transition(name="reveal")
-      span.menu-buttons__item(v-if="map && revealed('map')" data-coach="menu-map" :class="{ 'is-glow': glowing('map') }")
+      //- "Defeat the Goblin King" in town (#273): the map button jumps, big, for as long as that is the goal.
+      span.menu-buttons__item(v-if="map && revealed('map')" data-coach="menu-map" :class="{ 'is-glow': glowing('map'), 'is-jump': kingCall }")
         FHudButton(tone="gold" icon="map" :aria-label="t('menu.map')" @click="open('map')")
     Transition(name="reveal")
       span.menu-buttons__item(v-if="revealed('hero')" data-coach="menu-character" :class="{ 'is-glow': glowing('hero') }")
@@ -47,6 +48,7 @@ import { flow, openMap } from '@/game/flow'
 import { contractsReady, profile, unseenPoints } from '@/game/state/profile'
 import { computed } from 'vue'
 import { glowing, revealed } from '@/game/coach/reveal'
+import { onboard } from '@/game/coach/state'
 
 withDefaults(defineProps<{
   /** The world-map button (a town has it; the map itself does not). */
@@ -62,6 +64,9 @@ const heroIcon = computed(() => (profile.hero.gender === 'f' ? 'hero-f' : 'hero'
 const contractsOpen = computed(() => profile.world.cleared.filter(n => n !== 'sunford').length >= 2)
 const ready = computed(() => { void profile.meta.contracts.list.map(c => c.have); return contractsReady() })
 const openContracts = (): void => { if (!flow.loading && !flow.modal && !flow.talk) flow.modal = 'contracts' }
+
+/** The Goblin King is the goal (#273): the way there is the map. */
+const kingCall = computed(() => onboard.goal?.id === 'king')
 
 const open = (panel: 'map' | 'character' | 'skills' | 'inventory'): void => {
   if (flow.loading) return
@@ -131,7 +136,32 @@ const open = (panel: 'map' | 'character' | 'skills' | 'inventory'): void => {
   50%
     opacity: 1
     transform: scale(1.12)
+// The Goblin King's call (#273): a big hop with a squash, twice, then a rest; a gold glow behind it the whole time.
+.menu-buttons__item.is-jump
+  animation: menu-jump 2.2s ease-in-out infinite
+  transform-origin: 50% 100%
+  &::before
+    content: ''
+    position: absolute
+    inset: -0.45rem
+    border-radius: inherit
+    background: radial-gradient(circle, rgba(255, 216, 74, 0.7) 0, rgba(255, 216, 74, 0) 70%)
+    animation: reveal-glow 1.1s ease-in-out infinite
+    pointer-events: none
+@keyframes menu-jump
+  0%, 44%, 100%
+    transform: translateY(0) scale(1)
+  6%
+    transform: translateY(0) scale(1.12, 0.86)
+  14%
+    transform: translateY(-38%) scale(0.92, 1.1)
+  22%
+    transform: translateY(0) scale(1.1, 0.9)
+  28%
+    transform: translateY(-20%) scale(0.96, 1.05)
+  36%
+    transform: translateY(0) scale(1.04, 0.96)
 @media (prefers-reduced-motion: reduce)
-  .reveal-enter-active, .reveal-enter-active::after, .menu-buttons__item.is-glow::before
+  .reveal-enter-active, .reveal-enter-active::after, .menu-buttons__item.is-glow::before, .menu-buttons__item.is-jump, .menu-buttons__item.is-jump::before
     animation: none
 </style>

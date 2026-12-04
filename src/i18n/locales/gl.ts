@@ -274,6 +274,9 @@ export default {
     bagHintFirst: "Abre a túa mochila e o teu equipamento desde o retrato!",
     bagHint: 'Abre a túa mochila e o teu equipamento desde o retrato, como na cidade!',
     bashStop: 'Detén o ataque con {skill}!',
+    'kingPrep': "O Rei Trasno está preto! Gasta os teus puntos de atributo e pon o teu mellor equipamento.",
+    'tapContinue': "Toca para continuar",
+    'clickContinue': "Fai clic para continuar",
     minimap: 'Mapa da vila: mestres, comerciantes, ferreiros e curandeiros',
     minimapOpen: 'Abrir o mapa completo da vila',
     groups: '{n} de {total} grupos inimigos derrotados',
@@ -369,11 +372,15 @@ export default {
     chi: 'Chi'
   },
   toast: {
+    'belt': "Cinto de pocións reposto: {n}",
+    'rout': "O resto foxe!",
     bossJoins: "{boss} únese á loita!",
     bossPhase: "{boss} vólvese máis feroz! Fase {n}",
     cageLocked: 'Pechada con chave. A chave ten que estar nalgún lugar de aquí.',
     cageKey: 'Unha chave! Debe abrir a gaiola.',
     gateKey: 'Unha chave de prata! Debe de abrir a porta.',
+    kingKey: "A chave de ouro do Rei Goblin! Abre a gaiola dos seus prisioneiros.",
+    kingCageLocked: "Pechada. A chave lévaa o Rei Goblin.",
     ore: 'Extraído: {n} × {ore}',
     mineBusy: 'Non con inimigos preto!',
     pressureUp: 'Os teus inimigos vólvense máis feroces {skulls}',
@@ -472,7 +479,8 @@ export default {
       }
     }
   },
-  celebrate: { kept: "Acabáronse os saqueos!",
+  celebrate: {
+    'ransom': "O tesouro do rei é teu!", kept: "Acabáronse os saqueos!",
     title: 'As Covas son libres!'
   },
   rebels: {
@@ -483,8 +491,9 @@ export default {
   },
   wanted: { title: "Búscase" },
   tricks: { pot: "A pota do cociñeiro cura a manda. Cala primeiro o cociñeiro!", lever: "Unha panca! Tira dela para rolar as penas sobre a manda.", gallery: "Fondeiros no andamio, fóra de alcance! Corta a corda do poste para derrubalos." },
-  under: { place: "A Cripta", hop: "Saltar", hopStop: "Un barril diante! Salta por riba!", goal: { corridor: "Segue o túnel e acende os braseiros.", ride: "Sobe ao vagón dianteiro e preme Subir!", cart: "Agárrate! Inclínate á esquerda ou á dereita para escoller vía no seguinte desvío e salta barrís e ocos.", stash: "O alixo dos contrabandistas. Coidado coa placa de presión!", thieves: "Ladróns! Queren recuperar o seu agocho. Rexéitaos!", warden: "A toupa perforadora! Esquiva os seus trebellos, evita a gaiola de pedra e golpea cando saia.", done: "A saída está aberta." }, ride: "Subir", toast: { drop: "O chan da gaiola cede: unha segunda trampilla!", purse: "A bolsa dos contrabandistas: +{gold} de ouro", out: "O túnel sae baixo a ferrería de Sunford." } },
-  tusker: { hint: "Atrae a carga de Tusker cara a un piar podre!", crash: "O teito desprómase sobre o Rei!" },
+  under: {
+    'here': "Está aquí!", place: "A Cripta", hop: "Saltar", hopStop: "Un barril diante! Salta por riba!", jump: "Saltar", dynamite: "Dinamita nas vías! Salta!", goal: { corridor: "Segue o túnel e acende os braseiros.", ride: "Sobe ao vagón dianteiro e preme Subir!", cart: "Agárrate! Inclínate á esquerda ou á dereita para escoller vía no seguinte desvío e salta barrís e ocos.", stash: "O alixo dos contrabandistas.", thieves: "Ladróns! Queren recuperar o seu agocho. Rexéitaos!", warden: "A toupa perforadora! Esquiva os seus trebellos, evita a gaiola de pedra e golpea cando saia.", done: "A saída está aberta." }, ride: "Subir", toast: { drop: "O chan da gaiola cede: unha segunda trampilla!", purse: "A bolsa dos contrabandistas: +{gold} de ouro", out: "O túnel sae baixo a ferrería de Sunford." } },
+  tusker: { hint: "Atrae a carga de Tusker cara a un piar podre!", crash: "O teito desprómase sobre o Rei!", throne: "O trono do Rei Goblin: un asento de carro roubado sobre un monte de ouro roubado, coroado coa caveira da avoa de Tusker.", throneRuin: "Estelas e moedas: todo o que queda do trono do Rei Goblin." },
   chase: {
     title: "Bandidos no camiño!",
     later: "…máis tarde",
@@ -525,13 +534,15 @@ export default {
     over: 'Supera o teu {item}'
   },
   arenaUnlock: {
-    title: 'Coliseo desbloqueado!',
-    body: 'Pon a proba a túa habilidade derrotando hordas de monstros.',
+    title: "Dous camiños abertos!",
+    body: "Segue a historia cara ao bosque ou pon a proba a túa habilidade contra hordas de monstros na area.",
     go: 'Ao Coliseo',
     woods: 'Ao Bosque dos Murmurios'
   },
 
   goal: {
+    'smith': "Visita a {who} para un equipo mellor",
+    'king': "Derrota o Rei Trasno",
     camp: { hollows: "Vence o seguinte campamento de trasnos", any: "Vence o seguinte campamento inimigo" },
     dummy: 'Derruba o boneco de adestramento',
     clear: 'Limpa {place}',
@@ -4958,6 +4969,7 @@ export default {
       play: 'Reparte, que xogo.'
     },
     sunfordSmith: {
+      'helloTunnel': { '1': "Saíches polo chan da miña forxa, eh? Logo eses golpes non eran o meu fol.", '2': "Bram. A forxa é miña. Se precisas unha folla, ven a min." },
       forge: {
         '1': 'A forxa está quente. Coidado cos dedos.'
       },
@@ -6399,7 +6411,7 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Saqueadores… ao norte…" } },
       woodsTrader: { hopOn: { 1: "Bandidos, sobe!" }, thanks: { 1: "Salváchesme a vida, o carro e a mula! Toma, é todo o que levo enriba." } },
-      hero: { follow: { 1: "Seguídeme, se queredes vinganza!" }, bags: { 1: "Debería mirar nas bolsas. Quizais haxa algo mellor para equipar." }, cage: { 1: 'Hai alguén berrando pedindo axuda?' }, hunt: { 1: 'Alguén máis está a cazar esa besta.' }, levelUp: { 1: 'Fíxenme máis forte!' }, king: { 1: "O Rei Goblin debe de estar agochado por aquí!" }, gnomes: { 1: "Quizais poida axudar a algúns dos gnomos rebeldes." }, introLeave: { 1: "Déixame en paz!" }, introHit: { 1: "Aaargh!" } },
+      hero: { follow: { 1: "Seguídeme, se queredes vinganza!" }, bags: { 1: "Debería mirar nas bolsas. Quizais haxa algo mellor para equipar." }, cage: { 1: 'Hai alguén berrando pedindo axuda?' }, hunt: { 1: 'Alguén máis está a cazar esa besta.' }, levelUp: { 1: 'Fíxenme máis forte!' }, king: { 1: "O Rei Goblin debe de estar agochado por aquí!" }, gnomes: { 1: "Gnomos encadeados? Quizais poida liberar algúns." }, introLeave: { 1: "Déixame en paz!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Axuda, alguén!' }, clean: { 1: "Nin un rabuñazo! Presumido." }, tally: { 1: "Marcas de conta. Estiveron contando caravanas." }, crown: { 1: "Unha coroa! Entón os bandidos obedecen ao Rei Trasno." } },
       sbMasterSoulwarden: { help: { 1: 'Secuestráronnos!' }, hit: { 1: "Ai! Coidado cos barrís!" }, trapdoor: { 1: "Unha trapela baixo un carro. Así foi como nos colleron." } },
       sbMasterIronmonk: { help: { 1: 'Monstros! Axuda!' }, cart: { 1: "Agárrate forte!" }, hoard: { 1: "Todo o que rouban remata aquí abaixo." } },
@@ -6538,6 +6550,9 @@ export default {
         },
         return: {
           '1': 'Tusker! Unha vez máis!'
+        },
+        throne: {
+          '1': "O meu trono! Tusker, grandullán peludo e torpe!"
         }
       },
       dragon: {
@@ -7821,6 +7836,7 @@ export default {
     hydraSpawn: 'Cría de hidra'
   },
   results: {
+    'bossesMore': "{n} máis nos camiños laterais",
     retryBoss: "Tentar o xefe de novo",
     trainer: 'Visitar un mestre',
     spend: 'Gastar puntos ({n})',
@@ -7828,7 +7844,7 @@ export default {
     victory: 'Vitoria!',
     defeat: 'Derrota',
     retreat: 'Retirada',
-    firstClear: 'Primeira vitoria!',
+    details: "Detalles",
     next: 'Seguinte: {place}',
     nextTown: 'Seguinte: {place}, onde te agardan mestres e tendas',
     waves: 'Vagas superadas: {n}',

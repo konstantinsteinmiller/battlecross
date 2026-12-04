@@ -198,6 +198,9 @@ const signalGameReadyToGamepix = () => {
 let pokiLoadSignaled = false
 const signalGameReadyToPoki = () => {
   if (pokiLoadSignaled) return
+  // The load's length for the play stats (#Event-Analysis), taken now: the module comes a moment later.
+  const loadedS = performance.now() / 1000
+  void import('@/game/playStats').then(m => m.noteLoaded(loadedS)).catch(() => {})
   if (import.meta.env.VITE_APP_POKI !== 'true') return
   pokiLoadSignaled = true
   void import('@/utils/pokiPlugin').then(({ pokiGameLoadingFinished }) => {

@@ -274,6 +274,9 @@ export default {
     bagHintFirst: "Nyisd meg a táskádat és a felszerelésedet a portrédról!",
     bagHint: 'Nyisd meg a táskádat és a felszerelésedet a portrédról, akárcsak a városban!',
     bashStop: 'Állítsd meg a támadást a(z) {skill} képességgel!',
+    'kingPrep': "A Goblinkirály közel van! Költsd el a tulajdonságpontjaidat, és vedd fel a legjobb felszerelésedet.",
+    'tapContinue': "Koppints a folytatáshoz",
+    'clickContinue': "Kattints a folytatáshoz",
     minimap: 'Városi térkép: tanítók, kereskedők, kovácsok és gyógyítók',
     minimapOpen: 'A város teljes térképének megnyitása',
     groups: 'Legyőzött ellenséges csapatok: {n} / {total}',
@@ -369,11 +372,15 @@ export default {
     chi: 'Csi'
   },
   toast: {
+    'belt': "Bájitalöv feltöltve: {n}",
+    'rout': "A többiek menekülnek!",
     bossJoins: "{boss} csatlakozik a harchoz!",
     bossPhase: "{boss} egyre vadabb! {n}. fázis",
     cageLocked: 'Zárva. A kulcsnak valahol itt kell lennie.',
     cageKey: 'Egy kulcs! Biztosan a ketrecet nyitja.',
     gateKey: 'Egy ezüstkulcs! Biztos a kaput nyitja.',
+    kingKey: "A Goblinkirály aranykulcsa! Ez nyitja a foglyai ketrecét.",
+    kingCageLocked: "Zárva. A kulcs a Goblinkirálynál van.",
     ore: 'Kibányászva: {n} × {ore}',
     mineBusy: 'Nem, amíg ellenség van a közelben!',
     pressureUp: 'Ellenfeleid vadabbak lesznek {skulls}',
@@ -471,7 +478,8 @@ export default {
       }
     }
   },
-  celebrate: { kept: "Vége a portyáknak!",
+  celebrate: {
+    'ransom': "A király kincse a tiéd!", kept: "Vége a portyáknak!",
     title: 'A Barlangok szabadok!'
   },
   rebels: {
@@ -482,8 +490,9 @@ export default {
   },
   wanted: { title: "Körözött" },
   tricks: { pot: "A szakács fazeka gyógyítja a bandát. Előbb a szakácsot hallgattasd el!", lever: "Egy kar! Húzd meg, és a sziklák a bandára gördülnek.", gallery: "Parittyások az állványon, elérhetetlenül! Vágd el a kötéloszlopot, hogy leessenek." },
-  under: { place: "A Pincebolt", hop: "Ugrás", hopStop: "Hordó előtted! Ugord át!", goal: { corridor: "Kövesd az alagutat, és gyújtsd meg a parázstartókat.", ride: "Szállj be az első csillébe, és nyomd meg az Indulás gombot!", cart: "Kapaszkodj! Dőlj balra vagy jobbra, hogy a következő váltónál vágányt válassz, és ugord át a hordókat és a réseket.", stash: "A csempészek rejtekhelye. Vigyázz a nyomólapra!", thieves: "Tolvajok! Vissza akarják a rejtekhelyüket. Verd vissza őket!", warden: "A fúrókrtya! Hajolj ki a fúrói elől, kerüld el a kőketrecet, és üss, amikor előbukkan.", done: "A kijárat nyitva áll." }, ride: "Indulás", toast: { drop: "A kalitka padlója beszakad: egy második csapóajtó!", purse: "A csempészek erszénye: +{gold} arany", out: "Az alagút a sunfordi kovácsműhely alatt jön fel." } },
-  tusker: { hint: "Csalogasd Tusker rohamát egy korhadt oszlopnak!", crash: "A tető rázuhan a Királyra!" },
+  under: {
+    'here': "Itt van!", place: "A Pincebolt", hop: "Ugrás", hopStop: "Hordó előtted! Ugord át!", jump: "Ugrás", dynamite: "Dinamit a síneken! Ugorj!", goal: { corridor: "Kövesd az alagutat, és gyújtsd meg a parázstartókat.", ride: "Szállj be az első csillébe, és nyomd meg az Indulás gombot!", cart: "Kapaszkodj! Dőlj balra vagy jobbra, hogy a következő váltónál vágányt válassz, és ugord át a hordókat és a réseket.", stash: "A csempészek rejtekhelye.", thieves: "Tolvajok! Vissza akarják a rejtekhelyüket. Verd vissza őket!", warden: "A fúrókrtya! Hajolj ki a fúrói elől, kerüld el a kőketrecet, és üss, amikor előbukkan.", done: "A kijárat nyitva áll." }, ride: "Indulás", toast: { drop: "A kalitka padlója beszakad: egy második csapóajtó!", purse: "A csempészek erszénye: +{gold} arany", out: "Az alagút a sunfordi kovácsműhely alatt jön fel." } },
+  tusker: { hint: "Csalogasd Tusker rohamát egy korhadt oszlopnak!", crash: "A tető rázuhan a Királyra!", throne: "A Goblinkirály trónja: egy lopott szekérülés egy halom lopott aranyon, Tusker nagyanyjának koponyájával a tetején.", throneRuin: "Szilánkok és érmék: ennyi maradt a Goblinkirály trónjából." },
   chase: {
     title: "Banditák az úton!",
     later: "…később",
@@ -524,13 +533,15 @@ export default {
     over: 'Jobb, mint: {item}'
   },
   arenaUnlock: {
-    title: 'Kolosszeum feloldva!',
-    body: 'Teszteld a képességeidet szörnyhordák legyőzésével.',
+    title: "Két út áll nyitva!",
+    body: "Kövesd a történetet az erdőbe, vagy tedd próbára a képességeidet szörnyhordák ellen az arénában.",
     go: 'A Kolosszeumba',
     woods: 'A Suttogó-erdőbe'
   },
 
   goal: {
+    'smith': "Látogasd meg a kovácsot: {who}",
+    'king': "Győzd le a Goblinkirályt",
     camp: { hollows: "Győzd le a következő goblintábort", any: "Győzd le a következő ellenséges tábort" },
     dummy: 'Döntsd le a gyakorlóbábut',
     clear: 'Tisztítsd meg: {place}',
@@ -4943,6 +4954,7 @@ export default {
       play: 'Beszállok.'
     },
     sunfordSmith: {
+      'helloTunnel': { '1': "A padlómon át jöttél fel, mi? Szóval nem a fújtatóm kopogott.", '2': "Bram. Én viszem a kovácsműhelyt. Ha pengére van szükséged, hozzám gyere." },
       forge: {
         '1': 'Forró a kohó. Vigyázz az ujjaidra.'
       },
@@ -6349,7 +6361,7 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Fosztogatók… északra…" } },
       woodsTrader: { hopOn: { 1: "Banditák, ugorj fel!" }, thanks: { 1: "Megmentetted az életemet, a szekeremet és az öszvéremet! Tessék, ennyi van nálam." } },
-      hero: { follow: { 1: "Kövessetek, ha bosszút akartok!" }, bags: { 1: "Meg kéne néznem a táskáimat. Talán van bennük valami jobb felszerelés." }, cage: { 1: 'Valaki segítségért kiabál?' }, hunt: { 1: 'Valaki más is vadászik arra a fenevadra.' }, levelUp: { 1: 'Erősebb lettem!' }, king: { 1: "A Goblinkirály itt bujkálhat valahol!" }, gnomes: { 1: "Talán segíthetek néhány lázadó gnómnak." }, introLeave: { 1: "Hagyj békén!" }, introHit: { 1: "Aaargh!" } },
+      hero: { follow: { 1: "Kövessetek, ha bosszút akartok!" }, bags: { 1: "Meg kéne néznem a táskáimat. Talán van bennük valami jobb felszerelés." }, cage: { 1: 'Valaki segítségért kiabál?' }, hunt: { 1: 'Valaki más is vadászik arra a fenevadra.' }, levelUp: { 1: 'Erősebb lettem!' }, king: { 1: "A Goblinkirály itt bujkálhat valahol!" }, gnomes: { 1: "Gnómok láncon? Talán néhányukat ki tudom szabadítani." }, introLeave: { 1: "Hagyj békén!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Segítség, valaki!' }, clean: { 1: "Egy karcolás sincs! Dicsekvő." }, tally: { 1: "Rovásjelek. Számolták a karavánokat." }, crown: { 1: "Egy korona! Szóval a banditák a Goblinkirálynak engedelmeskednek." } },
       sbMasterSoulwarden: { help: { 1: 'Elraboltak minket!' }, hit: { 1: "Au! Vigyázz a hordókra!" }, trapdoor: { 1: "Csapóajtó egy szekér alatt. Szóval így kaptak el minket." } },
       sbMasterIronmonk: { help: { 1: 'Szörnyek! Segítség!' }, cart: { 1: "Kapaszkodj!" }, hoard: { 1: "Minden, amit ellopnak, itt köt ki lent." } },
@@ -6488,6 +6500,9 @@ export default {
         },
         return: {
           '1': 'Agyar! Még egyszer!'
+        },
+        throne: {
+          '1': "A trónom! Tusker, te nagy szőrös mamlasz!"
         }
       },
       dragon: {
@@ -7769,6 +7784,7 @@ export default {
     hydraSpawn: 'Hidraivadék'
   },
   results: {
+    'bossesMore': "Még {n} a mellékutakon",
     retryBoss: "Főellenség újra",
     trainer: 'Mesterhez',
     spend: 'Pontok elköltése ({n})',
@@ -7776,7 +7792,7 @@ export default {
     victory: 'Győzelem!',
     defeat: 'Vereség',
     retreat: 'Visszavonulás',
-    firstClear: 'Első teljesítés!',
+    details: "Részletek",
     next: 'Következő: {place}',
     nextTown: 'Következő: {place}, ahol tanítók és boltok várnak',
     waves: 'Túlélt hullámok: {n}',

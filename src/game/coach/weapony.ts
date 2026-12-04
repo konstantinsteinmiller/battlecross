@@ -78,10 +78,12 @@ export const placeWeapony = (sim: Sim): boolean => {
 }
 
 /** The lightbox's words for a piece: put it on now, or the level it fits from. */
-export const weaponyHint = (id: string, level: number): { key: string; args: Record<string, string | number> } | null => {
+export const weaponyHint = (id: string, _level: number): { key: string; args: Record<string, string | number> } | null => {
   const it = ITEM_BY_ID[id]
   if (!it) return null
-  return it.level > level ? { key: 'hud.equipHintLater', args: { level: it.level } } : { key: 'hud.equipHint', args: {} }
+  // Every piece the hero owns can be worn (#98): no "fits from level N" (#playtest-weakspots round 2 #9: it said so at level 5 of a
+  // piece he could wear and had put on).
+  return { key: 'hud.equipHint', args: {} }
 }
 
 /**

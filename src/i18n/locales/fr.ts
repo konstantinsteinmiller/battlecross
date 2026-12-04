@@ -274,6 +274,9 @@ export default {
     bagHintFirst: "Ouvre ton sac et ton équipement depuis ton portrait !",
     bagHint: 'Ouvre ton sac et ton équipement depuis ton portrait, comme en ville !',
     bashStop: "Interromps l'attaque avec {skill} !",
+    'kingPrep': "Le Roi gobelin est proche ! Dépense tes points de caractéristiques et équipe ton meilleur équipement.",
+    'tapContinue': "Touche pour continuer",
+    'clickContinue': "Clique pour continuer",
     minimap: 'Plan de la ville : maîtres, marchands, forgerons et guérisseurs',
     minimapOpen: 'Ouvrir la carte complète de la ville',
     groups: '{n} groupes d’ennemis vaincus sur {total}',
@@ -369,11 +372,15 @@ export default {
     chi: 'Chi'
   },
   toast: {
+    'belt': "Ceinture de potions remplie : {n}",
+    'rout': "Les autres prennent la fuite !",
     bossJoins: "{boss} entre dans la mêlée !",
     bossPhase: "{boss} devient plus féroce ! Phase {n}",
     cageLocked: 'Fermée à clé. La clé doit se trouver quelque part ici.',
     cageKey: 'Une clé ! Elle doit ouvrir la cage.',
     gateKey: 'Une clé d’argent ! Elle doit ouvrir la porte.',
+    kingKey: "La clé d’or du Roi gobelin ! Elle ouvre la cage de ses prisonniers.",
+    kingCageLocked: "Verrouillé. C’est le Roi gobelin qui porte la clé.",
     ore: 'Extrait : {n} × {ore}',
     mineBusy: 'Pas avec des ennemis dans les parages !',
     pressureUp: 'Vos ennemis deviennent plus féroces {skulls}',
@@ -472,7 +479,8 @@ export default {
       }
     }
   },
-  celebrate: { kept: "Les raids sont finis !",
+  celebrate: {
+    'ransom': "Le trésor du roi est à toi !", kept: "Les raids sont finis !",
     title: 'Les Cavernes sont libres !'
   },
   rebels: {
@@ -483,8 +491,9 @@ export default {
   },
   wanted: { title: "Recherché" },
   tricks: { pot: "La marmite du cuisinier soigne la bande. Fais d’abord taire le cuisinier !", lever: "Un levier ! Tire-le pour faire rouler les rochers sur la bande.", gallery: "Frondeurs sur l’échafaudage, hors de portée ! Coupe la corde du poteau pour les faire tomber." },
-  under: { place: "La Crypte", hop: "Sauter", hopStop: "Un tonneau devant ! Saute par-dessus !", goal: { corridor: "Suis le tunnel et allume les braseros.", ride: "Monte dans le wagon de tête et appuie sur Monter !", cart: "Accroche-toi ! Penche-toi à gauche ou à droite pour choisir la voie à la prochaine aiguille, et saute par-dessus tonneaux et trous.", stash: "La planque des contrebandiers. Attention à la plaque de pression !", thieves: "Des voleurs ! Ils veulent reprendre leur cache. Repousse-les !", warden: "La taupe-foreuse ! Esquive ses forets, évite la cage de pierre et frappe quand elle remonte.", done: "La sortie est ouverte." }, ride: "Monter", toast: { drop: "Le sol de la cage cède : une seconde trappe !", purse: "La bourse des contrebandiers : +{gold} or", out: "Le tunnel débouche sous la forge de Sunford." } },
-  tusker: { hint: "Attire la charge de Tusker dans un pilier pourri !", crash: "Le plafond s’effondre sur le Roi !" },
+  under: {
+    'here': "Il est là !", place: "La Crypte", hop: "Sauter", hopStop: "Un tonneau devant ! Saute par-dessus !", jump: "Sauter", dynamite: "De la dynamite sur les rails ! Saute !", goal: { corridor: "Suis le tunnel et allume les braseros.", ride: "Monte dans le wagon de tête et appuie sur Monter !", cart: "Accroche-toi ! Penche-toi à gauche ou à droite pour choisir la voie à la prochaine aiguille, et saute par-dessus tonneaux et trous.", stash: "La planque des contrebandiers.", thieves: "Des voleurs ! Ils veulent reprendre leur cache. Repousse-les !", warden: "La taupe-foreuse ! Esquive ses forets, évite la cage de pierre et frappe quand elle remonte.", done: "La sortie est ouverte." }, ride: "Monter", toast: { drop: "Le sol de la cage cède : une seconde trappe !", purse: "La bourse des contrebandiers : +{gold} or", out: "Le tunnel débouche sous la forge de Sunford." } },
+  tusker: { hint: "Attire la charge de Tusker dans un pilier pourri !", crash: "Le plafond s’effondre sur le Roi !", throne: "Le trône du Roi gobelin : un siège de chariot volé sur un tas d’or volé, couronné du crâne de la grand-mère de Tusker.", throneRuin: "Des échardes et des pièces : tout ce qui reste du trône du Roi gobelin." },
   chase: {
     title: "Bandits sur la route !",
     later: "…plus tard",
@@ -525,13 +534,15 @@ export default {
     over: 'Meilleur que {item}'
   },
   arenaUnlock: {
-    title: 'Colisée débloqué !',
-    body: 'Mets ton talent à l\'épreuve en vainquant des hordes de monstres.',
+    title: "Deux routes s'ouvrent !",
+    body: "Suis l'histoire dans la forêt, ou mets ton talent à l'épreuve contre des hordes de monstres dans l'arène.",
     go: 'Vers le Colisée',
     woods: 'Dans les Bois Murmurants'
   },
 
   goal: {
+    'smith': "Va voir {who} pour un meilleur équipement",
+    'king': "Vaincs le Roi gobelin",
     camp: { hollows: "Bats le prochain camp gobelin", any: "Bats le prochain camp ennemi" },
     dummy: 'Renverse le mannequin d’entraînement',
     clear: 'Nettoie {place}',
@@ -4957,6 +4968,7 @@ export default {
       play: 'J’en suis !'
     },
     sunfordSmith: {
+      'helloTunnel': { '1': "Tu es sorti par mon plancher, hein ? Alors ces coups, ce n'était pas mon soufflet.", '2': "Bram. C’est moi qui tiens la forge. Si tu as besoin d’une lame, viens me voir." },
       forge: {
         '1': 'La forge est chaude. Attention à tes doigts.'
       },
@@ -6398,7 +6410,7 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Des pillards… au nord…" } },
       woodsTrader: { hopOn: { 1: "Des bandits, monte !" }, thanks: { 1: "Tu m'as sauvé la vie, mon chariot et ma mule ! Tiens, c'est tout ce que j'ai sur moi." } },
-      hero: { follow: { 1: "Suivez-moi, si vous voulez vous venger !" }, bags: { 1: "Je devrais regarder dans mes sacs. Il y a peut-être mieux à équiper." }, cage: { 1: 'Quelqu’un crie à l’aide ?' }, hunt: { 1: 'Quelqu’un d’autre traque cette bête.' }, levelUp: { 1: 'Je suis devenu plus fort !' }, king: { 1: "Le Roi Gobelin doit se cacher quelque part par ici !" }, gnomes: { 1: "Je peux peut-être aider quelques-uns des gnomes rebelles." }, introLeave: { 1: "Laisse-moi tranquille !" }, introHit: { 1: "Aaargh !" } },
+      hero: { follow: { 1: "Suivez-moi, si vous voulez vous venger !" }, bags: { 1: "Je devrais regarder dans mes sacs. Il y a peut-être mieux à équiper." }, cage: { 1: 'Quelqu’un crie à l’aide ?' }, hunt: { 1: 'Quelqu’un d’autre traque cette bête.' }, levelUp: { 1: 'Je suis devenu plus fort !' }, king: { 1: "Le Roi Gobelin doit se cacher quelque part par ici !" }, gnomes: { 1: "Des gnomes enchaînés ? Je pourrais peut-être en libérer quelques-uns." }, introLeave: { 1: "Laisse-moi tranquille !" }, introHit: { 1: "Aaargh !" } },
       trainerPyro: { help: { 1: 'À l’aide, quelqu’un !' }, clean: { 1: "Pas une égratignure ! Frimeur." }, tally: { 1: "Des bâtons de comptage. Ils comptaient les caravanes." }, crown: { 1: "Une couronne ! Les bandits obéissent donc au Roi gobelin." } },
       sbMasterSoulwarden: { help: { 1: 'On nous a enlevés !' }, hit: { 1: "Aïe ! Attention aux tonneaux !" }, trapdoor: { 1: "Une trappe sous un chariot. Voilà donc comment ils nous ont eus." } },
       sbMasterIronmonk: { help: { 1: 'Des monstres ! Au secours !' }, cart: { 1: "Accroche-toi !" }, hoard: { 1: "Tout ce qu'ils dérobent finit ici, en bas." } },
@@ -6537,6 +6549,9 @@ export default {
         },
         return: {
           '1': 'Tusker ! Encore une fois !'
+        },
+        throne: {
+          '1': "Mon trône ! Tusker, espèce de gros balourd poilu !"
         }
       },
       dragon: {
@@ -7820,6 +7835,7 @@ export default {
     hydraSpawn: 'Rejeton d\'hydre'
   },
   results: {
+    'bossesMore': "Encore {n} sur les chemins de traverse",
     retryBoss: "Réaffronter le boss",
     trainer: 'Voir un maître',
     spend: 'Dépenser les points ({n})',
@@ -7827,7 +7843,7 @@ export default {
     victory: 'Victoire !',
     defeat: 'Défaite',
     retreat: 'Retraite',
-    firstClear: 'Première victoire !',
+    details: "Détails",
     next: 'Ensuite : {place}',
     nextTown: 'Ensuite : {place}, où maîtres et boutiques t’attendent',
     waves: 'Vagues survécues : {n}',

@@ -54,7 +54,8 @@
             :aria-label="t('sheet.raise', { attr: t(`attr.${a}.name`) })"
             @focus="peek = a"
             @blur="peek = ''"
-            @click.stop="raise(a)"
+            @pointerup="onPlusUp($event, a)"
+            @click.stop="onPlusClick($event, a)"
           )
             GameIcon(name="plus")
         //- Standing with the factions (#15), under the attributes.
@@ -138,6 +139,20 @@ const switchHero = (g: HeroGender): void => {
   setHeroGender(g)
   sfx('uiChoice')
   void nextTick(() => burst(document.querySelector('.sheet__face'), g === 'f' ? '#ff9fbf' : 'var(--bc-blue-hi)'))
+}
+
+/**
+ * A finger's "+" counts when it lifts (#playtest-weakspots round 2 #5): two quick taps were one, as a phone folds a double tap
+ * into one gesture and sends a single click. The click a touch still sends is then skipped; a mouse or a key raises on click.
+ */
+const onPlusUp = (e: PointerEvent, a: Attr): void => {
+  if (e.pointerType === 'mouse' || e.button > 0) return
+  raise(a)
+}
+const onPlusClick = (e: MouseEvent, a: Attr): void => {
+  const type = (e as PointerEvent).pointerType
+  if (type === 'touch' || type === 'pen') return
+  raise(a)
 }
 
 const raise = (a: Attr): void => {

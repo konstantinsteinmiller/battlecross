@@ -204,7 +204,8 @@ describe('the plan: everything a visit holds can be walked to', () => {
     // the Peak, galleries, courts, the castle, the Rift's islands).
     // #EXT-3/#EXT-2: the Hollows' packs now hold the shaman, bomb goblin and shield brute (and set fights per section), so the hash moved.
     // #playtest-weakspots: a stretch with a small pack between every two camps, and the Hollows' cart run, so every pack moved.
-    expect(h >>> 0).toBe(1457057282)
+    // The Hollows' cart tunnel four times as long: its map grew by 48 rows, so its packs stand further down.
+    expect(h >>> 0).toBe(3862522256)
     expect(generateZone(ZONES.plains, 77).packs.map(p => p.kinds)).toEqual([
       ['goblinSlinger', 'goblin', 'goblin'], ['goblinSlinger', 'goblin'], ['banditChief', 'bandit', 'goblinSlinger']
     ])
@@ -243,7 +244,9 @@ describe('the plan: everything a visit holds can be walked to', () => {
       expect(c.tier).toBe('wood')
       expect(Math.hypot(c.x - plan.start.x, c.z - plan.start.z), `#${seed}`).toBeLessThan(6)
       expect(plan.kind.includes(K_WATER)).toBe(false)
-      expect(plan.plates.length).toBe(3) // the tutorial puzzle (#136)
+      // No rune puzzle (#273).
+      expect(plan.plates.length).toBe(0)
+      expect(plan.puzzle).toBeNull()
       expect(plan.optionalPacks).toEqual([])
       expect(plan.caves).toEqual([])
     }

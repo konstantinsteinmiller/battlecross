@@ -274,6 +274,9 @@ export default {
     bagHintFirst: "Mở túi và trang bị từ chân dung của bạn!",
     bagHint: 'Mở túi và trang bị từ chân dung của bạn, giống như trong thị trấn!',
     bashStop: 'Chặn đòn tấn công bằng {skill}!',
+    'kingPrep': "Vua Goblin đã ở gần! Hãy dùng điểm thuộc tính và mặc trang bị tốt nhất của bạn.",
+    'tapContinue': "Chạm để tiếp tục",
+    'clickContinue': "Nhấp để tiếp tục",
     minimap: 'Bản đồ thị trấn: thầy dạy, thương nhân, thợ rèn và thầy thuốc',
     minimapOpen: 'Mở bản đồ thị trấn toàn màn hình',
     groups: 'Đã hạ {n} trên {total} nhóm địch',
@@ -369,11 +372,15 @@ export default {
     chi: 'Khí'
   },
   toast: {
+    'belt': "Đai bình thuốc đã nạp lại: {n}",
+    'rout': "Số còn lại bỏ chạy!",
     bossJoins: "{boss} tham chiến!",
     bossPhase: "{boss} trở nên hung tợn hơn! Giai đoạn {n}",
     cageLocked: 'Bị khóa. Chìa khóa hẳn ở đâu đó quanh đây.',
     cageKey: 'Một chiếc chìa khóa! Chắc nó mở được cái lồng.',
     gateKey: 'Một chiếc chìa khóa bạc! Chắc nó mở được cánh cổng.',
+    kingKey: "Chìa khóa vàng của Vua Yêu Tinh! Nó mở chiếc lồng giam tù nhân của hắn.",
+    kingCageLocked: "Đã khóa. Vua Yêu Tinh giữ chìa khóa.",
     ore: 'Đã đào: {n} × {ore}',
     mineBusy: 'Kẻ thù đang ở gần!',
     pressureUp: 'Kẻ thù của bạn trở nên hung tợn hơn {skulls}',
@@ -471,7 +478,8 @@ export default {
       }
     }
   },
-  celebrate: { kept: "Các cuộc cướp phá đã chấm dứt!",
+  celebrate: {
+    'ransom': "Kho báu của nhà vua là của bạn!", kept: "Các cuộc cướp phá đã chấm dứt!",
     title: 'Các hang động đã được tự do!'
   },
   rebels: {
@@ -482,8 +490,9 @@ export default {
   },
   wanted: { title: "Truy nã" },
   tricks: { pot: "Nồi của đầu bếp chữa lành cả bầy. Hãy hạ đầu bếp trước!", lever: "Một cần gạt! Kéo nó để lăn những tảng đá vào bầy.", gallery: "Xạ thủ ná cao su trên giàn giáo, ngoài tầm với! Cắt dây ở cột để hạ họ xuống." },
-  under: { place: "Hầm Mộ", hop: "Nhảy", hopStop: "Có thùng phía trước! Nhảy qua đi!", goal: { corridor: "Đi theo đường hầm và thắp các chậu lửa.", ride: "Leo lên toa xe đầu và nhấn Lên xe!", cart: "Bám chắc! Nghiêng trái hoặc phải để chọn đường ray ở ghi tiếp theo, và nhảy qua thùng và chỗ hở.", stash: "Kho giấu của bọn buôn lậu. Coi chừng tấm áp lực!", thieves: "Trộm! Chúng muốn lấy lại chỗ cất giấu. Đánh lui chúng!", warden: "Chuột chũi khoan! Né mũi khoan của nó, đừng để bị nhốt trong lồng đá và ra đòn khi nó trồi lên.", done: "Lối ra đã mở." }, ride: "Lên xe", toast: { drop: "Sàn lồng sập xuống: cửa sập thứ hai!", purse: "Túi tiền của bọn buôn lậu: +{gold} vàng", out: "Đường hầm thông ra dưới lò rèn ở Sunford." } },
-  tusker: { hint: "Dụ cú húc của Tusker vào một cột mục!", crash: "Mái nhà sập xuống đầu Nhà Vua!" },
+  under: {
+    'here': "Nó ở đây!", place: "Hầm Mộ", hop: "Nhảy", hopStop: "Có thùng phía trước! Nhảy qua đi!", jump: "Nhảy", dynamite: "Thuốc nổ trên đường ray! Nhảy!", goal: { corridor: "Đi theo đường hầm và thắp các chậu lửa.", ride: "Leo lên toa xe đầu và nhấn Lên xe!", cart: "Bám chắc! Nghiêng trái hoặc phải để chọn đường ray ở ghi tiếp theo, và nhảy qua thùng và chỗ hở.", stash: "Kho giấu của bọn buôn lậu.", thieves: "Trộm! Chúng muốn lấy lại chỗ cất giấu. Đánh lui chúng!", warden: "Chuột chũi khoan! Né mũi khoan của nó, đừng để bị nhốt trong lồng đá và ra đòn khi nó trồi lên.", done: "Lối ra đã mở." }, ride: "Lên xe", toast: { drop: "Sàn lồng sập xuống: cửa sập thứ hai!", purse: "Túi tiền của bọn buôn lậu: +{gold} vàng", out: "Đường hầm thông ra dưới lò rèn ở Sunford." } },
+  tusker: { hint: "Dụ cú húc của Tusker vào một cột mục!", crash: "Mái nhà sập xuống đầu Nhà Vua!", throne: "Ngai vàng của Vua Yêu Tinh: một chiếc ghế xe ngựa ăn trộm đặt trên đống vàng ăn trộm, trên đỉnh là chiếc sọ của bà nội Tusker.", throneRuin: "Mảnh gỗ vụn và đồng xu: tất cả những gì còn lại của ngai vàng Vua Yêu Tinh." },
   chase: {
     title: "Cướp trên đường!",
     later: "…một lúc sau",
@@ -524,13 +533,15 @@ export default {
     over: 'Tốt hơn {item}'
   },
   arenaUnlock: {
-    title: 'Đã mở khóa Đấu trường!',
-    body: 'Thử tài bằng cách đánh bại hàng đàn quái vật.',
+    title: "Hai con đường đã mở!",
+    body: "Theo câu chuyện vào rừng, hoặc thử tài với những đàn quái vật trong đấu trường.",
     go: 'Đến Đấu trường',
     woods: 'Vào Rừng Thì Thầm'
   },
 
   goal: {
+    'smith': "Ghé {who} để có trang bị tốt hơn",
+    'king': "Đánh bại Vua Goblin",
     camp: { hollows: "Đánh bại trại goblin tiếp theo", any: "Đánh bại trại địch tiếp theo" },
     dummy: 'Hạ hình nhân tập luyện',
     clear: 'Dọn sạch {place}',
@@ -4943,6 +4954,7 @@ export default {
       play: 'Cho tôi chơi với.'
     },
     sunfordSmith: {
+      'helloTunnel': { '1': "Chui lên từ sàn nhà tôi à? Vậy tiếng gõ đó không phải ống bễ rồi.", '2': "Bram. Tôi giữ lò rèn. Cần kiếm thì cứ đến tìm tôi." },
       forge: {
         '1': 'Lò đang nóng. Coi chừng ngón tay.'
       },
@@ -6349,7 +6361,7 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Bọn cướp… phía bắc…" } },
       woodsTrader: { hopOn: { 1: "Cướp kìa, nhảy lên!" }, thanks: { 1: "Cậu đã cứu mạng tôi, cỗ xe và con la của tôi! Đây, tôi chỉ có bấy nhiêu thôi." } },
-      hero: { follow: { 1: "Theo ta nếu các ngươi muốn báo thù!" }, bags: { 1: "Mình nên xem lại túi đồ. Biết đâu có thứ gì tốt hơn để trang bị." }, cage: { 1: 'Có ai đang kêu cứu không?' }, hunt: { 1: 'Còn có người khác đang săn con quái thú đó.' }, levelUp: { 1: 'Mình mạnh hơn rồi!' }, king: { 1: "Vua Goblin hẳn đang trốn ở đâu đó quanh đây!" }, gnomes: { 1: "Có lẽ mình giúp được vài người gnome nổi loạn." }, introLeave: { 1: "Để tôi yên!" }, introHit: { 1: "Áaaa!" } },
+      hero: { follow: { 1: "Theo ta nếu các ngươi muốn báo thù!" }, bags: { 1: "Mình nên xem lại túi đồ. Biết đâu có thứ gì tốt hơn để trang bị." }, cage: { 1: 'Có ai đang kêu cứu không?' }, hunt: { 1: 'Còn có người khác đang săn con quái thú đó.' }, levelUp: { 1: 'Mình mạnh hơn rồi!' }, king: { 1: "Vua Goblin hẳn đang trốn ở đâu đó quanh đây!" }, gnomes: { 1: "Gnome bị xích à? Có lẽ mình giải thoát được vài người." }, introLeave: { 1: "Để tôi yên!" }, introHit: { 1: "Áaaa!" } },
       trainerPyro: { help: { 1: 'Cứu với, có ai không!' }, clean: { 1: "Không một vết xước! Khoe mẽ." }, tally: { 1: "Vạch đếm. Chúng đã đếm các đoàn xe." }, crown: { 1: "Một vương miện! Vậy là bọn cướp phục tùng Vua Goblin." } },
       sbMasterSoulwarden: { help: { 1: 'Chúng tôi bị bắt cóc!' }, hit: { 1: "Ối! Coi chừng mấy cái thùng!" }, trapdoor: { 1: "Một cửa sập dưới xe ngựa. Thì ra đó là cách chúng bắt chúng ta." } },
       sbMasterIronmonk: { help: { 1: 'Quái vật! Cứu với!' }, cart: { 1: "Bám chắc vào!" }, hoard: { 1: "Mọi thứ chúng cướp được đều đổ về dưới này." } },
@@ -6488,6 +6500,9 @@ export default {
         },
         return: {
           '1': 'Tusker! Thêm một lần nữa!'
+        },
+        throne: {
+          '1': "Ngai vàng của ta! Tusker, đồ to xác lông lá vụng về!"
         }
       },
       dragon: {
@@ -7769,6 +7784,7 @@ export default {
     hydraSpawn: 'Con Non Thủy Quái'
   },
   results: {
+    'bossesMore': "Còn {n} trên các lối rẽ",
     retryBoss: "Đấu lại trùm",
     trainer: 'Đến gặp thầy dạy',
     spend: 'Dùng điểm ({n})',
@@ -7776,7 +7792,7 @@ export default {
     victory: 'Chiến thắng!',
     defeat: 'Thất bại',
     retreat: 'Đã rút lui',
-    firstClear: 'Vượt lần đầu!',
+    details: "Chi tiết",
     next: 'Tiếp theo: {place}',
     nextTown: 'Tiếp theo: {place}, nơi các sư phụ và cửa hàng đang chờ',
     waves: 'Số đợt đã trụ: {n}',

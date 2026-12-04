@@ -70,10 +70,16 @@ export const armBossCheckpoint = (sim: Sim): boolean => {
     g.cleared = true
     sim.groupsDone++
   }
-  // The Hollows: the cart has made its run (`settleRide` finishes a run under way and stands the hero where he climbs out).
+  // The Hollows: the cart has made its run up (`settleRide` finishes it and stands the hero where he climbs out at the top); a cart
+  // burnt on the crate stays burnt where it stands.
   const r = sim.ride
   if (r) {
-    r.stage = 'ride'
+    if (r.stage !== 'done' && r.stage !== 'wreck') {
+      if (r.stage === 'wait') { r.end = 0; r.s = 0 }
+      r.stage = 'ride'
+      r.dir = 1
+      r.runs = Math.max(1, r.runs ?? 0)
+    }
     settleRide(sim)
   }
   const at = bossDoor(sim)

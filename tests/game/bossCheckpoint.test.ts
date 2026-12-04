@@ -59,7 +59,9 @@ describe('the boss\'s door', () => {
     const { sim } = scene('hollows', 3, true)
     armBossCheckpoint(sim)
     const r = sim.ride!
-    expect(r.stage).toBe('done')
+    // The run up is made: the cart waits at the top (it may take him back down).
+    expect(r.stage).toBe('wait')
+    expect(r.end).toBe(1)
     const at = bossDoor(sim)!
     expect(Math.hypot(sim.hero.unit.x - r.out.x, sim.hero.unit.z - r.out.z)).toBeLessThan(0.01)
     expect(at).toEqual({ x: r.out.x, z: r.out.z })

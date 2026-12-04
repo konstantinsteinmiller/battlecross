@@ -67,6 +67,9 @@ export type AnalyticsEvent =
   | 'hero_down'
   | 'level_up'
   | 'quit'
+  /** A beat of the story's first scenes, and the loader's end (#Event-Analysis). */
+  | 'step'
+  | 'loaded'
 
 export type AnalyticsValue = string | number | boolean
 export type AnalyticsProps = Record<string, AnalyticsValue | undefined>

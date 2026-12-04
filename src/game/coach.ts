@@ -9,7 +9,7 @@ import type { Unit } from './sim/types'
 import { dummyBeat, dummyOf } from './coach/dummy'
 import { isVeteran, revealed } from './coach/reveal'
 import { onboard, type FeatureId } from './coach/state'
-import { canLearnFrom } from './coach/goal'
+import { SMITH_NPC, canLearnFrom } from './coach/goal'
 import { clearSeek, seek } from './coach/seek'
 import { heroChoice } from './heroChoice'
 import { openingBoss } from './coach/tutorialAid'
@@ -17,6 +17,7 @@ import { mentorCue, mentorUnit } from './coach/mentor'
 import { nudgeWorld, senseFinder, senseWorld } from './coach/world'
 import type { ClassId } from './data/skills'
 import { campPending, campTarget } from './sim/camp'
+import { kingCagePending, kingCageTarget } from './sim/kingCage'
 import { gateGoal } from './sim/gate'
 import { campLessonPending, nearestTeacher } from './coach/campLesson'
 import { underTarget } from './sim/undercroft'
@@ -275,6 +276,10 @@ class Coach {
     if (u.alive && sim.ended === 'victory' && !sim.leaving && campPending(sim)) {
       const to = campTarget(sim)
       if (to) { findWay(sim, u, to, dt); hintPath.lead = wayWorld.length > 0 }
+    } else if (u.alive && sim.ended === 'victory' && !sim.leaving && kingCagePending(sim)) {
+      // The Goblin King's prisoners (#269): the chevrons lead to his golden key, then their cage.
+      const to = kingCageTarget(sim)
+      if (to) { findWay(sim, u, to, dt); hintPath.lead = wayWorld.length > 0 }
     } else if (u.alive && sim.ended === 'victory' && !sim.leaving && campLessonPending(sim)) {
       // The teachers are out: the chevrons lead to the nearest, to learn their free lesson (#180).
       const t = nearestTeacher(sim, u.x, u.z)
@@ -287,9 +292,16 @@ class Coach {
       // The pack before the boss is down (#194): the chevrons lead to its silver key, then to the palisade gate it opens.
       const to = gateGoal(sim)
       if (to) { findWay(sim, u, { id: -4, ...to }, dt); hintPath.lead = wayWorld.length > 0 }
-      else if (host.setup.kind === 'zone' && !host.setup.tutorial) {
-        // Every other level (#playtest-weakspots): out of a fight, the chevrons lead along the main road to the next camp still
-        // standing, then to the boss (in the Hollows by way of the cart that runs up to the King's hall). Not the last few metres.
+      else if (host.setup.kind === 'zone' && host.setup.tutorial && openingBoss(sim)?.awake) {
+        // The opening fight's boss is up (#155): it is the whole picture, no chevrons.
+      } else if (host.setup.kind === 'zone' && host.setup.tutorial && dummyOf(sim)) {
+        // The first level from its first second (#playtest-weakspots round 2 #6: no chevrons at 0:00): to the training dummy first.
+        const dm = dummyOf(sim)!
+        if (Math.hypot(dm.x - u.x, dm.z - u.z) > 3) { findWay(sim, u, { id: -7, x: dm.x, z: dm.z }, dt); hintPath.lead = wayWorld.length > 0 }
+      } else if (host.setup.kind === 'zone') {
+        // Every level (#playtest-weakspots; the first one too once its dummy is down, round 2 #6): out of a fight, the chevrons lead
+        // along the main road to the next camp still standing, then to the boss (in the Hollows by way of the cart that runs up to the
+        // King's hall). Not the last few metres.
         const o = nextObjective(sim, u)
         const near = o.cart ? RIDE_R * 0.8 : GUIDE_NEAR
         if ((o.kind === 'pack' || o.kind === 'boss') && Math.hypot(o.x - u.x, o.z - u.z) > near) {
@@ -382,7 +394,8 @@ class Coach {
     // says this is the moment (`coach/onboarding.ts`).
     // Or the teacher the hero asked to be led to (#166), lesson or not.
     // Or Elder Mara, while the goal is to hear from her where the road goes on (#201).
-    const seekNpc = seek.npc || (onboard.goal?.id === 'mara' ? 'elderMara' : '')
+    // Or Bram, while the goal is to visit the smith (#playtest-weakspots round 2 #9).
+    const seekNpc = seek.npc || (onboard.goal?.id === 'mara' ? 'elderMara' : onboard.goal?.id === 'smith' ? SMITH_NPC : '')
     const seekT = host.setup.kind === 'town' && seekNpc ? sim.units.find(n => n.rank === 'npc' && n.npc === seekNpc) : undefined
     if (seekT && Math.hypot(seekT.x - u.x, seekT.z - u.z) < 3) clearSeek()
     const lessonTalk = host.setup.kind === 'town' && onboard.lesson === 'talk' && onboard.shown && !this.learned('talk')
@@ -454,6 +467,7 @@ class Coach {
       if (c.state !== 'closed' || c.role === 'finale') continue
       // A cage without its key is not a chest to point at yet (#100).
       if (c.role === 'cage' && !sim.cageKey?.taken) continue
+      if (c.role === 'kingCage' && !sim.kingKey?.taken) continue
       // Its guard still stands: that is a fight first, not a chest.
       if (c.guard >= 0 && !sim.sideGroups[c.guard]?.cleared) continue
       const d = Math.hypot(c.x - u.x, c.z - u.z)

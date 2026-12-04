@@ -218,12 +218,13 @@ const skipCut = (): void => assaultActions.skipCut()
 .assault__hint
   // It says its piece, then steps back (#playtest-weakspots #5); a new hint is a new element and comes in whole.
   animation: assault-step-back 0.6s ease 2s forwards
+  // In the top band, under the goal (#playtest-weakspots round 2 #2): at the bottom it sat over the ram, the hero and the ring.
   position: absolute
   left: 50%
-  bottom: calc(env(safe-area-inset-bottom, 0px) + clamp(5.5rem, 17vmin, 9rem))
+  top: calc(max(58px, calc(4.4rem * var(--hud-s, 1))) + max(30px, calc(2.4rem * var(--hud-s, 1))))
   transform: translateX(-50%)
   margin: 0
-  max-width: min(34rem, 88vw)
+  max-width: min(30rem, 62vw)
   padding: 0.5rem 1rem
   border-radius: 0.9rem
   background: rgba(20, 12, 8, 0.8)
@@ -251,7 +252,9 @@ const skipCut = (): void => assaultActions.skipCut()
     transition: none
   .assault__hint.is-urgent
     animation: none
+// Said, then gone (#playtest-weakspots round 2 #8); the idle reminder alone keeps nudging.
 @keyframes assault-step-back
   to
-    opacity: 0.4
+    opacity: 0
+    visibility: hidden
 </style>

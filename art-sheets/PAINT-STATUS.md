@@ -4,7 +4,7 @@ A report, not a contract: it is a picture of `art-sheets/painted/` and the
 slicer's receipt at the moment it was written. Re-run `pnpm art:prompts`
 after painting or slicing anything.
 
-**170 sliced · 0 need a repaint · 3 painted, unreceipted · 0 outstanding**
+**169 sliced · 1 need a repaint · 3 painted, unreceipted · 0 outstanding**
 
 | | Sheet | Prompt block in | Reference | State |
 | --- | --- | --- | --- | --- |
@@ -142,7 +142,7 @@ after painting or slicing anything.
 | ✓ | **Icons: class emblems (1 of 2)** | `PROMPTS-ICONS.md` | `sheet-icons-classes.png` (rev `5b8dd08575e3`) | sliced 2026-10-18 |
 | ✓ | **Icons: class emblems (2 of 2)** | `PROMPTS-ICONS.md` | `sheet-icons-crests.png` (rev `ff0751a16f37`) | sliced 2026-10-18 |
 | ✓ | **Icons: prestige class emblems** | `PROMPTS-ICONS.md` | `sheet-icons-prestige.png` (rev `ff66a2fd64e1`) | sliced 2026-10-20 |
-| ✓ | **Icons: status effects (1 of 4)** | `PROMPTS-ICONS.md` | `sheet-icons-status-1.png` (rev `3b679b490b8f`) | sliced 2026-10-18 |
+| ! | **Icons: status effects (1 of 4)** | `PROMPTS-ICONS.md` | `sheet-icons-status-1.png` (rev `067f29abe193`) | REPAINT — the reference changed (3b679b490b8f → 067f29abe193) |
 | ✓ | **Icons: status effects (2 of 4)** | `PROMPTS-ICONS.md` | `sheet-icons-status-2.png` (rev `6a52868c9374`) | sliced 2026-10-18 |
 | ✓ | **Icons: status effects (3 of 4)** | `PROMPTS-ICONS.md` | `sheet-icons-status-3.png` (rev `3021cbd7a46e`) | sliced 2026-10-18 |
 | ✓ | **Icons: status effects (4 of 4)** | `PROMPTS-ICONS.md` | `sheet-icons-status-4.png` (rev `32e58aa7ad29`) | sliced 2026-10-18 |

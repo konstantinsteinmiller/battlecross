@@ -62,6 +62,15 @@ const BOOK = new Set(['character', 'skills', 'inventory'])
 type Panel = 'character' | 'skills' | 'inventory'
 const REVEAL_OF: Record<Panel, RevealId> = { character: 'hero', skills: 'skills', inventory: 'bag' }
 
+/**
+ * The bag lesson's tip (#221): the Goblin Hollows' lightbox on the portrait, taught by `zoneMode` by the Hollows' way in. Until it
+ * has been given, the equip lesson waits too: it is the bag's lesson, and the Hollows' way in is its place (#273: it fired on the
+ * first steps into Sunford, out of the Undercroft with the stash's finds).
+ */
+export const BAG_TIP = 'bagLesson'
+/** The bag has been taught (the Hollows' lightbox), or the Hollows are won without it: the town and the map may point at it. */
+export const bagTaught = (): boolean => !!profile.tips[BAG_TIP] || profile.world.cleared.includes('hollows')
+
 /** The way to a page of the hero's book: its tab when the book is open on
  *  another page, else its HUD button (once that button has been revealed). */
 const toPanel = (p: Panel, c: FeatureCtx): Step | null => {
@@ -186,7 +195,8 @@ export const stepOf = (id: FeatureId, c: FeatureCtx): Step | null => {
       const sel = c.modal === 'inventory' ? c.dom.attr('.equip', 'data-sel') : null
       const k = equipCandidate(sel)
       if (!k) return null
-      if (c.modal !== 'inventory') return toPanel('inventory', c)
+      // Out of the bag, only once the Hollows have taught it (#273); a bag the player opened himself is still helped.
+      if (c.modal !== 'inventory') return bagTaught() || BOOK.has(c.modal) ? toPanel('inventory', c) : null
       const cell = `.bag__grid [data-item="${k.id}"]`
       const sock = `.doll__socket[data-slot="${k.slot}"]`
       const held = sel === k.id

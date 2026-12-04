@@ -1191,6 +1191,34 @@ The guide to reading the rows is `docs/poki-play-stats.md`.
 - **Stepping into it asks "Leave the area?"**, with the count of chests still closed when there are any. Leave is the Leave button; Stay closes, and it does not ask again until the hero has stepped more than 2.2 m out of it. It never asks during a conversation or over another window (it asks as soon as they are gone).
 - **A walk by a tap on the goal chip now also works after a win** (it was refused once the level was won); it still stops for a foe close by.
 
+## #263: the hidden training run, defaults chosen
+
+- **Not in the Poki or Playgama releases.** It is dev tooling like the cheat menu: in those two releases both doors are swapped for no-op stubs, so the run is not in the archive at all, and both portals' release gates refuse an archive that contains the word (as they do "cmonc"). Every other build has it (CrazyGames, GamePix, GameMonetize, itch, the web build), as it has the cheat menu, and so does a QA twin. Change: ship it in no release at all, or in the QA twins only.
+- **Where it starts:** from wherever the hero is, the first place of the road that has not been won twice in this run: the Sunford Plains, then the Goblin Hollows, the Whispering Woods, the Oakhaven Outskirts and the Ashen Crags. Two boss wins each; after the Crags' second win it stops on the map. "Up to the Ashen Crags" was read as including them. The count starts at zero each time it is switched on (nothing is kept), so a hero who is already further on replays the Plains first. Change: start at the first place not yet cleared on the save.
+- **Falls:** after three falls in a row at one place it goes back one place for one more win (the experience it lacks), then tries again. A fall at a boss retries from the boss's door where the game offers it. It never takes a reward ad (no second wind, no tripled purse, no refreshed shelf).
+- **The set pieces on the road are skipped**, as a player's Skip does: the besieged gate before the Hollows, the wagon chase before the Woods, the descent film and the Undercroft after the first Plains clear (so their gold, experience, skill and epic piece are not taken), and the Hollows' celebration. The road's own bosses are the run. Change: have it play the gate and the chase.
+- **Dexterity only:** every attribute point goes into Dexterity, at each result screen and on the map. After each won run it goes to the nearest open town (Sunford, later Silverbridge) when a trader there sells something it can afford that raises the worn Dexterity in its slot. It buys the biggest gain first, puts it on at once, and goes on while the gold lasts. Only Dexterity counts: a Dexterity piece that is weaker in everything else still replaces a stronger one. It ignores pieces above the hero's level and the rare shelf. The Goblin King's hoard (and the Undercroft's stash, when played) is picked by Dexterity too.
+- **Answers:** in a quest's decision it takes the first answer that is open (the noble one in both: the Goblin King slain, Oakhaven defended). Any other conversation is left as soon as it may be. The first visit's free lesson is the first school it can take. The colosseum offer after the King is declined (back to the map).
+- **The doors:** "cmpnc" typed anywhere outside a text field (letters at most 2 s apart). Or 30 taps on the mute button in a row: no other tap or key in between, and taps at most 2.5 s apart. Thirty is even, so the sound ends as it was. The same door switches it off. Nothing on screen changes and nothing is written (no storage key, no window property), so a reload or a save load ends it. The cheat menu, if open, is left alone (it waits).
+- **Pacing (played as a person would):** it reads a line for about as long as reading it takes (now and then it taps a dull one through). It waits a moment over choices, a result screen (3 to 8 s) and a window. It looks round on arriving and takes a breath between packs. It waits for the map to finish showing, taps the place and lets the hero walk there before pressing its button. Every pause is a little different. Change: faster or slower.
+- **In a town (each visit):** it talks to two different townspeople picked at random, walking up to each in turn. One of them is its business there, a trainer or a trader picked at random among those with something for it. At a trainer it learns one to three skills (rolled per visit) that the trainer teaches and it can pay for, picked at random a moment apart; skills are not tied to Dexterity. At a trader it buys a weapon of the hero's level: the biggest Dexterity gain over the one in hand, else a newer Dexterity weapon. Then it buys any Dexterity piece it can afford, and puts each one on at once. With the other person it asks one or two plain topics (no window, nothing paid) and leaves. With no business in town it hears out two people. After 4 minutes in town it leaves by the map, done or not. Change: fewer or more people; learn only Dexterity skills.
+
+## The pressure plate, the bag lesson and the exit light: defaults chosen
+
+- **The Undercroft stash's goal** now reads only "The smugglers' stash." in every language. The warning about the pressure plate is gone, so the trap surprises. Change: a vaguer hint ("Something is off about this floor").
+- **The bag lesson** (the portrait's spotlight, "Open your bag and loadout from your portrait!") is the Goblin Hollows' own. It no longer runs in the Undercroft or any set piece staged on the Hollows' node (the siege, the film, the descent, the chase, an invasion). It waits until no lesson, nudge or speech bubble is up. It still shows once per save. Weapony's "put on what you bought" spotlight after a purchase from him is a second, separate hint in the same place, with the same spoken line. Change: drop the hero's line from Weapony's hint so the line is heard only once.
+- **The exit light** has no ring on the ground any more: only the soft pool of light under the column, fading to nothing at its rim. Change: a painted rune circle instead.
+- **Leaving the Undercroft** brings the hero up at Sunford's smithy (the tunnel's mouth), as the Undercroft's story says, not at the town gate. Change: the gate.
+
+## The Goblin Hollows' cart ride: defaults chosen
+
+- **Length:** the tunnel is four times as long (95 m of rails instead of 24). The run up takes about 15 s. The Hollows' map grew by 48 rows, so the plan fingerprint moved and the pathfinding cap rose from 6600 to 9000 cells. Change: shorter or longer.
+- **Both ways:** the cart waits at whichever end it stopped. "Ride" from the top takes him back down to the foot, and he can ride again as often as he likes. The freed gnomes follow only on the way up. A save from before this reads as the cart waiting at the top. Change: going down only after the King falls.
+- **Bats:** the Undercroft's own bats (same model, flight and sounds) sweep past twice on every run, at 30 % and 55 % of the way, in the direction he is travelling. Change: on the first run only.
+- **The dynamite crate:** on the first run up of every visit, three quarters of the way. "Dynamite on the rails! Jump!" shows 22 m before it. From 13 m (its lit fuse in the picture) the world runs at half speed: about 2.8 real seconds. During that stretch the view draws back a little and the big Jump button (E, Space, or a tap; low on the right like the Undercroft's Hop) pulses. A press any time from the warning on counts: the cart leaps as it reaches the crate, and its back wheels knock the crate tumbling off the rails. Change: a press counts only once it is in sight; a stricter window.
+- **Missed:** the crate goes up 1 m in front of the cart. The cart stops there, burnt black, and burns for 14 s, then smokes for good. He is thrown clear beside the rails, about 2.6 m ahead, and loses exactly a tenth of his maximum health (no armour or ward, never the last point). He walks the last quarter. The wreck blocks the rails like a rock and takes no one again on this visit; the next visit has a whole cart and a new crate. Change: the crate only on the very first visit; more or less damage.
+- **The bot (#263)** presses Jump once the crate is in sight, so it always clears it.
+
 ## #267 Tripo3D models: defaults chosen
 
 - **The five characters whose parts are made:** the male hero, the female hero, Nettle Quickhand, a goblin and a bandit
@@ -1205,3 +1233,113 @@ The guide to reading the rows is `docs/poki-play-stats.md`.
   real files cost more than the stand-ins did.
 - **Animation:** the models are skinned to the game's own skeleton, so every existing animation plays unchanged; Tripo's own
   animations are not used.
+
+## #playtest-weakspots round 2: open questions
+
+- **Charges hit for 30 %, not 20 %.** A warned charge or slam is capped at 30 % of the hero's health (`HIT_CAP_CHARGED`), every
+  other blow at 20 %. Both round-2 testers took Tusker's charge (−144 of 480, −157 of 522) for a broken cap. Keep 30 % and say
+  what a charge costs (the warning ring's label), or bring charges down to 20 % too.
+- **The mimic's third bounce takes 17 %.** Its basic bite is capped at 15 %, its third bounce is 17 % by design; one tester lost
+  330 → 98 HP in 5 s right before Tusker. Keep, or cap every mimic blow at 15 % and keep mimics out of the last camp before a boss.
+
+## #Event-Analysis: open questions (report: reports/event-analysis-report.html)
+
+- **Which first-minute hooks to build.** Proposed: a dragon flying low over the plains at about 0:20 and 1:15 (shadow, roar,
+  a tree set ablaze; the intro's void drake or its mate) with "Grow strong enough to face the dragon" as the goal after the
+  level; pack 1 as 6–8 one-hit goblins with level 2 there (about 0:45 instead of 2:00); a first chest whose weapon auto-equips
+  and changes the hero's look; Nettle as one "Take Shadowstep" card instead of the full shop; small surprises every 20–30 s
+  (a goblin balloon dropping a crate, lightning splitting a tree over a chest, a boar bursting through a fence).
+- **Shorten the first level from 5 packs to 3–4?** (the Victory at about 2:30 instead of 4:00 for a blind player)
+- **Sunford on the first visit:** a big "On to the Goblin Hollows" button that skips the map, or keep the map?
+
+## #playtest-weakspots round 2 fixes (1–9, 11, 12): defaults chosen
+
+The owner asked for weak spots 1–9, 11 and 12, the step rows and heartbeat in the play stats, Tusker's first charge 25 % shorter,
+the boss hall won when the boss falls, a shake and a refusal sound for a skill with no target, auto-equip until the Woods, and the
+video icon only on ad-provider builds. These are the values picked where the request left one open; each is in effect until changed.
+
+- **The hall's rout.** When a finale group's boss is down, every member still standing flees at once and is gone after 1.2 s
+  (`ROUT_S`); the hall counts as cleared and the Leave button and the way out work. A toast says "The rest of them flee!".
+- **Tusker's first charge** starts at 10.5 m instead of 14 m (`FIRST_CHARGE_RANGE`) and runs 25 % less far; later charges are
+  as before. At his second phase the King steps down and a health potion drops by the hero.
+- **The refused skill.** Every refused press of a slot shakes it (0.3 s) and plays the refusal sound, now pitched for phone
+  speakers (520 → 400 Hz and 390 → 290 Hz; the old 110–180 Hz could not be heard on a phone). Reduced motion: no shake.
+- **Auto-equip until the Whispering Woods.** At a visit's end (and at the King's hoard) every piece in the bag that is better
+  for the build than the worn one by more than half a point of the bag's own score goes on by itself, and the result screen
+  marks it "Equipped". "Better" weighs the attributes the build has put points into most (a dexterity build takes the dexterity
+  piece). A weapon is only swapped for one of the same style (melee, ranged, magic) whose attribute the build weighs at least
+  as much. It stops the first time the hero enters the Woods (`tips.woodsReached`), for good. No separate toast.
+- **The worn piece's stats** show what it gives, in green, instead of what taking it off costs, in red.
+- **The bag lesson** fires only when the bag holds a better unworn piece; Weapony's "put it on" only when the piece bought is
+  not worn and is better. No more "fits from level N": everything the hero owns can be worn.
+- **The belt.** When a visit starts with a different number of health potions than the last one ended with, a toast says
+  "Potion belt refilled: N".
+- **Sunford's smith step.** After the trainer and the points: "Visit Bram the Smith for better gear", with chevrons to him,
+  until the hero has talked to Bram once; never once the Hollows are won.
+- **The siege.** The ram is taken from any side within 1.2 m of its box (`RAM_SIDE_REACH`); a spent ram is no longer solid;
+  the gold ring marks only the ram in use; the catapults stand at (8, 22) and (25, 22); the hint sits under the goal.
+- **The boss hall.** The hero's silhouette under a boss is at 0.78 opacity; toasts come one at a time (2.8 s, 1.5 s when a queue
+  waits, at most 4 waiting; boss news first) and a boss's bark steps back while one is up; the hard-crowd-control badge over
+  the skill bar shows the status's own icon; the barrage hits one unit at most twice a volley (`BARRAGE_HITS_MAX`).
+- **The rails.** The ride's reach is 3.2 m (`RIDE_R`); foes count against it only within 7 m, in sight and reachable.
+- **Text over the action.** Set pieces' lines fade out completely after their two seconds; NPC pins and the Mine prompt hide
+  while a foe is within 8 m.
+- **The Bore Mole.** The view's lean toward a boss never takes the hero out of the middle 60 % of the height (or the middle half
+  of the width), and it does not lean toward the mole while it is under the floor. Where it will come up, a gold ring pulses
+  every 0.3 s and "It's here!" shows once. At 5 % health or less it comes up for the kill: dazed for 3.5 s, then it only throws
+  its drills and never digs again.
+- **The target lesson on touch** is a finger tapping the foe; the drawn line from the hero (read as "swipe") is gone.
+- **Words.** After the ransom, the film's title is "The King's treasure is yours!" (the pact keeps "The raids are over!"). The
+  slain King speaks his last line before the storyteller says he falls. The result screen's "Bosses 1/3" adds "2 more on the
+  side paths". Bram, met first as the hero climbs out of the tunnel under his forge, greets him for that. The hero's line at the
+  chain gang is now "Gnomes in chains? Maybe I can set some of them free." An item's "found in …" line shows only for a place
+  the hero knows. The modal after the King is titled "Two roads lie open!", and its line names both ways.
+- **The video icon** was already shown only on builds with an ad provider (`rewardIsVideo`); the playtest build had none. The
+  shop's restock button now follows the same rule (it always showed the icon).
+
+### Still open from round 2
+
+- **The status icons sheet was repainted for the new stun icon.** Only the stun icon was taken; the other eleven of that sheet
+  came back weaker (the snowflake of "frozen" turned into a star) and the shipped ones were kept. The painting on file
+  (`art-sheets/painted/sheet-icons-status-1.jpg`) is the new one: re-slicing that sheet would install its eleven too. Keep it
+  this way, or re-roll the sheet until all twelve are as good?
+- **Item text naming far places** is now hidden until the place is known. If item descriptions themselves (not the source
+  line) name places, they are unchanged.
+
+## #269–#272: the King's hall, the second dummy and the intro's first seconds, defaults chosen
+
+- **#269, who and where:** the Frostwarden master and the Aether-Tech master (Silverbridge's own `sbMasterFrostwarden`, `sbMasterAether`) sit in an iron cage 4.5–8.5 m from Tusker's home, never on the side the hero comes in from, with room in front of it. It is laid on every Hollows visit until they are freed (not in the afterplay's invaded Hollows); a hall without the room has no cage that visit.
+- **#269, the key:** a big golden key falls where the Goblin King falls (on foot, after Tusker leaves), arcs down and is picked up by walking over it ("The Goblin King's golden key! It opens his prisoners' cage."). Without it the cage says "Locked. The Goblin King carries its key." The chevrons lead to the key, then the cage, and the goal chip reads "Rescue the prisoners" (a tap walks there) until it is open; Leave stays open all the while, so nobody has to.
+- **#269, once out:** they step out one by one, stand side by side in front of the cage and stay for the rest of the visit, facing the hero when he is near. Talking to them opens only their lesson window, no small talk (their Silverbridge lines would not fit the hall; owner, after #269). The cage is laid only while the Goblin King lives: they teach in Silverbridge too, so a visit after his fall never holds them again. Opening the cage finds the Frostwarden's class at once (`foundFrostwarden`, saved on the spot, no master's test) so his skills can be learned right there; the cage also holds a small purse (half a secret chest's gold). In town they are where they always were.
+- **#270, the throne:** a crude goblin throne (a stolen wagon seat on a heap of stolen gold, a red cushion, a plank back crowned with a boar's skull and tusks) stands 3.5–6 m behind Tusker's home, facing the camera, raised with the pillars. Tusker's charge smashes it like a pillar but no roof falls: splinters and gold fly, the hall shakes, the King howls "My throne! Tusker, you great hairy oaf!" (voiced in all 8 voiced languages; German says "Mein Königssitz! Tusker, du Trampeltier!" because the read-back never heard "Thron"), and the boar stands dazed 4.5 s (rock 3.5 s, a pillar 5 s).
+- **#270, its lore:** a toast, once, the first time the hero comes within 6 m with no boss awake: "The Goblin King's throne: a stolen wagon seat on a heap of stolen gold, crowned with the skull of Tusker's grandmother." Smashed, it reads "Splinters and coins: all that is left of the Goblin King's throne." Not voiced.
+- **#271:** the second dummy stands a little up and to the right of the puzzle stone (22 of the 26 test layouts; where plates, rock or her own spot leave no room there it falls back to below the stone, as before), can be hit from the start, never fights back and pays the first dummy's coins when knocked apart. Nettle comes in 0.3 s after the first pack falls (was 1.1 s) and shadowsteps as soon as it is within 16 m of her (was 10.2 m), so she usually gets there first; if the player has already knocked it apart she simply walks to her place.
+- **#272:** the loader now stays up until the film's first frames are drawn and settled (the film's buttons, bubbles and stick are painted once, out of sight, and the far scenery is uploaded first), capped at 3 s more. Measured at 4× CPU: the stall after the hero pick fell from about 0.67 s to about 0.19 s, and the loader shows about 0.5 s longer (PERF-LEDGER.md).
+
+## The result screen, and #273: the road from Sunford to the King, defaults chosen
+
+- **The result screen (owner):** no place name and no "First clear!" line any more (the siege's tier line stays). The numbers row (experience, gold, foes, chests, mastery, time) is folded under a small "Details" toggle with a chevron and opens on a tap; it starts shut every time. "First clear" still decides the "Next:" line behind the scenes.
+- **#273, the rune puzzle:** gone from the first level, in both layouts. Its place is still found and kept, so the second dummy (#271) and Brann's ore rock (#195) stand where they stood, and the rest of the level is laid exactly as before. The other places' puzzles are untouched.
+- **#273, the King goal (who gets it):** a hero who beat the Bore Mole (came up into Sunford through the Undercroft), while the Goblin King lives and the Hollows are not won. Order in Sunford: a trainer (if one can teach now) → points to spend → "Visit Bram" → the chip leads to Elder Mara ("Elder Mara knows the road ahead", the coach's path to her) until her Goblin King topic has been heard → "Defeat the Goblin King". The map shows the same goal. Change: put the King before the points or before Bram.
+- **#273, its look:** the chip's very small hop is 2 px every 3.5 s (after the usual new-goal bounce). The map button jumps 38 % of its height and again 20 %, with a squash, every 2.2 s, with a gold glow behind it, for as long as the King is the goal. Both still under reduced motion.
+- **#273, its tap:** the chip (in town or on the map) goes straight to the Hollows without the map walk: the siege first while it is still to come, else the Hollows proper.
+- **#273, the bag lesson:** the Hollows' lightbox now only comes within 20 m of where the hero comes in (it still waits for Weapony's greeting and for any fight; walk on past that and it waits for the next visit). The town's and the map's bag pointers (the equip lesson's "open your bag" and the bag button's hop) wait until that lightbox has been shown, or the Hollows are won: they fired on the first steps into Sunford with the Undercroft's finds. A bag the player opens himself is still helped. The level-7 misfire in the playtest report was already fixed earlier (#playtest-weakspots round 2 #9).
+- **#273, the stop before the King:** once per save, out of the cart at the top of the King's tunnel (or thrown clear of the burnt cart), with no foe awake within 16 m, and only if there is something to do (points to spend, or a better piece in the bag; otherwise it waits for a later visit). The world stops, the portrait lightbox and its painted arrow say "The Goblin King is near! Spend your stat points and put on your best gear.", and "Tap to continue" ("Click to continue" with a mouse) blinks slowly in white 12 px above the skills row (2.4 s a blink). A tap on the portrait opens the book; anywhere else goes on.
+- **#273, the first Whispering Woods visit:** every foe has 20 % less health and deals 20 % less damage, on that first visit only (not the wagon chase before it, not an invaded visit, never once the Woods are won). It stacks with the place's other multipliers.
+
+## #276: the gnomes' deeps, a plan (not built yet; owner's choices wanted)
+
+What #276 asks for is a new region: a cave system and a crypt under the map, reached by turning lifts, the gnomes' home with special items and mini-games, and a big cave demon. That is several batches, each needing its own art, foes, voice lines and 39 languages. Proposed order, one batch and one commit each:
+
+1. **The lift and the first cave level.** A round stone platform on a huge screw: the hero steps on, it turns and sinks (the camera follows it down, the place below is built behind it), and it turns back up the same way. One reusable set piece, used by every way down. Below: a cave level with its own theme (glowing mushrooms, crystal veins, water) and two or three new foes. This also answers #Alt-2 (a screw lift down from the Ashen Crags, a short level there).
+2. **The gnomes' town underground.** A town node of its own, reached only by the lift: a gnome smith and a gnome trader with items found nowhere else (tinker trinkets, lamps, crystal weapons), a healer, a lesson-giver.
+3. **Mini-games in the gnome town**, two to start (proposal: a mine-cart time trial on the Undercroft's rails, and a crystal-tuning memory game for a prize).
+4. **The crypt.** A level of old tombs under the caves, with undead and a new kind of puzzle (light beams turned by mirrors), as #Alt-2 asks for puzzles other than plates and rams.
+5. **The cave demon.** A huge horned shape of smoke and embers with a fire whip, fought on a narrow stone bridge over a chasm that breaks up as the fight goes on. It has its own name and design: an original creature with the same feeling as the one in the books, not a copy of it.
+
+Open choices for the owner:
+
+- Where the lift is: the Ashen Crags (as #Alt-2 has it), the Mines by Ironhold, or the Goblin Hollows (the gnome rebels freed there could be the ones who show the way down).
+- Where in the story: its level band, and whether the deeps are optional (a side region) or on the road to the end.
+- Which two mini-games go first.
+- The demon's name (a proposal: "the Cinder Warden").

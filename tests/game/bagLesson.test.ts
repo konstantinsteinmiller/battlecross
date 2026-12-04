@@ -27,7 +27,11 @@ describe('the bag in a level (#221)', () => {
     expect(read('components/hud/HeroFrame.vue')).toContain("openBook('inventory')")
     expect(read('components/screens/hero/HeroBook.vue')).not.toContain("flow.screen === 'zone' ? PAGES.filter")
     const zone = read('game/modes/zoneMode.ts')
-    expect(zone).toContain("this.setup.zone === 'hollows' && !profile.tips[BAG_TIP]")
+    expect(zone).toContain("s.kind === 'zone' && s.zone === 'hollows' && !setPiece && !profile.tips[BAG_TIP]")
+    // Never in a set piece on the Hollows' node (the Undercroft's teachers lit the first brazier under it once), never over a
+    // lesson, a nudge or someone's words.
+    expect(zone).toContain('const setPiece = s.tutorial || s.undercroft || s.assault || s.celebrate || s.descent || s.invaded || s.chase')
+    expect(zone).toContain('if (!this.bagShown && (onboard.shown || !!onboard.nudge || hud.barkUp)) return')
     expect(zone).toContain('BAG_HINT_AT_S = 10')
   })
 

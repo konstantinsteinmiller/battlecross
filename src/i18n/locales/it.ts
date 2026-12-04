@@ -274,6 +274,9 @@ export default {
     bagHintFirst: "Apri zaino ed equipaggiamento dal tuo ritratto!",
     bagHint: 'Apri zaino ed equipaggiamento dal tuo ritratto, proprio come in città!',
     bashStop: "Interrompi l'attacco con {skill}!",
+    'kingPrep': "Il Re Goblin è vicino! Spendi i tuoi punti attributo e indossa il tuo equipaggiamento migliore.",
+    'tapContinue': "Tocca per continuare",
+    'clickContinue': "Clicca per continuare",
     minimap: 'Mappa della città: maestri, mercanti, fabbri e guaritori',
     minimapOpen: 'Apri la mappa completa della città',
     groups: '{n} gruppi di nemici sconfitti su {total}',
@@ -369,11 +372,15 @@ export default {
     chi: 'Chi'
   },
   toast: {
+    'belt': "Cintura delle pozioni ricaricata: {n}",
+    'rout': "Gli altri fuggono!",
     bossJoins: "{boss} si unisce alla lotta!",
     bossPhase: "{boss} si fa più feroce! Fase {n}",
     cageLocked: 'Chiusa a chiave. La chiave dev’essere da qualche parte qui.',
     cageKey: 'Una chiave! Deve aprire la gabbia.',
     gateKey: 'Una chiave d’argento! Deve aprire il cancello.',
+    kingKey: "La chiave d’oro del Re dei goblin! Apre la gabbia dei suoi prigionieri.",
+    kingCageLocked: "Chiusa. La chiave ce l’ha il Re dei goblin.",
     ore: 'Estratto: {n} × {ore}',
     mineBusy: 'Non con nemici nei paraggi!',
     pressureUp: 'I tuoi nemici si fanno più feroci {skulls}',
@@ -472,7 +479,8 @@ export default {
       }
     }
   },
-  celebrate: { kept: "Le razzie sono finite!",
+  celebrate: {
+    'ransom': "Il tesoro del re è tuo!", kept: "Le razzie sono finite!",
     title: 'Le Grotte sono libere!'
   },
   rebels: {
@@ -483,8 +491,9 @@ export default {
   },
   wanted: { title: "Ricercato" },
   tricks: { pot: "Il pentolone del cuoco cura il branco. Zittisci prima il cuoco!", lever: "Una leva! Tirala per far rotolare i massi sul branco.", gallery: "Frombolieri sull’impalcatura, fuori portata! Taglia la corda del palo per farli cadere." },
-  under: { place: "La Cripta", hop: "Salta", hopStop: "Un barile davanti! Saltalo!", goal: { corridor: "Segui il tunnel e accendi i bracieri.", ride: "Sali sul vagone di testa e premi Sali!", cart: "Tieniti forte! Inclinati a sinistra o a destra per scegliere il binario al prossimo scambio e salta botti e buchi.", stash: "Il nascondiglio dei contrabbandieri. Attento alla placca a pressione!", thieves: "Ladri! Rivogliono il loro nascondiglio. Respingili!", warden: "La talpa trivella! Schiva le sue trivelle, evita la gabbia di pietra e colpisci quando riemerge.", done: "La via d'uscita è aperta." }, ride: "Sali", toast: { drop: "Il pavimento della gabbia cede: una seconda botola!", purse: "La borsa dei contrabbandieri: +{gold} oro", out: "Il tunnel esce sotto la fucina di Sunford." } },
-  tusker: { hint: "Attira la carica di Tusker contro un pilastro marcio!", crash: "Il soffitto crolla sul Re!" },
+  under: {
+    'here': "È qui!", place: "La Cripta", hop: "Salta", hopStop: "Un barile davanti! Saltalo!", jump: "Salta", dynamite: "Dinamite sui binari! Salta!", goal: { corridor: "Segui il tunnel e accendi i bracieri.", ride: "Sali sul vagone di testa e premi Sali!", cart: "Tieniti forte! Inclinati a sinistra o a destra per scegliere il binario al prossimo scambio e salta botti e buchi.", stash: "Il nascondiglio dei contrabbandieri.", thieves: "Ladri! Rivogliono il loro nascondiglio. Respingili!", warden: "La talpa trivella! Schiva le sue trivelle, evita la gabbia di pietra e colpisci quando riemerge.", done: "La via d'uscita è aperta." }, ride: "Sali", toast: { drop: "Il pavimento della gabbia cede: una seconda botola!", purse: "La borsa dei contrabbandieri: +{gold} oro", out: "Il tunnel esce sotto la fucina di Sunford." } },
+  tusker: { hint: "Attira la carica di Tusker contro un pilastro marcio!", crash: "Il soffitto crolla sul Re!", throne: "Il trono del Re dei goblin: un sedile di carro rubato su un mucchio d’oro rubato, coronato dal teschio della nonna di Tusker.", throneRuin: "Schegge e monete: è tutto ciò che resta del trono del Re dei goblin." },
   chase: {
     title: "Banditi sulla strada!",
     later: "…più tardi",
@@ -525,13 +534,15 @@ export default {
     over: 'Meglio di {item}'
   },
   arenaUnlock: {
-    title: 'Colosseo sbloccato!',
-    body: 'Metti alla prova la tua abilità sconfiggendo orde di mostri.',
+    title: "Due strade aperte!",
+    body: "Segui la storia nel bosco, o metti alla prova la tua abilità contro orde di mostri nell'arena.",
     go: 'Al Colosseo',
     woods: 'Nel Bosco Sussurrante'
   },
 
   goal: {
+    'smith': "Vai da {who} per un equipaggiamento migliore",
+    'king': "Sconfiggi il Re Goblin",
     camp: { hollows: "Sconfiggi il prossimo accampamento goblin", any: "Sconfiggi il prossimo accampamento nemico" },
     dummy: 'Abbatti il manichino da allenamento',
     clear: 'Libera {place}',
@@ -4968,6 +4979,7 @@ export default {
       play: 'Dai le carte, ci sto.'
     },
     sunfordSmith: {
+      'helloTunnel': { '1': "Sei sbucato dal mio pavimento, eh? Allora quei colpi non erano il mio mantice.", '2': "Bram. La forgia è mia. Se ti serve una lama, vieni da me." },
       forge: {
         '1__f': 'La fucina è calda. Attenta alle dita.',
         '1': 'La fucina è calda. Attento alle dita.'
@@ -6429,7 +6441,7 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Predoni… a nord…" } },
       woodsTrader: { hopOn: { 1: "Banditi, salta su!" }, thanks: { 1: "Mi hai salvato la vita, il carro e il mulo! Tieni, è tutto quello che ho con me." } },
-      hero: { follow: { 1: "Seguitemi, se volete vendetta!" }, bags: { 1: "Dovrei controllare le borse. Forse c'è qualcosa di meglio da equipaggiare." }, cage: { 1: 'Qualcuno sta gridando aiuto?' }, hunt: { 1: 'Qualcun altro sta dando la caccia a quella bestia.' }, levelUp: { 1: 'Sono diventato più forte!' }, king: { 1: "Il Re dei Goblin deve nascondersi qui da qualche parte!" }, gnomes: { 1: "Forse posso aiutare alcuni dei gnomi ribelli." }, introLeave: { 1: "Lasciami in pace!" }, introHit: { 1: "Aaargh!" } },
+      hero: { follow: { 1: "Seguitemi, se volete vendetta!" }, bags: { 1: "Dovrei controllare le borse. Forse c'è qualcosa di meglio da equipaggiare." }, cage: { 1: 'Qualcuno sta gridando aiuto?' }, hunt: { 1: 'Qualcun altro sta dando la caccia a quella bestia.' }, levelUp: { 1: 'Sono diventato più forte!' }, king: { 1: "Il Re dei Goblin deve nascondersi qui da qualche parte!" }, gnomes: { 1: "Gnomi in catene? Forse posso liberarne qualcuno." }, introLeave: { 1: "Lasciami in pace!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Aiuto, c’è qualcuno?' }, clean: { 1: "Nemmeno un graffio! Sbruffone." }, tally: { 1: "Tacche di conteggio. Contavano le carovane." }, crown: { 1: "Una corona! Quindi i banditi obbediscono al Re dei Goblin." } },
       sbMasterSoulwarden: { help: { 1: 'Siamo stati rapiti!' }, hit: { 1: "Ahi! Attento ai barili!" }, trapdoor: { 1: "Una botola sotto un carro. Ecco come ci hanno presi." } },
       sbMasterIronmonk: { help: { 1: 'Mostri! Aiuto!' }, cart: { 1: "Tieniti forte!" }, hoard: { 1: "Tutto ciò che rubano finisce quaggiù." } },
@@ -6568,6 +6580,9 @@ export default {
         },
         return: {
           '1': 'Tusker! Ancora una volta!'
+        },
+        throne: {
+          '1': "Il mio trono! Tusker, grosso bestione peloso!"
         }
       },
       dragon: {
@@ -7851,6 +7866,7 @@ export default {
     hydraSpawn: 'Progenie dell\'idra'
   },
   results: {
+    'bossesMore': "Altri {n} sui sentieri laterali",
     retryBoss: "Riprova il boss",
     trainer: 'Dal maestro',
     spend: 'Spendi i punti ({n})',
@@ -7858,7 +7874,7 @@ export default {
     victory: 'Vittoria!',
     defeat: 'Sconfitta',
     retreat: 'Ritirata',
-    firstClear: 'Prima vittoria!',
+    details: "Dettagli",
     next: 'Prossima tappa: {place}',
     nextTown: 'Prossima tappa: {place}, dove ti aspettano maestri e negozi',
     waves: 'Ondate superate: {n}',

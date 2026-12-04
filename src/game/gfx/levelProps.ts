@@ -516,6 +516,8 @@ export class LevelProps {
   private key: KeyView | null = null
   /** The first visit's silver key for the palisade gate (`sim/gate.ts`). */
   private gateKey: KeyView | null = null
+  /** The Goblin King's golden key to his prisoners' cage (#269, `sim/kingCage.ts`): bigger, it falls when he does. */
+  private kingKey: KeyView | null = null
 
   /**
    * @param shake camera trauma, for the rumble of a door.
@@ -624,6 +626,7 @@ export class LevelProps {
     this.buildOres()
     this.key = this.makeKey(this.sim.cageKey, false)
     this.gateKey = this.makeKey(this.sim.gate?.key ?? null, true)
+    this.kingKey = this.makeKey(this.sim.kingKey, false, 2.1)
     await slice()
     scene.add(this.root)
     if (plan.dummy) {
@@ -1627,7 +1630,7 @@ export class LevelProps {
   private buildChests(): void {
     const geos = new Map<ChestTier, ChestGeo>()
     for (const c of this.sim.chests) {
-      if (c.role === 'cage') { this.buildCage(c); continue }
+      if (c.role === 'cage' || c.role === 'kingCage') { this.buildCage(c); continue }
       let g = geos.get(c.tier)
       if (!g) {
         g = chestGeo(c.tier)
@@ -1685,7 +1688,8 @@ export class LevelProps {
     const def = cageOf(this.sim.zone, this.sim.invaded)
     // The first visit's camp (#156): one big cage, three cells wide, three teachers in it.
     const wide = !!this.sim.camp
-    const iron = !wide && def?.kind === 'iron'
+    // The Goblin King's prisoners (#269) are behind iron.
+    const iron = !wide && (c.role === 'kingCage' || def?.kind === 'iron')
     const wood = iron ? '#4a4e58' : '#7a4c2c'
     const bar = iron ? '#7a808c' : '#9a6a3c'
     const k = 1 / CHEST_LOOK[c.tier].scale
@@ -1845,7 +1849,7 @@ export class LevelProps {
   }
 
   /** A cage's key (#100): an old golden key lying on the ground, turning slowly. */
-  private makeKey(k: { x: number; z: number; taken: boolean; drop?: number } | null, silver: boolean): KeyView | null {
+  private makeKey(k: { x: number; z: number; taken: boolean; drop?: number } | null, silver: boolean, size = 1.6): KeyView | null {
     if (!k || k.taken) return null
     // The camp's key is the boss's to drop (#182), the gate's the pack's: nothing lies there until it falls.
     if (k.drop !== undefined && k.drop < 0) return null
@@ -1861,7 +1865,7 @@ export class LevelProps {
     const root = new Group()
     root.name = 'key'
     root.position.set(k.x, groundAt(k.x, k.z) + 0.25, k.z)
-    root.scale.setScalar(1.6)
+    root.scale.setScalar(size)
     const body = new Mesh(g, celVC())
     const line = new Mesh(g, outlineMat())
     line.renderOrder = -1
@@ -1972,19 +1976,20 @@ export class LevelProps {
       case 'cageKeyDrop': {
         // The boss lets the key fall: it arcs down from above, glints, and lands with a ring.
         const gate = !!e.gate
-        if (gate ? !this.gateKey : !this.key) { const v = this.makeKey({ x: e.x, z: e.z, taken: false }, gate); if (gate) this.gateKey = v; else this.key = v }
-        const kv = gate ? this.gateKey : this.key
+        if (e.king) { if (!this.kingKey) this.kingKey = this.makeKey({ x: e.x, z: e.z, taken: false }, false, 2.1) }
+        else if (gate ? !this.gateKey : !this.key) { const v = this.makeKey({ x: e.x, z: e.z, taken: false }, gate); if (gate) this.gateKey = v; else this.key = v }
+        const kv = e.king ? this.kingKey : gate ? this.gateKey : this.key
         if (kv) { kv.dropT = 0; kv.x = e.x; kv.z = e.z; kv.root.visible = true }
         this.vfx.ring(e.x, e.z, 0.2, 1.2, '#ffd84a', 0.4)
         sfx('uiEquip', this.pan(e.x))
         break
       }
       case 'cageKey': {
-        const kv = e.gate ? this.gateKey : this.key
+        const kv = e.king ? this.kingKey : e.gate ? this.gateKey : this.key
         if (kv) kv.root.visible = false
         this.vfx.ring(e.x, e.z, 0.2, 1.6, '#ffd84a', 0.5)
         this.vfx.orb(e.x, 0.5, e.z, this.heroX, 1.0, this.heroZ, 0.2, '#ffd84a', '#ffffff', 0.45, 1.5)
-        pushHud({ t: 'toast', key: e.gate ? 'toast.gateKey' : 'toast.cageKey' })
+        pushHud({ t: 'toast', key: e.king ? 'toast.kingKey' : e.gate ? 'toast.gateKey' : 'toast.cageKey' })
         sfx('uiEquip', this.pan(e.x))
         break
       }
@@ -2199,7 +2204,7 @@ export class LevelProps {
         this.vfx.ring(e.x, e.z, 1.3, 0.5, '#ff4a3a', 0.4)
         pushHud({ t: 'word', x: e.x, y: 1.5, z: e.z, key: e.why === 'guard' ? 'level.guarded' : 'level.locked', kind: 'status' })
         // A cage without its key (#100): say where to look.
-        if (e.why === 'key') pushHud({ t: 'toast', key: 'toast.cageLocked' })
+        if (e.why === 'key') pushHud({ t: 'toast', key: this.sim.chests.find(c => c.id === e.id)?.role === 'kingCage' ? 'toast.kingCageLocked' : 'toast.cageLocked' })
         sfx('denied', p)
         break
     }
@@ -2287,7 +2292,7 @@ export class LevelProps {
     }
 
     // ── A key (the cage's, the gate's): turning, bobbing, and a glint that grows as the hero nears ──
-    for (const kv of [this.key, this.gateKey]) {
+    for (const kv of [this.key, this.gateKey, this.kingKey]) {
       if (!kv || !kv.root.visible) continue
       kv.root.rotation.y += dt * 1.2
       // Falling (#182): high above, easing down in under a second, then it bobs as before.

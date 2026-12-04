@@ -58,6 +58,8 @@ export type ChestRole = 'finale' | 'secret' | 'puzzle' | 'champion' | 'guard' | 
   | 'treasure'
   /** A cage with somebody in it, locked until its key is found (roadmap #100). */
   | 'cage'
+  /** The Goblin King's prisoners' cage in his hall, opened by the key he drops (roadmap #269, `kingCage.ts`). */
+  | 'kingCage'
 
 export interface ChestPlan {
   id: number
@@ -238,6 +240,8 @@ export interface Features {
   chests: ChestPlan[]
   plates: PlatePlan[]
   puzzle: PuzzlePlan | null
+  /** The first visit: where its rune stone would stand (#273: there is no puzzle any more; the shadowstep dummy and Brann's rock still go by it). */
+  stoneSpot?: { x: number; z: number }
   doors: DoorPlan[]
   optionalPacks: OptionalPackPlan[]
   caves: CavePlan[]
@@ -868,8 +872,12 @@ export const addFeatures = (c: FeatureCtx): Features => {
   // The first visit of a new save: one easy chest right by the road, and
   // nothing else to take the eye off learning to fight.
   if (c.tutorial) {
-    // A three-plate puzzle off the first fight's clearing (#136), a screen or two north of the start so the opening stays calm: the stone shows the order, a gold chest waits behind the door.
-    for (let t = 0; t < 40 && !puzzle(3, 1, 1); t++) { /* another spot */ }
+    // No rune puzzle here any more (#273: nearly everybody walked past it). Its place is still found, as the three-plate puzzle off
+    // the first fight's clearing (#136) was, and then let go (an attempt that answers false takes everything back): the dice roll
+    // as they did, so the rest of the level is laid as before, and the place is kept for what stood by the stone.
+    let stone: { x: number; z: number } | null = null
+    for (let t = 0; t < 40 && !stone; t++) attempt(() => { if (puzzle(3, 1, 1)) stone = out.puzzle!.hint; return false })
+    if (stone) out.stoneSpot = stone
     const s = cs[0]!
     const lean = cs[1]!.i >= s.i ? -1 : 1
     for (const [di, dj] of [[lean * 2, -2], [-lean * 2, -2], [lean * 3, -1], [-lean * 3, -1], [lean * 2, 1], [-lean * 2, 1]] as const) {

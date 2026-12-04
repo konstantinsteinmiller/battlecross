@@ -201,6 +201,30 @@ describe('the besieged gate', () => {
     expect(rams[1]!.mode).toBe('spent')
   })
 
+  it('the ram takes the hero from any side: its front and its flanks too (#playtest-weakspots round 2 #2)', () => {
+    for (const [dx, dz] of [[0, -(RAM_HALF_Z + 0.7)], [RAM_HALF_X + 0.7, 0], [-(RAM_HALF_X + 0.7), 0.3]] as const) {
+      const { sim, plan } = scene()
+      play(sim, plan)
+      const r = sim.assault!.rams[0]!
+      goto(sim, r.x + dx, r.z + dz)
+      run(sim, plan, 0.2)
+      expect(r.riding, `${dx},${dz}`).toBe(true)
+    }
+  })
+
+  it('the ram the chevrons point from stays the one until its tower is down (#playtest-weakspots round 2 #2)', () => {
+    const { sim, plan } = scene()
+    play(sim, plan)
+    const [r0, r1] = sim.assault!.rams
+    goto(sim, r0!.x + 4, r0!.z + 4)
+    run(sim, plan, 0.1)
+    expect(sim.assault!.ram).toBe(r0)
+    // Walking over to the other ram's side does not swap the way.
+    goto(sim, r1!.x + 4, r1!.z + 5)
+    run(sim, plan, 0.1)
+    expect(sim.assault!.ram).toBe(r0)
+  })
+
   it('"Skip Siege" ends it at once, and it is not won', () => {
     const { sim } = scene()
     skipAssault(sim)

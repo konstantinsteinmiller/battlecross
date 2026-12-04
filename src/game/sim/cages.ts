@@ -123,6 +123,8 @@ export interface CaptiveState {
   line?: string
   /** The camp's teachers leave the cage one by one: seconds to wait behind the bars after the door opens. */
   delay?: number
+  /** In the Goblin King's cage (#269), not the place's own: only that cage's door frees them. */
+  cage?: 'king'
 }
 
 /** Stepping out of the cage, m/s. */
@@ -180,9 +182,11 @@ export const holdCaged = (sim: Sim): void => {
 
 /** The cage is open: out they come, through the door and to either side. */
 export const freeCaptives = (sim: Sim, c: ChestState): void => {
-  const camp = sim.captives.filter(p => p.stay && p.phase === 'caged')
+  // Each cage frees its own people (#269: the King's cage stands in the same place as the herbalist's).
+  const mine = (p: CaptiveState): boolean => (p.cage === 'king') === (c.role === 'kingCage')
+  const camp = sim.captives.filter(p => mine(p) && p.stay && p.phase === 'caged')
   sim.captives.forEach((p, q) => {
-    if (p.phase !== 'caged') return
+    if (p.phase !== 'caged' || !mine(p)) return
     const side = q === 0 ? 1 : -1
     const u = sim.get(p.unit)
     p.phase = 'out'
@@ -220,6 +224,9 @@ export const stepCaptives = (sim: Sim, dt: number): void => {
       // Waiting behind the bars for their turn at the door.
       if (p.t < (p.delay ?? 0)) { u.anim = 'idle'; continue }
       const at = p.path[0]
+      // The lead says his thanks once no boss is awake (#playtest-weakspots round 2 #3: a gnome freed in the King's fight put a
+      // long bubble naming a far town over the fight). Till then he waits at the door.
+      if (!at && p.lead && sim.units.some(q => q.alive && q.awake && q.rank === 'boss' && q.team === 1)) { u.anim = 'idle'; continue }
       if (!at) {
         p.phase = 'talk'
         p.t = 0
@@ -245,7 +252,7 @@ export const stepCaptives = (sim: Sim, dt: number): void => {
       face(u, hero.x, hero.z)
       u.anim = 'idle'
       // The camp's teachers wait side by side until all of them are out: then they talk, then go to the fire together.
-      if (p.stay && sim.captives.some(o => o.stay && (o.phase === 'out' || o.phase === 'caged'))) { p.t = 0; continue }
+      if (p.stay && sim.captives.some(o => o.stay && o.cage === p.cage && (o.phase === 'out' || o.phase === 'caged'))) { p.t = 0; continue }
       if (p.t >= CAPTIVE_TALK) {
         p.phase = p.stay ? 'stay' : 'leave'
         p.t = 0

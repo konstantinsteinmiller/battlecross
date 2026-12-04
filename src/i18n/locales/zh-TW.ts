@@ -274,6 +274,9 @@ export default {
     bagHintFirst: "點擊你的肖像就能打開背包和裝備！",
     bagHint: '像在城鎮裡一樣，點擊你的肖像就能打開背包和裝備！',
     bashStop: '用{skill}打斷攻擊！',
+    'kingPrep': "哥布林王就在前方！分配你的屬性點，換上你最好的裝備。",
+    'tapContinue': "輕觸繼續",
+    'clickContinue': "點擊繼續",
     minimap: '城鎮地圖：導師、商人、鐵匠與治療師',
     minimapOpen: '開啟完整城鎮地圖',
     groups: '已擊敗 {n}/{total} 群敵人',
@@ -369,11 +372,15 @@ export default {
     chi: '氣'
   },
   toast: {
+    'belt': "藥水腰帶已補滿：{n}",
+    'rout': "其餘的逃跑了！",
     bossJoins: "{boss}加入了戰鬥！",
     bossPhase: "{boss}更加狂暴了！第{n}階段",
     cageLocked: '鎖住了。鑰匙一定就在這附近某處。',
     cageKey: '一把鑰匙！一定能打開籠子。',
     gateKey: '銀鑰匙！它一定能打開大門。',
+    kingKey: "哥布林王的金鑰匙！它能打開關押俘虜的籠子。",
+    kingCageLocked: "鎖著。鑰匙在哥布林王身上。",
     ore: '採到：{n} × {ore}',
     mineBusy: '敵人就在附近！',
     pressureUp: '敵人變得更兇猛了 {skulls}',
@@ -471,7 +478,8 @@ export default {
       }
     }
   },
-  celebrate: { kept: "劫掠結束了！",
+  celebrate: {
+    'ransom': "國王的寶藏歸你了！", kept: "劫掠結束了！",
     title: '洞窟自由了!'
   },
   rebels: {
@@ -482,8 +490,9 @@ export default {
   },
   wanted: { title: "通緝" },
   tricks: { pot: "廚子的湯鍋會替整群怪物療傷。先讓廚子閉嘴！", lever: "有個拉桿！拉下去，讓巨石滾向怪群。", gallery: "彈弓手站在鷹架上，打不到！切斷繩柱就能讓他們摔下來。" },
-  under: { place: "地下墓室", hop: "跳躍", hopStop: "前方有木桶！跳過去！", goal: { corridor: "沿著隧道前進，點燃火盆。", ride: "爬上最前面的礦車並按下「乘坐」！", cart: "抓緊了！向左或向右傾身，在下一個道岔選擇軌道，並跳過木桶與缺口。", stash: "走私客的藏寶室。小心壓力板！", thieves: "盜賊來了！他們想奪回藏寶。擊退他們！", warden: "鑽頭鼴鼠！閃開它的鑽頭，別被困進石籠，趁它鑽出地面時攻擊。", done: "出路已開啟。" }, ride: "乘坐", toast: { drop: "籠子的地板塌了：第二道活板門！", purse: "走私客的錢袋：+{gold} 金幣", out: "隧道在桑福德的鐵匠鋪下方出口。" } },
-  tusker: { hint: "引誘塔斯克的衝撞撞上腐朽的柱子！", crash: "屋頂砸在國王身上！" },
+  under: {
+    'here': "在這裡！", place: "地下墓室", hop: "跳躍", hopStop: "前方有木桶！跳過去！", jump: "跳躍", dynamite: "鐵軌上有炸藥！快跳！", goal: { corridor: "沿著隧道前進，點燃火盆。", ride: "爬上最前面的礦車並按下「乘坐」！", cart: "抓緊了！向左或向右傾身，在下一個道岔選擇軌道，並跳過木桶與缺口。", stash: "走私客的藏寶室。", thieves: "盜賊來了！他們想奪回藏寶。擊退他們！", warden: "鑽頭鼴鼠！閃開它的鑽頭，別被困進石籠，趁它鑽出地面時攻擊。", done: "出路已開啟。" }, ride: "乘坐", toast: { drop: "籠子的地板塌了：第二道活板門！", purse: "走私客的錢袋：+{gold} 金幣", out: "隧道在桑福德的鐵匠鋪下方出口。" } },
+  tusker: { hint: "引誘塔斯克的衝撞撞上腐朽的柱子！", crash: "屋頂砸在國王身上！", throne: "哥布林王的王座：偷來的金幣堆上擺著偷來的車座，頂上還供著塔斯克奶奶的頭骨。", throneRuin: "木屑和金幣：哥布林王的王座就剩這些了。" },
   chase: {
     title: "路上有強盜！",
     later: "……之後",
@@ -524,13 +533,15 @@ export default {
     over: '勝過你的{item}'
   },
   arenaUnlock: {
-    title: '競技場已解鎖！',
-    body: '擊敗成群的怪物，考驗你的身手。',
+    title: "兩條路已經打開！",
+    body: "跟隨故事前往森林，或在競技場中迎戰成群的怪物，考驗你的身手。",
     go: '前往競技場',
     woods: '進入低語森林'
   },
 
   goal: {
+    'smith': "去找{who}換更好的裝備",
+    'king': "擊敗哥布林王",
     camp: { hollows: "擊敗下一個哥布林營地", any: "擊敗下一個敵方營地" },
     dummy: '打倒訓練木樁',
     clear: '清理{place}',
@@ -4943,6 +4954,7 @@ export default {
       play: '算我一個。'
     },
     sunfordSmith: {
+      'helloTunnel': { '1': "從我地板底下鑽上來的？原來那敲打聲不是我的風箱。", '2': "布拉姆，這座爐子歸我管。要用刀劍，來找我。" },
       forge: {
         '1': '爐子熱著。當心手指。'
       },
@@ -6349,7 +6361,7 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "強盜……往北……" } },
       woodsTrader: { hopOn: { 1: "有強盜，快上車！" }, thanks: { 1: "你救了我的命、我的馬車和我的騾子！拿著，這是我身上所有的錢。" } },
-      hero: { follow: { 1: "想報仇的話，就跟我來！" }, bags: { 1: "我該看看我的背包了。也許有更好的裝備可以換上。" }, cage: { 1: '有人在喊救命嗎？' }, hunt: { 1: '還有別人在獵那頭野獸。' }, levelUp: { 1: '我變強了！' }, king: { 1: "哥布林國王一定就藏在這附近的某處！" }, gnomes: { 1: "也許我能幫幫那些造反的地精。" }, introLeave: { 1: "別煩我！" }, introHit: { 1: "啊啊啊！" } },
+      hero: { follow: { 1: "想報仇的話，就跟我來！" }, bags: { 1: "我該看看我的背包了。也許有更好的裝備可以換上。" }, cage: { 1: '有人在喊救命嗎？' }, hunt: { 1: '還有別人在獵那頭野獸。' }, levelUp: { 1: '我變強了！' }, king: { 1: "哥布林國王一定就藏在這附近的某處！" }, gnomes: { 1: "被鎖鏈鎖住的地精？也許我能救出幾個。" }, introLeave: { 1: "別煩我！" }, introHit: { 1: "啊啊啊！" } },
       trainerPyro: { help: { 1: '救命，有人嗎！' }, clean: { 1: "一點擦傷都沒有！愛現。" }, tally: { 1: "計數的劃痕。他們一直在數商隊。" }, crown: { 1: "一頂王冠！原來盜賊聽命於哥布林王。" } },
       sbMasterSoulwarden: { help: { 1: '我們被綁架了！' }, hit: { 1: "哎喲！小心木桶！" }, trapdoor: { 1: "馬車底下有道活板門。原來他們就是這樣抓住我們的。" } },
       sbMasterIronmonk: { help: { 1: '有怪物！救命！' }, cart: { 1: "抓緊了！" }, hoard: { 1: "他們偷來的東西，最後全都運到這下面。" } },
@@ -6488,6 +6500,9 @@ export default {
         },
         return: {
           '1': '獠牙！再來一次！'
+        },
+        throne: {
+          '1': "我的王座！塔斯克，你這個毛茸茸的大笨蛋！"
         }
       },
       dragon: {
@@ -7769,6 +7784,7 @@ export default {
     hydraSpawn: '九頭蛇幼體'
   },
   results: {
+    'bossesMore': "支路上還有 {n} 個",
     retryBoss: "再戰首領",
     trainer: '拜訪導師',
     spend: '使用點數 ({n})',
@@ -7776,7 +7792,7 @@ export default {
     victory: '勝利！',
     defeat: '戰敗',
     retreat: '已撤退',
-    firstClear: '首次通關！',
+    details: "詳情",
     next: '下一站：{place}',
     nextTown: '下一站：{place}，導師和商店在那裡等你',
     waves: '撐過的波數：{n}',

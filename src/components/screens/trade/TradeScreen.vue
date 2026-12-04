@@ -23,7 +23,7 @@
                 :label="t('shelf.restock')"
                 type="warning"
                 size="sm"
-                icon="video"
+                :icon="rewardIsVideo ? 'video' : undefined"
                 :is-disabled="adInFlight"
                 @click="restock"
               )
@@ -168,7 +168,7 @@ import {
   buyBack, buyBackItem, buyCost, buyItem, computeStats, equippedIn, markSeen, markTip, owns, profile, rareShelf, restockShelf, saveProfile,
   sellItem, shelfRefreshesLeft, unequip
 } from '@/game/state/profile'
-import { adInFlight, canOfferReward, claimReward, isRewardGated } from '@/use/useAdGate'
+import { adInFlight, canOfferReward, claimReward, isRewardGated, rewardIsVideo } from '@/use/useAdGate'
 import { resumeMusicAfterAd } from '@/use/useSound'
 import { flow } from '@/game/flow'
 import { sfx } from '@/game/audio/sfx'

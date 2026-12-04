@@ -87,6 +87,9 @@ export interface SimSnapshot {
   ores?: OreState[]
   /** A cage's key (#100). */
   cageKey?: CageKeyState | null
+  /** The King's key to his prisoners' cage (#269). */
+  kingKey?: CageKeyState | null
+  throne?: { x: number; z: number; broken: boolean; told?: boolean } | null
   /** The first visit's palisade gate (#194). */
   gate?: GateState | null
   captives?: CaptiveState[]
@@ -186,6 +189,8 @@ export const snapshotSim = (sim: Sim, base: SimBaseline): SimSnapshot => {
     herbs: plain(sim.herbs),
     ores: plain(sim.ores),
     cageKey: plain(sim.cageKey),
+    kingKey: plain(sim.kingKey),
+    throne: plain(sim.throne),
     gate: plain(sim.gate),
     captives: plain(sim.captives),
     rebels: plain(sim.rebels),
@@ -250,6 +255,8 @@ export const restoreSim = (sim: Sim, base: SimBaseline, s: SimSnapshot): boolean
   sim.herbs = plain(s.herbs)
   if (s.ores) sim.ores = plain(s.ores)
   if (s.cageKey !== undefined) sim.cageKey = plain(s.cageKey)
+  if (s.kingKey !== undefined) sim.kingKey = plain(s.kingKey)
+  if (s.throne !== undefined) sim.throne = plain(s.throne)
   if (s.gate !== undefined) sim.gate = plain(s.gate)
   if (s.captives) sim.captives = plain(s.captives)
   if (s.rebels !== undefined) sim.rebels = plain(s.rebels)

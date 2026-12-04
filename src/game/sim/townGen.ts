@@ -11,7 +11,21 @@ import type { ZonePlan } from './zoneGen'
  * middle, the green the road comes in by (`town.ts` lays it out and dresses
  * it). Its people are `npcs` (the cast) and `town.people` (everybody).
  */
-export const generateTown = (def: TownDef, flags: ReadonlySet<string>, seed: number): ZonePlan => {
+/**
+ * Where the tunnel out of the Undercroft comes up (#EXT-9): on the smithy's doorstep (the house with the smith's sign; a weapon or
+ * armour shop where a town has no smithy), the first open cell in front of its door. Null: no such house.
+ */
+export const smithyStep = (t: ReturnType<typeof layTown>): { x: number; z: number } | null => {
+  const h = t.town.houses.find(q => q.sign === 'smith') ?? t.town.houses.find(q => q.sign === 'weapons' || q.sign === 'armor')
+  if (!h) return null
+  for (let j = h.j0 + h.cd; j < Math.min(t.h, h.j0 + h.cd + 4); j++) {
+    if (!t.solid[j * t.w + h.doorI]) return { x: (h.doorI + 0.5) * CELL, z: (j + 0.5) * CELL }
+  }
+  return null
+}
+
+/** `from`: how the hero comes in ('tunnel': up out of the Undercroft, at the smithy). */
+export const generateTown = (def: TownDef, flags: ReadonlySet<string>, seed: number, from: '' | 'tunnel' = ''): ZonePlan => {
   const t = layTown(def, flags, seed)
   const { w, h } = t
   // Everyone's spot and every house stands level on the gentle slope.
@@ -51,7 +65,7 @@ export const generateTown = (def: TownDef, flags: ReadonlySet<string>, seed: num
     ...noFeatures(),
     ...(wet ? { liquid: 'water' as const } : {}),
     clearings: [{ x: (w / 2) * CELL, z: (h / 2) * CELL, r: Math.min(w, h) * 0.45 * CELL, role: 'start' }],
-    start: t.start,
+    start: (from === 'tunnel' ? smithyStep(t) : null) ?? t.start,
     packs: [],
     chest: null,
     secret: null,

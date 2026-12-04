@@ -1,5 +1,5 @@
 <template lang="pug">
-  div.hud(:class="[`hud--${hud.device}`, `hud--${flow.screen}`, { 'hud--talk': flow.talk, 'hud--film': celebrateHud.active || chaseFilm, 'hud--aboard': chaseAboard, 'hud--chase': chaseHud.active }]")
+  div.hud(:class="[`hud--${hud.device}`, `hud--${flow.screen}`, { 'hud--talk': flow.talk, 'hud--film': celebrateHud.active || chaseFilm || hud.film, 'hud--aboard': chaseAboard, 'hud--chase': chaseHud.active }]")
     FloatLayer
     //- The townspeople's markers, and the "Talk" prompt on the one in reach.
     NpcPins(v-if="flow.screen === 'town' || flow.screen === 'zone'")

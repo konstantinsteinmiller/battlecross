@@ -5,7 +5,7 @@
       div.veil__grid(aria-hidden="true")
       div.veil__card
         span.veil__kicker {{ flow.encounter ? t('encounter.kicker') : t('travel.to') }}
-        span.veil__name {{ flow.encounter ? t(`encounter.title.${flow.encounter.kind}`) : flow.loadingNode ? t(`node.${flow.loadingNode}.name`) : '' }}
+        span.veil__name {{ flow.encounter ? t(`encounter.title.${flow.encounter.kind}`) : flow.loadingLabel ? t(flow.loadingLabel) : flow.loadingNode ? t(`node.${flow.loadingNode}.name`) : '' }}
         FBar.veil__bar(:value="Math.max(0.04, flow.loadProgress)" tone="gold" frame="boss" :ticks="false")
         LoadingClicker.veil__play
 </template>

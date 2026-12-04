@@ -6,7 +6,8 @@ vi.mock('@/utils/pokiPlugin', () => ({ pokiMeasure: (c: string, w: string, a: st
 
 import {
   __resetPlayStats, beginScene, clearedBucket, countBucket, currentScene, endScene, inputBucket, minuteBucket,
-  noteFirstInput, noteHeroDown, noteHeroLevel, reportLeave, setQuitProbe, setSceneCleared
+  lastSceneKey, loadBucket, noteFirstInput, noteHeroDown, noteHeroLevel, noteLoaded, noteStep, reportLeave, setQuitProbe,
+  setSceneCleared, STEP_SCENES, tickAlive, ALIVE_MINUTES
 } from '@/game/playStats'
 import { __resetAnalytics, analyticsLog } from '@/use/useAnalytics'
 
@@ -167,5 +168,51 @@ describe('the leave', () => {
       expect(actions[0], row).toBe('start')
       expect(actions.filter(a => a === 'start').length, row).toBe(actions.filter(a => a !== 'start').length)
     }
+  })
+})
+
+describe('the beats, the heartbeat and the load (#Event-Analysis)', () => {
+  it('a beat of a story scene is a step row, once a session; other scenes and empty names send nothing', () => {
+    beginScene('plains', { level: true })
+    noteStep('dummy')
+    noteStep('dummy')
+    noteStep('pack1')
+    noteStep('')
+    beginScene('woods', { level: true })
+    noteStep('pack1')
+    expect(rows('step')).toEqual(['plains:dummy:start', 'plains:dummy:complete', 'plains:pack1:start', 'plains:pack1:complete'])
+    expect(STEP_SCENES.has('woods')).toBe(false)
+  })
+
+  it('a beat may name its scene (the intro, the map opened after a scene ended)', () => {
+    noteStep('pick', 'intro')
+    beginScene('sunford', { level: false })
+    endScene('sunford', 'left')
+    expect(lastSceneKey()).toBe('sunford')
+    noteStep('map', lastSceneKey())
+    expect(rows('step')).toEqual(['intro:pick:start', 'intro:pick:complete', 'sunford:map:start', 'sunford:map:complete'])
+  })
+
+  it('the heartbeat sends each minute it has passed, once, and none before the first minute', () => {
+    vi.useFakeTimers()
+    try {
+      __resetPlayStats()
+      const t0 = performance.now()
+      vi.spyOn(performance, 'now').mockImplementation(() => t0 + 30_000)
+      tickAlive()
+      expect(rows('alive')).toEqual([])
+      vi.spyOn(performance, 'now').mockImplementation(() => t0 + 5.5 * 60_000)
+      tickAlive()
+      tickAlive()
+      expect(rows('alive').filter(r => r.endsWith(':start'))).toEqual(['m01:start', 'm02:start', 'm03:start', 'm04:start', 'm05:start'])
+      expect(ALIVE_MINUTES[ALIVE_MINUTES.length - 1]).toBe(30)
+    } finally { vi.restoreAllMocks(); vi.useRealTimers() }
+  })
+
+  it('the load is one row, bucketed by its seconds', () => {
+    expect([0, 4.9, 5, 9.9, 10, 19.9, 20, 39.9, 40, 90].map(loadBucket)).toEqual(['s00-05', 's00-05', 's05-10', 's05-10', 's10-20', 's10-20', 's20-40', 's20-40', 's40+', 's40+'])
+    noteLoaded(7)
+    noteLoaded(30)
+    expect(rows('load')).toEqual(['s05-10:start', 's05-10:complete'])
   })
 })
