@@ -110,8 +110,8 @@
     "hash": "bfa60e5dd3"
   },
   "de/dlg.bark.freedFarmers.freed.1": {
-    "engine": "chatterbox",
-    "at": "2026-11-25",
+    "engine": "elevenlabs",
+    "at": "2026-12-05",
     "hash": "74099a6864"
   },
   "de/dlg.bark.freedHerbalist.freed.1": {
@@ -170,18 +170,18 @@
     "hash": "a626859ceb"
   },
   "de/dlg.bark.goblinKing.throne.1": {
-    "engine": "chatterbox",
-    "at": "2026-12-04",
+    "engine": "elevenlabs",
+    "at": "2026-12-05",
     "hash": "3d71120196"
   },
   "de/dlg.bark.hero.bags.1": {
-    "engine": "chatterbox",
-    "at": "2026-12-03",
+    "engine": "elevenlabs",
+    "at": "2026-12-05",
     "hash": "627beb1417"
   },
   "de/dlg.bark.hero.bags.1__f": {
-    "engine": "chatterbox",
-    "at": "2026-12-03",
+    "engine": "elevenlabs",
+    "at": "2026-12-05",
     "hash": "627beb1417"
   },
   "de/dlg.bark.hero.cage.1": {
@@ -195,23 +195,23 @@
     "hash": "5276e02418"
   },
   "de/dlg.bark.hero.follow.1": {
-    "engine": "chatterbox",
-    "at": "2026-12-03",
+    "engine": "elevenlabs",
+    "at": "2026-12-05",
     "hash": "bd0d38ce0d"
   },
   "de/dlg.bark.hero.follow.1__f": {
-    "engine": "chatterbox",
-    "at": "2026-12-03",
+    "engine": "elevenlabs",
+    "at": "2026-12-05",
     "hash": "bd0d38ce0d"
   },
   "de/dlg.bark.hero.gnomes.1": {
-    "engine": "chatterbox",
-    "at": "2026-12-04",
+    "engine": "elevenlabs",
+    "at": "2026-12-05",
     "hash": "c28d79d949"
   },
   "de/dlg.bark.hero.gnomes.1__f": {
-    "engine": "chatterbox",
-    "at": "2026-12-04",
+    "engine": "elevenlabs",
+    "at": "2026-12-05",
     "hash": "c28d79d949"
   },
   "de/dlg.bark.hero.hunt.1": {
@@ -225,23 +225,23 @@
     "hash": "6d31d66b61"
   },
   "de/dlg.bark.hero.introHit.1": {
-    "engine": "chatterbox",
-    "at": "2026-11-24",
+    "engine": "elevenlabs",
+    "at": "2026-12-05",
     "hash": "a3b774f1dc"
   },
   "de/dlg.bark.hero.introHit.1__f": {
-    "engine": "chatterbox",
-    "at": "2026-11-24",
+    "engine": "elevenlabs",
+    "at": "2026-12-05",
     "hash": "a3b774f1dc"
   },
   "de/dlg.bark.hero.introLeave.1": {
-    "engine": "chatterbox",
-    "at": "2026-11-24",
+    "engine": "elevenlabs",
+    "at": "2026-12-05",
     "hash": "f89d142eba"
   },
   "de/dlg.bark.hero.introLeave.1__f": {
-    "engine": "chatterbox",
-    "at": "2026-11-24",
+    "engine": "elevenlabs",
+    "at": "2026-12-05",
     "hash": "f89d142eba"
   },
   "de/dlg.bark.hero.king.1": {
@@ -345,13 +345,13 @@
     "hash": "9a07d502a2"
   },
   "de/dlg.bark.sbMasterBeastcaller.introHelp.1": {
-    "engine": "chatterbox",
-    "at": "2026-11-24",
+    "engine": "elevenlabs",
+    "at": "2026-12-05",
     "hash": "1fcea007d1"
   },
   "de/dlg.bark.sbMasterBeastcaller.introSure.1": {
-    "engine": "chatterbox",
-    "at": "2026-11-24",
+    "engine": "elevenlabs",
+    "at": "2026-12-05",
     "hash": "854b9850bf"
   },
   "de/dlg.bark.sbMasterIronmonk.cart.1": {
@@ -890,8 +890,8 @@
     "hash": "b22ac94621"
   },
   "de/dlg.elderMara.quest.say__f": {
-    "engine": "chatterbox",
-    "at": "2026-11-25",
+    "engine": "elevenlabs",
+    "at": "2026-12-05",
     "hash": "b22ac94621"
   },
   "de/dlg.elderMara.ransom.1": {
@@ -1465,8 +1465,8 @@
     "hash": "16f567805f"
   },
   "de/dlg.fortMara.town.say__f": {
-    "engine": "chatterbox",
-    "at": "2026-11-25",
+    "engine": "elevenlabs",
+    "at": "2026-12-05",
     "hash": "16f567805f"
   },
   "de/dlg.freedFarmers.again.1": {
@@ -3305,8 +3305,8 @@
     "hash": "b6a42c8d19"
   },
   "de/dlg.quest.goblinKing.slay.2__f": {
-    "engine": "chatterbox",
-    "at": "2026-11-25",
+    "engine": "elevenlabs",
+    "at": "2026-12-05",
     "hash": "b6a42c8d19"
   },
   "de/dlg.quest.goblinKing.slay.3": {
@@ -3580,8 +3580,8 @@
     "hash": "48d560399a"
   },
   "de/dlg.quest.throne.claim.2__f": {
-    "engine": "chatterbox",
-    "at": "2026-11-25",
+    "engine": "elevenlabs",
+    "at": "2026-12-05",
     "hash": "48d560399a"
   },
   "de/dlg.quest.throne.claim.say": {
@@ -6985,13 +6985,13 @@
     "hash": "b7be99de47"
   },
   "de/dlg.sunfordSmith.helloTunnel.1": {
-    "engine": "chatterbox",
-    "at": "2026-12-04",
+    "engine": "elevenlabs",
+    "at": "2026-12-05",
     "hash": "093c61ff81"
   },
   "de/dlg.sunfordSmith.helloTunnel.2": {
-    "engine": "chatterbox",
-    "at": "2026-12-04",
+    "engine": "elevenlabs",
+    "at": "2026-12-05",
     "hash": "b7be99de47"
   },
   "de/dlg.sunfordSmith.kingDead.1": {

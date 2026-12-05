@@ -56,7 +56,9 @@ export const ZONES: Readonly<Record<ZoneId, ZoneDef>> = {
     finale: { leader: 'banditChief', with: ['bandit', 'goblinSlinger'] }
   },
   hollows: {
-    id: 'hollows', theme: 'cave', min: 3, max: 5, sections: 4, pack: [3, 4],
+    // Six clearings (four until the owner asked for the Hollows to be longer again: "so the player can actually level up by killing
+    // everything"): five camps on the way, then the King's cart.
+    id: 'hollows', theme: 'cave', min: 3, max: 5, sections: 6, pack: [3, 4],
     kinds: [{ kind: 'goblin', w: 5 }, { kind: 'goblinSlinger', w: 3 }, { kind: 'wolf', w: 2 }, { kind: 'goblinShaman', w: 2 }, { kind: 'bombGoblin', w: 2 }, { kind: 'shieldBrute', w: 1.5 }],
     finale: { leader: 'tusker', with: ['goblin', 'goblinSlinger'] }
   },
@@ -302,7 +304,9 @@ export const ZONE_SHAPE: Readonly<Record<ZoneId, ZoneShape>> = {
 
 export const ZONE_BRANCHES: Readonly<Record<ZoneId, ZoneBranches>> = {
   plains: { bypasses: [1, 2], bosses: [1, 1], bossKinds: ['goblinWarchief'], style: 'wide', half: 2 },
-  hollows: { bypasses: [1, 2], bosses: [1, 2], bossKinds: ['goblinWarchief', 'broodMother'], style: 'tunnel', half: 1.15 },
+  // Two or three goblin warchiefs in the side pockets (one or two, warchief or Brood Mother, until the owner asked for more goblin camps),
+  // each a camp the chevrons lead to before the King.
+  hollows: { bypasses: [1, 2], bosses: [2, 3], bossKinds: ['goblinWarchief'], style: 'tunnel', half: 1.15 },
   woods: { bypasses: [1, 2], bosses: [1, 2], bossKinds: ['thornfather', 'banditBaron'], style: 'trail', half: 1.5 },
   outskirts: { bypasses: [1, 2], bosses: [1, 2], bossKinds: ['banditBaron'], style: 'wide', half: 1.8 },
   crags: { bypasses: [1, 2], bosses: [1, 2], bossKinds: ['cinderGolem'], style: 'trail', half: 1.4 },

@@ -30,7 +30,11 @@ export const chaseHud = reactive({
   aim: false,
   locked: false,
   aimX: 0,
-  aimY: 0
+  aimY: 0,
+  /** The hero on the screen (his chest), for the hint chip beside him (`heroOn` false: off the picture). */
+  heroOn: false,
+  heroX: 0,
+  heroY: 0
 })
 
 /** The scene's hands for the HUD's button (set while the chase is the live scene). */

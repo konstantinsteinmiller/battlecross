@@ -122,7 +122,8 @@ export const stepCelebration = (sim: Sim, dt: number): void => {
     }
     p.up = p.role === 'crest' ? cheer : 0.5 + 0.5 * Math.sin((c.t + p.off) * 1.9)
     // A cheer: the arms up in a shout, a little hop.
-    if (cheer > 0.02 && !u.action) u.action = newAction(u, 'tauntingCry', CHEER_S * 0.4, CHEER_S, 0, F.x, F.z)
+    // A crest-bearer thrusts his shield to the sky (owner: "like a real humanoid would raise his shield for cheering").
+    if (cheer > 0.02 && !u.action) u.action = newAction(u, p.role === 'crest' ? 'partyHail' : 'tauntingCry', CHEER_S * 0.4, CHEER_S, 0, F.x, F.z)
     u.stunt = { lift: cheer * 0.2, flip: 0 }
     u.anim = 'idle'
   }

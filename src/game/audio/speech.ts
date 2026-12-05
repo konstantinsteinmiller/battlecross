@@ -167,6 +167,9 @@ export const prefetchVoices = (ids: readonly string[], lang: string): void => {
   }
 }
 
+/** A recording is playing now. */
+export const speaking = (): boolean => current !== null
+
 export const stopSpeech = (): void => {
   ticket++
   const s = current

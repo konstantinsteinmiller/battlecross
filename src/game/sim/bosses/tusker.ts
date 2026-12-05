@@ -6,7 +6,7 @@ import type { Unit } from '../types'
 import type { BossScript } from './index'
 import { startStampede } from '../rebels'
 import { givePotion } from '../interact'
-import { bark, bossTeleLive, daze, exitField, move, other, raiseProps, raisePropToward, shatterWallAt, warn, windCharge, type ChargeOpts } from './kit'
+import { bark, bossTeleLive, daze, exitField, move, other, raisePropToward, shatterWallAt, warn, windCharge, type ChargeOpts } from './kit'
 
 /**
  * ─── The Goblin King on Tusker (Goldfield Hollows) ──────────────────────────
@@ -25,8 +25,9 @@ import { bark, bossTeleLive, daze, exitField, move, other, raiseProps, raiseProp
  *             charging back in once, then leaves for good.
  */
 
-/** The rotten pillars (#EXT-4): how many stand, a share of the King's health the roof takes off him, and how long Tusker is stunned in the rubble. */
-const PILLARS = 3
+/** The rotten pillars (#EXT-4) are gone (owner: Tusker never hit them, and they stood where he was hard to lure): none is raised.
+ *  A pillar's crash is still handled (a share of the King's health the roof takes off him, how long Tusker is stunned in the rubble)
+ *  for a visit saved with one standing. */
 const CRUSH = 0.1
 const BEAM_DAZE = 5
 
@@ -103,13 +104,11 @@ export const stepThrone = (sim: Sim): void => {
 
 const tusker: BossScript = {
   phases: [0.5],
-  // Three rotten pillars hold up the roof round the boar's home: lure his charge into one.
+  // His throne (#270), behind the boar's home as the hero comes in. (No rotten pillars any more, owner.)
   arena(sim, u) {
-    // His throne first (#270), behind the boar's home as the hero comes in: then the pillars round it.
     const h = sim.hero.unit
     const at = raisePropToward(sim, u, 'throne', Math.atan2(u.homeX - h.x, u.homeZ - h.z), 3.5, 6)
     sim.throne = at ? { x: at.x, z: at.z, broken: false } : null
-    raiseProps(sim, u, 'beam', PILLARS, 4.5, 8)
   },
   // The King's first worry is the boar, not the hero; and when Tusker rams the wall he asks if he is all right.
   tick(sim, u) {
@@ -133,8 +132,6 @@ const tusker: BossScript = {
       b.next = 7 + sim.rng() * 2.5
       if (first) b.marks.push('gored')
       windCharge(sim, u, tgt, 1.2, first ? FIRST_GORE : GORE)
-      // The first time: the toast that shows the way to hurt him (the pillars stand in the hall).
-      if (!b.marks.includes('beamsHint')) { b.marks.push('beamsHint'); sim.emit({ t: 'tusker', id: 'beams', x: u.x, z: u.z }) }
       bark(sim, u, 'goblinKing', 'charge')
       return true
     }

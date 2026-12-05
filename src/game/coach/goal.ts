@@ -183,11 +183,13 @@ export const nextGoal = (c: GoalCtx): Goal | null => {
   if (c.screen === 'town') {
     if (!learnedFromTrainer() && teachersIn(c.node).length) return { id: c.modal === 'trainer' ? 'learn' : 'trainer' }
     if (maraPending()) return c.node === 'sunford' ? { id: 'mara' } : { id: 'mara', place: 'sunford' }
-    if (profile.hero.points > 0 && !c.pointsKept) return { id: 'points', n: profile.hero.points, of: 0 }
-    if (c.node === 'sunford' && smithPending()) return { id: 'smith' }
-    // #273: in Sunford with the Bore Mole beaten, Elder Mara tells of the Goblin King; then the King is the goal.
+    // #273: in Sunford with the Bore Mole beaten, Elder Mara tells of the Goblin King; then the King is the goal. Both come before
+    // points to spend and the smith (owner: "I just talked to Mara after the Undercroft, but nothing is telling me to go to the
+    // Goblin Hollows" with six points unspent: the character button's badge still shows them, and the stop before the King asks).
     if (c.node === 'sunford' && kingTalkPending()) return { id: 'mara' }
     if (kingGoalDue()) return { id: 'king' }
+    if (profile.hero.points > 0 && !c.pointsKept) return { id: 'points', n: profile.hero.points, of: 0 }
+    if (c.node === 'sunford' && smithPending()) return { id: 'smith' }
     return travelGoal('leave')
   }
   if (c.screen === 'map') return maraPending() ? { id: 'mara', place: 'sunford' } : kingGoalDue() ? { id: 'king' } : choicePending() ? { id: 'choice' } : travelGoal('travel')

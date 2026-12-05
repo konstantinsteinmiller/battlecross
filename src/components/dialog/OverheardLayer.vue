@@ -19,7 +19,7 @@
  */
 import { computed, onMounted, onUnmounted, ref, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { addHudTicker } from '@/game/state/hud'
+import { addHudTicker, hud } from '@/game/state/hud'
 import { flow } from '@/game/flow'
 import { currentZone } from '@/game/boot'
 import { dialogWorld } from '@/game/talk'
@@ -53,7 +53,8 @@ onMounted(() => {
       chats: townChats(zone.sim),
       hx: hero.x,
       hz: hero.z,
-      quiet: !!flow.talk || !!flow.modal,
+      // …nor over a line said over someone's head (a bark and its recording): small talk never cuts one off.
+      quiet: !!flow.talk || !!flow.modal || hud.barkUp,
       world: dialogWorld(),
       say: (unit, seconds) => townSay(zone.sim, unit, seconds),
       text: key => t(key)
@@ -62,7 +63,7 @@ onMounted(() => {
       line.value = now
       // Its recording, if it has one (roadmap #73). Small talk is heard only
       // while nobody talks to the hero (`quiet`), so it never cuts a line off.
-      if (now && !flow.talk && !flow.modal) void speakLine(now.key, locale.value)
+      if (now && !flow.talk && !flow.modal && !hud.barkUp) void speakLine(now.key, locale.value)
     }
     if (!now) return
     const b = bubble.value

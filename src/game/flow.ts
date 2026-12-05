@@ -482,6 +482,8 @@ export interface VisitTally {
   goldBanked?: number
   kills: number
   items: readonly string[]
+  /** Finds of `items` already put in the bag during the visit, each with what it came to (not given twice). */
+  itemsBanked?: readonly { id: string; added: boolean; gold: number }[]
   seconds: number
   /** Arena: the waves fought to their last enemy. */
   waves: number
@@ -1187,11 +1189,12 @@ export const finishVisit = async (outcome: 'victory' | 'defeat' | 'retreat'): Pr
   const node = flow.node
   if (!mode || !node) return
   const h = mode.sim.hero
+  mode.bankRunItems()
   mode.bankRunGold()
   mode.bankRunXp()
   hud.beltLast = mode.setup.kind === 'zone' && mode.setup.arenaMod !== 'nopotions' ? h.potions : -1
   await bankVisit(outcome, node, {
-    xp: h.xp, xpBanked: h.xp, levelStart: mode.levelStart, gold: h.gold, goldBanked: mode.bankedGold, kills: h.kills, items: h.items, seconds: mode.sim.time, waves: mode.sim.wave.cleared,
+    xp: h.xp, xpBanked: h.xp, levelStart: mode.levelStart, gold: h.gold, goldBanked: mode.bankedGold, kills: h.kills, items: h.items, itemsBanked: mode.bankedItems, seconds: mode.sim.time, waves: mode.sim.wave.cleared,
     lost: h.lost, maxHp: h.unit.s.maxHp, invaded: !!mode.setup.invaded, falls: h.falls ?? 0,
     ...(outcome === 'defeat' && mode.bossRetry ? { bossRetry: mode.bossRetry } : {}),
     chests: mode.sim.chests.length ? { opened: h.chests, total: mode.sim.chests.length } : undefined,
@@ -1230,8 +1233,11 @@ export const bankVisit = async (outcome: 'victory' | 'defeat' | 'retreat', node:
   // The visit is decided: its coins are in the purse for good, nothing is owed to a reload any more (#196).
   profile.meta.visitGold = null
   profile.meta.visitXp = null
+  // Each find once: those already in the bag since the moment they were found (`ZoneMode.bankRunItems`) as they came.
+  const banked = [...(h.itemsBanked ?? [])]
   for (const id of h.items) {
-    const r = gainItem(id)
+    const q = banked.findIndex(b => b.id === id)
+    const r = q >= 0 ? banked.splice(q, 1)[0]! : gainItem(id)
     items.push({ id, added: r.added, gold: r.gold })
   }
   // Until the Woods, a strictly better find goes on by itself; the result screen marks it "Equipped" (#playtest-weakspots round 2 #9).
@@ -1893,7 +1899,8 @@ export const closeModal = (): void => {
   if ((flow.modal === 'character' || flow.modal === 'skills' || flow.modal === 'inventory' || flow.modal === 'journal') && flow.screen === 'zone') {
     const z = liveZone()
     // (The Goblin King's fight keeps unspent points as Dexterity until one is spent, #277: `heroBuildNow`.)
-    if (z) { refreshHeroStats(z.sim, z.heroBuildNow()); setHeroLoadout(z.sim, loadoutActive()) }
+    // (The look too: a blade put on in the bag is the blade in his hand.)
+    if (z) { refreshHeroStats(z.sim, z.heroBuildNow()); setHeroLoadout(z.sim, loadoutActive()); z.restyleHero() }
   }
   flow.modal = back
   if (back) return

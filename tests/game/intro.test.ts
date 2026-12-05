@@ -70,9 +70,9 @@ describe('the flag', () => {
     expect(offenders).toEqual([])
   })
 
-  it('every env file the repo documents ships it on (#183 follow-up: all builds)', () => {
+  it('every build ships it off (owner, 2026-12-05: "set it to false in all of them"): the documented env says false', () => {
     const ex = readFileSync(resolve(__dirname, '../../.env.example'), 'utf8')
-    expect(ex).toMatch(/^VITE_INTRO_ENABLED=true$/m)
+    expect(ex).toMatch(/^VITE_INTRO_ENABLED=false$/m)
   })
 })
 

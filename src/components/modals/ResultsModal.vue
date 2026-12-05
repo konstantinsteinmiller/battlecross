@@ -70,7 +70,7 @@
               )
             div.loot__card(v-if="inspected === i && it.added" data-inspect-card)
               ItemCard(:id="it.id" flat headless :against="equippedIn(it.id) ? null : wornAgainst(it.id)")
-        p.results__open(v-if="r.unlocked.length") {{ t('results.unlocked', { places: r.unlocked.map(n => t(`node.${n}.name`)).join(', ') }) }}
+        //- (No "New on the map: …" line (owner): the map shows its new places itself.)
         p.results__tip(v-if="r.outcome === 'defeat'") {{ t('results.tip') }}
         FButton.results__spend(v-if="profile.hero.points > 0" :label="t('results.spend', { n: profile.hero.points })" type="warning" :size="compact ? 'sm' : 'md'" icon="up" data-spend-points @click="openCharacter")
       //- The numbers, folded away until asked for (owner, #results): a player who wants them opens them.
@@ -472,10 +472,6 @@ const takePurse = async (): Promise<void> => { if (await triplePurse()) { sfx('c
   margin-inline-start: auto
   color: var(--bc-on-accent)
   font-size: clamp(0.72rem, 3vmin, 0.9rem)
-.results__open
-  margin: 0
-  color: var(--bc-on-good)
-  font-size: clamp(0.76rem, 3.1vmin, 0.95rem)
 .results__tip
   margin: 0
   color: var(--bc-on-soft)

@@ -1,4 +1,5 @@
-import { Group, Mesh, type BufferGeometry, type Scene } from 'three'
+import { Group, Mesh, Vector3, type BufferGeometry, type Scene } from 'three'
+import type { Rig } from './kit'
 import { sfx } from '../audio/sfx'
 import { sceneQuality } from '../engine/quality'
 import { PARTY_LAYOUT } from '../sim/celebrateMap'
@@ -57,6 +58,8 @@ const crest = (r: number): BufferGeometry[] => [
 ]
 /** The crest held overhead, with the arm's stub under it. */
 const CREST_R = 0.34
+/** Scratch: a bearer's left fist (world). */
+const _hand = new Vector3()
 const heldCrest = (): PartyPieceGeo => ({ lit: [...crest(CREST_R), P(sph(0.1, 8, 6), '#4f8f3a', [0, -CREST_R * 0.9, 0.02])], glow: [] })
 /** The goblin's raised arm: a unit-long stem (along Y), stretched between shoulder and grip each frame. */
 const armStem = (): BufferGeometry[] => [P(rcyl(0.075, 1, 0.03, 8, 1), '#4f8f3a')]
@@ -171,7 +174,8 @@ export class CelebrateProps {
   private cheerT = 0
   private confetti = 0
 
-  constructor(private sim: Sim, private vfx: Vfx) {}
+  /** `rigOf`: a unit's rig, so a crest rides in its bearer's own left hand (owner: the shield hung behind the goblin). */
+  constructor(private sim: Sim, private vfx: Vfx, private rigOf: (id: number) => Rig | null = () => null) {}
 
   private piece(p: PartyPieceGeo, at: [number, number, number], ry = 0, add = true): Group {
     const g = new Group()
@@ -265,7 +269,25 @@ export class CelebrateProps {
       const lift = u.stunt?.lift ?? 0
       const gy = groundAt(u.x, u.z)
       const cg = this.crests.get(p.unit)
-      if (cg) {
+      const hand = cg ? this.rigOf(p.unit)?.bones.handL : undefined
+      if (cg && hand) {
+        // In the goblin's own left fist (owner: "animate him like a real humanoid would raise his shield"): the rig's cheer
+        // (`hail`) thrusts that arm to the sky, so the shield goes up with it; at rest it hangs at his side. A little out from
+        // the body (never inside the arm or the head), its face turned to the camera, swaying with the beat. No stub arm: his own.
+        cg.visible = true
+        hand.getWorldPosition(_hand)
+        // On the fist's side of him as the camera sees it (left or right on the screen) and at the fist's height, never toward or away
+        // from the camera with it: a fist thrust up in front of him would read as a shield held over his belly. A little to the
+        // camera's side of him, so his body never hides it. Held up by its grip at the cheer: a goblin's big head reaches past his
+        // raised fist, so the shield rides above the fist by as much as the cheer is up, its rim clear over the head at the top.
+        const side = _hand.x - u.x < 0 ? -1 : 1
+        const sway = Math.sin(time * 3.2 + p.off * 4) * 0.08
+        cg.position.set(u.x + side * (0.42 + p.up * 0.06), _hand.y + 0.08 + p.up * 0.4, u.z + 0.14)
+        const sg = cg.children[0]!
+        sg.position.set(0, 0, 0)
+        sg.rotation.set(-0.35, 0, sway)
+        cg.children[1]!.visible = false
+      } else if (cg) {
         // Held in one raised fist out to the side of the head (never over it, so it cannot sink into it from
         // the high camera): at the hip-side at rest, up beside the head at a cheer. The arm runs from the
         // shoulder to the grip under the shield; the shield leans toward the camera and sways with the beat.

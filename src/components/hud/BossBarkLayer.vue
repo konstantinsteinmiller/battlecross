@@ -10,6 +10,7 @@
       :emotion="line.look?.emotion ?? ''"
       :style="line.look ? { '--paper': line.look.paper, '--paper-lo': line.look.band } : undefined"
       tail
+      @click="dismiss"
     )
 </template>
 
@@ -28,7 +29,7 @@ import { currentZone } from '@/game/boot'
 import { flow } from '@/game/flow'
 import { revealed, speakSeconds } from '@/game/dialog/pacing'
 import SpeechBubble from '@/components/dialog/SpeechBubble.vue'
-import { speakLine } from '@/game/audio/speech'
+import { speakLine, speaking, stopSpeech } from '@/game/audio/speech'
 import { CAMEO_BARK_LOOK } from '@/game/coach/cameo'
 
 const { t, locale } = useI18n()
@@ -44,14 +45,16 @@ let remove: (() => void) | null = null
 onMounted(() => {
   remove = addHudTicker((dt) => {
     const zone = currentZone()
-    const next = takeBark()
-    // A conversation or a window is open (a talk with a townsperson, the smith's introduction): nobody shouts over it. The cry is
-    // dropped, not queued (a cage's call is made again), and one already up goes (the dialogue's own line cuts its recording).
+    // A conversation or a window is open (a talk with a townsperson, the smith's introduction): nobody shouts over it. The lines
+    // waiting stay queued (until they go stale, `BARK_STALE_MS`), and one already up goes (the dialogue's own line cuts its recording).
     if (flow.talk || flow.modal) {
       if (line.value) line.value = null
       hud.barkUp = false
       return
     }
+    // One line at a time, each said to its end: the next is taken only once the one up is done (owner: a monologue line was cut
+    // off mid-sentence by the next).
+    const next = line.value ? null : takeBark()
     if (next) {
       const kind = zone?.sim.get(next.unit)?.kind
       line.value = { unit: next.unit, key: next.key, t: 0, dur: speakSeconds(t(next.key)) + 0.6, look: kind ? CAMEO_BARK_LOOK[kind] : undefined }
@@ -65,7 +68,8 @@ onMounted(() => {
     if (!now) return
     now.t += Math.min(dt, 0.1)
     const u = zone?.sim.get(now.unit)
-    if (!zone || !u || now.t >= now.dur) { line.value = null; hud.barkUp = false; return }
+    // Done once its words are read AND its recording has ended (`speaking()`): a recording longer than its estimate is never cut.
+    if (!zone || !u || (now.t >= now.dur && !speaking())) { line.value = null; hud.barkUp = false; return }
     const b = bubble.value
     const el = b?.$el as HTMLElement | undefined
     if (!b || !el) return
@@ -79,6 +83,13 @@ onMounted(() => {
     el.style.opacity = String(Math.max(0, Math.min(1, (now.dur - now.t) / 0.35, now.t / 0.15)))
   })
 })
+/** A click or tap on the bubble: the line is done, its recording stops (owner: "until the player clicked away the VO"). */
+const dismiss = (): void => {
+  if (!line.value) return
+  stopSpeech()
+  line.value = null
+  hud.barkUp = false
+}
 onUnmounted(() => { remove?.(); hud.barkUp = false })
 </script>
 
@@ -93,6 +104,9 @@ onUnmounted(() => { remove?.(); hud.barkUp = false })
   overflow: hidden
   pointer-events: none
 .bark__line
+  // A click or tap on it says the line is heard (`dismiss`).
+  pointer-events: auto
+  cursor: pointer
   position: absolute
   top: 0
   left: 0

@@ -45,8 +45,9 @@ describe('the way out\'s light (#268)', () => {
       const { sim, boss, h } = atBoss(seed)
       const e = raiseExitLight(sim, { x: boss.x, z: boss.z })
       const fromBody = Math.hypot(e.x - boss.x, e.z - boss.z)
-      expect(fromBody, `seed ${seed}`).toBeGreaterThan(3.5)
-      expect(fromBody, `seed ${seed}`).toBeLessThan(7)
+      // A small circle round the body (owner, 2026-12-05: it rose absurdly far off).
+      expect(fromBody, `seed ${seed}`).toBeGreaterThan(1.8)
+      expect(fromBody, `seed ${seed}`).toBeLessThan(4.5)
       expect(Math.hypot(e.x - h.x, e.z - h.z), `seed ${seed}`).toBeGreaterThanOrEqual(EXIT_HERO_GAP)
       expect(isSolidAt(sim.grid, e.x, e.z), `seed ${seed}`).toBe(false)
       expect(hasLineOfSight(sim.grid, boss.x, boss.z, e.x, e.z), `seed ${seed}`).toBe(true)

@@ -75,7 +75,7 @@ describe('props and colliders: nothing solid is drawn where the hero walks', () 
     }
     // Everything the terrain places, in every theme.
     for (const id of ZONE_IDS) {
-      for (const g of layTerrainProps(generateZone(ZONES[id], 5), ZONES[id].theme)) {
+      for (const seed of [5, 6]) for (const g of layTerrainProps(generateZone(ZONES[id], seed), ZONES[id].theme)) {
         expect(roles, `${id}: ${g.shape.kind}`).toContain(SCENERY_ROLE[g.shape.kind])
         seen.add(g.shape.kind)
       }

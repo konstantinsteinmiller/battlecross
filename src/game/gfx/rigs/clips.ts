@@ -41,7 +41,7 @@ export type Style =
 export type CastName =
   | 'slam' | 'dash' | 'throw' | 'throwDown' | 'channel' | 'summon' | 'shout' | 'ward' | 'buff' | 'whirl' | 'beam'
   | 'raise' | 'burst' | 'point' | 'plant' | 'drain' | 'call' | 'bash' | 'strike' | 'cleave' | 'breath' | 'charge'
-  | 'line' | 'leap' | 'open' | 'roll' | 'mine'
+  | 'line' | 'leap' | 'open' | 'roll' | 'mine' | 'hail'
 
 export interface ClipSet {
   stance: Pose
@@ -458,6 +458,14 @@ const CASTS: Record<CastName, (st: Pose) => Clip> = {
     over: { torRx: -0.36, pitch: -0.1, headRx: -0.46, torRy: 0, aRx: 0.55, aRz: 1.05, eR: 0.8, aLx: 0.55, aLy: 0, aLz: 1.05, eL: 0.8, lLz: 0.18, lRz: 0.18, kL: 0.2, kR: 0.2, mouth: 1, brow: -1 }
   }, { tense: 0.4, tail: 0.5 }),
 
+  // A cheer with a shield (the celebration's goblins, owner): the shield arm thrust straight up to the sky, the shield in the fist
+  // over the shoulder, the other fist pumping, the chest out and the mouth wide.
+  hail: st => held(st, {
+    antic: { ...HALF_SQUAT, torRx: 0.12, headRx: 0.1, aLx: -0.4, aLy: 0, aLz: 0.9, eL: 1.4, aRx: -0.3, aRz: 0.4, eR: 1.6, brow: 0.2 },
+    hit: { torRx: -0.22, pitch: -0.06, headRx: -0.38, aLx: -0.15, aLy: 0, aLz: 2.75, eL: 0.15, aRx: -0.7, aRz: 1.25, eR: 1.75, kL: 0.15, kR: 0.15, mouth: 1, brow: 0.6, hipY: 0.03 },
+    over: { torRx: -0.26, pitch: -0.08, headRx: -0.42, aLx: -0.1, aLy: 0, aLz: 2.85, eL: 0.1, aRx: -0.9, aRz: 1.1, eR: 1.9, kL: 0.15, kR: 0.15, mouth: 0.8, brow: 0.6 }
+  }, { tense: 0.3, tail: 0.5 }),
+
   // The shield up, the weapon planted: nothing passes.
   ward: st => held(st, {
     antic: { aLx: -1.3, aLy: 0.9, aLz: 0.1, eL: 1.2, ...R0, aRz: 2.4, eR: 0.2, wRx: 2.6, wRy: 0, torRx: -0.08, headRx: -0.15, brow: -0.8 },
@@ -636,7 +644,8 @@ export const castClip = (set: ClipSet, name: CastName): Clip => {
   let c = set.casts[name]
   if (!c) {
     c = CASTS[name](set.stance)
-    if (set.shield && name !== 'bash' && name !== 'ward') guard(c, set.stance)
+    // (The cheer with the shield up is its own shield arm: `hail` is not drawn back into the guard.)
+    if (set.shield && name !== 'bash' && name !== 'ward' && name !== 'hail') guard(c, set.stance)
     set.casts[name] = c
   }
   return c
@@ -666,6 +675,8 @@ export const styleOf = (held: Held, off: OffHand, atk: 'melee' | 'ranged' | 'mag
 /** The hero's skills, each to the family of cast it reads as. */
 export const SKILL_CAST: Readonly<Record<string, CastName>> = {
   shieldSlam: 'bash', radiantStrike: 'strike', tauntingCry: 'shout', holyBastion: 'ward',
+  // The celebration's crest-bearers cheer with their shields up (`sim/celebrate.ts`).
+  partyHail: 'hail',
   shadowstep: 'dash', venomousBlade: 'buff', smokeBomb: 'throwDown', danceOfBlades: 'whirl',
   fireball: 'beam', flamePillar: 'raise', combustion: 'burst', cataclysm: 'channel',
   royalGuard: 'summon', commandFocus: 'point', bannerOfVictory: 'plant', armyOfTheRealm: 'summon',

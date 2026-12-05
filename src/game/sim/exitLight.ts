@@ -19,10 +19,10 @@ export interface ExitLight {
   armed: boolean
 }
 
-/** How far from the boss's body it rises (m), tried in this order. */
-export const EXIT_RADII = [5, 4.4, 5.8, 3.8, 6.6] as const
-/** Never nearer the hero than this as it rises (m). */
-export const EXIT_HERO_GAP = 4
+/** How far from the boss's body it rises (m), tried in this order: a small circle round where he fell (owner: it rose far off). */
+export const EXIT_RADII = [3, 2.6, 3.5, 2.2, 4.2] as const
+/** Never nearer the hero than this as it rises (m): not under his feet, so he does not walk into it by accident (owner). */
+export const EXIT_HERO_GAP = 2.8
 /** Its ring (m): standing within it asks; stepping beyond `EXIT_REARM_R` lets it ask again. */
 export const EXIT_R = 1.05
 export const EXIT_REARM_R = 2.2
@@ -68,8 +68,17 @@ export const placeExitLight = (sim: Sim, at: { x: number; z: number }): { x: num
       }
     }
   }
+  // Nothing open in sight of the body that far: the nearest open ground to the body, still kept off the hero where it can be.
   const out: [number, number] = [at.x, at.z]
   nearestOpen(sim.grid, at.x, at.z, out)
+  if (Math.hypot(out[0] - h.x, out[1] - h.z) < EXIT_HERO_GAP) {
+    for (let k = 0; k < 16; k++) {
+      const a = away + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (Math.PI / 8)
+      const x = h.x + Math.cos(a) * EXIT_HERO_GAP
+      const z = h.z + Math.sin(a) * EXIT_HERO_GAP
+      if (open(sim, x, z)) return { x, z }
+    }
+  }
   return { x: out[0], z: out[1] }
 }
 

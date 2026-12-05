@@ -84,6 +84,8 @@ export interface ChaseState {
   land: { x: number; z: number }
   said: Record<string, boolean>
   rewarded: boolean
+  /** A line is still being said (the view sets it: a bubble up or one waiting): the thanks does not fade to the woods under it. */
+  voice?: boolean
 }
 
 /** Where the wagon's parts are, metres along its length from the bed's middle (forward +), and their height (m). */
@@ -523,6 +525,9 @@ export const stepChase = (sim: Sim, dt: number): void => {
   }
 
   if (c.phase === 'thanks') {
+    // The trader is heard out (owner: the scene cut to the woods with his thanks still playing): the fade waits until his line is
+    // said to its end or clicked away.
+    if (c.said.thanks && c.voice && c.t > THANKS_S - FADE_S) c.t = THANKS_S - FADE_S
     carry(sim, c, false)
     const tr = sim.get(c.trader)
     if (c.t >= THANKS_SAY_AT && !c.said.thanks) {

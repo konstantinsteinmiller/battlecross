@@ -43,8 +43,8 @@ const WALK_MASK = 0xff
 /** A* expansions a search may spend. A zone has about a thousand walkable
  *  cells and a search pops a cell a few times at worst, so this is "the whole
  *  map, however the river winds": a path that exists is always found. (The
- *  biggest map is the Hollows', with its long cart tunnel: about 8900 cells.) */
-export const PATH_BUDGET = 9000
+ *  biggest map is the Hollows', with its long cart tunnel and six clearings: about 10700 cells.) */
+export const PATH_BUDGET = 12000
 
 /** A piece of furniture's footprint, in metres (x across, z down the map). */
 export interface Block { x0: number; z0: number; x1: number; z1: number }

@@ -196,6 +196,26 @@ describe('the bow', () => {
     expect(h.carried).toBeFalsy()
     expect(tr.carried).toBeFalsy()
   })
+
+  it('the trader is heard out: while his thanks is still being said, the picture does not fade to the woods (owner)', () => {
+    const { sim, run } = scene()
+    // His line stays up 12 s from the moment he begins (the view says so through `voice`); then it has been said (or clicked away).
+    let saidAt = -1
+    let fadeAt = -1
+    run(60, () => {
+      tapper(sim)()
+      const c = sim.chase!
+      if (c.said.thanks && saidAt < 0) saidAt = sim.time
+      c.voice = c.said.thanks && sim.time - saidAt < 12
+      if (fadeAt < 0 && c.phase === 'thanks' && chaseVeil(c) > 0.05) fadeAt = sim.time
+    })
+    const c = sim.chase!
+    expect(saidAt).toBeGreaterThan(0)
+    // No fade while he speaks; once he is done, the fade and the woods.
+    expect(fadeAt - saidAt).toBeGreaterThanOrEqual(12)
+    expect(c.phase).toBe('done')
+    expect(c.outcome).toBe('won')
+  })
 })
 
 describe('the mule goes down', () => {

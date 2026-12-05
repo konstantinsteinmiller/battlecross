@@ -297,6 +297,8 @@ export const resolveAbility = (sim: Sim, u: Unit, act: Action): void => {
       // One volley hits any one body at most BARRAGE_HITS_MAX times (#playtest-weakspots round 2 #3: the King's six bombs took a hero
       // from 248 to 106 in four seconds, each blow under the 20 % cap and the carpet far over it).
       const struck = new Map<number, number>()
+      // The volley is one warning from its first bomb to its last: nobody of the pack lays another meanwhile (#playtest-weakspots #2).
+      u.volleyUntil = Math.max(u.volleyUntil ?? 0, sim.time + (n - 1) * BARRAGE_GAP + BARRAGE_WARN)
       for (let i = 0; i < n; i++) {
         // The first circle is on the target; the rest scatter round it.
         const ang = sim.rng() * Math.PI * 2

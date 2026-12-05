@@ -210,7 +210,8 @@ describe('the plan: everything a visit holds can be walked to', () => {
     // #EXT-3/#EXT-2: the Hollows' packs now hold the shaman, bomb goblin and shield brute (and set fights per section), so the hash moved.
     // #playtest-weakspots: a stretch with a small pack between every two camps, and the Hollows' cart run, so every pack moved.
     // The Hollows' cart tunnel four times as long: its map grew by 48 rows, so its packs stand further down.
-    expect(h >>> 0).toBe(3862522256)
+    // The Hollows longer again (owner, 2026-12-05): six clearings instead of four, the overseer always in the first camp (one more foe where it has no plain goblin).
+    expect(h >>> 0).toBe(3114369416)
     expect(generateZone(ZONES.plains, 77).packs.map(p => p.kinds)).toEqual([
       ['goblinSlinger', 'goblin', 'goblin'], ['goblinSlinger', 'goblin'], ['banditChief', 'bandit', 'goblinSlinger']
     ])

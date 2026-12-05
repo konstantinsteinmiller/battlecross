@@ -1343,6 +1343,29 @@ video icon only on ad-provider builds. These are the values picked where the req
 - **The speared guard (owner):** he lies where the rune stone stood (all 39 seeded layouts with a stone place: on it, or within 2 m where something stands right on it). The goblin rush's grass keeps 3.2 m clear of that place so he is seen, not hidden.
 - **The mouse in the lessons (owner):** the painted `mouse-left` / `mouse-right` stand in for the drawn mouse. A click is a small lift, then a press that tips the mouse toward the lit button and squashes it, with the ripple and the click marks on the same beat (1.2 s; 2.4 s where a card only names the button). A hold presses it and keeps it down inside the ring. Reduced motion stills it.
 
+## Owner notes of 2026-12-05 (after #277): defaults chosen
+
+- **Lines queue (owner):** the knight's and every NPC's or boss's spoken lines wait for each other. There is one queue: at most 6 waiting, a line older than 15 s is dropped, and the same line is never queued twice. A line ends only when its words are read AND its recording has ended. Overheard chatter waits while a line is up. A click or tap on the bubble says the line is heard: its recording stops and the next one comes.
+- **Intro off:** `VITE_INTRO_ENABLED=false` in `.env` and `.env.example`. The portal env files no longer set it.
+- **Result screen:** the "New on the map: …" line is gone. The `results.unlocked` key stays in the locales, unused.
+- **The King after Mara (owner):** once Mara has told of him, "Defeat the Goblin King" is the goal before spending points or visiting the smith (trainer → Mara → King → points → smith → leave). The way there is the bouncing map button (#273); chevrons in town only lead to people.
+- **No rotten pillars:** Tusker's hall has none any more; his charge only stops at walls. The pillar-hit daze stays in the code for a saved visit that still has one.
+- **The Goblin Hollows longer again (owner):**
+  - Six clearings before the cart (were four). Two or three side pockets hold a goblin warchief mini-boss each, for the levels.
+  - The big gang (5 chained gnomes) is at the first camp, with its overseer. Where that camp has no plain goblin, he is one more foe in it, so its section trick (the cook, the bombers, the brutes) stays. The small gang (2 gnomes) is at the last camp before the cart ride, at least 9 m from the first.
+  - Their stampedes and help work as before.
+  - The cart ride stays the last way to the King. The yellow chevrons lead to the uncleared camp or pocket boss farthest from the King's hall first (so they sweep toward him). They point to the cart only when every camp and pocket boss is down.
+  - The pathfinder's budget is 12000 cells (the Hollows are about 10700 now).
+- **One warning at a time, also for a volley:** the King's six bombs count as one warning from the first to the last, and so does his wind-up to them. Tusker's comeback charge waits for all of them.
+- **The goblins' cheer (owner):** a crest-bearer raises his shield to the sky in his own left fist (a new `hail` pose: the arm straight up, the other fist pumping, the chest out). The shield is carried by his hand bone, so it can no longer hang behind him.
+- **The chase's hint (owner):** the objective chip's paper pill (a gold disc with a target, then the words), not the big dark card. It sits 46 px to the right of the hero's chest, or to his left where the screen has less than 230 px on his right. With the hero off screen, it sits under the top badge.
+- **The trader is heard out (owner):** the chase's fade to the Whispering Woods waits while his thanks (or any line) is still up or queued. Clicking his bubble away also lets it go on.
+- **The way out's light (owner):** it rises 2.2–4.2 m from where the place's own boss fell (was 3.8–6.6 m), never within 2.8 m of the hero (was 4 m). A side pocket's mini-boss no longer moves it. Where nothing in sight of the body is open, it goes to open ground 2.8 m from the hero, away from the body.
+- **Finds in the bag at once (owner):** every item found goes into the bag the moment it is picked up, marked new, and can be put on in the bag window during the visit. Closing that window also changes the hero's look. Where the game puts better gear on by itself (until the Woods), it does so at once too. The visit's end does not give these again, and the result screen still lists them.
+  - A visit reloaded after a find keeps that find. The same chest found again pays its sale price, as any second copy does.
+- **German voices (owner):** every German line is said by its speaker's ElevenLabs voice (Bram is "Konrad"). Twenty German lines first voiced with Chatterbox on 2026-12-04 were re-voiced with their speaker's cast voice: Bram's two lines on leaving the Undercroft, hero and heroine lines, the freed farmers, the Beastcaller and the Goblin King.
+- **Open: English and French Aegis knight lines.** The knight's English and French lines mix two engines (Chatterbox for most, ElevenLabs for 8 newer barks), and so do the chronicler's English intro lines. Should they be one voice? Not changed.
+
 ## #276: the gnomes' deeps, a plan (not built yet; owner's choices wanted)
 
 What #276 asks for is a new region: a cave system and a crypt under the map, reached by turning lifts, the gnomes' home with special items and mini-games, and a big cave demon. That is several batches, each needing its own art, foes, voice lines and 39 languages. Proposed order, one batch and one commit each:

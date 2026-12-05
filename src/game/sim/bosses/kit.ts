@@ -380,6 +380,13 @@ export const isDazed = (u: Unit): boolean => u.boss?.mode === 'dazed' && hasStat
  */
 export const bossTeleLive = (sim: Sim, u: Unit): boolean => {
   if (!u.boss) return false
+  // A volley still being laid by one of the pack (the King's bombs, a beat apart): it is on the ground until its last one lands.
+  // …or one of its other bosses winding up a barrage, whose bombs fall once the wind-up is over.
+  for (const q of sim.units) {
+    if (!q.alive || !q.boss || q.group !== u.group) continue
+    if ((q.volleyUntil ?? 0) > sim.time) return true
+    if (q !== u && q.action && !q.action.done && q.action.id === 'barrage' && q.action.t < q.action.hitAt) return true
+  }
   for (const d of sim.dangers) {
     if (d.at < sim.time || d.tele.team !== u.team || !d.tele.src) continue
     const s = sim.get(d.tele.src)

@@ -38,8 +38,13 @@
             span.chase__mule-label {{ t('chase.mule') }}
             span.chase__mule-bar(aria-hidden="true")
               i(:style="{ transform: 'scaleX(' + v.mule + ')' }")
+      //- The hint: the objective chip's own paper pill (owner: the dark card was far too big for its few words), beside the hero, to his
+      //- right (to his left where the screen has no room), so it covers neither him nor the bandits riding in.
       Transition(name="chase-fade")
-        p.chase__hint(v-if="hint" :key="hintKey" :class="{ 'is-urgent': v.hint === 'ground' }" aria-live="polite" data-chase-hint) {{ hint }}
+        div.chase__hint(v-if="hint" :key="hintKey" :class="{ 'is-urgent': v.hint === 'ground', 'is-left': hintLeft }" :style="hintAt" aria-live="polite" data-chase-hint)
+          span.chase__hint-icon(aria-hidden="true")
+            GameIcon(:name="v.hint === 'ground' ? 'sword' : 'range'")
+          span.chase__hint-text {{ hint }}
       //- The bow's mark: a ring that pulses over the nearest bandit until one is tapped, then a red crosshair on him.
       div.chase__aim(v-if="v.aim" :class="{ 'is-locked': v.locked }" :style="{ left: v.aimX + 'px', top: v.aimY + 'px' }" aria-hidden="true" data-chase-aim)
         svg(viewBox="0 0 48 48")
@@ -66,6 +71,7 @@ import { useI18n } from 'vue-i18n'
 import { chaseActions, chaseHud } from '@/game/state/chaseHud'
 import { hud } from '@/game/state/hud'
 import SkipButton from '@/components/atoms/SkipButton.vue'
+import GameIcon from '@/components/icons/GameIcon.vue'
 import { ICON_ART } from '@/game/assets/overrides'
 import { bossHeadSrc } from '@/game/assets/bossHeads'
 
@@ -79,6 +85,17 @@ const hint = computed(() => {
   if (v.hint === 'next') return t(touch.value ? 'chase.hint.nextTouch' : 'chase.hint.next')
   if (v.hint === 'ground') return t('chase.hint.ground')
   return ''
+})
+/** Beside the hero: this many px from his middle, to his right; to his left once his right has less than `HINT_ROOM` px. */
+const HINT_GAP = 46
+const HINT_ROOM = 230
+const hintLeft = computed(() => v.heroOn && typeof window !== 'undefined' && window.innerWidth - v.heroX < HINT_ROOM + HINT_GAP)
+const hintAt = computed(() => {
+  if (!v.heroOn) return { translate: '-50% 0' }
+  const w = typeof window !== 'undefined' ? window.innerWidth : 1280
+  return hintLeft.value
+    ? { left: 'auto', right: `${Math.max(6, w - v.heroX + HINT_GAP)}px`, top: `${v.heroY}px`, bottom: 'auto', maxWidth: `${Math.max(120, v.heroX - HINT_GAP - 6)}px` }
+    : { left: `${v.heroX + HINT_GAP}px`, top: `${v.heroY}px`, bottom: 'auto', maxWidth: `${Math.max(120, w - v.heroX - HINT_GAP - 6)}px` }
 })
 const skip = (): void => chaseActions.skip()
 /** The painted heads (#261): a bandit's (`head-chaseBandit`), the Chief's boss head, the mule's. Missing: the drawn glyph. */
@@ -177,6 +194,7 @@ const headOf = (leader: boolean): string => (leader ? chiefHead || banditHead : 
   top: auto
   bottom: calc(env(safe-area-inset-bottom, 0px) + var(--pad, 0.5rem) + 0.6rem)
 .chase.is-aboard .chase__hint
+  top: auto
   bottom: calc(env(safe-area-inset-bottom, 0px) + var(--pad, 0.5rem) + max(4.2rem, calc(3.6rem * var(--hud-s, 1))))
 .chase__pips
   display: flex
@@ -290,24 +308,54 @@ const headOf = (leader: boolean): string => (leader ? chiefHead || banditHead : 
   .chase__mule-bar i
     background: var(--bc-red-lo)
 // In the top band under the goal (#playtest-weakspots round 2 #8: low in the middle it covered the bandits it named).
+// The objective chip's paper pill (`GoalTracker.vue`): a gold disc with the icon, then the words. Beside the hero (`hintAt`); without
+// him on the screen, under the top badge in the middle.
 .chase__hint
   position: absolute
   left: 50%
   top: calc(max(58px, calc(4.4rem * var(--hud-s, 1))) + max(34px, calc(2.8rem * var(--hud-s, 1))))
-  transform: translateX(-50%)
+  bottom: auto
+  height: auto
+  transform: translate(0, -50%)
+  display: inline-flex
+  align-items: center
+  gap: 0.4em
+  width: max-content
+  max-width: min(22rem, 60vw)
+  min-height: max(28px, calc(clamp(2.2rem, 8.6vmin, 2.6rem) * var(--hud-s, 1)))
   margin: 0
-  max-width: min(30rem, 62vw)
-  padding: 0.5rem 1rem
-  border-radius: 0.9rem
-  background: rgba(20, 12, 8, 0.8)
-  border: var(--bc-ol-thin) solid var(--bc-gold-hi)
-  color: var(--bc-off-hi)
-  text-align: center
-  font-size: clamp(0.82rem, 2.8vmin, 1.05rem)
-  text-shadow: 0 1px 0 var(--bc-ink)
+  padding: 0.15em 0.75em 0.15em 0.25em
+  border: var(--bc-ol-thin) solid var(--bc-ink)
+  border-radius: var(--bc-r-pill)
+  background: linear-gradient(180deg, var(--bc-paper-hi) 0, var(--bc-paper-hi) 46%, var(--bc-paper) 46%, var(--bc-paper) 100%)
+  box-shadow: var(--bc-drop)
+  color: var(--bc-paper-ink)
+  font-family: var(--font-ui)
+  font-size: max(10px, calc(clamp(0.68rem, 2.9vmin, 0.98rem) * var(--hud-s, 1)))
+  line-height: 1.1
+  text-align: start
   animation: chase-nudge 1.1s ease-in-out infinite
-  &.is-urgent
-    border-color: var(--bc-red-lo)
+  &.is-left
+    flex-direction: row-reverse
+    padding: 0.15em 0.25em 0.15em 0.75em
+  &.is-urgent .chase__hint-icon
+    background: linear-gradient(180deg, var(--bc-red-hi) 0, var(--bc-red-hi) 46%, var(--bc-red) 46%, var(--bc-red) 100%)
+    color: var(--bc-text)
+.chase__hint-icon
+  flex: 0 0 auto
+  display: grid
+  place-items: center
+  width: max(20px, calc(clamp(1.7rem, 6.6vmin, 2.05rem) * var(--hud-s, 1)))
+  height: max(20px, calc(clamp(1.7rem, 6.6vmin, 2.05rem) * var(--hud-s, 1)))
+  border: var(--bc-ol-thin) solid var(--bc-ink)
+  border-radius: 50%
+  background: linear-gradient(180deg, var(--bc-gold-hi) 0, var(--bc-gold-hi) 46%, var(--bc-gold) 46%, var(--bc-gold) 100%)
+  color: var(--bc-ink)
+  > :deep(svg), > :deep(img)
+    width: 66%
+    height: 66%
+.chase__hint-text
+  min-width: 0
 .chase__aim
   position: absolute
   width: clamp(3rem, 9vmin, 4.4rem)
@@ -348,9 +396,9 @@ const headOf = (leader: boolean): string => (leader ? chiefHead || banditHead : 
   opacity: 0
 @keyframes chase-nudge
   0%, 100%
-    transform: translateX(-50%) scale(1)
+    transform: translate(0, -50%) scale(1)
   50%
-    transform: translateX(-50%) scale(1.04)
+    transform: translate(0, -50%) scale(1.04)
 @keyframes chase-pulse
   0%, 100%
     transform: scale(0.85)

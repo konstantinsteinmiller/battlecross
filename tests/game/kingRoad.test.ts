@@ -49,11 +49,15 @@ describe('Sunford to the Goblin King (#273)', () => {
     expect(g.nextGoal(at('map', 'sunford'))).toEqual({ id: 'king' })
   })
 
-  it('points and the smith come first; the King goal ends with him, or with the Hollows won', () => {
+  it('once Mara has told of him the King comes before points and the smith (owner); the goal ends with him, or with the Hollows won', () => {
     upInSunford()
-    p.profile.world.said.push(g.KING_HINT)
     p.profile.tips[g.SMITH_MET_TIP] = false
-    expect(g.nextGoal(at('town', 'sunford'))).toEqual({ id: 'smith' })
+    p.profile.hero.points = 6
+    // Before her word: Mara first, unspent points or not.
+    expect(g.nextGoal(at('town', 'sunford'))).toEqual({ id: 'mara' })
+    p.profile.world.said.push(g.KING_HINT)
+    expect(g.nextGoal(at('town', 'sunford'))).toEqual({ id: 'king' })
+    p.profile.hero.points = 0
     p.profile.tips[g.SMITH_MET_TIP] = true
     p.profile.world.flags.push(KING_DONE_FLAG)
     expect(g.kingGoalDue()).toBe(false)

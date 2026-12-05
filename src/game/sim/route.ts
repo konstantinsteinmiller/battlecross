@@ -43,12 +43,41 @@ export const nextObjective = (sim: Sim, hero: Unit = sim.hero.unit): Objective =
   }
   const g = sim.groups.find(x => !x.cleared)
   if (!g) return NONE
+  // The Hollows (owner): the way leads camp by camp, the mini-bosses in the side pockets included, and to the King only once every
+  // other boss is down, so the hero levels up on the way. Swept from the way in toward the King: always the camp left standing that
+  // lies furthest from his hall.
+  const sweep = hollowsSweep(sim)
+  if (sweep) return sweep
   // The Hollows' King is reached by the cart up the tunnel: while it waits and the hero has not passed it, the way leads to the cart.
   const cart = g.finale ? rideStation(sim) : null
   // (#playtest-weakspots round 2 #7: a hero a few metres past the cart was sent up the rails on foot, the cart behind him. The way
   // goes back to it unless he is already more than half way up.)
   if (cart && Math.hypot(hero.x - g.x, hero.z - g.z) > Math.hypot(cart.x - g.x, cart.z - g.z) * 0.5) return { kind: 'boss', x: cart.x, z: cart.z, group: g.id, cart: true }
   return { kind: g.finale && g.boss ? 'boss' : 'pack', x: g.x, z: g.z, group: g.id }
+}
+
+/** The Hollows' next camp of the sweep (`nextObjective`): main camps and side-pocket bosses still standing; null once only the King is left. */
+export const hollowsSweep = (sim: Sim): Objective | null => {
+  // The Hollows proper: its cart runs up to the King (not the siege, the party or the Undercroft, which share the place's name).
+  if (sim.zone !== 'hollows' || !sim.ride) return null
+  const fin = sim.groups.find(x => x.finale)
+  if (!fin) return null
+  let best: { x: number; z: number; id: number; side: boolean } | null = null
+  let bd = -1
+  const consider = (q: { x: number; z: number; id: number; cleared: boolean }, side: boolean): void => {
+    if (q.cleared) return
+    const d = Math.hypot(q.x - fin.x, q.z - fin.z)
+    if (d > bd) { bd = d; best = { x: q.x, z: q.z, id: q.id, side } }
+  }
+  for (const q of sim.groups) if (!q.finale) consider(q, false)
+  for (const b of sim.branches) {
+    if (b.kind !== 'boss') continue
+    const q = sim.sideGroups[b.group - SIDE_GROUP]
+    if (q?.boss) consider(q, true)
+  }
+  const to = best as { x: number; z: number; id: number; side: boolean } | null
+  if (!to) return null
+  return { kind: to.side ? 'boss' : 'pack', x: to.x, z: to.z, group: to.id }
 }
 
 export interface BranchOffer {

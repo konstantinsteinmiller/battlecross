@@ -166,7 +166,7 @@ describe('poke-through: no part of a prop shows through another', () => {
     const { ZONES, ZONE_IDS, TOWNS } = await import('@/game/data/zones')
     const shapes = new Set<import('@/game/gfx/terrain').PropShape>()
     for (const th of Object.values(THEMES)) for (const s of [...th.border, ...th.decor]) shapes.add(s)
-    for (const id of ZONE_IDS) for (const seed of [5, 9]) for (const g of layTerrainProps(generateZone(ZONES[id], seed), ZONES[id].theme)) shapes.add(g.shape)
+    for (const id of ZONE_IDS) for (const seed of [5, 6, 9]) for (const g of layTerrainProps(generateZone(ZONES[id], seed), ZONES[id].theme)) shapes.add(g.shape)
     for (const [t, f] of [['oakhaven', []], ['ironhold', []], ['oakhaven', ['oakhavenFallen']]] as const) for (const g of layTerrainProps(generateTown(TOWNS[t], new Set(f), 7), f.length ? 'ruin' : 'town')) shapes.add(g.shape)
     for (const s of shapes) {
       const b = s.build()

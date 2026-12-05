@@ -118,11 +118,11 @@ import { loadTalk } from '../talkLoader'
 import { POTION_CD, ROLL_CD, ROLL_DIST, cycleElixir, readyDodge, refreshHeroStats, rollHero, useElixir, useManaPotion } from '../sim/hero'
 import { nearChest, orderOpen, pickChest } from '../sim/interact'
 import { nearOre, orderMine, pickOre } from '../sim/ores'
-import { hud, hudLive, pushHud, sayBark, tickHud, type SkillSlotView, type TextKind } from '../state/hud'
+import { barksWaiting, clearBarks, hud, hudLive, pushHud, sayBark, tickHud, type SkillSlotView, type TextKind } from '../state/hud'
 import { onboard } from '../coach/state'
 import { KING_CAGE_FLAGS } from '../sim/kingCage'
 import { raiseFlags } from '../state/profile'
-import { equipItem, gainItem } from '../state/profile'
+import { autoEquipBetter, autoEquipOn, equipItem, gainItem, owns } from '../state/profile'
 import { bagHasUpgrade, CAMEO_TIP, CAMP_GIFT_TIP, equippedIn, hasFlag, lesson, meetMimic, grantXp as grantProfileXp, heroBuild, loadoutActive, markTip, profile, saveProfile, TUTORIAL_NODE, tutorialLevelOpen } from '../state/profile'
 import { isUpgrade } from '../data/upgrade'
 import { coach, hintGeo, hintPath } from '../coach'
@@ -665,6 +665,8 @@ export class ZoneMode implements GameMode {
   private rideZoomK = 0
 
   private constructor(setup: ZoneSetup, plan: ZonePlan, input: Input, cb: ZoneCallbacks) {
+    // Lines still queued from the place left name its units: none carries over (`sayBark`).
+    clearBarks()
     this.setup = setup
     this.plan = plan
     this.fires = (plan.dressing ?? []).filter(d => d.kind === 'fire').map(d => ({ x: d.x, z: d.z }))
@@ -910,7 +912,7 @@ export class ZoneMode implements GameMode {
       m.rebelProps.build(m.scene, plan.rebels)
     }
     if (setup.celebrate) {
-      m.celebrateProps = new CelebrateProps(sim, m.vfx)
+      m.celebrateProps = new CelebrateProps(sim, m.vfx, id => m.views.get(id)?.v.rig ?? null)
       m.celebrateProps.build(m.scene)
     }
     if (setup.descent) {
@@ -1047,7 +1049,8 @@ export class ZoneMode implements GameMode {
     const sim = this.sim
     const u = sim.hero.unit
     const before = u.s.baseDmg * u.s.damageMul
-    gainItem(FIRST_BLADE)
+    // (Already in the bag when the visit's finds were banked first, `bankRunItems`: not a second copy sold for gold.)
+    if (!owns(FIRST_BLADE)) gainItem(FIRST_BLADE)
     if (!equipItem(FIRST_BLADE)) return false
     // Owned now: the visit's end must not count it again (a second copy is sold for gold).
     const at = sim.hero.items.indexOf(FIRST_BLADE)
@@ -1788,7 +1791,9 @@ export class ZoneMode implements GameMode {
           const big = e.rank === 'boss' ? 2.4 : e.rank === 'elite' ? 1.5 : 1
           const u = sim.get(e.unit)
           if (e.team === 1) {
-            if (e.rank === 'boss') this.bossFell = { x: e.x, z: e.z }
+            // Where the place's own boss fell (its finale), for the way out's light: not a side pocket's mini-boss far off (owner: the
+            // light rose nowhere near the fight).
+            if (e.rank === 'boss' && (!u || !!sim.groups.find(g => g.id === u.group)?.finale || !this.bossFell)) this.bossFell = { x: e.x, z: e.z }
             this.vfx.death(e.x, e.z, u?.h ?? 1.2, def?.color ?? '#ffffff', big)
             this.crowd?.react(e.x, e.z)
             sfx(e.rank === 'boss' ? 'deathBig' : 'death', this.pan(e.x))
@@ -3273,6 +3278,44 @@ export class ZoneMode implements GameMode {
     saveProfile()
   }
 
+  /**
+   * The finds of this visit already put in the bag, each with what it came to (a second copy of one owned is gold). Owner: "why do I
+   * have to wait till the result screen to find items in my inventory? I want to equip items directly when I find them". The
+   * visit's end counts these as given (`VisitTally.itemsBanked`) and lists them on the result screen as before.
+   */
+  bankedItems: { id: string; added: boolean; gold: number }[] = []
+  /** How many finds the visit's list held when last banked (nothing to do while it is the same). */
+  private itemsSeenN = 0
+
+  /** Put every find of the visit not yet in the bag into it, now; where the game still puts better gear on by itself, it does so. */
+  bankRunItems(): void {
+    if (!this.banksRun) return
+    const items = this.sim.hero.items
+    if (items.length === this.itemsSeenN) return
+    this.itemsSeenN = items.length
+    const seen = new Map<string, number>()
+    for (const b of this.bankedItems) seen.set(b.id, (seen.get(b.id) ?? 0) + 1)
+    const want = new Map<string, number>()
+    let any = false
+    for (const id of items) {
+      const n = (want.get(id) ?? 0) + 1
+      want.set(id, n)
+      if (n <= (seen.get(id) ?? 0)) continue
+      const r = gainItem(id)
+      this.bankedItems.push({ id, added: r.added, gold: r.gold })
+      seen.set(id, n)
+      any = true
+    }
+    if (!any) return
+    // On by itself only where the game does that at the result screen too (until the Woods): elsewhere it waits in the bag, marked new.
+    const on = autoEquipOn() ? autoEquipBetter() : []
+    if (on.length) {
+      refreshHeroStats(this.sim, this.heroBuildNow())
+      this.restyleHero()
+    }
+    saveProfile()
+  }
+
   bankRunGold(): void {
     if (!this.banksRun) return
     const gold = this.sim.hero.gold
@@ -3287,6 +3330,7 @@ export class ZoneMode implements GameMode {
 
   /** Mirror the fight into the reactive HUD state. */
   private syncHud(force: boolean): void {
+    this.bankRunItems()
     this.bankRunGold()
     this.bankRunXp()
     const sim = this.sim
@@ -3608,6 +3652,8 @@ export class ZoneMode implements GameMode {
     v.skip = canSkipChase(this.sim)
     v.veil = chaseVeil(c)
     v.later = c.phase === 'later'
+    // The sim holds the thanks' fade while a line is up or waiting (`ChaseState.voice`).
+    c.voice = hud.barkUp || barksWaiting() > 0
     // The bow's mark: on the bandit it is on, or on the nearest one in reach, asking for the tap.
     let mark = c.phase === 'shoot' ? this.sim.live(c.target) : null
     v.locked = !!mark
@@ -3622,6 +3668,10 @@ export class ZoneMode implements GameMode {
       }
     }
     const p = { x: 0, y: 0 }
+    // The hero on the screen: the hint chip stands beside him (owner: not over the bandits coming in, nor over him).
+    const hu = this.sim.hero.unit
+    v.heroOn = this.project(hu.x, 1.2, hu.z, p)
+    if (v.heroOn) { v.heroX = Math.round(p.x); v.heroY = Math.round(p.y) }
     if (mark && this.project(mark.x, 1.9, mark.z, p)) {
       v.aim = true
       v.aimX = p.x

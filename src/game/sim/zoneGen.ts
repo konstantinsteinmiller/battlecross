@@ -801,23 +801,39 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
   const finalePack = packs.find(q => q.finale)
   const campCut = o.tutorial && !o.bare && finalePack ? placeCamp({ w: Wd, h, solid, trail, kind, sealed, boss: { x: finalePack.x, z: finalePack.z } }) : null
   if (campCut) features.chests.push({ id: features.chests.length, ...campCut.chest })
-  // The chain gang (#205), on a stream of its own and BEFORE the set pieces (which would crowd the clearing):
-  // a few steps from the second clearing's pack (its overseers). The set pieces and the finds keep clear of it.
-  const gangPack = packs.length >= 3 ? packs[1] : packs[0]
-  const gangAt = (): RebelSite | null => placeRebels({ seed, w: Wd, h, solid, sealed, trail, kind, start: { x: clearings[0]!.x, z: clearings[0]!.z }, chests: features.chests }, gangPack!,
-    [...features.plates, ...features.caves.flatMap(c => [c, c.mouth]), ...(features.puzzle ? [features.puzzle.hint] : [])])
-  let rebels = o.rebels && !o.tutorial && !o.bare && gangPack && !gangPack.finale ? gangAt() : null
-  // A clearing walled close round (its neighbours no longer overlap it, #playtest-weakspots) may have no room for the gang:
-  // then a nook is cut into the rock beside it, where the rock is thick enough that it opens onto nothing else.
-  if (!rebels && o.rebels && !o.tutorial && !o.bare && gangPack && !gangPack.finale && gangNook(gangPack, { w: Wd, h, solid, kind, sealed, trail }, seed)) rebels = gangAt()
-  // The second clearing's overseer: one goblin of that pack is bigger and in his own coat (#208). The Hollows' pack either way, gnomes or not.
-  if (def.id === 'hollows' && !o.tutorial && !o.bare && gangPack && !gangPack.finale) { const q = gangPack.kinds.indexOf('goblin'); if (q >= 0) gangPack.kinds[q] = 'goblinOverseer' }
-  // A second, smaller gang of three (#215), well apart from the first, near another pack of the place when there is one.
-  if (rebels) {
-    const pack2 = packs.find(q => q !== gangPack && !q.finale) ?? gangPack!
-    const more = placeRebels({ seed, w: Wd, h, solid, sealed, trail, kind, start: { x: clearings[0]!.x, z: clearings[0]!.z }, chests: features.chests }, pack2,
-      [...features.plates, ...features.caves.flatMap(c => [c, c.mouth]), ...(features.puzzle ? [features.puzzle.hint] : [])], { x: rebels.x, z: rebels.z, apart: 9 })
-    if (more) rebels.more = more
+  // The chain gangs (#205, #215), on a stream of their own and BEFORE the set pieces (which would crowd the clearing). The big one
+  // (five) beside the first camp, near the way in, its overseer in that camp; the small one (two) beside the last camp, the room
+  // before the cart runs up to the King (owner). A clearing walled close round may have no room for a gang (its neighbours no longer
+  // overlap it, #playtest-weakspots): then a nook is cut into the rock beside it, where the rock is thick enough that it opens onto
+  // nothing else; and failing that the gang stands by another camp. The set pieces and the finds keep clear of both.
+  const camps = packs.filter(q => !q.finale)
+  const gangOn = o.rebels && !o.tutorial && !o.bare && camps.length > 0
+  const gangSpots = { seed, w: Wd, h, solid, sealed, trail, kind, start: { x: clearings[0]!.x, z: clearings[0]!.z }, chests: features.chests }
+  const gangAvoid = [...features.plates, ...features.caves.flatMap(c => [c, c.mouth]), ...(features.puzzle ? [features.puzzle.hint] : [])]
+  const gangBy = (order: typeof camps, second?: { x: number; z: number; apart: number }): { site: RebelSite; pack: typeof camps[number] } | null => {
+    for (const q of order) {
+      let site = placeRebels(gangSpots, q, gangAvoid, second)
+      if (!site && gangNook(q, { w: Wd, h, solid, kind, sealed, trail }, seed)) site = placeRebels(gangSpots, q, gangAvoid, second)
+      if (site) return { site, pack: q }
+    }
+    return null
+  }
+  const big = gangOn ? gangBy(camps) : null
+  let rebels: RebelSite | null = big?.site ?? null
+  // (The first camp either way, gnomes or not: a visit with the gang and one without hold the same packs.)
+  const gangPack = big?.pack ?? camps[0]
+  // The gang's overseer: one goblin of its camp is bigger and in his own coat (#208). In the campaign's Hollows (a goblin roster; not
+  // the invaded one) a camp without a plain goblin gets him as one more foe, so the gnomes always have their overseer and the camp
+  // keeps its section's trick (the cook is the shaman, the bombers, the brutes: `sim/tricks.ts`); the same with the gang or without.
+  if (def.id === 'hollows' && !o.tutorial && !o.bare && gangPack && !gangPack.finale && !gangPack.kinds.includes('goblinOverseer')) {
+    const q = gangPack.kinds.indexOf('goblin')
+    if (q >= 0) gangPack.kinds[q] = 'goblinOverseer'
+    else if (def.kinds.some(e => e.kind === 'goblin')) gangPack.kinds.push('goblinOverseer')
+  }
+  if (rebels && big) {
+    const rest = camps.filter(q => q !== big.pack).reverse()
+    const more = gangBy(rest, { x: rebels.x, z: rebels.z, apart: 9 })
+    if (more) rebels.more = more.site
   }
   const gangKeep = rebels ? [{ x: rebels.x, z: rebels.z }, ...(rebels.more ? [{ x: rebels.more.x, z: rebels.more.z }] : [])] : []
   // The place's set pieces (#120), on their own stream, before the relief

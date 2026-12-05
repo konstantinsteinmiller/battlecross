@@ -208,14 +208,31 @@ export type HudEvent =
 
 export const hudEvents: HudEvent[] = []
 
-/** A boss's shout at a beat of its fight (#74), for `BossBarkLayer` to say: the latest wins. */
-let bark: { unit: number; key: string } | null = null
-export const sayBark = (unit: number, key: string): void => { bark = { unit, key } }
-export const takeBark = (): { unit: number; key: string } | null => {
-  const b = bark
-  bark = null
-  return b
+/**
+ * A line said over someone's head (a boss's shout at a beat of its fight, #74; the hero's monologue; a captive's cry), for
+ * `BossBarkLayer` to say. They QUEUE (owner: "all monolog events should queue up"): the next one waits until the line up has
+ * been said to its end, recording included, so no line is cut off mid-sentence. The same line twice in the queue is said once;
+ * one that has waited longer than `BARK_STALE_MS` is no longer about what is happening and is dropped.
+ */
+export interface Bark { unit: number; key: string; at: number }
+export const BARK_QUEUE_MAX = 6
+export const BARK_STALE_MS = 15000
+const barks: Bark[] = []
+const nowMs = (): number => (typeof performance !== 'undefined' ? performance.now() : Date.now())
+export const sayBark = (unit: number, key: string): void => {
+  if (barks.some(b => b.key === key)) return
+  if (barks.length >= BARK_QUEUE_MAX) barks.shift()
+  barks.push({ unit, key, at: nowMs() })
 }
+/** The next line to say (null: none waiting). Stale ones are dropped on the way. */
+export const takeBark = (): Bark | null => {
+  const now = nowMs()
+  while (barks.length && now - barks[0]!.at > BARK_STALE_MS) barks.shift()
+  return barks.shift() ?? null
+}
+/** Lines waiting (tests, and a scene left: `clearBarks`). */
+export const barksWaiting = (): number => barks.length
+export const clearBarks = (): void => { barks.length = 0 }
 export const pushHud = (e: HudEvent): void => {
   if (hudEvents.length < 96) hudEvents.push(e)
 }

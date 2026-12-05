@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { generateZone } from '@/game/sim/zoneGen'
 import { ZONES } from '@/game/data/zones'
 import { CELL, SOLID_LOW, hasLineOfSight, isSolidAt } from '@/game/sim/grid'
-import { Sim } from '@/game/sim/world'
+import { SIDE_GROUP, Sim } from '@/game/sim/world'
 import { applyPlan, populateZone } from '@/game/sim/director'
 import { createHero } from '@/game/sim/hero'
 import { stepSim } from '@/game/sim/step'
@@ -303,8 +303,18 @@ describe('the way to the King (#playtest-weakspots)', () => {
     expect(hintPath.lead).toBe(true)
     const e0 = end(hintPath.world)
     expect(Math.hypot(e0.x - first.x, e0.z - first.z)).toBeLessThan(10)
-    // Every camp beaten but the King's: to the cart.
+    // Every camp beaten but the King's: the side pockets' mini-bosses next (owner), one by one, never the King while one stands.
     for (const g of sim.groups) if (!g.finale) g.cleared = true
+    for (const b of sim.branches) {
+      if (b.kind !== 'boss') continue
+      const sg = sim.sideGroups[b.group - SIDE_GROUP]!
+      const o1 = nextObjective(sim)
+      expect(o1.cart).toBeUndefined()
+      expect(o1.kind).toBe('boss')
+      expect(sim.sideGroups.some(q => q.id === o1.group && !q.cleared && q.boss)).toBe(true)
+      sg.cleared = true
+    }
+    for (const q of sim.sideGroups) if (q.boss) q.cleared = true
     const o = nextObjective(sim)
     expect(o.cart).toBe(true)
     coach.step(host(sim), STEP)
