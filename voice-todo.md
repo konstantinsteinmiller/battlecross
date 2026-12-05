@@ -131,7 +131,7 @@ Indonesian (id) and Vietnamese (vi) are not voiced: Chatterbox cannot speak them
 
 | Language | Core voiced | Core lines |
 | --- | --- | --- |
-| fr | 405 | 407 |
+| fr | 407 | 407 |
 | es | 407 | 407 |
 | ru | 407 | 407 |
 | ja | 407 | 407 |
@@ -198,12 +198,12 @@ Nothing: every line has its recording.
 | `dlg.plainsMiner.forgeBack.1` | Brann Pickfast (smalltalkIronhold) | plainsMiner | Not bad for a first strike. Keep at it. | chatterbox |
 | `dlg.plainsMiner.sellBack.1` | Brann Pickfast (smalltalkIronhold) | plainsMiner | Fair weight, fair coin. Bring more when you find it. | chatterbox |
 | `dlg.plainsMiner.bye.1` | Brann Pickfast (smalltalkIronhold) | plainsMiner | Watch your head. Rocks fall. | chatterbox |
-| `dlg.weaponyLandfill.hello.1` | Weapony Landfill (weaponyLandfill) | weaponyLandfill | Well, hello there! Weapony Landfill, finest scrap dealer around. | elevenlabs |
-| `dlg.weaponyLandfill.hello.2` | Weapony Landfill (weaponyLandfill) | weaponyLandfill | Magic weapons only, one for every way of fighting, and a shield. All of it forty percent off! | elevenlabs |
-| `dlg.weaponyLandfill.again.1` | Weapony Landfill (weaponyLandfill) | weaponyLandfill | Back again? Still forty percent off, still all magic. | elevenlabs |
-| `dlg.weaponyLandfill.trade.1` | Weapony Landfill (weaponyLandfill) | weaponyLandfill | Take your pick. Forty off, no haggling. | elevenlabs |
-| `dlg.weaponyLandfill.shopBack.1` | Weapony Landfill (weaponyLandfill) | weaponyLandfill | Good choice! Now put it on. It does nothing in your bag. | elevenlabs |
-| `dlg.weaponyLandfill.bye.1` | Weapony Landfill (weaponyLandfill) | weaponyLandfill | Mind the goblins. Most of my stock used to be theirs. | elevenlabs |
+| `dlg.weaponyLandfill.hello.1` | Weapony Landfill (weaponyLandfill) | weaponyLandfill | Well, hello there! Weapony Landfill, finest scrap dealer around. | chatterbox |
+| `dlg.weaponyLandfill.hello.2` | Weapony Landfill (weaponyLandfill) | weaponyLandfill | Magic weapons only, one for every way of fighting, and a shield. All of it forty percent off! | chatterbox |
+| `dlg.weaponyLandfill.again.1` | Weapony Landfill (weaponyLandfill) | weaponyLandfill | Back again? Still forty percent off, still all magic. | chatterbox |
+| `dlg.weaponyLandfill.trade.1` | Weapony Landfill (weaponyLandfill) | weaponyLandfill | Take your pick. Forty off, no haggling. | chatterbox |
+| `dlg.weaponyLandfill.shopBack.1` | Weapony Landfill (weaponyLandfill) | weaponyLandfill | Good choice! Now put it on. It does nothing in your bag. | chatterbox |
+| `dlg.weaponyLandfill.bye.1` | Weapony Landfill (weaponyLandfill) | weaponyLandfill | Mind the goblins. Most of my stock used to be theirs. | chatterbox |
 | `dlg.sunfordSmith.helloTunnel.1` | Bram the Smith (sunfordSmith) | sunfordSmith | Came up through my floor, did you? So that knocking wasn't my bellows. | chatterbox |
 | `dlg.sunfordSmith.helloTunnel.2` | Bram the Smith (sunfordSmith) | sunfordSmith | Bram. I keep the forge. If you need a blade, come to me. | chatterbox |
 | `dlg.sunfordSmith.hello.1` | Bram the Smith (sunfordSmith) | sunfordSmith | Haven't seen you before. You're the one who cleared the road? | chatterbox |
@@ -1550,24 +1550,24 @@ Nothing: every line has its recording.
 | `dlg.bark.windDisciple.freed.1` | Kestrel Vane (windDisciple) | bark.windDisciple | Free at last! Kestrel Vane, of the Windrunner's way. Find me in Oakhaven and I'll teach you. | chatterbox |
 | `dlg.bark.frostDisciple.freed.1` | Ivor Hask (frostDisciple) | bark.frostDisciple | You came for me? Ivor Hask, a Frostwarden's disciple. Come to Ironhold and I'll teach you. | chatterbox |
 | `dlg.bark.lightDisciple.freed.1` | Sister Aurelle (lightDisciple) | bark.lightDisciple | The light sent you. I am Sister Aurelle. Seek me in Sunford, I'll teach you the Lightbringer's way. | chatterbox |
-| `dlg.bark.trainerAegis.freed.1` | Ser Aldric (trainerAegis) | bark.trainerAegis | Thank you for freeing us from the bandits! Come to the fire: we'll all teach you, first lesson free. | elevenlabs |
+| `dlg.bark.trainerAegis.freed.1` | Ser Aldric (trainerAegis) | bark.trainerAegis | Thank you for freeing us from the bandits! Come to the fire: we'll all teach you, first lesson free. | chatterbox |
 | `dlg.bark.trainerAegis.road.1` | Ser Aldric (trainerAegis) | bark.trainerAegis | You found us! The demons caught us on the Sunford road. We will make for Bastion Crossing: find us at the fort. | chatterbox |
-| `dlg.bark.trainerAegis.next.1` | Ser Aldric (trainerAegis) | bark.trainerAegis | Mara in Sunford will reward your kindness in saving us. The Goblin King must be stopped too. The choice is yours. | elevenlabs |
-| `dlg.bark.trainerAegis.wanted.1` | Ser Aldric (trainerAegis) | bark.trainerAegis | Look, a bounty on the Goblin King! Whoever brings him down keeps his hoard. | elevenlabs |
-| `dlg.bark.trainerAegis.under.1` | Ser Aldric (trainerAegis) | bark.trainerAegis | We can't leave without the lantern-bearer. Come on! | elevenlabs |
-| `dlg.bark.trainerAegis.won.1` | Ser Aldric (trainerAegis) | bark.trainerAegis | Sunford is right above us. Well done, hero! | elevenlabs |
-| `dlg.bark.trainerAegis.learn.1` | Ser Aldric (trainerAegis) | bark.trainerAegis | Go on, learn your free skill from any of us. Then we can move on. | elevenlabs |
-| `dlg.bark.trainerAegis.leave.1` | Ser Aldric (trainerAegis) | bark.trainerAegis | Let's leave this place! | elevenlabs |
-| `dlg.bark.trainerAegis.fear.1` | Ser Aldric (trainerAegis) | bark.trainerAegis | They scratched that one out. Whatever it is, they fear it. | elevenlabs |
+| `dlg.bark.trainerAegis.next.1` | Ser Aldric (trainerAegis) | bark.trainerAegis | Mara in Sunford will reward your kindness in saving us. The Goblin King must be stopped too. The choice is yours. | chatterbox |
+| `dlg.bark.trainerAegis.wanted.1` | Ser Aldric (trainerAegis) | bark.trainerAegis | Look, a bounty on the Goblin King! Whoever brings him down keeps his hoard. | chatterbox |
+| `dlg.bark.trainerAegis.under.1` | Ser Aldric (trainerAegis) | bark.trainerAegis | We can't leave without the lantern-bearer. Come on! | chatterbox |
+| `dlg.bark.trainerAegis.won.1` | Ser Aldric (trainerAegis) | bark.trainerAegis | Sunford is right above us. Well done, hero! | chatterbox |
+| `dlg.bark.trainerAegis.learn.1` | Ser Aldric (trainerAegis) | bark.trainerAegis | Go on, learn your free skill from any of us. Then we can move on. | chatterbox |
+| `dlg.bark.trainerAegis.leave.1` | Ser Aldric (trainerAegis) | bark.trainerAegis | Let's leave this place! | chatterbox |
+| `dlg.bark.trainerAegis.fear.1` | Ser Aldric (trainerAegis) | bark.trainerAegis | They scratched that one out. Whatever it is, they fear it. | chatterbox |
 | `dlg.bark.sfShadow.road.1` | Nettle Quickhand (sfShadow) | bark.sfShadow | About time someone came. We are off to Bastion Crossing. Look for us at the fort. | chatterbox |
-| `dlg.bark.caravanGuard.raiders.1` | Caravan guard (caravanGuard) | bark.caravanGuard | Raiders… north… | elevenlabs |
-| `dlg.bark.woodsTrader.hopOn.1` | Travelling trader (woodsTrader) | bark.woodsTrader | Bandits, hop on! | elevenlabs |
-| `dlg.bark.woodsTrader.thanks.1` | Travelling trader (woodsTrader) | bark.woodsTrader | You saved my life, my wagon and my mule! Here, it's all I have on me. | elevenlabs |
-| `dlg.intro.crossing.1` | The Chronicler (chronicler) | intro | Every road in this world meets at a crossing… and every crossing is a battle. | elevenlabs |
-| `dlg.intro.hero.1` | The Chronicler (chronicler) | intro | From the quiet fields of Sunford, a young hero set out. | elevenlabs |
-| `dlg.intro.fire.1` | The Chronicler (chronicler) | intro | Fire answered the call. Steel learned a new name. | elevenlabs |
-| `dlg.intro.foes.1` | The Chronicler (chronicler) | intro | Goblin kings, frost jarls, a void dragon… and the Arch-Demon. | elevenlabs |
-| `dlg.intro.begin.1` | The Chronicler (chronicler) | intro | Your legend begins now. | elevenlabs |
+| `dlg.bark.caravanGuard.raiders.1` | Caravan guard (caravanGuard) | bark.caravanGuard | Raiders… north… | chatterbox |
+| `dlg.bark.woodsTrader.hopOn.1` | Travelling trader (woodsTrader) | bark.woodsTrader | Bandits, hop on! | chatterbox |
+| `dlg.bark.woodsTrader.thanks.1` | Travelling trader (woodsTrader) | bark.woodsTrader | You saved my life, my wagon and my mule! Here, it's all I have on me. | chatterbox |
+| `dlg.intro.crossing.1` | The Chronicler (chronicler) | intro | Every road in this world meets at a crossing… and every crossing is a battle. | chatterbox |
+| `dlg.intro.hero.1` | The Chronicler (chronicler) | intro | From the quiet fields of Sunford, a young hero set out. | chatterbox |
+| `dlg.intro.fire.1` | The Chronicler (chronicler) | intro | Fire answered the call. Steel learned a new name. | chatterbox |
+| `dlg.intro.foes.1` | The Chronicler (chronicler) | intro | Goblin kings, frost jarls, a void dragon… and the Arch-Demon. | chatterbox |
+| `dlg.intro.begin.1` | The Chronicler (chronicler) | intro | Your legend begins now. | chatterbox |
 | `ending.order.text` | The hero, telling the story (hero) | ending | Banners of the Iron Order fly over the Dread Fortress. The roads are safe, the laws are many, and your name is carved above the gate. | chatterbox |
 | `ending.syndicate.text` | The hero, telling the story (hero) | ending | The Syndicate rules from the shadows of the fortress. Nothing in the realm is forbidden any more. It is only expensive. | chatterbox |
 | `ending.circle.text` | The hero, telling the story (hero) | ending | The Circle lights the fortress with captured void-fire. Wonders pour out of its gates, and no one asks what they cost. | chatterbox |

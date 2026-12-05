@@ -9,6 +9,7 @@
 //   pnpm voice:gen --engine chatterbox --jobs samples    samples → vo-src/compare/<engine>/ (not shipped)
 //   --takes 2         takes per line (default 2; samples 1)
 //   --only <regex>    only ids matching (call node directly from bash: cmd.exe mangles ^ | $)
+//   --only-file <f>   the same regex, read from a file (a long list does not fit on a Windows command line)
 //   --lang en         one language
 //   --no-qa           skip the Whisper read-back (length/level checks still run)
 //   --force           redo takes that exist (and re-judge lines already shipped)
@@ -47,7 +48,8 @@ const ship = mode !== 'samples'
 const jobsFile = join(VO_SRC, 'jobs', `${mode}.json`)
 if (!existsSync(jobsFile)) throw new Error(`No ${relative(ROOT, jobsFile)}: run pnpm voice:collect${mode === 'live' ? '' : ` --${mode}`} first`)
 const { cards, jobs: all } = JSON.parse(readFileSync(jobsFile, 'utf8'))
-const only = a.only ? new RegExp(a.only) : null
+const onlySrc = a['only-file'] ? readFileSync(a['only-file'], 'utf8').trim() : a.only
+const only = onlySrc ? new RegExp(onlySrc) : null
 const work0 = join(VO_SRC, 'gen', engineName)
 const resultsFile = join(work0, `${mode}-results.json`)
 const before = existsSync(resultsFile) ? JSON.parse(readFileSync(resultsFile, 'utf8')).results : []
@@ -104,6 +106,14 @@ const takesFor = (j) => {
   while (existsSync(takeOf(j, n + 1).raw)) n++
   return n + retry
 }
+/**
+ * What the engine reads. `say` may carry ElevenLabs audio tags (`[gasping, weak]`, `[coughs]`: collect.mjs SAY); only ElevenLabs
+ * performs them, every other engine reads them out as words ("Gasping, weak, raiders, coughs…"), so they are dropped there.
+ */
+const sayOf = (j) => {
+  const s = j.say ?? j.text
+  return engineName === 'elevenlabs' ? s : s.replace(/\[[^\]]*\]\s*/g, '').trim()
+}
 /** A seed per line as well as per take: the takes of two lines with the same text must not come out the same. */
 const seedOf = (id) => [...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9973, 7)
 const todo = []
@@ -112,7 +122,7 @@ for (const j of jobs) {
   for (let t = 1, n = takesFor(j); t <= n; t++) {
     const { raw } = takeOf(j, t)
     if (a.force || !existsSync(raw)) {
-      todo.push({ id: `${j.id}.t${t}`, job: j, take: t, raw, text: j.say ?? j.text, lang: j.lang, tone: j.tone, style: styleFor(j), direction: j.direction, directionEn: j.directionEn, seed: 1000 * t + 17 + seedOf(j.id), voice: voices[`${j.speaker}:${j.lang}`], card: cards[j.speaker] })
+      todo.push({ id: `${j.id}.t${t}`, job: j, take: t, raw, text: sayOf(j), lang: j.lang, tone: j.tone, style: styleFor(j), direction: j.direction, directionEn: j.directionEn, seed: 1000 * t + 17 + seedOf(j.id), voice: voices[`${j.speaker}:${j.lang}`], card: cards[j.speaker] })
     }
   }
 }

@@ -57,6 +57,7 @@
     "voice:cards": "node --experimental-strip-types --no-warnings tools/voice/cards.mjs",
     "voice:collect": "node --experimental-strip-types --no-warnings tools/voice/collect.mjs",
     "voice:gen": "node --experimental-strip-types --no-warnings tools/voice/generate.mjs",
+    "voice:native-refs": "node --experimental-strip-types --no-warnings tools/voice/native-refs.mjs",
     "voice:rejudge": "node --experimental-strip-types --no-warnings tools/voice/rejudge.mjs",
     "voice:compare": "node --experimental-strip-types --no-warnings tools/voice/compare.mjs",
     "voice:setup": "node --experimental-strip-types --no-warnings tools/voice/setup.mjs",

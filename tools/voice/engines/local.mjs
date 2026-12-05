@@ -13,6 +13,15 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { VO_SRC } from '../lib.mjs'
 import { runPython } from '../whisper.mjs'
+import { refVoiceOf } from '../ref-cast.mjs'
+
+/** The native clip of the voice a speaker is cast to in that language (ref-cast.mjs, `pnpm voice:native-refs`), or null. */
+const nativeRef = (speaker, lang) => {
+  const voice = refVoiceOf(speaker)
+  if (!voice) return null
+  const base = join(VO_SRC, 'refs', '_cast', lang, voice)
+  return existsSync(`${base}.wav`) && existsSync(`${base}.txt`) ? { wav: `${base}.wav`, txt: `${base}.txt` } : null
+}
 
 const refOf = (speaker, lang, designer) => {
   const base = join(VO_SRC, 'refs', speaker, `${lang}.${designer}`)
@@ -51,14 +60,16 @@ export const makeLocal = ({ name, label, designer = name, shortStyle = false, re
     const refs = refLang ? [...new Map(wanted.map(w => [w.speaker, { ...w, lang: refLang }])).values()] : wanted
     await designRefs(designer, refs)
     return Object.fromEntries(wanted.map(w => {
-      const ref = refOf(w.speaker, refLang ?? w.lang, designer)
-      return [`${w.speaker}:${w.lang}`, { ref: ref.wav, refText: readFileSync(ref.txt, 'utf8') }]
+      // A native clip in the line's own language wins (owner, 2026-12-05: French and Spanish lines in ten native voices, cloned by Chatterbox).
+      const own = refLang && w.lang !== refLang ? nativeRef(w.speaker, w.lang) : null
+      const ref = own ?? refOf(w.speaker, refLang ?? w.lang, designer)
+      return [`${w.speaker}:${w.lang}`, { ref: ref.wav, refText: readFileSync(ref.txt, 'utf8'), refLang: own ? w.lang : (refLang ?? w.lang) }]
     }))
   },
   async synth(items) {
     const jobs = items.map(it => ({
       id: it.id, mode: 'clone', lang: it.lang, text: it.text, style: shortStyle ? it.direction : it.style, tone: it.tone,
-      ref_wav: it.voice.ref, ref_text: it.voice.refText, seed: it.seed, out: it.raw,
+      ref_wav: it.voice.ref, ref_text: it.voice.refText, ref_lang: it.voice.refLang, seed: it.seed, out: it.raw,
       // VOICE_CFG=0 (Chatterbox): the reference's English accent is not carried into the line's language: what a French girl-hero line needs.
       ...(process.env.VOICE_CFG ? { cfg_weight: +process.env.VOICE_CFG } : {}),
       ...(process.env.VOICE_EXAG ? { exaggeration: +process.env.VOICE_EXAG } : {})

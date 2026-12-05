@@ -51,7 +51,8 @@ def main():
         exag, cfg = TONE_MAP[tone]
         exag = float(job.get("exaggeration", exag))
         # A reference in another language than the line: cfg_weight 0 keeps the reference's accent out (Resemble's advice).
-        if job.get("lang", "en") != "en":
+        # A native reference in the line's own language (vo-src/refs/_cast/<lang>/<voice>.wav) keeps its weight: its accent is wanted.
+        if job.get("lang", "en") != job.get("ref_lang", "en"):
             cfg = 0.0
         cfg = float(job.get("cfg_weight", cfg))
         warnings = [f"tone={tone} exaggeration={exag} cfg_weight={cfg}"]

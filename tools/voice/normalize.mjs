@@ -88,7 +88,10 @@ const RESPELL = {
   Nimblefingers: { en: 'Nimble Fingers' },
   // Whisper reads "Brann Pickfast" back as Bram / Bryn / Brampicão in these two languages; spelled out, the take is judged fairly.
   Pickfast: { en: 'Pickfast', pt: 'Pick Fast', es: 'Pick Fast' },
-  Brann: { en: 'Brann', pt: 'Bran' }
+  Brann: { en: 'Brann', pt: 'Bran', fr: 'Bran', es: 'Bran' },
+  // His French and Spanish surnames, read back as "pioche lui" / "pico rápido" (2026-12-05).
+  'Pioche-Vive': { en: 'Pioche-Vive', fr: 'Pioche Vive' },
+  Picorrápido: { en: 'Picorrápido', es: 'Pico Rápido' }
 }
 const escape = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const respell = (t, lang) => Object.entries(RESPELL).reduce((s, [w, by]) =>

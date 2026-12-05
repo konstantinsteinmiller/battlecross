@@ -8285,8 +8285,8 @@
     "hash": "e09707a3e6"
   },
   "en/dlg.bark.caravanGuard.raiders.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "fcb43b79b0"
   },
   "en/dlg.bark.centaurWarchief.death.1": {
@@ -8730,28 +8730,28 @@
     "hash": "2bd32f43d3"
   },
   "en/dlg.bark.trainerAegis.fear.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "a07dc59097"
   },
   "en/dlg.bark.trainerAegis.freed.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "5d90d914cb"
   },
   "en/dlg.bark.trainerAegis.learn.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "34214dbc1e"
   },
   "en/dlg.bark.trainerAegis.leave.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "07fe82e7f9"
   },
   "en/dlg.bark.trainerAegis.next.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "bb1f8263f7"
   },
   "en/dlg.bark.trainerAegis.road.1": {
@@ -8760,18 +8760,18 @@
     "hash": "d6735549d5"
   },
   "en/dlg.bark.trainerAegis.under.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "899e636aef"
   },
   "en/dlg.bark.trainerAegis.wanted.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "d893152550"
   },
   "en/dlg.bark.trainerAegis.won.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "eed743a80e"
   },
   "en/dlg.bark.trainerPyro.clean.1": {
@@ -8800,13 +8800,13 @@
     "hash": "fb5c80bd13"
   },
   "en/dlg.bark.woodsTrader.hopOn.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-03",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "b23d5057da"
   },
   "en/dlg.bark.woodsTrader.thanks.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-03",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "b7469a2eb3"
   },
   "en/dlg.blackMarket.again.1": {
@@ -10240,28 +10240,28 @@
     "hash": "4bff882a75"
   },
   "en/dlg.intro.begin.1": {
-    "engine": "elevenlabs",
-    "at": "2026-10-19",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "61eb67492f"
   },
   "en/dlg.intro.crossing.1": {
-    "engine": "elevenlabs",
-    "at": "2026-10-19",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "0e3f6a204d"
   },
   "en/dlg.intro.fire.1": {
-    "engine": "elevenlabs",
-    "at": "2026-10-19",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "198bb5fb75"
   },
   "en/dlg.intro.foes.1": {
-    "engine": "elevenlabs",
-    "at": "2026-10-19",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "10be86231e"
   },
   "en/dlg.intro.hero.1": {
-    "engine": "elevenlabs",
-    "at": "2026-10-19",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "8777cee8c3"
   },
   "en/dlg.ironAetherWorks.again.1": {
@@ -16255,33 +16255,33 @@
     "hash": "69347d0248"
   },
   "en/dlg.weaponyLandfill.again.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "c1f1f79141"
   },
   "en/dlg.weaponyLandfill.bye.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "51e2f43cb7"
   },
   "en/dlg.weaponyLandfill.hello.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "20e5b10a49"
   },
   "en/dlg.weaponyLandfill.hello.2": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "6d5423fef3"
   },
   "en/dlg.weaponyLandfill.shopBack.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "0202df075e"
   },
   "en/dlg.weaponyLandfill.trade.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "901e0ceadb"
   },
   "en/dlg.windDisciple.again.1": {
@@ -16541,2577 +16541,2577 @@
   },
   "es/dlg.bark.archDemon.dive.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "10019abbdc"
   },
   "es/dlg.bark.archDemon.gate.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "ca815b6871"
   },
   "es/dlg.bark.banditChief.whistle.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "00a6087de2"
   },
   "es/dlg.bark.caravanGuard.raiders.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "44286b414a"
   },
   "es/dlg.bark.centaurWarchief.death.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "68a4c653c6"
   },
   "es/dlg.bark.centaurWarchief.intro.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "9d1f590b90"
   },
   "es/dlg.bark.centaurWarchief.raiders.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "4831dfdd64"
   },
   "es/dlg.bark.centaurWarchief.rear.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "bc31356bfe"
   },
   "es/dlg.bark.chimera.death.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "71fb7881de"
   },
   "es/dlg.bark.chimera.intro.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "b86d7bf59a"
   },
   "es/dlg.bark.chimera.tail.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "12c8f35a9c"
   },
   "es/dlg.bark.chimera.twin.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "3657040515"
   },
   "es/dlg.bark.cyclops.blind.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "5db737fc2f"
   },
   "es/dlg.bark.cyclops.cover.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "d04011be56"
   },
   "es/dlg.bark.cyclops.death.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "784735134f"
   },
   "es/dlg.bark.cyclops.intro.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "c5171c5a61"
   },
   "es/dlg.bark.dragon.flight2.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "cd47f62081"
   },
   "es/dlg.bark.dragon.takeoff.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "ee5c45d107"
   },
   "es/dlg.bark.elderDragon.death.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "d21196d089"
   },
   "es/dlg.bark.elderDragon.flight.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "e895309e3c"
   },
   "es/dlg.bark.elderDragon.intro.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "a055c96027"
   },
   "es/dlg.bark.elderDragon.rift.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "ace400fda8"
   },
   "es/dlg.bark.freedFarmers.freed.1": {
     "engine": "chatterbox",
-    "at": "2026-11-25",
+    "at": "2026-12-05",
     "hash": "3d6a1626d0"
   },
   "es/dlg.bark.freedHerbalist.freed.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "2b6c200835"
   },
   "es/dlg.bark.freedPeddler.freed.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "5338546d77"
   },
   "es/dlg.bark.frostDisciple.freed.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "381874c356"
   },
   "es/dlg.bark.frostJarl.hammer.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "f1e0ec05f2"
   },
   "es/dlg.bark.frostJarl.iceBreak.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "0a42bd7142"
   },
   "es/dlg.bark.goblinKing.charge.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "7b3ac2d0c1"
   },
   "es/dlg.bark.goblinKing.dazed.1": {
     "engine": "chatterbox",
-    "at": "2026-11-04",
+    "at": "2026-12-05",
     "hash": "7c40a864c6"
   },
   "es/dlg.bark.goblinKing.dismount.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "b51d3fb5f2"
   },
   "es/dlg.bark.goblinKing.horn.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "d3cccf9ab2"
   },
   "es/dlg.bark.goblinKing.intro.1": {
     "engine": "chatterbox",
-    "at": "2026-11-04",
+    "at": "2026-12-05",
     "hash": "286dc8660b"
   },
   "es/dlg.bark.goblinKing.return.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "2ca46e13ba"
   },
   "es/dlg.bark.goblinKing.throne.1": {
     "engine": "chatterbox",
-    "at": "2026-12-04",
+    "at": "2026-12-05",
     "hash": "fdaefa41d9"
   },
   "es/dlg.bark.hero.bags.1": {
     "engine": "chatterbox",
-    "at": "2026-12-03",
+    "at": "2026-12-05",
     "hash": "edc1c5e12c"
   },
   "es/dlg.bark.hero.bags.1__f": {
     "engine": "chatterbox",
-    "at": "2026-12-03",
+    "at": "2026-12-05",
     "hash": "edc1c5e12c"
   },
   "es/dlg.bark.hero.cage.1": {
     "engine": "chatterbox",
-    "at": "2026-11-02",
+    "at": "2026-12-05",
     "hash": "6396c48239"
   },
   "es/dlg.bark.hero.cage.1__f": {
     "engine": "chatterbox",
-    "at": "2026-11-02",
+    "at": "2026-12-05",
     "hash": "6396c48239"
   },
   "es/dlg.bark.hero.follow.1": {
     "engine": "chatterbox",
-    "at": "2026-12-03",
+    "at": "2026-12-05",
     "hash": "949d7ed5a9"
   },
   "es/dlg.bark.hero.follow.1__f": {
     "engine": "chatterbox",
-    "at": "2026-12-03",
+    "at": "2026-12-05",
     "hash": "949d7ed5a9"
   },
   "es/dlg.bark.hero.gnomes.1": {
     "engine": "chatterbox",
-    "at": "2026-12-04",
+    "at": "2026-12-05",
     "hash": "131db3db5b"
   },
   "es/dlg.bark.hero.gnomes.1__f": {
     "engine": "chatterbox",
-    "at": "2026-12-04",
+    "at": "2026-12-05",
     "hash": "131db3db5b"
   },
   "es/dlg.bark.hero.hunt.1": {
     "engine": "chatterbox",
-    "at": "2026-11-11",
+    "at": "2026-12-05",
     "hash": "3dfbf55e63"
   },
   "es/dlg.bark.hero.hunt.1__f": {
     "engine": "chatterbox",
-    "at": "2026-11-11",
+    "at": "2026-12-05",
     "hash": "3dfbf55e63"
   },
   "es/dlg.bark.hero.introHit.1": {
     "engine": "chatterbox",
-    "at": "2026-11-24",
+    "at": "2026-12-05",
     "hash": "4b1f4ca4e0"
   },
   "es/dlg.bark.hero.introHit.1__f": {
     "engine": "chatterbox",
-    "at": "2026-11-24",
+    "at": "2026-12-05",
     "hash": "4b1f4ca4e0"
   },
   "es/dlg.bark.hero.introLeave.1": {
     "engine": "chatterbox",
-    "at": "2026-11-24",
+    "at": "2026-12-05",
     "hash": "6a7f77a774"
   },
   "es/dlg.bark.hero.introLeave.1__f": {
     "engine": "chatterbox",
-    "at": "2026-11-24",
+    "at": "2026-12-05",
     "hash": "6a7f77a774"
   },
   "es/dlg.bark.hero.king.1": {
     "engine": "chatterbox",
-    "at": "2026-11-18",
+    "at": "2026-12-05",
     "hash": "ba8108328a"
   },
   "es/dlg.bark.hero.king.1__f": {
     "engine": "chatterbox",
-    "at": "2026-11-18",
+    "at": "2026-12-05",
     "hash": "ba8108328a"
   },
   "es/dlg.bark.hero.levelUp.1": {
     "engine": "chatterbox",
-    "at": "2026-11-17",
+    "at": "2026-12-05",
     "hash": "c374319333"
   },
   "es/dlg.bark.hero.levelUp.1__f": {
     "engine": "chatterbox",
-    "at": "2026-11-17",
+    "at": "2026-12-05",
     "hash": "c374319333"
   },
   "es/dlg.bark.hydra.death.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "f365a4664d"
   },
   "es/dlg.bark.hydra.heads.1": {
     "engine": "chatterbox",
-    "at": "2026-10-21",
+    "at": "2026-12-05",
     "hash": "8951574180"
   },
   "es/dlg.bark.hydra.intro.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "7ca2aaa692"
   },
   "es/dlg.bark.hydra.rage.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "4e49792727"
   },
   "es/dlg.bark.leviathan.death.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "9433fa2d85"
   },
   "es/dlg.bark.leviathan.grab.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "6cc1e611dd"
   },
   "es/dlg.bark.leviathan.intro.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "6cff54c3f9"
   },
   "es/dlg.bark.leviathan.sink.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "f44786e36f"
   },
   "es/dlg.bark.lightDisciple.freed.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "7ff5b9fc6a"
   },
   "es/dlg.bark.rebelGnome.down.1": {
     "engine": "chatterbox",
-    "at": "2026-11-05",
+    "at": "2026-12-05",
     "hash": "e90f02a755"
   },
   "es/dlg.bark.rebelGnome.free.1": {
     "engine": "chatterbox",
-    "at": "2026-11-04",
+    "at": "2026-12-05",
     "hash": "3c7d2b36ef"
   },
   "es/dlg.bark.rebelGnome.nomore.1": {
     "engine": "chatterbox",
-    "at": "2026-11-05",
+    "at": "2026-12-05",
     "hash": "73b7952988"
   },
   "es/dlg.bark.rebelGoblin.down.1": {
     "engine": "chatterbox",
-    "at": "2026-11-04",
+    "at": "2026-12-05",
     "hash": "e90f02a755"
   },
   "es/dlg.bark.rebelGoblin.free.1": {
     "engine": "chatterbox",
-    "at": "2026-11-04",
+    "at": "2026-12-05",
     "hash": "3c7d2b36ef"
   },
   "es/dlg.bark.rebelGoblin.nomore.1": {
     "engine": "chatterbox",
-    "at": "2026-11-05",
+    "at": "2026-12-05",
     "hash": "73b7952988"
   },
   "es/dlg.bark.sbMasterAether.fight.1": {
     "engine": "chatterbox",
-    "at": "2026-11-13",
+    "at": "2026-12-05",
     "hash": "7423c25ee8"
   },
   "es/dlg.bark.sbMasterBeastcaller.introHelp.1": {
     "engine": "chatterbox",
-    "at": "2026-11-24",
+    "at": "2026-12-05",
     "hash": "1bac5edea2"
   },
   "es/dlg.bark.sbMasterBeastcaller.introSure.1": {
     "engine": "chatterbox",
-    "at": "2026-11-24",
+    "at": "2026-12-05",
     "hash": "4834008db1"
   },
   "es/dlg.bark.sbMasterIronmonk.cart.1": {
     "engine": "chatterbox",
-    "at": "2026-11-18",
+    "at": "2026-12-05",
     "hash": "cbed6d8396"
   },
   "es/dlg.bark.sbMasterIronmonk.help.1": {
     "engine": "chatterbox",
-    "at": "2026-11-02",
+    "at": "2026-12-05",
     "hash": "76c3b7c43a"
   },
   "es/dlg.bark.sbMasterIronmonk.hoard.1": {
     "engine": "chatterbox",
-    "at": "2026-12-02",
+    "at": "2026-12-05",
     "hash": "5fbee69333"
   },
   "es/dlg.bark.sbMasterSoulwarden.help.1": {
     "engine": "chatterbox",
-    "at": "2026-11-02",
+    "at": "2026-12-05",
     "hash": "393fa4bb0e"
   },
   "es/dlg.bark.sbMasterSoulwarden.hit.1": {
     "engine": "chatterbox",
-    "at": "2026-11-18",
+    "at": "2026-12-05",
     "hash": "8adc1862a6"
   },
   "es/dlg.bark.sbMasterSoulwarden.trapdoor.1": {
     "engine": "chatterbox",
-    "at": "2026-12-02",
+    "at": "2026-12-05",
     "hash": "8d591494ef"
   },
   "es/dlg.bark.sfShadow.road.1": {
     "engine": "chatterbox",
-    "at": "2026-10-25",
+    "at": "2026-12-05",
     "hash": "ecdbc9792a"
   },
   "es/dlg.bark.siegeHale.horn25.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "405abbac15"
   },
   "es/dlg.bark.siegeHale.horn50.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "991b817b06"
   },
   "es/dlg.bark.siegeHale.ram.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "a001e506cf"
   },
   "es/dlg.bark.siegeHale.start.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "a1fdf1a642"
   },
   "es/dlg.bark.siegeHale.won.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "8c0da6c6c2"
   },
   "es/dlg.bark.siegeMara.horn25.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "e2bd00837a"
   },
   "es/dlg.bark.siegeMara.horn50.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "7bef7c06b3"
   },
   "es/dlg.bark.siegeMara.ram.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "949cacb341"
   },
   "es/dlg.bark.siegeMara.start.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "c91baa328a"
   },
   "es/dlg.bark.siegeMara.won.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "a9afcc51b3"
   },
   "es/dlg.bark.sphinx.death.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "21e534688a"
   },
   "es/dlg.bark.sphinx.intro.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "3d83fb9d9b"
   },
   "es/dlg.bark.sphinx.riddle.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "4090bb5622"
   },
   "es/dlg.bark.sphinx.sand.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "ced917c5ea"
   },
   "es/dlg.bark.trainerAegis.fear.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "9c1e365745"
   },
   "es/dlg.bark.trainerAegis.freed.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "ce584e3fb2"
   },
   "es/dlg.bark.trainerAegis.learn.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "da08951346"
   },
   "es/dlg.bark.trainerAegis.leave.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "0b663c62c1"
   },
   "es/dlg.bark.trainerAegis.next.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "2338b97dd1"
   },
   "es/dlg.bark.trainerAegis.road.1": {
     "engine": "chatterbox",
-    "at": "2026-10-25",
+    "at": "2026-12-05",
     "hash": "3fc3766f37"
   },
   "es/dlg.bark.trainerAegis.under.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "e68069b9f0"
   },
   "es/dlg.bark.trainerAegis.wanted.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "0f120df8e5"
   },
   "es/dlg.bark.trainerAegis.won.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "2c4a69a527"
   },
   "es/dlg.bark.trainerPyro.clean.1": {
     "engine": "chatterbox",
-    "at": "2026-11-18",
+    "at": "2026-12-05",
     "hash": "c5f6aea3ae"
   },
   "es/dlg.bark.trainerPyro.crown.1": {
     "engine": "chatterbox",
-    "at": "2026-12-02",
+    "at": "2026-12-05",
     "hash": "dfd2f9ce1e"
   },
   "es/dlg.bark.trainerPyro.help.1": {
     "engine": "chatterbox",
-    "at": "2026-11-02",
+    "at": "2026-12-05",
     "hash": "9b52d641e3"
   },
   "es/dlg.bark.trainerPyro.tally.1": {
     "engine": "chatterbox",
-    "at": "2026-12-02",
+    "at": "2026-12-05",
     "hash": "31a4f9c088"
   },
   "es/dlg.bark.windDisciple.freed.1": {
     "engine": "chatterbox",
-    "at": "2026-10-19",
+    "at": "2026-12-05",
     "hash": "2c156b3748"
   },
   "es/dlg.bark.woodsTrader.hopOn.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-03",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "7b2809d48b"
   },
   "es/dlg.bark.woodsTrader.thanks.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-03",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "ce3437a0f3"
   },
   "es/dlg.captainHale.ending.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "b204bd2ceb"
   },
   "es/dlg.captainHale.hello.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "2114024e90"
   },
   "es/dlg.captainHale.hello.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "920b6c32d9"
   },
   "es/dlg.captainHale.quest.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "40c9125776"
   },
   "es/dlg.captainHale.quest.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "40dcc7be1a"
   },
   "es/dlg.captainHale.quest.2__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "40dcc7be1a"
   },
   "es/dlg.captainHale.quest.3": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "e613dd23a0"
   },
   "es/dlg.captainHale.quest.4": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "8e34c52d7d"
   },
   "es/dlg.captainHale.quest.say": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "c290a0b176"
   },
   "es/dlg.captainHale.quest.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "c290a0b176"
   },
   "es/dlg.captainHale.saved.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "84c4c0df2e"
   },
   "es/dlg.captainHale.siege.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "c329dce130"
   },
   "es/dlg.captainHale.siege.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "d9822983fe"
   },
   "es/dlg.captainHale.siege.say": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "51b8f82fab"
   },
   "es/dlg.captainHale.siege.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "51b8f82fab"
   },
   "es/dlg.elderMara.ending.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "c05a4ebc31"
   },
   "es/dlg.elderMara.fallen.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "8d8d0649fd"
   },
   "es/dlg.elderMara.hello.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "d5098ce377"
   },
   "es/dlg.elderMara.hello.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "02dc28edc6"
   },
   "es/dlg.elderMara.map.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "479de2f2de"
   },
   "es/dlg.elderMara.map.2": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "e5f9991864"
   },
   "es/dlg.elderMara.map.say": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "1f8cc91882"
   },
   "es/dlg.elderMara.map.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "1f8cc91882"
   },
   "es/dlg.elderMara.pact.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "219975fab4"
   },
   "es/dlg.elderMara.quest.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "881d7bc7dc"
   },
   "es/dlg.elderMara.quest.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "f07a8739c4"
   },
   "es/dlg.elderMara.quest.2__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "f07a8739c4"
   },
   "es/dlg.elderMara.quest.3": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "5e5a4553e0"
   },
   "es/dlg.elderMara.quest.4": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "a0aaf4494a"
   },
   "es/dlg.elderMara.quest.say": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "f80445290c"
   },
   "es/dlg.elderMara.quest.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "f80445290c"
   },
   "es/dlg.elderMara.ransom.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "cdf99b676d"
   },
   "es/dlg.elderMara.saved.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "13fc1e24a4"
   },
   "es/dlg.elderMara.slain.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "ac799da574"
   },
   "es/dlg.exiledSovereign.hello.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "1722ba9b4c"
   },
   "es/dlg.exiledSovereign.hello.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "49cefc5936"
   },
   "es/dlg.fortHale.again.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "234bc4b42a"
   },
   "es/dlg.fortHale.bell.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "c5a10a08da"
   },
   "es/dlg.fortHale.bye.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "35703ef1d5"
   },
   "es/dlg.fortHale.fort.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "2485df51a7"
   },
   "es/dlg.fortHale.fort.2": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "5ad871baca"
   },
   "es/dlg.fortHale.fort.say": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "4c283acd85"
   },
   "es/dlg.fortHale.fort.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "4c283acd85"
   },
   "es/dlg.fortHale.hello.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "c5bc59db83"
   },
   "es/dlg.fortHale.hello.2": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "790e472027"
   },
   "es/dlg.fortHale.herbs.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "7c4945e0ba"
   },
   "es/dlg.fortHale.road.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "4938638951"
   },
   "es/dlg.fortHale.rumor.centaurs.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "2ea196670e"
   },
   "es/dlg.fortHale.rumor.road.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "730f4915b4"
   },
   "es/dlg.fortHale.rumor.siege.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "f1013df68b"
   },
   "es/dlg.fortHale.rumor.woods.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "1fbfd5306c"
   },
   "es/dlg.fortHale.sealed.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "ea86376ed6"
   },
   "es/dlg.fortHale.siege.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "9698446f4d"
   },
   "es/dlg.fortHale.siegeBack.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "7df78fdebd"
   },
   "es/dlg.fortMara.again.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "9829c303c8"
   },
   "es/dlg.fortMara.bell.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "4705451b1b"
   },
   "es/dlg.fortMara.bye.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "6a8a06b7c7"
   },
   "es/dlg.fortMara.command.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "cc7575af07"
   },
   "es/dlg.fortMara.hello.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "2124e5b460"
   },
   "es/dlg.fortMara.hello.2": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "1b927f1763"
   },
   "es/dlg.fortMara.home.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "c756037753"
   },
   "es/dlg.fortMara.rumor.centaurs.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "62f6e3c438"
   },
   "es/dlg.fortMara.rumor.road.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "171c44d8c4"
   },
   "es/dlg.fortMara.rumor.siege.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "91ed3b1661"
   },
   "es/dlg.fortMara.rumor.woods.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "4abf9d1246"
   },
   "es/dlg.fortMara.sealed.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "ad8cf81aa7"
   },
   "es/dlg.fortMara.siegeBack.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "e0dbc2f13f"
   },
   "es/dlg.fortMara.town.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "06a6f02a17"
   },
   "es/dlg.fortMara.town.2": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "65f10f151d"
   },
   "es/dlg.fortMara.town.say": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "dcd5b261f1"
   },
   "es/dlg.fortMara.town.say__f": {
     "engine": "chatterbox",
-    "at": "2026-11-25",
+    "at": "2026-12-05",
     "hash": "dcd5b261f1"
   },
   "es/dlg.hero.bye": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "60c3300c66"
   },
   "es/dlg.hero.bye__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "60c3300c66"
   },
   "es/dlg.hero.forge": {
     "engine": "chatterbox",
-    "at": "2026-11-04",
+    "at": "2026-12-05",
     "hash": "6e338e5bec"
   },
   "es/dlg.hero.forge__f": {
     "engine": "chatterbox",
-    "at": "2026-11-04",
+    "at": "2026-12-05",
     "hash": "6e338e5bec"
   },
   "es/dlg.hero.learnSmith": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "c6a9f54190"
   },
   "es/dlg.hero.learnSmith__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "c6a9f54190"
   },
   "es/dlg.hero.ore": {
     "engine": "chatterbox",
-    "at": "2026-11-04",
+    "at": "2026-12-05",
     "hash": "28f3d6019e"
   },
   "es/dlg.hero.ore__f": {
     "engine": "chatterbox",
-    "at": "2026-11-04",
+    "at": "2026-12-05",
     "hash": "28f3d6019e"
   },
   "es/dlg.hero.rumor": {
     "engine": "chatterbox",
-    "at": "2026-10-21",
+    "at": "2026-12-05",
     "hash": "cd6a360baf"
   },
   "es/dlg.hero.rumor__f": {
     "engine": "chatterbox",
-    "at": "2026-10-21",
+    "at": "2026-12-05",
     "hash": "cd6a360baf"
   },
   "es/dlg.hero.siege": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "e22f2800c1"
   },
   "es/dlg.hero.siege__f": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "e22f2800c1"
   },
   "es/dlg.hero.trade": {
     "engine": "chatterbox",
-    "at": "2026-12-02",
+    "at": "2026-12-05",
     "hash": "8e0b83ab1d"
   },
   "es/dlg.hero.trade__f": {
     "engine": "chatterbox",
-    "at": "2026-12-02",
+    "at": "2026-12-05",
     "hash": "8e0b83ab1d"
   },
   "es/dlg.hero.train": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "7c896b8026"
   },
   "es/dlg.hero.train__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "7c896b8026"
   },
   "es/dlg.hero.who": {
     "engine": "chatterbox",
-    "at": "2026-10-21",
+    "at": "2026-12-05",
     "hash": "c12908bd30"
   },
   "es/dlg.hero.who__f": {
     "engine": "chatterbox",
-    "at": "2026-10-21",
+    "at": "2026-12-05",
     "hash": "c12908bd30"
   },
   "es/dlg.intro.begin.1": {
     "engine": "chatterbox",
-    "at": "2026-10-19",
+    "at": "2026-12-05",
     "hash": "929e398587"
   },
   "es/dlg.intro.crossing.1": {
     "engine": "chatterbox",
-    "at": "2026-10-19",
+    "at": "2026-12-05",
     "hash": "913029d38c"
   },
   "es/dlg.intro.fire.1": {
     "engine": "chatterbox",
-    "at": "2026-10-19",
+    "at": "2026-12-05",
     "hash": "8a650a6035"
   },
   "es/dlg.intro.foes.1": {
     "engine": "chatterbox",
-    "at": "2026-10-19",
+    "at": "2026-12-05",
     "hash": "ba135b033d"
   },
   "es/dlg.intro.hero.1": {
     "engine": "chatterbox",
-    "at": "2026-10-19",
+    "at": "2026-12-05",
     "hash": "942cc5db60"
   },
   "es/dlg.mayorBrenna.hello.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "649b5f893e"
   },
   "es/dlg.mayorBrenna.hello.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "bebc0efe56"
   },
   "es/dlg.mysteriousWanderer.ajar.1": {
     "engine": "chatterbox",
-    "at": "2026-11-24",
+    "at": "2026-12-05",
     "hash": "12cd47cc6a"
   },
   "es/dlg.mysteriousWanderer.hello.1": {
     "engine": "chatterbox",
-    "at": "2026-10-21",
+    "at": "2026-12-05",
     "hash": "428beab6ec"
   },
   "es/dlg.mysteriousWanderer.hello.2": {
     "engine": "chatterbox",
-    "at": "2026-10-21",
+    "at": "2026-12-05",
     "hash": "50b9248750"
   },
   "es/dlg.mysteriousWanderer.sealed.1": {
     "engine": "chatterbox",
-    "at": "2026-10-21",
+    "at": "2026-12-05",
     "hash": "d25452d132"
   },
   "es/dlg.plainsMiner.again.1": {
     "engine": "chatterbox",
-    "at": "2026-11-04",
+    "at": "2026-12-05",
     "hash": "25be116c86"
   },
   "es/dlg.plainsMiner.bye.1": {
     "engine": "chatterbox",
-    "at": "2026-11-04",
+    "at": "2026-12-05",
     "hash": "7fc3f00177"
   },
   "es/dlg.plainsMiner.forge.1": {
     "engine": "chatterbox",
-    "at": "2026-11-04",
+    "at": "2026-12-05",
     "hash": "935493c05f"
   },
   "es/dlg.plainsMiner.forgeBack.1": {
     "engine": "chatterbox",
-    "at": "2026-11-04",
+    "at": "2026-12-05",
     "hash": "fa281aefdd"
   },
   "es/dlg.plainsMiner.hello.1": {
     "engine": "chatterbox",
-    "at": "2026-11-04",
+    "at": "2026-12-05",
     "hash": "5f669ffd39"
   },
   "es/dlg.plainsMiner.hello.2": {
     "engine": "chatterbox",
-    "at": "2026-11-04",
+    "at": "2026-12-05",
     "hash": "d52480717f"
   },
   "es/dlg.plainsMiner.learnSmith.1": {
     "engine": "chatterbox",
-    "at": "2026-11-04",
+    "at": "2026-12-05",
     "hash": "588c50dd16"
   },
   "es/dlg.plainsMiner.learnSmith.2": {
     "engine": "chatterbox",
-    "at": "2026-11-04",
+    "at": "2026-12-05",
     "hash": "6946e6363c"
   },
   "es/dlg.plainsMiner.learnSmith.3": {
     "engine": "chatterbox",
-    "at": "2026-11-05",
+    "at": "2026-12-05",
     "hash": "53ca3dc0ab"
   },
   "es/dlg.plainsMiner.ore.1": {
     "engine": "chatterbox",
-    "at": "2026-11-04",
+    "at": "2026-12-05",
     "hash": "e859c37b91"
   },
   "es/dlg.plainsMiner.sellBack.1": {
     "engine": "chatterbox",
-    "at": "2026-11-04",
+    "at": "2026-12-05",
     "hash": "2d6e422428"
   },
   "es/dlg.plainsMiner.who.1": {
     "engine": "chatterbox",
-    "at": "2026-11-04",
+    "at": "2026-12-05",
     "hash": "f471296955"
   },
   "es/dlg.quest.core.ask.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "b8a79c0d62"
   },
   "es/dlg.quest.core.ask.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "a1a08ad179"
   },
   "es/dlg.quest.core.ask.3": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "0558e1a09a"
   },
   "es/dlg.quest.core.destroy.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "044b347178"
   },
   "es/dlg.quest.core.destroy.1__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "044b347178"
   },
   "es/dlg.quest.core.destroy.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "0f7b074ac6"
   },
   "es/dlg.quest.core.destroy.2__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "0f7b074ac6"
   },
   "es/dlg.quest.core.destroy.say": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "36b661480d"
   },
   "es/dlg.quest.core.destroy.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "36b661480d"
   },
   "es/dlg.quest.core.sell.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "6466588343"
   },
   "es/dlg.quest.core.sell.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "daa6e93449"
   },
   "es/dlg.quest.core.sell.2__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "daa6e93449"
   },
   "es/dlg.quest.core.sell.say": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "5d93b88eef"
   },
   "es/dlg.quest.core.sell.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "5d93b88eef"
   },
   "es/dlg.quest.core.study.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "24bb4d73f9"
   },
   "es/dlg.quest.core.study.1__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "24bb4d73f9"
   },
   "es/dlg.quest.core.study.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "e8c1f1e72a"
   },
   "es/dlg.quest.core.study.2__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "e8c1f1e72a"
   },
   "es/dlg.quest.core.study.say": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "91a11ebb38"
   },
   "es/dlg.quest.core.study.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "91a11ebb38"
   },
   "es/dlg.quest.dragon.ask.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "05065fdaf6"
   },
   "es/dlg.quest.dragon.ask.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "aa040733f6"
   },
   "es/dlg.quest.dragon.ask.3": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "fe46843cb5"
   },
   "es/dlg.quest.dragon.pact.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "63c11a49a6"
   },
   "es/dlg.quest.dragon.pact.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "08e39cdbe8"
   },
   "es/dlg.quest.dragon.pact.2__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "08e39cdbe8"
   },
   "es/dlg.quest.dragon.pact.say": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "93fa60a342"
   },
   "es/dlg.quest.dragon.pact.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "93fa60a342"
   },
   "es/dlg.quest.dragon.slay.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "463df77f8b"
   },
   "es/dlg.quest.dragon.slay.1__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "463df77f8b"
   },
   "es/dlg.quest.dragon.slay.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "32bdb3c3c7"
   },
   "es/dlg.quest.dragon.slay.2__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "32bdb3c3c7"
   },
   "es/dlg.quest.dragon.slay.say": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "d7b63d72c2"
   },
   "es/dlg.quest.dragon.slay.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "d7b63d72c2"
   },
   "es/dlg.quest.goblinKing.ask.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "40a74f3ead"
   },
   "es/dlg.quest.goblinKing.ask.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "05baa7f8a6"
   },
   "es/dlg.quest.goblinKing.ask.3": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "2298798370"
   },
   "es/dlg.quest.goblinKing.pact.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "f839bbc114"
   },
   "es/dlg.quest.goblinKing.pact.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "54c19a7e2e"
   },
   "es/dlg.quest.goblinKing.pact.2__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "54c19a7e2e"
   },
   "es/dlg.quest.goblinKing.pact.3": {
     "engine": "chatterbox",
-    "at": "2026-11-04",
+    "at": "2026-12-05",
     "hash": "491f18fc5b"
   },
   "es/dlg.quest.goblinKing.pact.say": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "59ee7962c5"
   },
   "es/dlg.quest.goblinKing.pact.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "59ee7962c5"
   },
   "es/dlg.quest.goblinKing.ransom.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "13d9fcf0ea"
   },
   "es/dlg.quest.goblinKing.ransom.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "6190103a21"
   },
   "es/dlg.quest.goblinKing.ransom.2__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "6190103a21"
   },
   "es/dlg.quest.goblinKing.ransom.3": {
     "engine": "chatterbox",
-    "at": "2026-11-04",
+    "at": "2026-12-05",
     "hash": "9354251fa7"
   },
   "es/dlg.quest.goblinKing.ransom.say": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "abd8fbe0cb"
   },
   "es/dlg.quest.goblinKing.ransom.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "abd8fbe0cb"
   },
   "es/dlg.quest.goblinKing.slay.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "0de3646900"
   },
   "es/dlg.quest.goblinKing.slay.1__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "0de3646900"
   },
   "es/dlg.quest.goblinKing.slay.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "67f6568cbe"
   },
   "es/dlg.quest.goblinKing.slay.2__f": {
     "engine": "chatterbox",
-    "at": "2026-11-25",
+    "at": "2026-12-05",
     "hash": "67f6568cbe"
   },
   "es/dlg.quest.goblinKing.slay.3": {
     "engine": "chatterbox",
-    "at": "2026-11-04",
+    "at": "2026-12-05",
     "hash": "ff6a2097d5"
   },
   "es/dlg.quest.goblinKing.slay.say": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "3468ba4950"
   },
   "es/dlg.quest.goblinKing.slay.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "3468ba4950"
   },
   "es/dlg.quest.oracle.ask.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "16a40fdfee"
   },
   "es/dlg.quest.oracle.ask.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "901008d89c"
   },
   "es/dlg.quest.oracle.ask.3": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "7fb4290a16"
   },
   "es/dlg.quest.oracle.free.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "93f18d1007"
   },
   "es/dlg.quest.oracle.free.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "a60e2122e6"
   },
   "es/dlg.quest.oracle.free.2__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "a60e2122e6"
   },
   "es/dlg.quest.oracle.free.say": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "c0e0058d6b"
   },
   "es/dlg.quest.oracle.free.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "c0e0058d6b"
   },
   "es/dlg.quest.oracle.slay.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "793c13da26"
   },
   "es/dlg.quest.oracle.slay.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "40dddbf722"
   },
   "es/dlg.quest.oracle.slay.2__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "40dddbf722"
   },
   "es/dlg.quest.oracle.slay.3": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "e643b8bf79"
   },
   "es/dlg.quest.oracle.slay.3__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "e643b8bf79"
   },
   "es/dlg.quest.oracle.slay.say": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "00ccec8a23"
   },
   "es/dlg.quest.oracle.slay.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "00ccec8a23"
   },
   "es/dlg.quest.seal.ajar.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "129264a3b8"
   },
   "es/dlg.quest.seal.ajar.say": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "3ed89ee593"
   },
   "es/dlg.quest.seal.ajar.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "3ed89ee593"
   },
   "es/dlg.quest.seal.ask.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "e4ee1bef9a"
   },
   "es/dlg.quest.seal.ask.2": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "a9d67be49a"
   },
   "es/dlg.quest.seal.ask.3": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "d0c168e51d"
   },
   "es/dlg.quest.seal.seal.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "31c3cd3a14"
   },
   "es/dlg.quest.seal.seal.say": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "3958157004"
   },
   "es/dlg.quest.seal.seal.say__f": {
     "engine": "chatterbox",
-    "at": "2026-11-24",
+    "at": "2026-12-05",
     "hash": "3958157004"
   },
   "es/dlg.quest.siege.ask.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "94a6cb89e8"
   },
   "es/dlg.quest.siege.ask.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "cac69ebfea"
   },
   "es/dlg.quest.siege.ask.3": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "3a79c159d1"
   },
   "es/dlg.quest.siege.betray.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "6013731aec"
   },
   "es/dlg.quest.siege.betray.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "9c1d845da3"
   },
   "es/dlg.quest.siege.betray.2__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "9c1d845da3"
   },
   "es/dlg.quest.siege.betray.3": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "e8ac82f8ab"
   },
   "es/dlg.quest.siege.betray.3__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "e8ac82f8ab"
   },
   "es/dlg.quest.siege.betray.say": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "07440e718a"
   },
   "es/dlg.quest.siege.betray.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "07440e718a"
   },
   "es/dlg.quest.siege.defend.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "3b61693626"
   },
   "es/dlg.quest.siege.defend.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "fcf66c388f"
   },
   "es/dlg.quest.siege.defend.2__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "fcf66c388f"
   },
   "es/dlg.quest.siege.defend.say": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "0c73bc7879"
   },
   "es/dlg.quest.siege.defend.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "0c73bc7879"
   },
   "es/dlg.quest.throne.ask.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "70548801c4"
   },
   "es/dlg.quest.throne.ask.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "cdf813e0e3"
   },
   "es/dlg.quest.throne.ask.3": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "bb2bd19a8a"
   },
   "es/dlg.quest.throne.circle.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "003bc136ff"
   },
   "es/dlg.quest.throne.circle.1__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "003bc136ff"
   },
   "es/dlg.quest.throne.circle.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "6887ba4358"
   },
   "es/dlg.quest.throne.circle.2__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "6887ba4358"
   },
   "es/dlg.quest.throne.circle.say": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "619747c417"
   },
   "es/dlg.quest.throne.circle.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "619747c417"
   },
   "es/dlg.quest.throne.claim.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "37b477d700"
   },
   "es/dlg.quest.throne.claim.1__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "37b477d700"
   },
   "es/dlg.quest.throne.claim.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "c20be04bb1"
   },
   "es/dlg.quest.throne.claim.2__f": {
     "engine": "chatterbox",
-    "at": "2026-11-25",
+    "at": "2026-12-05",
     "hash": "c20be04bb1"
   },
   "es/dlg.quest.throne.claim.say": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "8ed629e9ec"
   },
   "es/dlg.quest.throne.claim.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "dc3fd00369"
   },
   "es/dlg.quest.throne.order.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "5eb6bbf54b"
   },
   "es/dlg.quest.throne.order.1__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "5eb6bbf54b"
   },
   "es/dlg.quest.throne.order.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "33847b9807"
   },
   "es/dlg.quest.throne.order.2__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "33847b9807"
   },
   "es/dlg.quest.throne.order.say": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "09f80ffdca"
   },
   "es/dlg.quest.throne.order.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "09f80ffdca"
   },
   "es/dlg.quest.throne.shatter.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "5a6534e899"
   },
   "es/dlg.quest.throne.shatter.1__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "5a6534e899"
   },
   "es/dlg.quest.throne.shatter.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "7e94c3cd36"
   },
   "es/dlg.quest.throne.shatter.2__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "7e94c3cd36"
   },
   "es/dlg.quest.throne.shatter.say": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "df113b23c7"
   },
   "es/dlg.quest.throne.shatter.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "df113b23c7"
   },
   "es/dlg.quest.throne.syndicate.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "426e476612"
   },
   "es/dlg.quest.throne.syndicate.1__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "426e476612"
   },
   "es/dlg.quest.throne.syndicate.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "33c12a78b7"
   },
   "es/dlg.quest.throne.syndicate.2__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "33c12a78b7"
   },
   "es/dlg.quest.throne.syndicate.say": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "64ec9b14fe"
   },
   "es/dlg.quest.throne.syndicate.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "64ec9b14fe"
   },
   "es/dlg.sbMasterAether.plains.1": {
     "engine": "chatterbox",
-    "at": "2026-11-11",
+    "at": "2026-12-05",
     "hash": "a380fd3a00"
   },
   "es/dlg.scoutWren.again.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "956e45b49c"
   },
   "es/dlg.scoutWren.bye.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "9bcacf9cff"
   },
   "es/dlg.scoutWren.hello.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "7df72ce140"
   },
   "es/dlg.scoutWren.hello.2": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "78d89573a5"
   },
   "es/dlg.scoutWren.rumor.hollows.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "7b7c54ff51"
   },
   "es/dlg.scoutWren.rumor.outskirts.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "b8e686282b"
   },
   "es/dlg.scoutWren.rumor.plains.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "60f6aff567"
   },
   "es/dlg.scoutWren.rumor.siege.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "32a081bd81"
   },
   "es/dlg.scoutWren.rumor.woods.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "0b3738a322"
   },
   "es/dlg.scoutWren.sealed.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "621539d285"
   },
   "es/dlg.scoutWren.who.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "61d0b61d8d"
   },
   "es/dlg.sfShadowRoad.again.1": {
     "engine": "chatterbox",
-    "at": "2026-10-21",
+    "at": "2026-12-05",
     "hash": "70e62b3c6b"
   },
   "es/dlg.sfShadowRoad.bye.1": {
     "engine": "chatterbox",
-    "at": "2026-10-21",
+    "at": "2026-12-05",
     "hash": "3a3ad519b4"
   },
   "es/dlg.sfShadowRoad.hello.1": {
     "engine": "chatterbox",
-    "at": "2026-10-21",
+    "at": "2026-12-05",
     "hash": "8f18e8895a"
   },
   "es/dlg.sfShadowRoad.train.1": {
     "engine": "chatterbox",
-    "at": "2026-10-21",
+    "at": "2026-12-05",
     "hash": "2ba1842c43"
   },
   "es/dlg.sfShadowRoad.trainBack.1": {
     "engine": "chatterbox",
-    "at": "2026-10-21",
+    "at": "2026-12-05",
     "hash": "44c2e7fa9d"
   },
   "es/dlg.story.forge.back.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "c4119bfb40"
   },
   "es/dlg.story.forge.back.2": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "690eb5b3c4"
   },
   "es/dlg.story.ghost.key.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "d7d0551f96"
   },
   "es/dlg.story.ghost.key.2": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "ecbf23c275"
   },
   "es/dlg.story.herbs.scale.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "5e2d623316"
   },
   "es/dlg.story.herbs.scale.2": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "7925a112f2"
   },
   "es/dlg.story.oracle.lens.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "056436f65e"
   },
   "es/dlg.story.oracle.lens.2": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "e7373b8c45"
   },
   "es/dlg.story.priest.lens.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "bd157ab76f"
   },
   "es/dlg.story.priest.lens.2": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "14b3935920"
   },
   "es/dlg.story.rift.scream.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "6d0f7aa234"
   },
   "es/dlg.story.rift.scream.2": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "7982acf643"
   },
   "es/dlg.story.rift.scream.3": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "6bae683406"
   },
   "es/dlg.story.sealed.ajar.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "d3e53f8dae"
   },
   "es/dlg.story.sealed.ajar.2": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "a8013d6b67"
   },
   "es/dlg.story.sealed.sealed.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "4f6ad07646"
   },
   "es/dlg.story.sealed.sealed.2": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "1427dcc229"
   },
   "es/dlg.story.syndicate.key.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "4f5723193d"
   },
   "es/dlg.story.syndicate.key.2": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "0d48ae69c4"
   },
   "es/dlg.story.wren.found.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "2ee334d387"
   },
   "es/dlg.story.wren.found.2": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "194e0fad14"
   },
   "es/dlg.story.wren.found.3": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "20a92a7fb5"
   },
   "es/dlg.syndicateBoss.hello.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "5a9ae51586"
   },
   "es/dlg.syndicateBoss.hello.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "2c695b54b6"
   },
   "es/dlg.weaponyLandfill.again.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "f5797e10b2"
   },
   "es/dlg.weaponyLandfill.bye.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "b278c08d13"
   },
   "es/dlg.weaponyLandfill.hello.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "5bcd576bf7"
   },
   "es/dlg.weaponyLandfill.hello.2": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "2bdd552c40"
   },
   "es/dlg.weaponyLandfill.shopBack.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "993f893836"
   },
   "es/dlg.weaponyLandfill.trade.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "a55b41f2e3"
   },
   "es/ending.circle.text": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "69133b4c76"
   },
   "es/ending.circle.text__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "69133b4c76"
   },
   "es/ending.free.text": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "de511a343b"
   },
   "es/ending.free.text__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "de511a343b"
   },
   "es/ending.more": {
     "engine": "chatterbox",
-    "at": "2026-10-25",
+    "at": "2026-12-05",
     "hash": "17a09ffc39"
   },
   "es/ending.more__f": {
     "engine": "chatterbox",
-    "at": "2026-10-25",
+    "at": "2026-12-05",
     "hash": "17a09ffc39"
   },
   "es/ending.order.text": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "1dfc2c6949"
   },
   "es/ending.order.text__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "1dfc2c6949"
   },
   "es/ending.syndicate.text": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "331c8c805a"
   },
   "es/ending.syndicate.text__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "331c8c805a"
   },
   "es/ending.unbound.text": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "4cacaaf2a6"
   },
   "es/ending.unbound.text__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "4cacaaf2a6"
   },
   "fr/dlg.bark.archDemon.dive.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "d8c21abc02"
   },
   "fr/dlg.bark.archDemon.gate.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "5d81078496"
   },
   "fr/dlg.bark.banditChief.whistle.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "959e5b9cf5"
   },
   "fr/dlg.bark.caravanGuard.raiders.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "5cbab682cf"
   },
   "fr/dlg.bark.centaurWarchief.death.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "f5432685a8"
   },
   "fr/dlg.bark.centaurWarchief.intro.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "800bceb405"
   },
   "fr/dlg.bark.centaurWarchief.raiders.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "d172f5e3fc"
   },
   "fr/dlg.bark.centaurWarchief.rear.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "7ebc3edd10"
   },
   "fr/dlg.bark.chimera.death.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "f0892b2421"
   },
   "fr/dlg.bark.chimera.intro.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "b051a07c0e"
   },
   "fr/dlg.bark.chimera.tail.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "19d50c6d8e"
   },
   "fr/dlg.bark.chimera.twin.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "a1ebe414d5"
   },
   "fr/dlg.bark.cyclops.blind.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "63dd795d7b"
   },
   "fr/dlg.bark.cyclops.cover.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "5646ae4b88"
   },
   "fr/dlg.bark.cyclops.death.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "460e497e67"
   },
   "fr/dlg.bark.cyclops.intro.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "2fffd79597"
   },
   "fr/dlg.bark.dragon.flight2.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "250b095e73"
   },
   "fr/dlg.bark.dragon.takeoff.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "8e292727b8"
   },
   "fr/dlg.bark.elderDragon.death.1": {
     "engine": "chatterbox",
-    "at": "2026-10-21",
+    "at": "2026-12-05",
     "hash": "8d3644b89e"
   },
   "fr/dlg.bark.elderDragon.flight.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "a32bb40697"
   },
   "fr/dlg.bark.elderDragon.intro.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "f10b8a7a42"
   },
   "fr/dlg.bark.elderDragon.rift.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "26b158240c"
   },
   "fr/dlg.bark.freedFarmers.freed.1": {
     "engine": "chatterbox",
-    "at": "2026-11-25",
+    "at": "2026-12-05",
     "hash": "79d8a6f3cf"
   },
   "fr/dlg.bark.freedHerbalist.freed.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "e3b3156093"
   },
   "fr/dlg.bark.freedPeddler.freed.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "2eb62990a1"
   },
   "fr/dlg.bark.frostDisciple.freed.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "3049475a24"
   },
   "fr/dlg.bark.frostJarl.hammer.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "2d27375273"
   },
   "fr/dlg.bark.frostJarl.iceBreak.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "a12c251a8b"
   },
   "fr/dlg.bark.goblinKing.charge.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "6f7c77aa97"
   },
   "fr/dlg.bark.goblinKing.dazed.1": {
     "engine": "chatterbox",
-    "at": "2026-11-04",
+    "at": "2026-12-05",
     "hash": "7b435f9ad8"
   },
   "fr/dlg.bark.goblinKing.dismount.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "813dd4625f"
   },
   "fr/dlg.bark.goblinKing.horn.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "e03dd4c2c6"
   },
   "fr/dlg.bark.goblinKing.intro.1": {
     "engine": "chatterbox",
-    "at": "2026-11-04",
+    "at": "2026-12-05",
     "hash": "779861b5eb"
   },
   "fr/dlg.bark.goblinKing.return.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "186d31d555"
   },
   "fr/dlg.bark.goblinKing.throne.1": {
     "engine": "chatterbox",
-    "at": "2026-12-04",
+    "at": "2026-12-05",
     "hash": "283188e851"
   },
   "fr/dlg.bark.hero.bags.1": {
     "engine": "chatterbox",
-    "at": "2026-12-03",
+    "at": "2026-12-05",
     "hash": "6767a59d02"
   },
   "fr/dlg.bark.hero.bags.1__f": {
     "engine": "chatterbox",
-    "at": "2026-12-03",
+    "at": "2026-12-05",
     "hash": "6767a59d02"
   },
   "fr/dlg.bark.hero.cage.1": {
     "engine": "chatterbox",
-    "at": "2026-11-02",
+    "at": "2026-12-05",
     "hash": "d65ecaa0a4"
   },
   "fr/dlg.bark.hero.cage.1__f": {
     "engine": "chatterbox",
-    "at": "2026-11-02",
+    "at": "2026-12-05",
     "hash": "d65ecaa0a4"
   },
   "fr/dlg.bark.hero.follow.1": {
     "engine": "chatterbox",
-    "at": "2026-12-03",
+    "at": "2026-12-05",
     "hash": "9281be4476"
   },
   "fr/dlg.bark.hero.follow.1__f": {
     "engine": "chatterbox",
-    "at": "2026-12-03",
+    "at": "2026-12-05",
     "hash": "9281be4476"
   },
   "fr/dlg.bark.hero.gnomes.1": {
     "engine": "chatterbox",
-    "at": "2026-12-04",
+    "at": "2026-12-05",
     "hash": "8b071e0455"
   },
   "fr/dlg.bark.hero.gnomes.1__f": {
     "engine": "chatterbox",
-    "at": "2026-12-04",
+    "at": "2026-12-05",
     "hash": "8b071e0455"
   },
   "fr/dlg.bark.hero.hunt.1": {
     "engine": "chatterbox",
-    "at": "2026-11-11",
+    "at": "2026-12-05",
     "hash": "9163c89ec7"
   },
   "fr/dlg.bark.hero.hunt.1__f": {
     "engine": "chatterbox",
-    "at": "2026-11-11",
+    "at": "2026-12-05",
     "hash": "9163c89ec7"
   },
   "fr/dlg.bark.hero.introHit.1": {
     "engine": "chatterbox",
-    "at": "2026-11-24",
+    "at": "2026-12-05",
     "hash": "7e075c8275"
   },
   "fr/dlg.bark.hero.introHit.1__f": {
     "engine": "chatterbox",
-    "at": "2026-11-24",
+    "at": "2026-12-05",
     "hash": "7e075c8275"
   },
   "fr/dlg.bark.hero.introLeave.1": {
     "engine": "chatterbox",
-    "at": "2026-11-24",
+    "at": "2026-12-05",
     "hash": "4d87d29ed5"
   },
   "fr/dlg.bark.hero.introLeave.1__f": {
     "engine": "chatterbox",
-    "at": "2026-11-24",
+    "at": "2026-12-05",
     "hash": "4d87d29ed5"
   },
   "fr/dlg.bark.hero.king.1": {
     "engine": "chatterbox",
-    "at": "2026-11-18",
+    "at": "2026-12-05",
     "hash": "cd069fa8e7"
   },
   "fr/dlg.bark.hero.king.1__f": {
     "engine": "chatterbox",
-    "at": "2026-11-18",
+    "at": "2026-12-05",
     "hash": "cd069fa8e7"
   },
   "fr/dlg.bark.hero.levelUp.1": {
     "engine": "chatterbox",
-    "at": "2026-11-17",
+    "at": "2026-12-05",
     "hash": "9a0ac7badb"
   },
   "fr/dlg.bark.hero.levelUp.1__f": {
     "engine": "chatterbox",
-    "at": "2026-11-17",
+    "at": "2026-12-05",
     "hash": "9a0ac7badb"
   },
   "fr/dlg.bark.hydra.death.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "e5987244f1"
   },
   "fr/dlg.bark.hydra.heads.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "957fae79b3"
   },
   "fr/dlg.bark.hydra.intro.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "363e6dec88"
   },
   "fr/dlg.bark.hydra.rage.1": {
     "engine": "chatterbox",
-    "at": "2026-11-25",
+    "at": "2026-12-05",
     "hash": "824773cab9"
   },
   "fr/dlg.bark.leviathan.death.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "29fc44d712"
   },
   "fr/dlg.bark.leviathan.grab.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "7f6a89a9bb"
   },
   "fr/dlg.bark.leviathan.intro.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "bdbf33ee24"
   },
   "fr/dlg.bark.leviathan.sink.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "6124d6002b"
   },
   "fr/dlg.bark.lightDisciple.freed.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "070861c313"
   },
   "fr/dlg.bark.rebelGnome.down.1": {
     "engine": "chatterbox",
-    "at": "2026-11-05",
+    "at": "2026-12-05",
     "hash": "cd55467f20"
   },
   "fr/dlg.bark.rebelGnome.free.1": {
     "engine": "chatterbox",
-    "at": "2026-11-04",
+    "at": "2026-12-05",
     "hash": "d919deb922"
   },
   "fr/dlg.bark.rebelGnome.nomore.1": {
     "engine": "chatterbox",
-    "at": "2026-11-05",
+    "at": "2026-12-05",
     "hash": "7f73831a13"
   },
   "fr/dlg.bark.rebelGoblin.down.1": {
     "engine": "chatterbox",
-    "at": "2026-11-04",
+    "at": "2026-12-05",
     "hash": "cd55467f20"
   },
   "fr/dlg.bark.rebelGoblin.free.1": {
     "engine": "chatterbox",
-    "at": "2026-11-04",
+    "at": "2026-12-05",
     "hash": "d919deb922"
   },
   "fr/dlg.bark.rebelGoblin.nomore.1": {
     "engine": "chatterbox",
-    "at": "2026-11-05",
+    "at": "2026-12-05",
     "hash": "7f73831a13"
   },
   "fr/dlg.bark.sbMasterAether.fight.1": {
     "engine": "chatterbox",
-    "at": "2026-11-13",
+    "at": "2026-12-05",
     "hash": "1294e3d0b6"
   },
   "fr/dlg.bark.sbMasterBeastcaller.introHelp.1": {
     "engine": "chatterbox",
-    "at": "2026-11-24",
+    "at": "2026-12-05",
     "hash": "a885f6d287"
   },
   "fr/dlg.bark.sbMasterBeastcaller.introSure.1": {
     "engine": "chatterbox",
-    "at": "2026-11-24",
+    "at": "2026-12-05",
     "hash": "c848db2096"
   },
   "fr/dlg.bark.sbMasterIronmonk.cart.1": {
     "engine": "chatterbox",
-    "at": "2026-11-19",
+    "at": "2026-12-05",
     "hash": "219228537e"
   },
   "fr/dlg.bark.sbMasterIronmonk.help.1": {
     "engine": "chatterbox",
-    "at": "2026-11-02",
+    "at": "2026-12-05",
     "hash": "37b8a931e8"
   },
   "fr/dlg.bark.sbMasterIronmonk.hoard.1": {
     "engine": "chatterbox",
-    "at": "2026-12-02",
+    "at": "2026-12-05",
     "hash": "4fd9914666"
   },
   "fr/dlg.bark.sbMasterSoulwarden.help.1": {
     "engine": "chatterbox",
-    "at": "2026-11-02",
+    "at": "2026-12-05",
     "hash": "2c29bf2828"
   },
   "fr/dlg.bark.sbMasterSoulwarden.hit.1": {
     "engine": "chatterbox",
-    "at": "2026-11-18",
+    "at": "2026-12-05",
     "hash": "0fe09f8077"
   },
   "fr/dlg.bark.sbMasterSoulwarden.trapdoor.1": {
     "engine": "chatterbox",
-    "at": "2026-12-02",
+    "at": "2026-12-05",
     "hash": "e116b2b0ff"
   },
   "fr/dlg.bark.sfShadow.road.1": {
     "engine": "chatterbox",
-    "at": "2026-10-25",
+    "at": "2026-12-05",
     "hash": "1612e45f6e"
   },
   "fr/dlg.bark.siegeHale.horn25.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "22daebd345"
   },
   "fr/dlg.bark.siegeHale.horn50.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "7cc8ad76e7"
   },
   "fr/dlg.bark.siegeHale.ram.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "1d13a4daca"
   },
   "fr/dlg.bark.siegeHale.start.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "d55212b00c"
   },
   "fr/dlg.bark.siegeHale.won.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "54f81af1ce"
   },
   "fr/dlg.bark.siegeMara.horn25.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "80620583f7"
   },
   "fr/dlg.bark.siegeMara.horn50.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "6cdda15d52"
   },
   "fr/dlg.bark.siegeMara.ram.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "ab02217b75"
   },
   "fr/dlg.bark.siegeMara.start.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "bcad5d4088"
   },
   "fr/dlg.bark.siegeMara.won.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "41ec3f4fbf"
   },
   "fr/dlg.bark.sphinx.death.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "40ba4deefc"
   },
   "fr/dlg.bark.sphinx.intro.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "8f6d3bb9c4"
   },
   "fr/dlg.bark.sphinx.riddle.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "a819181684"
   },
   "fr/dlg.bark.sphinx.sand.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "5705cf952a"
   },
   "fr/dlg.bark.trainerAegis.fear.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "fab245332d"
   },
   "fr/dlg.bark.trainerAegis.freed.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "6f02ac3f60"
   },
   "fr/dlg.bark.trainerAegis.learn.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "3988c42ff3"
   },
   "fr/dlg.bark.trainerAegis.leave.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "09ca7af6ea"
   },
   "fr/dlg.bark.trainerAegis.next.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "8406e4331f"
   },
   "fr/dlg.bark.trainerAegis.road.1": {
     "engine": "chatterbox",
-    "at": "2026-10-25",
+    "at": "2026-12-05",
     "hash": "cf67eb0a94"
   },
   "fr/dlg.bark.trainerAegis.under.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "c002fe0225"
   },
   "fr/dlg.bark.trainerAegis.wanted.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "640e32fa07"
   },
   "fr/dlg.bark.trainerAegis.won.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "06c06eee2a"
   },
   "fr/dlg.bark.trainerPyro.clean.1": {
     "engine": "chatterbox",
-    "at": "2026-11-18",
+    "at": "2026-12-05",
     "hash": "a022a84317"
   },
   "fr/dlg.bark.trainerPyro.crown.1": {
     "engine": "chatterbox",
-    "at": "2026-12-02",
+    "at": "2026-12-05",
     "hash": "196b304171"
   },
   "fr/dlg.bark.trainerPyro.help.1": {
     "engine": "chatterbox",
-    "at": "2026-11-02",
+    "at": "2026-12-05",
     "hash": "eb5f9ba152"
   },
   "fr/dlg.bark.trainerPyro.tally.1": {
     "engine": "chatterbox",
-    "at": "2026-12-02",
+    "at": "2026-12-05",
     "hash": "9a56cd1aa1"
   },
   "fr/dlg.bark.windDisciple.freed.1": {
     "engine": "chatterbox",
-    "at": "2026-10-19",
+    "at": "2026-12-05",
     "hash": "2592ded89a"
   },
   "fr/dlg.bark.woodsTrader.hopOn.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-03",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "7e7ad57490"
   },
   "fr/dlg.bark.woodsTrader.thanks.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-03",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "a53b335315"
   },
   "fr/dlg.blackMarket.again.1": {
@@ -19186,17 +19186,17 @@
   },
   "fr/dlg.captainHale.ending.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "8ed504d9dc"
   },
   "fr/dlg.captainHale.hello.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "1f76e26ba2"
   },
   "fr/dlg.captainHale.hello.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "1ece542ce3"
   },
   "fr/dlg.captainHale.order.1": {
@@ -19211,37 +19211,37 @@
   },
   "fr/dlg.captainHale.quest.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "d90a2cfc06"
   },
   "fr/dlg.captainHale.quest.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "56ec581b5d"
   },
   "fr/dlg.captainHale.quest.2__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "56ec581b5d"
   },
   "fr/dlg.captainHale.quest.3": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "4e035a8afe"
   },
   "fr/dlg.captainHale.quest.4": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "487568e3ed"
   },
   "fr/dlg.captainHale.quest.say": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "fec9ba2432"
   },
   "fr/dlg.captainHale.quest.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "fec9ba2432"
   },
   "fr/dlg.captainHale.rumor.crags.1": {
@@ -19261,22 +19261,22 @@
   },
   "fr/dlg.captainHale.siege.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "bad2afb877"
   },
   "fr/dlg.captainHale.siege.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "bc2051105f"
   },
   "fr/dlg.captainHale.siege.say": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "48f9a142e4"
   },
   "fr/dlg.captainHale.siege.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "48f9a142e4"
   },
   "fr/dlg.captainHale.town.1": {
@@ -19301,22 +19301,22 @@
   },
   "fr/dlg.elderMara.ending.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "ecb2d6cf7b"
   },
   "fr/dlg.elderMara.fallen.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "80e7b86896"
   },
   "fr/dlg.elderMara.hello.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "48d87cf63e"
   },
   "fr/dlg.elderMara.hello.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "cb30b66135"
   },
   "fr/dlg.elderMara.king.pact.1": {
@@ -19336,22 +19336,22 @@
   },
   "fr/dlg.elderMara.map.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "a99db0115f"
   },
   "fr/dlg.elderMara.map.2": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "790fe90487"
   },
   "fr/dlg.elderMara.map.say": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "2c92741fa4"
   },
   "fr/dlg.elderMara.map.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "2c92741fa4"
   },
   "fr/dlg.elderMara.next.hollows.1": {
@@ -19376,42 +19376,47 @@
   },
   "fr/dlg.elderMara.pact.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "5156233a81"
   },
   "fr/dlg.elderMara.quest.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "7c6095009b"
   },
   "fr/dlg.elderMara.quest.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "e9766978bc"
   },
   "fr/dlg.elderMara.quest.2__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "e9766978bc"
   },
   "fr/dlg.elderMara.quest.3": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "91705214ae"
   },
   "fr/dlg.elderMara.quest.4": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "1bd1d357e5"
   },
   "fr/dlg.elderMara.quest.say": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
+    "hash": "e5176fc9ed"
+  },
+  "fr/dlg.elderMara.quest.say__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "e5176fc9ed"
   },
   "fr/dlg.elderMara.ransom.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "f2762897b5"
   },
   "fr/dlg.elderMara.reward.2": {
@@ -19431,12 +19436,12 @@
   },
   "fr/dlg.elderMara.saved.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "076240469d"
   },
   "fr/dlg.elderMara.slain.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "1e0d889254"
   },
   "fr/dlg.elderMara.town.1": {
@@ -19476,7 +19481,7 @@
   },
   "fr/dlg.exiledSovereign.hello.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "f2a2303f81"
   },
   "fr/dlg.exiledSovereign.oakhaven.2": {
@@ -19606,57 +19611,57 @@
   },
   "fr/dlg.fortHale.again.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "59097b1fac"
   },
   "fr/dlg.fortHale.bell.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "07704d9bde"
   },
   "fr/dlg.fortHale.bye.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "a3505daac9"
   },
   "fr/dlg.fortHale.fort.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "d4f14d0bf4"
   },
   "fr/dlg.fortHale.fort.2": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "c3c452fcf1"
   },
   "fr/dlg.fortHale.fort.say": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "1044cfdd9c"
   },
   "fr/dlg.fortHale.fort.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "1044cfdd9c"
   },
   "fr/dlg.fortHale.hello.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "01c2317f12"
   },
   "fr/dlg.fortHale.hello.2": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "1a681e631e"
   },
   "fr/dlg.fortHale.herbs.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "f898ce9ff9"
   },
   "fr/dlg.fortHale.road.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "03906442c6"
   },
   "fr/dlg.fortHale.rumor.centaurs.1": {
@@ -19666,117 +19671,117 @@
   },
   "fr/dlg.fortHale.rumor.road.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "35f1cff964"
   },
   "fr/dlg.fortHale.rumor.siege.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "ce8d7e54b2"
   },
   "fr/dlg.fortHale.rumor.woods.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "935a048261"
   },
   "fr/dlg.fortHale.sealed.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "cebb3e5b24"
   },
   "fr/dlg.fortHale.siege.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "8e88d6cf1a"
   },
   "fr/dlg.fortHale.siegeBack.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "134d0ae5ac"
   },
   "fr/dlg.fortMara.again.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "f5b1a71583"
   },
   "fr/dlg.fortMara.bell.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "e12957f67f"
   },
   "fr/dlg.fortMara.bye.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "c30d2462c1"
   },
   "fr/dlg.fortMara.command.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "ac61933d76"
   },
   "fr/dlg.fortMara.hello.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "9267401eab"
   },
   "fr/dlg.fortMara.hello.2": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "940c329204"
   },
   "fr/dlg.fortMara.home.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "4150bc3760"
   },
   "fr/dlg.fortMara.rumor.centaurs.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "f3f9aef007"
   },
   "fr/dlg.fortMara.rumor.road.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "49988730e1"
   },
   "fr/dlg.fortMara.rumor.siege.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "1054799dc2"
   },
   "fr/dlg.fortMara.rumor.woods.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "3ce8412e33"
   },
   "fr/dlg.fortMara.sealed.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "75a1fb48c3"
   },
   "fr/dlg.fortMara.siegeBack.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "360cc7c6c9"
   },
   "fr/dlg.fortMara.town.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "2177e7657c"
   },
   "fr/dlg.fortMara.town.2": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "3036950254"
   },
   "fr/dlg.fortMara.town.say": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "29d7284915"
   },
   "fr/dlg.fortMara.town.say__f": {
     "engine": "chatterbox",
-    "at": "2026-11-25",
+    "at": "2026-12-05",
     "hash": "29d7284915"
   },
   "fr/dlg.freedFarmers.again.1": {
@@ -20026,22 +20031,22 @@
   },
   "fr/dlg.hero.bye": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "1dce2cc9e3"
   },
   "fr/dlg.hero.bye__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "1dce2cc9e3"
   },
   "fr/dlg.hero.forge": {
     "engine": "chatterbox",
-    "at": "2026-11-04",
+    "at": "2026-12-05",
     "hash": "ec9c122f34"
   },
   "fr/dlg.hero.forge__f": {
     "engine": "chatterbox",
-    "at": "2026-11-04",
+    "at": "2026-12-05",
     "hash": "ec9c122f34"
   },
   "fr/dlg.hero.heal": {
@@ -20056,22 +20061,22 @@
   },
   "fr/dlg.hero.learnSmith": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "966bb593d7"
   },
   "fr/dlg.hero.learnSmith__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "966bb593d7"
   },
   "fr/dlg.hero.ore": {
     "engine": "chatterbox",
-    "at": "2026-11-04",
+    "at": "2026-12-05",
     "hash": "247e479cdc"
   },
   "fr/dlg.hero.ore__f": {
     "engine": "chatterbox",
-    "at": "2026-11-04",
+    "at": "2026-12-05",
     "hash": "247e479cdc"
   },
   "fr/dlg.hero.play": {
@@ -20091,77 +20096,77 @@
   },
   "fr/dlg.hero.rumor": {
     "engine": "chatterbox",
-    "at": "2026-10-21",
+    "at": "2026-12-05",
     "hash": "78d59f4e3a"
   },
   "fr/dlg.hero.rumor__f": {
     "engine": "chatterbox",
-    "at": "2026-10-21",
+    "at": "2026-12-05",
     "hash": "78d59f4e3a"
   },
   "fr/dlg.hero.siege": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "6c19084d00"
   },
   "fr/dlg.hero.siege__f": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "6c19084d00"
   },
   "fr/dlg.hero.trade": {
     "engine": "chatterbox",
-    "at": "2026-12-02",
+    "at": "2026-12-05",
     "hash": "02306b3b5f"
   },
   "fr/dlg.hero.trade__f": {
     "engine": "chatterbox",
-    "at": "2026-12-02",
+    "at": "2026-12-05",
     "hash": "02306b3b5f"
   },
   "fr/dlg.hero.train": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "ee4046cfc3"
   },
   "fr/dlg.hero.train__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "ee4046cfc3"
   },
   "fr/dlg.hero.who": {
     "engine": "chatterbox",
-    "at": "2026-10-21",
+    "at": "2026-12-05",
     "hash": "9f85944ed3"
   },
   "fr/dlg.hero.who__f": {
     "engine": "chatterbox",
-    "at": "2026-10-21",
+    "at": "2026-12-05",
     "hash": "9f85944ed3"
   },
   "fr/dlg.intro.begin.1": {
     "engine": "chatterbox",
-    "at": "2026-10-19",
+    "at": "2026-12-05",
     "hash": "c4f7b43e1c"
   },
   "fr/dlg.intro.crossing.1": {
     "engine": "chatterbox",
-    "at": "2026-10-19",
+    "at": "2026-12-05",
     "hash": "07c9899ace"
   },
   "fr/dlg.intro.fire.1": {
     "engine": "chatterbox",
-    "at": "2026-10-19",
+    "at": "2026-12-05",
     "hash": "21b0e42e4a"
   },
   "fr/dlg.intro.foes.1": {
     "engine": "chatterbox",
-    "at": "2026-10-19",
+    "at": "2026-12-05",
     "hash": "78748dea38"
   },
   "fr/dlg.intro.hero.1": {
     "engine": "chatterbox",
-    "at": "2026-10-19",
+    "at": "2026-12-05",
     "hash": "9b9c01cd10"
   },
   "fr/dlg.ironAetherWorks.again.1": {
@@ -20476,12 +20481,12 @@
   },
   "fr/dlg.mayorBrenna.hello.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "db998474df"
   },
   "fr/dlg.mayorBrenna.hello.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "098680cf45"
   },
   "fr/dlg.mayorBrenna.masters.1": {
@@ -20546,22 +20551,22 @@
   },
   "fr/dlg.mysteriousWanderer.ajar.1": {
     "engine": "chatterbox",
-    "at": "2026-10-21",
+    "at": "2026-12-05",
     "hash": "2d8eedbd0b"
   },
   "fr/dlg.mysteriousWanderer.hello.1": {
     "engine": "chatterbox",
-    "at": "2026-10-21",
+    "at": "2026-12-05",
     "hash": "8f14ebde66"
   },
   "fr/dlg.mysteriousWanderer.hello.2": {
     "engine": "chatterbox",
-    "at": "2026-10-21",
+    "at": "2026-12-05",
     "hash": "42bdd658d5"
   },
   "fr/dlg.mysteriousWanderer.sealed.1": {
     "engine": "chatterbox",
-    "at": "2026-10-21",
+    "at": "2026-12-05",
     "hash": "141c98b5fd"
   },
   "fr/dlg.oakArmorer.again.1": {
@@ -20826,47 +20831,47 @@
   },
   "fr/dlg.plainsMiner.again.1": {
     "engine": "chatterbox",
-    "at": "2026-11-04",
+    "at": "2026-12-05",
     "hash": "c0adee428a"
   },
   "fr/dlg.plainsMiner.bye.1": {
     "engine": "chatterbox",
-    "at": "2026-11-04",
+    "at": "2026-12-05",
     "hash": "29fddd2864"
   },
   "fr/dlg.plainsMiner.forge.1": {
     "engine": "chatterbox",
-    "at": "2026-11-04",
+    "at": "2026-12-05",
     "hash": "16ed8fcc0b"
   },
   "fr/dlg.plainsMiner.forgeBack.1": {
     "engine": "chatterbox",
-    "at": "2026-11-04",
+    "at": "2026-12-05",
     "hash": "36a18057da"
   },
   "fr/dlg.plainsMiner.hello.1": {
     "engine": "chatterbox",
-    "at": "2026-11-04",
+    "at": "2026-12-05",
     "hash": "5fd4c1658b"
   },
   "fr/dlg.plainsMiner.hello.2": {
     "engine": "chatterbox",
-    "at": "2026-11-04",
+    "at": "2026-12-05",
     "hash": "3fe938576a"
   },
   "fr/dlg.plainsMiner.learnSmith.1": {
     "engine": "chatterbox",
-    "at": "2026-11-04",
+    "at": "2026-12-05",
     "hash": "7047519a00"
   },
   "fr/dlg.plainsMiner.learnSmith.2": {
     "engine": "chatterbox",
-    "at": "2026-11-04",
+    "at": "2026-12-05",
     "hash": "ef8a53a493"
   },
   "fr/dlg.plainsMiner.learnSmith.3": {
     "engine": "chatterbox",
-    "at": "2026-11-05",
+    "at": "2026-12-05",
     "hash": "8c29afa1e5"
   },
   "fr/dlg.plainsMiner.ore.1": {
@@ -20876,647 +20881,652 @@
   },
   "fr/dlg.plainsMiner.sellBack.1": {
     "engine": "chatterbox",
-    "at": "2026-11-04",
+    "at": "2026-12-05",
     "hash": "bbb2972a18"
   },
   "fr/dlg.plainsMiner.who.1": {
     "engine": "chatterbox",
-    "at": "2026-11-04",
+    "at": "2026-12-05",
     "hash": "091901e8c3"
   },
   "fr/dlg.quest.core.ask.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "fec572d3ee"
   },
   "fr/dlg.quest.core.ask.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "4c41f9f3fc"
   },
   "fr/dlg.quest.core.ask.3": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "cada90c3f3"
   },
   "fr/dlg.quest.core.destroy.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "0c45d124c2"
   },
   "fr/dlg.quest.core.destroy.1__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "0c45d124c2"
   },
   "fr/dlg.quest.core.destroy.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "209f322c0e"
   },
   "fr/dlg.quest.core.destroy.2__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "209f322c0e"
   },
   "fr/dlg.quest.core.destroy.say": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "e26d183212"
   },
   "fr/dlg.quest.core.destroy.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "e26d183212"
   },
   "fr/dlg.quest.core.sell.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "cc564b5b7d"
   },
   "fr/dlg.quest.core.sell.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "2b1d9f8b44"
   },
   "fr/dlg.quest.core.sell.2__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "2b1d9f8b44"
   },
   "fr/dlg.quest.core.sell.say": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "7e90ad48df"
   },
   "fr/dlg.quest.core.sell.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "7e90ad48df"
   },
   "fr/dlg.quest.core.study.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "15e8e607a3"
   },
   "fr/dlg.quest.core.study.1__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "15e8e607a3"
   },
   "fr/dlg.quest.core.study.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "097e84d6c5"
   },
   "fr/dlg.quest.core.study.2__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "097e84d6c5"
   },
   "fr/dlg.quest.core.study.say": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "3154029bdc"
   },
   "fr/dlg.quest.core.study.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "3154029bdc"
   },
   "fr/dlg.quest.dragon.ask.1": {
     "engine": "chatterbox",
-    "at": "2026-11-25",
+    "at": "2026-12-05",
     "hash": "14a250b374"
   },
   "fr/dlg.quest.dragon.ask.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "f925a9d72a"
   },
   "fr/dlg.quest.dragon.ask.3": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "d069c338d2"
   },
   "fr/dlg.quest.dragon.pact.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "e95055e8ac"
   },
   "fr/dlg.quest.dragon.pact.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "c8b9fcc715"
   },
   "fr/dlg.quest.dragon.pact.2__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "c8b9fcc715"
   },
   "fr/dlg.quest.dragon.pact.say": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "cc92d3e18f"
   },
   "fr/dlg.quest.dragon.pact.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "cc92d3e18f"
   },
   "fr/dlg.quest.dragon.slay.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "5be8fdf0f3"
   },
   "fr/dlg.quest.dragon.slay.1__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "5be8fdf0f3"
   },
   "fr/dlg.quest.dragon.slay.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "90304d3629"
   },
   "fr/dlg.quest.dragon.slay.2__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "90304d3629"
   },
   "fr/dlg.quest.dragon.slay.say": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "62b76bcabc"
   },
   "fr/dlg.quest.dragon.slay.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "62b76bcabc"
   },
   "fr/dlg.quest.goblinKing.ask.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "26dec406a1"
   },
   "fr/dlg.quest.goblinKing.ask.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "525ee7475c"
   },
   "fr/dlg.quest.goblinKing.ask.3": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "7943183203"
   },
   "fr/dlg.quest.goblinKing.pact.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "80c88710c7"
   },
   "fr/dlg.quest.goblinKing.pact.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "00b2b498f5"
   },
   "fr/dlg.quest.goblinKing.pact.2__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "00b2b498f5"
   },
   "fr/dlg.quest.goblinKing.pact.3": {
     "engine": "chatterbox",
-    "at": "2026-11-04",
+    "at": "2026-12-05",
     "hash": "ce3ae8864c"
   },
   "fr/dlg.quest.goblinKing.pact.say": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "b9949d7707"
   },
   "fr/dlg.quest.goblinKing.pact.say__f": {
     "engine": "chatterbox",
-    "at": "2026-11-24",
+    "at": "2026-12-05",
     "hash": "b9949d7707"
   },
   "fr/dlg.quest.goblinKing.ransom.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "7acdb761d8"
   },
   "fr/dlg.quest.goblinKing.ransom.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "1d9e808ace"
   },
   "fr/dlg.quest.goblinKing.ransom.2__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "1d9e808ace"
   },
   "fr/dlg.quest.goblinKing.ransom.3": {
     "engine": "chatterbox",
-    "at": "2026-11-04",
+    "at": "2026-12-05",
     "hash": "a5df9a482e"
   },
   "fr/dlg.quest.goblinKing.ransom.say": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "421b6e8a78"
   },
   "fr/dlg.quest.goblinKing.ransom.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "421b6e8a78"
   },
   "fr/dlg.quest.goblinKing.slay.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "1a4ab13483"
   },
   "fr/dlg.quest.goblinKing.slay.1__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "1a4ab13483"
   },
   "fr/dlg.quest.goblinKing.slay.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
+    "hash": "bde7a51d03"
+  },
+  "fr/dlg.quest.goblinKing.slay.2__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "bde7a51d03"
   },
   "fr/dlg.quest.goblinKing.slay.3": {
     "engine": "chatterbox",
-    "at": "2026-11-04",
+    "at": "2026-12-05",
     "hash": "d09ac4d398"
   },
   "fr/dlg.quest.goblinKing.slay.say": {
     "engine": "chatterbox",
-    "at": "2026-10-19",
+    "at": "2026-12-05",
     "hash": "10bdaf68de"
   },
   "fr/dlg.quest.goblinKing.slay.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "10bdaf68de"
   },
   "fr/dlg.quest.oracle.ask.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "b940314ff8"
   },
   "fr/dlg.quest.oracle.ask.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "b193c36a87"
   },
   "fr/dlg.quest.oracle.ask.3": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "b140ae43c6"
   },
   "fr/dlg.quest.oracle.free.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "aa353b1bc3"
   },
   "fr/dlg.quest.oracle.free.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "2a27617913"
   },
   "fr/dlg.quest.oracle.free.2__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "2a27617913"
   },
   "fr/dlg.quest.oracle.free.say": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "e4e63f7142"
   },
   "fr/dlg.quest.oracle.free.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "e4e63f7142"
   },
   "fr/dlg.quest.oracle.slay.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "4b71fc2b4a"
   },
   "fr/dlg.quest.oracle.slay.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "be2a59d581"
   },
   "fr/dlg.quest.oracle.slay.2__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "be2a59d581"
   },
   "fr/dlg.quest.oracle.slay.3": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "2534d21e14"
   },
   "fr/dlg.quest.oracle.slay.3__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "2534d21e14"
   },
   "fr/dlg.quest.oracle.slay.say": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "cb16dc9e99"
   },
   "fr/dlg.quest.oracle.slay.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "7704edf40e"
   },
   "fr/dlg.quest.seal.ajar.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "d43946f9b4"
   },
   "fr/dlg.quest.seal.ajar.say": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "d02d9ce354"
   },
   "fr/dlg.quest.seal.ajar.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-21",
+    "at": "2026-12-05",
     "hash": "d02d9ce354"
   },
   "fr/dlg.quest.seal.ask.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "e5af2213f9"
   },
   "fr/dlg.quest.seal.ask.2": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "77e4916f00"
   },
   "fr/dlg.quest.seal.ask.3": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "4fd1b55f0d"
   },
   "fr/dlg.quest.seal.seal.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "11a177dd69"
   },
   "fr/dlg.quest.seal.seal.say": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "89aa60c68a"
   },
   "fr/dlg.quest.seal.seal.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "89aa60c68a"
   },
   "fr/dlg.quest.siege.ask.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "77a78d2cf2"
   },
   "fr/dlg.quest.siege.ask.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "7609e23f9a"
   },
   "fr/dlg.quest.siege.ask.3": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "15596b7d4a"
   },
   "fr/dlg.quest.siege.betray.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "be7ac55b0b"
   },
   "fr/dlg.quest.siege.betray.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "5c58e6b50f"
   },
   "fr/dlg.quest.siege.betray.2__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "5c58e6b50f"
   },
   "fr/dlg.quest.siege.betray.3": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "42a3c8df70"
   },
   "fr/dlg.quest.siege.betray.3__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "42a3c8df70"
   },
   "fr/dlg.quest.siege.betray.say": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "6d31aecff1"
   },
   "fr/dlg.quest.siege.betray.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "6d31aecff1"
   },
   "fr/dlg.quest.siege.defend.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "8315b7c7eb"
   },
   "fr/dlg.quest.siege.defend.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "19873d0e4f"
   },
   "fr/dlg.quest.siege.defend.2__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "19873d0e4f"
   },
   "fr/dlg.quest.siege.defend.say": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "4a94d3f9f3"
   },
   "fr/dlg.quest.siege.defend.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-19",
+    "at": "2026-12-05",
     "hash": "4a94d3f9f3"
   },
   "fr/dlg.quest.throne.ask.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "4f1412dc88"
   },
   "fr/dlg.quest.throne.ask.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "80ff509311"
   },
   "fr/dlg.quest.throne.ask.3": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "b4f896a802"
   },
   "fr/dlg.quest.throne.circle.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "a97d674cb0"
   },
   "fr/dlg.quest.throne.circle.1__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "a97d674cb0"
   },
   "fr/dlg.quest.throne.circle.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "f1d772d19c"
   },
   "fr/dlg.quest.throne.circle.2__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "f1d772d19c"
   },
   "fr/dlg.quest.throne.circle.say": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "642b553912"
   },
   "fr/dlg.quest.throne.circle.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-19",
+    "at": "2026-12-05",
     "hash": "642b553912"
   },
   "fr/dlg.quest.throne.claim.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "5f1fe9a469"
   },
   "fr/dlg.quest.throne.claim.1__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "5f1fe9a469"
   },
   "fr/dlg.quest.throne.claim.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "8eb5310ebe"
   },
   "fr/dlg.quest.throne.claim.2__f": {
     "engine": "chatterbox",
-    "at": "2026-11-25",
+    "at": "2026-12-05",
     "hash": "8eb5310ebe"
   },
   "fr/dlg.quest.throne.claim.say": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "44422ba62c"
   },
   "fr/dlg.quest.throne.claim.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "44422ba62c"
   },
   "fr/dlg.quest.throne.order.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "71f19860fb"
   },
   "fr/dlg.quest.throne.order.1__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "71f19860fb"
   },
   "fr/dlg.quest.throne.order.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "3fd23ec881"
   },
   "fr/dlg.quest.throne.order.2__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "3fd23ec881"
   },
   "fr/dlg.quest.throne.order.say": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "0e33bba630"
   },
   "fr/dlg.quest.throne.order.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "0e33bba630"
   },
   "fr/dlg.quest.throne.shatter.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "6bc03e8c27"
   },
   "fr/dlg.quest.throne.shatter.1__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "6bc03e8c27"
   },
   "fr/dlg.quest.throne.shatter.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "dee74a3ac8"
   },
   "fr/dlg.quest.throne.shatter.2__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "dee74a3ac8"
   },
   "fr/dlg.quest.throne.shatter.say": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "3c581a5b14"
   },
   "fr/dlg.quest.throne.shatter.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "3c581a5b14"
   },
   "fr/dlg.quest.throne.syndicate.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "33197d4120"
   },
   "fr/dlg.quest.throne.syndicate.1__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "33197d4120"
   },
   "fr/dlg.quest.throne.syndicate.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "7f59df9e78"
   },
   "fr/dlg.quest.throne.syndicate.2__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "7f59df9e78"
   },
   "fr/dlg.quest.throne.syndicate.say": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "b2b910dce5"
   },
   "fr/dlg.quest.throne.syndicate.say__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "b2b910dce5"
   },
   "fr/dlg.sbAlchemist.again.1": {
@@ -22016,7 +22026,7 @@
   },
   "fr/dlg.sbMasterAether.plains.1": {
     "engine": "chatterbox",
-    "at": "2026-11-11",
+    "at": "2026-12-05",
     "hash": "6c9436da21"
   },
   "fr/dlg.sbMasterAether.ready.able.1": {
@@ -23051,57 +23061,57 @@
   },
   "fr/dlg.scoutWren.again.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "740836287b"
   },
   "fr/dlg.scoutWren.bye.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "0d491a692a"
   },
   "fr/dlg.scoutWren.hello.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "120a29ded7"
   },
   "fr/dlg.scoutWren.hello.2": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "8428cb9029"
   },
   "fr/dlg.scoutWren.rumor.hollows.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "fd7efc6364"
   },
   "fr/dlg.scoutWren.rumor.outskirts.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "6483ed5841"
   },
   "fr/dlg.scoutWren.rumor.plains.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "82f2ee3a66"
   },
   "fr/dlg.scoutWren.rumor.siege.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "19aceb397a"
   },
   "fr/dlg.scoutWren.rumor.woods.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "ac7fd93af2"
   },
   "fr/dlg.scoutWren.sealed.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "71b03660fe"
   },
   "fr/dlg.scoutWren.who.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "9ebdc50a16"
   },
   "fr/dlg.sfGeo.again.1": {
@@ -23216,27 +23226,27 @@
   },
   "fr/dlg.sfShadowRoad.again.1": {
     "engine": "chatterbox",
-    "at": "2026-10-21",
+    "at": "2026-12-05",
     "hash": "4e839d1da4"
   },
   "fr/dlg.sfShadowRoad.bye.1": {
     "engine": "chatterbox",
-    "at": "2026-10-21",
+    "at": "2026-12-05",
     "hash": "8eb4e6d7de"
   },
   "fr/dlg.sfShadowRoad.hello.1": {
     "engine": "chatterbox",
-    "at": "2026-10-21",
+    "at": "2026-12-05",
     "hash": "3e03a107bd"
   },
   "fr/dlg.sfShadowRoad.train.1": {
     "engine": "chatterbox",
-    "at": "2026-10-21",
+    "at": "2026-12-05",
     "hash": "20fe980211"
   },
   "fr/dlg.sfShadowRoad.trainBack.1": {
     "engine": "chatterbox",
-    "at": "2026-10-21",
+    "at": "2026-12-05",
     "hash": "66be49008d"
   },
   "fr/dlg.smalltalkIronhold.beard.1": {
@@ -23566,112 +23576,112 @@
   },
   "fr/dlg.story.forge.back.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "056046583e"
   },
   "fr/dlg.story.forge.back.2": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "31cf166067"
   },
   "fr/dlg.story.ghost.key.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "2aa8fe21d9"
   },
   "fr/dlg.story.ghost.key.2": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "08f5eba6a4"
   },
   "fr/dlg.story.herbs.scale.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "89b9ef4c2d"
   },
   "fr/dlg.story.herbs.scale.2": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "8ad44d38be"
   },
   "fr/dlg.story.oracle.lens.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "4a4f17c830"
   },
   "fr/dlg.story.oracle.lens.2": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "a24e7bd213"
   },
   "fr/dlg.story.priest.lens.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "c18f721525"
   },
   "fr/dlg.story.priest.lens.2": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "9aebb51f86"
   },
   "fr/dlg.story.rift.scream.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "bfbb59fa7b"
   },
   "fr/dlg.story.rift.scream.2": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "73a2c019f2"
   },
   "fr/dlg.story.rift.scream.3": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "9ceb16a984"
   },
   "fr/dlg.story.sealed.ajar.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "f119d9c657"
   },
   "fr/dlg.story.sealed.ajar.2": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "703300cfe5"
   },
   "fr/dlg.story.sealed.sealed.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "e93f77aea2"
   },
   "fr/dlg.story.sealed.sealed.2": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "f3f30b1481"
   },
   "fr/dlg.story.syndicate.key.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "b28de52b77"
   },
   "fr/dlg.story.syndicate.key.2": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "34f6cfc0d5"
   },
   "fr/dlg.story.wren.found.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "d9f6c43ddf"
   },
   "fr/dlg.story.wren.found.2": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "98a4495886"
   },
   "fr/dlg.story.wren.found.3": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "0fa3615076"
   },
   "fr/dlg.sunfordCups.again.1": {
@@ -23951,12 +23961,12 @@
   },
   "fr/dlg.syndicateBoss.hello.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "6a8d652d1e"
   },
   "fr/dlg.syndicateBoss.hello.2": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "72105da90d"
   },
   "fr/dlg.syndicateBoss.order.1": {
@@ -24620,33 +24630,33 @@
     "hash": "d4a32a81d5"
   },
   "fr/dlg.weaponyLandfill.again.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "0974c1a92c"
   },
   "fr/dlg.weaponyLandfill.bye.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "00c0604992"
   },
   "fr/dlg.weaponyLandfill.hello.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "979a26e554"
   },
   "fr/dlg.weaponyLandfill.hello.2": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "3fa9cd127f"
   },
   "fr/dlg.weaponyLandfill.shopBack.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "6fca3dca59"
   },
   "fr/dlg.weaponyLandfill.trade.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "18521de6a1"
   },
   "fr/dlg.windDisciple.again.1": {
@@ -24691,32 +24701,32 @@
   },
   "fr/ending.circle.text": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "710efb2fc9"
   },
   "fr/ending.circle.text__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "710efb2fc9"
   },
   "fr/ending.free.text": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "50b6fbec9b"
   },
   "fr/ending.free.text__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "50b6fbec9b"
   },
   "fr/ending.more": {
     "engine": "chatterbox",
-    "at": "2026-10-25",
+    "at": "2026-12-05",
     "hash": "c6cd7d34cf"
   },
   "fr/ending.more__f": {
     "engine": "chatterbox",
-    "at": "2026-10-25",
+    "at": "2026-12-05",
     "hash": "c6cd7d34cf"
   },
   "fr/ending.note.coreCircle": {
@@ -24806,32 +24816,32 @@
   },
   "fr/ending.order.text": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "d1cba9f101"
   },
   "fr/ending.order.text__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "d1cba9f101"
   },
   "fr/ending.syndicate.text": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "b531983ab5"
   },
   "fr/ending.syndicate.text__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "b531983ab5"
   },
   "fr/ending.unbound.text": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "f80ebbdf62"
   },
   "fr/ending.unbound.text__f": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "f80ebbdf62"
   },
   "ja/dlg.bark.archDemon.dive.1": {
@@ -24850,8 +24860,8 @@
     "hash": "0cde76ef61"
   },
   "ja/dlg.bark.caravanGuard.raiders.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "12273f0382"
   },
   "ja/dlg.bark.centaurWarchief.death.1": {
@@ -25295,28 +25305,28 @@
     "hash": "4128ec5ea0"
   },
   "ja/dlg.bark.trainerAegis.fear.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "8d4bf39bf1"
   },
   "ja/dlg.bark.trainerAegis.freed.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "429ec1cc75"
   },
   "ja/dlg.bark.trainerAegis.learn.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "32f861e9fc"
   },
   "ja/dlg.bark.trainerAegis.leave.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "ed86990fea"
   },
   "ja/dlg.bark.trainerAegis.next.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "9af76065a1"
   },
   "ja/dlg.bark.trainerAegis.road.1": {
@@ -25325,18 +25335,18 @@
     "hash": "98ab914b43"
   },
   "ja/dlg.bark.trainerAegis.under.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "366d50c32b"
   },
   "ja/dlg.bark.trainerAegis.wanted.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "15d97e9f96"
   },
   "ja/dlg.bark.trainerAegis.won.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "99ca8c0d39"
   },
   "ja/dlg.bark.trainerPyro.clean.1": {
@@ -25365,13 +25375,13 @@
     "hash": "aa8d841a5b"
   },
   "ja/dlg.bark.woodsTrader.hopOn.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-03",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "01f4d89260"
   },
   "ja/dlg.bark.woodsTrader.thanks.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-03",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "0e67318c74"
   },
   "ja/dlg.captainHale.ending.1": {
@@ -26795,33 +26805,33 @@
     "hash": "f8077d2e6f"
   },
   "ja/dlg.weaponyLandfill.again.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "3cff01dbc2"
   },
   "ja/dlg.weaponyLandfill.bye.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "d6393efa87"
   },
   "ja/dlg.weaponyLandfill.hello.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "bd133d5101"
   },
   "ja/dlg.weaponyLandfill.hello.2": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "531a91090e"
   },
   "ja/dlg.weaponyLandfill.shopBack.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "b0da87a32a"
   },
   "ja/dlg.weaponyLandfill.trade.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "52f7dd7f3c"
   },
   "ja/ending.circle.text": {
@@ -26900,8 +26910,8 @@
     "hash": "404240055b"
   },
   "pt/dlg.bark.caravanGuard.raiders.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "1830b2055f"
   },
   "pt/dlg.bark.centaurWarchief.death.1": {
@@ -27345,28 +27355,28 @@
     "hash": "15aa4f244b"
   },
   "pt/dlg.bark.trainerAegis.fear.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "a5b6577266"
   },
   "pt/dlg.bark.trainerAegis.freed.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "a87246847b"
   },
   "pt/dlg.bark.trainerAegis.learn.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "54ef725dd1"
   },
   "pt/dlg.bark.trainerAegis.leave.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "56066f0e9a"
   },
   "pt/dlg.bark.trainerAegis.next.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "7701db82ee"
   },
   "pt/dlg.bark.trainerAegis.road.1": {
@@ -27375,18 +27385,18 @@
     "hash": "9caf72a2e3"
   },
   "pt/dlg.bark.trainerAegis.under.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "e44a0a1f5d"
   },
   "pt/dlg.bark.trainerAegis.wanted.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "bdb5421212"
   },
   "pt/dlg.bark.trainerAegis.won.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "760d653060"
   },
   "pt/dlg.bark.trainerPyro.clean.1": {
@@ -27415,13 +27425,13 @@
     "hash": "b034461bed"
   },
   "pt/dlg.bark.woodsTrader.hopOn.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-03",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "d6f3a0f880"
   },
   "pt/dlg.bark.woodsTrader.thanks.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-03",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "001b593157"
   },
   "pt/dlg.captainHale.ending.1": {
@@ -28830,33 +28840,33 @@
     "hash": "adc4d34617"
   },
   "pt/dlg.weaponyLandfill.again.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "98ce4cd99a"
   },
   "pt/dlg.weaponyLandfill.bye.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "ec8819d0cc"
   },
   "pt/dlg.weaponyLandfill.hello.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "2bb7bef2ce"
   },
   "pt/dlg.weaponyLandfill.hello.2": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "c1aad9f844"
   },
   "pt/dlg.weaponyLandfill.shopBack.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "7f0daa61d0"
   },
   "pt/dlg.weaponyLandfill.trade.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "78aa735752"
   },
   "pt/ending.circle.text": {
@@ -28935,8 +28945,8 @@
     "hash": "04855dad97"
   },
   "ru/dlg.bark.caravanGuard.raiders.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "6a7c1285a1"
   },
   "ru/dlg.bark.centaurWarchief.death.1": {
@@ -29380,28 +29390,28 @@
     "hash": "2da6ebc6e2"
   },
   "ru/dlg.bark.trainerAegis.fear.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "c918db2c32"
   },
   "ru/dlg.bark.trainerAegis.freed.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "e56fcef27f"
   },
   "ru/dlg.bark.trainerAegis.learn.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "0a0445b007"
   },
   "ru/dlg.bark.trainerAegis.leave.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "604fa403b9"
   },
   "ru/dlg.bark.trainerAegis.next.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "51f1d1db54"
   },
   "ru/dlg.bark.trainerAegis.road.1": {
@@ -29410,18 +29420,18 @@
     "hash": "c277836bc2"
   },
   "ru/dlg.bark.trainerAegis.under.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "a02ea7daa1"
   },
   "ru/dlg.bark.trainerAegis.wanted.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "adad19175c"
   },
   "ru/dlg.bark.trainerAegis.won.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "05b195eff4"
   },
   "ru/dlg.bark.trainerPyro.clean.1": {
@@ -29450,13 +29460,13 @@
     "hash": "472b29b174"
   },
   "ru/dlg.bark.woodsTrader.hopOn.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-03",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "40e1ae4166"
   },
   "ru/dlg.bark.woodsTrader.thanks.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-03",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "ae5906064b"
   },
   "ru/dlg.captainHale.ending.1": {
@@ -30865,13 +30875,13 @@
     "hash": "f81d35211b"
   },
   "ru/dlg.weaponyLandfill.again.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "9fcad5cd95"
   },
   "ru/dlg.weaponyLandfill.bye.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "ecda5bc536"
   },
   "ru/dlg.weaponyLandfill.hello.1": {
@@ -30880,18 +30890,18 @@
     "hash": "c3d1d4d1e6"
   },
   "ru/dlg.weaponyLandfill.hello.2": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "0fd1c624b7"
   },
   "ru/dlg.weaponyLandfill.shopBack.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "94f236ee85"
   },
   "ru/dlg.weaponyLandfill.trade.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "6402e63bcc"
   },
   "ru/ending.circle.text": {
@@ -30970,8 +30980,8 @@
     "hash": "9a85b43250"
   },
   "zh/dlg.bark.caravanGuard.raiders.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "a042efddcf"
   },
   "zh/dlg.bark.centaurWarchief.death.1": {
@@ -31415,28 +31425,28 @@
     "hash": "abf30ec33b"
   },
   "zh/dlg.bark.trainerAegis.fear.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "6aa25baa6a"
   },
   "zh/dlg.bark.trainerAegis.freed.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "b67d53533b"
   },
   "zh/dlg.bark.trainerAegis.learn.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "7e838786ae"
   },
   "zh/dlg.bark.trainerAegis.leave.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "ef0ebd341c"
   },
   "zh/dlg.bark.trainerAegis.next.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "af07cd1f8e"
   },
   "zh/dlg.bark.trainerAegis.road.1": {
@@ -31445,18 +31455,18 @@
     "hash": "c94385974c"
   },
   "zh/dlg.bark.trainerAegis.under.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "f7a1b76417"
   },
   "zh/dlg.bark.trainerAegis.wanted.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "f41819d1a7"
   },
   "zh/dlg.bark.trainerAegis.won.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "cd80f0d46d"
   },
   "zh/dlg.bark.trainerPyro.clean.1": {
@@ -31485,13 +31495,13 @@
     "hash": "d39728efaf"
   },
   "zh/dlg.bark.woodsTrader.hopOn.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-03",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "b325217042"
   },
   "zh/dlg.bark.woodsTrader.thanks.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-03",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "af2dd272f5"
   },
   "zh/dlg.captainHale.ending.1": {
@@ -32915,33 +32925,33 @@
     "hash": "2ab928d9c5"
   },
   "zh/dlg.weaponyLandfill.again.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "4e7cf18987"
   },
   "zh/dlg.weaponyLandfill.bye.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "39b8c3beb5"
   },
   "zh/dlg.weaponyLandfill.hello.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "5a9124e013"
   },
   "zh/dlg.weaponyLandfill.hello.2": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "1bd1ab2153"
   },
   "zh/dlg.weaponyLandfill.shopBack.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "2fea0d992c"
   },
   "zh/dlg.weaponyLandfill.trade.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "9fac263175"
   },
   "zh/ending.circle.text": {
