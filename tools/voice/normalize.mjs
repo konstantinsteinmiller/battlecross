@@ -45,6 +45,21 @@ const smallWords = (n, lang) => {
   return n % 10 ? `${tens[Math.floor(n / 10)]}${lang === 'pt' ? ' e ' : ' '}${ones[n % 10]}` : tens[Math.floor(n / 10)]
 }
 
+const ES_HUNDREDS = ['', 'ciento', 'doscientos', 'trescientos', 'cuatrocientos', 'quinientos', 'seiscientos', 'setecientos', 'ochocientos', 'novecientos']
+const PT_HUNDREDS = ['', 'cento', 'duzentos', 'trezentos', 'quatrocentos', 'quinhentos', 'seiscentos', 'setecentos', 'oitocentos', 'novecentos']
+const RU_HUNDREDS = ['', 'сто', 'двести', 'триста', 'четыреста', 'пятьсот', 'шестьсот', 'семьсот', 'восемьсот', 'девятьсот']
+
+/** 100–999 for fr/es/pt/ru: Whisper writes "300 ans" where the line says "trois cents ans". */
+const hundredWords = (n, lang) => {
+  const h = Math.floor(n / 100)
+  const r = n % 100
+  const rest = r ? smallWords(r, lang) : ''
+  if (lang === 'fr') return h === 1 ? `cent${r ? ` ${rest}` : ''}` : `${FR_ONES[h]} cent${r ? ` ${rest}` : 's'}`
+  if (lang === 'es') return n === 100 ? 'cien' : `${ES_HUNDREDS[h]}${r ? ` ${rest}` : ''}`
+  if (lang === 'pt') return n === 100 ? 'cem' : `${PT_HUNDREDS[h]}${r ? ` e ${rest}` : ''}`
+  return `${RU_HUNDREDS[h]}${r ? ` ${rest}` : ''}`
+}
+
 /** 0–999 in kanji numerals (Chinese and Japanese read them the same way). */
 const cjkWords = (n) => {
   if (n < 10) return CJK_DIGITS[n]
@@ -56,7 +71,7 @@ const cjkWords = (n) => {
 export const numberWords = (n, lang) => {
   if (!Number.isInteger(n) || n < 0 || n > 999) return String(n)
   if (lang === 'zh' || lang === 'ja') return cjkWords(n)
-  if (['fr', 'es', 'pt', 'ru'].includes(lang)) return n < 100 ? smallWords(n, lang) : String(n)
+  if (['fr', 'es', 'pt', 'ru'].includes(lang)) return n < 100 ? smallWords(n, lang) : hundredWords(n, lang)
   if (lang === 'de') {
     if (n < 20) return DE_ONES[n]
     if (n < 100) {

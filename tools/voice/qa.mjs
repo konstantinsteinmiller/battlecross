@@ -89,7 +89,11 @@ const NAMES = [
   // British spellings Whisper writes the American way, and a word it hears as its homophone.
   [/^draft$/, 'draught'],
   [/^plows$/, 'ploughs'],
-  [/^planes$/, 'plains']]
+  [/^planes$/, 'plains'],
+  // Oakhaven in French: Whisper writes Okaven, Oukeven, Okeven, Kaven, Khaven, Ogaven (2026-12-05).
+  [/^(o|ou|oa)?[kg]h?[ae]v[ae]n$/, 'oakhaven'],
+  // "Вепони" (Weapony) in Russian, said with the English W of his voice: Whisper writes Бипани, Бипони.
+  [/^[бв][иеэ]п[оа]ни$/, 'вепони']]
 /** The same, for what spans an apostrophe (words split there): applied to the whole read first. */
 const HEARD = [
   [/\bplane's\b/gi, 'plains']]

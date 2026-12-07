@@ -19256,7 +19256,7 @@
   },
   "fr/dlg.captainHale.saved.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "de4f8be609"
   },
   "fr/dlg.captainHale.siege.1": {
@@ -19476,7 +19476,7 @@
   },
   "fr/dlg.exiledSovereign.hello.1": {
     "engine": "chatterbox",
-    "at": "2026-10-18",
+    "at": "2026-12-05",
     "hash": "1bdcc4731f"
   },
   "fr/dlg.exiledSovereign.hello.2": {
@@ -19666,7 +19666,7 @@
   },
   "fr/dlg.fortHale.rumor.centaurs.1": {
     "engine": "chatterbox",
-    "at": "2026-10-20",
+    "at": "2026-12-05",
     "hash": "a8dfa4e4f6"
   },
   "fr/dlg.fortHale.rumor.road.1": {
@@ -20876,7 +20876,7 @@
   },
   "fr/dlg.plainsMiner.ore.1": {
     "engine": "chatterbox",
-    "at": "2026-11-04",
+    "at": "2026-12-05",
     "hash": "a3088de4bc"
   },
   "fr/dlg.plainsMiner.sellBack.1": {
@@ -30885,8 +30885,8 @@
     "hash": "ecda5bc536"
   },
   "ru/dlg.weaponyLandfill.hello.1": {
-    "engine": "elevenlabs",
-    "at": "2026-12-02",
+    "engine": "chatterbox",
+    "at": "2026-12-05",
     "hash": "c3d1d4d1e6"
   },
   "ru/dlg.weaponyLandfill.hello.2": {

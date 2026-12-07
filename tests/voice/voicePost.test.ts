@@ -122,6 +122,12 @@ describe('automatic QA', () => {
     expect(judge({ ...good, text: 'Mana draught. Tastes like old coins, but it works.', heard: 'Mana draft. Tastes like old coins, but it works.' }, 4).ok).toBe(true)
     expect(judge({ ...good, text: 'Nobody\'s taken the plains road in a week.', heard: 'Nobody\'s taken the plane\'s road in a week.' }, 4).ok).toBe(true)
     expect(judge({ ...good, text: 'Horseshoes, ploughs, the odd sword.', heard: 'Horseshoes, plows, the odd sword.' }, 4).ok).toBe(true)
+    // Oakhaven and Вепони as Whisper spells them; numbers past 99 as words in French.
+    const fr = { ...good, lang: 'fr', seconds: 5 }
+    expect(judge({ ...fr, text: "Des centaures aux Abords d'Oakhaven. Brise leur horde avant qu'elle nous atteigne.", heard: "Des centaures aux abords d'Oukeven brisent leur horde avant qu'elles nous atteignent." }, 6).ok).toBe(true)
+    expect(judge({ ...fr, text: 'La porte a tenu. Trois cents ans, et un de plus. Je te dois ça.', heard: 'La porte a tenu. 300 ans et un de plus. Je te dois ça.' }, 6).ok).toBe(true)
+    expect(judge({ ...good, lang: 'ru', seconds: 5, text: 'О, привет! Вепони Лэндфилл, лучший старьёвщик в округе.', heard: 'О, привет! Бипани Лэндфилл – лучший старьёвщик в округе.' }, 6).ok).toBe(true)
+    expect(judge({ ...fr, text: "Des centaures aux Abords d'Oakhaven.", heard: 'Des centaures aux abords des cavernes.' }, 6).ok).toBe(false)
     // Short lines (≤ 3 words) may lose one word to Whisper.
     expect(judge({ ...good, text: 'Any good?', heard: 'Any could?' }, 3).ok).toBe(true)
     expect(judge({ ...good, seconds: 4.2 }, 3)).toMatchObject({ ok: true, warnings: [expect.stringMatching(/long/)] })

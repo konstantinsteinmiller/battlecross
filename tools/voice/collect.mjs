@@ -31,6 +31,9 @@ const SAY = {
   'ja/dlg.bark.caravanGuard.raiders.1': '[gasping, weak] とうぞくが… [coughs] [whispers] きたへ…',
   'pt/dlg.bark.caravanGuard.raiders.1': '[gasping, weak] Saqueadores… [coughs] [whispers] ao norte…',
   'zh/dlg.bark.caravanGuard.raiders.1': '[gasping, weak] 强盗…… [whispers] 往北……',
+  // The Sovereign said "C'est toi. C'est toi…" in every take; the miner's gruff voice garbled "Du minerai" in every take until "Ah," warmed it up (2026-12-05).
+  'fr/dlg.exiledSovereign.hello.1': 'Toi… … C\'est toi qui as ouvert ma porte.',
+  'fr/dlg.plainsMiner.ore.1': 'Ah, du minerai ? Montrez. Je paie un prix honnête, à la pépite.',
   // Weapony Landfill (#256): the voice read 四割引き as "watashi…", 盾 as 花, 値切り as 朝霧; kana where it stumbled.
   'ja/dlg.weaponyLandfill.hello.2': 'あつかうのは、まほうの武器だけ。戦いかたごとにひとつずつ、それと、たてがひとつ。ぜんぶ、よんわりびきだ！',
   'ja/dlg.weaponyLandfill.again.1': 'また来たのか？まだ、よんわりびき。まだ、ぜんぶ魔法の品だ。',
