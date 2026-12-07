@@ -470,6 +470,8 @@ export default {
     sealed: 'Încă {n} se deblochează după regele demon',
     met: 'Școli întâlnite: {n}/{total}',
     pick: {
+      'buyTitle': "Învață o abilitate nouă",
+      'buyLead': "Fiecare maestru luptă în stilul lui. Prada ta ajunge pentru toate trei.",
       title: "Alege o lecție gratuită",
       lead: 'Este gratuită. Fiecare dintre acești profesori are alt stil, iar mai târziu poți învăța de la toți.',
       learn: 'Învaț-o gratis',
@@ -536,7 +538,13 @@ export default {
     open: 'Slot gol',
     over: 'Mai bun decât {item}'
   },
+  'kingCall': {
+    'lead': "Jefuitorii lui atacă orașul întruna. Îl vei înfrunta?",
+    'stay': "Rămâi în oraș"
+  },
   arenaUnlock: {
+    'onTitle': "Drumul e deschis!",
+    'onBody': "Povestea ta continuă pe drumul din față.",
     title: "Două drumuri sunt deschise!",
     body: "Urmează povestea în pădure sau pune-ți abilitatea la încercare împotriva hoardelor de monștri în arenă.",
     go: 'Către Colosseum',
@@ -544,6 +552,7 @@ export default {
   },
 
   goal: {
+    'chest': "Deschide cufărul",
     'smith': "Vizitează-l pe {who} pentru echipament mai bun",
     'king': "Învinge-l pe Regele Goblin",
     camp: { hollows: "Învinge următoarea tabără de goblini", any: "Învinge următoarea tabără inamică" },
@@ -551,7 +560,7 @@ export default {
     clear: 'Curăță {place}',
     boss: 'Învinge: {foe}',
     find: 'Găsește prizonierii',
-    accompany: "Părăsește zona ca să-i însoțești pe învățători în oraș.",
+    accompany: "Însoțește-i pe învățători în oraș.",
     choice: 'Mergi la Mara în Sunford sau învinge-l pe Regele Goblin în Văgăunile Goblinilor.',
     rescue: 'Salvează prizonierii',
     exit: "Părăsește zona",

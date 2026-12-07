@@ -471,6 +471,8 @@ export default {
     sealed: 'Mais {n} se desbloqueiam depois do rei demônio',
     met: 'Escolas conhecidas: {n}/{total}',
     pick: {
+      'buyTitle': "Aprenda uma nova habilidade",
+      'buyLead': "Cada mestre luta do seu jeito. Seu saque dá para aprender as três.",
       title: "Escolha uma lição grátis",
       lead: 'É grátis. Cada um desses mestres tem um estilo diferente e você poderá aprender com todos depois.',
       learn: 'Aprender de graça',
@@ -537,7 +539,13 @@ export default {
     open: 'Espaço vazio',
     over: 'Melhor que {item}'
   },
+  'kingCall': {
+    'lead': "Os saqueadores dele não param de atacar a cidade. Você vai enfrentá-lo?",
+    'stay': "Ficar na cidade"
+  },
   arenaUnlock: {
+    'onTitle': "O caminho está aberto!",
+    'onBody': "Sua história continua pela estrada.",
     title: "Dois caminhos se abrem!",
     body: "Siga a história até a floresta ou teste sua habilidade contra hordas de monstros na arena.",
     go: 'Ao Coliseu',
@@ -545,6 +553,7 @@ export default {
   },
 
   goal: {
+    'chest': "Abra o baú",
     'smith': "Visite {who} para equipamento melhor",
     'king': "Derrote o Rei Goblin",
     camp: { hollows: "Vença o próximo acampamento goblin", any: "Vença o próximo acampamento inimigo" },
@@ -552,7 +561,7 @@ export default {
     clear: 'Limpe {place}',
     boss: 'Derrote {foe}',
     find: 'Encontre os prisioneiros',
-    accompany: "Saia da área para acompanhar os mestres até a cidade.",
+    accompany: "Acompanhe os mestres até a cidade.",
     choice: 'Vá até a Mara em Sunford ou derrote o Rei Goblin nas Grutas dos Goblins.',
     rescue: 'Resgate os prisioneiros',
     exit: "Saia da área",

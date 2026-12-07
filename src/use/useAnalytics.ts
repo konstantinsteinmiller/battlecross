@@ -70,6 +70,8 @@ export type AnalyticsEvent =
   /** A beat of the story's first scenes, and the loader's end (#Event-Analysis). */
   | 'step'
   | 'loaded'
+  /** A new or a returning player, once per session (#Event-Analysis round 2). */
+  | 'player'
 
 export type AnalyticsValue = string | number | boolean
 export type AnalyticsProps = Record<string, AnalyticsValue | undefined>

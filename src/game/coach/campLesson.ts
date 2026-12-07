@@ -1,5 +1,5 @@
-import { skillsOf } from '../data/skills'
-import { CAMP_GIFT_TIP, learnBlock, profile } from '../state/profile'
+import { CLASSES, skillsOf, type ClassId, type SkillDef } from '../data/skills'
+import { CAMP_GIFT_TIP, learnBlock, learnSkill, profile, saveProfile, skillCost } from '../state/profile'
 import { CAMP_LEAVE, CAMP_LESSONS, CAMP_NUDGE, campPending } from '../sim/camp'
 import type { Sim } from '../sim/world'
 import type { Unit } from '../sim/types'
@@ -20,6 +20,39 @@ import type { Unit } from '../sim/types'
 /** Could a rescued teacher teach this hero a skill now (gold aside: the first lesson is free)? */
 export const campHasLesson = (): boolean =>
   CAMP_LESSONS.some(t => skillsOf(t.cls).some(s => { const b = learnBlock(s.id); return b === '' || b === 'gold' }))
+
+/** One card per rescued teacher (#181): the first skill of their school this hero can take now; a school he already has the first skill
+ *  of still shows it, marked (`can` false), so the three styles are all seen. */
+export interface CampCard { cls: ClassId; skill: SkillDef; color: string; can: boolean; npc: string }
+export const campCards = (): CampCard[] => {
+  const out: CampCard[] = []
+  for (const tch of CAMP_LESSONS) {
+    const list = skillsOf(tch.cls)
+    const open = list.find(q => { const b = learnBlock(q.id); return b === '' || b === 'gold' })
+    const s = open ?? list[0]
+    if (s) out.push({ cls: tch.cls, skill: s, color: CLASSES[tch.cls].color, can: !!open, npc: tch.npc })
+  }
+  return out
+}
+
+/** What the cards' lessons cost together (owner's batch of 2026-12-05: the hero has the coins for all three when they come up). */
+export const campCardsCost = (): number => {
+  const costs = campCards().filter(c => c.can).map(c => skillCost(c.skill.id))
+  const sum = costs.reduce((n, c) => n + c, 0)
+  // The first lesson is on the teachers (the knight says so): the worst case is the cheapest taken free, the other two paid.
+  return profile.tips[CAMP_GIFT_TIP] || !costs.length ? sum : sum - Math.min(...costs)
+}
+
+/**
+ * Learn a card's lesson straight from the cards (owner's batch of 2026-12-05: no walk to the teacher). The first one learned there is
+ * the camp's lesson taken: the knight's last words and the bounty follow.
+ */
+export const learnFromCard = (id: string): boolean => {
+  if (!learnSkill(id)) return false
+  profile.tips[CAMP_GIFT_TIP] = true
+  saveProfile()
+  return true
+}
 
 /** The teachers are out and the free lesson is not taken yet. */
 export const campLessonPending = (sim: Sim): boolean =>

@@ -470,6 +470,8 @@ export default {
     sealed: '{n} lagi terbuka setelah raja iblis',
     met: 'Aliran yang ditemui: {n}/{total}',
     pick: {
+      'buyTitle': "Pelajari keahlian baru",
+      'buyLead': "Setiap guru bertarung dengan gayanya sendiri. Jarahanmu cukup untuk mempelajari ketiganya.",
       title: "Pilih pelajaran gratis",
       lead: 'Gratis. Setiap guru ini punya gaya berbeda, dan nanti kamu bisa belajar dari semuanya.',
       learn: 'Pelajari gratis',
@@ -536,7 +538,13 @@ export default {
     open: 'Slot kosong',
     over: 'Lebih baik dari {item}'
   },
+  'kingCall': {
+    'lead': "Para perampoknya terus menyerang kota. Maukah kamu menghadapinya?",
+    'stay': "Tetap di Kota"
+  },
   arenaUnlock: {
+    'onTitle': "Jalan terbuka!",
+    'onBody': "Kisahmu berlanjut di jalan di depan.",
     title: "Dua jalan terbuka!",
     body: "Ikuti cerita ke dalam hutan, atau uji kemampuanmu melawan gerombolan monster di arena.",
     go: 'Ke Colosseum',
@@ -544,6 +552,7 @@ export default {
   },
 
   goal: {
+    'chest': "Buka peti",
     'smith': "Kunjungi {who} untuk perlengkapan lebih baik",
     'king': "Kalahkan Raja Goblin",
     camp: { hollows: "Kalahkan kamp goblin berikutnya", any: "Kalahkan kamp musuh berikutnya" },
@@ -551,7 +560,7 @@ export default {
     clear: 'Bersihkan {place}',
     boss: 'Kalahkan {foe}',
     find: 'Temukan para tawanan',
-    accompany: "Tinggalkan area ini untuk mengantar para guru ke kota.",
+    accompany: "Antar para guru ke kota.",
     choice: 'Temui Mara di Sunford atau kalahkan Raja Goblin di Liang Goblin.',
     rescue: 'Selamatkan para tawanan',
     exit: "Tinggalkan area ini",

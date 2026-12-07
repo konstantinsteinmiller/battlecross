@@ -471,6 +471,8 @@ export default {
     sealed: '{n} més es desbloquegen després del rei dimoni',
     met: 'Escoles conegudes: {n}/{total}',
     pick: {
+      'buyTitle': "Aprèn una habilitat nova",
+      'buyLead': "Cada mestre lluita al seu estil. El teu botí n’hi ha prou per aprendre’n les tres.",
       title: "Tria una lliçó gratuïta",
       lead: 'És gratis. Cadascun d’aquests mestres té un estil diferent i més endavant podràs aprendre de tots.',
       learn: 'Aprèn-la gratis',
@@ -537,7 +539,13 @@ export default {
     open: 'Ranura buida',
     over: 'Supera el teu {item}'
   },
+  'kingCall': {
+    'lead': "Els seus saquejadors no paren d’atacar el poble. T’hi enfrontaràs?",
+    'stay': "Queda’t al poble"
+  },
   arenaUnlock: {
+    'onTitle': "El camí és obert!",
+    'onBody': "La teva història continua pel camí.",
     title: "Dos camins oberts!",
     body: "Segueix la història cap al bosc, o posa a prova la teva destresa contra hordes de monstres a l'arena.",
     go: 'Al Coliseu',
@@ -545,6 +553,7 @@ export default {
   },
 
   goal: {
+    'chest': "Obre el cofre",
     'smith': "Visita {who} per a un equip millor",
     'king': "Derrota el Rei Gòblin",
     camp: { hollows: "Venç el següent campament de gòblins", any: "Venç el següent campament enemic" },
@@ -552,7 +561,7 @@ export default {
     clear: 'Neteja {place}',
     boss: 'Derrota {foe}',
     find: 'Troba els presoners',
-    accompany: "Surt de la zona per acompanyar els mestres a la ciutat.",
+    accompany: "Acompanya els mestres a la ciutat.",
     choice: 'Ves a veure la Mara a Sunford o derrota el Rei Gòblin a les Coves dels Gòblins.',
     rescue: 'Rescata els presoners',
     exit: "Surt de la zona",

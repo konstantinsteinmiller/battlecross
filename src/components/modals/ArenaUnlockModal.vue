@@ -1,22 +1,22 @@
 <template lang="pug">
-  FModal(:model-value="true" :title="t('arenaUnlock.title')" :is-closable="false" surface="parchment" tone="gold")
+  FModal(:model-value="true" :title="t('arenaUnlock.onTitle')" :is-closable="false" surface="parchment" tone="gold")
     div.arena(data-arena-unlock)
       span.arena__icon(aria-hidden="true")
         GameIcon(name="map")
-      p.arena__text {{ t('arenaUnlock.body') }}
+      p.arena__text {{ t('arenaUnlock.onBody') }}
     template(#footer)
-      //- Both ways on stack under the text: no scrolling on a short landscape phone.
+      //- One way on (owner's batch of 2026-12-05: the Colosseum is not offered here; it stays open on the map).
       div.arena__ways
         FButton(:label="t('arenaUnlock.woods')" type="success" size="md" icon="forward" attention data-arena-woods @click="closeArenaUnlock('woods')")
-        FButton(:label="t('arenaUnlock.go')" type="secondary" size="md" icon="trophy" data-arena-go @click="closeArenaUnlock('arena')")
 </template>
 
 <script setup lang="ts">
 /**
- * "Colosseum unlocked" (roadmap #201): shown once, right after the Goblin
- * King's decision (`flow.afterVisit`), with the world map's icon, one short
- * line and two ways on: the colosseum, or straight into the Whispering Woods
- * (which also counts as Mara's word on the road, so her goal is done).
+ * After the Goblin King (roadmap #201): shown once, right after his decision
+ * (`flow.afterVisit`), with the world map's icon, one short line and the way
+ * on, straight into the Whispering Woods (which also counts as Mara's word on
+ * the road, so her goal is done). The colosseum is no longer offered here
+ * (owner's batch of 2026-12-05): it is open on the map.
  */
 import { useI18n } from 'vue-i18n'
 import FModal from '@/components/molecules/FModal.vue'

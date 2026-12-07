@@ -19,13 +19,16 @@ import type { ClassId } from './data/skills'
 import { campPending, campTarget } from './sim/camp'
 import { kingCagePending, kingCageTarget } from './sim/kingCage'
 import { gateGoal } from './sim/gate'
-import { campLessonPending, nearestTeacher } from './coach/campLesson'
+import { campLessonPending } from './coach/campLesson'
 import { underTarget } from './sim/undercroft'
 import { nextObjective } from './sim/route'
 import { RIDE_R } from './sim/hollowsRide'
 
 /** Metres short of the next camp at which the level's chevrons stop: it is in plain sight there, and its foes are about to wake. */
 const GUIDE_NEAR = 7
+
+/** The first level's first chest, while it is shut. */
+const tutorialChest = (sim: Sim): { x: number; z: number } | null => sim.chests.find(c => c.role === 'tutorial' && c.state === 'closed') ?? null
 
 /**
  * ─── The wordless coach ──────────────────────────────────────────────────────
@@ -153,6 +156,8 @@ export const hintGeo: Record<LessonId, HintGeo> = {
  *  empty list (a lesson just retired must leave the screen). */
 const STALE = '\u0000'
 
+/** Metres from the way out's light at which its chevrons stop (the light itself is the mark from there). */
+const EXIT_NEAR = 2.4
 /** Metres from the training dummy at which the walk lesson hands over to the hit. */
 const DUMMY_NEAR = 2.7
 
@@ -281,9 +286,12 @@ class Coach {
       const to = kingCageTarget(sim)
       if (to) { findWay(sim, u, to, dt); hintPath.lead = wayWorld.length > 0 }
     } else if (u.alive && sim.ended === 'victory' && !sim.leaving && campLessonPending(sim)) {
-      // The teachers are out: the chevrons lead to the nearest, to learn their free lesson (#180).
-      const t = nearestTeacher(sim, u.x, u.z)
-      if (t && Math.hypot(t.x - u.x, t.z - u.z) > 3) { findWay(sim, u, t, dt); hintPath.lead = wayWorld.length > 0 }
+      // The teachers are out: their three cards come up by themselves (owner's batch of 2026-12-05), no walk to one of them.
+    } else if (u.alive && sim.ended === 'victory' && !sim.leaving && sim.exitLight && host.setup.kind === 'zone' && host.setup.tutorial &&
+      (onboard.goal?.id === 'exit' || onboard.goal?.id === 'accompany')) {
+      // The first level is won and its lesson taken (owner, 2026-12-05): the chevrons lead to the way out's light, as the chip says.
+      const e = sim.exitLight
+      if (Math.hypot(e.x - u.x, e.z - u.z) > EXIT_NEAR) { findWay(sim, u, { id: -9, x: e.x, z: e.z }, dt); hintPath.lead = wayWorld.length > 0 }
     } else if (u.alive && sim.under && !sim.ended) {
       // The Undercroft's way (#251): chevrons lead on through the dark, so nobody is left alone in it (the train, the chests, the arena's door).
       const to = underTarget(sim)
@@ -294,7 +302,11 @@ class Coach {
       if (to) { findWay(sim, u, { id: -4, ...to }, dt); hintPath.lead = wayWorld.length > 0 }
       else if (host.setup.kind === 'zone' && host.setup.tutorial && openingBoss(sim)?.awake) {
         // The opening fight's boss is up (#155): it is the whole picture, no chevrons.
-      } else if (host.setup.kind === 'zone' && host.setup.tutorial && dummyOf(sim)) {
+      } else if (host.setup.kind === 'zone' && host.setup.tutorial && onboard.goal?.id === 'chest' && tutorialChest(sim)) {
+        // The stretched first level (owner's batch of 2026-12-05): after the rush, the first chest, then the dummy.
+        const c = tutorialChest(sim)!
+        if (Math.hypot(c.x - u.x, c.z - u.z) > 2.6) { findWay(sim, u, { id: -8, x: c.x, z: c.z }, dt); hintPath.lead = wayWorld.length > 0 }
+      } else if (host.setup.kind === 'zone' && host.setup.tutorial && dummyOf(sim) && onboard.goal?.id === 'dummy') {
         // The first level from its first second (#playtest-weakspots round 2 #6: no chevrons at 0:00): to the training dummy first.
         const dm = dummyOf(sim)!
         if (Math.hypot(dm.x - u.x, dm.z - u.z) > 3) { findWay(sim, u, { id: -7, x: dm.x, z: dm.z }, dt); hintPath.lead = wayWorld.length > 0 }
@@ -383,7 +395,8 @@ class Coach {
       }
     }
     // The first chest seen, in a calm, once the dummy has had its turn.
-    if (!this.learned('chest') && !foe && !dummy && host.setup.kind === 'zone') {
+    // (In the stretched first level the chest comes before the dummy: its tap shows while the chest is the goal.)
+    if (!this.learned('chest') && !foe && (!dummy || onboard.goal?.id === 'chest') && host.setup.kind === 'zone') {
       const c = this.nearChest(sim, u)
       if (c && host.project(c.x, 0.55, c.z, p1)) {
         Object.assign(hintGeo.chest, { x1: p1.x, y1: p1.y, on: true })

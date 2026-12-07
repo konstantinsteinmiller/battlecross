@@ -39,7 +39,13 @@ interface DummyState {
   beat: DummyBeat
   /** Which way the hero began from its post along z (+1: from greater z, so "past" is smaller z). */
   side: 1 | -1
+  /** The first pack stands before it on the road (the stretched first level's rush at the landing, owner's batch of 2026-12-05):
+   *  the beat is walked past when the hero goes on beyond its row (`DUMMY_PAST_M`), not when that pack wakes. */
+  line?: boolean
 }
+
+/** With the first pack before it: this many metres past its row (up toward the trapdoor) and the dummy is skipped. */
+export const DUMMY_PAST_M = 2.5
 
 const states = new WeakMap<Sim, DummyState>()
 
@@ -57,7 +63,10 @@ export const spawnDummy = (sim: Sim, plan: ZonePlan): Unit | null => {
     // It faces the hero's way in, so the painted target is seen.
     s: plainStats({ hp, dmg: 0, speed: 0 }), facing: Math.atan2(plan.start.x - at.x, plan.start.z - at.z)
   })
-  states.set(sim, { id: u.id, x: u.x, z: u.z, paid: false, beat: 'on', side: plan.start.z >= at.z ? 1 : -1 })
+  const side = plan.start.z >= at.z ? 1 : -1
+  const p0 = plan.packs[0]
+  const line = !!p0 && !p0.finale && (p0.z - at.z) * side > 0
+  states.set(sim, { id: u.id, x: u.x, z: u.z, paid: false, beat: 'on', side, ...(line ? { line } : {}) })
   return u
 }
 
@@ -70,6 +79,9 @@ export const heroPastDummy = (sim: Sim): boolean => {
   if (!s) return true
   return (sim.hero.unit.z - s.z) * s.side < 0
 }
+
+/** The first pack stands before the dummy on the road (`DummyState.line`): its lesson comes after that pack. */
+export const dummyAfterPack = (sim: Sim): boolean => !!states.get(sim)?.line
 
 /** The dummy of this visit, while it stands. */
 export const dummyOf = (sim: Sim): Unit | null => {
@@ -98,8 +110,9 @@ export const stepDummy = (sim: Sim): DummyBeat | null => {
     u.vx = u.vz = 0
     u.kx = u.kz = 0
     u.awake = false
-    // Walked past it: the first pack is up, the lesson is moot.
-    if (sim.groups[0]?.awake) { s.beat = 'passed'; return s.beat }
+    // Walked past it: the first pack is up (or, where that pack came first, the hero has gone on beyond it), the lesson is moot.
+    const past = s.line ? (sim.hero.unit.z - s.z) * s.side < -DUMMY_PAST_M || !!sim.groups[1]?.awake : !!sim.groups[0]?.awake
+    if (past) { s.beat = 'passed'; return s.beat }
     return null
   }
   if (!s.paid) {

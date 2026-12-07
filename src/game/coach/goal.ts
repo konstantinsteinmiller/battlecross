@@ -32,7 +32,7 @@ import type { FeatureId } from './state'
 export const MARA_TOLD_FLAG = 'maraWoods'
 
 export type GoalId =
-  | 'dummy' | 'clear' | 'boss' | 'rescue' | 'campLesson' | 'choice' | 'exit' | 'accompany' | 'wave' | 'fight' | 'escort'
+  | 'dummy' | 'chest' | 'clear' | 'boss' | 'rescue' | 'campLesson' | 'choice' | 'exit' | 'accompany' | 'wave' | 'fight' | 'escort'
   | 'trainer' | 'learn' | 'points' | 'leave' | 'travel' | 'decide' | 'explore' | 'mara' | 'smith' | 'king'
 
 export interface Goal {
@@ -71,9 +71,11 @@ export interface ZoneGoalState {
   ended: '' | 'victory' | 'defeat'
   /** The opening dummy still stands, and the pack still sleeps. */
   dummy: boolean
+  /** The stretched first level (owner's batch of 2026-12-05): the first chest by the dummy is still shut, and comes first. */
+  chest?: boolean
   /** After the win in the first visit: the teachers are still caged (#177: freeing them is the goal), or are out and
    *  their free lesson is not taken (#180: learning it is the goal; only then Leave). */
-  camp?: '' | 'cage' | 'lesson'
+  camp?: '' | 'cage' | 'lesson' | 'words'
   /** The first visit's teachers are out of their cage and the free lesson is taken (or none could be): they walk to town with the hero. */
   teachers?: boolean
   /** The road teacher stands waiting after the first pack (#136): she is the goal until he walks on, unless the cage waits. */
@@ -167,9 +169,12 @@ export const nextGoal = (c: GoalCtx): Goal | null => {
   if (c.quest) return { id: 'decide' }
   if (c.screen === 'zone' && c.zone) {
     const z = c.zone
+    // The knight's last words and his bounty are being said (owner's batch of 2026-12-05): no step on the chip until they are.
+    if (z.ended === 'victory' && z.camp === 'words') return null
     if (z.ended === 'victory') return z.camp === 'cage' ? { id: 'rescue' } : z.camp === 'lesson' ? { id: 'campLesson' } : z.teachers ? { id: 'accompany' } : choicePending() ? { id: 'choice' } : { id: 'exit' }
     if (z.ended) return null
     if (z.kind === 'arena') return { id: 'wave', n: Math.max(0, z.wave - 1), of: z.waves }
+    if (z.chest) return { id: 'chest' }
     if (z.dummy) return { id: 'dummy' }
     // The caged teachers come first (playtest of #261): "Talk to a trainer" waits until they are free.
     if (z.mentor && !z.prisoners) return { id: 'trainer' }
@@ -198,7 +203,7 @@ export const nextGoal = (c: GoalCtx): Goal | null => {
 
 /** The lesson a goal's pointer is (tapping the tracker brings it back). */
 export const GOAL_LESSON: Partial<Record<GoalId, FeatureId | 'move'>> = {
-  dummy: 'move', clear: 'move', boss: 'move',
+  dummy: 'move', chest: 'move', clear: 'move', boss: 'move',
   trainer: 'talk', learn: 'learn', points: 'attr', leave: 'exit', travel: 'travel', accompany: 'exit', smith: 'talk'
 }
 

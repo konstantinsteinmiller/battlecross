@@ -20,8 +20,14 @@ export const ALT_SECTIONS = 5
 /** The kinds of the packs along the stretched road, section by section (the finale and the four with the key are the first level's own). */
 export const ALT_PACKS: Readonly<Record<number, readonly string[]>> = {
   1: ['goblin', 'goblin'],
-  3: ['wolf', 'wolfSire', 'wolfPup', 'wolfPup']
+  3: ['wolf', 'wolfSire', 'wolfPup', 'wolfPup', 'wolf', 'wolf', 'wolf']
 }
+/**
+ * The wolf pack is bigger than its fight (owner's batch of 2026-12-05): the last three of it are the drake's. As the pack wakes and is
+ * about to fall on the hero, the drake strafes it and three of the grown wolves burn (`SkyDrake.strafe`); the fight is the four that
+ * were always there (two grown wolves, two pups).
+ */
+export const ALT_DOOMED: Readonly<Record<number, number>> = { 3: 3 }
 
 /** The ambush's section and its raiders (#218). */
 export const ALT_AMBUSH_SECTION = 2

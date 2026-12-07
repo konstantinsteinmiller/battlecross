@@ -10,7 +10,9 @@
       attention
       @click="leave"
     )
-    KeyCap.leave__key(v-if="hud.device === 'mouse'" :code="leaveCode")
+      //- "[L] Leave": the key inside the button, before its word (owner, 2026-12-05: it hung outside, left of the button).
+      KeyCap.leave__key(v-if="hud.device === 'mouse'" :code="leaveCode")
+      | {{ t('level.leave') }}
     //- What this place still holds: a chest and a number, no words. Tapped, it
     //- shows the way to the nearest one (roadmap #79).
     button.leave__left(
@@ -74,8 +76,12 @@ const find = (): void => { input.findChestQueued = true }
   color: var(--bc-ink)
   filter: drop-shadow(0 1px 0 rgba(255, 244, 190, 0.75))
 .leave__key
-  font-size: max(10px, calc(clamp(0.8rem, 2.4vmin, 1.05rem) * var(--hud-s, 1)))
+  // Inside the button's label, a little smaller than its letters, ink on the gold like them.
+  font-size: 0.78em
+  margin-right: 0.4em
+  vertical-align: 0.12em
   color: var(--bc-ink)
+  text-shadow: none
 .leave__left
   position: relative
   appearance: none

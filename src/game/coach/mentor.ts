@@ -49,8 +49,44 @@ const SALT = 0x5ad0e1f7
 
 export type MentorBeat = 'wait' | 'walk' | 'stand'
 
+/**
+ * The stretched first level (owner's batch of 2026-12-05): she comes after the raiders of the trapdoor, not the first pack, and walks
+ * straight up to the hero to offer her skill: in from the top edge of the picture, or the bottom one when he stands by the cart across
+ * the road (it would be in her way from the top). The group whose fall brings her: the ambush's, else the first pack.
+ */
+const cueGroup = (sim: Sim): number => {
+  const k = sim.groups.findIndex(g => !!g.ambush)
+  return k >= 0 ? k : 0
+}
+/** She walks up to the hero (the stretched level) and stops this far short of him, on her side. */
+const BESIDE = 1.7
+/** The hero this near the cart (m): she does not come down past it from the top. */
+const CART_NEAR = 8
+/**
+ * Her ways in to the hero (the stretched level), in the order tried, each with how far out she starts (m). The view sees about
+ * 8 m up the screen from the hero, 7 m to each side and only 4.5 m down: from the top or a side she is seen walking for most of
+ * the way, from the bottom for under a second (owner, 2026-12-05: "Nettle appears out of nowhere, the player does not see her
+ * walking up"). The bottom is the last resort; a way with less than `ENTRY_MIN` of open ground is passed over.
+ */
+const WAYS_IN: ReadonlyArray<{ x: number; z: number; d: number; top?: true }> = [
+  { x: 0, z: -1, d: 10.5, top: true },
+  { x: -0.5, z: -0.87, d: 10.5, top: true },
+  { x: 0.5, z: -0.87, d: 10.5, top: true },
+  { x: -1, z: 0, d: 9.5 },
+  { x: 1, z: 0, d: 9.5 },
+  { x: -0.8, z: -0.6, d: 10 },
+  { x: 0.8, z: -0.6, d: 10 },
+  { x: -0.7, z: 0.7, d: 8 },
+  { x: 0.7, z: 0.7, d: 8 },
+  { x: 0, z: 1, d: 7.5 }
+]
+/** Her card opens this long after she has stopped beside the hero and turned to him (s): seen standing there first. */
+export const MENTOR_OFFER_WAIT_S = 1.2
+
 interface MentorState {
   beat: MentorBeat
+  /** She walks up to the hero himself (`cueGroup` is the ambush's): the way she comes from (a unit vector, hero to her start). */
+  toHero?: { x: number; z: number }
   /** Seconds in the beat (in `wait`: since the pack fell). */
   t: number
   /** Her place. */
@@ -88,6 +124,12 @@ export const mentorResume = (sim: Sim): void => {
   if (s.beat === 'walk') { u.hasGoal = false; u.path.length = 0; setGoal(sim, u, s.x, s.z) }
 }
 
+/** She has walked up to the hero himself (the stretched first level) and stands beside him: her offer is due. */
+export const mentorBeside = (sim: Sim): boolean => {
+  const s = states.get(sim)
+  return !!s && !!s.toHero && s.beat === 'stand'
+}
+
 /** She stands in the scene and the hero has not walked on: the goal is her. */
 export const mentorCue = (sim: Sim): boolean => {
   const s = states.get(sim)
@@ -98,13 +140,15 @@ export const mentorCue = (sim: Sim): boolean => {
  * Where she waits: the place the first pack stood (where its goblins fell),
  * a little further back when the hero happens to stand on it.
  */
-const placeOf = (sim: Sim): { x: number; z: number } | null => {
+const placeOf = (sim: Sim, side?: { x: number; z: number }): { x: number; z: number } | null => {
   const g = sim.groups[0]
   if (!g) return null
   const hero = sim.hero.unit
   let x = g.x
   let z = g.z
-  if (Math.hypot(hero.x - x, hero.z - z) < 1.8) z -= 2
+  // Up to the hero himself: beside him on the side she comes from.
+  if (side) { x = hero.x + side.x * BESIDE; z = hero.z + side.z * BESIDE }
+  else if (Math.hypot(hero.x - x, hero.z - z) < 1.8) z -= 2
   if (isSolidAt(sim.grid, x, z)) {
     const out: [number, number] = [x, z]
     if (!nearestOpen(sim.grid, x, z, out, 5)) return null
@@ -121,12 +165,12 @@ const TILTS = [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9]
  * The far end of her walk: up the screen from her place as far as the ground
  * is open, leaning off straight up only when a wall stands in the way.
  */
-const entryOf = (sim: Sim, x: number, z: number): { x: number; z: number } | null => {
+const entryOf = (sim: Sim, x: number, z: number, from: 1 | -1 = -1): { x: number; z: number } | null => {
   let best: { x: number; z: number } | null = null
   let bestD = 0
   for (const tilt of TILTS) {
     const dx = Math.sin(tilt)
-    const dz = -Math.cos(tilt)
+    const dz = Math.cos(tilt) * from
     let reach = 0
     for (let d = CELL * 0.5; d <= MENTOR_ENTRY; d += CELL * 0.5) {
       if (isSolidAt(sim.grid, x + dx * d, z + dz * d)) break
@@ -137,6 +181,36 @@ const entryOf = (sim: Sim, x: number, z: number): { x: number; z: number } | nul
     if (bestD >= MENTOR_ENTRY - CELL) break
   }
   return bestD >= ENTRY_MIN ? best : null
+}
+
+/** How far open ground runs from (x, z) along (dx, dz), up to `max` (m). */
+const reachAlong = (sim: Sim, x: number, z: number, dx: number, dz: number, max: number): number => {
+  let reach = 0
+  for (let d = CELL * 0.5; d <= max; d += CELL * 0.5) {
+    if (isSolidAt(sim.grid, x + dx * d, z + dz * d)) break
+    reach = d
+  }
+  return reach
+}
+
+/**
+ * Her way in to the hero (the stretched level): the first of `WAYS_IN` with room to walk, from the hero's own place (not from
+ * the top past the cart when he stands by it); null when none has.
+ */
+const wayIn = (sim: Sim): { x: number; z: number; from: { x: number; z: number } } | null => {
+  const hero = sim.hero.unit
+  const cart = sim.cart
+  const byCart = !!cart && !cart.open && Math.hypot(cart.x - hero.x, cart.z - hero.z) < CART_NEAR && cart.z < hero.z
+  for (const w of WAYS_IN) {
+    if (w.top && byCart) continue
+    const l = Math.hypot(w.x, w.z)
+    const dx = w.x / l
+    const dz = w.z / l
+    const reach = reachAlong(sim, hero.x, hero.z, dx, dz, w.d)
+    if (reach < ENTRY_MIN + BESIDE) continue
+    return { x: dx, z: dz, from: { x: hero.x + dx * reach, z: hero.z + dz * reach } }
+  }
+  return null
 }
 
 const puff = (sim: Sim, x: number, z: number): void => {
@@ -175,9 +249,10 @@ export const stepMentor = (sim: Sim, dt: number): MentorBeat | null => {
       if (s.beat === 'walk') setGoal(sim, u, s.x, s.z)
       return s.beat
     }
-    if (!sim.groups[0]?.cleared || sim.ended || !hero.alive) return null
+    const cue = cueGroup(sim)
+    if (!sim.groups[cue]?.cleared || sim.ended || !hero.alive) return null
     // Not before the hero is past the training dummy's line: she comes to a hero who has walked on, not one still at the start.
-    if (!heroPastDummy(sim)) return null
+    if (cue === 0 && !heroPastDummy(sim)) return null
     // A fight on him (a goblin of the rush still up, another pack he has walked into): the quiet starts again after it.
     if (heroInTrouble(sim) || sim.units.some(q => q.rush && q.alive)) { s.t = 0; return null }
     s.t += dt
@@ -186,11 +261,15 @@ export const stepMentor = (sim: Sim, dt: number): MentorBeat | null => {
     // The cut is about to be owed (the cage's first cry is due): it goes first, for a while; then she comes anyway.
     if (s.t >= MENTOR_DELAY && cageCryDue(sim) && s.t < MENTOR_DELAY + MENTOR_CAGE_WAIT) return null
     if (s.t < MENTOR_DELAY) return null
-    const spot = placeOf(sim)
+    // Up to the hero himself after the raiders: in from wherever she is seen walking longest (`WAYS_IN`).
+    const way = cue === 0 ? null : wayIn(sim)
+    const side = way ? { x: way.x, z: way.z } : cue === 0 ? undefined : { x: 0, z: -1 }
+    const spot = placeOf(sim, side)
     if (!spot) return null
     s.x = spot.x
     s.z = spot.z
-    const entry = entryOf(sim, spot.x, spot.z)
+    if (side) s.toHero = side
+    const entry = way ? way.from : side ? null : entryOf(sim, spot.x, spot.z, -1)
     u = arrive(sim, entry ?? spot)
     puff(sim, u.x, u.z)
     s.t = 0
@@ -208,7 +287,8 @@ export const stepMentor = (sim: Sim, dt: number): MentorBeat | null => {
   s.t += dt
   // The hero is in the next fight: the cue steps aside for it, and comes back once that pack is down (#playtest-weakspots #3: walking
   // past her never loses the goal; "Talk to a trainer" stays until she has been spoken to).
-  s.left = !!sim.groups[1]?.awake && !sim.groups[1]?.cleared
+  const next = sim.groups[cueGroup(sim) + 1]
+  s.left = !!next?.awake && !next.cleared
 
   if (s.beat === 'walk') {
     u.anim = 'walk'
@@ -223,6 +303,12 @@ export const stepMentor = (sim: Sim, dt: number): MentorBeat | null => {
       u.pz = z0
       u.vx = (u.x - x0) / dt
       u.vz = (u.z - z0) / dt
+    }
+    // Walking up to the hero: her place follows him (beside him, on her side).
+    if (s.toHero) {
+      const tx = hero.x + s.toHero.x * BESIDE
+      const tz = hero.z + s.toHero.z * BESIDE
+      if (Math.hypot(tx - s.x, tz - s.z) > 0.9 && !isSolidAt(sim.grid, tx, tz)) { s.x = tx; s.z = tz; setGoal(sim, u, s.x, s.z) }
     }
     // Held up (a body in the way, the hero on her place): try the way again,
     // and after too long she is simply there, in a puff, as a teleporter would be.

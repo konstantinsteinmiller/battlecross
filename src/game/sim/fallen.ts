@@ -32,6 +32,9 @@ export const GUARD_KINDS = ['caravanGuard', 'caravanGuardB', 'caravanGuardC'] as
 export const DYING_LINE = 'dlg.bark.caravanGuard.raiders.1'
 /** The hero this close (m) to the dying guard: he speaks. */
 export const DYING_TALK_R = 2.3
+/** By the road up (`FallenPlan.passZ`): his row counts as reached this far (m) short of it, and only within this far of him. */
+export const PASS_AHEAD = 1.2
+export const PASS_HEARD = 12
 /** From his first word to his fall onto his back, seconds (the line is said by then). */
 export const DYING_FALL_AFTER = 4.4
 /** How long the fall takes (the view's), seconds. */
@@ -51,7 +54,12 @@ export type FallenPose = 'spear' | 'dying' | 'slain'
 /** A guard on the road: where he lies, which way his head points (radians, as a unit's facing), how. */
 export interface FallenGuardPlan { x: number; z: number; a: number; pose: FallenPose }
 
-export interface FallenPlan { guards: FallenGuardPlan[] }
+export interface FallenPlan {
+  guards: FallenGuardPlan[]
+  /** The dying guard sits by the road up to the trapdoor (owner's batch of 2026-12-05): the row (z, m) whose crossing on the way up
+   *  says his last words however far to the side the hero walks. */
+  passZ?: number
+}
 
 export interface FallenState {
   /** The dying guard's unit (0: none). */
@@ -62,6 +70,9 @@ export interface FallenState {
   waves: number
   /** Seconds until the next wave. */
   next: number
+  /** The row whose crossing (going up the screen) says his words (`FallenPlan.passZ`), and that the hero has crossed it. */
+  passZ?: number
+  passed?: boolean
 }
 
 // ─── The plan ──────────────────────────────────────────────────────────────
@@ -76,6 +87,8 @@ export interface FallenCtx {
   /** Where the hero lands, and the first chest (with the spot he opens it from). */
   start: { x: number; z: number }
   chest: { x: number; z: number; sx: number; sz: number } | null
+  /** The road on from the dummy's clearing (a) to the trapdoor's (b): the dying guard sits beside it, not by the chest. */
+  corridor?: { a: { x: number; z: number }; b: { x: number; z: number } }
   /** Where the first visit's rune stone stood (#273): the speared guard lies there. */
   stone?: { x: number; z: number }
   /** The road up to the trapdoor's clearing (metres, start first; the last point the hatch), and on from there to the palisade. */
@@ -120,7 +133,29 @@ export const placeFallen = (c: FallenCtx, dresser: Dresser): FallenPlan => {
 
   // The dying guard: up and to the right of the first chest (screen up is -Z), facing the landing spot, so the hero sees him wave.
   // Where the clearing ends right of the chest (a mirrored opening puts the chest by its east wall), up and to the left.
-  if (c.chest) {
+  let passZ: number | undefined
+  if (c.corridor) {
+    // Beside the road, a little past the middle of the way up, on whichever side has room; he faces the road.
+    const { a, b } = c.corridor
+    const len = Math.hypot(b.x - a.x, b.z - a.z) || 1
+    const ux = (b.x - a.x) / len
+    const uz = (b.z - a.z) / len
+    found: for (const t of [0.5, 0.42, 0.58, 0.35, 0.65]) {
+      for (const off of [2.6, 3.2, 2.1, 3.8, 1.7]) {
+        for (const side of [1, -1]) {
+          const x = a.x + ux * len * t - uz * off * side
+          const z = a.z + uz * len * t + ux * off * side
+          if (!fits(x, z, 0.7, false)) continue
+          const rx = a.x + ux * len * t
+          const rz = a.z + uz * len * t
+          add({ x, z, a: Math.atan2(rx - x, rz - z), pose: 'dying' }, 1.4)
+          passZ = z
+          break found
+        }
+      }
+    }
+  }
+  if (c.chest && passZ === undefined) {
     const ci = Math.floor(c.chest.x / CELL)
     const cj = Math.floor(c.chest.z / CELL)
     const right = [[1, -1], [2, -1], [1, -2], [2, -2], [2, 0], [3, -1], [1, 0], [3, -2], [0, -2]] as const
@@ -214,7 +249,7 @@ export const placeFallen = (c: FallenCtx, dresser: Dresser): FallenPlan => {
   along(c.toHatch, 3, toHatch - HATCH_CLEAR, q => (q % 3 === 1 ? 'sack' : q % 2 === 0 ? 'coal' : null))
   // From the hatch to the palisade: sacks only, further apart.
   along(c.toGate, HATCH_CLEAR, lengthOf(c.toGate) - 2, q => (q % 3 === 0 ? 'sack' : null))
-  return { guards }
+  return passZ !== undefined ? { guards, passZ } : { guards }
 }
 
 // ─── The sim ─────────────────────────────────────────────────────────────────
@@ -223,6 +258,7 @@ export const placeFallen = (c: FallenCtx, dresser: Dresser): FallenPlan => {
 export const populateFallen = (sim: Sim, plan: FallenPlan | undefined): void => {
   sim.fallen = null
   if (!plan) return
+  const passZ = plan.passZ
   plan.guards.forEach((g, q) => {
     const u = sim.addUnit({
       kind: GUARD_KINDS[q % GUARD_KINDS.length]!, team: 0, rank: 'npc', level: 1, x: g.x, z: g.z, r: 0.3,
@@ -233,7 +269,7 @@ export const populateFallen = (sim: Sim, plan: FallenPlan | undefined): void => 
     u.rooted = true
     u.variant = g.pose
     u.wounded = { pose: g.pose === 'dying' ? 'sit' : 'prone', t: 0, wave: -1, talk: -1 }
-    if (g.pose === 'dying') sim.fallen = { dying: u.id, phase: 'wait', t: 0, waves: 0, next: WAVE_FIRST }
+    if (g.pose === 'dying') sim.fallen = { dying: u.id, phase: 'wait', t: 0, waves: 0, next: WAVE_FIRST, ...(passZ !== undefined ? { passZ } : {}) }
   })
 }
 
@@ -254,8 +290,10 @@ export const stepFallen = (sim: Sim, dt: number, o: { ready: boolean; quiet: boo
   const d = Math.hypot(hero.x - u.x, hero.z - u.z)
   if (f.phase === 'wait') {
     if (!o.ready) return null
+    // Past his row on the road up (owner's batch of 2026-12-05): his words come at the first quiet moment, wherever the hero walks.
+    if (f.passZ !== undefined && hero.alive && hero.z <= f.passZ + PASS_AHEAD && d <= PASS_HEARD) f.passed = true
     // Right up to him: his last words.
-    if (hero.alive && d <= DYING_TALK_R && o.quiet) {
+    if (hero.alive && (d <= DYING_TALK_R || f.passed) && o.quiet) {
       f.phase = 'talk'
       f.t = 0
       wd.wave = -1

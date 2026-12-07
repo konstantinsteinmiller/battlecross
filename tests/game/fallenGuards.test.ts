@@ -8,7 +8,7 @@ import { OPENING, ZONES } from '@/game/data/zones'
 import { CELL } from '@/game/sim/grid'
 import { K_GROUND } from '@/game/sim/zoneFeatures'
 import { captureBaseline, restoreSim, snapshotSim } from '@/game/sim/snapshot'
-import { DYING_FALL_AFTER, DYING_HUSH_AFTER, DYING_LINE, DYING_TALK_R, GUARD_KINDS, WAVE_FIRST, WAVE_S, fallenSpeaking, stepFallen } from '@/game/sim/fallen'
+import { DYING_FALL_AFTER, DYING_HUSH_AFTER, DYING_LINE, DYING_TALK_R, GUARD_KINDS, PASS_AHEAD, PASS_HEARD, WAVE_FIRST, WAVE_S, fallenSpeaking, stepFallen } from '@/game/sim/fallen'
 import { HELP_CALLS, stepHelp } from '@/game/sim/camp'
 import { DRESS_FOOT, DRESS_ROLE } from '@/game/sim/dressing'
 import { LOOKS } from '@/game/gfx/rigs/looks'
@@ -17,8 +17,9 @@ import en from '@/i18n/locales/en'
 
 /**
  * The robbed caravan on the first level's road (#255): a guard dead on his face by the start with a spear in his back, a guard
- * dying up and to the right of the first chest who waves the hero over and says his last words when the hero comes right up to
- * him, a third dead just past the cart; grain sacks and coal spilled along the road to the trapdoor, sacks on to the palisade.
+ * dying at the side of the road from the first chest's clearing up to the trapdoor's (owner's batch of 2026-12-05) who waves the
+ * hero over and says his last words as the hero passes him on that road (or comes right up to him), a third dead just past the
+ * cart; grain sacks and coal spilled along the road to the trapdoor, sacks on to the palisade.
  */
 
 const DT = 1 / 30
@@ -49,7 +50,7 @@ const run = (sim: Sim, secs: number, o = { ready: true, quiet: true }): string[]
 }
 
 describe('the robbed caravan on the first level (#255)', () => {
-  it('lays a dead guard where the rune stone stood, a dying one up and to the right of the first chest, and a dead one just past the cart', () => {
+  it('lays a dead guard where the rune stone stood, a dying one by the road on from the first chest, and a dead one just past the cart', () => {
     for (const seed of SEEDS) {
       const p = plan(seed)
       const g = p.fallen?.guards ?? []
@@ -57,11 +58,11 @@ describe('the robbed caravan on the first level (#255)', () => {
       const chest = p.chests.find(c => c.role === 'tutorial')!
       const dying = by('dying')
       expect(dying, `seed ${seed}: the dying guard`).toBeTruthy()
-      // Up (−Z) and to the right (+X) of the chest, near it; facing the landing spot. Left only where the clearing ends right of it.
-      if (dying!.x < chest.x - 0.01) expect(open(p, chest.x + CELL, chest.z - CELL), `seed ${seed}: left though the right is open`).toBe(false)
-      expect(dying!.z, `seed ${seed}`).toBeLessThanOrEqual(chest.z + CELL + 0.01)
-      expect(Math.hypot(dying!.x - chest.x, dying!.z - chest.z), `seed ${seed}`).toBeLessThan(5.5)
-      expect(Math.cos(dying!.a - Math.atan2(p.start.x - dying!.x, p.start.z - dying!.z)), `seed ${seed}: faces the start`).toBeGreaterThan(0.99)
+      // On the way up (−Z) from the chest's clearing to the trapdoor's, beside the road; the row the hero's words wait for is his.
+      const hatch = p.packs.find(q => q.ambush)!.ambush!
+      expect(dying!.z, `seed ${seed}: past the chest`).toBeLessThan(chest.z)
+      expect(dying!.z, `seed ${seed}: short of the trapdoor`).toBeGreaterThan(hatch.z)
+      expect(p.fallen!.passZ, `seed ${seed}: his row`).toBeCloseTo(dying!.z, 5)
       const spear = by('spear')
       expect(spear, `seed ${seed}: the guard with the spear`).toBeTruthy()
       // Where the rune stone stood (the owner's pick), or a step beside it; by the start where the level has no such place.
@@ -84,7 +85,8 @@ describe('the robbed caravan on the first level (#255)', () => {
       const sacks = (p.dressing ?? []).filter(d => d.kind === 'grainSack')
       const coal = (p.dressing ?? []).filter(d => d.kind === 'coal')
       // The road runs north (−Z): before the hatch is below it, after it above.
-      expect(sacks.filter(s => s.z > hatch.z).length, `seed ${seed}: sacks before the trapdoor`).toBeGreaterThanOrEqual(2)
+      // (One at least: the goblin rush's grass round the landing and the dying guard by the road take some of their room.)
+      expect(sacks.filter(s => s.z > hatch.z).length, `seed ${seed}: sacks before the trapdoor`).toBeGreaterThanOrEqual(1)
       expect(coal.filter(s => s.z > hatch.z).length, `seed ${seed}: coal before the trapdoor`).toBeGreaterThanOrEqual(2)
       expect(coal.filter(s => s.z < hatch.z).length, `seed ${seed}: no coal after it`).toBe(0)
       expect(sacks.filter(s => s.z < hatch.z).length, `seed ${seed}: sacks after the trapdoor`).toBeGreaterThanOrEqual(3)
@@ -141,10 +143,32 @@ describe('the robbed caravan on the first level (#255)', () => {
     expect(sim.fallen!.waves).toBe(n)
   })
 
+  it('passing him on the road up: his last words, from wherever the hero walks by, once; not before he gets there, nor from far off', () => {
+    const { sim } = start(11)
+    const g = sim.get(sim.fallen!.dying)!
+    const row = sim.fallen!.passZ!
+    expect(row).toBeDefined()
+    // Below his row (the road still ahead), off to the side: nothing.
+    put(sim, g.x + 5, row + PASS_AHEAD + 2)
+    expect(run(sim, 2)).toEqual([])
+    // Level with him, but far away across the field: nothing.
+    put(sim, g.x + PASS_HEARD + 3, row)
+    expect(run(sim, 2)).toEqual([])
+    // Level with him, on the road a few metres off: his words.
+    put(sim, g.x + 5, row)
+    expect(run(sim, 0.2)).toEqual([DYING_LINE])
+    // He has said them: back up the road and past again, nothing more.
+    put(sim, g.x + 5, row + PASS_AHEAD + 4)
+    run(sim, DYING_FALL_AFTER + 1)
+    put(sim, g.x + 5, row - 2)
+    expect(run(sim, 3)).toEqual([])
+  })
+
   it('right up to him: his last words, once, unasked; then he falls back and says no more', () => {
     const { sim } = start(11)
     const g = sim.get(sim.fallen!.dying)!
-    put(sim, g.x + DYING_TALK_R + 1, g.z)
+    // Below him on the road, not yet at his row nor at his side: nothing.
+    put(sim, g.x, Math.max(g.z, sim.fallen!.passZ ?? g.z) + PASS_AHEAD + DYING_TALK_R + 0.5)
     expect(run(sim, 2)).toEqual([])
     put(sim, g.x + DYING_TALK_R - 0.3, g.z)
     // Not over another line (a bubble up, a window open): he waits.

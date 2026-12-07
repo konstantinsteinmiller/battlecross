@@ -1,6 +1,4 @@
-import { CELL, isSolidAt, nearestOpen, type Grid } from './grid'
-import { PICK_REACH } from './herbs'
-import { KEY_DROP_T } from './camp'
+import { CELL, isSolidAt, type Grid } from './grid'
 import { openDoor } from './interact'
 import { K_BLOCK, type DoorPlan } from './zoneFeatures'
 import type { Sim } from './world'
@@ -10,8 +8,8 @@ import type { Sim } from './world'
  *
  * The first level's last pack before the boss (four, after the plates) keeps a silver key: the last of them to fall lets it
  * drop. A small wooden palisade across the road walls the boss's floor off, so the two packs never meet and a new player
- * does not walk north into the boss before the fight with the pack is won; the key opens it (the hero stands at the gate with
- * the key and the palisade lowers). The camp's cage keeps its own key, the boss's (`camp.ts`).
+ * does not walk north into the boss before the fight with the pack is won. Since the owner's batch of 2026-12-05 it lowers by
+ * itself once every pack before it is down (no silver key to pick up and carry). The camp's cage keeps its own key, the boss's (`camp.ts`).
  */
 
 /** How far from the gate the hero opens it, metres. */
@@ -220,8 +218,6 @@ export const placeGate = (c: Cut, id: number, boss: { x: number; z: number; r: n
   return { door: { id, cells: gateCells, x: gx / gateCells.length, z: gz / gateCells.length, style: 'palisade' }, fence }
 }
 
-/** How far toward the gate the key lands from where the last of its pack fell, metres (#220). */
-const KEY_NORTH = 3
 
 /** Every pack up to and including the key's own is down: nothing left before the boss's floor. */
 const packsDown = (sim: Sim, g: GateState): boolean => {
@@ -229,50 +225,21 @@ const packsDown = (sim: Sim, g: GateState): boolean => {
   return true
 }
 
-/** Each step: the key falls when its pack is down, is picked up, and the gate opens for whoever carries it. */
+/**
+ * Each step: the palisade lowers by itself once every pack before it is down (owner's batch of 2026-12-05: no silver key to drop, pick
+ * up and carry to the gate; the walk to it lost players before the Chief).
+ */
 export const stepGate = (sim: Sim, dt: number): void => {
+  void dt
   const g = sim.gate
   if (!g || g.opened || !sim.hero) return
-  const k = g.key
-  const u = sim.hero.unit
-  if (k.drop < 0) {
-    const grp = sim.groups[g.group]
-    if (!grp?.cleared) return
-    // Where the last of the pack fell, else the gate's side of the road.
-    let x = g.x
-    let z = g.z
-    let last = -1
-    for (const q of sim.units) if (q.group === g.group && !q.alive && q.id > last) { last = q.id; x = q.x; z = q.z }
-    // It falls on the gate's side of the pack (#220): the hero goes on past the fallen toward the gate, never back.
-    const gd = Math.hypot(g.x - x, g.z - z) || 1
-    const step = Math.min(KEY_NORTH, Math.max(0, gd - 1.6))
-    x += ((g.x - x) / gd) * step
-    z += ((g.z - z) / gd) * step
-    const out: [number, number] = [x, z]
-    if (nearestOpen(sim.grid, x, z, out, 4)) { x = out[0]; z = out[1] }
-    k.x = x
-    k.z = z
-    k.drop = 0
-    sim.emit({ t: 'cageKeyDrop', x, z, gate: true })
-    return
-  }
-  if (k.drop < KEY_DROP_T) k.drop = Math.min(KEY_DROP_T, k.drop + dt)
-  if (!u.alive) return
-  if (!k.taken && k.drop >= KEY_DROP_T && Math.hypot(k.x - u.x, k.z - u.z) <= PICK_REACH) {
-    k.taken = true
-    sim.emit({ t: 'cageKey', x: k.x, z: k.z, gate: true })
-  }
-  // The key forgotten (#220): every pack up to and including its own is down and the hero stands at the gate: it lowers anyway.
-  const atGate = Math.hypot(g.fx - u.x, g.fz - u.z) <= GATE_REACH
-  if ((k.taken || (k.drop >= KEY_DROP_T && packsDown(sim, g))) && atGate) {
-    g.opened = true
-    openDoor(sim, g.door)
-  }
+  if (!packsDown(sim, g)) return
+  g.opened = true
+  openDoor(sim, g.door)
 }
 
-/** Where the hero should go for the gate: the key where it lies, then the gate. Null: nothing yet, or already open. */
+/** Where the hero should go for the gate: nowhere of its own any more (it opens by itself); kept for the guide's callers. */
 export const gateGoal = (sim: Sim): { x: number; z: number } | null => {
-  const g = sim.gate
-  if (!g || g.opened || g.key.drop < 0) return null
-  return g.key.taken ? { x: g.fx, z: g.fz } : { x: g.key.x, z: g.key.z }
+  void sim
+  return null
 }

@@ -15,7 +15,7 @@ import { holdCaged, stepCaptives } from './cages'
 import { stepCamp, stepHelp } from './camp'
 import { stepKingCage, stepKingRescue } from './kingCage'
 import { stepThrone } from './bosses/tusker'
-import { stepRescue } from './rescue'
+import { stepCampKey, stepRescue } from './rescue'
 import { stepWalk } from './autowalk'
 import { stepGate } from './gate'
 import { stepCorridor } from './corridor'
@@ -132,7 +132,7 @@ export const stepSim = (sim: Sim, plan: ZonePlan, dt: number): void => {
   // A cage's freed people (#100): out, a word, and off home.
   if (sim.captives.length) stepCaptives(sim, dt)
   // The first visit's camp (#156): the road teacher walks over once the boss is down.
-  if (sim.camp) { stepCamp(sim, dt); stepHelp(sim, dt); stepRescue(sim) }
+  if (sim.camp) { stepCamp(sim, dt); stepHelp(sim, dt); stepCampKey(sim, dt); stepRescue(sim) }
   // The Goblin King's prisoners (#269): his key falls with him; the walk to it when the goal is tapped.
   if (sim.kingKey) { stepKingCage(sim, dt); stepKingRescue(sim) }
   // The Goblin King's throne (#270): its lore, once, when the hero comes near.

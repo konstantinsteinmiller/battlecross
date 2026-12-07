@@ -470,6 +470,8 @@ export default {
     sealed: 'Még {n} nyílik meg a démonkirály után',
     met: 'Megismert iskolák: {n}/{total}',
     pick: {
+      'buyTitle': "Tanulj egy új képességet",
+      'buyLead': "Minden mester a maga módján harcol. A zsákmányod mindháromra elég.",
       title: "Válassz egy ingyenes leckét",
       lead: 'Ingyenes. Ezeknek a tanítóknak mind más a stílusa, és később mindegyiküktől tanulhatsz.',
       learn: 'Ingyen megtanulom',
@@ -536,7 +538,13 @@ export default {
     open: 'Üres hely',
     over: 'Jobb, mint: {item}'
   },
+  'kingCall': {
+    'lead': "A fosztogatói folyton megtámadják a várost. Szembeszállsz vele?",
+    'stay': "Maradj a városban"
+  },
   arenaUnlock: {
+    'onTitle': "Szabad az út!",
+    'onBody': "A történeted az előtted álló úton folytatódik.",
     title: "Két út áll nyitva!",
     body: "Kövesd a történetet az erdőbe, vagy tedd próbára a képességeidet szörnyhordák ellen az arénában.",
     go: 'A Kolosszeumba',
@@ -544,6 +552,7 @@ export default {
   },
 
   goal: {
+    'chest': "Nyisd ki a ládát",
     'smith': "Látogasd meg a kovácsot: {who}",
     'king': "Győzd le a Goblinkirályt",
     camp: { hollows: "Győzd le a következő goblintábort", any: "Győzd le a következő ellenséges tábort" },
@@ -551,7 +560,7 @@ export default {
     clear: 'Tisztítsd meg: {place}',
     boss: 'Győzd le: {foe}',
     find: 'Találd meg a foglyokat',
-    accompany: "Hagyd el a területet, és kísérd el a tanítókat a városba.",
+    accompany: "Kísérd el a tanítókat a városba.",
     choice: 'Keresd fel Marát Sunfordban, vagy győzd le a Goblinkirályt a Goblinüregekben.',
     rescue: 'Mentsd meg a foglyokat',
     exit: "Hagyd el a területet",

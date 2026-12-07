@@ -436,6 +436,8 @@ export default {
     'sealed': '{n} more unlock after the demon king',
     'met': 'Schools met: {n}/{total}',
     'pick': {
+      'buyTitle': "Learn a new skill",
+      'buyLead': "Each teacher fights in their own style. Your loot is enough to learn all three.",
       'title': "Choose a free lesson",
       'lead': 'It is free. Each of these teachers has a different style, and you can learn from all of them later.',
       'learn': 'Learn it free',
@@ -502,7 +504,13 @@ export default {
     'open': 'Empty slot',
     'over': 'Beats your {item}'
   },
+  'kingCall': {
+    'lead': "His raiders keep attacking the town. Will you face him?",
+    'stay': "Stay in Town"
+  },
   'arenaUnlock': {
+    'onTitle': "The road lies open!",
+    'onBody': "Your story continues on the road ahead.",
     'title': "Two roads lie open!",
     'body': "Follow the story into the woods, or test your skill against hordes of monsters in the arena.",
     'go': 'To Colosseum',
@@ -510,6 +518,7 @@ export default {
   },
 
   'goal': {
+    'chest': "Open the chest",
     'smith': "Visit {who} for better gear",
     'king': "Defeat the Goblin King",
     'camp': { 'hollows': "Beat the next goblin camp", 'any': "Beat the next enemy camp" },
@@ -517,7 +526,7 @@ export default {
     'clear': 'Clear {place}',
     'boss': 'Beat {foe}',
     'find': 'Find the prisoners',
-    'accompany': "Leave the area to accompany the teachers to town.",
+    'accompany': "Accompany the teachers to town.",
     'choice': 'Go to Mara in Sunford or beat the Goblin King in the Goblin Hollows.',
     'rescue': 'Rescue the prisoners',
     'exit': "Leave the area",

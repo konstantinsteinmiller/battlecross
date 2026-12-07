@@ -186,6 +186,68 @@ layout.
 
 The full table is in `game-implementation-plan.md` section 6.
 
+### The new first level and Sunford's first day (owner's batch of 2026-12-05): defaults chosen
+
+- **The goblin rush at the landing** charges 1.6 s after the hero is up, or as soon as he has walked 1.4 m (a talk, a window or the
+  hero pick does not count toward it).
+- **The demo dummy** (the one that showed the Shield Slam before the rush) is gone from the new layout: the rush is the lesson. The
+  second clearing keeps its dummy (to knock down, or skip by walking on north).
+- **The camp's cards are paid now**, not a free gift: each card says "Learn" with its price. The Chief's purse is topped up so
+  the hero can always pay for all three (the difference rounded up to 5 gold, shown as loot where the Chief fell).
+- **Closing the cards without learning** still lets the knight's poster line play and the way out open: nobody is stuck in the camp.
+- **The goal chip is hidden while the knight speaks** (from his thanks to the poster line), then reads "Leave the area" with the
+  chevrons to the light.
+- **"Find the prisoners" is skipped** on the new layout: the cut to the cage at the trapdoor shows them, so the chip goes straight
+  to "Rescue the prisoners".
+- **Nettle waits out any cameo** before she walks up to the hero.
+- **The skill-taking foes' health multiplier is 1.9** (was 2.0): with the palisade opening by itself there is no walk to the key
+  and back before the Chief, and one bot run in twelve lost at 2.0. 1.9 wins all twelve with the median at 28 % health left.
+- **The cage opens from the Chief's drop on every first level**, the classic layout too: the key flies into the lock 0.55 s after
+  it lands, wherever the hero is.
+- **The drake is only its shadow** (owner's notes after the first build: the rig "looks shitty and moves abruptly", and the far
+  circle that followed the hero was "stupid and distracting"). There is no rig and no circle. A dragon's silhouette (a wingspan of
+  about 10 m, 34 % dark) glides over the ground only when the drake comes by to set something alight. Each glide is a straight
+  line with a gentle bow, at 7 m/s; the wings beat twice, then it glides. It is drawn over the trees and the people it passes over,
+  and the fire falls from above the picture. Its three glides:
+  - **The 0:08 swoop** crosses the field from the side, a little up the screen from the hero, about 5 s, and sets a tree at the
+    top of the picture alight.
+  - **The strafe** crosses the wolves from the side the hero is not on and burns its three; the fight is held 3.2–4.6 s with the
+    camera on the wolves.
+  - **The farewell at the victory** replaces the landing (a shadow cannot land): it passes up the screen over the cage, roars
+    above it, and is off toward the Hollows. The `plains:drakeLand` row now marks this pass.
+- **Nettle is seen walking up** (owner: "appears out of nowhere"). The view sees about 8 m up the screen from the hero, 7 m to each
+  side and only 4.5 m down; she used to come from the bottom when the hero stood by the cart (under a second on screen), or pop
+  up beside him when the top had no room. Now she comes from the top, then the upper sides, then the sides, the bottom only
+  when nothing else has 7 m of open ground, starting 8–10.5 m out. Her card opens 1.2 s after she has stopped beside him. Measured
+  in the browser: 2.5 s on screen before the card.
+- **The camp's first lesson is free** (the knight says so): while the card window is up and none is taken, each card shows its
+  fee struck through and 0; the next ones cost the fee. The Chief's purse now tops the purse up to the two dearest cards (the
+  cheapest is the free one at worst).
+- **The chevrons lead to the way out's light** once the first level is won and the lesson taken (they stop 2.4 m short of it).
+- **"[L] Leave":** the key sits inside the button, before the word.
+- **The "accompany" chip** is shortened in every locale, as asked: "Accompany the teachers to town." / "Begleite die Lehrmeister in
+  die Stadt." (the chip is not voiced).
+- **The Undercroft's daylight pool** (owner, 2026-12-07: the light "weirdly turns off" after the mole): the fall in and the mole's
+  peek stay fully lit; then the dark fades in over 1.4 s, but daylight through the hole they fell through keeps a wide pool lit
+  where they landed (4.2 m fully lit, soft to about 8 m, a warm wash over it). Walking out of it leaves the lantern's small pool,
+  as before. The dark used to show for the second of the fall, lift for the mole, then shut at once.
+- **Mara's call**: she is moved, off camera, to about 6.5 m from the hero 0.9 s after the arrival and walks up; her lines start by
+  4.6 s at the latest even if she is not there yet. Only her Goblin King topic plays (no greeting), then the window: green
+  "Defeat the Goblin King" (straight to the Hollows, as the goal chip's tap) and blue "Stay in Town". Once per save.
+- **The post-King window** keeps one button ("Into the Whispering Woods"); its title and text no longer mention two roads.
+- **The step rows were renumbered** to the new order (`01-pack1` … `15-out`), so the way out is `plains:15-out`, not `12-out`:
+  three new beats sit before it (the cut to the cage, the drake's strafe, the camp's learn). docs/poki-play-stats.md has the table.
+- **Lazy first load**: on a fresh profile's first level, the rigs and views of the wolves, the four before the palisade, the
+  Chief's pack and the caged teachers are built after the level is on screen (several at a time while the hero pick or a lesson
+  holds the world, else one per quiet frame), and all at once if the hero gets within 32 m of any of them. The merge of the level
+  into fewer draws waits until they are all built. `?lazy=0` (dev) builds everything up front, for an A/B.
+  Measured 2026-12-05 (headed Chrome, dev server, 2 runs per arm): the far half is built while the hero pick is up, so play starts
+  with nothing left to build in both arms. The long frames in the first 10 s of play are the same in both arms (12–17 over
+  50 ms, p95 18–22 ms). They come from the rush's arrival and the swoop, not from the loading. A CPU profile shows those frames
+  mostly idle on the main thread (the GPU or the compositor, not script). A production build had 6 frames over 50 ms, the worst
+  233 ms. The drake's rig and the effects' ring and ground-mark shaders are now made at load; the ring used to compile on the
+  rush's frame.
+
 ### 10. Dialogue presentation
 
 Speech bubbles over heads with the world still running and the choices in a
@@ -1252,6 +1314,23 @@ The guide to reading the rows is `docs/poki-play-stats.md`.
 - **Shorten the first level from 5 packs to 3–4?** (the Victory at about 2:30 instead of 4:00 for a blind player)
 - **Sunford on the first visit:** a big "On to the Goblin Hollows" button that skips the map, or keep the map?
 
+## #Event-Analysis round 2: open questions (report: reports/event-analysis-report-2.html, the 0.13.2 fit test)
+
+0.13.2 averaged 7:48 in Poki's record (7:17 without one 4.4-hour session), median 2:00. Ranked by what each is worth:
+
+- **A. Sunford → the siege (50 % lost, at minute 6–8).** Mara meets the hero at the tunnel's mouth and her talk ends with one
+  "To the Hollows' gate!" button that starts the siege (no map), or the Undercroft's tunnel comes up at the gate during the siege
+  and Sunford follows it. Which one?
+- **B. After the Bandit Chief (26 % of the winners lost).** On the first visit: the cage opens from the Chief's drop, the three
+  cards come at once, and taking one is the exit (the descent plays; no light, no "Leave the area?"). Build it?
+- **C. A shorter first level.** The wolves join the raiders' ambush as its second wave, and the palisade key moves into the Chief's
+  fight: three fights, the Victory at about 2:00. Build it?
+- **D. The first minute (28 % gone).** The drake circling in the far sky from the first second and swooping at about 0:08, landing
+  above the cage at the Victory; goblins out of the grass within 5 s of the landing; the first chest on the path; Nettle walking
+  up with her card; a target (the cage, or the Chief on a ridge) in view from the start. Which of these?
+- **E. The tail's walls.** The Colosseum (1 win in 29 visits) and the Hollows' bosses (36 deaths in 77 visits): soften the first
+  attempt?
+
 ## #playtest-weakspots round 2 fixes (1–9, 11, 12): defaults chosen
 
 The owner asked for weak spots 1–9, 11 and 12, the step rows and heartbeat in the play stats, Tusker's first charge 25 % shorter,
@@ -1364,7 +1443,7 @@ video icon only on ad-provider builds. These are the values picked where the req
 - **Finds in the bag at once (owner):** every item found goes into the bag the moment it is picked up, marked new, and can be put on in the bag window during the visit. Closing that window also changes the hero's look. Where the game puts better gear on by itself (until the Woods), it does so at once too. The visit's end does not give these again, and the result screen still lists them.
   - A visit reloaded after a find keeps that find. The same chest found again pays its sale price, as any second copy does.
 - **German voices (owner):** every German line is said by its speaker's ElevenLabs voice (Bram is "Konrad"). Twenty German lines first voiced with Chatterbox on 2026-12-04 were re-voiced with their speaker's cast voice: Bram's two lines on leaving the Undercroft, hero and heroine lines, the freed farmers, the Beastcaller and the Goblin King.
-- **Settled (owner): one engine per language.** English stays all Chatterbox: the 22 English lines once voiced with ElevenLabs (Aegis barks, the intro chronicler, Landfill, the trader, the guard) were re-voiced with Chatterbox. French and Spanish are Chatterbox too, but each speaker now speaks from one of ten native voices per language (France French, Castilian Spanish; `tools/voice/ref-cast.mjs`): a short ElevenLabs clip per voice, voiced once for 810 credits, cloned for every line. ElevenLabs lines for French were too expensive. Default chosen: the speakers' grouping into the ten voices (boy, girl, young woman, woman, old woman, man, gruff, old man, deep, goblin) and the voices themselves are my picks from the library by age and manner; a different voice is one line in ref-cast.mjs and `pnpm voice:native-refs --force`. The same 17 ElevenLabs lines in ru, ja, pt and zh (Aegis, Landfill, the guard, the trader) were re-voiced with Chatterbox too. **Open: 5 lines kept their old take** because no new take passed the read-back: French `plainsMiner.ore.1` (mumbled), `exiledSovereign.hello.1` (adds a "C'est"), `captainHale.saved.1` and `fortHale.rumor.centaurs.1` (spoken right, Whisper writes "300" and misspells Oakhaven), and Russian `weaponyLandfill.hello.1` (the name). The four French ones play in the earlier Chatterbox voice; the Russian one stays ElevenLabs.
+- **Settled (owner): one engine per language.** English stays all Chatterbox: the 22 English lines once voiced with ElevenLabs (Aegis barks, the intro chronicler, Landfill, the trader, the guard) were re-voiced with Chatterbox. French and Spanish are Chatterbox too, but each speaker now speaks from one of ten native voices per language (France French, Castilian Spanish; `tools/voice/ref-cast.mjs`): a short ElevenLabs clip per voice, voiced once for 810 credits, cloned for every line. ElevenLabs lines for French were too expensive. Default chosen: the speakers' grouping into the ten voices (boy, girl, young woman, woman, old woman, man, gruff, old man, deep, goblin) and the voices themselves are my picks from the library by age and manner; a different voice is one line in ref-cast.mjs and `pnpm voice:native-refs --force`. The same 17 ElevenLabs lines in ru, ja, pt and zh (Aegis, Landfill, the guard, the trader) were re-voiced with Chatterbox too. The 5 lines that first kept their old take are re-voiced too (2026-12-05): the read-back check now spells numbers past 99 in French, Spanish, Portuguese and Russian, and knows Whisper's spellings of Oakhaven and of "Вепони"; the Sovereign is told to say "Toi… C'est toi…" (he doubled the "C'est"), and the miner "Ah, du minerai ?" (his gruff voice garbled the line's start without a word before it). Default chosen: the miner's added "Ah," stays in his French line.
 
 ## #276: the gnomes' deeps, a plan (not built yet; owner's choices wanted)
 

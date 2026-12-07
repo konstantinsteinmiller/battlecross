@@ -471,6 +471,8 @@ export default {
     sealed: 'Kolejne {n} odblokują się po królu demonów',
     met: 'Poznane szkoły: {n}/{total}',
     pick: {
+      'buyTitle': "Naucz się nowej umiejętności",
+      'buyLead': "Każdy nauczyciel walczy po swojemu. Twój łup wystarczy na wszystkie trzy.",
       title: "Wybierz darmową lekcję",
       lead: 'Jest darmowa. Każdy z tych nauczycieli ma inny styl, a później nauczysz się od wszystkich.',
       learn: 'Naucz się za darmo',
@@ -537,7 +539,13 @@ export default {
     open: 'Puste miejsce',
     over: 'Lepsze niż {item}'
   },
+  'kingCall': {
+    'lead': "Jego łupieżcy wciąż napadają na miasto. Staniesz z nim do walki?",
+    'stay': "Zostań w mieście"
+  },
   arenaUnlock: {
+    'onTitle': "Droga stoi otworem!",
+    'onBody': "Twoja historia toczy się dalej na drodze.",
     title: "Dwie drogi stoją otworem!",
     body: "Podążaj za historią do lasu albo sprawdź się na arenie przeciw hordom potworów.",
     go: 'Do Koloseum',
@@ -545,6 +553,7 @@ export default {
   },
 
   goal: {
+    'chest': "Otwórz skrzynię",
     'smith': "Odwiedź kowala — {who}",
     'king': "Pokonaj Króla Goblinów",
     camp: { hollows: "Pokonaj następny obóz goblinów", any: "Pokonaj następny obóz wroga" },
@@ -552,7 +561,7 @@ export default {
     clear: 'Oczyść: {place}',
     boss: 'Pokonaj: {foe}',
     find: 'Znajdź więźniów',
-    accompany: "Opuść okolicę i odprowadź nauczycieli do miasta.",
+    accompany: "Odprowadź nauczycieli do miasta.",
     choice: 'Idź do Mary w Sunford albo pokonaj Króla Goblinów w Goblińskich Jamach.',
     rescue: 'Uratuj więźniów',
     exit: "Opuść obszar",

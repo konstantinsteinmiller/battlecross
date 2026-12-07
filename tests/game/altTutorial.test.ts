@@ -34,8 +34,11 @@ describe('the stretched first level', () => {
       const { plan } = start(seed)
       expect(plan.packs, `seed ${seed}`).toHaveLength(ALT_SECTIONS)
       // The first is the goblin rush (#277), or the old pair where the clearing has no room for it.
-      expect(plan.packs.map(p => p.kinds.length)).toEqual([plan.packs[0]!.rush?.length ?? 2, 0, 4, OPENING.pack, plan.packs[4]!.kinds.length])
-      expect(plan.packs[2]!.kinds).toEqual(['wolf', 'wolfSire', 'wolfPup', 'wolfPup'])
+      expect(plan.packs.map(p => p.kinds.length)).toEqual([plan.packs[0]!.rush?.length ?? 2, 0, 7, OPENING.pack, plan.packs[4]!.kinds.length])
+      // The wolves: the four of the fight, and three grown ones more that the sky drake burns as the pack wakes (owner's batch of 2026-12-05).
+      expect(plan.packs[2]!.kinds).toEqual(['wolf', 'wolfSire', 'wolfPup', 'wolfPup', 'wolf', 'wolf', 'wolf'])
+      expect(plan.packs[2]!.doomed).toBe(3)
+      expect(plan.packs.filter(p => p.doomed)).toHaveLength(1)
       expect(plan.packs[1]!.ambush!.kinds).toEqual([...ALT_AMBUSH_KINDS])
       expect(plan.packs[4]!.finale).toBe(true)
       // The key pack is the one before the boss, as the gate has it.

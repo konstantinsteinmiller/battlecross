@@ -59,6 +59,7 @@ import { heroLook } from '@/game/gfx/rigs/looks'
 import { prewarmLook } from '@/game/gfx/rigs'
 import { sceneQuality } from '@/game/engine/quality'
 import { sfx } from '@/game/audio/sfx'
+import { noteStep } from '@/game/playStats'
 import { isAdShowing } from '@/use/useGamePause'
 import { acquireModalOpen } from '@/use/useModalState'
 import { isForcedDarkBlocking } from '@/use/useForcedDarkModeGuard'
@@ -124,6 +125,8 @@ watch(stage, (s) => {
 let warmed = false
 const open = (): void => {
   stage.value = 'open'
+  // The pick on screen (#Event-Analysis round 2): a leave here is a new player's, told apart from a returning one's.
+  noteStep('pick-shown', 'intro')
   void nextTick(() => cards[0]?.focus({ preventScroll: true }))
   if (warmed) return
   warmed = true

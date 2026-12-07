@@ -138,6 +138,8 @@ interface Life {
   holder: Int32Array
   /** The person the hero is speaking to (unit id, 0: nobody). */
   addressed: number
+  /** One of the folk the scene walks itself (Mara called to the hero, owner's batch of 2026-12-05; unit id, 0: nobody). */
+  summoned: number
   time: number
 }
 
@@ -168,7 +170,7 @@ export const spawnTownPeople = (sim: Sim, plan: TownPlan, o: { lite?: boolean; v
       patrol: 0, legs: 0, emote: '', emoteT: 0, greet: 0, visit: false, say: 0
     })
   }
-  const life: Life = { plan, people, byUnit: new Map(people.map(p => [p.unit.id, p])), holder: new Int32Array(plan.spots.length).fill(-1), addressed: 0, time: 0 }
+  const life: Life = { plan, people, byUnit: new Map(people.map(p => [p.unit.id, p])), holder: new Int32Array(plan.spots.length).fill(-1), addressed: 0, summoned: 0, time: 0 }
   // The day starts at work: whoever has a station is at it, a moment in.
   for (let i = 0; i < people.length; i++) {
     const p = people[i]!
@@ -241,6 +243,22 @@ export const townAddress = (sim: Sim, unitId: number): void => {
   life.addressed = unitId
 }
 
+/**
+ * One of the folk is called away by the scene (owner's batch of 2026-12-05: Mara walks up to the hero on his first day in Sunford):
+ * what they were doing stops (a seat or a chat is given up) and their day waits while the scene walks them. 0 gives them back.
+ */
+export const townSummon = (sim: Sim, unitId: number): void => {
+  const life = lives.get(sim)
+  if (!life) return
+  const p = unitId ? life.byUnit.get(unitId) : undefined
+  if (p) {
+    if (p.partner) { const q = p.partner; q.partner = null; idle(q, 1) }
+    release(life, p)
+    idle(p, 2)
+  }
+  life.summoned = unitId
+}
+
 /** The hero walked up to one of the folk (no conversation): a wave, a bubble. */
 export const townGreet = (sim: Sim, unitId: number): void => {
   const p = lives.get(sim)?.byUnit.get(unitId)
@@ -308,6 +326,7 @@ export const stepTownLife = (sim: Sim, dt: number): void => {
     const p = ps[i]!
     const u = p.unit
     if (!u.alive) continue
+    if (life.summoned === u.id) continue
     if (p.emote) { p.emoteT += dt; if (p.emoteT > 2.2) p.emote = '' }
     if (p.greet > 0) {
       p.greet -= dt

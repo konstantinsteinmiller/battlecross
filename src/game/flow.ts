@@ -35,7 +35,8 @@ import { playJingle } from './audio/music'
 import { flushSaveNow } from '@/use/useSaveStatus'
 import { resumeMusicAfterAd, setMusicTrack, startGameMusic } from '@/use/useSound'
 import { exposeAnalytics } from '@/use/useAnalytics'
-import { beginScene, currentScene, endScene, installPlayStats, lastSceneKey, noteHeroLevel, noteStep, setQuitProbe, type QuitPoint } from './playStats'
+import { beginScene, currentScene, endScene, FIRST_LEVEL_BEATS, installPlayStats, lastSceneKey, noteHeroLevel, notePlayer, noteStep, setQuitProbe, type QuitPoint } from './playStats'
+import { KING_CALL_TIP, KING_CALL_TOPIC, MARA_NPC } from './data/kingCall'
 import { showMidgameAd } from '@/use/useAds'
 import { canOfferReward, canShowInterstitial, claimReward, isRewardGated, markInterstitialShown } from '@/use/useAdGate'
 import { breakAllowed } from '@/game/adPacing'
@@ -89,7 +90,7 @@ import { countFairClear } from './state/fair'
 
 export type Screen = 'boot' | 'zone' | 'town' | 'map'
 export type Modal =
-  | '' | 'results' | 'mentorCard' | 'secondWind' | 'contracts' | 'siege' | 'pause' | 'character' | 'skills' | 'inventory' | 'journal' | 'shop' | 'trainer' | 'healer' | 'alchemy' | 'smithing' | 'sellOre' | 'memory' | 'itemBattle' | 'cups' | 'whack' | 'ring' | 'arm' | 'ending' | 'help' | 'unlock' | 'campPick' | 'arenaUnlock' | 'kingHoard' | 'cheat' | 'arenaStart' | 'exitPortal'
+  | '' | 'results' | 'mentorCard' | 'secondWind' | 'contracts' | 'siege' | 'pause' | 'character' | 'skills' | 'inventory' | 'journal' | 'shop' | 'trainer' | 'healer' | 'alchemy' | 'smithing' | 'sellOre' | 'memory' | 'itemBattle' | 'cups' | 'whack' | 'ring' | 'arm' | 'ending' | 'help' | 'unlock' | 'campPick' | 'arenaUnlock' | 'kingHoard' | 'cheat' | 'arenaStart' | 'exitPortal' | 'kingCall'
 /** A conversation in progress (`talk.ts`, drawn by `DialogLayer`): with a
  *  townsperson in the scene, with a trainer met on the map, or a quest's
  *  decision. It is not a window — the world keeps running under it — and it
@@ -677,6 +678,8 @@ const buildZone = async (node: NodeId, onProgress: (p01: number) => void, encoun
     onDescentEnd: () => { finishDescent() },
     onCelebrateEnd: () => { finishCelebration() },
     onExitLight: () => { if (!flow.modal && !flow.talk && !flow.loading) flow.modal = 'exitPortal' },
+    onCampCards: () => { if (!flow.modal && !flow.talk && !flow.loading) flow.modal = 'campPick' },
+    onKingCall: () => { void maraCall() },
     onEnd: (outcome) => { void finishVisit(outcome) },
     askSecondWind: offerSecondWind,
     onInteract: (npcId) => talkTo(npcId),
@@ -735,6 +738,8 @@ const startScene = (node: string, mode?: BuiltPlace, encounter: EncounterSpec | 
   const key = sceneKeyOf(node, (mode as { setup?: Partial<ZoneSetup> } | undefined)?.setup, encounter)
   const town = !encounter && NODE_BY_ID[node]?.kind === 'town'
   beginScene(key, { level: !town && !FILM_SCENES.has(key), ...(mode ? { cleared: clearedOf(mode) } : {}) })
+  // Sunford's own funnel (#Event-Analysis round 2): arrived, then on to the Hollows' gate (`travel`).
+  if (key === 'sunford') noteStep('arrive', key)
 }
 
 /** Where the session is when the page is left (`playStats.reportLeave`): what is on screen, and in a zone the pack the hero is nearest. */
@@ -811,6 +816,8 @@ export const createBootMode = async (onProgress: (p01: number) => void = () => {
   // The save is read (the cloud's too): a new player gets the introductions,
   // a returning one is past them (`coach/reveal.ts`).
   classifyOnboarding()
+  // One row per session: a new player or a returning one (#Event-Analysis round 2), read once the save is in.
+  notePlayer(isFreshProfile())
   // A save slot was just loaded mid-visit: straight back into that moment.
   const saved = takeResumeVisit() as SavedVisit | null
   if (saved && saved.v === 1 && NODE_BY_ID[saved.node]) {
@@ -905,6 +912,8 @@ export const travel = async (node: NodeId): Promise<void> => {
     if (offer) { flow.arenaOffer = offer; flow.modal = 'arenaStart'; return }
   }
   if (node === 'arena' && arenaStartPick === 0) arenaStartPick = 1
+  // From Sunford on to the Hollows (the siege at their gate first): the town's funnel's last row.
+  if (node === 'hollows' && lastSceneKey() === 'sunford') noteStep('gate', 'sunford')
   // Chapter 4 opens before the first steps into the Demon King's seat.
   if (node === 'fortress' && chapterDue(4) && !(profile.world.visits.fortress ?? 0) && !PREVIEW_ON) await playChapter(4)
   flow.loading = true
@@ -1732,6 +1741,7 @@ export const walkToObjective = (goalId: string): boolean => {
 export const leaveByLight = (): boolean => {
   const z = liveZone()
   if (!z || !leaveVisit(z.sim)) return false
+  if (z.tutorialLevel) noteStep(FIRST_LEVEL_BEATS.out!)
   sfx('uiOpen')
   return true
 }
@@ -1776,6 +1786,43 @@ const startTalk = (kind: Exclude<Talk, ''>, conv: ConversationDef, stage: TalkSt
   flow.talk = kind
   liveZone()?.setTalk(true, npcId)
   return true
+}
+
+/**
+ * Mara's call on the first day in Sunford (owner's batch of 2026-12-05, `data/kingCall.ts`): she has walked up to the hero; her
+ * Goblin King lines play (her conversation's `quest` topic, nothing else), and the window with the two ways follows them.
+ */
+export const maraCall = async (): Promise<boolean> => {
+  if (flow.modal || flow.talk || flow.loading) return false
+  if (!talkCodeReady()) await loadTalk().catch(() => {})
+  const npc = npcById(MARA_NPC)
+  const conv = conversationOf(MARA_NPC)
+  if (!npc || flow.modal || flow.talk || flow.loading) return false
+  markTip(KING_CALL_TIP)
+  if (!conv) { flow.modal = 'kingCall'; return true }
+  flow.npc = npc
+  const begun = beginTalk(conv, {
+    stage: 'world',
+    only: KING_CALL_TOPIC,
+    onOpen: (w) => { flow.modal = w },
+    onEnd: () => {
+      flow.talk = ''
+      liveZone()?.setTalk(false)
+      flow.npc = null
+      if (!flow.modal && !flow.loading) flow.modal = 'kingCall'
+    }
+  })
+  if (!begun) { flow.npc = null; flow.modal = 'kingCall'; return true }
+  flow.talk = 'npc'
+  const her = liveZone()?.sim.units.find(u => u.npc === MARA_NPC && u.alive)
+  liveZone()?.setTalk(true, her ? MARA_NPC : '')
+  return true
+}
+
+/** The window after Mara's call: on to the Goblin King (the Hollows, their siege first), or a stay in town. */
+export const answerKingCall = (go: boolean): void => {
+  if (flow.modal === 'kingCall') flow.modal = ''
+  if (go) void travel('hollows')
 }
 
 /** The camp teacher the hero was sent to from the three cards (#186): that talk opens their lesson window, not the cards. Not saved. */

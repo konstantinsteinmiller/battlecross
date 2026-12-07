@@ -47,8 +47,9 @@ or a fight on the road (`encounter`, `siege`). The world map is not a scene.
 | `quit_time` | `<m bucket>` | How long the session had been running at the leave. |
 | `quit_peak` | `<scene>` | The furthest scene of the story the session reached (`intro` → `plains` → `descent` → `undercroft` → `sunford` → `assault` → `hollows` → `party` → `woods` → …). This is the "highest level reached". |
 | `quit_deaths` | `n00` … `n11+` | Deaths in the session, counted at the leave. |
-| `step` | `<scene>:<beat>` | A beat of the story's first scenes (`intro`, `plains`, `descent`, `undercroft`, `sunford`, `assault`, `hollows`), sent once a session the moment it happens. Gameplays = sessions that got there, so sorted by Gameplays the rows of one scene read as its funnel. Beats: the intro's `pick`, `shown` / `shown-late` / `shown-slow` (the scene was on screen after under 3 s, 3–6 s, or more), `no-build`, `film`, `done`, `skipped`; in a level `dummy`, `chest1`…, `pack1`…, `rune`, `gate-key`, `cage-key`, `trap`, `mimic`, `lesson-dodge`, `lesson-bash`, `lesson-potion`, `lesson-bag`, `level<n>`, `boss-<kind>`, `won`, `lost`; the Undercroft's `under-brazier`, `under-cartStart`, `under-cartEnd`, `under-warden`, `under-won`; the siege's `tower<n>`, `breach`, `sally`; the Hollows cart's `ride-leap`, `ride-clear`; anywhere `talk-<npc>`, `menu-<window>` and `map` (the map opened from that scene). |
+| `step` | `<scene>:<beat>` | A beat of the story's first scenes (`intro`, `plains`, `descent`, `undercroft`, `sunford`, `assault`, `hollows`), sent once a session the moment it happens. Gameplays = sessions that got there, so sorted by Gameplays the rows of one scene read as its funnel. Beats: the intro's `pick-shown` (the hero pick on screen) and `pick` (a hero picked), `shown` / `shown-late` / `shown-slow` (the scene was on screen after under 3 s, 3–6 s, or more), `no-build`, `film`, `done`, `skipped`; in a level `dummy`, `chest1`…, `pack1`…, `rune`, `gate-key`, `cage-key`, `trap`, `mimic`, `lesson-dodge`, `lesson-bash`, `lesson-potion`, `lesson-bag`, `level<n>`, `boss-<kind>`, `won`, `lost`; the Undercroft's `under-brazier`, `under-cartStart`, `under-cartEnd`, `under-warden`, `under-won`; the siege's `tower<n>`, `breach`, `sally`; the Hollows cart's `ride-leap`, `ride-clear`; Sunford's `arrive`, `mara` (the elder walked up with the Goblin King, the first day) and `gate` (on from Sunford to the Hollows' gate); anywhere `talk-<npc>`, `menu-<window>` and `map` (the map opened from that scene). |
 | `alive` | `m01`, `m02`, `m03`, `m04`, `m05`, `m06`, `m08`, `m10`, `m12`, `m15`, `m20`, `m30` | A heartbeat: the session has been in view that many minutes. Gameplays of `m05` = sessions that played 5 minutes, which matches the fit test's curve without relying on the leave row. |
+| `player` | `new`, `returning` | One row per session, once the save is read: a brand-new save, or one that has played. Sizes the traffic outside a fit test. |
 | `load` | `s00-05`, `s05-10`, `s10-20`, `s20-40`, `s40+` | Seconds from the page's start to the end of the loader. |
 
 ## Why the beats and the heartbeat exist
@@ -61,19 +62,25 @@ In the first level the main beats carry a number, so the rows sort in the order 
 
 | Row | The beat |
 | --- | --- |
-| `plains:01-dummy` | The training dummy knocked down. |
+| `plains:01-pack1` | The goblin rush round the landing beaten. |
 | `plains:02-chest` | The first chest opened (its blade put on). |
-| `plains:03-pack1` | The first pack (the goblin rush) beaten. |
-| `plains:04-nettle` | The road teacher's skill taken from her card. |
-| `plains:05-dodge` | The dodge lesson. |
+| `plains:03-dummy` | The training dummy knocked down (it may be skipped: the hero walks on north past it). |
+| `plains:04-cagepan` | The trapdoor's clearing entered: the view goes to the cage (someone to save). |
+| `plains:05-dodge` | The dodge lesson on the trapdoor. |
 | `plains:06-raiders` | The ambush (the trapdoor and the raiders in their wagons) beaten. |
-| `plains:07-wolves` | The wolves beaten. |
-| `plains:08-key` | The four with the palisade key beaten. |
-| `plains:09-chief` | The bandit chief beaten. |
-| `plains:10-cage` | The cage opened. |
-| `plains:11-victory` | The level won. |
+| `plains:07-nettle` | The road teacher's skill taken from her card (she walks up after the raiders). |
+| `plains:08-strafe` | The wolves woke and the drake strafed them (three burn). |
+| `plains:09-wolves` | The wolves beaten. |
+| `plains:10-gate` | The four before the palisade beaten (it lowers by itself). |
+| `plains:11-chief` | The bandit chief beaten. |
+| `plains:12-cage` | The cage opened (its key flies from the Chief's drop into the lock). |
+| `plains:13-victory` | The level won. |
+| `plains:14-learn` | A skill learned from the camp's three cards. |
+| `plains:15-out` | The way out taken (the light, "Leave"). |
 
-Unnumbered rows of the same level say what the player saw, not what they did: `plains:drake1` and `plains:drake2` (the drake crossed the sky, at about 0:20 and 1:15 of play), `plains:balloon1`, `plains:bolt2` and on (each surprise of the quiet stretches, numbered in the order they came, at most three). The heartbeat (`alive`) is unchanged.
+Renumbered on 2026-12-05 for the new first level (the rush at the landing, the chest and the dummy after it, the drake's strafe, the palisade without a key, the cards in the camp): rows of 0.13.2 and earlier read `01-dummy` … `11-victory` in the old order and do not line up with these.
+
+Unnumbered rows of the same level say what the player saw, not what they did: `plains:drake1` (the drake's shadow swept over and it set a tree alight, at about 0:08 of play), `plains:drakeLand` (its shadow passed over the cage at the victory, toward the Hollows), `plains:balloon1`, `plains:bolt2` and on (each surprise of the quiet stretches, numbered in the order they came, at most three). The heartbeat (`alive`) is unchanged.
 
 ## When a leave is reported
 

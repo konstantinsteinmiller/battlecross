@@ -64,7 +64,7 @@ describe('tutorial level: the first boss', () => {
 })
 
 describe('tutorial level: the objective marker at the palisade', () => {
-  it('points at the silver key once it has dropped, then at the gate, then on to the pack beyond', () => {
+  it('never points at a key or at the gate (it lowers by itself, owner\'s batch of 2026-12-05): on to the pack beyond', () => {
     const plan = generateZone(ZONES.plains, hashSeed('plains', 0), { tutorial: true, openingPack: 4 })
     const sim = new Sim({ seed: hashSeed('plains', 0), w: plan.w, h: plan.h, level: 1, difficulty: 1, mode: 'zone', zone: 'plains' })
     applyPlan(sim, plan)
@@ -72,13 +72,10 @@ describe('tutorial level: the objective marker at the palisade', () => {
     populateZone(sim, plan, 'plains', [], [])
     const g = sim.gate!
     expect(g).toBeTruthy()
-    // The pack before the boss still stands: the marker is not the key.
     expect(objectiveOf(sim, 'clear')?.kind).not.toBe('key')
     g.key.drop = 1
-    expect(objectiveOf(sim, 'clear')).toMatchObject({ kind: 'key', x: g.key.x, z: g.key.z })
-    expect(objectiveOf(sim, 'boss')?.kind).toBe('key')
-    g.key.taken = true
-    expect(objectiveOf(sim, 'clear')).toMatchObject({ kind: 'key', x: g.fx, z: g.fz })
+    expect(objectiveOf(sim, 'clear')?.kind).not.toBe('key')
+    expect(objectiveOf(sim, 'boss')?.kind).not.toBe('key')
     g.opened = true
     expect(objectiveOf(sim, 'clear')?.kind).not.toBe('key')
   })

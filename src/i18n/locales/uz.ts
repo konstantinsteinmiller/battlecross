@@ -470,6 +470,8 @@ export default {
     sealed: 'Iblis shohidan keyin yana {n} ochiladi',
     met: 'Uchrashgan maktablar: {n}/{total}',
     pick: {
+      'buyTitle': "Yangi mahorat o‘rgan",
+      'buyLead': "Har bir ustoz o‘z uslubida jang qiladi. O‘ljang uchalasini o‘rganishga yetadi.",
       title: "Bepul darsni tanla",
       lead: 'U bepul. Bu ustozlarning har birining o‘z uslubi bor, keyinroq hammasidan o‘rgana olasan.',
       learn: 'Bepul o‘rgan',
@@ -536,7 +538,13 @@ export default {
     open: 'Bo\'sh uya',
     over: '{item}dan yaxshiroq'
   },
+  'kingCall': {
+    'lead': "Uning talonchilari shaharga tinmay hujum qilmoqda. U bilan yuzma-yuz chiqasanmi?",
+    'stay': "Shaharda qolish"
+  },
   arenaUnlock: {
+    'onTitle': "Yo‘l ochiq!",
+    'onBody': "Hikoyang oldindagi yo‘lda davom etadi.",
     title: "Ikki yo'l ochiq!",
     body: "Hikoya ortidan o'rmonga bor yoki arenada yirtqichlar to'dasiga qarshi mahoratingni sinab ko'r.",
     go: 'Koliseyga',
@@ -544,6 +552,7 @@ export default {
   },
 
   goal: {
+    'chest': "Sandiqni och",
     'smith': "Temirchiga bor: {who}",
     'king': "Goblinlar qirolini yeng",
     camp: { hollows: "Keyingi goblin qarorgohini yeng", any: "Keyingi dushman qarorgohini yeng" },
@@ -551,7 +560,7 @@ export default {
     clear: 'Tozalang: {place}',
     boss: 'Magʻlub eting: {foe}',
     find: 'Asirlarni top',
-    accompany: "Hududni tark etib, ustozlarni shaharga kuzatib qo‘y.",
+    accompany: "Ustozlarni shaharga kuzatib qo‘y.",
     choice: 'Sunforddagi Maraning oldiga bor yoki Goblin g‘orlarida Goblinlar qirolini yeng.',
     rescue: 'Asirlarni qutqar',
     exit: "Hududni tark eting",

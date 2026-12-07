@@ -470,6 +470,8 @@ export default {
     sealed: 'Dar {n} atsidarys po demonų karaliaus',
     met: 'Sutiktos mokyklos: {n}/{total}',
     pick: {
+      'buyTitle': "Išmok naują įgūdį",
+      'buyLead': "Kiekvienas mokytojas kovoja savaip. Tavo grobio užtenka išmokti visus tris.",
       title: "Pasirink nemokamą pamoką",
       lead: 'Nemokamas. Kiekvienas šių mokytojų turi savo stilių, o vėliau galėsi mokytis iš visų.',
       learn: 'Išmokti nemokamai',
@@ -536,7 +538,13 @@ export default {
     open: 'Tuščia vieta',
     over: 'Geriau nei {item}'
   },
+  'kingCall': {
+    'lead': "Jo plėšikai vis puola miestą. Ar stosi prieš jį?",
+    'stay': "Likti mieste"
+  },
   arenaUnlock: {
+    'onTitle': "Kelias atviras!",
+    'onBody': "Tavo istorija tęsiasi kelyje į priekį.",
     title: "Atsivėrė du keliai!",
     body: "Sek istoriją į mišką arba išbandyk savo įgūdžius prieš pabaisų ordas arenoje.",
     go: 'Į Koliziejų',
@@ -544,6 +552,7 @@ export default {
   },
 
   goal: {
+    'chest': "Atidaryk skrynią",
     'smith': "Aplankyk kalvį – {who}",
     'king': "Nugalėk goblinų karalių",
     camp: { hollows: "Įveik kitą goblinų stovyklą", any: "Įveik kitą priešų stovyklą" },
@@ -551,7 +560,7 @@ export default {
     clear: 'Išvalyk: {place}',
     boss: 'Nugalėk: {foe}',
     find: 'Surask belaisvius',
-    accompany: "Palik vietovę ir palydėk mokytojus į miestą.",
+    accompany: "Palydėk mokytojus į miestą.",
     choice: 'Eik pas Marą į Sunfordą arba nugalėk Goblinų karalių Goblinų urvuose.',
     rescue: 'Išgelbėk belaisvius',
     exit: "Palik vietovę",

@@ -470,6 +470,8 @@ export default {
     sealed: '{n} tanesi daha iblis kralından sonra açılır',
     met: 'Tanışılan okullar: {n}/{total}',
     pick: {
+      'buyTitle': "Yeni bir yetenek öğren",
+      'buyLead': "Her öğretmen kendi tarzıyla dövüşür. Ganimetin üçünü de öğrenmeye yeter.",
       title: "Ücretsiz bir ders seç",
       lead: 'Bedava. Bu öğretmenlerin her birinin farklı bir tarzı var, sonra hepsinden öğrenebilirsin.',
       learn: 'Bedava öğren',
@@ -536,7 +538,13 @@ export default {
     open: 'Boş yuva',
     over: '{item} parçasından üstün'
   },
+  'kingCall': {
+    'lead': "Yağmacıları kasabaya durmadan saldırıyor. Onunla yüzleşecek misin?",
+    'stay': "Kasabada kal"
+  },
   arenaUnlock: {
+    'onTitle': "Yol açık!",
+    'onBody': "Hikâyen ilerideki yolda sürüyor.",
     title: "İki yol açık!",
     body: "Hikâyenin peşinden ormana git ya da arenada canavar sürülerine karşı becerini sına.",
     go: 'Kolezyum\'a',
@@ -544,6 +552,7 @@ export default {
   },
 
   goal: {
+    'chest': "Sandığı aç",
     'smith': "Demirciye uğra: {who}",
     'king': "Goblin Kralı'nı yen",
     camp: { hollows: "Sıradaki goblin kampını yen", any: "Sıradaki düşman kampını yen" },
@@ -551,7 +560,7 @@ export default {
     clear: 'Temizle: {place}',
     boss: 'Yen: {foe}',
     find: 'Esirleri bul',
-    accompany: "Bölgeden ayrıl ve öğretmenlere şehre kadar eşlik et.",
+    accompany: "Öğretmenlere şehre kadar eşlik et.",
     choice: 'Sunford’daki Mara’ya git ya da Goblin Oyukları’nda Goblin Kralı’nı yen.',
     rescue: 'Esirleri kurtar',
     exit: "Bölgeden ayrıl",

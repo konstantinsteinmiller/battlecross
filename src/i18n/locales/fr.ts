@@ -471,6 +471,8 @@ export default {
     sealed: '{n} autres se débloquent après le roi démon',
     met: 'Écoles rencontrées : {n}/{total}',
     pick: {
+      'buyTitle': "Apprends une nouvelle compétence",
+      'buyLead': "Chaque maître se bat à sa manière. Ton butin suffit pour apprendre les trois.",
       title: "Choisis une leçon gratuite",
       lead: 'Elle est gratuite. Chacun de ces maîtres a son style, et tu pourras apprendre de tous plus tard.',
       learn: 'L’apprendre gratuitement',
@@ -537,7 +539,13 @@ export default {
     open: 'Emplacement vide',
     over: 'Meilleur que {item}'
   },
+  'kingCall': {
+    'lead': "Ses pillards attaquent sans cesse la ville. L’affronteras-tu ?",
+    'stay': "Rester en ville"
+  },
   arenaUnlock: {
+    'onTitle': "La route est ouverte !",
+    'onBody': "Ton histoire continue sur la route.",
     title: "Deux routes s'ouvrent !",
     body: "Suis l'histoire dans la forêt, ou mets ton talent à l'épreuve contre des hordes de monstres dans l'arène.",
     go: 'Vers le Colisée',
@@ -545,6 +553,7 @@ export default {
   },
 
   goal: {
+    'chest': "Ouvre le coffre",
     'smith': "Va voir {who} pour un meilleur équipement",
     'king': "Vaincs le Roi gobelin",
     camp: { hollows: "Bats le prochain camp gobelin", any: "Bats le prochain camp ennemi" },
@@ -552,7 +561,7 @@ export default {
     clear: 'Nettoie {place}',
     boss: 'Bats {foe}',
     find: 'Trouve les prisonniers',
-    accompany: "Quitte la zone pour accompagner les maîtres en ville.",
+    accompany: "Accompagne les maîtres en ville.",
     choice: 'Va voir Mara à Sunford ou bats le Roi gobelin dans les Cavernes gobelines.',
     rescue: 'Délivre les prisonniers',
     exit: "Quitte la zone",

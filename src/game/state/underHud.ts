@@ -13,6 +13,12 @@ export const underHud = reactive({
   lit: 0.25,
   /** The dark veil is on (the corridor only). */
   dark: true,
+  /** The shaft of daylight through the hole they fell in by (owner, 2026-12-07): where it is in the picture (fractions of its
+   *  width and height) and how wide its fully lit pool is (CSS px); `sun` false while it is off the picture. */
+  sun: false,
+  sunX: 0.5,
+  sunY: 0.5,
+  sunR: 0,
   /** Barrels hit and gaps fallen in the cart run, and chests opened in the stash. */
   hits: 0,
   chests: 0,

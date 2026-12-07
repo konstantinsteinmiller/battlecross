@@ -1,7 +1,9 @@
 <template lang="pug">
   div.under(aria-live="polite")
-    //- The dark corridor: only a lit radius shows, the braziers widen it.
-    div.under__veil(v-if="underHud.dark" :style="{ '--lit': underHud.lit }" aria-hidden="true")
+    //- The dark corridor: only a lit radius shows, the braziers widen it. Where they fell in, daylight through the hole lights a wide
+    //- pool (owner, 2026-12-07: the dark no longer snaps shut on everything once the mole has gone; it fades in round the pool).
+    div.under__sun(v-if="underHud.phase === 'corridor' && underHud.sun" :style="veilStyle" aria-hidden="true")
+    div.under__veil(:class="{ 'is-on': underHud.dark }" :style="veilStyle" aria-hidden="true")
     //- (Not in the fight: the boss's plate and chip are the goal then, and the telegraphs say the rest.)
     //- On the cart the line sits low, under the train: the rails ahead (up the picture) stay clear (#playtest-weakspots #6).
     div.under__goal(v-if="underHud.phase !== 'warden' && !underHud.hopStop" :key="goalKey" :class="{ 'is-low': underHud.riding }") {{ t(`under.goal.${goalKey}`) }}
@@ -37,6 +39,13 @@ const { t } = useI18n()
 const interactCode = DEFAULT_BINDINGS.interact[0]!
 const rollCode = DEFAULT_BINDINGS.roll[0]!
 /** The line's key: a new line is a new element, so its fade starts again. */
+/** Where the lantern's and the daylight's pools are, for the veil's mask. */
+const veilStyle = computed(() => ({
+  '--lit': underHud.lit,
+  '--sun-x': `${(underHud.sunX * 100).toFixed(2)}%`,
+  '--sun-y': `${(underHud.sunY * 100).toFixed(2)}%`,
+  '--sun-r': `${underHud.sun ? Math.round(underHud.sunR) : 0}px`
+}))
 const goalKey = computed(() => (underHud.thieves ? 'thieves' : underHud.station && !underHud.riding ? 'ride' : underHud.phase))
 </script>
 
@@ -46,12 +55,28 @@ const goalKey = computed(() => (underHud.thieves ? 'thieves' : underHud.station 
   inset: 0;
   pointer-events: none;
 }
-/* A hole of light round the hero (the camera keeps him near the middle); the braziers grow it. */
+/* A hole of light round the hero (the camera keeps him near the middle); the braziers grow it. A second hole is the daylight's pool
+   under the hole they fell through. The two masks intersect, so the dark is only where neither light reaches. It fades in and out. */
 .under__veil {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 50% 56%, transparent calc(8% + var(--lit, 0.25) * 22%), rgba(4, 3, 8, 0.7) calc(18% + var(--lit, 0.25) * 30%), rgba(2, 1, 4, 0.9) 80%);
-  transition: background 0.4s;
+  background: rgb(2, 1, 4);
+  opacity: 0;
+  transition: opacity 1.4s ease;
+  $hero: radial-gradient(circle at 50% 56%, transparent calc(8% + var(--lit, 0.25) * 22%), rgba(0, 0, 0, 0.78) calc(18% + var(--lit, 0.25) * 30%), rgb(0, 0, 0) 80%);
+  $sun: radial-gradient(circle at var(--sun-x, 50%) var(--sun-y, 50%), transparent var(--sun-r, 0px), rgb(0, 0, 0) calc(var(--sun-r, 0px) * 1.9));
+  -webkit-mask-image: $hero, $sun;
+  mask-image: $hero, $sun;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  &.is-on { opacity: 0.9; }
+}
+/* The daylight itself: a warm wash over the pool, brightest under the hole. */
+.under__sun {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at var(--sun-x, 50%) var(--sun-y, 50%), rgba(255, 228, 160, 0.26), rgba(255, 214, 140, 0.12) var(--sun-r, 0px), transparent calc(var(--sun-r, 0px) * 1.7));
+  mix-blend-mode: screen;
 }
 .under__goal {
   animation: under-step-back 0.6s ease 2s forwards;

@@ -132,7 +132,7 @@ const sync = (): void => {
   talk.choices = v.choices
   talk.final = v.final
   talk.leaving = v.leaving
-  if (v.phase === 'ended') finish()
+  if (v.phase === 'ended' || (opts?.only && v.phase === 'choices')) finish()
 }
 
 const finish = (): void => {
@@ -164,6 +164,11 @@ export const beginTalk = (conv: ConversationDef, o: TalkOptions): boolean => {
   talk.outcome = null
   talk.line = null
   runner.start()
+  if (o.only) {
+    // The greeting is passed over unheard, and the topic is raised at once.
+    for (let n = 0; n < 32 && runner.view().phase === 'line'; n++) runner.next()
+    runner.pick(o.only)
+  }
   sync()
   return true
 }

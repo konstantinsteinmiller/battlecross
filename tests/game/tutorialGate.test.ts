@@ -9,12 +9,11 @@ import { OPENING, ZONES } from '@/game/data/zones'
 import { isSolidAt } from '@/game/sim/grid'
 import { gateGoal } from '@/game/sim/gate'
 import type { SimEvent } from '@/game/sim/types'
-import { coach, hintPath } from '@/game/coach'
 
 /**
- * The first level's palisade gate (#194): the pack before the boss is four; its last member to fall lets a silver key drop;
- * a small wooden palisade across the road keeps the boss's floor (the cage, the cart) shut until the key opens it, so a new
- * player cannot walk north into the boss and the two packs never meet.
+ * The first level's palisade gate (#194): the pack before the boss is four; a small wooden palisade across the road keeps the
+ * boss's floor (the cage, the cart) shut until every pack before it is down, so a new player cannot walk north into the boss and
+ * the two packs never meet. Since the owner's batch of 2026-12-05 it lowers by itself then: no silver key to pick up and carry.
  */
 
 const start = (seed: number): { sim: Sim; plan: ReturnType<typeof generateZone> } => {
@@ -72,93 +71,64 @@ describe('the first level: four before the boss, and a palisade gate', () => {
     }
   })
 
-  it('the pack falls, its last member drops a silver key, the key opens the gate, and the boss floor is reached', () => {
+  it('the pack falls, the gate lowers by itself (no key drops, none is carried), and the boss floor is reached', () => {
     const { sim, plan } = start(5)
     const seen: SimEvent[] = []
     let think = 0
     expect(gateGoal(sim)).toBeNull()
+    let clearedAt = -1
+    let openAt = -1
     while (!sim.ended && sim.time < 400) {
       think -= 1 / 30
       if (think <= 0) { think = 0.2; botThink(sim) }
       stepSim(sim, plan, 1 / 30)
       seen.push(...sim.events)
       sim.events.length = 0
+      if (clearedAt < 0 && sim.groups[plan.gate!.pack]!.cleared) clearedAt = sim.time
+      if (openAt < 0 && sim.gate!.opened) openAt = sim.time
     }
     expect(sim.ended).toBe('victory')
-    const drop = seen.findIndex(e => e.t === 'cageKeyDrop' && e.gate)
-    const take = seen.findIndex(e => e.t === 'cageKey' && e.gate)
-    const open = seen.findIndex(e => e.t === 'door')
-    expect(drop).toBeGreaterThanOrEqual(0)
-    expect(take).toBeGreaterThan(drop)
-    expect(open).toBeGreaterThan(take)
+    expect(seen.some(e => (e.t === 'cageKeyDrop' || e.t === 'cageKey') && e.gate)).toBe(false)
+    expect(seen.some(e => e.t === 'door')).toBe(true)
+    // It opens in the step the last of the four falls.
+    expect(openAt).toBeGreaterThanOrEqual(clearedAt)
+    expect(openAt - clearedAt).toBeLessThan(0.1)
     expect(sim.gate!.opened).toBe(true)
   })
 
-  it('the key does not drop while one of the four stands', () => {
-    const { sim, plan } = start(5)
-    const grp = sim.groups[plan.gate!.pack]!
-    const alive = sim.units.filter(u => u.group === grp.id)
-    expect(alive).toHaveLength(4)
-    for (let i = 0; i < 30; i++) { stepSim(sim, plan, 1 / 30); sim.events.length = 0 }
-    expect(sim.gate!.key.drop).toBe(-1)
-  })
-  it('the key lands toward the gate, beyond the last foe (#220), and a forgotten key does not keep the gate shut', () => {
+  it('it stays shut while one of the four stands, wherever the hero is', () => {
     const { sim, plan } = start(5)
     const g = sim.gate!
     const grp = sim.groups[g.group]!
-    const pack = sim.units.filter(u => u.group === grp.id)
-    const hero = sim.hero.unit
-    // The hero is well away from the pack, so the key is not picked up by accident.
-    hero.x = plan.start.x
-    hero.z = plan.start.z
-    let last = pack[0]!
-    for (const u of pack) { u.alive = false; u.hp = 0; if (u.id > last.id) last = u }
-    grp.cleared = true
-    // The pack before it is down too (the rule counts every pack up to the key's own).
-    for (let i = 0; i < g.group; i++) {
-      for (const u of sim.units) if (u.group === i) { u.alive = false; u.hp = 0 }
-      sim.groups[i]!.cleared = true
-    }
-    for (let i = 0; i < 40 && g.key.drop < 0; i++) { stepSim(sim, plan, 1 / 30); sim.events.length = 0 }
-    expect(g.key.drop).toBeGreaterThanOrEqual(0)
-    const before = Math.hypot(g.x - last.x, g.z - last.z)
-    const after = Math.hypot(g.x - g.key.x, g.z - g.key.z)
-    expect(after, 'the key lies nearer the gate than the fallen did').toBeLessThan(before)
-    // Left lying, the key is forgotten: every pack before the boss is down, the hero reaches the gate, it opens.
-    g.key.x = plan.start.x
-    g.key.z = plan.start.z
-    g.key.drop = 1
-    hero.x = g.fx
-    hero.z = g.fz
-    stepSim(sim, plan, 1 / 30)
-    expect(g.key.taken).toBe(false)
-    expect(g.opened).toBe(true)
-  })
-
-  it('the gate stays shut for a hero without the key while a pack before it still stands', () => {
-    const { sim, plan } = start(5)
-    const g = sim.gate!
-    g.key.drop = 1
-    const hero = sim.hero.unit
-    hero.x = g.fx
-    hero.z = g.fz
-    stepSim(sim, plan, 1 / 30)
+    expect(sim.units.filter(u => u.group === grp.id)).toHaveLength(4)
+    sim.hero.unit.x = g.fx
+    sim.hero.unit.z = g.fz
+    for (let i = 0; i < 30; i++) { stepSim(sim, plan, 1 / 30); sim.events.length = 0 }
     expect(g.opened).toBe(false)
   })
 
-  it('the yellow chevrons lead to the silver key, then to the gate, not past it to the boss (#220)', () => {
-    const { sim } = start(5)
+  it('every pack before it down, it opens with the hero far away (nothing to fetch, nothing to walk to)', () => {
+    const { sim, plan } = start(5)
     const g = sim.gate!
-    const host = { sim, setup: { kind: 'zone' as const, tutorial: true }, project: (x: number, _y: number, z: number, o: { x: number; y: number }) => { o.x = x * 10; o.y = z * 10; return true } }
-    for (const u of sim.units) if (u.team === 1 && u.group !== undefined && u.group <= g.group) { u.alive = false; u.hp = 0 }
-    for (let i = 0; i <= g.group; i++) sim.groups[i]!.cleared = true
-    // A foe still awake near him would put the chevrons away: the rest of the level sleeps far off.
-    g.key.x = sim.hero.unit.x + 6
-    g.key.z = sim.hero.unit.z
-    g.key.drop = 1
-    coach.step(host, 1 / 30)
-    expect(hintPath.lead).toBe(true)
-    const w = hintPath.world
-    expect(Math.hypot(w[w.length - 2]! - g.key.x, w[w.length - 1]! - g.key.z)).toBeLessThan(3)
+    const hero = sim.hero.unit
+    hero.x = plan.start.x
+    hero.z = plan.start.z
+    for (let i = 0; i <= g.group; i++) {
+      for (const u of sim.units) if (u.group === i) { u.alive = false; u.hp = 0 }
+      sim.groups[i]!.cleared = true
+    }
+    stepSim(sim, plan, 1 / 30)
+    expect(g.opened).toBe(true)
+    expect(g.key.taken).toBe(false)
+    expect(gateGoal(sim)).toBeNull()
+  })
+
+  it('the pack before the four still standing keeps it shut, the four down or not', () => {
+    const { sim, plan } = start(5)
+    const g = sim.gate!
+    for (const u of sim.units) if (u.group === g.group) { u.alive = false; u.hp = 0 }
+    sim.groups[g.group]!.cleared = true
+    stepSim(sim, plan, 1 / 30)
+    expect(g.opened).toBe(false)
   })
 })

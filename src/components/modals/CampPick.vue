@@ -1,20 +1,20 @@
 <template lang="pug">
-  FModal(:model-value="true" :title="t('camp.pick.title')" :is-closable="true" surface="parchment" tone="gold" @update:model-value="close")
+  FModal(:model-value="true" :title="t('camp.pick.buyTitle')" :is-closable="true" surface="parchment" tone="gold" @update:model-value="close")
     div.pick
-      p.pick__lead {{ t('camp.pick.lead') }}
+      p.pick__lead {{ t('camp.pick.buyLead') }}
       div.pick__stage
         //- The hero casts the skill in hand (a pose, no effect): tap a card to see how it moves.
         div.pick__hero(aria-hidden="true")
           HeroTurntable(ref="turn" @fail="live = false" v-if="live")
         ul.pick__cards
-          li(v-for="o in options" :key="o.skill.id")
+          li.pick__item(v-for="o in options" :key="o.skill.id")
             button.pick__card(
               type="button"
-              :class="{ 'is-sel': sel === o.skill.id, 'is-yours': !o.can }"
+              :class="{ 'is-sel': seen === o.skill.id, 'is-yours': !o.can }"
               :style="{ '--tint': o.color }"
               :data-pick="o.cls"
-              :aria-pressed="sel === o.skill.id"
-              @click="choose(o.skill.id, o.can)"
+              :aria-pressed="seen === o.skill.id"
+              @click="choose(o.skill.id)"
             )
               span.pick__icon
                 SkillIcon(:id="o.skill.id")
@@ -24,88 +24,85 @@
                 span.pick__style {{ t(`camp.pick.style.${o.cls}`) }}
               span.pick__mark(v-if="!o.can" aria-hidden="true")
                 GameIcon(name="check")
+            //- Learned straight from the card (owner's batch of 2026-12-05): its price, and the button.
+            div.pick__buy(v-if="o.can" :data-buy="o.cls")
+              PriceTag.pick__price(:n="costOf(o.skill.id)" :base="fullOf(o.skill.id)" :bad="blockOf(o.skill.id) === 'gold'" plain)
+              FButton(:label="t('trainer.learn')" type="success" size="sm" :is-disabled="blockOf(o.skill.id) !== ''" @click="learn(o.skill.id)")
+            span.pick__known(v-else-if="learned.includes(o.skill.id)") {{ t('trainer.known') }}
       //- The skill in hand, as the teachers' own card shows it.
       div.pick__card-in-hand(v-if="seen")
         SkillCard(:id="seen")
-    //- Pinned under the scroll once a skill is chosen (#193 follow-up): on a landscape phone the button was below the fold.
-    template(#footer v-if="sel")
-      FButton(:label="t('camp.pick.go', { name: goName })" type="success" @click="go")
+    template(#footer v-if="learned.length")
+      FButton(:label="t('continue')" type="primary" @click="close")
 </template>
 
 <script setup lang="ts">
 /**
- * ─── The first build choice (#181, D1) ───────────────────────────────────────
+ * ─── The first build choice (#181, D1; owner's batch of 2026-12-05) ──────────
  *
- * The camp's free lesson is the player's first look at how different the
- * classes are: the three rescued teachers each offer the first skill of their
- * school, one card each (icon, class, a one-line style), and the player takes
- * one for nothing. Tapping a card shows its description and has the hero cast
- * it in a small view (D2: a pose, not an effect). Three choices and no more;
- * the rest of the schools are for later.
+ * The camp's lessons are the player's first look at how different the classes are: the three rescued teachers each offer the
+ * first skill of their school, one card each (icon, class, a one-line style). Tapping a card shows its description and has the hero
+ * cast it in a small view (D2: a pose, not an effect). Each card has its price and a Learn button: the lesson is learned right here,
+ * no walk to the teacher, and the Bandit Chief's purse (`zoneMode`) leaves the hero the coins for all three. The first one learned is
+ * the camp's lesson taken (`learnFromCard`): the knight's last words and the Goblin King's bounty follow.
  *
- * Opened by talking to any of the camp's teachers while their free lesson is
- * still to be taken; the usual trainer window follows once it is.
+ * Opened by itself once the knight has said his thanks, and by talking to any of the camp's teachers while no lesson is taken yet;
+ * the usual trainer window follows once one is. Closed with none learned, the way out opens all the same.
  */
-import { computed, onUnmounted, ref } from 'vue'
+import { onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { campWalk, flow } from '@/game/flow'
-import { CLASSES, skillsOf, type ClassId, type SkillDef } from '@/game/data/skills'
-import { CAMP_LESSONS } from '@/game/sim/camp'
-import { learnBlock, lesson } from '@/game/state/profile'
+import { flow } from '@/game/flow'
+import { campCards, learnFromCard } from '@/game/coach/campLesson'
+import { learnBlock, lesson, profile, skillCost, skillFullCost } from '@/game/state/profile'
 import { currentZone } from '@/game/boot'
-import { orderAttack } from '@/game/sim/hero'
 import { sfx } from '@/game/audio/sfx'
+import { FIRST_LEVEL_BEATS, noteStep } from '@/game/playStats'
 import FModal from '@/components/molecules/FModal.vue'
 import FButton from '@/components/atoms/FButton.vue'
 import SkillIcon from '@/components/art/SkillIcon.vue'
 import SkillCard from '@/components/game/SkillCard.vue'
+import PriceTag from '@/components/game/PriceTag.vue'
 import GameIcon from '@/components/icons/GameIcon.vue'
 import HeroTurntable from '@/components/screens/hero/HeroTurntable.vue'
 
 const { t } = useI18n()
+// The camp's lesson window: the first lesson learned here is free, as the knight says (`skillCost`'s camp gift; owner, 2026-12-05:
+// "the knight says the first lecture is free, but all three cost 62 gold"). Cleared as the window goes.
+lesson.camp = true
 const live = ref(true)
 const turn = ref<InstanceType<typeof HeroTurntable> | null>(null)
-const sel = ref('')
+/** Learned here, this time: the cards keep their place (a learned one shows "Learned"). */
+const learned = ref<string[]>([])
+/** The card list is read when the window opens: a card learned here stays in its place. */
+const options = ref(campCards())
+/** Reactive reads of the price and what blocks it (the purse changes as lessons are bought). */
+const costOf = (id: string): number => { void profile.gold; return skillCost(id) }
+/** The full fee, shown struck through while the first lesson is free. */
+const fullOf = (id: string): number => skillFullCost(id)
+const blockOf = (id: string): string => { void profile.gold; void profile.hero.learned.length; return learnBlock(id) }
 
-/** One card per rescued teacher, always three schools: the first skill of theirs this hero can take now; a school he cannot
- *  take anything from (he already knows its first skill) still shows it, marked, so the three styles are all seen. */
-const options = computed<Array<{ cls: ClassId; skill: SkillDef; color: string; can: boolean; npc: string }>>(() => {
-  const out: Array<{ cls: ClassId; skill: SkillDef; color: string; can: boolean; npc: string }> = []
-  for (const tch of CAMP_LESSONS) {
-    const list = skillsOf(tch.cls)
-    const open = list.find(q => { const b = learnBlock(q.id); return b === '' || b === 'gold' })
-    const s = open ?? list[0]
-    if (s) out.push({ cls: tch.cls, skill: s, color: CLASSES[tch.cls].color, can: !!open, npc: tch.npc })
-  }
-  return out
-})
-
-const choose = (id: string, can: boolean): void => {
+const choose = (id: string): void => {
   sfx('uiClick')
   turn.value?.cast(id)
-  // A skill he already has is only looked at (and cast); the pick is among the ones he can take.
-  sel.value = can ? id : ''
   seen.value = id
 }
 const seen = ref('')
-const close = (): void => { flow.modal = '' }
-/** The hero walks over to the teacher of the card in hand, and learns from them in the usual lesson window (the first lesson is free, `profile.ts`'s camp gift). */
-const go = (): void => {
-  const o = options.value.find(q => q.skill.id === sel.value)
-  const zone = currentZone()
-  const unit = zone?.sim.units.find(u => u.npc === o?.npc && u.alive)
-  if (!o || !zone || !unit) { sfx('denied'); return }
-  campWalk.npc = o.npc
-  sfx('uiClick')
-  flow.modal = ''
-  orderAttack(zone.sim, unit.id)
+const learn = (id: string): void => {
+  if (!learnFromCard(id)) { sfx('denied'); return }
+  sfx('uiLearn')
+  if (!learned.value.length) noteStep(FIRST_LEVEL_BEATS.learn!)
+  learned.value = [...learned.value, id]
+  options.value = options.value.map(o => (o.skill.id === id ? { ...o, can: false } : o))
+  turn.value?.cast(id)
+  seen.value = id
 }
-const goName = computed(() => {
-  const o = options.value.find(q => q.skill.id === sel.value)
-  return o ? t(`npc.${o.npc}.name`) : ''
-})
+const close = (): void => {
+  // Seen and closed: the way out opens, learned or not (#268).
+  const camp = currentZone()?.sim.camp
+  if (camp) camp.lessonSeen = true
+  flow.modal = ''
+}
 onUnmounted(() => { lesson.camp = false })
-void lesson
 </script>
 
 <style scoped lang="sass">
@@ -145,6 +142,20 @@ void lesson
   display: flex
   flex-direction: column
   gap: 0.4rem
+.pick__item
+  display: flex
+  flex-direction: column
+  gap: 0.25rem
+.pick__buy
+  display: flex
+  align-items: center
+  justify-content: flex-end
+  gap: 0.5rem
+.pick__known
+  align-self: flex-end
+  font-size: 0.8rem
+  font-weight: 700
+  color: var(--bc-green)
 .pick__card
   display: flex
   align-items: center

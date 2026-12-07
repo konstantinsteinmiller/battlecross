@@ -816,8 +816,11 @@ export const dangerOf = (zone: ZoneDef, heroLevel: number): 0 | 1 | 2 | 3 => {
  *          free skill (Shadowstep): the foes still standing at that moment and
  *          every one born later (`boostOpeningFoes`); without the skill, 1.
  *          2.1 until #277: with the goblin rush in front, one slow player of
- *          twelve lost at 2.1; 2.0 wins all twelve, the median at 24 %
- */
+ *          twelve lost at 2.1; 2.0 wins all twelve, the median at 24 %. 1.9 since
+ *          the palisade opens by itself (owner's batch of 2026-12-05): the walk
+ *          to the silver key and back was the hero's rest before the Chief, and
+ *          one run of twelve lost at 2.0 without it; 1.9 wins all twelve, the
+ *          median at 28 %
 /**
  * What a kill pays in each place of the campaign, against the formula (#250): a hero who clears the Goblin Hollows (after the
  * opening fight and the Undercroft, whose own XP stays as it is) was at level 10 when the Goblin King fell; one clear of a place should
@@ -829,7 +832,7 @@ export const ZONE_XP_MUL: Readonly<Partial<Record<ZoneId, number>>> = {
   hollows: 0.7, woods: 0.8, outskirts: 0.7, crags: 0.7, mines: 0.7, tundra: 0.7, temple: 0.7, citadel: 0.7, peak: 0.7, fortress: 0.6, rift: 0.6
 }
 
-export const OPENING = { pack: 4, dmg: 2.84, skillHp: 2.0, xpMul: 0.82 } as const
+export const OPENING = { pack: 4, dmg: 2.84, skillHp: 1.9, xpMul: 0.82 } as const
 
 export const visitLevel = (zone: ZoneDef, heroLevel: number): number =>
   Math.max(zone.min, Math.min(zone.max, heroLevel))

@@ -22,7 +22,7 @@ import { gateGoal } from '../sim/gate'
  * `nudgeWorld` (plain numbers, not reactive) for the layers and the pacing.
  */
 
-export interface Objective { x: number; z: number; kind: 'dummy' | 'pack' | 'boss' | 'trainer' | 'caravan' | 'key' | 'exit'; npc?: string }
+export interface Objective { x: number; z: number; kind: 'dummy' | 'chest' | 'pack' | 'boss' | 'trainer' | 'caravan' | 'key' | 'exit'; npc?: string }
 
 const TEACHERS = new Map<string, ClassId | undefined>()
 for (const t of Object.values(TOWNS)) for (const n of t.npcs) if (n.role === 'trainer') TEACHERS.set(n.id, n.cls)
@@ -45,6 +45,11 @@ export const teacherNear = (sim: Sim, u: Unit): Unit | null => {
 /** The next thing to walk to, for a goal (`coach/goal.ts` ids). */
 export const objectiveOf = (sim: Sim, goal: string): Objective | null => {
   const u = sim.hero.unit
+  if (goal === 'chest') {
+    // The first level's first chest (owner's batch of 2026-12-05): before the dummy in the clearing after the rush.
+    const c = sim.chests.find(q => q.role === 'tutorial' && q.state === 'closed')
+    return c ? { x: c.x, z: c.z, kind: 'chest' } : null
+  }
   if (goal === 'dummy') {
     const d = dummyBeat(sim) === 'on' ? dummyOf(sim) : null
     return d ? { x: d.x, z: d.z, kind: 'dummy' } : null

@@ -471,6 +471,8 @@ export default {
     sealed: 'Altre {n} si sbloccano dopo il re demone',
     met: 'Scuole incontrate: {n}/{total}',
     pick: {
+      'buyTitle': "Impara una nuova abilità",
+      'buyLead': "Ogni maestro combatte a modo suo. Il tuo bottino basta per impararle tutte e tre.",
       title: "Scegli una lezione gratuita",
       lead: 'È gratis. Ognuno di questi maestri ha uno stile diverso e potrai imparare da tutti più avanti.',
       learn: 'Impara gratis',
@@ -537,7 +539,13 @@ export default {
     open: 'Slot vuoto',
     over: 'Meglio di {item}'
   },
+  'kingCall': {
+    'lead': "I suoi predoni continuano ad attaccare la città. Lo affronterai?",
+    'stay': "Resta in città"
+  },
   arenaUnlock: {
+    'onTitle': "La strada è aperta!",
+    'onBody': "La tua storia continua lungo la strada.",
     title: "Due strade aperte!",
     body: "Segui la storia nel bosco, o metti alla prova la tua abilità contro orde di mostri nell'arena.",
     go: 'Al Colosseo',
@@ -545,6 +553,7 @@ export default {
   },
 
   goal: {
+    'chest': "Apri il forziere",
     'smith': "Vai da {who} per un equipaggiamento migliore",
     'king': "Sconfiggi il Re Goblin",
     camp: { hollows: "Sconfiggi il prossimo accampamento goblin", any: "Sconfiggi il prossimo accampamento nemico" },
@@ -552,7 +561,7 @@ export default {
     clear: 'Libera {place}',
     boss: 'Sconfiggi {foe}',
     find: 'Trova i prigionieri',
-    accompany: "Lascia l'area per accompagnare i maestri in città.",
+    accompany: "Accompagna i maestri in città.",
     choice: 'Vai da Mara a Sunford oppure sconfiggi il Re Goblin nelle Grotte dei Goblin.',
     rescue: 'Salva i prigionieri',
     exit: "Lascia la zona",

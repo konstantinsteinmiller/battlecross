@@ -11,11 +11,11 @@ import { openDoor } from '@/game/sim/interact'
 import { createHero } from '@/game/sim/hero'
 import { stepSim } from '@/game/sim/step'
 import { chestLock, orderOpen } from '@/game/sim/interact'
-import { PICK_REACH } from '@/game/sim/herbs'
 import { referenceBuild } from '@/game/sim/bot'
 import { CAMP_EXIT_GAP, CAPTIVE_TALK } from '@/game/sim/cages'
 import { CAMP_SPEAKER, CAMP_TEACHERS, CAMP_THANKS, KEY_DROP_T, NETTLE_WALK_MAX, campPending, campTarget, inCamp } from '@/game/sim/camp'
 import { MENTOR_NPC } from '@/game/data/mentor'
+import { CAMP_KEY_FLY_AFTER } from '@/game/sim/rescue'
 import { SPOKEN } from '@/game/data/dialogs'
 import { plainStats } from '@/game/sim/stats'
 import { skillsOf } from '@/game/data/skills'
@@ -61,19 +61,14 @@ const win = (sim: Sim): void => {
   for (const u of sim.units) if (u.team === 1) { u.alive = false; u.hp = 0 }
 }
 
-/** The hero picks up the key and opens the cage. */
+/**
+ * The boss is down and the cage opens: its key falls where he fell, glints a moment and flies into the lock by itself (owner's batch
+ * of 2026-12-05: no walk to the key and none to the cage), wherever the hero is.
+ */
 const openCage = (sim: Sim, plan: ZonePlan): void => {
-  const h = sim.hero.unit
-  // The boss's key has to have fallen and landed (#182).
-  run(sim, plan, KEY_DROP_T + 0.3)
-  h.x = h.px = sim.cageKey!.x + PICK_REACH * 0.5
-  h.z = h.pz = sim.cageKey!.z
-  stepSim(sim, plan, 1 / 30)
-  expect(sim.cageKey!.taken).toBe(true)
   const cage = sim.chests.find(c => c.role === 'cage')!
-  h.x = h.px = cage.sx
-  h.z = h.pz = cage.sz
-  expect(orderOpen(sim, cage.id)).toBe(true)
+  run(sim, plan, KEY_DROP_T + CAMP_KEY_FLY_AFTER + 2.5, () => cage.state === 'open')
+  expect(sim.cageKey!.taken).toBe(true)
   run(sim, plan, 2, () => cage.state === 'open')
   expect(cage.state).toBe('open')
 }
@@ -267,20 +262,27 @@ describe('the way to the camp (#177)', () => {
     expect((plan.dressing ?? []).some(d => d.kind === 'wheel' || d.kind === 'spikes')).toBe(false)
   })
 
-  it('the visit is not over while the teachers are caged: the way leads to the key, then to the cage', () => {
+  it('the visit is not over while the teachers are caged; the boss down, the cage opens from his drop by itself', () => {
     const { sim, plan } = visit()
     expect(campPending(sim)).toBe(true)
     const cage = sim.chests.find(c => c.role === 'cage')!
-    // The key is the boss's to drop: until it falls the way leads to the cage's door.
+    // Until the boss falls the way leads to the cage's door.
     expect(campTarget(sim)!.x).toBeCloseTo(cage.sx, 5)
     win(sim)
-    run(sim, plan, KEY_DROP_T + 0.3)
-    expect(campPending(sim)).toBe(true)
-    expect(campTarget(sim)!.x).toBeCloseTo(sim.cageKey!.x, 5)
-    openCage(sim, plan)
+    // The hero far off: the key does not wait for him.
+    sim.hero.unit.x = sim.hero.unit.px = plan.start.x
+    sim.hero.unit.z = sim.hero.unit.pz = plan.start.z
+    let flew = false
+    for (let t = 0; t < KEY_DROP_T + CAMP_KEY_FLY_AFTER + 2 && cage.state !== 'open'; t += 1 / 30) {
+      stepSim(sim, plan, 1 / 30)
+      if (sim.events.some(e => e.t === 'cageKey' && !!e.to)) flew = true
+      sim.events.length = 0
+    }
+    expect(flew, 'the key flies into the lock').toBe(true)
+    run(sim, plan, 2, () => cage.state === 'open')
+    expect(cage.state).toBe('open')
     expect(campPending(sim)).toBe(false)
     expect(campTarget(sim)).toBeNull()
-    void cage
   })
 
   it('a visit without a camp is never pending', () => {
@@ -346,9 +348,8 @@ describe('the cage and its teachers', () => {
     expect(barks(sim)).toEqual([CAMP_THANKS])
   })
 
-  it('left shut: nobody speaks, nobody comes out, and nobody teaches here', () => {
+  it('shut while the boss stands: nobody speaks, nobody comes out, and nobody teaches here', () => {
     const { sim, plan } = visit()
-    win(sim)
     run(sim, plan, 20)
     expect(barks(sim)).toEqual([])
     expect(sim.captives.every(p => p.phase === 'caged')).toBe(true)

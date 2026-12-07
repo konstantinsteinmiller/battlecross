@@ -1,6 +1,6 @@
 import { KEY_DROP_T, campPending } from './camp'
 import { orderMove } from './hero'
-import { orderOpen } from './interact'
+import { openChest, orderOpen } from './interact'
 import type { Sim } from './world'
 
 /**
@@ -10,6 +10,25 @@ import type { Sim } from './world'
  * given up the moment the player takes over (the stick, or an order of his own), and when the key has not fallen yet
  * there is nothing to walk to.
  */
+
+/**
+ * The cage opens straight from the boss's drop (owner's batch of 2026-12-05, #Event-Analysis round 2: a quarter of the winners were
+ * lost on the walk out): the key lands where the boss fell, glints a moment, and flies into the cage's lock; the door swings open.
+ */
+export const CAMP_KEY_FLY_AFTER = 0.55
+export const stepCampKey = (sim: Sim, dt: number): void => {
+  const c = sim.camp
+  const k = sim.cageKey
+  if (!c || !k || k.taken || sim.ended !== 'victory' || (k.drop ?? -1) < KEY_DROP_T) return
+  c.keyT = (c.keyT ?? 0) + dt
+  if (c.keyT < CAMP_KEY_FLY_AFTER) return
+  const cage = sim.chests.find(q => q.role === 'cage' && q.state !== 'open')
+  if (!cage) return
+  k.taken = true
+  c.auto = undefined
+  sim.emit({ t: 'cageKey', x: k.x, z: k.z, to: { x: cage.x, z: cage.z } })
+  openChest(sim, cage)
+}
 
 /** Begin the walk. False where there is nothing to free, or the hero cannot go. */
 export const startRescue = (sim: Sim): boolean => {

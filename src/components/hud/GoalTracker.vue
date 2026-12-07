@@ -67,7 +67,7 @@ const BRIGHT_MS = 3000
 const DIM_MS = 12000
 
 const ICON: Record<GoalId, GameIconName> = {
-  dummy: 'sword', clear: 'sword', boss: 'skull', rescue: 'unlock', campLesson: 'book', choice: 'map', exit: 'forward', accompany: 'forward', wave: 'trophy', fight: 'sword', escort: 'shield',
+  dummy: 'sword', chest: 'chest', clear: 'sword', boss: 'skull', rescue: 'unlock', campLesson: 'book', choice: 'map', exit: 'forward', accompany: 'forward', wave: 'trophy', fight: 'sword', escort: 'shield',
   trainer: 'chat', learn: 'book', points: 'plus', leave: 'map', travel: 'map', decide: 'chat', explore: 'map', mara: 'chat', smith: 'chat', king: 'skull'
 }
 
@@ -100,8 +100,8 @@ const text = computed(() => {
   if (g.prisoners) return t(g.prisoners === 'find' ? 'goal.find' : 'goal.rescue')
   if (underHud.active) return underHud.phase === 'done' ? t('goal.exit') : t('goal.boss', { foe: t('enemy.boreMole') })
   if (campLine.value) return t(flow.node === 'hollows' ? 'goal.camp.hollows' : 'goal.camp.any')
-  // Out of the cage, the teachers' free lesson: "Talk to a trainer".
-  if (g.id === 'campLesson') return t('goal.trainer')
+  // Out of the cage, the teachers' lessons (their cards come up by themselves): "Learn a skill".
+  if (g.id === 'campLesson') return t('goal.learn')
   return t(`goal.${g.id}`, {
     place: g.place ? t(`node.${g.place}.name`) : '',
     who: g.id === 'mara' ? t('npc.elderMara.name') : g.id === 'smith' ? t('npc.sunfordSmith.name') : '',

@@ -470,6 +470,8 @@ export default {
     sealed: '{n} lisää avautuu demonikuninkaan jälkeen',
     met: 'Koulukuntia tavattu: {n}/{total}',
     pick: {
+      'buyTitle': "Opi uusi taito",
+      'buyLead': "Jokainen opettaja taistelee omalla tavallaan. Saaliisi riittää kaikkien kolmen oppimiseen.",
       title: "Valitse ilmainen oppitunti",
       lead: 'Se on ilmainen. Jokaisella näistä opettajista on oma tyylinsä, ja myöhemmin voit oppia kaikilta.',
       learn: 'Opi ilmaiseksi',
@@ -536,7 +538,13 @@ export default {
     open: 'Tyhjä paikka',
     over: 'Voittaa: {item}'
   },
+  'kingCall': {
+    'lead': "Hänen ryöstäjänsä hyökkäävät kaupunkiin yhä uudelleen. Kohtaatko hänet?",
+    'stay': "Jää kaupunkiin"
+  },
   arenaUnlock: {
+    'onTitle': "Tie on auki!",
+    'onBody': "Tarinasi jatkuu tiellä eteenpäin.",
     title: "Kaksi tietä on auki!",
     body: "Seuraa tarinaa metsään tai koettele taitosi hirviölaumoja vastaan areenalla.",
     go: 'Kolosseumiin',
@@ -544,6 +552,7 @@ export default {
   },
 
   goal: {
+    'chest': "Avaa arkku",
     'smith': "Käy sepän luona: {who}",
     'king': "Voita Hiisikuningas",
     camp: { hollows: "Voita seuraava hiisileiri", any: "Voita seuraava vihollisleiri" },
@@ -551,7 +560,7 @@ export default {
     clear: 'Puhdista {place}',
     boss: 'Kukista {foe}',
     find: 'Löydä vangit',
-    accompany: "Poistu alueelta ja saata opettajat kaupunkiin.",
+    accompany: "Saata opettajat kaupunkiin.",
     choice: 'Mene Maran luo Sunfordiin tai kukista Hiisikuningas Hiisien onkaloissa.',
     rescue: 'Pelasta vangit',
     exit: "Poistu alueelta",

@@ -470,6 +470,8 @@ export default {
     sealed: 'Còn {n} kỹ năng mở sau vua quỷ',
     met: 'Môn phái đã gặp: {n}/{total}',
     pick: {
+      'buyTitle': "Học một kỹ năng mới",
+      'buyLead': "Mỗi người thầy chiến đấu theo cách riêng. Chiến lợi phẩm của bạn đủ để học cả ba.",
       title: "Chọn một bài học miễn phí",
       lead: 'Miễn phí. Mỗi sư phụ ở đây có một phong cách riêng, và sau này bạn có thể học từ tất cả.',
       learn: 'Học miễn phí',
@@ -536,7 +538,13 @@ export default {
     open: 'Ô trống',
     over: 'Tốt hơn {item}'
   },
+  'kingCall': {
+    'lead': "Bọn cướp của hắn liên tục tấn công thị trấn. Bạn sẽ đối đầu với hắn chứ?",
+    'stay': "Ở lại thị trấn"
+  },
   arenaUnlock: {
+    'onTitle': "Con đường đã mở!",
+    'onBody': "Câu chuyện của bạn tiếp tục trên con đường phía trước.",
     title: "Hai con đường đã mở!",
     body: "Theo câu chuyện vào rừng, hoặc thử tài với những đàn quái vật trong đấu trường.",
     go: 'Đến Đấu trường',
@@ -544,6 +552,7 @@ export default {
   },
 
   goal: {
+    'chest': "Mở rương",
     'smith': "Ghé {who} để có trang bị tốt hơn",
     'king': "Đánh bại Vua Goblin",
     camp: { hollows: "Đánh bại trại goblin tiếp theo", any: "Đánh bại trại địch tiếp theo" },
@@ -551,7 +560,7 @@ export default {
     clear: 'Dọn sạch {place}',
     boss: 'Hạ gục {foe}',
     find: 'Tìm các tù nhân',
-    accompany: "Rời khỏi khu vực để đưa các thầy vào thị trấn.",
+    accompany: "Đưa các thầy vào thị trấn.",
     choice: 'Hãy đến gặp Mara ở Sunford hoặc đánh bại Vua Goblin ở Hang Goblin.',
     rescue: 'Giải cứu các tù nhân',
     exit: "Rời khỏi khu vực",

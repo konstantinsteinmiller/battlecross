@@ -470,6 +470,8 @@ export default {
     sealed: '{n} till låses upp efter demonkungen',
     met: 'Skolor mötta: {n}/{total}',
     pick: {
+      'buyTitle': "Lär dig en ny förmåga",
+      'buyLead': "Varje lärare slåss på sitt eget sätt. Ditt byte räcker till alla tre.",
       title: "Välj en gratis lektion",
       lead: 'Den är gratis. Varje lärare här har sin egen stil, och senare kan du lära dig av alla.',
       learn: 'Lär dig gratis',
@@ -536,7 +538,13 @@ export default {
     open: 'Tom plats',
     over: 'Slår din {item}'
   },
+  'kingCall': {
+    'lead': "Hans plundrare anfaller staden gång på gång. Ska du möta honom?",
+    'stay': "Stanna i staden"
+  },
   arenaUnlock: {
+    'onTitle': "Vägen ligger öppen!",
+    'onBody': "Din berättelse fortsätter på vägen framåt.",
     title: "Två vägar ligger öppna!",
     body: "Följ berättelsen in i skogen, eller testa din skicklighet mot horder av monster på arenan.",
     go: 'Till Kolosseum',
@@ -544,6 +552,7 @@ export default {
   },
 
   goal: {
+    'chest': "Öppna kistan",
     'smith': "Besök {who} för bättre utrustning",
     'king': "Besegra Goblinkungen",
     camp: { hollows: "Besegra nästa goblinläger", any: "Besegra nästa fiendeläger" },
@@ -551,7 +560,7 @@ export default {
     clear: 'Rensa {place}',
     boss: 'Besegra {foe}',
     find: 'Hitta fångarna',
-    accompany: "Lämna området och följ med lärarna till staden.",
+    accompany: "Följ med lärarna till staden.",
     choice: 'Gå till Mara i Sunford, eller besegra Goblinkungen i Goblinhålorna.',
     rescue: 'Rädda fångarna',
     exit: "Lämna området",

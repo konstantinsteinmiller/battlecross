@@ -109,6 +109,8 @@ export const populateZone = (sim: Sim, plan: ZonePlan, zone: ZoneId, owned: Iter
       // The goblin rush (#277): crouched in its patch of tall grass, one blow fells it.
       const spot = p.rush?.[k]
       if (spot) { u.x = u.px = spot.x; u.z = u.pz = spot.z; markRusher(u) }
+      // The sky drake's share of the wolf pack (owner's batch of 2026-12-05): it burns them as the pack wakes (`zoneMode.beginStrafe`).
+      if (p.doomed && k >= p.kinds.length - p.doomed) u.doomed = true
       // Facing the way the hero will come from, or into the fire.
       u.facing = fire ? Math.atan2(fire.x - u.x, fire.z - u.z) : 0
       group.members.push(u.id)

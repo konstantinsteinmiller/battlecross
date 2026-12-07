@@ -471,6 +471,8 @@ export default {
     sealed: '{n} máis desbloquéanse despois do rei demo',
     met: 'Escolas coñecidas: {n}/{total}',
     pick: {
+      'buyTitle': "Aprende unha habilidade nova",
+      'buyLead': "Cada mestre loita ao seu xeito. O teu botín chega para aprender as tres.",
       title: "Escolle unha lección de balde",
       lead: 'É de balde. Cada un destes mestres ten un estilo distinto e máis adiante poderás aprender de todos.',
       learn: 'Aprender de balde',
@@ -537,7 +539,13 @@ export default {
     open: 'Oco baleiro',
     over: 'Supera o teu {item}'
   },
+  'kingCall': {
+    'lead': "Os seus saqueadores non paran de atacar a vila. Enfrontaraste a el?",
+    'stay': "Quedar na vila"
+  },
   arenaUnlock: {
+    'onTitle': "O camiño está aberto!",
+    'onBody': "A túa historia continúa no camiño.",
     title: "Dous camiños abertos!",
     body: "Segue a historia cara ao bosque ou pon a proba a túa habilidade contra hordas de monstros na area.",
     go: 'Ao Coliseo',
@@ -545,6 +553,7 @@ export default {
   },
 
   goal: {
+    'chest': "Abre o cofre",
     'smith': "Visita a {who} para un equipo mellor",
     'king': "Derrota o Rei Trasno",
     camp: { hollows: "Vence o seguinte campamento de trasnos", any: "Vence o seguinte campamento inimigo" },
@@ -552,7 +561,7 @@ export default {
     clear: 'Limpa {place}',
     boss: 'Derrota a {foe}',
     find: 'Atopa os prisioneiros',
-    accompany: "Sae da zona para acompañar os mestres á cidade.",
+    accompany: "Acompaña os mestres á cidade.",
     choice: 'Vai ver a Mara a Sunford ou derrota o Rei Trasno nas Covas dos Trasnos.',
     rescue: 'Rescata os prisioneiros',
     exit: "Sae da zona",

@@ -470,6 +470,8 @@ export default {
     sealed: 'Ankoraŭ {n} malŝlosiĝas post la demonreĝo',
     met: 'Renkontitaj lernejoj: {n}/{total}',
     pick: {
+      'buyTitle': "Lernu novan kapablon",
+      'buyLead': "Ĉiu instruisto batalas laŭ sia stilo. Via rabaĵo sufiĉas por lerni ĉiujn tri.",
       title: "Elektu senpagan lecionon",
       lead: 'Ĝi estas senpaga. Ĉiu el ĉi tiuj instruistoj havas malsaman stilon, kaj poste vi povas lerni de ĉiuj.',
       learn: 'Lernu senpage',
@@ -536,7 +538,13 @@ export default {
     open: 'Malplena fako',
     over: 'Pli bona ol {item}'
   },
+  'kingCall': {
+    'lead': "Liaj rabistoj senĉese atakas la urbon. Ĉu vi alfrontos lin?",
+    'stay': "Resti en la urbo"
+  },
   arenaUnlock: {
+    'onTitle': "La vojo estas malfermita!",
+    'onBody': "Via rakonto daŭras sur la vojo antaŭen.",
     title: "Du vojoj malfermiĝas!",
     body: "Sekvu la rakonton en la arbaron, aŭ provu vian lertecon kontraŭ hordoj de monstroj en la areno.",
     go: 'Al la Koloseo',
@@ -544,6 +552,7 @@ export default {
   },
 
   goal: {
+    'chest': "Malfermu la keston",
     'smith': "Vizitu {who} por pli bona ekipaĵo",
     'king': "Venku la Koboldan Reĝon",
     camp: { hollows: "Venku la sekvan koboldan tendaron", any: "Venku la sekvan malamikan tendaron" },
@@ -551,7 +560,7 @@ export default {
     clear: 'Purigu {place}',
     boss: 'Venku {foe}',
     find: 'Trovu la kaptitojn',
-    accompany: "Forlasu la lokon por akompani la instruistojn al la urbo.",
+    accompany: "Akompanu la instruistojn al la urbo.",
     choice: 'Iru al Mara en Sunford aŭ venku la Koboldan Reĝon en la Koboldaj Kavernoj.',
     rescue: 'Savu la kaptitojn',
     exit: "Forlasu la regionon",

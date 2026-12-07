@@ -470,6 +470,8 @@ export default {
     sealed: 'Vēl {n} atvērsies pēc dēmonu karaļa',
     met: 'Satiktās skolas: {n}/{total}',
     pick: {
+      'buyTitle': "Apgūsti jaunu prasmi",
+      'buyLead': "Katrs skolotājs cīnās savā stilā. Tavs laupījums pietiek, lai apgūtu visas trīs.",
       title: "Izvēlies bezmaksas nodarbību",
       lead: 'Tā ir bezmaksas. Katram no šiem skolotājiem ir sava stila, un vēlāk vari mācīties no visiem.',
       learn: 'Apgūt bez maksas',
@@ -536,7 +538,13 @@ export default {
     open: 'Tukša vieta',
     over: 'Labāks par {item}'
   },
+  'kingCall': {
+    'lead': "Viņa laupītāji nemitīgi uzbrūk pilsētai. Vai stāsies viņam pretī?",
+    'stay': "Palikt pilsētā"
+  },
   arenaUnlock: {
+    'onTitle': "Ceļš ir brīvs!",
+    'onBody': "Tavs stāsts turpinās ceļā uz priekšu.",
     title: "Atvērti divi ceļi!",
     body: "Seko stāstam mežā vai pārbaudi savas prasmes pret briesmoņu bariem arēnā.",
     go: 'Uz Kolizeju',
@@ -544,6 +552,7 @@ export default {
   },
 
   goal: {
+    'chest': "Atver lādi",
     'smith': "Apmeklē kalēju – {who}",
     'king': "Uzvari goblinu karali",
     camp: { hollows: "Uzvari nākamo goblinu nometni", any: "Uzvari nākamo ienaidnieku nometni" },
@@ -551,7 +560,7 @@ export default {
     clear: 'Iztīri: {place}',
     boss: 'Uzvari: {foe}',
     find: 'Atrodi gūstekņus',
-    accompany: "Atstāj apvidu un pavadi skolotājus uz pilsētu.",
+    accompany: "Pavadi skolotājus uz pilsētu.",
     choice: 'Dodies pie Maras Sanfordā vai uzvari Goblinu karali Goblinu alās.',
     rescue: 'Izglāb gūstekņus',
     exit: "Pamet apvidu",

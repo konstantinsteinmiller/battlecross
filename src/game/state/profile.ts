@@ -797,10 +797,12 @@ export const metClass = (cls: string): boolean => profile.tips[metTip(cls)] === 
 const campGift = (id: string): boolean => lesson.camp && !profile.tips[CAMP_GIFT_TIP] && lesson.free !== id
 
 /** What a trainer charges this hero: Charisma haggles, a friendly faction gives a discount. */
-export const skillCost = (id: string): number => {
+export const skillCost = (id: string): number => (lesson.free === id || campGift(id) ? 0 : skillFullCost(id))
+
+/** The lesson's fee before any gift (a free lesson shows it struck through). */
+export const skillFullCost = (id: string): number => {
   const s = SKILL_BY_ID[id]
   if (!s) return 0
-  if (lesson.free === id || campGift(id)) return 0
   const f = CLASSES[s.cls].faction
   const friend = f !== 'none' && profile.quests.rep[f] >= REP_FRIEND ? FRIEND_DISCOUNT : 0
   return Math.max(1, Math.round(skillPriceOf(s) * (1 - shopDiscount(totalAttrs().cha)) * (1 - friend)))

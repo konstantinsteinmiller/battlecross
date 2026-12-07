@@ -284,6 +284,9 @@ export interface FeatureCtx {
   /** The side lobe the secret pocket already took. */
   secretSlot: { k: number; side: number } | null
   tutorial: boolean
+  /** The stretched first level (owner's batch of 2026-12-05): the goblin rush meets the hero at the landing, and the first chest
+   *  stands in the second clearing, by the road in, before the training dummy. */
+  rushFirst?: boolean
   /** Only the finale's and the secret's chest: the plain chain of clearings
    *  (the yardstick the features' cost and reward are measured against). */
   bare: boolean
@@ -878,6 +881,16 @@ export const addFeatures = (c: FeatureCtx): Features => {
     let stone: { x: number; z: number } | null = null
     for (let t = 0; t < 40 && !stone; t++) attempt(() => { if (puzzle(3, 1, 1)) stone = out.puzzle!.hint; return false })
     if (stone) out.stoneSpot = stone
+    if (c.rushFirst && cs.length > 2) {
+      // The second clearing: a little in from the road that comes up from the landing, to one side, so it is the first thing the
+      // hero walks up to there (the dummy stands further up, `placeDummy`).
+      const s = cs[1]!
+      const lean = cs[2]!.i >= s.i ? -1 : 1
+      for (const [di, dj] of [[lean * 2, 1], [-lean * 2, 1], [lean * 3, 2], [-lean * 3, 2], [lean * 2, 2], [-lean * 2, 2], [lean * 3, 0], [-lean * 3, 0]] as const) {
+        if (attempt(() => addChest(s.i + di, s.j + dj, 'wood', 'tutorial', s.i, s.j + 2))) break
+      }
+      return out
+    }
     const s = cs[0]!
     const lean = cs[1]!.i >= s.i ? -1 : 1
     for (const [di, dj] of [[lean * 2, -2], [-lean * 2, -2], [lean * 3, -1], [-lean * 3, -1], [lean * 2, 1], [-lean * 2, 1]] as const) {

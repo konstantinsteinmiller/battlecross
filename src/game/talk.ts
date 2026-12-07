@@ -66,6 +66,11 @@ export const dialogWorld = (): DialogWorld => ({
 export interface TalkOptions {
   stage: TalkStage
   title?: string
+  /**
+   * Only this topic's lines, without the greeting, and the conversation ends where the list would come (Mara's call in Sunford,
+   * `data/kingCall.ts`): `onEnd` follows its last line.
+   */
+  only?: string
   /** A topic hands over to a window. */
   onOpen(window: TalkWindow): void
   /** The conversation is over. */

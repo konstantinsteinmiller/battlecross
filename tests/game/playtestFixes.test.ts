@@ -8,7 +8,7 @@ import { startAttrs } from '@/game/data/attributes'
 import { OPENING, ZONES } from '@/game/data/zones'
 import { CELL, SOLID_TERRAIN, cellOf, centerOf } from '@/game/sim/grid'
 import { stride } from '@/game/sim/actors'
-import { CAGE_SEEN_M, HELP_CALLS, HELP_MONOLOG, SIGN_PAST_M, TROUBLE_AWAKE_M, TROUBLE_PEACE_S, HELP_CALM_S, HELP_FIRST_S, cageCryDue, heroBusy, heroInTrouble, stepHelp } from '@/game/sim/camp'
+import { CAGE_SEEN_M, HELP_CALLS, HELP_CUT_LEAD, HELP_MONOLOG, TROUBLE_AWAKE_M, TROUBLE_PEACE_S, HELP_CALM_S, HELP_FIRST_S, armCageCall, cageCallAtTrapdoor, cageCryDue, heroBusy, heroInTrouble, stepHelp } from '@/game/sim/camp'
 import { plainStats } from '@/game/sim/stats'
 import en from '@/i18n/locales/en'
 
@@ -19,8 +19,12 @@ import en from '@/i18n/locales/en'
  * - holding a key square into a lone trunk slides the hero round it, and into a wall leaves him there.
  */
 const DT = 1 / 30
-const level1 = (seed: number): Sim => {
-  const p: ZonePlan = generateZone(ZONES.plains, seed, { tutorial: true, alt: true, openingPack: OPENING.pack })
+/**
+ * The first level with the cage's own cries: the classic layout. (The stretched one keeps them for the trapdoor's clearing since the
+ * owner's batch of 2026-12-05: see "the stretched first level's cage call" below.)
+ */
+const level1 = (seed: number, alt = false): Sim => {
+  const p: ZonePlan = generateZone(ZONES.plains, seed, { tutorial: true, alt, openingPack: OPENING.pack })
   const ref = referenceBuild({ cls: 'aegis', level: 1 })
   const sim = new Sim({ seed, w: p.w, h: p.h, level: 1, difficulty: 1, mode: 'zone', zone: 'plains' })
   applyPlan(sim, p)
@@ -93,11 +97,9 @@ describe('the cage waits for the hero to be done (playtest of #261)', () => {
     expect(cries(sim, 6)).toContain(HELP_CALLS[0]!.key)
   })
 
-  it('no monologue and no cry before the first chest is open and the dummy down (#277), unless he has gone on past the signpost', () => {
+  it('no monologue and no cry before the first chest is open and the dummy down (#277)', () => {
     const sim = level1(5)
     const h = sim.hero.unit
-    const x0 = h.x
-    const z0 = h.z
     cries(sim, DT)
     h.x += 3
     // The chest still shut: nothing, however long.
@@ -108,19 +110,7 @@ describe('the cage waits for the hero to be done (playtest of #261)', () => {
     expect(cries(sim, 6)).toEqual([])
     for (const u of sim.units) if (u.kind === 'trainingDummy') { u.hp = 0; u.alive = false }
     expect(cries(sim, 6)).toContain(HELP_MONOLOG)
-    // Another first visit: the hero walks on past the signpost without doing either, and the cage cries all the same.
-    const b = level1(5)
-    const sign = b.roadSign
-    expect(sign, 'the road has its signpost').toBeTruthy()
-    cries(b, DT)
-    const dx = sign!.x - x0
-    const dz = sign!.z - z0
-    const len = Math.hypot(dx, dz)
-    b.hero.unit.x = sign!.x + (dx / len) * (SIGN_PAST_M + 1)
-    b.hero.unit.z = sign!.z + (dz / len) * (SIGN_PAST_M + 1)
-    // (The first goblins out of the way: past the signpost he is by them, and no cry comes over a fight.)
-    for (const u of b.units) if (u.team === 1 && u.group === 0) { u.hp = 0; u.alive = false }
-    expect(cries(b, 6)).toContain(HELP_MONOLOG)
+    // (The signpost's way round it belonged to the stretched layout, whose cage now calls from the trapdoor's clearing.)
   })
 
   it('no cry over a fight, nor when he is about to be in one: it waits until three seconds after the fight is over', () => {
@@ -194,6 +184,30 @@ describe('the cage waits for the hero to be done (playtest of #261)', () => {
     const g = (en as Record<string, any>).goal
     expect(g.find).toMatch(/prisoners/i)
     expect(g.rescue).toMatch(/prisoners/i)
+  })
+})
+
+describe('the stretched first level\'s cage call (owner\'s batch of 2026-12-05)', () => {
+  it('no monologue and no cry anywhere before the trapdoor\'s clearing, the first actions done or not', () => {
+    const sim = level1(5, true)
+    expect(cageCallAtTrapdoor(sim)).toBe(true)
+    firstDone(sim)
+    sim.hero.unit.x += 3
+    expect(cageCryDue(sim)).toBe(false)
+    expect(cries(sim, 20)).toEqual([])
+  })
+
+  it('armed at the trapdoor: the monologue at once, the first cry (the one the view cuts to) a moment later, once', () => {
+    const sim = level1(5, true)
+    // (The goblin rush round the landing out of the way: no cry comes over a fight about to start.)
+    for (const u of sim.units) if (u.team === 1 && u.group === 0) { u.hp = 0; u.alive = false }
+    expect(armCageCall(sim)).toBe(true)
+    expect(sim.events.some(e => e.t === 'bark' && e.key === HELP_MONOLOG)).toBe(true)
+    sim.events.length = 0
+    expect(armCageCall(sim), 'armed once').toBe(false)
+    const keys = cries(sim, HELP_CUT_LEAD + 2)
+    expect(keys).toContain(HELP_CALLS[0]!.key)
+    expect(keys).not.toContain(HELP_MONOLOG)
   })
 })
 

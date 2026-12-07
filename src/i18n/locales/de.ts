@@ -471,6 +471,8 @@ export default {
     sealed: '{n} weitere schalten sich nach dem Dämonenkönig frei',
     met: 'Schulen getroffen: {n}/{total}',
     pick: {
+      'buyTitle': "Lerne eine neue Fähigkeit",
+      'buyLead': "Jeder Lehrer kämpft auf seine Art. Deine Beute reicht für alle drei.",
       title: "Wähle eine Gratis-Lektion",
       lead: 'Sie ist gratis. Jeder dieser Lehrmeister hat einen anderen Stil, und von allen kannst du später lernen.',
       learn: 'Gratis lernen',
@@ -537,7 +539,13 @@ export default {
     open: 'Leerer Platz',
     over: 'Besser als {item}'
   },
+  'kingCall': {
+    'lead': "Seine Plünderer überfallen die Stadt immer wieder. Stellst du dich ihm?",
+    'stay': "In der Stadt bleiben"
+  },
   arenaUnlock: {
+    'onTitle': "Der Weg ist frei!",
+    'onBody': "Deine Geschichte geht auf der Straße weiter.",
     title: "Zwei Wege stehen offen!",
     body: "Folge der Geschichte in den Wald oder stelle dein Können in der Arena gegen Monsterhorden auf die Probe.",
     go: 'Zum Kolosseum',
@@ -545,6 +553,7 @@ export default {
   },
 
   goal: {
+    'chest': "Öffne die Truhe",
     'smith': "Besuche {who} für bessere Ausrüstung",
     'king': "Besiege den Goblinkönig",
     camp: { hollows: "Besiege das nächste Goblinlager", any: "Besiege das nächste Feindlager" },
@@ -552,7 +561,7 @@ export default {
     clear: '{place} säubern',
     boss: 'Besiege {foe}',
     find: 'Finde die Gefangenen',
-    accompany: "Verlasse das Gebiet und begleite die Lehrmeister in die Stadt.",
+    accompany: "Begleite die Lehrmeister in die Stadt.",
     choice: 'Geh zu Mara nach Sunford oder besiege den Goblinkönig in den Goblinhöhlen.',
     rescue: 'Rette die Gefangenen',
     exit: "Verlasse das Gebiet",

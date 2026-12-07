@@ -471,6 +471,8 @@ export default {
     sealed: '{n} más se desbloquean tras el rey demonio',
     met: 'Escuelas conocidas: {n}/{total}',
     pick: {
+      'buyTitle': "Aprende una habilidad nueva",
+      'buyLead': "Cada maestro lucha a su manera. Tu botín alcanza para aprender las tres.",
       title: "Elige una lección gratis",
       lead: 'Es gratis. Cada uno de estos maestros tiene un estilo distinto y luego podrás aprender de todos.',
       learn: 'Aprender gratis',
@@ -537,7 +539,13 @@ export default {
     open: 'Hueco vacío',
     over: 'Supera a tu {item}'
   },
+  'kingCall': {
+    'lead': "Sus saqueadores no dejan de atacar el pueblo. ¿Te enfrentarás a él?",
+    'stay': "Quedarse en el pueblo"
+  },
   arenaUnlock: {
+    'onTitle': "¡El camino está abierto!",
+    'onBody': "Tu historia continúa en el camino.",
     title: "¡Dos caminos abiertos!",
     body: "Sigue la historia hacia el bosque o pon a prueba tu habilidad contra hordas de monstruos en la arena.",
     go: 'Al Coliseo',
@@ -545,6 +553,7 @@ export default {
   },
 
   goal: {
+    'chest': "Abre el cofre",
     'smith': "Visita a {who} para mejor equipo",
     'king': "Derrota al Rey Goblin",
     camp: { hollows: "Derrota el siguiente campamento goblin", any: "Derrota el siguiente campamento enemigo" },
@@ -552,7 +561,7 @@ export default {
     clear: 'Despeja {place}',
     boss: 'Derrota a {foe}',
     find: 'Encuentra a los prisioneros',
-    accompany: "Sal de la zona para acompañar a los maestros a la ciudad.",
+    accompany: "Acompaña a los maestros a la ciudad.",
     choice: 'Ve con Mara a Sunford o derrota al Rey Goblin en las Hondonadas Goblin.',
     rescue: 'Rescata a los prisioneros',
     exit: "Sal de la zona",

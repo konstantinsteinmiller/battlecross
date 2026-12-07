@@ -209,6 +209,30 @@ export class Vfx {
     this.teles = new Telegraphs(scene)
     this.loot = new LootBeams(this.particles, this.sprites, this.lowPools)
     this.root.add(this.loot.root)
+    this.warmPools()
+  }
+
+  /**
+   * One ring and one ground mark made now, hidden: the place's shader pass (`boot.ts precompile`) compiles hidden things too, so
+   * their two programs (a plain see-through face, and one with a soft map) are ready before play. Made on first use, they
+   * compiled on the frame the first goblins burst out (~0.1-0.3 s, measured 2026-12-05 on the first level's rush).
+   */
+  private warmPools(): void {
+    const ring = new Mesh(this.ringGeo, basic(true))
+    ring.rotation.x = -Math.PI / 2
+    ring.renderOrder = 4
+    ring.visible = false
+    this.root.add(ring)
+    this.rings.push({ mesh: ring, mat: ring.material as MeshBasicMaterial, t: 0, dur: 1, active: false, r0: 0, r1: 1 })
+    for (const additive of [true, false]) {
+      const mat = basic(additive, true)
+      const disc = new Mesh(this.discGeo, mat)
+      disc.rotation.x = -Math.PI / 2
+      disc.renderOrder = 2
+      disc.visible = false
+      this.root.add(disc)
+      this.discs.push({ mesh: disc, mat, t: 0, dur: 1, active: false, r: 1, kind: 'flash', fill: null, pulse: 0, fx: '' })
+    }
   }
 
   /** Run `fn` `delay` seconds from now, on the effects' own clock. */

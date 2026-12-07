@@ -473,6 +473,8 @@ export default {
     sealed: 'Dalších {n} se odemkne po démonském králi',
     met: 'Potkané školy: {n}/{total}',
     pick: {
+      'buyTitle': "Nauč se novou dovednost",
+      'buyLead': "Každý učitel bojuje po svém. Tvoje kořist stačí na všechny tři.",
       title: "Vyber si lekci zdarma",
       lead: 'Je zdarma. Každý z těchto učitelů má jiný styl a později se můžeš učit od všech.',
       learn: 'Naučit se zdarma',
@@ -539,7 +541,13 @@ export default {
     open: 'Prázdný slot',
     over: 'Lepší než {item}'
   },
+  'kingCall': {
+    'lead': "Jeho nájezdníci stále napadají město. Postavíš se mu?",
+    'stay': "Zůstat ve městě"
+  },
   arenaUnlock: {
+    'onTitle': "Cesta je volná!",
+    'onBody': "Tvůj příběh pokračuje na cestě vpřed.",
     title: "Otevřely se dvě cesty!",
     body: "Následuj příběh do lesa, nebo vyzkoušej své schopnosti proti hordám příšer v aréně.",
     go: 'Do Kolosea',
@@ -547,6 +555,7 @@ export default {
   },
 
   goal: {
+    'chest': "Otevři truhlu",
     'smith': "Navštiv kováře — {who}",
     'king': "Poraz krále goblinů",
     camp: { hollows: "Poraz další goblinní tábor", any: "Poraz další nepřátelský tábor" },
@@ -554,7 +563,7 @@ export default {
     clear: 'Vyčisti: {place}',
     boss: 'Poraž: {foe}',
     find: 'Najdi zajatce',
-    accompany: "Opusť oblast a doprovoď učitele do města.",
+    accompany: "Doprovoď učitele do města.",
     choice: 'Zajdi za Marou do Sunfordu, nebo poraz Krále goblinů v Gobliních slujích.',
     rescue: 'Zachraň zajatce',
     exit: "Opusť oblast",

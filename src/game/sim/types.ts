@@ -224,6 +224,8 @@ export interface Unit {
   variant?: string
   /** One of the first level's goblin rush (#277, `rush.ts`): one blow fells it. */
   rush?: boolean
+  /** One of the sky drake's wolves (the first level's strafe, owner's batch of 2026-12-05): it burns as its pack wakes. */
+  doomed?: boolean
   /** Hands full (the siege's lever and ram): no swing, no cast, no auto-engage while it is set. */
   noFight?: boolean
   /** An NPC that moves in a crowd (the siege's storming party): it is a body like any other in the separation pass, not a fixed one. */
@@ -448,7 +450,7 @@ export type SimEvent =
    *  its guard lives or the finale stands. */
   | { t: 'chest'; id: number; x: number; z: number; state: 'reveal' | 'opening' | 'open' | 'closed' | 'locked'; why?: 'guard' | 'finale' | 'key' }
   /** A cage's key picked up (#100). */
-  | { t: 'cageKey'; x: number; z: number; gate?: boolean; king?: boolean }
+  | { t: 'cageKey'; x: number; z: number; gate?: boolean; king?: boolean; to?: { x: number; z: number } }
   /** The boss let the camp's key fall (#182). */
   | { t: 'cageKeyDrop'; x: number; z: number; gate?: boolean; king?: boolean }
   /** Something from a chest that is not gold or gear: a health potion for the

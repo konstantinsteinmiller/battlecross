@@ -9,4 +9,4 @@
  */
 export { generateTown } from './townGen'
 export { townCanTalk } from './town'
-export { spawnTownPeople, stepTownLife, townAddress, townGreet } from './townLife'
+export { spawnTownPeople, stepTownLife, townAddress, townGreet, townSummon } from './townLife'

@@ -1,4 +1,4 @@
-import { campPending } from '../sim/camp'
+import { cageCallAtTrapdoor, campPending } from '../sim/camp'
 import { kingCagePending } from '../sim/kingCage'
 import { campLessonPending } from './campLesson'
 import { watch, type WatchStopHandle } from 'vue'
@@ -7,7 +7,7 @@ import { flow } from '../flow'
 import { app } from '../engine/app'
 import { ARENA_WAVES } from '../data/zones'
 import { ZoneMode } from '../modes/zoneMode'
-import { dummyBeat } from './dummy'
+import { dummyAfterPack, dummyBeat } from './dummy'
 import { mentorCue } from './mentor'
 import { MENTOR_SKILL } from '../data/mentor'
 import { GOAL_LESSON, bossOf, goalSig, nextGoal, type Goal, type GoalCtx } from './goal'
@@ -80,12 +80,15 @@ export const liveGoalCtx = (): GoalCtx => {
           encounter: !!flow.encounter,
           escort: !!flow.encounter?.escort,
           ended: z.sim.ended || '',
-          dummy: dummyBeat(z.sim) === 'on',
+          // The stretched first level (owner's batch of 2026-12-05): the rush round the landing first, then the chest, then the dummy.
+          dummy: dummyBeat(z.sim) === 'on' && (!dummyAfterPack(z.sim) || !!z.sim.groups[0]?.cleared),
+          chest: dummyBeat(z.sim) === 'on' && dummyAfterPack(z.sim) && !!z.sim.groups[0]?.cleared && z.sim.chests.some(q => q.role === 'tutorial' && q.state === 'closed'),
           // The Goblin King's prisoners (#269) are a cage to open too (the way out stays open meanwhile).
-          camp: z.sim.ended === 'victory' ? (campPending(z.sim) || kingCagePending(z.sim) ? 'cage' : campLessonPending(z.sim) ? 'lesson' : '') : '',
-          teachers: !!z.sim.camp && z.sim.ended === 'victory' && !campPending(z.sim) && !campLessonPending(z.sim),
+          camp: z.sim.ended === 'victory' ? (campPending(z.sim) || kingCagePending(z.sim) ? 'cage' : campLessonPending(z.sim) ? 'lesson' : !z.campWordsDone ? 'words' : '') : '',
+          teachers: !!z.sim.camp && z.sim.ended === 'victory' && !campPending(z.sim) && !campLessonPending(z.sim) && z.campWordsDone,
           mentor: mentorCue(z.sim) && !profile.hero.learned.includes(MENTOR_SKILL),
-          prisoners: !z.sim.ended && campPending(z.sim) ? (z.sim.camp?.seen ? 'rescue' : 'find') : '',
+          // (The stretched first level names the prisoners once the cage has been shown from the trapdoor's clearing.)
+          prisoners: !z.sim.ended && campPending(z.sim) && (!cageCallAtTrapdoor(z.sim) || !!z.sim.camp?.help?.armed) ? (z.sim.camp?.seen ? 'rescue' : 'find') : '',
           wave: hud.wave,
           // The ladder (#10): eight waves to start with, then the hero's own best to beat.
           waves: Math.max(ARENA_WAVES, profile.world.arenaBest + 1, hud.wave)

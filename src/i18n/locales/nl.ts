@@ -471,6 +471,8 @@ export default {
     sealed: 'Nog {n} ontgrendelen na de demonenkoning',
     met: 'Scholen ontmoet: {n}/{total}',
     pick: {
+      'buyTitle': "Leer een nieuwe vaardigheid",
+      'buyLead': "Elke leraar vecht op zijn eigen manier. Je buit is genoeg om ze alle drie te leren.",
       title: "Kies een gratis les",
       lead: 'Het is gratis. Elk van deze leraren heeft een andere stijl, en later kun je van allemaal leren.',
       learn: 'Gratis leren',
@@ -537,7 +539,13 @@ export default {
     open: 'Lege plek',
     over: 'Beter dan {item}'
   },
+  'kingCall': {
+    'lead': "Zijn plunderaars vallen de stad steeds weer aan. Neem je het tegen hem op?",
+    'stay': "In de stad blijven"
+  },
   arenaUnlock: {
+    'onTitle': "De weg ligt open!",
+    'onBody': "Je verhaal gaat verder op de weg vooruit.",
     title: "Twee wegen liggen open!",
     body: "Volg het verhaal het bos in, of test je kunnen tegen hordes monsters in de arena.",
     go: 'Naar het Colosseum',
@@ -545,6 +553,7 @@ export default {
   },
 
   goal: {
+    'chest': "Open de kist",
     'smith': "Bezoek {who} voor betere uitrusting",
     'king': "Versla de Goblinkoning",
     camp: { hollows: "Versla het volgende goblinkamp", any: "Versla het volgende vijandelijke kamp" },
@@ -552,7 +561,7 @@ export default {
     clear: 'Zuiver {place}',
     boss: 'Versla {foe}',
     find: 'Vind de gevangenen',
-    accompany: "Verlaat het gebied en begeleid de leraren naar de stad.",
+    accompany: "Begeleid de leraren naar de stad.",
     choice: 'Ga naar Mara in Sunford of versla de Goblinkoning in de Goblinholen.',
     rescue: 'Red de gevangenen',
     exit: "Verlaat het gebied",

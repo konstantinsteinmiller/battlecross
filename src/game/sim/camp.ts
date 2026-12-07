@@ -291,6 +291,8 @@ export interface CampState {
   seen?: boolean
   /** The goal's "Free the caged teachers" was tapped: the hero walks to the key, then to the cage (`rescue.ts`). */
   auto?: { kind: '' | 'move' | 'chest' }
+  /** Seconds the boss's key has lain since it landed: it flies into the cage's lock by itself (`stepCampKey`). */
+  keyT?: number
   /** A teacher's lesson window has been opened and closed (#268): the free lesson no longer holds the way out (it stays free here). */
   lessonSeen?: boolean
 }
@@ -395,6 +397,31 @@ export const pastSign = (sim: Sim, x0: number, z0: number): boolean => {
   return ((h.x - x0) * dx + (h.z - z0) * dz) / len > len + SIGN_PAST_M
 }
 
+/**
+ * The stretched first level (owner's batch of 2026-12-05): the cage's cries begin as the hero walks into the trapdoor's clearing, where
+ * the view cuts to the cage to show there is somebody to save (`armCageCall`, from the scene); not earlier, by the chest or the dummy.
+ */
+export const cageCallAtTrapdoor = (sim: Sim): boolean => sim.groups.some(g => !!g.ambush)
+/** Metres from the trapdoor at which its clearing counts as walked into: the hero then stands a few steps short of the hatch. */
+export const TRAPDOOR_CUT_M = 6.5
+/** The cries begin now: the hero's "is somebody screaming for help?", the first cry a moment later. The cage counts as seen. */
+export const armCageCall = (sim: Sim): boolean => {
+  const c = sim.camp
+  const h = sim.hero
+  if (!c || !h || !h.unit.alive) return false
+  const s = (c.help ??= { armed: false, t: 0, n: 0 })
+  if (s.armed) return false
+  s.armed = true
+  s.n = 0
+  s.t = HELP_FIRST_S - HELP_CUT_LEAD
+  s.calm = HELP_CALM_S
+  c.seen = true
+  sim.emit({ t: 'bark', unit: h.unit.id, key: HELP_MONOLOG })
+  return true
+}
+/** From the monologue to the first cry when the cut begins at once (s). */
+export const HELP_CUT_LEAD = 0.8
+
 /** Every step, in the first visit before the cage is open: the monologue, then the calls. */
 export const stepHelp = (sim: Sim, dt: number): void => {
   const c = sim.camp
@@ -415,6 +442,8 @@ export const stepHelp = (sim: Sim, dt: number): void => {
     if (s.calm < HELP_CALM_S) return
   }
   if (!s.armed) {
+    // The trapdoor's clearing arms them (`armCageCall`).
+    if (cageCallAtTrapdoor(sim)) return
     // #223: the call starts with the hero's first steps (not only once a chest is open).
     if (s.x0 === undefined) { s.x0 = h.unit.x; s.z0 = h.unit.z }
     if (h.chests <= 0 && Math.hypot(h.unit.x - s.x0, h.unit.z - (s.z0 ?? 0)) < HELP_MOVE_M) return
@@ -444,7 +473,9 @@ export const cageCryDue = (sim: Sim): boolean => {
   if (!cage || cage.state === 'open') return false
   const s = c.help
   if (s && s.n > 0) return false
-  if (s?.armed || firstActionsDone(sim)) return true
+  if (s?.armed) return true
+  if (cageCallAtTrapdoor(sim)) return false
+  if (firstActionsDone(sim)) return true
   return s?.x0 !== undefined && pastSign(sim, s.x0, s.z0 ?? 0)
 }
 

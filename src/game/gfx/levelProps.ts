@@ -1988,8 +1988,10 @@ export class LevelProps {
         const kv = e.king ? this.kingKey : e.gate ? this.gateKey : this.key
         if (kv) kv.root.visible = false
         this.vfx.ring(e.x, e.z, 0.2, 1.6, '#ffd84a', 0.5)
-        this.vfx.orb(e.x, 0.5, e.z, this.heroX, 1.0, this.heroZ, 0.2, '#ffd84a', '#ffffff', 0.45, 1.5)
-        pushHud({ t: 'toast', key: e.king ? 'toast.kingKey' : e.gate ? 'toast.gateKey' : 'toast.cageKey' })
+        // Into the cage's lock by itself (the camp, owner's batch of 2026-12-05), else to the hero who picked it up.
+        const to = e.to ?? { x: this.heroX, z: this.heroZ }
+        this.vfx.orb(e.x, 0.5, e.z, to.x, 1.0, to.z, 0.2, '#ffd84a', '#ffffff', 0.45, 1.5)
+        if (!e.to) pushHud({ t: 'toast', key: e.king ? 'toast.kingKey' : e.gate ? 'toast.gateKey' : 'toast.cageKey' })
         sfx('uiEquip', this.pan(e.x))
         break
       }

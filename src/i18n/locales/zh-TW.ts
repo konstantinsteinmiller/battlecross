@@ -470,6 +470,8 @@ export default {
     sealed: '擊敗魔王後再解鎖{n}個',
     met: '已遇見的流派：{n}/{total}',
     pick: {
+      'buyTitle': "學習新技能",
+      'buyLead': "每位導師都有自己的戰鬥風格。你的戰利品足夠學會全部三個。",
       title: "選擇一堂免費課程",
       lead: '免費學習。這幾位導師風格各異，之後你可以向所有人學習。',
       learn: '免費學習',
@@ -536,7 +538,13 @@ export default {
     open: '空欄位',
     over: '勝過你的{item}'
   },
+  'kingCall': {
+    'lead': "他的劫掠者不斷襲擊城鎮。你要面對他嗎？",
+    'stay': "留在城裡"
+  },
   arenaUnlock: {
+    'onTitle': "道路已經敞開！",
+    'onBody': "你的故事將在前方的路上繼續。",
     title: "兩條路已經打開！",
     body: "跟隨故事前往森林，或在競技場中迎戰成群的怪物，考驗你的身手。",
     go: '前往競技場',
@@ -544,6 +552,7 @@ export default {
   },
 
   goal: {
+    'chest': "打開寶箱",
     'smith': "去找{who}換更好的裝備",
     'king': "擊敗哥布林王",
     camp: { hollows: "擊敗下一個哥布林營地", any: "擊敗下一個敵方營地" },
@@ -551,7 +560,7 @@ export default {
     clear: '清理{place}',
     boss: '擊敗{foe}',
     find: '找到被俘的人',
-    accompany: "離開此地，陪導師們前往城鎮。",
+    accompany: "陪導師們前往城鎮。",
     choice: '前往桑佛德找瑪拉，或到哥布林洞窟擊敗哥布林王。',
     rescue: '救出被俘的人',
     exit: "離開這片區域",

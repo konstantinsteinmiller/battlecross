@@ -275,22 +275,37 @@ export const noteStep = (beat: string, sceneKey: string = scene?.key ?? ''): voi
 }
 
 /**
- * The first level's story beats, numbered (#277, "step rows inside the first level"): `step / plains:01-dummy` … `10-victory`, so
- * the dashboard's rows read as the level's funnel in order. The rune is gone from the level (#273), so the numbers close up; the
- * drake's passes and the surprises are rows of their own words (`drake1`, `balloon1`, `bolt2`), not numbered: they come by time.
+ * The first level's story beats, numbered (#277, "step rows inside the first level"): `step / plains:01-pack1` … `15-out`, so the
+ * dashboard's rows read as the level's funnel in order. Renumbered for the owner's batch of 2026-12-05 (the goblin rush at the
+ * landing, the chest and the dummy after it, the cut to the cage at the trapdoor, the drake's strafe before the wolves, the palisade
+ * opening by itself, the camp's cards, the way out). The drake's swoop and landing and the surprises are rows of their own words
+ * (`drake1`, `drakeLand`, `balloon1`, `bolt2`), not numbered: they come by time.
  */
 export const FIRST_LEVEL_BEATS: Readonly<Record<string, string>> = {
-  dummy: '01-dummy',
+  pack1: '01-pack1',
   chest: '02-chest',
-  pack1: '03-pack1',
-  nettle: '04-nettle',
+  dummy: '03-dummy',
+  cagePan: '04-cagepan',
   'lesson-dodge': '05-dodge',
   raiders: '06-raiders',
-  wolves: '07-wolves',
-  key: '08-key',
-  chief: '09-chief',
-  cage: '10-cage',
-  won: '11-victory'
+  nettle: '07-nettle',
+  strafe: '08-strafe',
+  wolves: '09-wolves',
+  key: '10-gate',
+  chief: '11-chief',
+  cage: '12-cage',
+  won: '13-victory',
+  learn: '14-learn',
+  out: '15-out'
+}
+
+let playerSent = false
+/** One `player / new` or `player / returning` row per session (#Event-Analysis round 2): the non-test traffic, sized. */
+export const notePlayer = (fresh: boolean): void => {
+  if (playerSent) return
+  playerSent = true
+  milestone('player', fresh ? 'new' : 'returning')
+  track('player', { fresh })
 }
 
 /** The heartbeat's minutes: an `alive / mNN` row when the session has been in view that long. */

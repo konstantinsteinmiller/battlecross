@@ -470,6 +470,8 @@ export default {
     sealed: '{n} til låses opp etter demonkongen',
     met: 'Skoler møtt: {n}/{total}',
     pick: {
+      'buyTitle': "Lær en ny ferdighet",
+      'buyLead': "Hver lærer kjemper på sin egen måte. Byttet ditt holder til alle tre.",
       title: "Velg en gratis leksjon",
       lead: 'Den er gratis. Hver av disse lærerne har sin egen stil, og senere kan du lære av dem alle.',
       learn: 'Lær den gratis',
@@ -536,7 +538,13 @@ export default {
     open: 'Tom plass',
     over: 'Slår {item}'
   },
+  'kingCall': {
+    'lead': "Plyndrerne hans angriper byen igjen og igjen. Vil du møte ham?",
+    'stay': "Bli i byen"
+  },
   arenaUnlock: {
+    'onTitle': "Veien ligger åpen!",
+    'onBody': "Historien din fortsetter på veien videre.",
     title: "To veier ligger åpne!",
     body: "Følg historien inn i skogen, eller test ferdighetene dine mot horder av monstre på arenaen.",
     go: 'Til Kolosseum',
@@ -544,6 +552,7 @@ export default {
   },
 
   goal: {
+    'chest': "Åpne kisten",
     'smith': "Besøk {who} for bedre utstyr",
     'king': "Beseir Goblinkongen",
     camp: { hollows: "Beseir den neste goblinleiren", any: "Beseir den neste fiendeleiren" },
@@ -551,7 +560,7 @@ export default {
     clear: 'Rydd {place}',
     boss: 'Beseir {foe}',
     find: 'Finn fangene',
-    accompany: "Forlat området og følg lærerne til byen.",
+    accompany: "Følg lærerne til byen.",
     choice: 'Gå til Mara i Sunford, eller beseir Goblinkongen i Goblinhulene.',
     rescue: 'Redd fangene',
     exit: "Forlat området",

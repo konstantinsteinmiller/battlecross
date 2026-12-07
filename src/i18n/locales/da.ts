@@ -470,6 +470,8 @@ export default {
     sealed: '{n} mere låses op efter dæmonkongen',
     met: 'Skoler mødt: {n}/{total}',
     pick: {
+      'buyTitle': "Lær en ny evne",
+      'buyLead': "Hver lærer kæmper på sin egen måde. Dit bytte rækker til alle tre.",
       title: "Vælg en gratis lektion",
       lead: 'Den er gratis. Hver af disse lærere har sin egen stil, og senere kan du lære af dem alle.',
       learn: 'Lær den gratis',
@@ -536,7 +538,13 @@ export default {
     open: 'Tom plads',
     over: 'Slår din {item}'
   },
+  'kingCall': {
+    'lead': "Hans plyndrere angriber hele tiden byen. Vil du møde ham?",
+    'stay': "Bliv i byen"
+  },
   arenaUnlock: {
+    'onTitle': "Vejen ligger åben!",
+    'onBody': "Din historie fortsætter ad vejen.",
     title: "To veje ligger åbne!",
     body: "Følg historien ind i skoven, eller prøv dine evner mod horder af monstre i arenaen.",
     go: 'Til Kolosseum',
@@ -544,6 +552,7 @@ export default {
   },
 
   goal: {
+    'chest': "Åbn kisten",
     'smith': "Besøg {who} for bedre udstyr",
     'king': "Besejr Goblinkongen",
     camp: { hollows: "Besejr den næste goblinlejr", any: "Besejr den næste fjendelejr" },
@@ -551,7 +560,7 @@ export default {
     clear: 'Ryd {place}',
     boss: 'Besejr {foe}',
     find: 'Find fangerne',
-    accompany: "Forlad området og følg lærerne til byen.",
+    accompany: "Følg lærerne til byen.",
     choice: 'Gå til Mara i Sunford, eller besejr Goblinkongen i Goblinhulerne.',
     rescue: 'Red fangerne',
     exit: "Forlad området",

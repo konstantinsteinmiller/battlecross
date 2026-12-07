@@ -470,6 +470,8 @@ export default {
     sealed: 'İblis kralından sonra daha {n} açılır',
     met: 'Tanış olunan məktəblər: {n}/{total}',
     pick: {
+      'buyTitle': "Yeni bacarıq öyrən",
+      'buyLead': "Hər müəllim öz üslubunda döyüşür. Qənimətin üçünü də öyrənməyə bəs edir.",
       title: "Pulsuz dərs seç",
       lead: 'Pulsuzdur. Bu müəllimlərin hər birinin öz üslubu var, sonra hamısından öyrənə bilərsən.',
       learn: 'Pulsuz öyrən',
@@ -536,7 +538,13 @@ export default {
     open: 'Boş yuva',
     over: '{item} əşyasından üstündür'
   },
+  'kingCall': {
+    'lead': "Onun quldurları şəhərə hücum etməkdən əl çəkmir. Onunla üz-üzə gələcəksənmi?",
+    'stay': "Şəhərdə qal"
+  },
   arenaUnlock: {
+    'onTitle': "Yol açıqdır!",
+    'onBody': "Hekayən qarşıdakı yolda davam edir.",
     title: "İki yol açıqdır!",
     body: "Hekayənin ardınca meşəyə get, ya da arenada canavar dəstələrinə qarşı bacarığını yoxla.",
     go: 'Koliseyə',
@@ -544,6 +552,7 @@ export default {
   },
 
   goal: {
+    'chest': "Sandığı aç",
     'smith': "Dəmirçiyə baş çək: {who}",
     'king': "Qoblin Kralını məğlub et",
     camp: { hollows: "Növbəti qoblin düşərgəsini məğlub et", any: "Növbəti düşmən düşərgəsini məğlub et" },
@@ -551,7 +560,7 @@ export default {
     clear: 'Təmizlə: {place}',
     boss: 'Məğlub et: {foe}',
     find: 'Əsirləri tap',
-    accompany: "Ərazini tərk et və müəllimləri şəhərə apar.",
+    accompany: "Müəllimləri şəhərə apar.",
     choice: 'Sunforddakı Maranın yanına get və ya Qoblin Oyuqlarında Qoblin Kralını məğlub et.',
     rescue: 'Əsirləri xilas et',
     exit: "Ərazini tərk et",

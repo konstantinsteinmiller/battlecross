@@ -1,8 +1,9 @@
-import { campPending, CAMP_NEXT, CAMP_NEXT_TIP, CAMP_SPEAKER, CAMP_THANKS, CAMP_WANTED, CAMP_WANTED_GAP, CAMP_WANTED_TIP, HELP_CALLS, TROUBLE_PEACE_S, heroInTrouble } from '../sim/camp'
+import { armCageCall, cageCallAtTrapdoor, TRAPDOOR_CUT_M, campPending, CAMP_NEXT, CAMP_NEXT_TIP, CAMP_SPEAKER, CAMP_THANKS, CAMP_WANTED, CAMP_WANTED_GAP, CAMP_WANTED_TIP, HELP_CALLS, TROUBLE_PEACE_S, heroInTrouble } from '../sim/camp'
 import { TRAP_HOLD_S } from '../data/altTutorial'
-import { applyStatus, removeStatus } from '../sim/combat'
+import { applyStatus, dealDamage, removeStatus, wakeGroup } from '../sim/combat'
+import { heroChoice } from '../heroChoice'
 import { introWake } from '../intro/state'
-import { campLessonPending, newCampNudge, stepCampNudge } from '../coach/campLesson'
+import { campCardsCost, campLessonPending, newCampNudge, stepCampNudge } from '../coach/campLesson'
 import { stepFallen } from '../sim/fallen'
 import { stepDig } from '../sim/digging'
 import { stepMule } from '../sim/roadStory'
@@ -17,6 +18,7 @@ import { ShakeBudget, critTrauma } from '../engine/shakeBudget'
 import { consumeEdges, type Input } from '../engine/input'
 import { getRenderer } from '../engine/renderer'
 import { createSlicer, yieldToBrowser, type Slice } from '../engine/slicer'
+import { isGamePaused } from '../../use/useGamePause'
 import { sceneQuality } from '../engine/quality'
 import { sfx, type SfxName } from '../audio/sfx'
 import { playBossSfx } from '../audio/synth'
@@ -35,10 +37,12 @@ import { applyPlan, populateTown, populateZone, summonDragonAlly } from '../sim/
 import { arenaKinds, leaveLadder, leaveVisit } from '../sim/director'
 import { waveKind } from '../sim/arenaWaves'
 import type { ArenaMod } from '../arenaWeek'
-import { CELL, cellOf, hasLineOfSight, isSolidAt, nearestOpen } from '../sim/grid'
+import { CELL, cellOf, findPath, hasLineOfSight, isSolidAt, nearestOpen } from '../sim/grid'
+import { setGoal } from '../sim/actors'
+import { kingCallDue, MARA_FROM_M, MARA_NPC, MARA_SET_OFF_S, MARA_TALK_BY_S, MARA_TALK_R } from '../data/kingCall'
 import { armBossCheckpoint } from '../sim/bossCheckpoint'
 import { preloadBossHead } from '../assets/bossHeads'
-import { castSkill, createHero, cycleTarget, orderAttack, orderMove, setStick, slotState, usePotion } from '../sim/hero'
+import { castSkill, createHero, cycleTarget, orderAttack, orderMove, orderStop, setStick, slotState, usePotion } from '../sim/hero'
 import { stepSim } from '../sim/step'
 import { giveReviveFlasks, grantXp, reviveHero } from '../sim/combat'
 import { generateArena, generateEncounter, generateZone, type ZonePlan } from '../sim/zoneGen'
@@ -82,6 +86,7 @@ import { generateUndercroft } from '../sim/undercroftMap'
 import { railAt } from '../sim/mineTrack'
 import { armUndercroft, boardCart, cartHop, cartLean, hopLessonDue, underTarget } from '../sim/undercroft'
 import { underActions, underHud } from '../state/underHud'
+import { UNDER_LAYOUT } from '../sim/undercroftMap'
 import { HollowsTricks } from '../gfx/hollowsTricks'
 import { RebelProps } from '../gfx/rebelProps'
 import { CelebrateProps } from '../gfx/celebrateProps'
@@ -130,10 +135,10 @@ import { emitCrumbs, findChest, finder, peekOffset } from '../coach/nudgeFx'
 import { BOARD, BOARD_REACH } from '../townTasks'
 import { isDummy, spawnDummy, stepDummy } from '../coach/dummy'
 import { adoptDemoDummy, spawnDemoDummy, stepShadowDemo } from '../coach/shadowDemo'
-import { armMentor, boostOpeningFoes, stepMentor, syncHeroSkills } from '../coach/mentor'
+import { armMentor, boostOpeningFoes, MENTOR_OFFER_WAIT_S, mentorBeside, stepMentor, syncHeroSkills } from '../coach/mentor'
 import { CAMEO_BEAST, CAMEO_HERO, CAMEO_TOWER, armCameo, cameoPlaying, clearCameoUnits, endCameo, stepCameo, tapCameo, tryStartCameo, type CameoState } from '../coach/cameo'
 import { INTRO_FIGHT_AT } from '../audio/songs'
-import { MENTOR_SKILL } from '../data/mentor'
+import { MENTOR_NPC, MENTOR_SKILL } from '../data/mentor'
 import { ALCHEMIST_NPC, ALCHEMIST_WOODS_TIP, placeWoodsFolk, stepWoodsFolk } from '../coach/woodsFolk'
 import { WEAPONY_HINT_FOR_S, placeWeapony, stepWeaponyHint, weaponyHint } from '../coach/weapony'
 import { BAG_TIP as BAG_TIP_ID, equipCandidate } from '../coach/features'
@@ -267,6 +272,10 @@ export interface ZoneCallbacks {
   onCelebrateEnd?(how: 'watched' | 'skipped'): void
   /** The hero stepped into the way out's light (#268): ask whether he leaves. */
   onExitLight?(): void
+  /** The first visit's camp: the knight has said his thanks; the three cards come up (owner's batch of 2026-12-05). */
+  onCampCards?(): void
+  /** Mara has walked up to the hero on his first day in Sunford: her Goblin King lines, then the window (`data/kingCall.ts`). */
+  onKingCall?(): void
 }
 
 /** An enemy's name key: a returning boss of an invaded zone is its Reborn self (§5.8). */
@@ -356,6 +365,20 @@ const BASH_REACH = 5
 export const BASH_LUNGE = 7
 /** Metres the tutorial's first pack sees the hero at (a goblin's own is 8.5). */
 export const FIRST_PACK_WAKE = 5.5
+/** The poster's line counts as heard this long after it began, once no bubble is up (it is longer than this). */
+export const POSTER_HEARD_S = 1.2
+/** The drake's strafe holds the fight at least this long, at most that long (s). */
+export const STRAFE_MIN_S = 3.2
+export const STRAFE_MAX_S = 4.6
+/** The first level's far half is built at once when the hero comes this near one of its packs (m). */
+export const LAZY_NEAR_M = 32
+/**
+ * The stretched first level's goblin rush waits round the landing (owner's batch of 2026-12-05: "the power moment with the shield
+ * bash in the first 10 seconds"): crouched in the grass until the hero is his player's and has had this long to look round, or has
+ * walked this far from where he landed (or struck one); then all of them charge at once.
+ */
+export const RUSH_FIRST_WAKE_S = 1.6
+export const RUSH_FIRST_WAKE_M = 1.4
 /** Unanswered, the stop lets go after this long, and the hero slams the blow aside himself: the player sees what the key does. */
 export const BASH_HOLD_MAX_S = 3
 /** The boss's first charge has wound up this long when the world stops for the dodge. */
@@ -409,6 +432,11 @@ const barRank = (u: Unit): BarRank =>
   u.rank === 'boss' ? BAR_RANK.boss : u.champion ? BAR_RANK.champion : u.rank === 'elite' ? BAR_RANK.elite : u.rank === 'weak' ? BAR_RANK.minion : BAR_RANK.normal
 
 const ground = { x: 0, z: 0 }
+/** The Undercroft's daylight pool, under the hole they fell in by: its fully lit radius (m; the veil softens past it), and where it
+ *  and its edge land in the picture. */
+const SUN_POOL_M = 4.2
+const sunAt = { x: 0, y: 0 }
+const sunEdge = { x: 0, y: 0 }
 /** A drag on the cart leans once for every this many pixels it travels sideways. */
 const CART_DRAG_PX = 34
 const screen = { x: 0, y: 0 }
@@ -556,6 +584,14 @@ export class ZoneMode implements GameMode {
   private peaceT = 0
   /** The tutorial level (the plains before their first clear): revives are free and unlimited, big blows are capped. */
   readonly tutorialLevel: boolean
+  /** The goblin rush waits round the landing (`RUSH_FIRST_WAKE_S`): seconds the hero has been his player's, and where he stood. */
+  private rushFirst = false
+  /** The plan's rush waits round the landing (the stretched first level's layout, owner's batch of 2026-12-05). */
+  private rushFirstLayout = false
+  /** Nettle stands beside the hero: her card opens at the first free moment after `MENTOR_OFFER_WAIT_S` (-1: not due). */
+  private mentorOffer = -1
+  private rushT = 0
+  private rushFrom: { x: number; z: number } | null = null
   private stepSfx = 0
   /** The enemy the pointer is over (the drag line snaps to it). */
   private hoverId = 0
@@ -587,6 +623,21 @@ export class ZoneMode implements GameMode {
   private exitFx: ExitLightFx | null = null
   /** A camp teacher's lesson window was up (#268: once it closes, the free lesson no longer holds the way out). */
   private campLessonUp = false
+  /** The camp's cards came up by themselves after the knight's thanks (owner's batch of 2026-12-05), and the Chief's purse was paid. */
+  private campCardsShown = false
+  private campPurse = false
+  /** Seconds since the knight pointed at the Goblin King's poster in this visit (-1: not in this visit). */
+  private posterT = -1
+  /**
+   * The camp's words are all said (owner's batch of 2026-12-05: "after the aegis knight had his goblin King poster VO, the guidance
+   * leads the player to the extraction light, and the chip updates"): the poster's line said to its end in this visit, or said in an
+   * earlier one. Elsewhere (no camp, not the first visit) there is nothing to wait for.
+   */
+  get campWordsDone(): boolean {
+    if (!this.sim.camp || !(this.setup.kind === 'zone' && this.setup.tutorial)) return true
+    if (!profile.tips[CAMP_WANTED_TIP]) return false
+    return this.posterT < 0 || (this.posterT >= POSTER_HEARD_S && !hud.barkUp)
+  }
   /** The truce watchdog's clock (#153, `sim/truce.ts`). */
   private truceWatch = { t: 0 }
   /** The opening fight's potion stop (#154): the world waits until the hero drinks. */
@@ -620,6 +671,26 @@ export class ZoneMode implements GameMode {
   private sky: SkyDrake | null = null
   private skyT = 0
   private skyN = 0
+  /** The wolf pack the drake strafes as it wakes (owner's batch of 2026-12-05; -1: none, or done), the strafe's seconds (-1: not on),
+   *  the way back after it, where the view looks meanwhile, and the drake's landing at the victory. */
+  private wolfGroup = -1
+  private strafeT = -1
+  private strafeBackT = 0
+  private strafeAt: { x: number; z: number } | null = null
+  private skyLanded = false
+  /**
+   * The first level's far half, built after it is on screen (owner's batch of 2026-12-05: a first-time cold load waits only for the
+   * landing's own): the rig templates and the views of the wolves, the four before the palisade, the Chief's pack and the cage's
+   * teachers. One job a frame on a quiet frame (several while a window or a lesson holds the world), all at once if the hero gets
+   * near them first; the bake (`bakeLater`) waits for them. `lazyFar`: the groups and units the jobs belong to.
+   */
+  private lazy: Array<() => void> = []
+  private lazyWait = 0
+  private lazyFar: { groups: Set<number>; units: Set<number> } | null = null
+  /** Mara's call on the first day in Sunford (`data/kingCall.ts`): seconds since the arrival (-1: not owed, or done), her walk's retry. */
+  private maraT = -1
+  private maraRetry = 0
+  private maraOff = false
   /** One surprise every 20–30 seconds (#277): the balloon and the lightning, the play second of the last surprise, how many came. */
   private surprises: Surprises | null = null
   private lastSurprise = 0
@@ -769,6 +840,13 @@ export class ZoneMode implements GameMode {
       // The opening fight's first pack sees the hero late, so its first goblin is met in the middle of the picture (on a phone the
       // goblins' full sight range is the band under the HUD; #playtest-weakspots #3).
       if (setup.tutorial && sim.groups[0] && !sim.groups[0].finale) sim.groups[0].wakeR = FIRST_PACK_WAKE
+      // The rush round the landing sleeps on until it charges (`stepRushFirst`).
+      const p0 = plan.packs[0]
+      if (setup.tutorial && setup.altTutorial && p0?.rush && sim.groups[0] && Math.hypot(p0.x - plan.start.x, p0.z - plan.start.z) < 4) {
+        sim.groups[0].wakeR = 0
+        m.rushFirst = true
+        m.rushFirstLayout = true
+      }
       // "Try Boss again": every other camp beaten, the cart ridden, the hero at the boss's door; the boss counts as reached.
       if (setup.bossCheckpoint && armBossCheckpoint(sim)) m.meetBoss()
     }
@@ -795,8 +873,9 @@ export class ZoneMode implements GameMode {
     // The road teacher (#136) walks into the opening fight once its first pack is down.
     if (setup.kind === 'zone' && setup.tutorial && !profile.hero.learned.includes(MENTOR_SKILL)) {
       armMentor(sim)
-      // …and shows the skill on a dummy below the puzzle's stone (#245), which nobody may hit until she has.
-      if (!adoptDemoDummy(sim)) spawnDemoDummy(sim, plan)
+      // …and shows the skill on a dummy below the puzzle's stone (#245), which nobody may hit until she has. (Not where she comes after
+      // the raiders and walks up to the hero, owner's batch of 2026-12-05: the dummy by the stone would stand in the rush's clearing.)
+      if (!adoptDemoDummy(sim) && !m.rushFirstLayout) spawnDemoDummy(sim, plan)
     }
     // The gunslinger and the chimera (#210) pass by once the pack of four is down: once per save, never on a replay.
     if (setup.kind === 'zone' && setup.tutorial && !profile.tips[CAMEO_TIP]) m.cameo = armCameo()
@@ -858,8 +937,19 @@ export class ZoneMode implements GameMode {
 
     // Every rig template this visit can need, one per slice: the pack's kinds,
     // what they summon, and what the hero's own skills call in.
+    // The first level on a cold first load: its far half waits (`lazy`). DEV: `?lazy=0` builds it all now (the A/B arm).
+    const lazyOff = import.meta.env.DEV && typeof location !== 'undefined' && new URLSearchParams(location.search).get('lazy') === '0'
+    const amb = plan.packs.findIndex(p => !!p.ambush)
+    if (m.tutorialLevel && !resume && amb >= 0 && !lazyOff) {
+      const groups = new Set<number>()
+      for (let g = amb + 1; g < plan.packs.length; g++) groups.add(g)
+      const units = new Set<number>()
+      for (const u of sim.units) if ((u.group !== undefined && groups.has(u.group)) || sim.captives.some(p => p.unit === u.id)) units.add(u.id)
+      m.lazyFar = { groups, units }
+    }
+    const far = m.lazyFar?.units
     const kinds = new Set<string>()
-    for (const u of sim.units) if (u.rank !== 'hero') kinds.add(u.kind)
+    for (const u of sim.units) if (u.rank !== 'hero' && !far?.has(u.id)) kinds.add(u.kind)
     for (const k of [...kinds]) for (const a of ENEMY_BY_ID[k]?.abilities ?? []) if (a.spawn) kinds.add(a.spawn)
     const skills = sim.hero.skills
     if (skills.includes('royalGuard') || skills.includes('armyOfTheRealm')) { kinds.add('guard'); kinds.add('archer'); kinds.add('mage') }
@@ -940,6 +1030,10 @@ export class ZoneMode implements GameMode {
     if (m.tutorialLevel) m.sky = new SkyDrake(m.scene, m.vfx, (what, x) => {
       if (what === 'roar') { if (!playBossSfx('roarSkyfire', m.pan(x), 0.8)) sfx('roar', m.pan(x)) } else if (!playBossSfx('skyBreath', m.pan(x), 0.8)) sfx('telegraph', m.pan(x))
     })
+    // Its strafe over the wolf pack, when the plan has one.
+    if (m.sky) m.wolfGroup = plan.packs.findIndex(p => !!p.doomed)
+    // Sunford's first day: the elder walks up with the Goblin King.
+    if (setup.kind === 'town' && kingCallDue(setup.town, profile.tips, profile.quests.done.goblinKing)) m.maraT = 0
     if (m.tutorialLevel) m.surprises = new Surprises(m.scene, m.vfx, (what, x) => {
       const pan = m.pan(x)
       if (what === 'thunder') { sfx('quake', pan); sfx('castShock', pan, 0.7) } else if (what === 'land') sfx('cartLand', pan)
@@ -968,8 +1062,21 @@ export class ZoneMode implements GameMode {
     }
     performance.mark('zone:props-built')
     for (const u of sim.units) {
+      if (far?.has(u.id)) continue
       m.addView(u)
       if ((u.id & 3) === 3) await slice()
+    }
+    if (far) {
+      // Their templates first (each the costly part), then two views a job.
+      const farKinds = new Set<string>()
+      for (const u of sim.units) if (far.has(u.id) && !kinds.has(u.kind)) farKinds.add(u.kind)
+      for (const k of [...farKinds]) for (const a of ENEMY_BY_ID[k]?.abilities ?? []) if (a.spawn && !kinds.has(a.spawn)) farKinds.add(a.spawn)
+      m.lazy.push(...prewarmKinds(farKinds))
+      const ids = [...far]
+      for (let i = 0; i < ids.length; i += 2) {
+        const pair = ids.slice(i, i + 2)
+        m.lazy.push(() => { for (const id of pair) { const u = m.sim.get(id); if (u) m.addView(u) } })
+      }
     }
     performance.mark('zone:views-built')
     // DEV: `?bake=0` keeps the builders' meshes, `?bakeTile=<m>|all` sizes the
@@ -1240,6 +1347,8 @@ export class ZoneMode implements GameMode {
    */
   async bakeLater(): Promise<void> {
     if (this.bakeStarted || !this.bakeOn || this.gone) return
+    // The far half first: the merge is of the whole place, made once.
+    if (this.lazy.length) { window.setTimeout(() => { void this.bakeLater() }, 500); return }
     this.bakeStarted = true
     const slice = createSlicer(6)
     await this.baked.bake(this.scene, this.bakeTile, slice, async (root) => {
@@ -1273,6 +1382,8 @@ export class ZoneMode implements GameMode {
     const belt = this.sim.hero.potions
     if (this.setup.kind === 'zone' && hud.beltLast >= 0 && hud.beltLast !== belt && belt > 0) pushHud({ t: 'toast', key: 'toast.belt', params: { n: belt } })
     hud.beltLast = -1
+    // The first level's far half is built while the hero pick holds the world (a frame lost there is not seen), then the bake.
+    if (this.lazy.length) void this.drainWhileHeld()
     // The bake waits until the first frames are drawn, then runs in the background.
     window.setTimeout(() => { void this.bakeLater() }, 1200)
     // The bag lesson is the Hollows' own: never in a set piece staged on their node (the Undercroft, the siege, the film, the
@@ -2060,23 +2171,46 @@ export class ZoneMode implements GameMode {
     // The owed cut to the cages: once the dummy is down and no lesson or talk is on, and no fight is on the hero or about to be
     // (a sleeping pack he has all but walked into counts), for two seconds after the last one ended. Queued, never dropped.
     this.peaceT = heroInTrouble(this.sim) ? 0 : this.peaceT + dt
+    // The stretched first level (owner's batch of 2026-12-05): walking into the trapdoor's clearing, the hero stops a few steps short
+    // of the hatch and the view goes to the cage (someone to save), as the cries begin.
+    if (!this.helpShown && this.sim.camp && cageCallAtTrapdoor(this.sim) && !this.sim.ended) {
+      const g = this.sim.groups.find(q => q.ambush && !q.ambush.sprung)
+      const u = this.sim.hero.unit
+      if (g?.ambush && u.alive && Math.hypot(g.ambush.x - u.x, g.ambush.z - u.z) < TRAPDOOR_CUT_M && armCageCall(this.sim)) {
+        this.helpShown = true
+        this.helpOwed = true
+        orderStop(this.sim)
+        this.stepRow('cagePan')
+      }
+    }
     // (Nor over the drake's pass: the view stays on the sky while it crosses.)
     if (this.helpOwed && !(this.dummy && !profile.tips.dummy) && !this.talkOn && !this.sim.ended && this.peaceT >= TROUBLE_PEACE_S && !this.sky?.flying) {
       this.helpOwed = false
       this.helpShotT = 0
       this.cam.snap()
     }
-    this.sim.cutAway = this.helpOwed || this.helpShotT >= 0 || this.helpBackT > 0
+    // (The road teacher also waits out the gunslinger's scene, which comes after the same pack.)
+    this.sim.cutAway = this.helpOwed || this.helpShotT >= 0 || this.helpBackT > 0 || cameoPlaying(this.cameo)
     // The cut to the cages and the way back: nobody fights or walks while the view is away from the fight.
     if (this.helpShotT >= 0 || this.helpBackT > 0) {
       if (this.helpShotT < 0) this.helpBackT -= dt
       this.holdForShot(first)
       return
     }
+    // The drake's strafe over the waking wolves (owner's batch of 2026-12-05): the fight holds while the view is on it.
+    if (this.wolfGroup >= 0 && this.sky && !this.sim.ended && this.sim.groups[this.wolfGroup]?.awake) this.beginStrafe()
+    if (this.strafeT >= 0 || this.strafeBackT > 0) {
+      if (this.strafeT >= 0) this.stepStrafe(dt)
+      else this.strafeBackT -= dt
+      this.holdForShot(first)
+      return
+    }
     if (this.wakeT >= 0) this.stepWake(dt)
+    else if (this.rushFirst) this.stepRushFirst(dt)
     if (this.bagT >= 0) this.stepBagLesson(dt)
     else this.stepMonologue(dt)
     this.stepWeaponyHint(dt)
+    if (this.maraT >= 0) this.stepMaraCall(dt)
     if (first && this.wakeT < 0) this.handleInput()
     if (this.talkOn) this.holdTalk()
     else if (this.talkHold > 0) this.talkHold -= dt
@@ -2149,7 +2283,14 @@ export class ZoneMode implements GameMode {
     watchTruce(this.sim, this.truceWatch, dt, this.talkOn || !!this.cb.menuOpen?.())
     // The dummy knocked apart (or walked past): the opening beat is done for good.
     if (stepDummy(this.sim)) { markTip('dummy'); this.stepRow('dummy') }
-    stepMentor(this.sim, simDt)
+    // She has walked up to the hero (the stretched first level): her card, at the first moment nothing else is open.
+    if (stepMentor(this.sim, simDt) === 'stand' && mentorBeside(this.sim) && !profile.hero.learned.includes(MENTOR_SKILL)) this.mentorOffer = MENTOR_OFFER_WAIT_S
+    // Seen standing beside him first, turned to him, before the card.
+    if (this.mentorOffer > 0) this.mentorOffer = Math.max(0, this.mentorOffer - simDt)
+    if (this.mentorOffer === 0 && !this.talkOn && !this.cb.menuOpen?.() && this.sim.hero.unit.alive && !this.sim.ended) {
+      this.mentorOffer = -1
+      this.cb.onInteract?.(MENTOR_NPC)
+    }
     stepShadowDemo(this.sim, simDt)
     this.stepSky(simDt)
     this.stepSurprises(simDt)
@@ -2174,9 +2315,31 @@ export class ZoneMode implements GameMode {
           this.sim.emit({ t: 'bark', unit: knight.id, key: CAMP_WANTED })
           hud.wanted++
           markTip(CAMP_WANTED_TIP)
+          this.posterT = 0
           sfx('chest', 0, 0.5)
         }
       }
+    }
+    if (this.posterT >= 0) this.posterT += dt
+    // The Bandit Chief's purse (owner's batch of 2026-12-05): as the cage opens, the coins the three cards' lessons cost, all of them.
+    if (this.sim.camp && this.sim.ended === 'victory' && !this.campPurse && !campPending(this.sim) && this.setup.kind === 'zone' && this.setup.tutorial) {
+      this.campPurse = true
+      this.bankRunGold()
+      const need = campCardsCost() - profile.gold
+      if (need > 0) {
+        const gold = Math.ceil(need / 5) * 5
+        const at = this.bossFell ?? this.sim.hero.unit
+        this.sim.hero.gold += gold
+        this.sim.emit({ t: 'loot', x: at.x, z: at.z, gold, item: '' })
+        this.bankRunGold()
+      }
+    }
+    // The cards come up by themselves once the knight's thanks is said (owner's batch of 2026-12-05: no walk to a teacher).
+    if (this.sim.camp && this.sim.ended === 'victory' && !this.campCardsShown && this.campNudge.thanked && !hud.barkUp && !this.talkOn &&
+      !this.cb.menuOpen?.() && campLessonPending(this.sim) && this.sim.hero.unit.alive && !this.sim.leaving) {
+      this.campCardsShown = true
+      this.campNudge.stopped = true
+      this.cb.onCampCards?.()
     }
     // The camp's last words: once the free lesson is taken the knight sends the hero on (Mara, or the Goblin King), and the objective follows.
     if (this.sim.ended === 'victory' && this.sim.camp && !profile.tips[CAMP_NEXT_TIP] && !campPending(this.sim) && !campLessonPending(this.sim)) {
@@ -2284,7 +2447,15 @@ export class ZoneMode implements GameMode {
   private stepSky(dt: number): void {
     const sky = this.sky
     if (!sky) return
-    sky.update(dt, this.time)
+    sky.update(dt)
+    // The victory: its shadow passes up the screen over the cage, it roars, and it is off toward the Goblin Hollows.
+    if (this.sim.ended === 'victory' && !this.skyLanded) {
+      this.skyLanded = true
+      const cage = this.sim.chests.find(q => q.role === 'cage')
+      const h = this.sim.hero.unit
+      sky.farewell(cage ? { x: cage.x, z: cage.z } : { x: h.x, z: h.z - 3 })
+      this.stepRow('drakeLand')
+    }
     if (sky.flying || this.skyN >= SKY_PASSES_S.length || this.sim.ended || this.talkOn) return
     this.skyT += dt
     if (this.skyT < SKY_PASSES_S[this.skyN]!) return
@@ -2293,10 +2464,172 @@ export class ZoneMode implements GameMode {
     const side = this.skyN % 2 ? -1 : 1
     this.skyN++
     noteStep(`drake${this.skyN}`)
-    const from = { x: h.x - SKY_HALF * side, z: h.z - 5 }
-    const to = { x: h.x + SKY_HALF * side, z: h.z - 13 }
-    sky.fly(h, from, to, this.burnSpot(h.x + 5 * side, h.z - 13))
+    // In from the side, across the field a little up the screen from the hero, and off past the other side.
+    const from = { x: h.x - SKY_HALF * side, z: h.z + 2 }
+    const to = { x: h.x + SKY_HALF * side, z: h.z - 5 }
+    // The tree it spits at: on the far side, in the top of the picture.
+    sky.fly(from, to, this.burnSpot(h.x + 6 * side, h.z - 4))
     this.lastSurprise = this.skyT
+  }
+
+  /**
+   * Mara's call (owner's batch of 2026-12-05, `data/kingCall.ts`): a moment after the arrival she is put a short walk from the hero
+   * (where nobody is looking yet), walks up to him and speaks; the scene hands over to the flow (`onKingCall`) by `MARA_TALK_BY_S`.
+   */
+  private stepMaraCall(dt: number): void {
+    if (this.talkOn || this.cb.menuOpen?.()) return
+    const sim = this.sim
+    const h = sim.hero.unit
+    const u = sim.units.find(q => q.npc === MARA_NPC && q.alive)
+    if (!u || !h.alive) { this.maraT = -1; return }
+    this.maraT += dt
+    if (this.maraT < MARA_SET_OFF_S) return
+    const town = townSimReady()
+    if (!this.maraOff) {
+      this.maraOff = true
+      town?.townSummon(sim, u.id)
+      const spot = this.maraSpot(u)
+      if (spot) { u.x = u.px = spot.x; u.z = u.pz = spot.z }
+      this.maraRetry = 0
+    }
+    const d = Math.hypot(h.x - u.x, h.z - u.z)
+    if (d <= MARA_TALK_R || this.maraT >= MARA_TALK_BY_S) {
+      u.hasGoal = false
+      u.path.length = 0
+      u.vx = u.vz = 0
+      u.facing = Math.atan2(h.x - u.x, h.z - u.z)
+      town?.townSummon(sim, 0)
+      this.maraT = -1
+      this.stepRow('mara')
+      this.cb.onKingCall?.()
+      return
+    }
+    // Toward the hero (a step short of him), the way re-read as he moves.
+    this.maraRetry -= dt
+    if (this.maraRetry <= 0) {
+      this.maraRetry = 0.4
+      setGoal(sim, u, h.x + ((u.x - h.x) / (d || 1)) * 1.4, h.z + ((u.z - h.z) / (d || 1)) * 1.4)
+    }
+  }
+
+  /** Where Mara starts her walk: open ground `MARA_FROM_M` from the hero, on her own side of him, with a short way to him. */
+  private maraSpot(u: Unit): { x: number; z: number } | null {
+    const h = this.sim.hero.unit
+    const base = Math.atan2(u.z - h.z, u.x - h.x)
+    const path: number[] = []
+    const out: [number, number] = [0, 0]
+    for (const r of [MARA_FROM_M, MARA_FROM_M - 1.5, MARA_FROM_M + 1.5]) {
+      for (let q = 0; q < 12; q++) {
+        const a = base + (q % 2 ? 1 : -1) * Math.ceil(q / 2) * (Math.PI / 6)
+        if (!nearestOpen(this.sim.grid, h.x + Math.cos(a) * r, h.z + Math.sin(a) * r, out, 1)) continue
+        const n = findPath(this.sim.grid, out[0], out[1], h.x, h.z, path)
+        if (!n) continue
+        let len = 0
+        let px = out[0]
+        let pz = out[1]
+        for (let k = 0; k + 1 < n; k += 2) { len += Math.hypot(path[k]! - px, path[k + 1]! - pz); px = path[k]!; pz = path[k + 1]! }
+        if (len <= r * 1.5) return { x: out[0], z: out[1] }
+      }
+    }
+    return null
+  }
+
+  /**
+   * While the game is paused under a window (the hero pick of a new save, above all), the far half is built job by job between the
+   * browser's own frames, and the bake follows at once: the world is still, nobody sees a frame go long. Once play runs, what is
+   * left goes to `pumpLazy`.
+   */
+  private async drainWhileHeld(): Promise<void> {
+    while (this.lazy.length && !this.gone) {
+      if (heroChoice.open || isGamePaused.value) {
+        this.lazy.shift()!()
+        await yieldToBrowser()
+      } else await new Promise(r => window.setTimeout(r, 150))
+    }
+    if (!this.gone && (heroChoice.open || isGamePaused.value)) void this.bakeLater()
+  }
+
+  /**
+   * The far half's build, a job at a time (`lazy`). While a window, a talk, the hero pick or a lesson holds the world, as many as fit
+   * in 10 ms (nobody is watching the fight); otherwise one on a frame that came in time, and after a costly one a few frames off. The
+   * hero near any of it (a speedrun, a teleport) builds the rest at once: nothing he can reach is ever missing.
+   */
+  private pumpLazy(dt: number): void {
+    if (!this.entered) return
+    const far = this.lazyFar
+    if (far) {
+      const h = this.sim.hero.unit
+      for (const g of far.groups) {
+        const p = this.plan.packs[g]
+        if (p && Math.hypot(p.x - h.x, p.z - h.z) < LAZY_NEAR_M) { while (this.lazy.length) this.lazy.shift()!(); return }
+      }
+    }
+    const held = heroChoice.open || this.talkOn || !!this.cb.menuOpen?.() || this.bashStop || this.dodgeStop || this.potionStop || this.helpShotT >= 0
+    const t0 = performance.now()
+    if (held) {
+      while (this.lazy.length && performance.now() - t0 < 10) this.lazy.shift()!()
+      this.lazyWait = 0
+      return
+    }
+    if (this.lazyWait > 0) { this.lazyWait--; return }
+    // A late frame: the device is busy now (a fight, the drake), the job waits.
+    if (dt > 1 / 40) return
+    this.lazy.shift()!()
+    const ms = performance.now() - t0
+    this.lazyWait = ms > 8 ? 4 : ms > 3 ? 1 : 0
+  }
+
+  /** The pack wakes: the drake comes low over it and burns the three that are its (`ALT_DOOMED`), a cutscene of a few seconds. */
+  private beginStrafe(): void {
+    const gi = this.wolfGroup
+    this.wolfGroup = -1
+    const g = this.sim.groups[gi]
+    const n = this.plan.packs[gi]?.doomed ?? 0
+    const sky = this.sky
+    if (!g || !n || !sky) return
+    const targets: Array<{ id: number; x: number; z: number }> = []
+    for (const id of g.members.slice(-n)) { const u = this.sim.get(id); if (u?.alive) targets.push({ id, x: u.x, z: u.z }) }
+    if (!targets.length) return
+    const h = this.sim.hero.unit
+    let mx = 0
+    let mz = 0
+    for (const q of targets) { mx += q.x; mz += q.z }
+    mx /= targets.length
+    mz /= targets.length
+    // Across the picture, from the side the hero is not on, a little down the screen as it goes.
+    const side = h.x <= mx ? 1 : -1
+    sky.strafe(targets, { x: side, z: 0.18 }, id => this.burnWolf(id))
+    this.strafeAt = { x: (mx * 2 + h.x) / 3, z: (mz * 2 + h.z) / 3 }
+    this.strafeT = 0
+    this.stepRow('strafe')
+  }
+
+  private stepStrafe(dt: number): void {
+    const sky = this.sky
+    this.strafeT += dt
+    sky?.update(dt)
+    this.drain()
+    if ((this.strafeT >= STRAFE_MIN_S && !sky?.strafing) || this.strafeT >= STRAFE_MAX_S) {
+      // Anything the fire missed (a slow frame, a lost breath) burns all the same: the fight is the four.
+      for (const g of this.sim.groups) for (const id of g.members) { const u = this.sim.get(id); if (u?.alive && u.doomed) this.burnWolf(id) }
+      this.drain()
+      this.strafeT = -1
+      this.strafeBackT = HELP_BACK_S
+    }
+  }
+
+  /** One of the drake's wolves: it burns where it stands. */
+  private burnWolf(id: number): void {
+    const u = this.sim.get(id)
+    if (!u || !u.alive) return
+    u.doomed = false
+    dealDamage(this.sim, this.sim.hero.unit, u, u.hp * 10 + 500, { type: 'fire', canCrit: false, heavy: true })
+    this.cam.addTrauma(TRAUMA_LIGHT)
+  }
+
+  /** The camera's shot during the strafe: on the wolves (and the hero a little). */
+  private strafeShot(): { x: number; z: number } | null {
+    return this.strafeT >= 0 && this.strafeAt ? this.strafeAt : null
   }
 
   /**
@@ -2437,8 +2770,9 @@ export class ZoneMode implements GameMode {
     const v = underHud
     v.phase = u.phase
     // Dark in the corridor; the rails' room has its own light.
-    // (The Bore Mole's peek is seen in the light: the dark waits until it has gone, #251.)
-    v.dark = u.phase === 'corridor' && !u.cart.station && !(u.peek.id >= 0 && !u.peek.done)
+    // (The fall in and the Bore Mole's peek are seen in the light: the dark waits until it has gone, #251, and then fades in round the
+    // daylight's pool; it never shuts for a moment while they are still falling.)
+    v.dark = u.phase === 'corridor' && !u.cart.station && u.peek.done
     v.station = u.phase === 'corridor' && u.cart.station
     v.canRide = u.cart.ready
     v.riding = u.cart.stage === 'ride'
@@ -2447,6 +2781,15 @@ export class ZoneMode implements GameMode {
     v.hopReady = u.cart.stage === 'ride' && u.cart.air <= 0 && u.cart.hopCd <= 0
     const lit = u.braziers.filter(b => b.lit).length
     v.lit = Math.min(1, 0.2 + lit * 0.25)
+    // The daylight falling through the hole they came in by: a wide pool where they landed; past it, the lantern's small one.
+    const s = UNDER_LAYOUT.start
+    const on = this.cam.project(s.x, 0, s.z, sunAt) && this.cam.project(s.x + SUN_POOL_M, 0, s.z, sunEdge)
+    v.sun = on
+    if (on) {
+      v.sunX = sunAt.x / this.cam.width
+      v.sunY = sunAt.y / this.cam.height
+      v.sunR = Math.hypot(sunEdge.x - sunAt.x, sunEdge.y - sunAt.y)
+    }
     v.hits = u.cart.hits + u.cart.falls
     v.chests = u.stash.opened
     v.thieves = u.stash.thieves.some(id => !!this.sim.get(id)?.alive)
@@ -2506,6 +2849,20 @@ export class ZoneMode implements GameMode {
     if (this.bagT >= BAG_HINT_AT_S && !this.bagShown && !bagHasUpgrade()) return
     if (this.bagT >= BAG_HINT_AT_S && !this.bagShown) { this.bagShown = true; this.bagShownT = this.bagT; hud.bagHint = true; noteStep('lesson-bag'); markTip(BAG_TIP); sayBark(this.sim.hero.unit.id, BAG_LINE) }
     if (this.bagShown && this.bagT >= this.bagShownT + BAG_HINT_FOR_S) { hud.bagHint = false; this.bagT = -1 }
+  }
+
+  /** The goblin rush round the landing: once the hero has had a moment, or has moved off, out of the grass they come. */
+  private stepRushFirst(dt: number): void {
+    const g = this.sim.groups[0]
+    const u = this.sim.hero.unit
+    if (!g || g.awake || g.cleared || !u.alive) { this.rushFirst = false; return }
+    if (this.talkOn || this.cb.menuOpen?.() || heroChoice.open) return
+    this.rushFrom ??= { x: u.x, z: u.z }
+    this.rushT += dt
+    if (this.rushT < RUSH_FIRST_WAKE_S && Math.hypot(u.x - this.rushFrom.x, u.z - this.rushFrom.z) < RUSH_FIRST_WAKE_M) return
+    const first = g.members.map(id => this.sim.get(id)).find(q => q?.alive)
+    if (first) wakeGroup(this.sim, first)
+    this.rushFirst = false
   }
 
   /** The hero lies where the film left him: out cold, lifted a little so he lies on the snow and not in it. */
@@ -2839,6 +3196,7 @@ export class ZoneMode implements GameMode {
   render(alpha: number, dt: number): void {
     const sim = this.sim
     const hero = sim.hero.unit
+    if (this.lazy.length) this.pumpLazy(dt)
     // Effects slow with the hit-stop (so the frozen frame reads) but never stop.
     const fxDt = this.stop > 0 ? dt * 0.2 : dt * Math.min(slowMoScale(this.slowT), this.finT < FINISHER_S ? finisherScale(this.finT) : 1, rideTimeScale(sim))
     this.time += fxDt
@@ -2852,17 +3210,17 @@ export class ZoneMode implements GameMode {
     setGround(this.field)
     // A nudge may lean the view toward a chest nearby (`coach/nudgeFx.ts`).
     const peek = peekOffset(dt, hx, hz)
-    const shot = this.camShot ?? this.descentShot() ?? this.celebrateShot(dt) ?? this.assaultShot(hx, hz, dt) ?? this.chaseShot(dt) ?? this.helpShot(dt)
+    const shot = this.camShot ?? this.descentShot() ?? this.celebrateShot(dt) ?? this.assaultShot(hx, hz, dt) ?? this.chaseShot(dt) ?? this.helpShot(dt) ?? this.strafeShot()
     // A film of the scene's own (the descent, the siege's panorama, the cut to the cages, a scripted shot): the HUD's corners step
     // aside, the stick too (#playtest-weakspots round 2 #6).
-    hud.film = !!(this.sim.descent || (this.sim.assault && this.sim.assault.phase === 'panorama') || this.camShot || this.helpShotT >= 0)
+    hud.film = !!(this.sim.descent || (this.sim.assault && this.sim.assault.phase === 'panorama') || this.camShot || this.helpShotT >= 0 || this.strafeT >= 0)
     if (shot) this.cam.follow(shot.x, shot.z, 0, 0, dt, groundAt(shot.x, shot.z))
     else {
       const lean = this.bossLean(hx, hz, dt, tk)
       const ride = this.rideLean(dt)
       this.cam.follow(hx + this.talkDx * tk + peek.x + lean.x + ride.x, hz + this.talkDz * tk + peek.z + lean.z + ride.z, hero.vx, hero.vz, dt, groundAt(hx, hz))
     }
-    if (shot && !this.camShot) this.cam.zoom = this.sim.descent ? this.descentZoom : this.sim.celebrate ? this.celebrateZoom : this.sim.chase ? this.chaseZoom : this.helpShotT >= 0 ? HELP_SHOT_ZOOM : this.assaultZoom
+    if (shot && !this.camShot) this.cam.zoom = this.sim.descent ? this.descentZoom : this.sim.celebrate ? this.celebrateZoom : this.sim.chase ? this.chaseZoom : this.helpShotT >= 0 || this.strafeT >= 0 ? HELP_SHOT_ZOOM : this.assaultZoom
     this.cam.update(dt)
     updateCelFrame(this.camera, this.cam.refDepth)
     // Scenery between the camera and the hero opens round them (a tall rock at a field's near edge).
@@ -3474,7 +3832,7 @@ export class ZoneMode implements GameMode {
     hud.interactOre = (!hud.interactChest && (!sim.ended || (sim.ended === 'victory' && !sim.leaving)) && u.alive && this.props && u.action?.id !== 'mine' && nearOre(sim)?.kind) || ''
     // After the finale falls: the Leave button, whether the finale's chest is
     // open yet, and how many chests the place still holds.
-    hud.canLeave = (this.setup.kind === 'zone' && sim.ended === 'victory' && !sim.leaving && !campPending(sim) && !campLessonPending(sim)) ||
+    hud.canLeave = (this.setup.kind === 'zone' && sim.ended === 'victory' && !sim.leaving && !campPending(sim) && !campLessonPending(sim) && this.campWordsDone) ||
       // The ladder (#10): between waves, from the eighth on.
       (this.setup.kind === 'arena' && !sim.ended && sim.wave.alive === 0 && sim.wave.cleared >= ARENA_WAVES)
     let left = 0

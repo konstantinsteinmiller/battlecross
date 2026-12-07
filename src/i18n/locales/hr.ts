@@ -473,6 +473,8 @@ export default {
     sealed: 'Još {n} otključava se nakon demonskog kralja',
     met: 'Upoznate škole: {n}/{total}',
     pick: {
+      'buyTitle': "Nauči novu vještinu",
+      'buyLead': "Svaki učitelj bori se na svoj način. Tvoj plijen dovoljan je za sve tri.",
       title: "Odaberi besplatnu lekciju",
       lead: 'Besplatna je. Svaki od ovih učitelja ima drukčiji stil, a kasnije možeš učiti od svih.',
       learn: 'Nauči besplatno',
@@ -539,7 +541,13 @@ export default {
     open: 'Prazno mjesto',
     over: 'Bolje od: {item}'
   },
+  'kingCall': {
+    'lead': "Njegovi pljačkaši stalno napadaju grad. Hoćeš li mu se suprotstaviti?",
+    'stay': "Ostani u gradu"
+  },
   arenaUnlock: {
+    'onTitle': "Put je otvoren!",
+    'onBody': "Tvoja se priča nastavlja na putu pred tobom.",
     title: "Dva su puta otvorena!",
     body: "Slijedi priču u šumu ili iskušaj svoju vještinu protiv horda čudovišta u areni.",
     go: 'U Koloseum',
@@ -547,6 +555,7 @@ export default {
   },
 
   goal: {
+    'chest': "Otvori škrinju",
     'smith': "Posjeti kovača — {who}",
     'king': "Pobijedi kralja goblina",
     camp: { hollows: "Pobijedi sljedeći goblinski logor", any: "Pobijedi sljedeći neprijateljski logor" },
@@ -554,7 +563,7 @@ export default {
     clear: 'Očisti: {place}',
     boss: 'Pobijedi: {foe}',
     find: 'Pronađi zarobljenike',
-    accompany: "Napusti područje i otprati učitelje u grad.",
+    accompany: "Otprati učitelje u grad.",
     choice: 'Idi do Mare u Sunfordu ili pobijedi Kralja goblina u Goblinskim jamama.',
     rescue: 'Spasi zarobljenike',
     exit: "Napusti područje",
