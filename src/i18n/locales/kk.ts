@@ -320,6 +320,7 @@ export default {
     exitLead: "Жарық сізді осы жерден алып кетеді.",
     mentorLead: "{name} саған {skill} үйретеді",
     mentorTake: "Ал",
+    mentorTakeSkill: "{skill} ал",
     stay: "Қалу",
     mine: 'Қазу',
     open: 'Ашу',
@@ -540,6 +541,7 @@ export default {
   },
   'kingCall': {
     'lead': "Оның тонаушылары қалаға үнемі шабуыл жасайды. Онымен бетпе-бет келесің бе?",
+    'gift': "Қазір барсаң, {who} сыйлық береді:",
     'stay': "Қалада қал"
   },
   arenaUnlock: {
@@ -553,6 +555,7 @@ export default {
 
   goal: {
     'chest': "Сандықты аш",
+    'thief': "Ұрыны ұста!",
     'smith': "Ұстаға бар: {who}",
     'king': "Гоблин патшасын жең",
     camp: { hollows: "Келесі гоблин қосынын жең", any: "Келесі жау қосынын жең" },

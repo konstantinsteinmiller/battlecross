@@ -327,6 +327,7 @@ export default {
     exitLead: "النور يخرجك من هنا.",
     mentorLead: "{name} تعلّمك {skill}",
     mentorTake: "خذها",
+    mentorTakeSkill: "خذ {skill}",
     stay: "ابقَ",
     mine: 'تعدين',
     open: 'فتح',
@@ -582,6 +583,7 @@ export default {
   },
   'kingCall': {
     'lead': "غزاته يهاجمون البلدة باستمرار. هل ستواجهه؟",
+    'gift': "هدايا من {who} إن ذهبت الآن:",
     'stay': "ابقَ في البلدة"
   },
   arenaUnlock: {
@@ -595,6 +597,7 @@ export default {
 
   goal: {
     'chest': "افتح الصندوق",
+    'thief': "أمسك اللص!",
     'smith': "زُر الحدّاد: {who}",
     'king': "اهزم ملك الغوبلن",
     camp: { hollows: "اهزم معسكر الغوبلن التالي", any: "اهزم معسكر الأعداء التالي" },

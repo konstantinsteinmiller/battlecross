@@ -320,6 +320,7 @@ export default {
     exitLead: "Het licht brengt je hier weg.",
     mentorLead: "{name} leert je {skill}",
     mentorTake: "Neem het",
+    mentorTakeSkill: "Neem {skill}",
     stay: "Blijven",
     mine: 'Delven',
     open: 'Openen',
@@ -541,6 +542,7 @@ export default {
   },
   'kingCall': {
     'lead': "Zijn plunderaars vallen de stad steeds weer aan. Neem je het tegen hem op?",
+    'gift': "Geschenken van {who} als je nu gaat:",
     'stay': "In de stad blijven"
   },
   arenaUnlock: {
@@ -554,6 +556,7 @@ export default {
 
   goal: {
     'chest': "Open de kist",
+    'thief': "Vang de dief!",
     'smith': "Bezoek {who} voor betere uitrusting",
     'king': "Versla de Goblinkoning",
     camp: { hollows: "Versla het volgende goblinkamp", any: "Versla het volgende vijandelijke kamp" },

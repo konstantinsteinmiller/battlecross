@@ -23,6 +23,7 @@ import { campLessonPending } from './coach/campLesson'
 import { underTarget } from './sim/undercroft'
 import { nextObjective } from './sim/route'
 import { RIDE_R } from './sim/hollowsRide'
+import { thiefFleeing } from './sim/thief'
 
 /** Metres short of the next camp at which the level's chevrons stop: it is in plain sight there, and its foes are about to wake. */
 const GUIDE_NEAR = 7
@@ -173,7 +174,7 @@ const TRAINERS = new Map<string, ClassId | undefined>()
 for (const t of Object.values(TOWNS)) for (const n of t.npcs) if (n.role === 'trainer') TRAINERS.set(n.id, n.cls)
 
 /** Is an awake enemy close (the chevrons wait for the fight to be over)? */
-const nearFoe = (sim: Sim, u: Unit): boolean => sim.units.some(e => e.alive && e.team === 1 && e.awake && Math.hypot(e.x - u.x, e.z - u.z) < 9)
+const nearFoe = (sim: Sim, u: Unit): boolean => sim.units.some(e => e.alive && e.team === 1 && e.awake && !e.thief && Math.hypot(e.x - u.x, e.z - u.z) < 9)
 
 /** The walked way from the hero to `to` into `wayWorld`, found again a few
  *  times a second (both may move). */
@@ -302,6 +303,10 @@ class Coach {
       if (to) { findWay(sim, u, { id: -4, ...to }, dt); hintPath.lead = wayWorld.length > 0 }
       else if (host.setup.kind === 'zone' && host.setup.tutorial && openingBoss(sim)?.awake) {
         // The opening fight's boss is up (#155): it is the whole picture, no chevrons.
+      } else if (host.setup.kind === 'zone' && host.setup.tutorial && onboard.goal?.id === 'thief' && thiefFleeing(sim)) {
+        // The chest thief (#Event-Analysis round 3): the chevrons follow him.
+        const t = thiefFleeing(sim)!
+        if (Math.hypot(t.x - u.x, t.z - u.z) > 2.6) { findWay(sim, u, { id: -10, x: t.x, z: t.z }, dt); hintPath.lead = wayWorld.length > 0 }
       } else if (host.setup.kind === 'zone' && host.setup.tutorial && onboard.goal?.id === 'chest' && tutorialChest(sim)) {
         // The stretched first level (owner's batch of 2026-12-05): after the rush, the first chest, then the dummy.
         const c = tutorialChest(sim)!

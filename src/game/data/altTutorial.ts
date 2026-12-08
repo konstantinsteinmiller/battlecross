@@ -33,10 +33,31 @@ export const ALT_DOOMED: Readonly<Record<number, number>> = { 3: 3 }
 export const ALT_AMBUSH_SECTION = 2
 export const ALT_AMBUSH_KINDS: readonly string[] = ['banditRaider', 'banditRaider', 'banditRaider']
 /**
+ * The wolves after the raiders (owner, 2026-12-07: "a small scare moment"): the moment the last raider falls, a grown wolf and a young
+ * one that lay in the trees to the left and the right snarl, and pounce at the hero straight through trees and boulders. `side` -1 is
+ * the left; `at` the seconds after the last raider fell that it leaps.
+ */
+export const AMBUSH_WOLVES: ReadonlyArray<{ kind: string; side: -1 | 1; at: number }> = [
+  { kind: 'wolf', side: -1, at: 0.8 },
+  { kind: 'wolfPup', side: 1, at: 1.15 }
+]
+/**
+ * Their pounce: the snarl (s after the raider fell); where they lie (`side` m out to each side: the view sees about 7, so they are
+ * just off the picture; `up` m up the screen); the leap (`fly` s in the air, `lift` m high at its top), landing `land` m short of
+ * the hero; a hero within `bite` m of a body where it lands is struck by it and knocked back.
+ */
+export const WOLF_POUNCE = { snarl: 0.3, side: 8.5, up: 1.2, fly: 0.7, lift: 1.7, land: 1.3, bite: 0.6 } as const
+/**
  * The road after the ambush is long (the raiders must not be pulled into the three goblins' clearing): this many cells between the
  * two clearings' middles (the road's other steps are 11). On it: broken wheels, a purse, and a cart across the road near the goblins.
  */
 export const ALT_GAP = 24
+/**
+ * The road up to the trapdoor (#Event-Analysis round 3, C): a fifth of the 0.14.0 fit test's players left in the 40 empty seconds
+ * between the goblin rush and the trapdoor's clearing, 36 m up the road. Its two steps are this many cells each (the road's others
+ * are 11), so the clearing is about 20 m from the landing, and the chest thief runs it.
+ */
+export const ALT_NEAR_STEP = 6
 /** The coins in the leather purse that lies on that road. */
 export const PURSE_GOLD = 50
 /**

@@ -320,6 +320,7 @@ export default {
     exitLead: "La lumo forportas vin de ĉi tie.",
     mentorLead: "{name} instruas al vi {skill}",
     mentorTake: "Prenu ĝin",
+    mentorTakeSkill: "Prenu {skill}",
     stay: "Resti",
     mine: 'Elfosi',
     open: 'Malfermi',
@@ -540,6 +541,7 @@ export default {
   },
   'kingCall': {
     'lead': "Liaj rabistoj senĉese atakas la urbon. Ĉu vi alfrontos lin?",
+    'gift': "Donacoj de {who}, se vi iras nun:",
     'stay': "Resti en la urbo"
   },
   arenaUnlock: {
@@ -553,6 +555,7 @@ export default {
 
   goal: {
     'chest': "Malfermu la keston",
+    'thief': "Kaptu la ŝteliston!",
     'smith': "Vizitu {who} por pli bona ekipaĵo",
     'king': "Venku la Koboldan Reĝon",
     camp: { hollows: "Venku la sekvan koboldan tendaron", any: "Venku la sekvan malamikan tendaron" },

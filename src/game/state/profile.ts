@@ -45,6 +45,7 @@ import { heroStats, shopDiscount, sumBuild, type HeroBuild } from '../sim/stats'
 import type { UnitStats } from '../sim/types'
 import { heroGenderOf, type HeroGender } from '../art/heroPortrait'
 import { setHeroForm } from '@/i18n/gendered'
+import { KING_CALL_GIFT, KING_GIFT_TIP } from '../data/kingCall'
 
 /**
  * ─── The player profile ──────────────────────────────────────────────────────
@@ -1077,6 +1078,26 @@ export const equipItem = (id: string, into?: EquipSlot): EquipSlot | null => {
   return slot
 }
 
+/**
+ * Mara's gifts for answering her call at once (`data/kingCall.ts`): into the bag and on, once per save. A tome in the off hand keeps
+ * its place (the buckler waits in the bag). Returns the pieces put on.
+ */
+export const giveKingGift = (): string[] => {
+  if (profile.tips[KING_GIFT_TIP] === true) return []
+  profile.tips[KING_GIFT_TIP] = true
+  const on: string[] = []
+  for (const id of KING_CALL_GIFT) {
+    const it = ITEM_BY_ID[id]
+    if (!it) continue
+    gainItem(id)
+    const off = profile.inv.equipped.off
+    if (it.slot === 'off' && off && ITEM_BY_ID[off]?.kind === 'tome') continue
+    if (equipItem(id)) on.push(id)
+  }
+  saveProfile()
+  return on
+}
+
 // ─── Auto-equip (#playtest-weakspots round 2 #9) ─────────────────────────────
 
 /** Set once the hero first reaches the Whispering Woods: from there on, what he wears is his own choice. */
@@ -1112,6 +1133,8 @@ export const autoEquipBetter = (): string[] => {
         const worn = profile.inv.equipped[slot]
         const wornIt = worn ? ITEM_BY_ID[worn] : undefined
         if (it.weapon && wornIt?.weapon && (it.weapon.style !== wornIt.weapon.style || w[it.weapon.scale] < w[wornIt.weapon.scale])) continue
+        // Mara's gifts (`data/kingCall.ts`) give way only to a piece of their own tier or better, not to the wooden buckler they replaced.
+        if (wornIt && KING_CALL_GIFT.includes(worn!) && it.tier < wornIt.tier) continue
         const gain = score(id) - (wornIt ? score(worn!) : -Infinity)
         if (gain > AUTO_EQUIP_MARGIN && (!best || gain > best.gain)) best = { id, slot, gain }
       }

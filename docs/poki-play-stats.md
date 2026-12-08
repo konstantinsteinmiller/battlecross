@@ -62,25 +62,26 @@ In the first level the main beats carry a number, so the rows sort in the order 
 
 | Row | The beat |
 | --- | --- |
-| `plains:01-pack1` | The goblin rush round the landing beaten. |
-| `plains:02-chest` | The first chest opened (its blade put on). |
-| `plains:03-dummy` | The training dummy knocked down (it may be skipped: the hero walks on north past it). |
-| `plains:04-cagepan` | The trapdoor's clearing entered: the view goes to the cage (someone to save). |
-| `plains:05-dodge` | The dodge lesson on the trapdoor. |
-| `plains:06-raiders` | The ambush (the trapdoor and the raiders in their wagons) beaten. |
-| `plains:07-nettle` | The road teacher's skill taken from her card (she walks up after the raiders). |
-| `plains:08-strafe` | The wolves woke and the drake strafed them (three burn). |
-| `plains:09-wolves` | The wolves beaten. |
-| `plains:10-gate` | The four before the palisade beaten (it lowers by itself). |
-| `plains:11-chief` | The bandit chief beaten. |
-| `plains:12-cage` | The cage opened (its key flies from the Chief's drop into the lock). |
-| `plains:13-victory` | The level won. |
-| `plains:14-learn` | A skill learned from the camp's three cards. |
-| `plains:15-out` | The way out taken (the light, "Leave"). |
+| `plains:01-opening` | The level opens on the cage: the teachers' cry for help, then the view pans to the hero (once per save, new saves only). |
+| `plains:02-pack1` | The goblin rush round the landing beaten. |
+| `plains:03-thief` | The goblin behind the first chest grabs it and runs ("Catch the thief!"). |
+| `plains:04-chest` | The first chest opened: the thief felled, it bursts at his feet (its blade put on). |
+| `plains:05-dummy` | The training dummy knocked down (only on the old first level, a profile that is not fresh). |
+| `plains:06-dodge` | The dodge lesson on the trapdoor. |
+| `plains:07-raiders` | The ambush (the trapdoor and the raiders in their wagons) beaten. |
+| `plains:08-nettle` | The road teacher's skill taken from her card ("Take Shadowstep", one tap). |
+| `plains:09-strafe` | The wolves woke and the drake strafed them (three burn). |
+| `plains:10-wolves` | The wolves beaten. |
+| `plains:11-gate` | The four before the palisade beaten (it lowers by itself). |
+| `plains:12-chief` | The bandit chief beaten. |
+| `plains:13-cage` | The cage opened (its key flies from the Chief's drop into the lock). |
+| `plains:14-victory` | The level won. |
+| `plains:15-learn` | A skill learned from the camp's three cards. |
+| `plains:16-out` | The way out taken (the light, "Leave"). |
 
-Renumbered on 2026-12-05 for the new first level (the rush at the landing, the chest and the dummy after it, the drake's strafe, the palisade without a key, the cards in the camp): rows of 0.13.2 and earlier read `01-dummy` … `11-victory` in the old order and do not line up with these.
+Renumbered again on 2026-12-08 (#Event-Analysis round 3: the opening on the cage, the chest thief; the cut to the cage from the trapdoor is gone): rows of 0.14.0 and earlier read `01-pack1` … `15-out`. Renumbered on 2026-12-05 for the new first level (the rush at the landing, the chest and the dummy after it, the drake's strafe, the palisade without a key, the cards in the camp): rows of 0.13.2 and earlier read `01-dummy` … `11-victory` in the old order and do not line up with these.
 
-Unnumbered rows of the same level say what the player saw, not what they did: `plains:drake1` (the drake's shadow swept over and it set a tree alight, at about 0:08 of play), `plains:drakeLand` (its shadow passed over the cage at the victory, toward the Hollows), `plains:balloon1`, `plains:bolt2` and on (each surprise of the quiet stretches, numbered in the order they came, at most three). The heartbeat (`alive`) is unchanged.
+Unnumbered rows of the same level say what the player saw, not what they did: `plains:drake1` (the drake's shadow swept over and it set a tree alight, at about 0:08 of play), `plains:drakeLand` (its shadow passed over the cage at the victory, toward the Hollows), `plains:wolfScare` (the wolf and the pup pounced out of the trees the moment the trapdoor's last raider fell), `plains:balloon1`, `plains:bolt2` and on (each surprise of the quiet stretches, numbered in the order they came, at most three). `plains:idle-walk`: a hero left 4 s without input after the rush set off to the goal by himself (sent once). The heartbeat (`alive`) is unchanged.
 
 ## When a leave is reported
 

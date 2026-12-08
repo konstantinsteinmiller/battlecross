@@ -320,6 +320,7 @@ export default {
     exitLead: "Valo vie sinut täältä pois.",
     mentorLead: "{name} opettaa sinulle taidon {skill}",
     mentorTake: "Ota se",
+    mentorTakeSkill: "Ota {skill}",
     stay: "Jää",
     mine: 'Louhi',
     open: 'Avaa',
@@ -540,6 +541,7 @@ export default {
   },
   'kingCall': {
     'lead': "Hänen ryöstäjänsä hyökkäävät kaupunkiin yhä uudelleen. Kohtaatko hänet?",
+    'gift': "{who} antaa lahjat, jos lähdet nyt:",
     'stay': "Jää kaupunkiin"
   },
   arenaUnlock: {
@@ -553,6 +555,7 @@ export default {
 
   goal: {
     'chest': "Avaa arkku",
+    'thief': "Ota varas kiinni!",
     'smith': "Käy sepän luona: {who}",
     'king': "Voita Hiisikuningas",
     camp: { hollows: "Voita seuraava hiisileiri", any: "Voita seuraava vihollisleiri" },

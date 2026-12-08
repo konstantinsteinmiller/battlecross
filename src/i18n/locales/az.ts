@@ -320,6 +320,7 @@ export default {
     exitLead: "İşıq səni buradan aparacaq.",
     mentorLead: "{name} sənə {skill} öyrədir",
     mentorTake: "Götür",
+    mentorTakeSkill: "{skill} al",
     stay: "Qal",
     mine: 'Qaz',
     open: 'Aç',
@@ -540,6 +541,7 @@ export default {
   },
   'kingCall': {
     'lead': "Onun quldurları şəhərə hücum etməkdən əl çəkmir. Onunla üz-üzə gələcəksənmi?",
+    'gift': "İndi getsən, {who} sənə hədiyyə verir:",
     'stay': "Şəhərdə qal"
   },
   arenaUnlock: {
@@ -553,6 +555,7 @@ export default {
 
   goal: {
     'chest': "Sandığı aç",
+    'thief': "Oğrunu tut!",
     'smith': "Dəmirçiyə baş çək: {who}",
     'king': "Qoblin Kralını məğlub et",
     camp: { hollows: "Növbəti qoblin düşərgəsini məğlub et", any: "Növbəti düşmən düşərgəsini məğlub et" },

@@ -289,7 +289,7 @@ export const dealDamage = (sim: Sim, src: Unit | null, tgt: Unit, base: number, 
   // charmed ally's are not this rule's.
   if (src && src !== tgt && src.team === 0 && tgt.team === 0 && src.rank !== 'hero' && !hasStatus(src, 'confuse')) return 0
   // The opening boss's mercy (#155): every enemy blow lands lighter.
-  if (src && src.team === 1 && tgt.team !== 1) base *= sim.foeHitMul * sim.reliefMul
+  if (src && src.team === 1 && tgt.team !== 1) base *= sim.foeHitMul * sim.reliefMul * (src.rank === 'boss' ? sim.bossHitMul : 1)
   // The siege's sally (#EXT-7): the gate guards hit the hero lighter.
   if (sim.assault?.sally.state === 'on' && src && src.team === 1 && tgt.team !== 1) base *= SALLY_FOE_MUL
   // The wagon chase's fight on foot (#260) is a story scene: the bandits hit softer.
@@ -437,7 +437,7 @@ export const dealDamage = (sim: Sim, src: Unit | null, tgt: Unit, base: number, 
         : o.attack ? (big ? 0.03 : 0.005)
           : o.heavy ? (big ? 0.1 : mid ? 0.05 : 0.02)
             : 0
-    if (share > 0) amount = Math.max(amount, (tgt.s.maxHp * share * Math.min(1, sim.difficulty)) / Math.max(1, o.hits ?? 1))
+    if (share > 0) amount = Math.max(amount, (tgt.s.maxHp * share * Math.min(1, sim.difficulty) * (big ? sim.bossHitMul : 1)) / Math.max(1, o.hits ?? 1))
   }
   // The ceiling (#playtest-weakspots #2): in a story zone a hero up to its level never loses more than a fifth of his health to
   // one blow (a charged one, the slam he was warned of most, three tenths). A hero far under the zone's level gets no ceiling.
@@ -700,12 +700,13 @@ export const kill = (sim: Sim, u: Unit, by: Unit | null): void => {
     const mul = RANK_REWARD[u.rank] * def.reward * (u.champion ? CHAMPION_REWARD : 1) * (u.rush ? RUSH_REWARD : 1)
     const cha = h.unit.s.power.cha
     // An invaded zone pays the afterplay's multiplier (`sim.xpMul`, §2.1).
-    const xp = u.rush ? 0 : Math.round(killXp(u.level, mul, h.level) * (h.rested > 0 ? RESTED_XP : 1) * sim.xpMul)
+    // The chest thief (`sim/thief.ts`) pays in the chest he carried, nothing more.
+    const xp = u.rush || u.thief ? 0 : Math.round(killXp(u.level, mul, h.level) * (h.rested > 0 ? RESTED_XP : 1) * sim.xpMul)
     // The Ashen Syndicate's blessing (+5 standing, #15): more gold from every kill.
     const blessing = h.build.blessings?.includes('syndicate') ? 1 + BLESSING.syndicate.goldPct : 1
     // The difficulty setting pays on top: Easy a tenth less, Hard 30% more (`data/difficulty.ts`).
     // The wagon chase's bandits (#260) carry nothing: the trader's purse is the whole reward, and a skip pays nothing.
-    const gold = sim.chase ? 0 : Math.round(killGold(u.level, mul) * rewardBonus(cha) * blessing * coinMulFor(sim.difficulty) * (0.8 + sim.rng() * 0.4))
+    const gold = sim.chase || u.thief ? 0 : Math.round(killGold(u.level, mul) * rewardBonus(cha) * blessing * coinMulFor(sim.difficulty) * (0.8 + sim.rng() * 0.4))
     h.kills++
     h.killKinds[u.kind] = (h.killKinds[u.kind] ?? 0) + 1
     grantXp(sim, xp)

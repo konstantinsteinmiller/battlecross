@@ -161,7 +161,15 @@ export interface GroupState {
   /** Metres it sees the hero at, at most (the tutorial's first pack: it wakes mid-screen, never under the HUD; #playtest-weakspots #3). */
   wakeR?: number
   /** A pack lying in wait (the stretched tutorial's ambush, `ambush.ts`): nobody stands here until the trapdoor is sprung. */
-  ambush?: { kinds: string[]; x: number; z: number; carts: Array<{ x: number; z: number }>; sprung: boolean; /** Sim time the hatch started to crack (-1: not yet). */ crackAt?: number; /** The cart on the left: it breaks to small pieces when the hatch gives way (its cells open to walk). */ smash?: { x: number; z: number; a: number; cells: number[] } }
+  ambush?: { kinds: string[]; x: number; z: number; carts: Array<{ x: number; z: number }>; sprung: boolean; /** Sim time the hatch started to crack (-1: not yet). */ crackAt?: number; /** The cart on the left: it breaks to small pieces when the hatch gives way (its cells open to walk). */ smash?: { x: number; z: number; a: number; cells: number[] }; /** The wolves' pounce after the raiders (`ambush.ts`): when the last raider fell, each wolf's leap, and whether all have landed. */ wolves?: WolfPounce }
+}
+
+/** The wolves that pounce out of the trees once the ambush's raiders are down (`ambush.ts`). */
+export interface WolfPounce {
+  t0: number
+  snarled: boolean
+  done: boolean
+  pack: Array<{ id: number; at: number; x0: number; z0: number; x1: number; z1: number; up: boolean; down: boolean }>
 }
 
 /** Side groups are numbered from here, so a unit's `group` tells which list it is in. */
@@ -215,6 +223,26 @@ export interface ChestState {
   special: string
   /** Sim time it was opened at. */
   openedAt: number
+  /** The first level's chest thief (#Event-Analysis round 3, `sim/thief.ts`): his run, while the chest is his (it is `hidden` then). */
+  thief?: ThiefRun
+}
+
+/** The chest thief's run (`sim/thief.ts`), kept on the chest he takes so a saved visit keeps it. */
+export interface ThiefRun {
+  /** His unit. */
+  id: number
+  /** `hide` crouched behind the chest; `grab` up with it; `run` off with it; `cornered` stopped short of the trapdoor; `caught` down. */
+  phase: 'hide' | 'grab' | 'run' | 'cornered' | 'caught'
+  /** Seconds in the phase. */
+  t: number
+  /** Where he runs to. */
+  x1: number
+  z1: number
+  /** How many times he has darted away from the hero while cornered. */
+  darts: number
+  /** Where he last stood (the chest falls there). */
+  lx: number
+  lz: number
 }
 
 export interface PlateState {
@@ -375,6 +403,9 @@ export class Sim {
   damageFloors = false
   /** Enemy health multiplier (the opening fight once the hero knows the road teacher's skill, `OPENING.skillHp`). */
   enemyHpMul = 1
+  /** A boss's health and blows on top of the above (the Hollows' bosses until the King's first fall, `coach/kitEase.ts` `bossEase`). */
+  bossHpMul = 1
+  bossHitMul = 1
   /** Every enemy blow is scaled by this as it lands (the opening boss's mercy, #155, `coach/tutorialAid.ts`). */
   /** The hero swings on the run (VITE_APP_WALK_ATTACK, `flags.ts`). */
   walkAttack = WALK_ATTACK

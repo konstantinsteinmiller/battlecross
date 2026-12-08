@@ -320,6 +320,7 @@ export default {
     exitLead: "Nur sizni bu yerdan olib ketadi.",
     mentorLead: "{name} senga {skill} o‘rgatadi",
     mentorTake: "Ol",
+    mentorTakeSkill: "{skill}ni ol",
     stay: "Qolish",
     mine: 'Qazish',
     open: 'Ochish',
@@ -540,6 +541,7 @@ export default {
   },
   'kingCall': {
     'lead': "Uning talonchilari shaharga tinmay hujum qilmoqda. U bilan yuzma-yuz chiqasanmi?",
+    'gift': "Hozir ketsang, {who} sovg'a beradi:",
     'stay': "Shaharda qolish"
   },
   arenaUnlock: {
@@ -553,6 +555,7 @@ export default {
 
   goal: {
     'chest': "Sandiqni och",
+    'thief': "O'g'rini tut!",
     'smith': "Temirchiga bor: {who}",
     'king': "Goblinlar qirolini yeng",
     camp: { hollows: "Keyingi goblin qarorgohini yeng", any: "Keyingi dushman qarorgohini yeng" },

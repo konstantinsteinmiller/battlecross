@@ -320,6 +320,7 @@ export default {
     exitLead: "Światło zabierze cię stąd.",
     mentorLead: "{name} uczy cię: {skill}",
     mentorTake: "Bierz",
+    mentorTakeSkill: "Weź {skill}",
     stay: "Zostań",
     mine: 'Wydobądź',
     open: 'Otwórz',
@@ -541,6 +542,7 @@ export default {
   },
   'kingCall': {
     'lead': "Jego łupieżcy wciąż napadają na miasto. Staniesz z nim do walki?",
+    'gift': "Dary, które {who} da ci, jeśli ruszysz teraz:",
     'stay': "Zostań w mieście"
   },
   arenaUnlock: {
@@ -554,6 +556,7 @@ export default {
 
   goal: {
     'chest': "Otwórz skrzynię",
+    'thief': "Złap złodzieja!",
     'smith': "Odwiedź kowala — {who}",
     'king': "Pokonaj Króla Goblinów",
     camp: { hollows: "Pokonaj następny obóz goblinów", any: "Pokonaj następny obóz wroga" },

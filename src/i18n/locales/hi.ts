@@ -320,6 +320,7 @@ export default {
     exitLead: "यह रोशनी तुम्हें यहाँ से बाहर ले जाएगी।",
     mentorLead: "{name} तुम्हें {skill} सिखाती है",
     mentorTake: "ले लो",
+    mentorTakeSkill: "{skill} लो",
     stay: "रुको",
     mine: 'खोदें',
     open: 'खोलें',
@@ -540,6 +541,7 @@ export default {
   },
   'kingCall': {
     'lead': "उसके लुटेरे बार-बार शहर पर हमला करते हैं। क्या तुम उसका सामना करोगे?",
+    'gift': "अभी जाओ तो {who} के उपहार:",
     'stay': "शहर में रुको"
   },
   arenaUnlock: {
@@ -553,6 +555,7 @@ export default {
 
   goal: {
     'chest': "संदूक खोलो",
+    'thief': "चोर को पकड़ो!",
     'smith': "बेहतर साज़ो-सामान के लिए {who} से मिलें",
     'king': "गॉब्लिन राजा को हराओ",
     camp: { hollows: "अगला गॉब्लिन शिविर जीतो", any: "अगला दुश्मन शिविर जीतो" },

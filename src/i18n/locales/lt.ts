@@ -320,6 +320,7 @@ export default {
     exitLead: "Šviesa išneš tave iš čia.",
     mentorLead: "{name} tave moko: {skill}",
     mentorTake: "Imk",
+    mentorTakeSkill: "Imk {skill}",
     stay: "Likti",
     mine: 'Kasti',
     open: 'Atidaryti',
@@ -540,6 +541,7 @@ export default {
   },
   'kingCall': {
     'lead': "Jo plėšikai vis puola miestą. Ar stosi prieš jį?",
+    'gift': "Dovanos, kurias {who} duos, jei eisi dabar:",
     'stay': "Likti mieste"
   },
   arenaUnlock: {
@@ -553,6 +555,7 @@ export default {
 
   goal: {
     'chest': "Atidaryk skrynią",
+    'thief': "Pagauk vagį!",
     'smith': "Aplankyk kalvį – {who}",
     'king': "Nugalėk goblinų karalių",
     camp: { hollows: "Įveik kitą goblinų stovyklą", any: "Įveik kitą priešų stovyklą" },

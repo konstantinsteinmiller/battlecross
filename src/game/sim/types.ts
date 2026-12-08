@@ -224,6 +224,8 @@ export interface Unit {
   variant?: string
   /** One of the first level's goblin rush (#277, `rush.ts`): one blow fells it. */
   rush?: boolean
+  /** The first level's chest thief (#Event-Analysis round 3, `thief.ts`): no fight of his own, so nothing counts him as one. */
+  thief?: boolean
   /** One of the sky drake's wolves (the first level's strafe, owner's batch of 2026-12-05): it burns as its pack wakes. */
   doomed?: boolean
   /** Hands full (the siege's lever and ram): no swing, no cast, no auto-engage while it is set. */
@@ -481,6 +483,10 @@ export type SimEvent =
   | { t: 'cart'; id: 'move' | 'open'; x: number; z: number }
   /** The ambush's trapdoor gives way under the hero; the raiders (`ids`) jump out of their wagons. */
   | { t: 'trapSprung'; x: number; z: number; ids: number[] }
+  /** The wolves after the ambush's raiders (`ambush.ts`): a snarl from the trees, a leap, a landing. */
+  | { t: 'pounce'; id: 'snarl' | 'leap' | 'land'; unit: number; x: number; z: number }
+  /** The first level's chest thief (`thief.ts`): up with the chest, or darting away from the hero. */
+  | { t: 'thief'; id: 'grab' | 'dart'; unit: number; x: number; z: number }
   /** The hatch starts to crack under the hero's feet: the dodge roll is the way out (`dodge` = the way, a unit vector). */
   | { t: 'trapCrack'; x: number; z: number; dx: number; dz: number }
   | { t: 'xp'; amount: number }

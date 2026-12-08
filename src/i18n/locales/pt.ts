@@ -320,6 +320,7 @@ export default {
     exitLead: "A luz leva você para fora daqui.",
     mentorLead: "{name} te ensina {skill}",
     mentorTake: "Aceitar",
+    mentorTakeSkill: "Pegue {skill}",
     stay: "Ficar",
     mine: 'Minerar',
     open: 'Abrir',
@@ -541,6 +542,7 @@ export default {
   },
   'kingCall': {
     'lead': "Os saqueadores dele não param de atacar a cidade. Você vai enfrentá-lo?",
+    'gift': "Presentes de {who} se você for agora:",
     'stay': "Ficar na cidade"
   },
   arenaUnlock: {
@@ -554,6 +556,7 @@ export default {
 
   goal: {
     'chest': "Abra o baú",
+    'thief': "Pegue o ladrão!",
     'smith': "Visite {who} para equipamento melhor",
     'king': "Derrote o Rei Goblin",
     camp: { hollows: "Vença o próximo acampamento goblin", any: "Vença o próximo acampamento inimigo" },

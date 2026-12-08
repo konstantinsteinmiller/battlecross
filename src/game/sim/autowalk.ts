@@ -45,7 +45,8 @@ export const stepWalk = (sim: Sim, dt: number): void => {
   // An order that is not ours: the player took over.
   if (h.order.kind !== 'none' && (h.order.kind !== 'move' || Math.hypot(h.order.x - w.x, h.order.z - w.z) > 0.5)) return done()
   for (const e of sim.units) {
-    if (e.alive && e.team === 1 && e.awake && e.rank !== 'npc' && Math.hypot(e.x - u.x, e.z - u.z) < FOE_NEAR) return done()
+    // (The first level's chest thief is the walk's goal, not a fight.)
+    if (e.alive && e.team === 1 && e.awake && e.rank !== 'npc' && !e.thief && Math.hypot(e.x - u.x, e.z - u.z) < FOE_NEAR) return done()
   }
   if (Math.hypot(u.x - w.px, u.z - w.pz) > HEADWAY) { w.px = u.x; w.pz = u.z; w.still = 0 } else w.still += dt
   if (w.still > STILL_S) return done()

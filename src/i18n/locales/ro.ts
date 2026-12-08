@@ -320,6 +320,7 @@ export default {
     exitLead: "Lumina te duce departe de aici.",
     mentorLead: "{name} te învață {skill}",
     mentorTake: "Ia-o",
+    mentorTakeSkill: "Ia {skill}",
     stay: "Rămâi",
     mine: 'Minează',
     open: 'Deschide',
@@ -540,6 +541,7 @@ export default {
   },
   'kingCall': {
     'lead': "Jefuitorii lui atacă orașul întruna. Îl vei înfrunta?",
+    'gift': "Daruri de la {who} dacă pleci acum:",
     'stay': "Rămâi în oraș"
   },
   arenaUnlock: {
@@ -553,6 +555,7 @@ export default {
 
   goal: {
     'chest': "Deschide cufărul",
+    'thief': "Prinde hoțul!",
     'smith': "Vizitează-l pe {who} pentru echipament mai bun",
     'king': "Învinge-l pe Regele Goblin",
     camp: { hollows: "Învinge următoarea tabără de goblini", any: "Învinge următoarea tabără inamică" },

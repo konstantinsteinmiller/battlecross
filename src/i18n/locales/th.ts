@@ -320,6 +320,7 @@ export default {
     exitLead: "แสงนี้จะพาคุณออกไปจากที่นี่",
     mentorLead: "{name} สอน {skill} ให้คุณ",
     mentorTake: "รับไว้",
+    mentorTakeSkill: "รับ {skill}",
     stay: "อยู่ต่อ",
     mine: 'ขุด',
     open: 'เปิด',
@@ -540,6 +541,7 @@ export default {
   },
   'kingCall': {
     'lead': "พวกปล้นสะดมของมันบุกโจมตีเมืองไม่หยุด เจ้าจะเผชิญหน้ากับมันไหม?",
+    'gift': "ของขวัญจาก{who}ถ้าไปตอนนี้:",
     'stay': "อยู่ในเมือง"
   },
   arenaUnlock: {
@@ -553,6 +555,7 @@ export default {
 
   goal: {
     'chest': "เปิดหีบ",
+    'thief': "จับขโมยให้ได้!",
     'smith': "ไปหา {who} เพื่ออุปกรณ์ที่ดีกว่า",
     'king': "ปราบราชาก๊อบลิน",
     camp: { hollows: "เอาชนะค่ายก๊อบลินถัดไป", any: "เอาชนะค่ายศัตรูถัดไป" },

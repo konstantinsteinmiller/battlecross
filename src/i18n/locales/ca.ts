@@ -320,6 +320,7 @@ export default {
     exitLead: "La llum t’emporta fora d’aquí.",
     mentorLead: "{name} t'ensenya {skill}",
     mentorTake: "Agafa-ho",
+    mentorTakeSkill: "Agafa {skill}",
     stay: "Quedar-se",
     mine: 'Pica',
     open: 'Obre',
@@ -541,6 +542,7 @@ export default {
   },
   'kingCall': {
     'lead': "Els seus saquejadors no paren d’atacar el poble. T’hi enfrontaràs?",
+    'gift': "Regals de {who} si hi vas ara:",
     'stay': "Queda’t al poble"
   },
   arenaUnlock: {
@@ -554,6 +556,7 @@ export default {
 
   goal: {
     'chest': "Obre el cofre",
+    'thief': "Atrapa el lladre!",
     'smith': "Visita {who} per a un equip millor",
     'king': "Derrota el Rei Gòblin",
     camp: { hollows: "Venç el següent campament de gòblins", any: "Venç el següent campament enemic" },

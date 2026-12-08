@@ -108,7 +108,13 @@ describe('the first chest (#277)', () => {
 
 describe('no film over the first actions (#277)', () => {
   it('waits for the chest and the dummy, or for the hero to walk on past the signpost', () => {
-    const { sim, plan } = start(11)
+    // (The dummy stands on the old first level only since #Event-Analysis round 3: the stretched one has the chest thief.)
+    const plan = generateZone(ZONES.plains, 11, { tutorial: true, openingPack: OPENING.pack })
+    const sim = new Sim({ seed: 11, w: plan.w, h: plan.h, level: 1, difficulty: 1, mode: 'zone', zone: 'plains' })
+    applyPlan(sim, plan)
+    const ref = referenceBuild({ cls: 'aegis', level: 1 })
+    createHero(sim, { build: ref.build, skills: ref.skills, x: plan.start.x, z: plan.start.z, xpInto: 0, potions: 3 })
+    populateZone(sim, plan, 'plains', [])
     expect(spawnDummy(sim, plan)).toBeTruthy()
     expect(firstActionsDone(sim)).toBe(false)
     const c = sim.chests.find(q => q.role === 'tutorial')!

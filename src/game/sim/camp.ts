@@ -365,7 +365,7 @@ export const heroInTrouble = (sim: Sim): boolean => {
   const h = sim.hero?.unit
   if (!h || !h.alive) return false
   for (const u of sim.units) {
-    if (!u.alive || u.team !== 1 || u.npc || u.truce || DUMMY_KINDS.has(u.kind)) continue
+    if (!u.alive || u.team !== 1 || u.npc || u.truce || u.thief || DUMMY_KINDS.has(u.kind)) continue
     const d = Math.hypot(u.x - h.x, u.z - h.z)
     if (u.awake) { if (d < TROUBLE_AWAKE_M) return true; continue }
     const def = ENEMY_BY_ID[u.kind]
@@ -419,6 +419,33 @@ export const armCageCall = (sim: Sim): boolean => {
   sim.emit({ t: 'bark', unit: h.unit.id, key: HELP_MONOLOG })
   return true
 }
+/**
+ * The stretched first level opens on the cage (the owner's pick of 2026-12-08, in place of the cut from the trapdoor's clearing, which
+ * lost 8 % of the 0.14.0 fit test's players in about eight seconds with the dodge stop after it): the calls begin with the level. The
+ * first teacher cries out at once (the view is on the cage, `zoneMode`), the hero's "is somebody screaming for help?" comes as the view
+ * flies back to him (the scene's), and the next cry `helpPeriod(1)` after the world moves. The cage counts as seen.
+ */
+/** The one-time flag (in `tips`) that the first level has opened on the cage (its shot is shown once per save). */
+export const OPEN_SHOT_TIP = 'openCage'
+export const armOpeningCall = (sim: Sim): boolean => {
+  const c = sim.camp
+  const h = sim.hero
+  if (!c || !h || !h.unit.alive) return false
+  const cage = sim.chests.find(q => q.role === 'cage')
+  if (!cage || cage.state === 'open') return false
+  const s = (c.help ??= { armed: false, t: 0, n: 0 })
+  if (s.armed) return false
+  s.armed = true
+  s.t = 0
+  s.n = 1
+  s.calm = HELP_CALM_S
+  c.seen = true
+  const call = HELP_CALLS[0]!
+  const who = sim.captives.find(p => p.npc === call.npc && p.phase === 'caged')
+  if (who) sim.emit({ t: 'bark', unit: who.unit, key: call.key })
+  return true
+}
+
 /** From the monologue to the first cry when the cut begins at once (s). */
 export const HELP_CUT_LEAD = 0.8
 

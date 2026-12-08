@@ -320,6 +320,7 @@ export default {
     exitLead: "這道光會帶你離開這裡。",
     mentorLead: "{name}教你{skill}",
     mentorTake: "收下",
+    mentorTakeSkill: "領取{skill}",
     stay: "留下",
     mine: '開採',
     open: '打開',
@@ -540,6 +541,7 @@ export default {
   },
   'kingCall': {
     'lead': "他的劫掠者不斷襲擊城鎮。你要面對他嗎？",
+    'gift': "現在出發，{who}送你的禮物：",
     'stay': "留在城裡"
   },
   arenaUnlock: {
@@ -553,6 +555,7 @@ export default {
 
   goal: {
     'chest': "打開寶箱",
+    'thief': "抓住小偷！",
     'smith': "去找{who}換更好的裝備",
     'king': "擊敗哥布林王",
     camp: { hollows: "擊敗下一個哥布林營地", any: "擊敗下一個敵方營地" },

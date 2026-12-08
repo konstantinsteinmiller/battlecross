@@ -8,6 +8,7 @@ import { mentorCue, mentorUnit } from './mentor'
 import { MENTOR_NPC, ROAD_NPCS } from '../data/mentor'
 import { nextObjective, openBranches } from '../sim/route'
 import { gateGoal } from '../sim/gate'
+import { thiefFleeing } from '../sim/thief'
 
 /**
  * ─── Where the next objective stands, in the scene (roadmap #69) ─────────────
@@ -45,6 +46,11 @@ export const teacherNear = (sim: Sim, u: Unit): Unit | null => {
 /** The next thing to walk to, for a goal (`coach/goal.ts` ids). */
 export const objectiveOf = (sim: Sim, goal: string): Objective | null => {
   const u = sim.hero.unit
+  if (goal === 'thief') {
+    // The first level's chest thief (#Event-Analysis round 3): wherever he has run.
+    const t = thiefFleeing(sim)
+    return t ? { x: t.x, z: t.z, kind: 'pack' } : null
+  }
   if (goal === 'chest') {
     // The first level's first chest (owner's batch of 2026-12-05): before the dummy in the clearing after the rush.
     const c = sim.chests.find(q => q.role === 'tutorial' && q.state === 'closed')

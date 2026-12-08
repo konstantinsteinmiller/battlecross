@@ -279,6 +279,7 @@ export default {
     'exitLead': "The light takes you out of here.",
     'mentorLead': "{name} teaches you {skill}",
     'mentorTake': "Take it",
+    'mentorTakeSkill': "Take {skill}",
     'stay': "Stay",
     'open': 'Open',
     // The prompt over an ore outcrop (#99).
@@ -506,6 +507,7 @@ export default {
   },
   'kingCall': {
     'lead': "His raiders keep attacking the town. Will you face him?",
+    'gift': "Gifts from {who} if you go now:",
     'stay': "Stay in Town"
   },
   'arenaUnlock': {
@@ -519,6 +521,7 @@ export default {
 
   'goal': {
     'chest': "Open the chest",
+    'thief': "Catch the thief!",
     'smith': "Visit {who} for better gear",
     'king': "Defeat the Goblin King",
     'camp': { 'hollows': "Beat the next goblin camp", 'any': "Beat the next enemy camp" },

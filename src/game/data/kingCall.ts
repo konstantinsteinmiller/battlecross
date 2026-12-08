@@ -23,6 +23,16 @@ export const MARA_FROM_M = 6.5
 export const MARA_TALK_R = 2.2
 export const MARA_TALK_BY_S = 4.6
 
+/**
+ * Mara's gifts for answering at once (#Event-Analysis round 3, A): going straight to the Hollows skips Sunford's smith and shops,
+ * so the call itself arms the hero, the owner's pick of 2026-12-08: a +4 Dexterity ring and a +4 Dexterity buckler, both existing
+ * pieces, both put on at once (the buckler in place of the wooden one; a tome in the off hand stays, and the buckler goes in the
+ * bag). The window shows them beside "Defeat the Goblin King"; "Stay in Town" gives nothing. Once per save.
+ */
+export const KING_CALL_GIFT: readonly string[] = ['bandOfSwiftness', 'smithMasterDexSilverShield']
+/** The one-time flag (in `tips`) that the gifts were given. */
+export const KING_GIFT_TIP = 'kingGift'
+
 /** Is the call owed on this visit? */
 export const kingCallDue = (town: string | undefined, tips: Readonly<Record<string, unknown>>, kingDone: unknown): boolean =>
   town === KING_CALL_TOWN && tips[KING_CALL_TIP] !== true && !kingDone

@@ -320,6 +320,7 @@ export default {
     exitLead: "Ljuset tar dig härifrån.",
     mentorLead: "{name} lär dig {skill}",
     mentorTake: "Ta den",
+    mentorTakeSkill: "Ta {skill}",
     stay: "Stanna",
     mine: 'Bryt',
     open: 'Öppna',
@@ -540,6 +541,7 @@ export default {
   },
   'kingCall': {
     'lead': "Hans plundrare anfaller staden gång på gång. Ska du möta honom?",
+    'gift': "Gåvor från {who} om du går nu:",
     'stay': "Stanna i staden"
   },
   arenaUnlock: {
@@ -553,6 +555,7 @@ export default {
 
   goal: {
     'chest': "Öppna kistan",
+    'thief': "Fånga tjuven!",
     'smith': "Besök {who} för bättre utrustning",
     'king': "Besegra Goblinkungen",
     camp: { hollows: "Besegra nästa goblinläger", any: "Besegra nästa fiendeläger" },

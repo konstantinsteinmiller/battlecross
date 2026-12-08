@@ -39,6 +39,17 @@ export const FIRST_WOODS_EASE: KitEase = { dmg: 0.8, hp: 0.8 }
 export const firstVisitEase = (zone: string | undefined, visits: number, won: boolean): KitEase | null =>
   zone === 'woods' && visits <= 1 && !won ? FIRST_WOODS_EASE : null
 
+/**
+ * The Hollows' bosses on the way to the first win (#Event-Analysis round 3, A): Mara's call sends a first-timer from Sunford straight
+ * to the Goblin King, past the town's trainer, smith and shops, and in the 0.14.0 fit test the Hollows' win rate fell from 56 % to
+ * 34 % (the Warchief stopped 42 % of those who met him). Until the King has first been beaten, every boss there (the Warchiefs,
+ * Tusker and the King on foot) has a quarter less health and hits 30 % softer. The rest of the Hollows keep their kit's tuning.
+ */
+export const HOLLOWS_BOSS_EASE: KitEase = { dmg: 0.7, hp: 0.75 }
+/** The bosses' ease for a visit (`kingDone`: the Goblin King has been beaten on this save). */
+export const bossEase = (zone: string | undefined, kingDone: boolean): KitEase | null =>
+  zone === 'hollows' && !kingDone ? HOLLOWS_BOSS_EASE : null
+
 export const isKitLevel = (id: string | undefined): id is KitLevel => !!id && id in KIT_LEVELS
 
 /** The multipliers for a level and the number of skills the hero has learned. */

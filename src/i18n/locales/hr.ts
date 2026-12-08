@@ -320,6 +320,7 @@ export default {
     exitLead: "Svjetlo te odnosi odavde.",
     mentorLead: "{name} te uči {skill}",
     mentorTake: "Uzmi",
+    mentorTakeSkill: "Uzmi {skill}",
     stay: "Ostani",
     mine: 'Iskopaj',
     open: 'Otvori',
@@ -543,6 +544,7 @@ export default {
   },
   'kingCall': {
     'lead': "Njegovi pljačkaši stalno napadaju grad. Hoćeš li mu se suprotstaviti?",
+    'gift': "Darovi koje ti {who} daje ako kreneš sada:",
     'stay': "Ostani u gradu"
   },
   arenaUnlock: {
@@ -556,6 +558,7 @@ export default {
 
   goal: {
     'chest': "Otvori škrinju",
+    'thief': "Uhvati lopova!",
     'smith': "Posjeti kovača — {who}",
     'king': "Pobijedi kralja goblina",
     camp: { hollows: "Pobijedi sljedeći goblinski logor", any: "Pobijedi sljedeći neprijateljski logor" },

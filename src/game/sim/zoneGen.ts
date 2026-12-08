@@ -17,7 +17,7 @@ import { placeKingCage } from './kingCage'
 import { placeRebels, type RebelSite } from './rebelSite'
 import { CAMP_ROOM, dressCamp, placeCamp, type CampPlan } from './camp'
 import { placeGate, type GatePlan } from './gate'
-import { ALT_AMBUSH_KINDS, ALT_AMBUSH_SECTION, ALT_DOOMED, ALT_GAP, ALT_PACKS, ALT_SECTIONS, CART_NOOK_CELLS, PURSE_GOLD } from '../data/altTutorial'
+import { ALT_AMBUSH_KINDS, ALT_AMBUSH_SECTION, ALT_DOOMED, ALT_GAP, ALT_NEAR_STEP, ALT_PACKS, ALT_SECTIONS, CART_NOOK_CELLS, PURSE_GOLD } from '../data/altTutorial'
 import type { CartPlan, PursePlan } from './corridor'
 import { buildWall } from './ambush'
 import { placeFallen, type FallenPlan } from './fallen'
@@ -411,8 +411,11 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
   // The stretched tutorial's goblins after the ambush lie far (`ALT_GAP` cells, not 11): the raiders must not be pulled into their clearing,
   // and the road between has its wheels, its purse and its cart. (Only that gap: the gate before the boss needs the road's usual neck.)
   const step = 11
-  const stepAt = (k: number): number => (o.alt && o.tutorial && k === ALT_AMBUSH_SECTION + 1 ? ALT_GAP : step)
-  const altCut = o.alt && o.tutorial ? 11 - ALT_GAP : 0
+  // …and the trapdoor's clearing comes sooner (#Event-Analysis round 3, C: about 20 m from the landing, not 36): the two steps up to
+  // it are `ALT_NEAR_STEP` cells each, and their sideways wobble a third of the road's.
+  const altNear = (k: number): boolean => !!(o.alt && o.tutorial) && k >= 1 && k <= ALT_AMBUSH_SECTION
+  const stepAt = (k: number): number => (o.alt && o.tutorial && k === ALT_AMBUSH_SECTION + 1 ? ALT_GAP : altNear(k) ? ALT_NEAR_STEP : step)
+  const altCut = o.alt && o.tutorial ? 11 - ALT_GAP + ALT_AMBUSH_SECTION * (11 - ALT_NEAR_STEP) : 0
   // The place's own layout (#103, #120); the first visit and a bare chain are always the chain.
   const shape: ZoneShape = o.tutorial || o.bare ? 'chain' : ZONE_SHAPE[def.id] ?? 'chain'
   // The stretches between the clearings (#playtest-weakspots); the Hollows' cart run up to the boss's hall (the invaded Hollows keep it:
@@ -500,7 +503,7 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
         cj -= stepAt(k) + stretch + (last && boss ? 2 : 0) + (wide ? 2 : 0) + Math.round(rng() * 1.5)
         // The long road after the ambush runs straight up (the cart and its niche are cut into it).
         const wob = Math.round((rng() - 0.5) * 16)
-        ci = Math.max(Math.ceil(r) + 3, Math.min(W - Math.ceil(r) - 4, ci + (o.alt && o.tutorial && k === ALT_AMBUSH_SECTION + 1 ? 0 : last && ride ? Math.round(wob / 4) : wob)))
+        ci = Math.max(Math.ceil(r) + 3, Math.min(W - Math.ceil(r) - 4, ci + (o.alt && o.tutorial && k === ALT_AMBUSH_SECTION + 1 ? 0 : last && ride ? Math.round(wob / 4) : altNear(k) ? Math.round(wob / 3) : wob)))
         // The King's hall stands at the top of the cart's tunnel, a short walk past its stop.
         if (last && ride) {
           const p = cs[k - 1]!
@@ -954,7 +957,8 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
   const brannRock = def.id === 'woods' && !o.tutorial && !o.alt && !o.bare
     ? placeOres({ ...spots, cave }, def.min, oreAvoid, 1, undefined, WOODS_ROCK_REACH)
     : []
-  const ores = o.bare ? [] : [...brannRock, ...placeOres({ ...spots, cave }, def.min, [...oreAvoid, ...brannRock], o.tutorial ? 1 : undefined, o.tutorial ? features.puzzle?.hint ?? features.stoneSpot : undefined, undefined, brannRock.length)]
+  // (No ore rock on the stretched first level, #Event-Analysis round 3: the rush and the chest thief are its first minute.)
+  const ores = o.bare || (o.alt && o.tutorial) ? [] : [...brannRock, ...placeOres({ ...spots, cave }, def.min, [...oreAvoid, ...brannRock], o.tutorial ? 1 : undefined, o.tutorial ? features.puzzle?.hint ?? features.stoneSpot : undefined, undefined, brannRock.length)]
   if (x) {
     // Its cell is its own, like any chest's (it stood on open ground with
     // nothing to stop a body walking into it).

@@ -44,6 +44,8 @@ export type SfxName =
   | 'batScreech' | 'batFlutter' | 'cartClack' | 'cartLand'
   // The caravan's mule on the first level's road (#254): one bray at the hero
   | 'muleBray'
+  // The wolves in the trees after the trapdoor's raiders (owner, 2026-12-07): a snarl before they pounce
+  | 'wolfSnarl'
   // A chapter's title card on the black ("Prologue", "Chapter 1" …): one clean, short chime
   | 'chapter'
   | 'denied' | 'uiClick' | 'uiOpen' | 'uiClose' | 'uiEquip' | 'uiBuy' | 'uiLearn' | 'uiPoint' | 'uiChoice' | 'mapMove'
@@ -64,6 +66,7 @@ export const SFX_NAMES: readonly SfxName[] = [
   'mimicBurst', 'mimicHop', 'mimicChomp', 'mimicLeap', 'mimicLid',
   'batScreech', 'batFlutter', 'cartClack', 'cartLand',
   'muleBray',
+  'wolfSnarl',
   'chapter'
 ]
 

@@ -24,6 +24,7 @@ import { MAP } from '../data/zones'
 import { Pacer } from './pacing'
 import { REVEALS, isVeteran, markRevealUsed, markRevealed, revealed, type RevealId } from './reveal'
 import { onboard, type FeatureId } from './state'
+import { thiefFleeing } from '../sim/thief'
 
 /**
  * ─── The introductions, live (roadmap #52) ───────────────────────────────────
@@ -82,6 +83,7 @@ export const liveGoalCtx = (): GoalCtx => {
           ended: z.sim.ended || '',
           // The stretched first level (owner's batch of 2026-12-05): the rush round the landing first, then the chest, then the dummy.
           dummy: dummyBeat(z.sim) === 'on' && (!dummyAfterPack(z.sim) || !!z.sim.groups[0]?.cleared),
+          thief: !!thiefFleeing(z.sim),
           chest: dummyBeat(z.sim) === 'on' && dummyAfterPack(z.sim) && !!z.sim.groups[0]?.cleared && z.sim.chests.some(q => q.role === 'tutorial' && q.state === 'closed'),
           // The Goblin King's prisoners (#269) are a cage to open too (the way out stays open meanwhile).
           camp: z.sim.ended === 'victory' ? (campPending(z.sim) || kingCagePending(z.sim) ? 'cage' : campLessonPending(z.sim) ? 'lesson' : !z.campWordsDone ? 'words' : '') : '',

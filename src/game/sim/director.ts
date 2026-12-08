@@ -1,5 +1,6 @@
 import { coinMulFor } from '../data/difficulty'
 import { markRusher, stepRush } from './rush'
+import { armThief, stepThief } from './thief'
 import { ARENA_WAVES, ZONES } from '../data/zones'
 import { milestoneAt, prizeOpen } from '../data/arena'
 import { CELL } from './grid'
@@ -14,7 +15,7 @@ import { plainStats } from './stats'
 import { townSim } from './townHooks'
 import { fillGrid, type ZonePlan } from './zoneGen'
 import { SIDE_GROUP, type GroupState, type Sim } from './world'
-import { stepAmbush } from './ambush'
+import { ambushHolds, stepAmbush } from './ambush'
 import { cartOf } from './corridor'
 import { populateHerbs } from './herbs'
 import { populateOres } from './ores'
@@ -154,6 +155,8 @@ export const populateZone = (sim: Sim, plan: ZonePlan, zone: ZoneId, owned: Iter
   rollMimics(sim, zone)
   // An escort's caravan, at the start of its road (#85).
   if (plan.caravan) spawnCaravan(sim, plan.caravan.path)
+  // The first level's chest thief (#Event-Analysis round 3), last: his spawn rolls the dice, and nothing laid before him changes.
+  armThief(sim, plan)
 }
 
 /** Put a town's people on the map (they never fight). */
@@ -411,13 +414,15 @@ export const stepDirector = (sim: Sim, plan: ZonePlan, dt: number): void => {
   stepAmbush(sim)
   for (const g of sim.groups) {
     if (g.cleared || counts[g.id]! > 0) continue
-    if (g.ambush && !g.ambush.sprung) continue
+    // (An ambush holds until its hatch is sprung and the wolves after its raiders have landed.)
+    if (ambushHolds(g)) continue
     g.cleared = true
     sim.groupsDone++
     sim.emit({ t: 'groupDone', done: sim.groupsDone, total: sim.groups.length })
     if (g.finale && !sim.caravan) win(sim, plan)
   }
   stepRush(sim)
+  stepThief(sim, dt)
 }
 
 /** Seconds a routed foe runs before it is gone (#playtest-weakspots round 2 #4). */

@@ -227,6 +227,13 @@ The full table is in `game-implementation-plan.md` section 6.
 - **"[L] Leave":** the key sits inside the button, before the word.
 - **The "accompany" chip** is shortened in every locale, as asked: "Accompany the teachers to town." / "Begleite die Lehrmeister in
   die Stadt." (the chip is not voiced).
+- **The wolves after the trapdoor's raiders** (owner, 2026-12-07: "a small scare moment"): the moment the last raider falls, a
+  grown wolf and a pup lie in the trees 8.5 m to the left and the right of the hero (just off the picture), a little up the
+  screen. A snarl from both sides 0.3 s later; the wolf springs at 0.8 s, the pup at 1.15 s, each 0.7 s in the air, 1.7 m high
+  at the top, straight through trees and boulders (nothing can hit them in the air), landing 1.3 m short of where the hero
+  stood. A hero still there is bitten and knocked back (one ordinary blow each). Then they fight like any wolf. Nettle waits
+  until both are down (the ambush's group clears only then). Its stats row: `plains:wolfScare`. It counts as one of the
+  level's surprises, so the next timed surprise waits its usual gap after it.
 - **The Undercroft's daylight pool** (owner, 2026-12-07: the light "weirdly turns off" after the mole): the fall in and the mole's
   peek stay fully lit; then the dark fades in over 1.4 s, but daylight through the hole they fell through keeps a wide pool lit
   where they landed (4.2 m fully lit, soft to about 8 m, a warm wash over it). Walking out of it leaves the lantern's small pool,
@@ -1330,6 +1337,49 @@ The guide to reading the rows is `docs/poki-play-stats.md`.
   up with her card; a target (the cage, or the Chief on a ridge) in view from the start. Which of these?
 - **E. The tail's walls.** The Colosseum (1 win in 29 visits) and the Hollows' bosses (36 deaths in 77 visits): soften the first
   attempt?
+
+## #Event-Analysis round 3: open questions (report: reports/event-analysis-report-3.html, the 0.14.0 fit test)
+
+0.14.0 averaged 5:24, median 2:01, between 0.13.2's two tests (7:48 and 4:42): no regression in the first 10 minutes. Ranked by worth:
+
+Answered by the owner on 2026-12-08 (built, see the defaults below): A (a softer first attempt at the Warchief and Tusker, and
+Mara's gift), C (all of it), D's one-tap card for Nettle, and F's pan replaced by an opening on the cage. B is declined.
+
+Still open:
+
+- **F. The dodge freeze.** One line and the lit button in the freeze (no speech bubble, no movement hint), or slow motion instead of a
+  full stop?
+- **G. The hero pick (39 of 508 leave at it).** Start as the boy and offer the girl later, or a pick that chooses itself after 6 s?
+
+## #Event-Analysis round 3: what was built (2026-12-08), defaults chosen, change freely
+
+- **The softer first attempt at the Hollows' bosses.** The Warchief, the Tusker and the Goblin King have 75 % of their health and hit
+  for 70 % (their damage floor too) until the King is beaten for the first time. Only in the Hollows proper: not the gate's siege, the
+  Undercroft, an invaded visit or the films. Default chosen: "until the King is beaten" (a save that shopped first gets it too; the
+  report asked for "a save that has not shopped", which is harder to read and would punish a careful player).
+- **Mara's gift.** Going straight to the Hollows on Mara's call gives the Band of Swiftness (+4 Dexterity, an existing ring) and the
+  Masterwork Silver Buckler · DEX (+4 Dexterity, +2 Endurance, an existing smith piece), both put on at once; the call's window shows
+  them. Once per save. No book with Dexterity exists, so it is the buckler; a hero with a tome in the off hand keeps the tome and finds
+  the buckler in the bag. Until the Woods the auto-equip only swaps a gift for a piece of the same tier or higher (it could otherwise
+  put the Wooden Buckler back on a strength build).
+- **The first level opens on the cage.** At the start of a new save's first level the camera is on the caged teachers while the first
+  cry for help is heard (behind the hero pick, so it is seen when the pick closes), holds 3 s, then flies to the hero, who says his
+  line. Once per save; a later visit or a replay starts on the hero, with the cries as before. The cut to the cage at the trapdoor is
+  gone. Its step row is `01-opening`; the rows are renumbered (docs/poki-play-stats.md).
+- **The chest thief.** A goblin crouches behind the first chest (unseen until the rush is beaten, he cannot be hit). As the rush is
+  beaten (the Shield Slam or the last one felled) he grabs the chest, holds it over his head and runs up the road toward the trapdoor
+  at 80 % of the hero's pace. The goal chip reads "Catch the thief!" and the chevrons follow him. He stops 7 m short of the trapdoor
+  (never on the hatch), darts away from the hero at most twice, and one blow fells him: the chest drops where he fell and bursts open,
+  its blade going on at once. He pays no experience or gold (the chest is the reward). Defaults chosen: a plain goblin (no new look),
+  the pace and the two darts.
+- **The road to the trapdoor.** Its clearing is about 20 m from the landing (was 36): the two steps up to it are 6 cells each (were
+  11), and their sideways wobble a third of the road's. No training dummy and no ore rock on the stretched first level. The robbed
+  caravan's spill before the trapdoor is one coal and one or two sacks now (was two coal and more sacks).
+- **The hero walks on by himself.** On the stretched first level, after the rush is beaten, 4 s without input (no talk, no window, no
+  fight on him): he goes after the thief and strikes him, or else walks the goal chip's way to the next objective. Any input stops it.
+  Row `idle-walk`, outside the numbered funnel.
+- **Nettle's card is one tap.** No window, no shop: her line, the skill's icon and description, and one button "Take Shadowstep"
+  (Space or Enter too). The whole card is the button; it cannot be closed without taking the skill.
 
 ## #playtest-weakspots round 2 fixes (1–9, 11, 12): defaults chosen
 

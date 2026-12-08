@@ -24,7 +24,7 @@ import {
 import { overrunFlag, rebuiltFlag, rebuiltTiers } from './data/breaking'
 import { WANDERER_FLAG, trialFlag, visitTrialFlags } from './data/prestige'
 import { hud, pushHud } from './state/hud'
-import { AUTO_EQUIP_OFF_TIP, autoEquipBetter, freeCaptives, heroBuild, loadoutActive } from './state/profile'
+import { AUTO_EQUIP_OFF_TIP, autoEquipBetter, freeCaptives, giveKingGift, heroBuild, loadoutActive } from './state/profile'
 import { refreshHeroStats, setHeroLoadout } from './sim/hero'
 import { cageOf } from './data/cages'
 import { addHerbs, addOres, addPieces, markTreasureDug, treasureFor, setElixirs, countContracts, countErrands, countTasks, finishEscortTasks, markChestsOpened, recordArenaWaves, recordMastery, setManaPotions } from './state/profile'
@@ -1819,10 +1819,13 @@ export const maraCall = async (): Promise<boolean> => {
   return true
 }
 
-/** The window after Mara's call: on to the Goblin King (the Hollows, their siege first), or a stay in town. */
+/** The window after Mara's call: on to the Goblin King (the Hollows, their siege first) with her gifts on, or a stay in town. */
 export const answerKingCall = (go: boolean): void => {
   if (flow.modal === 'kingCall') flow.modal = ''
-  if (go) void travel('hollows')
+  if (!go) return
+  // Mara's gifts go with him (`data/kingCall.ts`): on before the road, so the siege already sees them.
+  giveKingGift()
+  void travel('hollows')
 }
 
 /** The camp teacher the hero was sent to from the three cards (#186): that talk opens their lesson window, not the cards. Not saved. */

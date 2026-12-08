@@ -320,6 +320,7 @@ export default {
     exitLead: "Lyset tar deg bort herfra.",
     mentorLead: "{name} lærer deg {skill}",
     mentorTake: "Ta den",
+    mentorTakeSkill: "Ta {skill}",
     stay: "Bli",
     mine: 'Utvinn',
     open: 'Åpne',
@@ -540,6 +541,7 @@ export default {
   },
   'kingCall': {
     'lead': "Plyndrerne hans angriper byen igjen og igjen. Vil du møte ham?",
+    'gift': "Gaver fra {who} hvis du drar nå:",
     'stay': "Bli i byen"
   },
   arenaUnlock: {
@@ -553,6 +555,7 @@ export default {
 
   goal: {
     'chest': "Åpne kisten",
+    'thief': "Fang tyven!",
     'smith': "Besøk {who} for bedre utstyr",
     'king': "Beseir Goblinkongen",
     camp: { hollows: "Beseir den neste goblinleiren", any: "Beseir den neste fiendeleiren" },

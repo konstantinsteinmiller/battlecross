@@ -1,9 +1,10 @@
-import { ALT_AMBUSH_KINDS, TRAP_AVOID_R, TRAP_CRACK_S, TRAP_HOLE_R, TRAP_RADIUS, TRAP_SIZE } from '../data/altTutorial'
+import { ALT_AMBUSH_KINDS, AMBUSH_WOLVES, WOLF_POUNCE, TRAP_AVOID_R, TRAP_CRACK_S, TRAP_HOLE_R, TRAP_RADIUS, TRAP_SIZE } from '../data/altTutorial'
 import { K_BLOCK, K_CLIFF, K_GROUND, K_WATER } from './zoneFeatures'
-import { CELL, SOLID_LOW, SOLID_ROUND, isSolidAt, setCellBit } from './grid'
+import { CELL, SOLID_LOW, SOLID_ROUND, isSolidAt, nearestOpen, setCellBit } from './grid'
+import { dealDamage, knockback } from './combat'
 import { spawnEnemy } from './spawn'
 import type { DressPlan } from './dressing'
-import type { Sim } from './world'
+import type { GroupState, Sim } from './world'
 
 /**
  * ─── The ambush (#218, the stretched tutorial level) ──────────────────────────
@@ -21,6 +22,7 @@ export const stepAmbush = (sim: Sim): void => {
     const a = g.ambush
     if (!a) continue
     if (a.sprung) {
+      stepWolves(sim, g, a)
       continue
     }
     if (!hero?.alive) continue
@@ -61,6 +63,98 @@ export const stepAmbush = (sim: Sim): void => {
     // (The broken cart's ground stays open even where it lies in the pit's ring: the wagons stand tight round the hatch.)
     closePit(sim, a.x, a.z, new Set(a.smash?.cells))
   }
+}
+
+/** The group's raiders are all down, the wolves have pounced and landed: from here it clears like any pack (`director.ts`). */
+export const ambushHolds = (g: GroupState): boolean => !!g.ambush && (!g.ambush.sprung || !g.ambush.wolves?.done)
+
+const landAt: [number, number] = [0, 0]
+
+/**
+ * The wolves after the raiders (owner, 2026-12-07): when the last raider falls, a wolf and a pup lying in the trees just off the picture
+ * to the left and the right snarl and pounce at the hero, through trees and boulders (no body stops them in the air, nothing can hit
+ * them there). Where they land they are wolves like any other. The group is not cleared until they are down too.
+ */
+const stepWolves = (sim: Sim, g: GroupState, a: NonNullable<GroupState['ambush']>): void => {
+  const hero = sim.hero?.unit
+  if (g.cleared || !hero) return
+  const P = WOLF_POUNCE
+  let w = a.wolves
+  if (!w) {
+    if (!hero.alive || g.members.some(id => sim.get(id)?.alive)) return
+    w = a.wolves = { t0: sim.time, snarled: false, done: false, pack: [] }
+    const W = sim.grid.w * CELL
+    const H = sim.grid.h * CELL
+    for (const d of AMBUSH_WOLVES) {
+      const x0 = Math.max(1, Math.min(W - 1, hero.x + d.side * P.side))
+      const z0 = Math.max(1, Math.min(H - 1, hero.z - P.up))
+      const u = spawnEnemy(sim, d.kind, x0, z0, g.id)
+      if (!u) continue
+      // In the trees, where it was put (a spawn is otherwise set on the nearest open ground).
+      u.x = u.px = x0
+      u.z = u.pz = z0
+      u.scripted = true
+      u.carried = true
+      u.truce = true
+      u.anim = 'idle'
+      u.facing = Math.atan2(hero.x - x0, hero.z - z0)
+      g.members.push(u.id)
+      w.pack.push({ id: u.id, at: d.at, x0, z0, x1: x0, z1: z0, up: false, down: false })
+    }
+    if (!w.pack.length) w.done = true
+    return
+  }
+  if (w.done) return
+  const t = sim.time - w.t0
+  if (!w.snarled && t >= P.snarl) {
+    w.snarled = true
+    for (const p of w.pack) sim.emit({ t: 'pounce', id: 'snarl', unit: p.id, x: p.x0, z: p.z0 })
+  }
+  for (const p of w.pack) {
+    if (p.down) continue
+    const u = sim.get(p.id)
+    if (!u?.alive) { p.down = true; continue }
+    // Lying in the trees until it springs: held where it lies (nothing nudges it out of the trunks).
+    if (t < p.at) { u.x = p.x0; u.z = p.z0; continue }
+    if (!p.up) {
+      // At the hero where he stands now, landing a little short of him on its own side.
+      p.up = true
+      const dx = hero.x - p.x0
+      const dz = hero.z - p.z0
+      const d = Math.max(0.01, Math.hypot(dx, dz))
+      const short = Math.min(P.land, d)
+      p.x1 = hero.x - (dx / d) * short
+      p.z1 = hero.z - (dz / d) * short
+      u.anim = 'cast'
+      u.animStyle = 2
+      u.animT = 0
+      sim.emit({ t: 'pounce', id: 'leap', unit: u.id, x: u.x, z: u.z })
+    }
+    const f = Math.min(1, (t - p.at) / P.fly)
+    u.x = p.x0 + (p.x1 - p.x0) * f
+    u.z = p.z0 + (p.z1 - p.z0) * f
+    u.facing = Math.atan2(p.x1 - p.x0, p.z1 - p.z0)
+    // Up in an arc, the nose up as it springs and down as it comes in.
+    u.stunt = { lift: Math.sin(f * Math.PI) * P.lift, flip: 0, pitch: (f - 0.5) * 0.7 }
+    if (f < 1) continue
+    p.down = true
+    u.stunt = undefined
+    if (isSolidAt(sim.grid, u.x, u.z) && nearestOpen(sim.grid, u.x, u.z, landAt, 4)) { u.x = landAt[0]; u.z = landAt[1] }
+    u.scripted = false
+    u.carried = false
+    u.truce = false
+    u.awake = true
+    u.targetId = hero.id
+    u.anim = 'idle'
+    u.animT = 0
+    sim.emit({ t: 'fx', id: 'slam', x: u.x, z: u.z, r: 1.3, color: '#7a6a52' })
+    sim.emit({ t: 'pounce', id: 'land', unit: u.id, x: u.x, z: u.z })
+    if (hero.alive && !hero.truce && Math.hypot(hero.x - u.x, hero.z - u.z) <= hero.r + u.r + P.bite) {
+      dealDamage(sim, u, hero, u.s.baseDmg, { type: 'physical', canCrit: false })
+      knockback(hero, u.x, u.z, 4)
+    }
+  }
+  if (w.pack.every(p => p.down)) w.done = true
 }
 
 /** The open pit is not ground: its cells stop every body (the paths go round it), and whoever stands over it is set on its rim. */

@@ -320,6 +320,7 @@ export default {
     exitLead: "La lumière t’emmène loin d’ici.",
     mentorLead: "{name} t'enseigne {skill}",
     mentorTake: "Je le prends",
+    mentorTakeSkill: "Prendre {skill}",
     stay: "Rester",
     mine: 'Miner',
     open: 'Ouvrir',
@@ -541,6 +542,7 @@ export default {
   },
   'kingCall': {
     'lead': "Ses pillards attaquent sans cesse la ville. L’affronteras-tu ?",
+    'gift': "Cadeaux de {who} si tu pars maintenant :",
     'stay': "Rester en ville"
   },
   arenaUnlock: {
@@ -554,6 +556,7 @@ export default {
 
   goal: {
     'chest': "Ouvre le coffre",
+    'thief': "Attrape le voleur !",
     'smith': "Va voir {who} pour un meilleur équipement",
     'king': "Vaincs le Roi gobelin",
     camp: { hollows: "Bats le prochain camp gobelin", any: "Bats le prochain camp ennemi" },

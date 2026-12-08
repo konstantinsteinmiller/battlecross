@@ -320,6 +320,7 @@ export default {
     exitLead: "A fény elvisz innen.",
     mentorLead: "{name} megtanítja neked: {skill}",
     mentorTake: "Elfogadom",
+    mentorTakeSkill: "Vedd fel: {skill}",
     stay: "Maradok",
     mine: 'Bányászás',
     open: 'Kinyitás',
@@ -540,6 +541,7 @@ export default {
   },
   'kingCall': {
     'lead': "A fosztogatói folyton megtámadják a várost. Szembeszállsz vele?",
+    'gift': "{who} ajándékai, ha most indulsz:",
     'stay': "Maradj a városban"
   },
   arenaUnlock: {
@@ -553,6 +555,7 @@ export default {
 
   goal: {
     'chest': "Nyisd ki a ládát",
+    'thief': "Kapd el a tolvajt!",
     'smith': "Látogasd meg a kovácsot: {who}",
     'king': "Győzd le a Goblinkirályt",
     camp: { hollows: "Győzd le a következő goblintábort", any: "Győzd le a következő ellenséges tábort" },

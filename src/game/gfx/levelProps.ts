@@ -232,6 +232,8 @@ const HERB_SCALE = 1.55
 /** The hop of a picked herb (s), and a glint every few seconds. */
 const HERB_POP = 0.38
 const HERB_GLINT = 2.6
+/** How high a carried chest rides (its bottom over the thief's head, m). */
+const CARRY_LIFT = 0.92
 /** An opened chest's inner light holds this long, then sinks away over GLOW_FADE (s). */
 export const GLOW_HOLD = 0.9
 export const GLOW_FADE = 0.8
@@ -2350,6 +2352,22 @@ export class LevelProps {
     for (const v of this.chests) {
       if (!v.root.visible) continue
       const look = CHEST_LOOK[v.tier]
+      // The first level's chest thief (#Event-Analysis round 3, `sim/thief.ts`): the chest rides over his head, bobbing as he runs,
+      // and lies where it fell once he is down.
+      const sc = this.sim.chests[v.id]
+      const carrier = sc?.thief && sc.state === 'hidden' ? this.sim.live(sc.thief.id) : undefined
+      if (carrier) {
+        const bob = carrier.anim === 'walk' ? Math.abs(Math.sin(this.time * 11)) * 0.08 : 0
+        v.x = carrier.x
+        v.z = carrier.z
+        v.root.position.set(carrier.x, groundAt(carrier.x, carrier.z) + CARRY_LIFT + bob, carrier.z)
+        v.root.rotation.y = carrier.facing + Math.PI
+      } else if (sc && (sc.x !== v.x || sc.z !== v.z)) {
+        v.x = sc.x
+        v.z = sc.z
+        v.root.position.set(sc.x, groundAt(sc.x, sc.z), sc.z)
+        v.root.rotation.y = Math.atan2(sc.sx - sc.x, sc.sz - sc.z)
+      }
       if (v.show < 1) v.show = Math.min(1, v.show + dt * 2.6)
       // The lid: eases to where it is going; thrown back with an overshoot.
       v.open += (v.aim - v.open) * Math.min(1, dt * (v.aim >= 1 ? 13 : 9))

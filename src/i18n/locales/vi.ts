@@ -320,6 +320,7 @@ export default {
     exitLead: "Ánh sáng sẽ đưa bạn rời khỏi đây.",
     mentorLead: "{name} dạy bạn {skill}",
     mentorTake: "Nhận lấy",
+    mentorTakeSkill: "Nhận {skill}",
     stay: "Ở lại",
     mine: 'Đào',
     open: 'Mở',
@@ -540,6 +541,7 @@ export default {
   },
   'kingCall': {
     'lead': "Bọn cướp của hắn liên tục tấn công thị trấn. Bạn sẽ đối đầu với hắn chứ?",
+    'gift': "Quà từ {who} nếu bạn đi ngay:",
     'stay': "Ở lại thị trấn"
   },
   arenaUnlock: {
@@ -553,6 +555,7 @@ export default {
 
   goal: {
     'chest': "Mở rương",
+    'thief': "Bắt tên trộm!",
     'smith': "Ghé {who} để có trang bị tốt hơn",
     'king': "Đánh bại Vua Goblin",
     camp: { hollows: "Đánh bại trại goblin tiếp theo", any: "Đánh bại trại địch tiếp theo" },

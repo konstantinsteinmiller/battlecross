@@ -87,7 +87,8 @@ describe('the robbed caravan on the first level (#255)', () => {
       // The road runs north (−Z): before the hatch is below it, after it above.
       // (One at least: the goblin rush's grass round the landing and the dying guard by the road take some of their room.)
       expect(sacks.filter(s => s.z > hatch.z).length, `seed ${seed}: sacks before the trapdoor`).toBeGreaterThanOrEqual(1)
-      expect(coal.filter(s => s.z > hatch.z).length, `seed ${seed}: coal before the trapdoor`).toBeGreaterThanOrEqual(2)
+      // (One coal at least: since #Event-Analysis round 3 the road to the trapdoor is about 20 m, half what it was.)
+      expect(coal.filter(s => s.z > hatch.z).length, `seed ${seed}: coal before the trapdoor`).toBeGreaterThanOrEqual(1)
       expect(coal.filter(s => s.z < hatch.z).length, `seed ${seed}: no coal after it`).toBe(0)
       expect(sacks.filter(s => s.z < hatch.z).length, `seed ${seed}: sacks after the trapdoor`).toBeGreaterThanOrEqual(3)
       for (const d of [...sacks, ...coal]) {

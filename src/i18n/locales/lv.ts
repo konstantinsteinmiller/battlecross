@@ -320,6 +320,7 @@ export default {
     exitLead: "Gaisma tevi aiznesīs prom no šejienes.",
     mentorLead: "{name} tev māca {skill}",
     mentorTake: "Ņem",
+    mentorTakeSkill: "Ņem {skill}",
     stay: "Palikt",
     mine: 'Rakt',
     open: 'Atvērt',
@@ -540,6 +541,7 @@ export default {
   },
   'kingCall': {
     'lead': "Viņa laupītāji nemitīgi uzbrūk pilsētai. Vai stāsies viņam pretī?",
+    'gift': "Dāvanas, ko {who} dos, ja dodies tūlīt:",
     'stay': "Palikt pilsētā"
   },
   arenaUnlock: {
@@ -553,6 +555,7 @@ export default {
 
   goal: {
     'chest': "Atver lādi",
+    'thief': "Noķer zagli!",
     'smith': "Apmeklē kalēju – {who}",
     'king': "Uzvari goblinu karali",
     camp: { hollows: "Uzvari nākamo goblinu nometni", any: "Uzvari nākamo ienaidnieku nometni" },

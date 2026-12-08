@@ -32,7 +32,7 @@ import type { FeatureId } from './state'
 export const MARA_TOLD_FLAG = 'maraWoods'
 
 export type GoalId =
-  | 'dummy' | 'chest' | 'clear' | 'boss' | 'rescue' | 'campLesson' | 'choice' | 'exit' | 'accompany' | 'wave' | 'fight' | 'escort'
+  | 'dummy' | 'chest' | 'thief' | 'clear' | 'boss' | 'rescue' | 'campLesson' | 'choice' | 'exit' | 'accompany' | 'wave' | 'fight' | 'escort'
   | 'trainer' | 'learn' | 'points' | 'leave' | 'travel' | 'decide' | 'explore' | 'mara' | 'smith' | 'king'
 
 export interface Goal {
@@ -73,6 +73,8 @@ export interface ZoneGoalState {
   dummy: boolean
   /** The stretched first level (owner's batch of 2026-12-05): the first chest by the dummy is still shut, and comes first. */
   chest?: boolean
+  /** The first level's chest thief is off with it (#Event-Analysis round 3): "Catch the thief!" comes first. */
+  thief?: boolean
   /** After the win in the first visit: the teachers are still caged (#177: freeing them is the goal), or are out and
    *  their free lesson is not taken (#180: learning it is the goal; only then Leave). */
   camp?: '' | 'cage' | 'lesson' | 'words'
@@ -174,6 +176,7 @@ export const nextGoal = (c: GoalCtx): Goal | null => {
     if (z.ended === 'victory') return z.camp === 'cage' ? { id: 'rescue' } : z.camp === 'lesson' ? { id: 'campLesson' } : z.teachers ? { id: 'accompany' } : choicePending() ? { id: 'choice' } : { id: 'exit' }
     if (z.ended) return null
     if (z.kind === 'arena') return { id: 'wave', n: Math.max(0, z.wave - 1), of: z.waves }
+    if (z.thief) return { id: 'thief' }
     if (z.chest) return { id: 'chest' }
     if (z.dummy) return { id: 'dummy' }
     // The caged teachers come first (playtest of #261): "Talk to a trainer" waits until they are free.
@@ -203,7 +206,7 @@ export const nextGoal = (c: GoalCtx): Goal | null => {
 
 /** The lesson a goal's pointer is (tapping the tracker brings it back). */
 export const GOAL_LESSON: Partial<Record<GoalId, FeatureId | 'move'>> = {
-  dummy: 'move', chest: 'move', clear: 'move', boss: 'move',
+  dummy: 'move', chest: 'move', thief: 'move', clear: 'move', boss: 'move',
   trainer: 'talk', learn: 'learn', points: 'attr', leave: 'exit', travel: 'travel', accompany: 'exit', smith: 'talk'
 }
 

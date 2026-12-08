@@ -320,6 +320,7 @@ export default {
     exitLead: "A luz lévate fóra de aquí.",
     mentorLead: "{name} ensínache {skill}",
     mentorTake: "Cólleo",
+    mentorTakeSkill: "Colle {skill}",
     stay: "Quedar",
     mine: 'Picar',
     open: 'Abrir',
@@ -541,6 +542,7 @@ export default {
   },
   'kingCall': {
     'lead': "Os seus saqueadores non paran de atacar a vila. Enfrontaraste a el?",
+    'gift': "Agasallos de {who} se vas agora:",
     'stay': "Quedar na vila"
   },
   arenaUnlock: {
@@ -554,6 +556,7 @@ export default {
 
   goal: {
     'chest': "Abre o cofre",
+    'thief': "Atrapa o ladrón!",
     'smith': "Visita a {who} para un equipo mellor",
     'king': "Derrota o Rei Trasno",
     camp: { hollows: "Vence o seguinte campamento de trasnos", any: "Vence o seguinte campamento inimigo" },

@@ -67,7 +67,7 @@ const BRIGHT_MS = 3000
 const DIM_MS = 12000
 
 const ICON: Record<GoalId, GameIconName> = {
-  dummy: 'sword', chest: 'chest', clear: 'sword', boss: 'skull', rescue: 'unlock', campLesson: 'book', choice: 'map', exit: 'forward', accompany: 'forward', wave: 'trophy', fight: 'sword', escort: 'shield',
+  dummy: 'sword', chest: 'chest', thief: 'chest', clear: 'sword', boss: 'skull', rescue: 'unlock', campLesson: 'book', choice: 'map', exit: 'forward', accompany: 'forward', wave: 'trophy', fight: 'sword', escort: 'shield',
   trainer: 'chat', learn: 'book', points: 'plus', leave: 'map', travel: 'map', decide: 'chat', explore: 'map', mara: 'chat', smith: 'chat', king: 'skull'
 }
 

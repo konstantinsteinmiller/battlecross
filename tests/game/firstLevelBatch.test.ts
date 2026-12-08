@@ -16,15 +16,16 @@ import { townNpcs } from '@/game/data/zones'
  */
 
 describe('the first level\'s numbered step rows', () => {
-  it('run 01 … 15 without a gap or a repeat, the rush first and the way out last', () => {
+  it('run 01 … 16 without a gap or a repeat, the rush first and the way out last', () => {
     const rows = Object.values(FIRST_LEVEL_BEATS)
     const nums = rows.map(r => Number(r.slice(0, 2))).sort((a, b) => a - b)
     expect(nums).toEqual(Array.from({ length: rows.length }, (_, i) => i + 1))
     expect(new Set(rows).size).toBe(rows.length)
-    expect(FIRST_LEVEL_BEATS.pack1).toBe('01-pack1')
+    expect(FIRST_LEVEL_BEATS.opening).toBe('01-opening')
+    expect(FIRST_LEVEL_BEATS.pack1).toBe('02-pack1')
     expect(FIRST_LEVEL_BEATS.out).toBe(`${String(rows.length).padStart(2, '0')}-out`)
     // In the order a player meets them.
-    const order = ['pack1', 'chest', 'dummy', 'cagePan', 'lesson-dodge', 'raiders', 'nettle', 'strafe', 'wolves', 'key', 'chief', 'cage', 'won', 'learn', 'out']
+    const order = ['opening', 'pack1', 'thief', 'chest', 'dummy', 'lesson-dodge', 'raiders', 'nettle', 'strafe', 'wolves', 'key', 'chief', 'cage', 'won', 'learn', 'out']
     expect(order.map(b => FIRST_LEVEL_BEATS[b])).toEqual([...rows].sort())
   })
 })

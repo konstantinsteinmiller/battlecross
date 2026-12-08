@@ -275,28 +275,33 @@ export const noteStep = (beat: string, sceneKey: string = scene?.key ?? ''): voi
 }
 
 /**
- * The first level's story beats, numbered (#277, "step rows inside the first level"): `step / plains:01-pack1` … `15-out`, so the
+ * The first level's story beats, numbered (#277, "step rows inside the first level"): `step / plains:01-opening` … `16-out`, so the
  * dashboard's rows read as the level's funnel in order. Renumbered for the owner's batch of 2026-12-05 (the goblin rush at the
  * landing, the chest and the dummy after it, the cut to the cage at the trapdoor, the drake's strafe before the wolves, the palisade
  * opening by itself, the camp's cards, the way out). The drake's swoop and landing and the surprises are rows of their own words
- * (`drake1`, `drakeLand`, `balloon1`, `bolt2`), not numbered: they come by time.
+ * (`drake1`, `drakeLand`, `balloon1`, `bolt2`) and the wolves' pounce after the raiders (`wolfScare`), not numbered.
  */
 export const FIRST_LEVEL_BEATS: Readonly<Record<string, string>> = {
-  pack1: '01-pack1',
-  chest: '02-chest',
-  dummy: '03-dummy',
-  cagePan: '04-cagepan',
-  'lesson-dodge': '05-dodge',
-  raiders: '06-raiders',
-  nettle: '07-nettle',
-  strafe: '08-strafe',
-  wolves: '09-wolves',
-  key: '10-gate',
-  chief: '11-chief',
-  cage: '12-cage',
-  won: '13-victory',
-  learn: '14-learn',
-  out: '15-out'
+  // Renumbered for #Event-Analysis round 3 (2026-12-08): the level opens on the cage (`01-opening`, the old `04-cagepan` cut from the
+  // trapdoor is gone), and the chest thief runs off after the rush (`03-thief`); the chest opens when he is caught. The dummy row
+  // only comes on the old first level now (a profile that is not fresh). A hero who stood 4 s and walked on by himself sends
+  // `idle-walk`, outside the funnel (it can happen anywhere on the level).
+  opening: '01-opening',
+  pack1: '02-pack1',
+  thief: '03-thief',
+  chest: '04-chest',
+  dummy: '05-dummy',
+  'lesson-dodge': '06-dodge',
+  raiders: '07-raiders',
+  nettle: '08-nettle',
+  strafe: '09-strafe',
+  wolves: '10-wolves',
+  key: '11-gate',
+  chief: '12-chief',
+  cage: '13-cage',
+  won: '14-victory',
+  learn: '15-learn',
+  out: '16-out'
 }
 
 let playerSent = false

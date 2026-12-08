@@ -320,6 +320,7 @@ export default {
     exitLead: "Cahaya itu membawamu keluar dari sini.",
     mentorLead: "{name} mengajarimu {skill}",
     mentorTake: "Ambil",
+    mentorTakeSkill: "Ambil {skill}",
     stay: "Tetap di sini",
     mine: 'Tambang',
     open: 'Buka',
@@ -540,6 +541,7 @@ export default {
   },
   'kingCall': {
     'lead': "Para perampoknya terus menyerang kota. Maukah kamu menghadapinya?",
+    'gift': "Hadiah dari {who} jika kamu pergi sekarang:",
     'stay': "Tetap di Kota"
   },
   arenaUnlock: {
@@ -553,6 +555,7 @@ export default {
 
   goal: {
     'chest': "Buka peti",
+    'thief': "Tangkap pencurinya!",
     'smith': "Kunjungi {who} untuk perlengkapan lebih baik",
     'king': "Kalahkan Raja Goblin",
     camp: { hollows: "Kalahkan kamp goblin berikutnya", any: "Kalahkan kamp musuh berikutnya" },

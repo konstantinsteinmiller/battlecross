@@ -320,6 +320,7 @@ export default {
     exitLead: "Světlo tě odsud odnese.",
     mentorLead: "{name} tě učí {skill}",
     mentorTake: "Vezmi si to",
+    mentorTakeSkill: "Vezmi si {skill}",
     stay: "Zůstat",
     mine: 'Těžit',
     open: 'Otevřít',
@@ -543,6 +544,7 @@ export default {
   },
   'kingCall': {
     'lead': "Jeho nájezdníci stále napadají město. Postavíš se mu?",
+    'gift': "Dary, které ti {who} dá, když vyrazíš hned:",
     'stay': "Zůstat ve městě"
   },
   arenaUnlock: {
@@ -556,6 +558,7 @@ export default {
 
   goal: {
     'chest': "Otevři truhlu",
+    'thief': "Chyť zloděje!",
     'smith': "Navštiv kováře — {who}",
     'king': "Poraz krále goblinů",
     camp: { hollows: "Poraz další goblinní tábor", any: "Poraz další nepřátelský tábor" },

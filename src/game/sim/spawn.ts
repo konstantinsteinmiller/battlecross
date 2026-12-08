@@ -38,7 +38,7 @@ export const spawnEnemy = (sim: Sim, kind: string, x: number, z: number, group =
     r: def.r,
     h: def.h,
     s: plainStats({
-      hp: enemyHp(level) * def.hp * sim.difficulty * sim.enemyHpMul * press,
+      hp: enemyHp(level) * def.hp * sim.difficulty * sim.enemyHpMul * press * (def.rank === 'boss' ? sim.bossHpMul : 1),
       dmg: enemyDmg(level) * def.dmg * sim.difficulty * sim.enemyDmgMul * press * outmatch,
       armor: def.armor * level,
       resist: def.resist,

@@ -320,6 +320,7 @@ export default {
     exitLead: "この光があなたをここから連れ出します。",
     mentorLead: "{name}が{skill}を教えてくれる",
     mentorTake: "受け取る",
+    mentorTakeSkill: "{skill}を受け取る",
     stay: "とどまる",
     mine: '掘る',
     open: '開ける',
@@ -540,6 +541,7 @@ export default {
   },
   'kingCall': {
     'lead': "彼の略奪者たちが町を襲い続けている。立ち向かうか？",
+    'gift': "今すぐ行くなら{who}からの贈り物：",
     'stay': "町に残る"
   },
   arenaUnlock: {
@@ -553,6 +555,7 @@ export default {
 
   goal: {
     'chest': "宝箱を開けよう",
+    'thief': "泥棒を捕まえろ！",
     'smith': "{who}を訪ねてもっといい装備を",
     'king': "ゴブリンキングを倒せ",
     camp: { hollows: "次のゴブリンの野営地を倒そう", any: "次の敵の野営地を倒そう" },

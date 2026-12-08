@@ -320,6 +320,7 @@ export default {
     exitLead: "빛이 당신을 이곳에서 데려갑니다.",
     mentorLead: "{name}이(가) {skill}을(를) 가르쳐 줘",
     mentorTake: "받기",
+    mentorTakeSkill: "{skill} 받기",
     stay: "머무르기",
     mine: '채굴',
     open: '열기',
@@ -540,6 +541,7 @@ export default {
   },
   'kingCall': {
     'lead': "그의 약탈자들이 계속 마을을 공격하고 있다. 그와 맞서겠는가?",
+    'gift': "지금 떠나면 {who}의 선물:",
     'stay': "마을에 머물기"
   },
   arenaUnlock: {
@@ -553,6 +555,7 @@ export default {
 
   goal: {
     'chest': "상자 열기",
+    'thief': "도둑을 잡아라!",
     'smith': "{who} 방문: 더 좋은 장비",
     'king': "고블린 왕을 물리쳐라",
     camp: { hollows: "다음 고블린 야영지를 물리치세요", any: "다음 적 야영지를 물리치세요" },

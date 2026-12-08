@@ -361,7 +361,9 @@ const NEVER_DROP: ReadonlySet<SfxName> = new Set<SfxName>([
   // The cameo's few story beats (#210): rare, one of each, and the scene reads by them.
   'cameoLand', 'cameoRoar', 'cameoTower', 'cameoShield', 'cameoBreath',
   // The mimic's reveal is the beat of the fight (#225).
-  'mimicBurst'
+  'mimicBurst',
+  // The wolves' snarl is the scare's only warning.
+  'wolfSnarl'
 ])
 
 /** Open (a muffle of 0 has no filter at all) and fully muffled cutoffs (Hz). */
@@ -468,6 +470,14 @@ const RECIPES: Record<SfxName, (pan: number, g: number) => void> = {
       tone({ wave: 'p25', f0: 165, f1: 110, dur: 0.34, vol: 0.05 * g, at: at + 0.24, pan: p, vib: 12, vibRate: 22 })
       burst({ dur: 0.3, vol: 0.03 * g, type: 'bandpass', f0: 900, f1: 500, q: 1.5, attack: 0.04, at: at + 0.24, pan: p })
     }
+  },
+  // Wolves in the undergrowth: leaves thrashing, then a snarl rising out of two throats and a snap of teeth.
+  wolfSnarl: (p, g) => {
+    space(0.3)
+    burst({ dur: 0.35, vol: 0.05 * g, type: 'bandpass', f0: 2600, f1: 1400, q: 0.9, attack: 0.02, pan: p })
+    growl(150, 210, 0.55, 0.16 * g, p, 0.08, 34)
+    growl(260, 330, 0.4, 0.06 * g, p, 0.14, 46)
+    burst({ dur: 0.06, vol: 0.06 * g, type: 'highpass', f0: 3200, f1: 4200, attack: 0.005, at: 0.62, pan: p })
   },
   // The cart coming down on its rails: a heavy iron thump, a rattle of loose plates and a ring of the springs.
   cartLand: (p, g) => {

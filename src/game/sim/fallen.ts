@@ -214,6 +214,9 @@ export const placeFallen = (c: FallenCtx, dresser: Dresser): FallenPlan => {
     let q = 0
     let side = rng() < 0.5 ? -1 : 1
     let walked = 0
+    // A sack with no room where it fell is laid at the next sample instead (the first level's road to the trapdoor is short since
+    // #Event-Analysis round 3, and the rush's grass and the dying guard take much of it).
+    let owed = false
     for (let s = 0; s + 1 < road.length; s++) {
       const a = road[s]!
       const b = road[s + 1]!
@@ -224,7 +227,8 @@ export const placeFallen = (c: FallenCtx, dresser: Dresser): FallenPlan => {
       for (let d = (STEP - (walked % STEP)) % STEP; d < len; d += STEP) {
         const at = walked + d
         if (at < from || at > to) continue
-        const what = pick(q++)
+        const picked = pick(q++)
+        const what = owed && !picked ? 'sack' : picked
         if (!what) continue
         side = -side
         const off = SIDE * (0.8 + rng() * 0.5)
@@ -235,8 +239,9 @@ export const placeFallen = (c: FallenCtx, dresser: Dresser): FallenPlan => {
         if (!fits(x, z, r, false)) {
           x = a.x + ux * d + uz * off * side
           z = a.z + uz * d - ux * off * side
-          if (!fits(x, z, r, false)) continue
+          if (!fits(x, z, r, false)) { if (what === 'sack') owed = true; continue }
         }
+        if (what === 'sack') owed = false
         dresser.lay(what === 'sack' ? 'grainSack' : 'coal', x, z, rng() * Math.PI * 2)
         taken.push({ x, z, r })
       }

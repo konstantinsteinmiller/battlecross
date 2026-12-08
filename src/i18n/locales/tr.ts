@@ -320,6 +320,7 @@ export default {
     exitLead: "Işık seni buradan çıkarır.",
     mentorLead: "{name} sana {skill} öğretiyor",
     mentorTake: "Al",
+    mentorTakeSkill: "{skill} al",
     stay: "Kal",
     mine: 'Kaz',
     open: 'Aç',
@@ -540,6 +541,7 @@ export default {
   },
   'kingCall': {
     'lead': "Yağmacıları kasabaya durmadan saldırıyor. Onunla yüzleşecek misin?",
+    'gift': "Şimdi gidersen {who} sana hediye veriyor:",
     'stay': "Kasabada kal"
   },
   arenaUnlock: {
@@ -553,6 +555,7 @@ export default {
 
   goal: {
     'chest': "Sandığı aç",
+    'thief': "Hırsızı yakala!",
     'smith': "Demirciye uğra: {who}",
     'king': "Goblin Kralı'nı yen",
     camp: { hollows: "Sıradaki goblin kampını yen", any: "Sıradaki düşman kampını yen" },
