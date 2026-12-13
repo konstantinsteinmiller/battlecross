@@ -1350,6 +1350,37 @@ Still open:
 - **F. The dodge freeze.** One line and the lit button in the freeze (no speech bubble, no movement hint), or slow motion instead of a
   full stop?
 
+## #Event-Analysis round 5: open questions (report: reports/event-analysis-report-5.html, the two 0.15.0 fit tests)
+
+0.15.0 averaged 5:33 and 5:54 (pooled 5:43; 0.14.2 pooled 4:32), median 2:12, engaged (3 minutes and more) 40 % and 43 %. The gain is
+time, not players: per new player the same share beats the Chief (29 %) and enters the Hollows (14 %) as in 0.14.x, about 1.5 to 2
+minutes later on the clock. The median player leaves at the trapdoor (the dodge lesson: 50.3 % of new players, at about 2:11). Before
+it the first room loses 15 % of the players who picked a hero, the corridor after the first fight 13 %, the raider fight 17 %. Defeats
+in the first level rose from 1.2 % to 5.6 % of new players (60 of 65 on phones and tablets). Ranked by worth:
+
+- **A. #279 as "the gorge", at about 1:12 (recommended).** In place of the corridor between the two goblins and the shaman: a rope
+  bridge over a gorge, two archers on a ledge across, the cage in sight behind them. First volley in slow motion with the dodge
+  button lit, two more at full speed with red lines 0.8 s ahead and two crates as cover, then Nettle's card (unchanged) and
+  Shadowstep across the gap behind the archers; level 2 lands there. A miss costs 8 % and a stagger, never the run; a player who
+  does not use the skill walks across and up a ramp. Build it?
+  - **The verb:** the dodge roll (my recommendation: no new button, and the trapdoor then repeats a move the player has), or a true
+    duck (a context button like the cart's Jump, a new pose on every hero look)?
+  - **The trapdoor's lesson afterwards:** keep its slow motion and prompt as they are (my default), or shorten it for a player who
+    rolled on the bridge?
+  - **The archer behind the cart** takes the same red lines (my default), or stays as he is?
+- **B. The first chest on the road**, between the dummy and the dying guard: 71 % of the players at the dummy open it now, and 53 %
+  of new players have the blade against 77 % in 0.14.2. Move it?
+- **C. The roll pays off:** a hero who rolled off the trapdoor in time sees the first raider fall into the pit (two raiders to
+  fight, not three; 67 % of these fights last over 20 s). And a row per defeat, `plains:down-<pack>`, since no row says where the 65
+  defeats happen. Build both?
+- **D. The Hollows, softer on each retry** (round 4's B, still open): 165 enter, 83 win. Worth the most to the average (+23 to +45 s).
+- **E. The camp's three cards as one tap each** (round 4's A, still open): 304 see them, 256 take one.
+- **F. The rune plates and the ore out of the second room** (29 of 794 solve the plates; it is the room where the most players stop
+  after the first win): behind the wolves' den, or into the Undercroft?
+
+What to expect from A, B and C together: a median of about 2:40 to 3:05, 46 to 51 % engaged, an average of about 6:00 to 6:20. 8:00
+needs D and E as well, and then still the long tail. One new scene at a time: measure the gorge before building a second.
+
 ## #Event-Analysis round 4: open questions (report: reports/event-analysis-report-4.html, the two 0.14.2 fit tests)
 
 0.14.2 averaged 5:06 and 4:06 (pooled 4:36; 0.14.0: 5:24, inside the noise). Per new player the same share beats the raiders and
