@@ -88,7 +88,7 @@ import { generateUndercroft } from '../sim/undercroftMap'
 import { railAt } from '../sim/mineTrack'
 import { armUndercroft, boardCart, cartHop, cartLean, hopLessonDue, underTarget } from '../sim/undercroft'
 import { underActions, underHud } from '../state/underHud'
-import { UNDER_LAYOUT } from '../sim/undercroftMap'
+import { UNDER_SUN } from '../sim/undercroftMap'
 import { HollowsTricks } from '../gfx/hollowsTricks'
 import { RebelProps } from '../gfx/rebelProps'
 import { CelebrateProps } from '../gfx/celebrateProps'
@@ -132,6 +132,7 @@ import { onboard } from '../coach/state'
 import { KING_CAGE_FLAGS } from '../sim/kingCage'
 import { raiseFlags } from '../state/profile'
 import { autoEquipBetter, autoEquipOn, equipItem, gainItem, owns } from '../state/profile'
+import { HERB_LINE, HERB_THOUGHT_TIP } from '../data/plants'
 import { bagHasUpgrade, CAMEO_TIP, CAMP_GIFT_TIP, equippedIn, hasFlag, lesson, meetMimic, grantXp as grantProfileXp, heroBuild, loadoutActive, markTip, profile, saveProfile, TUTORIAL_NODE, tutorialLevelOpen } from '../state/profile'
 import { isUpgrade } from '../data/upgrade'
 import { coach, hintGeo, hintPath } from '../coach'
@@ -439,9 +440,7 @@ const barRank = (u: Unit): BarRank =>
   u.rank === 'boss' ? BAR_RANK.boss : u.champion ? BAR_RANK.champion : u.rank === 'elite' ? BAR_RANK.elite : u.rank === 'weak' ? BAR_RANK.minion : BAR_RANK.normal
 
 const ground = { x: 0, z: 0 }
-/** The Undercroft's daylight pool, under the hole they fell in by: its fully lit radius (m; the veil softens past it), and where it
- *  and its edge land in the picture. */
-const SUN_POOL_M = 4.2
+/** The Undercroft's daylight pool, under the hole they fell in by (`UNDER_SUN`): where it and its edge land in the picture. */
 const sunAt = { x: 0, y: 0 }
 const sunEdge = { x: 0, y: 0 }
 /** A drag on the cart leans once for every this many pixels it travels sideways. */
@@ -1466,6 +1465,9 @@ export class ZoneMode implements GameMode {
     }
     underHud.active = !!this.sim.under
     if (this.sim.under) {
+      // Dark before the first picture: the veil is on as the overlay comes up, never fading in over a lit hall.
+      underHud.phase = 'corridor'
+      underHud.dark = true
       underActions.ride = () => { if (boardCart(this.sim)) sfx('uiClick') }
       // The HOP button: the hop itself, or the answer to the hop lesson's stop.
       underActions.hop = () => { this.hopTap = true }
@@ -2066,6 +2068,9 @@ export class ZoneMode implements GameMode {
           this.crowd?.stir()
           break
         }
+        case 'herb':
+          this.herbThought()
+          break
         case 'pylonsDown':
           // An invaded zone's last pylon (afterplay §3): its hoard spills out.
           pushHud({ t: 'toast', key: 'invasion.pylonsDown' })
@@ -2188,6 +2193,23 @@ export class ZoneMode implements GameMode {
         break
       case 'bark': if (this.stretched && e.key === DYING_LINE) this.stepRow('guard'); break
     }
+  }
+  /**
+   * The first flower he ever picks (owner, 2026-12-13): a thought said aloud, in the line queue like every monologue, so the
+   * player learns what herbs are for. Once a save; a save that already carries herbs picked its first long ago and hears nothing.
+   */
+  private herbThought(): void {
+    if (profile.tips[HERB_THOUGHT_TIP]) return
+    const first = !Object.keys(profile.inv.herbs).length
+    markTip(HERB_THOUGHT_TIP)
+    this.herbOwed = first
+  }
+  /** The thought is owed: it waits for the "Picked: …" toast to go (a bubble steps back under a toast, so the line would be heard and not read). */
+  private herbOwed = false
+  private stepHerbThought(): void {
+    if (!this.herbOwed || hud.toastUp || this.talkOn) return
+    this.herbOwed = false
+    if (this.sim.hero.unit.alive) sayBark(this.sim.hero.unit.id, HERB_LINE)
   }
   private bruteLesson(tgt: number): void {
     if (profile.tips[BRUTE_TIP]) return
@@ -2313,6 +2335,7 @@ export class ZoneMode implements GameMode {
     else if (this.rushFirst) this.stepRushFirst(dt)
     if (this.bagT >= 0) this.stepBagLesson(dt)
     else this.stepMonologue(dt)
+    this.stepHerbThought()
     this.stepWeaponyHint(dt)
     if (this.maraT >= 0) this.stepMaraCall(dt)
     if (first && this.wakeT < 0 && !this.dodgeStop) this.handleInput()
@@ -2916,10 +2939,9 @@ export class ZoneMode implements GameMode {
     const u = this.sim.under!
     const v = underHud
     v.phase = u.phase
-    // Dark in the corridor; the rails' room has its own light.
-    // (The fall in and the Bore Mole's peek are seen in the light: the dark waits until it has gone, #251, and then fades in round the
-    // daylight's pool; it never shuts for a moment while they are still falling.)
-    v.dark = u.phase === 'corridor' && !u.cart.station && u.peek.done
+    // Dark in the corridor, from the moment they fall in (owner, 2026-12-13: the hall stood fully lit for the fall and the Bore Mole's
+    // peek and then went dark at a stroke); the rails' room has its own light. The fall and the mole are seen in the daylight's pool.
+    v.dark = u.phase === 'corridor' && !u.cart.station
     v.station = u.phase === 'corridor' && u.cart.station
     v.canRide = u.cart.ready
     v.riding = u.cart.stage === 'ride'
@@ -2928,9 +2950,10 @@ export class ZoneMode implements GameMode {
     v.hopReady = u.cart.stage === 'ride' && u.cart.air <= 0 && u.cart.hopCd <= 0
     const lit = u.braziers.filter(b => b.lit).length
     v.lit = Math.min(1, 0.2 + lit * 0.25)
-    // The daylight falling through the hole they came in by: a wide pool where they landed; past it, the lantern's small one.
-    const s = UNDER_LAYOUT.start
-    const on = this.cam.project(s.x, 0, s.z, sunAt) && this.cam.project(s.x + SUN_POOL_M, 0, s.z, sunEdge)
+    // The daylight falling through the hole they came in by: a wide pool over where they landed and where the mole dives; past
+    // it, the lantern's small one.
+    const s = UNDER_SUN
+    const on = this.cam.project(s.x, 0, s.z, sunAt) && this.cam.project(s.x + s.r, 0, s.z, sunEdge)
     v.sun = on
     if (on) {
       v.sunX = sunAt.x / this.cam.width

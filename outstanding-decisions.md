@@ -1655,3 +1655,21 @@ Open choices for the owner:
 - Where in the story: its level band, and whether the deeps are optional (a side region) or on the road to the end.
 - Which two mini-games go first.
 - The demon's name (a proposal: "the Cinder Warden").
+
+## Owner notes of 2026-12-13 (flowers, the Undercroft's light, the unvoiced beast caller): defaults chosen
+
+**Flowers that call to be picked.** Every herb on the Sunford Plains (the first level is a visit to them) stands in a pool of its own light with a soft shaft of it rising behind the bloom; both breathe, quicker and brighter as the hero comes within 8 m; motes rise through the shaft and a ring runs out over the grass every 1.7 s. Defaults I chose:
+
+- **Only the plains** (as asked). The woods, the outskirts and every later zone keep the plain herb with its small glint. One word in `HERB_BECKON_ZONES` (`data/plants.ts`) widens it.
+- **The treasure map's scraps do not glow** like this; they keep their own seal.
+- The light is the bloom's own colour warmed towards sunlight, so a green fern glows gold-green and not grass-green.
+
+**The first flower's thought.** "I could make potions from it, if I find a teacher!" is said by the hero (hero and heroine recordings, all eight voiced languages; the text in all 39) once a save, in the line queue like every monologue. Defaults I chose:
+
+- **It waits for the "Picked: …" toast to go** (about 2.5 s). A bubble steps back under a toast, so said at once the line was heard and not read.
+- **A save that already carries herbs hears nothing**: its first flower was picked long ago.
+- **The voice core cap went from 409 to 411** (`data/voice-core.json`): the line and its heroine twin are core lines like every `dlg.bark.*`.
+
+**The Undercroft's light.** The hall is dark from the first picture; nothing waits for the Bore Mole any more. One pool of daylight (5 m lit in full, soft past it) lies under the hole and holds both the landing spot and the place the mole dives, 4.5 m in front of the group. It is drawn in the world too: a warm pool on the floor, a soft shaft standing in the dust, motes drifting down. Default I chose: the mole's break out of the east wall (10 m from the landing) is in the half dark at the pool's edge, seen as a shape with its dust burst; its hop and its dive are in the light. A wider pool would light most of the hall again.
+
+**The beast caller's lines were voiced; the dev server did not know it.** Checked: all 1658 lines have a recording in German (ElevenLabs) and in English, the core 411 in the six other voiced languages, none failed its listening check, none is stale, and every line key the code speaks is in the manifest. The silence in the dev game came from the dev server: it lists the voice folder once at its start and kept that list, so a server started before `voice:gen` ran played none of the new lines (the owner's had been up since 2026-12-12 20:02; the recordings were made at 22:58). Now every page load reads the folder again and drops the kept list when it has changed: a reload is enough. The Poki build 0.14.4 lists the folder at build time and has the recordings.

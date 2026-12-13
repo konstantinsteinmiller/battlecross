@@ -6484,7 +6484,7 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Rabusie… na północ…" } },
       woodsTrader: { hopOn: { 1: "Bandyci, wskakuj!" }, thanks: { 1: "Uratowałeś mi życie, wóz i muła! Masz, to wszystko, co mam przy sobie." } },
-      hero: { follow: { 1: "Za mną, jeśli chcecie zemsty!" }, bags: { 1: "Zajrzę do toreb. Może znajdę coś lepszego do założenia." }, cage: { 1: 'Czy ktoś woła o pomoc?' }, dog: { 1: "A ty skąd się tu wziąłeś?" }, hunt: { 1: 'Ktoś jeszcze poluje na tę bestię.' }, levelUp: { 1: 'Jestem silniejszy!' }, king: { 1: "Król Goblinów musi się tu gdzieś ukrywać!" }, gnomes: { 1: "Gnomy w łańcuchach? Może uda mi się kilku uwolnić." }, introLeave: { 1: "Zostaw mnie w spokoju!" }, introHit: { 1: "Aaargh!" } },
+      hero: { follow: { 1: "Za mną, jeśli chcecie zemsty!" }, bags: { 1: "Zajrzę do toreb. Może znajdę coś lepszego do założenia." }, cage: { 1: 'Czy ktoś woła o pomoc?' }, dog: { 1: "A ty skąd się tu wziąłeś?" }, herb: { 1: "Można by z tego warzyć mikstury, jeśli znajdę nauczyciela!" }, hunt: { 1: 'Ktoś jeszcze poluje na tę bestię.' }, levelUp: { 1: 'Jestem silniejszy!' }, king: { 1: "Król Goblinów musi się tu gdzieś ukrywać!" }, gnomes: { 1: "Gnomy w łańcuchach? Może uda mi się kilku uwolnić." }, introLeave: { 1: "Zostaw mnie w spokoju!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Pomocy, ktokolwiek!' }, clean: { 1: "Ani draśnięcia! Pyszałek." }, tally: { 1: "Kreski do liczenia. Liczyli karawany." }, crown: { 1: "Korona! Więc bandyci służą Królowi Goblinów." } },
       sbMasterIronmonk: { help: { 1: 'Potwory! Pomocy!' }, cart: { 1: "Trzymaj się mocno!" }, hoard: { 1: "Wszystko, co ukradną, trafia tutaj, na dół." } },
       sbMasterAether: { fight: { 1: 'Walcz ze mną, Koszmarze!' } },

@@ -6484,7 +6484,7 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Lupiči… na sever…" } },
       woodsTrader: { hopOn: { 1: "Bandité, naskoč!" }, thanks: { 1: "Zachránil jsi mi život, vůz i mezka! Tady, víc u sebe nemám." } },
-      hero: { follow: { 1: "Pojďte za mnou, jestli chcete pomstu!" }, bags: { 1: "Mrknu do zavazadel. Možná tam najdu něco lepšího na sebe." }, cage: { 1: 'Volá tam někdo o pomoc?' }, dog: { 1: "Odkud ses tu vzal?" }, hunt: { 1: 'Tu bestii loví ještě někdo jiný.' }, levelUp: { 1: 'Zesílil jsem!' }, king: { 1: "Goblinský král se tu musí někde skrývat!" }, gnomes: { 1: "Skřítci v řetězech? Možná některé z nich dokážu osvobodit." }, introLeave: { 1: "Nech mě být!" }, introHit: { 1: "Aaargh!" } },
+      hero: { follow: { 1: "Pojďte za mnou, jestli chcete pomstu!" }, bags: { 1: "Mrknu do zavazadel. Možná tam najdu něco lepšího na sebe." }, cage: { 1: 'Volá tam někdo o pomoc?' }, dog: { 1: "Odkud ses tu vzal?" }, herb: { 1: "Z toho by šly vařit lektvary, jestli najdu učitele!" }, hunt: { 1: 'Tu bestii loví ještě někdo jiný.' }, levelUp: { 1: 'Zesílil jsem!' }, king: { 1: "Goblinský král se tu musí někde skrývat!" }, gnomes: { 1: "Skřítci v řetězech? Možná některé z nich dokážu osvobodit." }, introLeave: { 1: "Nech mě být!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Pomoc, je tu někdo!' }, clean: { 1: "Ani škrábnutí! Chvástal." }, tally: { 1: "Čárky. Počítali karavany." }, crown: { 1: "Koruna! Takže bandité poslouchají goblinského krále." } },
       sbMasterIronmonk: { help: { 1: 'Příšery! Pomoc!' }, cart: { 1: "Drž se pevně!" }, hoard: { 1: "Všechno, co ukradnou, skončí tady dole." } },
       sbMasterAether: { fight: { 1: 'Bojuj se mnou, Noční můro!' } },

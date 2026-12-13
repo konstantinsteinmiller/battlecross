@@ -99,6 +99,18 @@ const layoutOf = (): UnderLayout => {
 
 export const UNDER_LAYOUT: UnderLayout = layoutOf()
 
+/**
+ * The daylight through the hole they fell in by (owner, 2026-12-13): one pool on the entry hall's floor, the only light in the
+ * dark from the first moment on. It holds where they land AND where the Bore Mole dives in front of them, with room to spare, so
+ * the fall and the mole are seen in it and nothing has to be lit for them and darkened again. `r` is the radius (m) lit in full;
+ * the dark closes in softly past it.
+ */
+export const UNDER_SUN: { x: number; z: number; r: number } = (() => {
+  const a = UNDER_LAYOUT.start
+  const b = UNDER_LAYOUT.peek.dive
+  return { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, r: 5 }
+})()
+
 export const generateUndercroft = (seed: number): ZonePlan => {
   const w = UNDER_W
   const h = UNDER_H

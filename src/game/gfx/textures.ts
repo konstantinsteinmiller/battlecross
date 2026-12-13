@@ -22,6 +22,7 @@ let softTex: Texture | null = null
 let glyphTex: Texture | null = null
 let fieldTex: Texture | null = null
 let pillarTex: Texture | null = null
+let beamTex: Texture | null = null
 
 const make = (w: number, h: number, draw: (g: CanvasRenderingContext2D) => void): Texture => {
   const c = document.createElement('canvas')
@@ -113,6 +114,41 @@ export const groundDetail = (): Texture => {
     groundTex.flipY = false
   }
   return groundTex
+}
+
+/**
+ * A shaft of light seen from the side: narrow at the top, fanning out to the floor, soft at every edge and at both ends, a few
+ * rays in it. White, additive; laid on an upright plane that faces the camera (the game's view never turns): a herb's beckon
+ * (`herbBeckon.ts`), the daylight through the Undercroft's hole (`undercroftProps.ts`). A cylinder with the column's texture
+ * showed its own outline as a hard cone.
+ */
+export const beamTexture = (): Texture => {
+  if (beamTex) return beamTex
+  const W = 128
+  const H = 256
+  const ss = (a: number, b: number, x: number): number => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
+  beamTex = make(W, H, (g) => {
+    const img = g.createImageData(W, H)
+    const d = img.data
+    for (let y = 0; y < H; y++) {
+      // 0 the top .. 1 the floor.
+      const v = y / (H - 1)
+      const half = 0.17 + 0.31 * v
+      const ends = ss(0, 0.24, v) * (1 - ss(0.8, 1, v))
+      for (let x = 0; x < W; x++) {
+        // -1 .. 1 across the beam at this height: the rays fan out with it.
+        const u = ((x + 0.5) / W - 0.5) / half
+        const edge = 1 - ss(0.25, 1, Math.abs(u))
+        const rays = 0.72 + 0.28 * Math.sin(u * 9.5 + 1.3) * Math.sin(u * 4.1 - 0.6)
+        const k = (y * W + x) * 4
+        d[k] = d[k + 1] = d[k + 2] = 255
+        d[k + 3] = Math.round(255 * Math.max(0, ends * edge * rays))
+      }
+    }
+    g.putImageData(img, 0, 0)
+  })
+  beamTex.wrapS = beamTex.wrapT = ClampToEdgeWrapping
+  return beamTex
 }
 
 /** Soft radial glow (particles, pickups, flashes). White, additive. */

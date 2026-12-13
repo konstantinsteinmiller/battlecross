@@ -57,3 +57,15 @@ export const plantsOf = (zone: ZoneId): Array<PlantDef & { weight: number }> =>
   PLANTS.filter(p => (p.habitat[zone] ?? 0) > 0).map(p => ({ ...p, weight: p.habitat[zone]! }))
 
 export const isPlant = (id: string): id is PlantId => id in PLANT_BY_ID
+
+/**
+ * Where a herb calls to be picked (owner, 2026-12-13: "not perceived as pickupable by 95% of players"): the Sunford Plains,
+ * which the first level is a visit to. There every herb stands in a pool of light (`gfx/herbBeckon.ts`); further out the
+ * player knows what a flower is for, and it is a find again.
+ */
+export const HERB_BECKON_ZONES: readonly string[] = ['plains']
+export const herbBeckons = (zone: string): boolean => HERB_BECKON_ZONES.includes(zone)
+
+/** The hero's thought over the first flower he ever picks ("I could make potions from it, if I find a teacher!"), once a save. */
+export const HERB_LINE = 'dlg.bark.hero.herb.1'
+export const HERB_THOUGHT_TIP = 'herbThought'

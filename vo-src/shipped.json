@@ -224,6 +224,16 @@
     "at": "2026-12-05",
     "hash": "c28d79d949"
   },
+  "de/dlg.bark.hero.herb.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-13",
+    "hash": "c369b1eec8"
+  },
+  "de/dlg.bark.hero.herb.1__f": {
+    "engine": "elevenlabs",
+    "at": "2026-12-13",
+    "hash": "c369b1eec8"
+  },
   "de/dlg.bark.hero.hunt.1": {
     "engine": "elevenlabs",
     "at": "2026-11-16",
@@ -8503,6 +8513,16 @@
     "engine": "chatterbox",
     "at": "2026-12-04",
     "hash": "775282b72d"
+  },
+  "en/dlg.bark.hero.herb.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-13",
+    "hash": "1239fe25e6"
+  },
+  "en/dlg.bark.hero.herb.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-13",
+    "hash": "1239fe25e6"
   },
   "en/dlg.bark.hero.hunt.1": {
     "engine": "chatterbox",
@@ -16784,6 +16804,16 @@
     "at": "2026-12-05",
     "hash": "131db3db5b"
   },
+  "es/dlg.bark.hero.herb.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-13",
+    "hash": "93d3cda230"
+  },
+  "es/dlg.bark.hero.herb.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-13",
+    "hash": "93d3cda230"
+  },
   "es/dlg.bark.hero.hunt.1": {
     "engine": "chatterbox",
     "at": "2026-12-05",
@@ -18828,6 +18858,16 @@
     "engine": "chatterbox",
     "at": "2026-12-05",
     "hash": "8b071e0455"
+  },
+  "fr/dlg.bark.hero.herb.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-13",
+    "hash": "0e29c4459b"
+  },
+  "fr/dlg.bark.hero.herb.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-13",
+    "hash": "0e29c4459b"
   },
   "fr/dlg.bark.hero.hunt.1": {
     "engine": "chatterbox",
@@ -25109,6 +25149,16 @@
     "at": "2026-12-04",
     "hash": "eff762959d"
   },
+  "ja/dlg.bark.hero.herb.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-13",
+    "hash": "907ff45e9b"
+  },
+  "ja/dlg.bark.hero.herb.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-13",
+    "hash": "907ff45e9b"
+  },
   "ja/dlg.bark.hero.hunt.1": {
     "engine": "chatterbox",
     "at": "2026-11-11",
@@ -27169,6 +27219,16 @@
     "at": "2026-12-04",
     "hash": "f5783ff39c"
   },
+  "pt/dlg.bark.hero.herb.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-13",
+    "hash": "efe32df717"
+  },
+  "pt/dlg.bark.hero.herb.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-13",
+    "hash": "efe32df717"
+  },
   "pt/dlg.bark.hero.hunt.1": {
     "engine": "chatterbox",
     "at": "2026-11-11",
@@ -29214,6 +29274,16 @@
     "at": "2026-12-04",
     "hash": "8af5e42d82"
   },
+  "ru/dlg.bark.hero.herb.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-13",
+    "hash": "033f52d5a8"
+  },
+  "ru/dlg.bark.hero.herb.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-13",
+    "hash": "033f52d5a8"
+  },
   "ru/dlg.bark.hero.hunt.1": {
     "engine": "chatterbox",
     "at": "2026-11-11",
@@ -31258,6 +31328,16 @@
     "engine": "chatterbox",
     "at": "2026-12-04",
     "hash": "d6ecdb6328"
+  },
+  "zh/dlg.bark.hero.herb.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-13",
+    "hash": "ed6401ca6c"
+  },
+  "zh/dlg.bark.hero.herb.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-13",
+    "hash": "ed6401ca6c"
   },
   "zh/dlg.bark.hero.hunt.1": {
     "engine": "chatterbox",

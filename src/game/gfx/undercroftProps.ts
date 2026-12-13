@@ -7,7 +7,7 @@ import {
 import { sfx } from '../audio/sfx'
 import { sceneQuality } from '../engine/quality'
 import { CAR_PITCH, CARS_BEHIND, CART_SPEED, HOP_S, LANE_OFFS, SEGMENTS, XOVER_LEN } from '../data/undercroft'
-import { CART_END_Z, CART_START_Z, LANE_X, ROOMS, UNDER_LAYOUT } from '../sim/undercroftMap'
+import { CART_END_Z, CART_START_Z, LANE_X, ROOMS, UNDER_LAYOUT, UNDER_SUN } from '../sim/undercroftMap'
 import { BAY_LEN, LOOT_BAYS, carPose, xoverEnd, xoverStart, type LootKind } from '../sim/mineTrack'
 import { CELL } from '../sim/grid'
 import { setPiece } from './setPieces'
@@ -17,6 +17,7 @@ import { celVC, glowVC, outlineMat } from './cel'
 import { groundAt } from './ground'
 import { ell, gradY, lathe, merge, paint, rbox, rcyl, sph, stripUv, torus, xform } from './kit'
 import { SHAPE } from './particles'
+import { beamTexture, glowTexture } from './textures'
 import { bayBoardsGeo, chalkGeo, chalkSpot, gameGeo, gameGlowGeo, purseCoinGeo, purseGeo, purseSpots, smithGeo } from './undercroftStory'
 import type { Vfx } from './vfx'
 
@@ -274,6 +275,11 @@ const poolTexture = (): DataTexture => {
 
 interface Flame { g: Group; tongues: Mesh[]; core: Mesh; pool: Mesh; k: number }
 
+/** The daylight under the hole: how bright its pool and its shaft are (additive), and how high the shaft stands (m). */
+const SUN_POOL_GLOW = 0.5
+const SUN_SHAFT_GLOW = 0.34
+const SUN_SHAFT_H = 8
+
 export class UndercroftProps {
   private root = new Group()
   private geos: BufferGeometry[] = []
@@ -300,6 +306,8 @@ export class UndercroftProps {
 
   /** The holes the Bore Mole breaks in the floor and the cracks it sends (`groundBreak.ts`). */
   private breaks: GroundBreaks
+  /** The daylight through the hole they fell in by (`UNDER_SUN`): its pool on the floor, the shaft standing in the dust, and the seconds to the next mote. */
+  private sun: { pool: MeshBasicMaterial; shaft: MeshBasicMaterial; mote: number } | null = null
 
   constructor(private sim: Sim, private vfx: Vfx, private trauma: (n: number) => void) {
     this.breaks = new GroundBreaks(vfx, sim.seed)
@@ -538,6 +546,7 @@ export class UndercroftProps {
     }
     // The bats: a few, kept out of sight until a flight is called (`batFlight.ts`, shared with the Hollows' cart run).
     this.bats = new BatFlights(this.root, this.low, n => this.trauma(n))
+    this.buildSun()
     scene.add(this.root)
   }
 
@@ -678,11 +687,63 @@ export class UndercroftProps {
   private zPrev = NaN
   private zCur = NaN
 
+  /**
+   * The daylight through the hole they fell in by (owner, 2026-12-13): a warm pool on the entry hall's floor and a shaft of it
+   * standing in the dust, narrow at the hole and wide at the floor (an upright plane facing the camera, soft at every edge).
+   * Light, not surfaces: additive, see-through, writing no depth, the pool a few centimetres over the floor.
+   */
+  private buildSun(): void {
+    const S = UNDER_SUN
+    const gy = groundAt(S.x, S.z)
+    const light = (map: MeshBasicMaterial['map'], opacity: number): MeshBasicMaterial =>
+      new MeshBasicMaterial({ color: '#ffe6ac', map, transparent: true, opacity, depthWrite: false, side: DoubleSide, blending: AdditiveBlending, toneMapped: false })
+    const pool = light(glowTexture(), SUN_POOL_GLOW)
+    const pg = new PlaneGeometry(2, 2)
+    pg.rotateX(-Math.PI / 2)
+    const pm = new Mesh(pg, pool)
+    pm.name = 'sunPool'
+    pm.position.set(S.x, gy + 0.07, S.z)
+    pm.scale.setScalar(S.r * 1.5)
+    pm.renderOrder = 2
+    pm.frustumCulled = false
+    const shaft = light(beamTexture(), SUN_SHAFT_GLOW)
+    const sg = new PlaneGeometry(1, 1)
+    const sm = new Mesh(sg, shaft)
+    sm.name = 'sunShaft'
+    sm.position.set(S.x, gy + SUN_SHAFT_H / 2, S.z - 0.4)
+    sm.scale.set(S.r * 1.7, SUN_SHAFT_H, 1)
+    sm.renderOrder = 5
+    sm.frustumCulled = false
+    this.geos.push(pg, sg)
+    this.mats.push(pool, shaft)
+    this.root.add(pm, sm)
+    this.sun = { pool, shaft, mote: 0 }
+  }
+
+  /** The daylight breathes a little (a cloud over the hole), and dust drifts down through it. */
+  private stepSun(dt: number): void {
+    const s = this.sun
+    if (!s) return
+    const S = UNDER_SUN
+    const k = 0.5 + 0.5 * Math.sin(this.pulse * 0.7)
+    s.pool.opacity = SUN_POOL_GLOW * (0.9 + 0.1 * k)
+    s.shaft.opacity = SUN_SHAFT_GLOW * (0.82 + 0.18 * k)
+    const hero = this.sim.hero.unit
+    if (Math.hypot(hero.x - S.x, hero.z - S.z) > 34) return
+    s.mote -= dt
+    if (s.mote > 0) return
+    s.mote = this.low ? 0.4 : 0.14
+    const a = Math.random() * Math.PI * 2
+    const d = Math.sqrt(Math.random()) * S.r * 0.55
+    this.vfx.particles.emit({ x: S.x + Math.cos(a) * d, y: groundAt(S.x, S.z) + 1.2 + Math.random() * 3.6, z: S.z + Math.sin(a) * d, vx: (Math.random() - 0.5) * 0.12, vy: -0.22 - Math.random() * 0.2, vz: (Math.random() - 0.5) * 0.12, color: '#fff0c4', size: 0.16, sizeEnd: 0.05, life: 2.6 })
+  }
+
   update(dt: number, alpha = 1): void {
     const u = this.sim.under
     if (!u) return
     this.breaks.update(dt)
     this.pulse += dt
+    this.stepSun(dt)
     this.dip = Math.max(0, this.dip - dt * 1.6)
     const duck = 1 - 0.5 * this.dip * this.dip
     const hero = this.sim.hero.unit

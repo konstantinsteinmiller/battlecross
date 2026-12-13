@@ -6498,7 +6498,7 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Pljačkaši… na sjever…" } },
       woodsTrader: { hopOn: { 1: "Razbojnici, uskoči!" }, thanks: { 1: "Spasio si mi život, kola i mazgu! Evo, to je sve što imam kod sebe." } },
-      hero: { follow: { 1: "Slijedite me, ako želite osvetu!" }, bags: { 1: "Moram provjeriti torbe. Možda ima nešto bolje za opremiti se." }, cage: { 1: 'Viče li netko upomoć?' }, dog: { 1: "A odakle ti ovdje?" }, hunt: { 1: 'Još netko lovi tu zvijer.' }, levelUp: { 1: 'Ojačao sam!' }, king: { 1: "Goblinski kralj mora se negdje ovdje skrivati!" }, gnomes: { 1: "Gnomovi u lancima? Možda neke od njih mogu osloboditi." }, introLeave: { 1: "Ostavi me na miru!" }, introHit: { 1: "Aaargh!" } },
+      hero: { follow: { 1: "Slijedite me, ako želite osvetu!" }, bags: { 1: "Moram provjeriti torbe. Možda ima nešto bolje za opremiti se." }, cage: { 1: 'Viče li netko upomoć?' }, dog: { 1: "A odakle ti ovdje?" }, herb: { 1: "Od ovoga bi se mogli kuhati napitci, ako nađem učitelja!" }, hunt: { 1: 'Još netko lovi tu zvijer.' }, levelUp: { 1: 'Ojačao sam!' }, king: { 1: "Goblinski kralj mora se negdje ovdje skrivati!" }, gnomes: { 1: "Gnomovi u lancima? Možda neke od njih mogu osloboditi." }, introLeave: { 1: "Ostavi me na miru!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Upomoć, ima li koga!' }, clean: { 1: "Ni ogrebotine! Hvalisavče." }, tally: { 1: "Crtice za brojanje. Brojali su karavane." }, crown: { 1: "Kruna! Dakle, razbojnici služe Kralju goblina." } },
       sbMasterIronmonk: { help: { 1: 'Čudovišta! Upomoć!' }, cart: { 1: "Čvrsto se drži!" }, hoard: { 1: "Sve što ukradu završi ovdje dolje." } },
       sbMasterAether: { fight: { 1: 'Bori se sa mnom, Noćna moro!' } },

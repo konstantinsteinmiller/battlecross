@@ -27,7 +27,8 @@ import { ExitGateProp } from './exitGateProp'
 import { RoadProps } from './roadProps'
 import { SCAR_R } from '../sim/invasion'
 import { mapPieceGeometry, plantGeometry } from './plants'
-import { PLANT_BY_ID, isPlant, type PlantId } from '../data/plants'
+import { PLANT_BY_ID, herbBeckons, isPlant, type PlantId } from '../data/plants'
+import { BECKON_MOTE_S, BECKON_RING_S, makeBeckon, showBeckon, stepBeckon, type Beckon } from './herbBeckon'
 import { ORE_LOOK, isOre } from '../data/ores'
 import { cageOf } from '../data/cages'
 import { markStill, splitByTile } from './cull'
@@ -228,6 +229,8 @@ interface HerbView {
   /** Seconds to its next glint, and its own sway phase. */
   glint: number
   phase: number
+  /** Its light, where a herb calls to be picked (`herbBeckon.ts`: the first level and the Sunford Plains). */
+  beckon?: Beckon
 }
 /** Herbs are drawn a little larger than life, to be seen from the camera. */
 const HERB_SCALE = 1.55
@@ -1810,6 +1813,7 @@ export class LevelProps {
       this.root.add(root)
       this.herbs.push({ id: -1 - i, kind: 'piece', piece: p.id, root, x: p.x, z: p.z, popT: -1, glint: 0.3 + i * 0.5, phase: i * 2.1 })
     })
+    const beckons = herbBeckons(this.sim.zone)
     for (const h of this.sim.herbs) {
       if (!isPlant(h.kind)) continue
       const g = plantGeometry(h.kind)
@@ -1825,7 +1829,15 @@ export class LevelProps {
       if (g.glow) root.add(new Mesh(g.glow, glowVC()))
       root.visible = !h.taken
       this.root.add(root)
-      this.herbs.push({ id: h.id, kind: h.kind, root, x: h.x, z: h.z, popT: -1, glint: 0.5 + (h.id % 4) * 0.7, phase: h.id * 1.7 })
+      const view: HerbView = { id: h.id, kind: h.kind, root, x: h.x, z: h.z, popT: -1, glint: 0.5 + (h.id % 4) * 0.7, phase: h.id * 1.7 }
+      if (beckons) {
+        const b = makeBeckon(PLANT_BY_ID[h.kind].bloom, h.x, groundAt(h.x, h.z), h.z, h.id * 1.7)
+        showBeckon(b, !h.taken)
+        this.root.add(b.halo, b.shaft)
+        this.mats.push(b.haloMat, b.shaftMat)
+        view.beckon = b
+      }
+      this.herbs.push(view)
     }
   }
 
@@ -2286,7 +2298,9 @@ export class LevelProps {
       if (v.popT >= 0) {
         v.popT += dt
         const k = v.popT / HERB_POP
-        if (k >= 1) { v.root.visible = false; continue }
+        if (k >= 1) { v.root.visible = false; if (v.beckon) showBeckon(v.beckon, false); continue }
+        // Its light goes out with it: the pool runs wide and thin as the bloom hops.
+        if (v.beckon) stepBeckon(v.beckon, dt, 0, k, groundAt(v.x, v.z))
         v.root.position.y = groundAt(v.x, v.z) + Math.sin(k * Math.PI) * 0.5
         v.root.scale.setScalar(HERB_SCALE * (1 + k * 0.5) * (1 - k * k))
         continue
@@ -2305,6 +2319,27 @@ export class LevelProps {
       }
       v.root.rotation.z = Math.sin(this.time * 1.6 + v.phase) * 0.06
       v.root.rotation.x = Math.sin(this.time * 1.3 + v.phase * 0.7) * 0.05
+      // Where it calls to be picked: the bloom swells with its light, motes rise through the shaft, a ring runs out over the grass.
+      if (v.beckon) {
+        const b = v.beckon
+        const gy = groundAt(v.x, v.z)
+        const far = Math.hypot(v.x - this.heroX, v.z - this.heroZ)
+        v.root.scale.setScalar(HERB_SCALE * (1 + 0.1 * stepBeckon(b, dt, far, 0, gy)))
+        if (far < 30) {
+          b.mote -= dt
+          if (b.mote <= 0) {
+            b.mote = BECKON_MOTE_S * (this.low ? 3 : 1) * (0.7 + Math.random() * 0.6)
+            const a = Math.random() * Math.PI * 2
+            const d = Math.random() * 0.45
+            this.vfx.particles.emit({ x: v.x + Math.cos(a) * d, y: gy + 0.15 + Math.random() * 0.5, z: v.z + Math.sin(a) * d, vy: 0.9 + Math.random() * 0.7, color: Math.random() < 0.35 ? '#ffffff' : b.color, size: 0.26, sizeEnd: 0.03, life: 1.2 })
+          }
+          b.ring -= dt
+          if (b.ring <= 0) {
+            b.ring = BECKON_RING_S
+            this.vfx.ring(v.x, v.z, 0.25, 1.9, b.color, 0.9)
+          }
+        }
+      }
       v.glint -= dt
       if (v.glint <= 0) {
         v.glint = HERB_GLINT + Math.random() * 1.5

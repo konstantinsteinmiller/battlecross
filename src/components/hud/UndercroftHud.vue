@@ -1,7 +1,8 @@
 <template lang="pug">
   div.under(aria-live="polite")
     //- The dark corridor: only a lit radius shows, the braziers widen it. Where they fell in, daylight through the hole lights a wide
-    //- pool (owner, 2026-12-07: the dark no longer snaps shut on everything once the mole has gone; it fades in round the pool).
+    //- pool, and it is dark round it from the first picture on (owner, 2026-12-13: the hall no longer stands lit for the fall and
+    //- the mole and then goes dark; the pool holds both).
     div.under__sun(v-if="underHud.phase === 'corridor' && underHud.sun" :style="veilStyle" aria-hidden="true")
     div.under__veil(:class="{ 'is-on': underHud.dark }" :style="veilStyle" aria-hidden="true")
     //- (Not in the fight: the boss's plate and chip are the goal then, and the telegraphs say the rest.)
@@ -78,7 +79,7 @@ const goalKey = computed(() => (underHud.thieves ? 'thieves' : underHud.station 
 .under__sun {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at var(--sun-x, 50%) var(--sun-y, 50%), rgba(255, 228, 160, 0.26), rgba(255, 214, 140, 0.12) var(--sun-r, 0px), transparent calc(var(--sun-r, 0px) * 1.7));
+  background: radial-gradient(circle at var(--sun-x, 50%) var(--sun-y, 50%), rgba(255, 232, 170, 0.3), rgba(255, 214, 140, 0.14) var(--sun-r, 0px), transparent calc(var(--sun-r, 0px) * 1.7));
   mix-blend-mode: screen;
 }
 .under__goal {

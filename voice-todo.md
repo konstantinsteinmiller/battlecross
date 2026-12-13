@@ -16,7 +16,7 @@ rewrites it, and a test fails when it is stale. Do not edit by hand.
 
 | Voice | Lines | EN voiced |
 | --- | --- | --- |
-| hero | 220 | 220 |
+| hero | 221 | 221 |
 | freedPeddler | 9 | 9 |
 | lightDisciple | 14 | 14 |
 | sfShadow | 18 | 18 |
@@ -112,8 +112,8 @@ rewrites it, and a test fails when it is stale. Do not edit by hand.
 | pyroCry | 4 | 4 |
 | caravanGuard | 1 | 1 |
 | woodsTrader | 2 | 2 |
-| heroine | 220 | 220 |
-| **All** | **1656** | **1656** |
+| heroine | 221 | 221 |
+| **All** | **1658** | **1658** |
 
 ## Other languages voiced in full
 
@@ -121,22 +121,22 @@ English and German voice every line. A line with no file there is a silent bubbl
 
 | Language | Voiced | Lines |
 | --- | --- | --- |
-| de | 1656 | 1656 |
+| de | 1658 | 1658 |
 
 ## Other languages: the core lines only
 
-English and German are voiced in full. Every other voiced language ships only the **core**: 409 of 1656 lines (80 of them the girl hero's `__f` twins, limit 409), set in data/voice-core.json by id pattern plus an explicit list. Core: the hero's "Will you teach me?" and goodbye lines, the main quest decisions with their boss monologues (Goblin King, Krag, the Colossus core, the oracle, the dragon, the Arch-Demon's throne), the five endings, the story beats of Elder Mara, Captain Hale, Mayor Brenna, Madam Ash and the exiled Sovereign, the intro, the first visit's road teacher (Nettle) and the camp's thanks, every bark (bosses, the siege, freed captives), the afterplay's story (its beats, Scout Wren, the fort's Hale and Mara, the seal decision and its epilogue) and the Wanderer's greeting. Not core: smalltalk, shops, gamblers, the fair's barkers, trainer and master Q&A, trade and heal chatter. A non-core line is a silent bubble; a test fails when a language folder holds a file outside the core.
+English and German are voiced in full. Every other voiced language ships only the **core**: 411 of 1658 lines (81 of them the girl hero's `__f` twins, limit 411), set in data/voice-core.json by id pattern plus an explicit list. Core: the hero's "Will you teach me?" and goodbye lines, the main quest decisions with their boss monologues (Goblin King, Krag, the Colossus core, the oracle, the dragon, the Arch-Demon's throne), the five endings, the story beats of Elder Mara, Captain Hale, Mayor Brenna, Madam Ash and the exiled Sovereign, the intro, the first visit's road teacher (Nettle) and the camp's thanks, every bark (bosses, the siege, freed captives), the afterplay's story (its beats, Scout Wren, the fort's Hale and Mara, the seal decision and its epilogue) and the Wanderer's greeting. Not core: smalltalk, shops, gamblers, the fair's barkers, trainer and master Q&A, trade and heal chatter. A non-core line is a silent bubble; a test fails when a language folder holds a file outside the core.
 Make them with `voice:gen --engine chatterbox --lang <code>` (then `--retry 2`); `voice:collect` builds jobs for the core lines only.
 Indonesian (id) and Vietnamese (vi) are not voiced: Chatterbox cannot speak them. pt-PT keeps English too.
 
 | Language | Core voiced | Core lines |
 | --- | --- | --- |
-| fr | 409 | 409 |
-| es | 409 | 409 |
-| ru | 409 | 409 |
-| ja | 409 | 409 |
-| pt | 409 | 409 |
-| zh | 409 | 409 |
+| fr | 411 | 411 |
+| es | 411 | 411 |
+| ru | 411 | 411 |
+| ja | 411 | 411 |
+| pt | 411 | 411 |
+| zh | 411 | 411 |
 
 ## Parked takes (decision 2026-10-18)
 
@@ -147,7 +147,7 @@ To widen a language beyond the core, change data/voice-core.json and settle the 
 
 Nothing: every line has its recording.
 
-## Every line (1656)
+## Every line (1658)
 
 | File | Who | Scene | English | EN |
 | --- | --- | --- | --- | --- |
@@ -1524,6 +1524,7 @@ Nothing: every line has its recording.
 | `dlg.bark.rebelGnome.free.1` | Gnome (rebelGnome) | bark.rebelGnome | For freedom! | chatterbox |
 | `dlg.bark.hero.cage.1` | The hero (hero) | bark.hero | Is there somebody screaming for help? | chatterbox |
 | `dlg.bark.hero.dog.1` | The hero (hero) | bark.hero | Where do you come from? | chatterbox |
+| `dlg.bark.hero.herb.1` | The hero (hero) | bark.hero | I could make potions from it, if I find a teacher! | chatterbox |
 | `dlg.bark.hero.hunt.1` | The hero (hero) | bark.hero | Someone else is hunting that beast. | chatterbox |
 | `dlg.bark.hero.king.1` | The hero (hero) | bark.hero | The Goblin King must be hiding here somewhere! | chatterbox |
 | `dlg.bark.hero.gnomes.1` | The hero (hero) | bark.hero | Gnomes in chains? Maybe I can set some of them free. | chatterbox |
@@ -1781,6 +1782,7 @@ Nothing: every line has its recording.
 | `dlg.mysteriousWanderer.trial.say__f` | The girl hero (heroine) | mysteriousWanderer | What trials do you mean? | chatterbox |
 | `dlg.bark.hero.cage.1__f` | The girl hero (heroine) | bark.hero | Is there somebody screaming for help? | chatterbox |
 | `dlg.bark.hero.dog.1__f` | The girl hero (heroine) | bark.hero | Where do you come from? | chatterbox |
+| `dlg.bark.hero.herb.1__f` | The girl hero (heroine) | bark.hero | I could make potions from it, if I find a teacher! | chatterbox |
 | `dlg.bark.hero.hunt.1__f` | The girl hero (heroine) | bark.hero | Someone else is hunting that beast. | chatterbox |
 | `dlg.bark.hero.king.1__f` | The girl hero (heroine) | bark.hero | The Goblin King must be hiding here somewhere! | chatterbox |
 | `dlg.bark.hero.gnomes.1__f` | The girl hero (heroine) | bark.hero | Gnomes in chains? Maybe I can set some of them free. | chatterbox |

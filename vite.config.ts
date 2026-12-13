@@ -152,10 +152,17 @@ const assetOverridesPlugin = (): Plugin => {
   const ID = 'virtual:asset-overrides'
   const RESOLVED = '\0' + ID
   let base = '/'
+  // What the voice folders held when the list was last handed out (dev): a page load compares against it.
+  let voiceSeen = ''
   return {
     name: 'asset-overrides',
     resolveId: (id) => (id === ID ? RESOLVED : null),
-    load: (id) => (id === RESOLVED ? `export default ${JSON.stringify(scanOverrides())}` : null),
+    load: (id) => {
+      if (id !== RESOLVED) return null
+      const all = scanOverrides()
+      voiceSeen = all.voice.join('|')
+      return `export default ${JSON.stringify(all)}`
+    },
     // The painted logo badge and mascot, written into the static splash when
     // they exist (`src/game/art/splashArt.ts`), under the build's base like
     // LOGO_ART's URLs.
@@ -163,7 +170,16 @@ const assetOverridesPlugin = (): Plugin => {
     transformIndexHtml: { order: 'pre', handler: (html) => injectSplashArt(html, scanOverrides().logo, base) },
     configureServer(server) {
       // The painted art and the drop-in sounds only: the voice takes (12,000+ files) are fetched by URL when a line plays and are NOT watched
-      // (a watch handle per file took 26 s of every cold start, and `voice:gen` writing there stalled the server). A new recording needs a reload.
+      // (a watch handle per file took 26 s of every cold start, and `voice:gen` writing there stalled the server). A new recording needs a reload:
+      // the list is a module the server keeps, so every page load reads the folders again (a few ms) and drops the kept list when they
+      // have changed. Without this a server started before `voice:gen` ran played none of the new lines until it was restarted.
+      server.middlewares.use((req, _res, next) => {
+        if (req.method === 'GET' && (req.headers.accept ?? '').includes('text/html') && voiceSeen) {
+          const mod = server.moduleGraph.getModuleById(RESOLVED)
+          if (mod && scanVoice().join('|') !== voiceSeen) server.moduleGraph.invalidateModule(mod)
+        }
+        next()
+      })
       const dirs = Object.values(OVERRIDE_DIRS).map(d => d.dir).map(d => fileURLToPath(new URL(`./${d}`, import.meta.url)))
       server.watcher.add(dirs)
       const onChange = (file: string) => {

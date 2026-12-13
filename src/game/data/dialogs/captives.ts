@@ -41,6 +41,8 @@ const heroThought: ConversationDef = {
     { id: 'cage', lines: [{ id: 'dlg.bark.hero.cage.1', by: 'hero', emotion: 'neutral' }] },
     // The stray dog trots up to him on the first level's road (`sim/dog.ts`): "Where do you come from?"
     { id: 'dog', lines: [{ id: 'dlg.bark.hero.dog.1', by: 'hero', emotion: 'warm' }] },
+    // The first flower he ever picks (`zoneMode`'s `herbThought`): "I could make potions from it, if I find a teacher!"
+    { id: 'herb', lines: [{ id: 'dlg.bark.hero.herb.1', by: 'hero', emotion: 'warm' }] },
     { id: 'hunt', lines: [{ id: 'dlg.bark.hero.hunt.1', by: 'hero', emotion: 'neutral' }] },
     { id: 'king', lines: [{ id: 'dlg.bark.hero.king.1', by: 'hero', emotion: 'neutral' }] },
     { id: 'gnomes', lines: [{ id: 'dlg.bark.hero.gnomes.1', by: 'hero', emotion: 'warm' }] },
