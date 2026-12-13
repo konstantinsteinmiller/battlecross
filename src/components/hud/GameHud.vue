@@ -7,7 +7,7 @@
     OverheardLayer(v-if="flow.screen === 'town'")
     //- What a boss shouts at the big beats of its fight.
     BossBarkLayer(v-if="flow.screen === 'zone'")
-    CoachLayer(v-if="(flow.screen === 'zone' || flow.screen === 'town') && !flow.modal && !flow.talk && !isAnyModalOpen && !celebrateHud.active && !chaseHud.active")
+    CoachLayer(v-if="(flow.screen === 'zone' || flow.screen === 'town') && !flow.modal && !flow.talk && !isAnyModalOpen && !celebrateHud.active && !chaseHud.active && !hud.film")
     //- The colosseum's announcement: the wave, the next prize, a milestone (#117).
     ArenaBanner(v-if="flow.screen === 'zone' && flow.node === 'arena' && !flow.modal")
     //- The Goblin King's wanted poster, pinned up in the teachers' camp (#EXT-8).

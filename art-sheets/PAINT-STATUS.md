@@ -4,7 +4,7 @@ A report, not a contract: it is a picture of `art-sheets/painted/` and the
 slicer's receipt at the moment it was written. Re-run `pnpm art:prompts`
 after painting or slicing anything.
 
-**170 sliced · 0 need a repaint · 3 painted, unreceipted · 1 outstanding**
+**171 sliced · 0 need a repaint · 3 painted, unreceipted · 0 outstanding**
 
 | | Sheet | Prompt block in | Reference | State |
 | --- | --- | --- | --- | --- |
@@ -31,7 +31,7 @@ after painting or slicing anything.
 | ✓ | **Item icons: the afterplay bosses and the siege, 1 of 2** | `PROMPTS-ITEMS.md` | `sheet-items-after-1.png` (rev `d740c33af4f7`) | sliced 2026-11-03 |
 | ✓ | **Item icons: the afterplay bosses and the siege, 2 of 2** | `PROMPTS-ITEMS.md` | `sheet-items-after-2.png` (rev `79d7d9b3c1ea`) | sliced 2026-11-03 |
 | ✓ | **Item icons: the Oracle hourglass** | `PROMPTS-ITEMS.md` | `sheet-items-oracle.png` (rev `ae1b4bcc5323`) | sliced 2026-11-19 |
-| · | **Item icons: the first chest's blade** | `PROMPTS-ITEMS.md` | `sheet-items-gift.png` (rev `d78115bcd04c`) | not painted yet |
+| ✓ | **Item icons: the first level's gifts** | `PROMPTS-ITEMS.md` | `sheet-items-gift.png` (rev `b0c4b85f80bb`) | sliced 2026-12-12 |
 | ✓ | **Item icons: the Infernal twins, 1 of 6** | `PROMPTS-ITEMS.md` | `sheet-items-infernal-1.png` (rev `45add20224b2`) | sliced 2026-11-19 |
 | ✓ | **Item icons: the Infernal twins, 2 of 6** | `PROMPTS-ITEMS.md` | `sheet-items-infernal-2.png` (rev `a37ea2015bf2`) | sliced 2026-11-19 |
 | ✓ | **Item icons: the Infernal twins, 3 of 6** | `PROMPTS-ITEMS.md` | `sheet-items-infernal-3.png` (rev `5995051a30a2`) | sliced 2026-11-19 |

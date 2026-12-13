@@ -144,6 +144,8 @@ export interface EnemyDef {
   script?: string
   /** A helper that burns out: it loses a share of its health on a beat and dies when its time is up. */
   fleeting?: Fleeting
+  /** Falls to this many blows, whatever each deals (a blow takes that share of its health; damage over time only nibbles). */
+  blows?: number
   /** A mount's rider (a look in `gfx/rigs/looks`), drawn in its saddle until it leaps off. */
   rider?: string
   /** A branch boss (roadmap #70): guards the end of a side way. It shows a
@@ -265,6 +267,20 @@ const BASE_ENEMIES: readonly EnemyDef[] = [
     id: 'wolfPup', rank: 'weak', rig: 'beast', look: 'pup', scale: 0.6, r: 0.3, h: 0.6,
     hp: 0.23, dmg: 0.5, armor: 0, speed: 5.4, style: 'melee', type: 'physical', range: 1.2, interval: 1.2, windup: 0.3,
     aggro: 9, reward: 0.7, color: '#b4bccb', abilities: []
+  }),
+  // The first level's mini-boss (owner, 2026-12-12; `sim/shaman.ts`): a goblin shaman that jumps out of the tall grass before the
+  // trapdoor. It keeps its distance and throws fireballs, calls two gnomes to its side (one blow fells each), and falls to six
+  // blows itself, whatever they deal. No other place holds it.
+  D({
+    id: 'grassShaman', rank: 'elite', rig: 'humanoid', look: 'grassShaman', scale: 1.02, r: 0.46, h: 1.4,
+    hp: 1.6, dmg: 0.42, armor: 0, speed: 3.2, style: 'magic', type: 'fire', range: 8, interval: 2.3, windup: 0.6,
+    shotFx: 'ember', aggro: 12, keep: 5, reward: 1.6, color: '#ff8a3a', blows: 6,
+    abilities: [{ kind: 'summon', cd: 13, first: 1.6, range: 20, windup: 0.9, recover: 0.5, spawn: 'shamanGnome', count: 2, max: 2 }]
+  }),
+  D({
+    id: 'shamanGnome', rank: 'weak', rig: 'humanoid', look: 'gnome', scale: 0.6, r: 0.3, h: 0.85,
+    hp: 0.3, dmg: 0.22, armor: 0, speed: 4.0, style: 'melee', type: 'physical', range: 1.3, interval: 1.3, windup: 0.35,
+    aggro: 14, reward: 0, color: '#d8604a', abilities: [], blows: 1
   }),
   // The whistle's helpers (#136): small, quick, nearly harmless, and gone in five seconds.
   D({
@@ -983,6 +999,8 @@ export const MINIONS: Readonly<Record<string, MinionDef>> = {
   packWolf: { id: 'packWolf', rig: 'beast', look: 'spiritWolf', scale: 0.85, r: 0.44, h: 0.9, style: 'melee', type: 'physical', range: 1.7, interval: 0.8, speed: 5.4, hp: 0.35, dmg: 0.45, color: '#7fe08a' },
   packBear: { id: 'packBear', rig: 'beast', look: 'spiritBear', scale: 1.3, r: 0.72, h: 1.6, style: 'melee', type: 'physical', range: 2, interval: 1.4, speed: 4.2, hp: 1.1, dmg: 0.7, taunts: true, color: '#d8a860' },
   packHawk: { id: 'packHawk', rig: 'wyvern', look: 'spiritHawk', scale: 0.45, r: 0.35, h: 1.8, style: 'ranged', type: 'pierce', range: 8, interval: 1, speed: 6.5, hp: 0.25, dmg: 0.55, shotFx: 'arrow', color: '#f0d890' },
+  // The first level's stray dog (`sim/dog.ts`): a brown wolf's body, a friend's eyes. It never fights (an `npc`); the numbers are a body's only.
+  strayDog: { id: 'strayDog', rig: 'beast', look: 'dog', scale: 0.74, r: 0.36, h: 0.8, style: 'melee', type: 'physical', range: 1.5, interval: 1, speed: 6.4, hp: 0.3, dmg: 0, color: '#c8905a' },
   // A digger freed from the Hollows' chain gang (#205): small, frail (it cannot be killed, `sim/rebelHurt.ts`) and quick to run.
   rebelGnome: { id: 'rebelGnome', rig: 'humanoid', look: 'rebelGnome', scale: 0.6, r: 0.3, h: 0.85, style: 'melee', type: 'physical', range: 1.3, interval: 1.1, speed: 4.2, hp: REBEL_HP, dmg: REBEL_DMG, color: '#c9a24a' },
   // The Grand Sovereign's champion (#95): a giant of the royal guard.

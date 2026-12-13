@@ -318,6 +318,8 @@ export default {
   level: {
     exitTitle: "Bölgeden ayrılmak mı?",
     exitLead: "Işık seni buradan çıkarır.",
+    exitCage: "Öğretmenler hâlâ kafeste kilitli. Yine de ayrılmak mı?",
+    exitLesson: "Ücretsiz dersin hâlâ seni bekliyor. Yine de ayrılmak mı?",
     mentorLead: "{name} sana {skill} öğretiyor",
     mentorTake: "Al",
     mentorTakeSkill: "{skill} al",
@@ -384,6 +386,7 @@ export default {
     gateKey: 'Gümüş bir anahtar! Kapıyı açıyor olmalı.',
     kingKey: "Goblin Kralı’nın altın anahtarı! Esirlerinin kafesini açıyor.",
     bladeUp: "{item}: +{n} hasar!",
+    hatUp: "{item}: +{n} mana!",
     virtualDex: "Harcanmamış {n} puanın Kral düşene kadar Çeviklik olarak savaşır. İstediğin zaman harca.",
     kingCageLocked: "Kilitli. Anahtar Goblin Kralı’nda.",
     ore: 'Kazıldı: {n} × {ore}',
@@ -480,7 +483,7 @@ export default {
       style: {
         aegis: 'Dimdik dur ve karşılık ver',
         pyro: 'Menzildeki her şeyi yak',
-        soulwarden: 'Düşenlerle birlikte savaş',
+        beastcaller: 'Hayvanlarınla omuz omuza savaş',
         ironmonk: 'Çıplak ellerle vur'
       }
     }
@@ -498,7 +501,7 @@ export default {
   wanted: { title: "Aranıyor" },
   tricks: { pot: "Aşçının kazanı çeteyi iyileştiriyor. Önce aşçıyı sustur!", lever: "Bir kol! Çek, kayalar çetenin üstüne yuvarlansın.", gallery: "Askıdaki sapancılar ulaşılmaz! Onları düşürmek için ip direğini kes." },
   under: {
-    'here': "Burada!", place: "Yeraltı Mahzeni", hop: "Zıpla", hopStop: "Önünde bir fıçı var! Üstünden zıpla!", jump: "Zıpla", dynamite: "Raylarda dinamit var! Zıpla!", goal: { corridor: "Tüneli izle ve mangalları yak.", ride: "Öndeki vagona bin ve Bin düğmesine bas!", cart: "Sıkı tutun! Bir sonraki makasta hattı seçmek için sola ya da sağa yaslan, fıçıların ve boşlukların üzerinden zıpla.", stash: "Kaçakçıların deposu.", thieves: "Hırsızlar! Saklandıkları yeri geri istiyorlar. Onları püskürt!", warden: "Matkap Köstebeği! Matkaplarından kaç, taş kafese düşme ve yerden çıkınca vur.", done: "Çıkış yolu açık." }, ride: "Bin", toast: { drop: "Kafesin zemini çöküyor: ikinci tuzak kapağı!", purse: "Kaçakçıların kesesi: +{gold} altın", out: "Tünel, Sunford'daki demirci dükkânının altından çıkıyor." } },
+    'here': "Burada!", place: "Yeraltı Mahzeni", hop: "Zıpla", hopStop: "Önünde bir fıçı var! Üstünden zıpla!", jump: "Zıpla", dynamite: "Raylarda dinamit var! Zıpla!", goal: { corridor: "Tüneli izle ve mangalları yak.", ride: "Öndeki vagona bin ve Bin düğmesine bas!", cart: "Sıkı tutun! Bir sonraki makasta hattı seçmek için sola ya da sağa yaslan, fıçıların ve boşlukların üzerinden zıpla.", stash: "Kaçakçıların sandıklarını aç ({n}/3).", stashDone: "Depo artık senin. Tüneli izleyip daha derine in.", thieves: "Hırsızlar! Saklandıkları yeri geri istiyorlar. Onları püskürt!", warden: "Matkap Köstebeği! Matkaplarından kaç, taş kafese düşme ve yerden çıkınca vur.", done: "Çıkış yolu açık." }, ride: "Bin", toast: { drop: "Kafesin zemini çöküyor: ikinci tuzak kapağı!", purse: "Kaçakçıların kesesi: +{gold} altın", out: "Tünel, Sunford'daki demirci dükkânının altından çıkıyor." } },
   tusker: { hint: "Tusker’ın hücumunu çürük bir direğe çek!", crash: "Tavan Kral’ın üstüne çöküyor!", throne: "Goblin Kralı’nın tahtı: çalıntı altın yığınının üstünde çalıntı bir araba koltuğu, tepesinde Tusker’ın büyükannesinin kafatası.", throneRuin: "Kıymıklar ve sikkeler: Goblin Kralı’nın tahtından geriye kalan bu." },
   chase: {
     title: "Yolda haydutlar!",
@@ -3257,6 +3260,7 @@ export default {
     rustedShortsword: {
       name: 'Paslı Kısa Kılıç'
     },
+    hedgeMagesHat: { name: "Çit Büyücüsünün Şapkası" },
     sunfordBlade: {
       name: "Sunford Kılıcı"
     },
@@ -6381,12 +6385,11 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Yağmacılar… kuzeye…" } },
       woodsTrader: { hopOn: { 1: "Haydutlar, atla!" }, thanks: { 1: "Hayatımı, arabamı ve katırımı kurtardın! Al, üzerimde olan her şey bu." } },
-      hero: { follow: { 1: "İntikam istiyorsanız, beni takip edin!" }, bags: { 1: "Çantalarıma bakmalıyım. Belki kuşanacak daha iyi bir şey vardır." }, cage: { 1: 'Biri yardım için mi bağırıyor?' }, hunt: { 1: 'O canavarı başka biri de avlıyor.' }, levelUp: { 1: 'Güçlendim!' }, king: { 1: "Goblin Kral burada bir yerlerde saklanıyor olmalı!" }, gnomes: { 1: "Zincirli cüceler mi? Belki bazılarını özgür bırakabilirim." }, introLeave: { 1: "Beni rahat bırak!" }, introHit: { 1: "Aaargh!" } },
+      hero: { follow: { 1: "İntikam istiyorsanız, beni takip edin!" }, bags: { 1: "Çantalarıma bakmalıyım. Belki kuşanacak daha iyi bir şey vardır." }, cage: { 1: 'Biri yardım için mi bağırıyor?' }, dog: { 1: "Sen nereden çıktın?" }, hunt: { 1: 'O canavarı başka biri de avlıyor.' }, levelUp: { 1: 'Güçlendim!' }, king: { 1: "Goblin Kral burada bir yerlerde saklanıyor olmalı!" }, gnomes: { 1: "Zincirli cüceler mi? Belki bazılarını özgür bırakabilirim." }, introLeave: { 1: "Beni rahat bırak!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'İmdat, kimse yok mu!' }, clean: { 1: "Bir çizik bile yok! Gösteriş meraklısı." }, tally: { 1: "Sayım çizgileri. Kervanları sayıyorlarmış." }, crown: { 1: "Bir taç! Demek haydutlar Goblin Kralı'na hizmet ediyor." } },
-      sbMasterSoulwarden: { help: { 1: 'Kaçırıldık!' }, hit: { 1: "Ay! Fıçılara dikkat!" }, trapdoor: { 1: "Bir arabanın altında gizli kapak. Demek bizi böyle yakaladılar." } },
       sbMasterIronmonk: { help: { 1: 'Canavarlar! İmdat!' }, cart: { 1: "Sıkı tutun!" }, hoard: { 1: "Çaldıkları her şey burada, aşağıda son buluyor." } },
       sbMasterAether: { fight: { 1: 'Benimle dövüş, Kâbus!' } },
-      sbMasterBeastcaller: { introHelp: { 1: "Merak etme, köylü, bu canavarı ben yeneceğim!" }, introSure: { 1: "İçin rahat olsun!" } },
+      sbMasterBeastcaller: { introHelp: { 1: "Merak etme, köylü, bu canavarı ben yeneceğim!" }, introSure: { 1: "İçin rahat olsun!" }, help: { 1: 'Kaçırıldık!' }, hit: { 1: "Ay! Fıçılara dikkat!" }, trapdoor: { 1: "Bir arabanın altında gizli kapak. Demek bizi böyle yakaladılar." } },
       sphinx: {
         intro: { '1': "Cevap ver bana küçük şey, yoksa kumuma gömülürsün." },
         riddle: { '1': "Öyleyse bir bilmece. Gösterdiğim yerlere, o sırayla bas." },
@@ -7725,6 +7728,7 @@ export default {
     goblinOverseer: 'Goblin Gözetmeni',
     goblinSlinger: 'Sapancı Goblin',
     goblinShaman: "Goblin Şaman",
+    grassShaman: "Goblin Şaman",
     bombGoblin: "Bombacı Goblin",
     shieldBrute: "Kalkanlı Canavar",
     boreMole: "Matkap Köstebeği",
@@ -7738,6 +7742,7 @@ export default {
     wolfPup: "Kurt yavrusu",
     banditChief: 'Haydut Reisi',
     gnome: 'Cüce',
+    shamanGnome: 'Cüce',
     goblinKing: 'Goblin Kralı',
     treant: 'Ağaç Adam',
     spider: 'Dev Örümcek',

@@ -32,8 +32,17 @@ export const MULE_NOTICE_R = 5
 /** How long its head stays up (s). */
 export const MULE_LOOK_S = 2.6
 
+/**
+ * The mule and its cart are a body three metres long and one and a half wide (`gfx/rigs/creatures.ts` `buildCart`): two cells, end to
+ * end, squared to the grid so the cells are exactly what is drawn (owner, 2026-12-12: the hero walked into the cart and through the
+ * mule; its unit was a 0.6 m circle at its middle). The rig's middle lies this far behind the unit (m, along its facing).
+ */
+export const MULE_LEN_CELLS = 2
+export const MULE_RIG_BACK = 0.075
+
 export interface RoadStoryPlan {
-  mule?: { x: number; z: number; a: number }
+  /** Where the mule's unit stands, its facing (a quarter turn: 0 looks down the map, +Z), and the two cells it and its cart block. */
+  mule?: { x: number; z: number; a: number; cells: number[] }
   /** The signpost by the landing (#277: walked past, the cage's first cry may come though the dummy and the chest wait). */
   sign?: { x: number; z: number }
 }
@@ -243,33 +252,46 @@ export const placeRoadStory = (c: RoadStoryCtx, dresser: Dresser): RoadStoryPlan
   let mule: RoadStoryPlan['mule']
   if (c.gateClearing) {
     const gc = c.gateClearing
-    let best: { x: number; z: number; a: number; s: number } | null = null
     // Room round it, then as far off the road as the clearing goes; a crowded clearing takes a closer spot (a second, looser pass).
+    // Squared to the grid, along the clearing's edge: its two cells are taken through the dresser (nothing is cut off by them).
     for (const [room, road] of [[1.6, 2.2], [1.2, 1.5], [0.9, 1.0]] as const) {
-      if (best) break
-      for (let q = 0; q < 24; q++) {
-        const a = (q / 24) * Math.PI * 2
+      if (mule) break
+      const found: Array<{ i0: number; j0: number; q: number; x: number; z: number; s: number }> = []
+      for (let n = 0; n < 24; n++) {
+        const a = (n / 24) * Math.PI * 2
         for (const f of [0.75, 0.62, 0.88, 0.5, 0.95]) {
-          const x = gc.x + Math.cos(a) * gc.r * f
-          const z = gc.z + Math.sin(a) * gc.r * f
-          // Its body and cart: three cells by two, all open ground.
-          const i = Math.floor(x / CELL)
-          const j = Math.floor(z / CELL)
+          const px = gc.x + Math.cos(a) * gc.r * f
+          const pz = gc.z + Math.sin(a) * gc.r * f
+          // Its facing: the quarter turn nearest the clearing's edge there (0: +Z, 1: +X, 2: −Z, 3: −X).
+          const q = ((Math.round((a + Math.PI / 2) / (Math.PI / 2)) % 4) + 4) % 4
+          const alongZ = q % 2 === 0
+          const i0 = alongZ ? Math.floor(px / CELL) : Math.round(px / CELL) - 1
+          const j0 = alongZ ? Math.round(pz / CELL) - 1 : Math.floor(pz / CELL)
+          // The middle of its two cells.
+          const x = (i0 + (alongZ ? 0.5 : 1)) * CELL
+          const z = (j0 + (alongZ ? 1 : 0.5)) * CELL
+          // Open ground under it and a cell all round (a way past it on every side).
           let ok = true
-          for (let dj = -1; dj <= 1 && ok; dj++) for (let di = -1; di <= 1 && ok; di++) if (!open(i + di, j + dj)) ok = false
+          for (let j = j0 - 1; j <= j0 + (alongZ ? 2 : 1) && ok; j++) for (let i = i0 - 1; i <= i0 + (alongZ ? 1 : 2) && ok; i++) if (!open(i, j)) ok = false
           if (!ok || !clear(x, z, room)) continue
           if (c.gate && Math.hypot(c.gate.x - x, c.gate.z - z) < 5) continue
           const s = Math.min(offRoad(c.toGate, x, z), 6)
           if (s < road) continue
-          if (!best || s > best.s) best = { x, z, a: a + Math.PI / 2, s }
+          if (!found.some(o => o.i0 === i0 && o.j0 === j0 && o.q === q)) found.push({ i0, j0, q, x, z, s })
         }
       }
-    }
-    if (best) {
-      mule = { x: best.x, z: best.z, a: best.a }
-      taken.push({ x: best.x, z: best.z, r: 2.0 })
-      // The sack it is eating from, split open in front of its nose.
-      dresser.lay('grainSack', best.x + Math.sin(best.a) * 1.25, best.z + Math.cos(best.a) * 1.25, best.a + 1)
+      found.sort((p, o) => o.s - p.s)
+      for (const o of found) {
+        const alongZ = o.q % 2 === 0
+        const cells = dresser.hold(o.i0, o.j0, alongZ ? 1 : MULE_LEN_CELLS, alongZ ? MULE_LEN_CELLS : 1, { clear: 0 })
+        if (!cells) continue
+        const fa = o.q * (Math.PI / 2)
+        mule = { x: o.x + Math.sin(fa) * MULE_RIG_BACK, z: o.z + Math.cos(fa) * MULE_RIG_BACK, a: fa, cells }
+        taken.push({ x: o.x, z: o.z, r: 2.2 })
+        // The sack it is eating from, split open in front of its nose.
+        dresser.lay('grainSack', o.x + Math.sin(fa) * 1.95, o.z + Math.cos(fa) * 1.95, fa + 1)
+        break
+      }
     }
   }
   return { ...(mule ? { mule } : {}), ...(sign ? { sign } : {}) }

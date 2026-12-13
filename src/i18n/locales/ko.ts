@@ -318,6 +318,8 @@ export default {
   level: {
     exitTitle: "이 지역을 떠날까요?",
     exitLead: "빛이 당신을 이곳에서 데려갑니다.",
+    exitCage: "스승들이 아직 우리에 갇혀 있습니다. 그래도 떠날까요?",
+    exitLesson: "무료 수업이 아직 남아 있습니다. 그래도 떠날까요?",
     mentorLead: "{name}이(가) {skill}을(를) 가르쳐 줘",
     mentorTake: "받기",
     mentorTakeSkill: "{skill} 받기",
@@ -384,6 +386,7 @@ export default {
     gateKey: '은열쇠다! 분명 문을 여는 열쇠일 거야.',
     kingKey: "고블린 왕의 황금 열쇠! 그가 가둔 포로들의 우리를 여는 열쇠다.",
     bladeUp: "{item}: 피해 +{n}!",
+    hatUp: "{item}: 마나 +{n}!",
     virtualDex: "쓰지 않은 {n}포인트는 왕이 쓰러질 때까지 민첩으로 싸워. 언제든 분배할 수 있어.",
     kingCageLocked: "잠겨 있다. 열쇠는 고블린 왕이 가지고 있다.",
     ore: '채굴: {n} × {ore}',
@@ -480,7 +483,7 @@ export default {
       style: {
         aegis: '버티며 반격하기',
         pyro: '닿는 모든 것을 불태우기',
-        soulwarden: '쓰러진 자들과 함께 싸우기',
+        beastcaller: '야수들과 함께 싸우기',
         ironmonk: '맨손으로 가격하기'
       }
     }
@@ -498,7 +501,7 @@ export default {
   wanted: { title: "현상 수배" },
   tricks: { pot: "요리사의 솥이 무리를 치유한다. 먼저 요리사를 조용히 시켜라!", lever: "레버다! 당기면 바위가 무리 위로 굴러간다.", gallery: "비계 위의 투석병은 닿지 않는다! 밧줄 기둥을 끊어 떨어뜨려라." },
   under: {
-    'here': "여기다!", place: "지하 묘실", hop: "점프", hopStop: "앞에 통이 있어요! 뛰어넘으세요!", jump: "점프", dynamite: "선로에 다이너마이트! 점프해!", goal: { corridor: "터널을 따라가며 화로에 불을 붙여라.", ride: "맨 앞 수레에 올라타 «탑승»을 눌러라!", cart: "꽉 잡아라! 좌우로 기울여 다음 분기점에서 선로를 고르고, 통과 선로의 틈은 뛰어넘어라.", stash: "밀수업자의 은신처.", thieves: "도둑이다! 숨겨둔 보물을 되찾으러 왔다. 물리쳐라!", warden: "드릴 두더지다! 드릴을 피하고, 돌 우리에 갇히지 말고, 땅에서 올라올 때 공격하라.", done: "출구가 열렸다." }, ride: "탑승", toast: { drop: "우리 바닥이 꺼진다: 두 번째 함정 문이다!", purse: "밀수업자의 주머니: +{gold} 골드", out: "터널은 선퍼드의 대장간 아래로 이어진다." } },
+    'here': "여기다!", place: "지하 묘실", hop: "점프", hopStop: "앞에 통이 있어요! 뛰어넘으세요!", jump: "점프", dynamite: "선로에 다이너마이트! 점프해!", goal: { corridor: "터널을 따라가며 화로에 불을 붙여라.", ride: "맨 앞 수레에 올라타 «탑승»을 눌러라!", cart: "꽉 잡아라! 좌우로 기울여 다음 분기점에서 선로를 고르고, 통과 선로의 틈은 뛰어넘어라.", stash: "밀수업자의 상자를 열어라 ({n}/3).", stashDone: "은신처는 이제 네 것이다. 터널을 따라 더 깊이 들어가라.", thieves: "도둑이다! 숨겨둔 보물을 되찾으러 왔다. 물리쳐라!", warden: "드릴 두더지다! 드릴을 피하고, 돌 우리에 갇히지 말고, 땅에서 올라올 때 공격하라.", done: "출구가 열렸다." }, ride: "탑승", toast: { drop: "우리 바닥이 꺼진다: 두 번째 함정 문이다!", purse: "밀수업자의 주머니: +{gold} 골드", out: "터널은 선퍼드의 대장간 아래로 이어진다." } },
   tusker: { hint: "터스커의 돌진을 썩은 기둥으로 유인하라!", crash: "천장이 왕 위로 무너진다!", throne: "고블린 왕의 왕좌: 훔친 금 더미 위에 얹은 훔친 수레 의자, 꼭대기엔 터스커 할머니의 두개골.", throneRuin: "나뭇조각과 동전: 고블린 왕의 왕좌에서 남은 전부." },
   chase: {
     title: "길 위의 산적!",
@@ -3257,6 +3260,7 @@ export default {
     rustedShortsword: {
       name: '녹슨 숏소드'
     },
+    hedgeMagesHat: { name: "울타리 마법사의 모자" },
     sunfordBlade: {
       name: "선포드의 검"
     },
@@ -6381,12 +6385,11 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "약탈자들이… 북쪽…" } },
       woodsTrader: { hopOn: { 1: "산적이다, 올라타!" }, thanks: { 1: "내 목숨도, 마차도, 노새도 구해 줬구나! 자, 지금 가진 건 이게 전부야." } },
-      hero: { follow: { 1: "복수하고 싶다면 나를 따라와!" }, bags: { 1: "가방을 확인해 봐야겠어. 더 좋은 장비가 있을지도 몰라." }, cage: { 1: '누가 도와달라고 소리치고 있나?' }, hunt: { 1: '저 짐승을 쫓는 사람이 또 있구나.' }, levelUp: { 1: '더 강해졌어!' }, king: { 1: "고블린 왕이 이 근처 어딘가에 숨어 있을 거야!" }, gnomes: { 1: "사슬에 묶인 노움들? 몇은 풀어 줄 수 있을지도 몰라." }, introLeave: { 1: "날 내버려 둬!" }, introHit: { 1: "으아악!" } },
+      hero: { follow: { 1: "복수하고 싶다면 나를 따라와!" }, bags: { 1: "가방을 확인해 봐야겠어. 더 좋은 장비가 있을지도 몰라." }, cage: { 1: '누가 도와달라고 소리치고 있나?' }, dog: { 1: "넌 어디서 왔니?" }, hunt: { 1: '저 짐승을 쫓는 사람이 또 있구나.' }, levelUp: { 1: '더 강해졌어!' }, king: { 1: "고블린 왕이 이 근처 어딘가에 숨어 있을 거야!" }, gnomes: { 1: "사슬에 묶인 노움들? 몇은 풀어 줄 수 있을지도 몰라." }, introLeave: { 1: "날 내버려 둬!" }, introHit: { 1: "으아악!" } },
       trainerPyro: { help: { 1: '도와주세요, 아무나!' }, clean: { 1: "흠집 하나 없네! 잘난 척하기는." }, tally: { 1: "숫자를 센 표시야. 캐러밴을 세고 있었던 거야." }, crown: { 1: "왕관이야! 산적들은 고블린 왕의 부하였던 거야." } },
-      sbMasterSoulwarden: { help: { 1: '우리는 납치당했어요!' }, hit: { 1: "아야! 통을 조심해!" }, trapdoor: { 1: "마차 밑에 함정 문이라니. 그렇게 우리를 잡은 거군요." } },
       sbMasterIronmonk: { help: { 1: '괴물이에요! 도와줘요!' }, cart: { 1: "꽉 잡아!" }, hoard: { 1: "놈들이 훔친 건 전부 이 아래로 모인다." } },
       sbMasterAether: { fight: { 1: '덤벼라, 나이트메어!' } },
-      sbMasterBeastcaller: { introHelp: { 1: "걱정 마라, 농부여, 이 괴물은 내가 처치하마!" }, introSure: { 1: "안심해라!" } },
+      sbMasterBeastcaller: { introHelp: { 1: "걱정 마라, 농부여, 이 괴물은 내가 처치하마!" }, introSure: { 1: "안심해라!" }, help: { 1: '우리는 납치당했다!' }, hit: { 1: "아야! 통을 조심해!" }, trapdoor: { 1: "마차 밑에 함정 문이라니. 그렇게 우리를 잡은 거군." } },
       sphinx: {
         intro: { '1': "대답하거라, 작은 것아. 아니면 내 모래에 묻히리라." },
         riddle: { '1': "그럼 수수께끼다. 내가 보여 주는 곳을, 그 순서대로 밟아라." },
@@ -7725,6 +7728,7 @@ export default {
     goblinOverseer: '고블린 감독관',
     goblinSlinger: '고블린 투석꾼',
     goblinShaman: "고블린 주술사",
+    grassShaman: "고블린 주술사",
     bombGoblin: "폭탄 고블린",
     shieldBrute: "방패 투사",
     boreMole: "드릴 두더지",
@@ -7738,6 +7742,7 @@ export default {
     wolfPup: "새끼 늑대",
     banditChief: '도적 두목',
     gnome: '노움',
+    shamanGnome: '노움',
     goblinKing: '고블린 왕',
     treant: '트렌트',
     spider: '거대 거미',

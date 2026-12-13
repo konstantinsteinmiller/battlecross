@@ -34,7 +34,7 @@ export const VOICES = [
   ['Lily', 'pFZP5JQG7iQjIQuC4Bku', 'velvety, mature woman'],
   ['Rachel', '21m00Tcm4TlvDq8ikWAM', 'calm, steady woman']
 ]
-const LINES = ['dlg.bark.hero.cage.1', 'dlg.bark.trainerPyro.help.1', 'dlg.bark.sbMasterSoulwarden.help.1', 'dlg.bark.sbMasterIronmonk.help.1']
+const LINES = ['dlg.bark.hero.cage.1', 'dlg.bark.trainerPyro.help.1', 'dlg.bark.sbMasterBeastcaller.help.1', 'dlg.bark.sbMasterIronmonk.help.1']
 const out = join(ROOT, 'reports', 'vo-help', 'el')
 for (const lang of ['en', 'de']) {
   for (const [name, id] of VOICES) {

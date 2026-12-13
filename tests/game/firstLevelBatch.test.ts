@@ -16,16 +16,20 @@ import { townNpcs } from '@/game/data/zones'
  */
 
 describe('the first level\'s numbered step rows', () => {
-  it('run 01 … 16 without a gap or a repeat, the rush first and the way out last', () => {
+  it('run 01 … 20 without a gap or a repeat, the dummy first and the way out last', () => {
     const rows = Object.values(FIRST_LEVEL_BEATS)
     const nums = rows.map(r => Number(r.slice(0, 2))).sort((a, b) => a - b)
     expect(nums).toEqual(Array.from({ length: rows.length }, (_, i) => i + 1))
     expect(new Set(rows).size).toBe(rows.length)
-    expect(FIRST_LEVEL_BEATS.opening).toBe('01-opening')
-    expect(FIRST_LEVEL_BEATS.pack1).toBe('02-pack1')
+    expect(rows.length).toBe(20)
+    expect(FIRST_LEVEL_BEATS.dummy).toBe('01-dummy')
+    expect(FIRST_LEVEL_BEATS.pack1).toBe('06-pack1')
+    // (Gone with the owner's notes of 2026-12-12: the opening on the cage and the chest thief.)
+    expect(FIRST_LEVEL_BEATS.opening).toBeUndefined()
+    expect(FIRST_LEVEL_BEATS.thief).toBeUndefined()
     expect(FIRST_LEVEL_BEATS.out).toBe(`${String(rows.length).padStart(2, '0')}-out`)
     // In the order a player meets them.
-    const order = ['opening', 'pack1', 'thief', 'chest', 'dummy', 'lesson-dodge', 'raiders', 'nettle', 'strafe', 'wolves', 'key', 'chief', 'cage', 'won', 'learn', 'out']
+    const order = ['dummy', 'chest', 'guard', 'dog', 'cagepan', 'pack1', 'nettle', 'shaman', 'lesson-dodge', 'raiders', 'archer', 'strafe', 'wolves', 'hat', 'key', 'chief', 'cage', 'won', 'learn', 'out']
     expect(order.map(b => FIRST_LEVEL_BEATS[b])).toEqual([...rows].sort())
   })
 })

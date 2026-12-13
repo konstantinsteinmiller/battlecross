@@ -318,6 +318,8 @@ export default {
   level: {
     exitTitle: "离开这片区域？",
     exitLead: "这道光会带你离开这里。",
+    exitCage: "导师们还被关在笼子里。仍然要离开吗？",
+    exitLesson: "你的免费课程还在等着你。仍然要离开吗？",
     mentorLead: "{name}教你{skill}",
     mentorTake: "收下",
     mentorTakeSkill: "领取{skill}",
@@ -384,6 +386,7 @@ export default {
     gateKey: '银钥匙！它一定能打开大门。',
     kingKey: "哥布林王的金钥匙！它能打开关押俘虏的笼子。",
     bladeUp: "{item}：伤害 +{n}！",
+    hatUp: "{item}：法力 +{n}！",
     virtualDex: "你未分配的 {n} 点在国王倒下前会化为敏捷参战。随时都能分配。",
     kingCageLocked: "锁着。钥匙在哥布林王身上。",
     ore: '采到：{n} × {ore}',
@@ -480,7 +483,7 @@ export default {
       style: {
         aegis: '稳守反击',
         pyro: '焚尽一切',
-        soulwarden: '与亡者并肩作战',
+        beastcaller: '与野兽并肩作战',
         ironmonk: '徒手出击'
       }
     }
@@ -498,7 +501,7 @@ export default {
   wanted: { title: "通缉" },
   tricks: { pot: "厨子的汤锅会给整群怪物疗伤。先让厨子闭嘴！", lever: "有个拉杆！拉下去，让巨石滚向怪群。", gallery: "弹弓手站在脚手架上，够不着！砍断绳柱就能让他们摔下来。" },
   under: {
-    'here': "在这儿！", place: "地下墓室", hop: "跳跃", hopStop: "前方有木桶！跳过去！", jump: "跳跃", dynamite: "铁轨上有炸药！快跳！", goal: { corridor: "沿着隧道前进，点燃火盆。", ride: "爬上最前面的矿车并按下“乘坐”！", cart: "抓紧了！向左或向右倾身，在下一个道岔选择轨道，并跳过木桶和缺口。", stash: "走私客的藏宝室。", thieves: "盗贼来了！他们想夺回藏宝。击退他们！", warden: "钻头鼹鼠！躲开它的钻头，别被困进石笼，趁它钻出地面时攻击。", done: "出路已开启。" }, ride: "乘坐", toast: { drop: "笼子的地板塌了：第二道活板门！", purse: "走私客的钱袋：+{gold} 金币", out: "隧道在桑福德的铁匠铺下方出口。" } },
+    'here': "在这儿！", place: "地下墓室", hop: "跳跃", hopStop: "前方有木桶！跳过去！", jump: "跳跃", dynamite: "铁轨上有炸药！快跳！", goal: { corridor: "沿着隧道前进，点燃火盆。", ride: "爬上最前面的矿车并按下“乘坐”！", cart: "抓紧了！向左或向右倾身，在下一个道岔选择轨道，并跳过木桶和缺口。", stash: "打开走私客的宝箱（{n}/3）。", stashDone: "藏宝室归你了。沿着隧道继续深入。", thieves: "盗贼来了！他们想夺回藏宝。击退他们！", warden: "钻头鼹鼠！躲开它的钻头，别被困进石笼，趁它钻出地面时攻击。", done: "出路已开启。" }, ride: "乘坐", toast: { drop: "笼子的地板塌了：第二道活板门！", purse: "走私客的钱袋：+{gold} 金币", out: "隧道在桑福德的铁匠铺下方出口。" } },
   tusker: { hint: "引诱塔斯克的冲撞撞上腐朽的柱子！", crash: "屋顶砸在国王身上！", throne: "哥布林王的王座：偷来的金币堆上摆着偷来的车座，顶上还供着塔斯克奶奶的头骨。", throneRuin: "木屑和金币：哥布林王的王座就剩这些了。" },
   chase: {
     title: "路上有强盗！",
@@ -3257,6 +3260,7 @@ export default {
     rustedShortsword: {
       name: '生锈的短剑'
     },
+    hedgeMagesHat: { name: "篱笆术士之帽" },
     sunfordBlade: {
       name: "桑福德之刃"
     },
@@ -6381,12 +6385,11 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "强盗……往北……" } },
       woodsTrader: { hopOn: { 1: "有强盗，快上车！" }, thanks: { 1: "你救了我的命、我的马车和我的骡子！拿着，这是我身上所有的钱。" } },
-      hero: { follow: { 1: "想报仇的话，就跟我来！" }, bags: { 1: "我该看看我的背包了。也许有更好的装备可以换上。" }, cage: { 1: '有人在喊救命吗？' }, hunt: { 1: '还有别人在猎那头野兽。' }, levelUp: { 1: '我变强了！' }, king: { 1: "哥布林国王一定就藏在这附近的某处！" }, gnomes: { 1: "被锁链锁住的地精？也许我能救出几个。" }, introLeave: { 1: "别烦我！" }, introHit: { 1: "啊啊啊！" } },
+      hero: { follow: { 1: "想报仇的话，就跟我来！" }, bags: { 1: "我该看看我的背包了。也许有更好的装备可以换上。" }, cage: { 1: '有人在喊救命吗？' }, dog: { 1: "你是从哪里来的？" }, hunt: { 1: '还有别人在猎那头野兽。' }, levelUp: { 1: '我变强了！' }, king: { 1: "哥布林国王一定就藏在这附近的某处！" }, gnomes: { 1: "被锁链锁住的地精？也许我能救出几个。" }, introLeave: { 1: "别烦我！" }, introHit: { 1: "啊啊啊！" } },
       trainerPyro: { help: { 1: '救命，有人吗！' }, clean: { 1: "一点擦伤都没有！爱出风头。" }, tally: { 1: "计数的划痕。他们一直在数商队。" }, crown: { 1: "一顶王冠！原来盗贼听命于哥布林王。" } },
-      sbMasterSoulwarden: { help: { 1: '我们被绑架了！' }, hit: { 1: "哎哟！小心木桶！" }, trapdoor: { 1: "马车底下有道活板门。原来他们就是这样抓住我们的。" } },
       sbMasterIronmonk: { help: { 1: '有怪物！救命！' }, cart: { 1: "抓紧了！" }, hoard: { 1: "他们偷来的东西，最后全都运到这下面。" } },
       sbMasterAether: { fight: { 1: '来战吧，梦魇！' } },
-      sbMasterBeastcaller: { introHelp: { 1: "别担心，农夫，我会打败这只怪物！" }, introSure: { 1: "放心吧！" } },
+      sbMasterBeastcaller: { introHelp: { 1: "别担心，农夫，我会打败这只怪物！" }, introSure: { 1: "放心吧！" }, help: { 1: '我们被绑架了！' }, hit: { 1: "哎哟！小心木桶！" }, trapdoor: { 1: "马车底下有道活板门。原来他们就是这样抓住我们的。" } },
       sphinx: {
         intro: { '1': "回答我，小家伙，否则就被我的沙子掩埋。" },
         riddle: { '1': "那就出个谜题。按我指示的顺序，踩上去。" },
@@ -7725,6 +7728,7 @@ export default {
     goblinOverseer: '哥布林监工',
     goblinSlinger: '哥布林投石手',
     goblinShaman: "哥布林萨满",
+    grassShaman: "哥布林萨满",
     bombGoblin: "炸弹哥布林",
     shieldBrute: "盾牌蛮汉",
     boreMole: "钻头鼹鼠",
@@ -7738,6 +7742,7 @@ export default {
     wolfPup: "幼狼",
     banditChief: '强盗头目',
     gnome: '地精',
+    shamanGnome: '地精',
     goblinKing: '哥布林王',
     treant: '树人',
     spider: '巨型蜘蛛',

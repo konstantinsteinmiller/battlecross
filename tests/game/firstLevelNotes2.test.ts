@@ -11,7 +11,7 @@ import { startAttrs } from '@/game/data/attributes'
 import { armMentor, mentorBeside, mentorUnit, stepMentor } from '@/game/coach/mentor'
 import { CAMP_GIFT_TIP, lesson, profile, skillCost, skillFullCost } from '@/game/state/profile'
 import { campCards, campCardsCost } from '@/game/coach/campLesson'
-import { SkyDrake } from '@/game/gfx/skyDrake'
+import { SkyDrake, WOLF_BURN_S, burnLeft } from '@/game/gfx/skyDrake'
 import type { Vfx } from '@/game/gfx/vfx'
 
 /**
@@ -22,14 +22,14 @@ import type { Vfx } from '@/game/gfx/vfx'
 const DT = 1 / 30
 
 describe('the drake: a shadow passing over, nothing more', () => {
-  const vfx = { orb: () => {}, burst: () => {}, flames: () => {} } as unknown as Vfx
+  const vfx = { fireJet: () => {}, fireBloom: () => {}, flames: () => {} } as unknown as Vfx
   const shadowOf = (root: Group): Group => root.children[0] as Group
 
   it('is not in the picture until it comes by, then glides over and is gone; the tree it struck burns', () => {
     const root = new Group()
     const said: string[] = []
     const fired: string[] = []
-    const fx = { ...vfx, orb: () => { fired.push('orb') }, burst: () => {}, flames: () => { fired.push('flame') } } as unknown as Vfx
+    const fx = { ...vfx, fireJet: () => { fired.push('jet') }, flames: () => { fired.push('flame') } } as unknown as Vfx
     const sky = new SkyDrake(root, fx, w => said.push(w))
     const g = shadowOf(root)
     expect(g.visible).toBe(false)
@@ -59,6 +59,7 @@ describe('the drake: a shadow passing over, nothing more', () => {
     expect(said).toContain('roar')
     expect(said).toContain('breath')
     for (let i = 0; i < 60; i++) sky.update(DT)
+    expect(fired).toContain('jet')
     expect(fired).toContain('flame')
   })
 
@@ -70,6 +71,28 @@ describe('the drake: a shadow passing over, nothing more', () => {
     let t = 0
     while (hit.length < 3 && t < 4.6) { sky.update(DT); t += DT }
     expect(hit.sort()).toEqual([1, 2, 3])
+  })
+
+  it('the fire on the wolves gets smaller all the way and is out five seconds on (owner, 2026-12-12)', () => {
+    const root = new Group()
+    const ks: number[] = []
+    const fx = { ...vfx, flames: (_x: number, _z: number, _r: number, k: number) => { ks.push(k) } } as unknown as Vfx
+    const sky = new SkyDrake(root, fx, () => {})
+    sky.strafe([{ id: 1, x: 0, z: 0 }], { x: 1, z: 0.18 }, () => {})
+    let t = 0
+    while (!ks.length && t < 5) { sky.update(DT); t += DT }
+    expect(ks.length).toBeGreaterThan(0)
+    const t0 = t
+    while (t < t0 + WOLF_BURN_S + 1) { sky.update(DT); t += DT }
+    // It only ever shrinks, from full to nothing.
+    expect(ks[0]).toBeGreaterThan(0.95)
+    for (let q = 1; q < ks.length; q++) expect(ks[q]!).toBeLessThanOrEqual(ks[q - 1]!)
+    expect(ks[ks.length - 1]).toBeLessThan(0.05)
+    expect(burnLeft(2.5, WOLF_BURN_S)).toBeCloseTo(0.5, 5)
+    // And it is out: no more flames after its five seconds.
+    const n = ks.length
+    for (let q = 0; q < 60; q++) sky.update(DT)
+    expect(ks.length).toBe(n)
   })
 
   it('the farewell passes up the screen over the cage', () => {

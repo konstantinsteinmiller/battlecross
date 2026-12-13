@@ -49,7 +49,7 @@ export const KING_APART = 12
 
 export const hintCells = (k: number): number[] => [k - 1, k, k + 1]
 
-export type ChestRole = 'finale' | 'secret' | 'puzzle' | 'champion' | 'guard' | 'cave' | 'lagoon' | 'nook' | 'tutorial' | 'ledge'
+export type ChestRole = 'finale' | 'secret' | 'puzzle' | 'champion' | 'guard' | 'cave' | 'lagoon' | 'nook' | 'tutorial' | 'ledge' | 'den'
   /** At the far end of a loop way, guarded by its pack (roadmap #70). */
   | 'bypass'
   /** Behind a branch boss, at the dead end of its way (roadmap #70). */
@@ -119,6 +119,8 @@ export interface OptionalPackPlan {
   branch?: number
   /** A stretch's small pack between two camps (`stretches.ts`). */
   snack?: boolean
+  /** It stands its post and never moves from it (the first level's archer behind the cart). */
+  post?: boolean
 }
 
 export interface CavePlan {
@@ -242,6 +244,9 @@ export interface Features {
   puzzle: PuzzlePlan | null
   /** The first visit: where its rune stone would stand (#273: there is no puzzle any more; the shadowstep dummy and Brann's rock still go by it). */
   stoneSpot?: { x: number; z: number }
+  /** The stretched first level: where the training dummy stands, a few steps up and to the right of the landing (the first chest is up
+   *  and to the left of it: dummy, chest, the dying guard, the corridor are one walk north). */
+  firstDummy?: { x: number; z: number }
   doors: DoorPlan[]
   optionalPacks: OptionalPackPlan[]
   caves: CavePlan[]
@@ -284,9 +289,11 @@ export interface FeatureCtx {
   /** The side lobe the secret pocket already took. */
   secretSlot: { k: number; side: number } | null
   tutorial: boolean
-  /** The stretched first level (owner's batch of 2026-12-05): the goblin rush meets the hero at the landing, and the first chest
-   *  stands in the second clearing, by the road in, before the training dummy. */
-  rushFirst?: boolean
+  /** The stretched first level (owner, 2026-12-12): the landing holds the training dummy and, up and to the left of it, the first
+   *  chest (`firstDummy`); the carved stone and its three plates stand off the first fight's clearing again, on the right. */
+  stretched?: boolean
+  /** …and the clearing (its index) of the wolves' den, where its golden chest stands. */
+  den?: number
   /** Only the finale's and the secret's chest: the plain chain of clearings
    *  (the yardstick the features' cost and reward are measured against). */
   bare: boolean
@@ -467,9 +474,9 @@ export const addFeatures = (c: FeatureCtx): Features => {
   const ANGLES = [0, 0.32, -0.32, 0.62, -0.62, 0.95, -0.95]
   /** A free pocket of radius `rr` off a clearing kLo..kHi, `gap` cells out
    *  from its edge, with `margin` cells of untouched rock all round it. */
-  const site = (kLo: number, kHi: number, rr: number, gap: number, margin = 1): Site | null => {
+  const site = (kLo: number, kHi: number, rr: number, gap: number, margin = 1, only = 0): Site | null => {
     const slots: Array<[number, number]> = []
-    for (let k = kLo; k <= kHi; k++) for (const side of [-1, 1]) if (!used.has(k + ':' + side)) slots.push([k, side])
+    for (let k = kLo; k <= kHi; k++) for (const side of [-1, 1]) if (!used.has(k + ':' + side) && (!only || side === only)) slots.push([k, side])
     for (let q = slots.length - 1; q > 0; q--) {
       const p = Math.floor(rng() * (q + 1))
       const t = slots[q]!
@@ -878,18 +885,40 @@ export const addFeatures = (c: FeatureCtx): Features => {
     // No rune puzzle here any more (#273: nearly everybody walked past it). Its place is still found, as the three-plate puzzle off
     // the first fight's clearing (#136) was, and then let go (an attempt that answers false takes everything back): the dice roll
     // as they did, so the rest of the level is laid as before, and the place is kept for what stood by the stone.
-    let stone: { x: number; z: number } | null = null
-    for (let t = 0; t < 40 && !stone; t++) attempt(() => { if (puzzle(3, 1, 1)) stone = out.puzzle!.hint; return false })
-    if (stone) out.stoneSpot = stone
-    if (c.rushFirst && cs.length > 2) {
-      // The second clearing: a little in from the road that comes up from the landing, to one side, so it is the first thing the
-      // hero walks up to there (the dummy stands further up, `placeDummy`).
-      const s = cs[1]!
-      const lean = cs[2]!.i >= s.i ? -1 : 1
-      for (const [di, dj] of [[lean * 2, 1], [-lean * 2, 1], [lean * 3, 2], [-lean * 3, 2], [lean * 2, 2], [-lean * 2, 2], [lean * 3, 0], [-lean * 3, 0]] as const) {
-        if (attempt(() => addChest(s.i + di, s.j + dj, 'wood', 'tutorial', s.i, s.j + 2))) break
+    if (c.stretched && cs.length > 2) {
+      // The stretched first level keeps the puzzle (owner, 2026-12-12: "almost nobody solves it, but it was good environmental
+      // design"): the carved stone and its three plates off the first fight's clearing, its pocket on the right of the road.
+      let laid = false
+      for (let t = 0; t < 40 && !laid; t++) laid = puzzle(3, 1, 1, 1)
+      for (let t = 0; t < 20 && !laid; t++) laid = puzzle(3, 1, 1)
+      // The landing: the training dummy a few steps up and to the right of the hero, the first chest up and to the left of the dummy
+      // (north-west of it), so the two and the dying guard beyond them are one walk north.
+      const s = cs[0]!
+      const open3 = (i: number, j: number): boolean => {
+        for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { const k = (j + dj) * w + i + di; if (!inside(i + di, j + dj) || solid[k] || kind[k] !== K_GROUND || claimed[k] || sealed[k]) return false }
+        return true
       }
-      return out
+      found: for (const [di, dj] of [[2, -2], [2, -1], [1, -2], [3, -1], [3, -2], [2, 0], [1, -1]] as const) {
+        if (!open3(s.i + di, s.j + dj)) continue
+        for (const [ci, cj] of [[-2, -2], [-3, -1], [-2, -1], [-3, -2], [-1, -2], [-2, -3], [-4, -1]] as const) {
+          // (The hero opens it from below, from the dummy's side.)
+          if (!attempt(() => addChest(s.i + di + ci, s.j + dj + cj, 'wood', 'tutorial', s.i + di, s.j + dj))) continue
+          out.firstDummy = { x: cx(s.i + di), z: cx(s.j + dj) }
+          break found
+        }
+      }
+      // The wolves' den: a golden chest at its far side, a reward half-way up the road (owner, 2026-12-12: its hat, `FIRST_HAT`).
+      const den = cs[c.den ?? -1]
+      if (den) {
+        for (const [di, dj] of [[2, -3], [-2, -3], [3, -2], [-3, -2], [1, -3], [-1, -3], [3, -1], [-3, -1], [2, -2], [-2, -2]] as const) {
+          if (attempt(() => addChest(den.i + di, den.j + dj, 'gold', 'den', den.i, den.j))) break
+        }
+      }
+      if (out.firstDummy) return out
+    } else {
+      let stone: { x: number; z: number } | null = null
+      for (let t = 0; t < 40 && !stone; t++) attempt(() => { if (puzzle(3, 1, 1)) stone = out.puzzle!.hint; return false })
+      if (stone) out.stoneSpot = stone
     }
     const s = cs[0]!
     const lean = cs[1]!.i >= s.i ? -1 : 1
@@ -1244,10 +1273,11 @@ export const addFeatures = (c: FeatureCtx): Features => {
   })
 
   // `count`/`kHi`/`kLo` are given by the tutorial (3 plates, the first fight's clearing only).
-  function puzzle(count: number = f.plates, kHi: number = midHi, kLo = 0): boolean { return attempt(() => {
+  // `only`: the side of the road its pocket lies on (1 the right, -1 the left; 0 either).
+  function puzzle(count: number = f.plates, kHi: number = midHi, kLo = 0, only = 0): boolean { return attempt(() => {
     if (!count || out.puzzle) return false
     const rr = 1.9
-    const s = site(kLo, kHi, rr, 2.4)
+    const s = site(kLo, kHi, rr, 2.4, 1, only)
     if (!s) return false
     const from = cs[s.k]!
     const id = out.doors.length

@@ -1,4 +1,5 @@
 import { MENTOR_NPC } from '../data/mentor'
+import { foundFlag } from '../data/zones'
 import type { ClassId } from '../data/skills'
 import { face, setGoal, stop, walk } from './actors'
 import { nearestOpen } from './grid'
@@ -18,7 +19,7 @@ import type { Sim } from './world'
  *
  * The first visit's boss floor holds a small encampment, so the player stumbles
  * on it DURING the fight: a big cage with three of Sunford's teachers in it (the
- * Aegis knight, the pyromancer and the Soul Warden) to the RIGHT of where the
+ * Aegis knight, the pyromancer and the beast caller) to the RIGHT of where the
  * boss stands, the broken-down caravan to its LEFT, the camp fire a little
  * BELOW it, and a track of fallen wheels and splinters leading from below the
  * floor to the caravan. The finale's chest stays where it was. They are the very
@@ -50,10 +51,17 @@ export const CAMP_TEACHERS: ReadonlyArray<{ npc: string; look: string; cls: Clas
   { npc: 'trainerPyro', look: 'trainerPyro', cls: 'pyro', teaches: true },
   // The hero already has his school's first skill (the knight's): he thanks the hero and steps aside, like the road teacher at the fire (#186).
   { npc: 'trainerAegis', look: 'trainerAegis', cls: 'aegis', teaches: false },
-  { npc: 'sbMasterSoulwarden', look: 'sbMasterSoulwarden', cls: 'soulwarden', teaches: true },
+  // The beast caller of the intro's film (owner, 2026-12-12: he stands where the Soul Warden stood, so the first build choice offers Call Wolf
+  // and the cage ties back to the stranger who fought the drake).
+  { npc: 'sbMasterBeastcaller', look: 'sbMasterBeastcaller', cls: 'beastcaller', teaches: true },
   { npc: 'sbMasterIronmonk', look: 'sbMasterIronmonk', cls: 'ironmonk', teaches: true }
 ]
 /** The camp's teachers who give lessons (the knight is not one). */
+/** What opening the cage sets in the save, at once: the beast caller's class is found, as the Goblin King's cage finds the
+ *  Frostwarden's (`kingCage.ts`). The man the hero let out teaches him in town without asking for his test first (his lessons
+ *  there hang on this flag: `data/dialogs/silverbridge.ts`). */
+export const CAMP_CAGE_FLAGS: readonly string[] = [foundFlag('beastcaller')]
+
 export const CAMP_LESSONS: ReadonlyArray<(typeof CAMP_TEACHERS)[number]> = CAMP_TEACHERS.filter(t => t.teaches)
 /** The knight's thanks, said once as the cage opens (a bark with its recording). */
 export const CAMP_THANKS = 'dlg.bark.trainerAegis.freed.1'
@@ -308,7 +316,7 @@ export interface CampState {
 export const HELP_MONOLOG = 'dlg.bark.hero.cage.1'
 export const HELP_CALLS: ReadonlyArray<{ npc: string; key: string }> = [
   { npc: 'trainerPyro', key: 'dlg.bark.trainerPyro.help.1' },
-  { npc: 'sbMasterSoulwarden', key: 'dlg.bark.sbMasterSoulwarden.help.1' },
+  { npc: 'sbMasterBeastcaller', key: 'dlg.bark.sbMasterBeastcaller.help.1' },
   { npc: 'sbMasterIronmonk', key: 'dlg.bark.sbMasterIronmonk.help.1' }
 ]
 /**
@@ -398,8 +406,10 @@ export const pastSign = (sim: Sim, x0: number, z0: number): boolean => {
 }
 
 /**
- * The stretched first level (owner's batch of 2026-12-05): the cage's cries begin as the hero walks into the trapdoor's clearing, where
- * the view cuts to the cage to show there is somebody to save (`armCageCall`, from the scene); not earlier, by the chest or the dummy.
+ * The stretched first level: the cage's cries do not begin by themselves. Since the owner's rework of 2026-12-12 the stray dog brings
+ * them (`sim/dog.ts`): the hero has met it, has walked on into the corridor north of the first room, and two seconds later he hears
+ * them and the view cuts to the cage to show there is somebody to save (`armCageCall`). (The name is the batch of 2026-12-05's, which
+ * had them begin in the trapdoor's clearing; 0.14.1 to 0.14.3 opened the level on the cage instead.)
  */
 export const cageCallAtTrapdoor = (sim: Sim): boolean => sim.groups.some(g => !!g.ambush)
 /** Metres from the trapdoor at which its clearing counts as walked into: the hero then stands a few steps short of the hatch. */
@@ -419,33 +429,6 @@ export const armCageCall = (sim: Sim): boolean => {
   sim.emit({ t: 'bark', unit: h.unit.id, key: HELP_MONOLOG })
   return true
 }
-/**
- * The stretched first level opens on the cage (the owner's pick of 2026-12-08, in place of the cut from the trapdoor's clearing, which
- * lost 8 % of the 0.14.0 fit test's players in about eight seconds with the dodge stop after it): the calls begin with the level. The
- * first teacher cries out at once (the view is on the cage, `zoneMode`), the hero's "is somebody screaming for help?" comes as the view
- * flies back to him (the scene's), and the next cry `helpPeriod(1)` after the world moves. The cage counts as seen.
- */
-/** The one-time flag (in `tips`) that the first level has opened on the cage (its shot is shown once per save). */
-export const OPEN_SHOT_TIP = 'openCage'
-export const armOpeningCall = (sim: Sim): boolean => {
-  const c = sim.camp
-  const h = sim.hero
-  if (!c || !h || !h.unit.alive) return false
-  const cage = sim.chests.find(q => q.role === 'cage')
-  if (!cage || cage.state === 'open') return false
-  const s = (c.help ??= { armed: false, t: 0, n: 0 })
-  if (s.armed) return false
-  s.armed = true
-  s.t = 0
-  s.n = 1
-  s.calm = HELP_CALM_S
-  c.seen = true
-  const call = HELP_CALLS[0]!
-  const who = sim.captives.find(p => p.npc === call.npc && p.phase === 'caged')
-  if (who) sim.emit({ t: 'bark', unit: who.unit, key: call.key })
-  return true
-}
-
 /** From the monologue to the first cry when the cut begins at once (s). */
 export const HELP_CUT_LEAD = 0.8
 
@@ -469,7 +452,7 @@ export const stepHelp = (sim: Sim, dt: number): void => {
     if (s.calm < HELP_CALM_S) return
   }
   if (!s.armed) {
-    // The trapdoor's clearing arms them (`armCageCall`).
+    // The stray dog arms them (`armCageCall`, from `sim/dog.ts`).
     if (cageCallAtTrapdoor(sim)) return
     // #223: the call starts with the hero's first steps (not only once a chest is open).
     if (s.x0 === undefined) { s.x0 = h.unit.x; s.z0 = h.unit.z }

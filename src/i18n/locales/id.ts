@@ -318,6 +318,8 @@ export default {
   level: {
     exitTitle: "Tinggalkan area ini?",
     exitLead: "Cahaya itu membawamu keluar dari sini.",
+    exitCage: "Para guru masih terkurung di dalam kerangkeng. Tetap pergi?",
+    exitLesson: "Pelajaran gratismu masih menunggu. Tetap pergi?",
     mentorLead: "{name} mengajarimu {skill}",
     mentorTake: "Ambil",
     mentorTakeSkill: "Ambil {skill}",
@@ -384,6 +386,7 @@ export default {
     gateKey: 'Kunci perak! Pasti untuk membuka gerbang.',
     kingKey: "Kunci emas Raja Goblin! Kunci ini membuka kandang para tawanannya.",
     bladeUp: "{item}: +{n} kerusakan!",
+    hatUp: "{item}: +{n} mana!",
     virtualDex: "{n} poinmu yang belum dipakai bertarung sebagai Ketangkasan sampai Raja tumbang. Pakai kapan saja.",
     kingCageLocked: "Terkunci. Kuncinya dibawa Raja Goblin.",
     ore: 'Ditambang: {n} × {ore}',
@@ -480,7 +483,7 @@ export default {
       style: {
         aegis: 'Bertahan dan balas pukulan',
         pyro: 'Bakar semua yang terjangkau',
-        soulwarden: 'Bertarung bersama yang gugur',
+        beastcaller: 'Bertarung bersama hewan buasmu',
         ironmonk: 'Serang dengan tangan kosong'
       }
     }
@@ -498,7 +501,7 @@ export default {
   wanted: { title: "Dicari" },
   tricks: { pot: "Panci sang juru masak menyembuhkan gerombolan. Bungkam dulu juru masaknya!", lever: "Tuas! Tarik agar batu-batu besar menggelinding ke gerombolan.", gallery: "Penembak ketapel di perancah, di luar jangkauan! Putuskan tiang talinya agar mereka jatuh." },
   under: {
-    'here': "Dia di sini!", place: "Ruang Bawah Tanah", hop: "Lompat", hopStop: "Ada tong di depan! Lompati!", jump: "Lompat", dynamite: "Dinamit di rel! Lompat!", goal: { corridor: "Ikuti terowongan dan nyalakan tungku api.", ride: "Naiki gerbong terdepan dan tekan Naik!", cart: "Pegangan! Condongkan badan ke kiri atau kanan untuk memilih jalur di wesel berikutnya, dan lompati tong serta celah.", stash: "Gudang rahasia para penyelundup.", thieves: "Pencuri! Mereka ingin persembunyiannya kembali. Usir mereka!", warden: "Tikus Tanah Bor! Hindari bor-bornya, jangan terkurung dalam sangkar batu, dan serang saat ia muncul.", done: "Jalan keluar terbuka." }, ride: "Naik", toast: { drop: "Lantai sangkar runtuh: pintu jebakan kedua!", purse: "Kantong para penyelundup: +{gold} emas", out: "Terowongan keluar di bawah pandai besi Sunford." } },
+    'here': "Dia di sini!", place: "Ruang Bawah Tanah", hop: "Lompat", hopStop: "Ada tong di depan! Lompati!", jump: "Lompat", dynamite: "Dinamit di rel! Lompat!", goal: { corridor: "Ikuti terowongan dan nyalakan tungku api.", ride: "Naiki gerbong terdepan dan tekan Naik!", cart: "Pegangan! Condongkan badan ke kiri atau kanan untuk memilih jalur di wesel berikutnya, dan lompati tong serta celah.", stash: "Buka peti-peti para penyelundup ({n}/3).", stashDone: "Gudang itu milikmu. Ikuti terowongan lebih dalam.", thieves: "Pencuri! Mereka ingin persembunyiannya kembali. Usir mereka!", warden: "Tikus Tanah Bor! Hindari bor-bornya, jangan terkurung dalam sangkar batu, dan serang saat ia muncul.", done: "Jalan keluar terbuka." }, ride: "Naik", toast: { drop: "Lantai sangkar runtuh: pintu jebakan kedua!", purse: "Kantong para penyelundup: +{gold} emas", out: "Terowongan keluar di bawah pandai besi Sunford." } },
   tusker: { hint: "Pancing serudukan Tusker ke tiang yang lapuk!", crash: "Atap runtuh menimpa Sang Raja!", throne: "Takhta Raja Goblin: kursi gerobak curian di atas tumpukan emas curian, dimahkotai tengkorak nenek Tusker.", throneRuin: "Serpihan kayu dan koin: hanya itu sisa takhta Raja Goblin." },
   chase: {
     title: "Bandit di jalan!",
@@ -3257,6 +3260,7 @@ export default {
     rustedShortsword: {
       name: 'Pedang Pendek Berkarat'
     },
+    hedgeMagesHat: { name: "Topi Penyihir Pagar" },
     sunfordBlade: {
       name: "Pedang Sunford"
     },
@@ -6381,12 +6385,11 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Perampok… ke utara…" } },
       woodsTrader: { hopOn: { 1: "Bandit, naik!" }, thanks: { 1: "Kau menyelamatkan nyawaku, keretaku, dan bagalku! Ini, cuma ini yang kubawa." } },
-      hero: { follow: { 1: "Ikuti aku, kalau kalian ingin balas dendam!" }, bags: { 1: "Aku harus memeriksa tasku. Mungkin ada yang lebih bagus untuk dipakai." }, cage: { 1: 'Ada yang berteriak minta tolong?' }, hunt: { 1: 'Ada orang lain yang memburu binatang buas itu.' }, levelUp: { 1: 'Aku jadi lebih kuat!' }, king: { 1: "Raja Goblin pasti bersembunyi di sekitar sini!" }, gnomes: { 1: "Gnome dirantai? Mungkin aku bisa membebaskan beberapa." }, introLeave: { 1: "Jangan ganggu aku!" }, introHit: { 1: "Aaargh!" } },
+      hero: { follow: { 1: "Ikuti aku, kalau kalian ingin balas dendam!" }, bags: { 1: "Aku harus memeriksa tasku. Mungkin ada yang lebih bagus untuk dipakai." }, cage: { 1: 'Ada yang berteriak minta tolong?' }, dog: { 1: "Kamu datang dari mana?" }, hunt: { 1: 'Ada orang lain yang memburu binatang buas itu.' }, levelUp: { 1: 'Aku jadi lebih kuat!' }, king: { 1: "Raja Goblin pasti bersembunyi di sekitar sini!" }, gnomes: { 1: "Gnome dirantai? Mungkin aku bisa membebaskan beberapa." }, introLeave: { 1: "Jangan ganggu aku!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Tolong, siapa saja!' }, clean: { 1: "Tak tergores sedikit pun! Sombong." }, tally: { 1: "Tanda turus. Mereka menghitung karavan." }, crown: { 1: "Mahkota! Jadi para bandit tunduk pada Raja Goblin." } },
-      sbMasterSoulwarden: { help: { 1: 'Kami diculik!' }, hit: { 1: "Aduh! Awas tong-tongnya!" }, trapdoor: { 1: "Pintu jebakan di bawah gerobak. Jadi begitu cara mereka menangkap kita." } },
       sbMasterIronmonk: { help: { 1: 'Monster! Tolong!' }, cart: { 1: "Pegangan yang erat!" }, hoard: { 1: "Semua yang mereka curi berakhir di bawah sini." } },
       sbMasterAether: { fight: { 1: 'Lawan aku, Mimpi Buruk!' } },
-      sbMasterBeastcaller: { introHelp: { 1: "Jangan khawatir, orang desa, aku akan mengalahkan monster ini!" }, introSure: { 1: "Tenang saja!" } },
+      sbMasterBeastcaller: { introHelp: { 1: "Jangan khawatir, orang desa, aku akan mengalahkan monster ini!" }, introSure: { 1: "Tenang saja!" }, help: { 1: 'Kami diculik!' }, hit: { 1: "Aduh! Awas tong-tongnya!" }, trapdoor: { 1: "Pintu jebakan di bawah gerobak. Jadi begitu cara mereka menangkap kita." } },
       sphinx: {
         intro: { '1': "Jawab aku, kecil, atau terkuburlah dalam pasirku." },
         riddle: { '1': "Kalau begitu, teka-teki. Injak tempat yang kutunjukkan, sesuai urutannya." },
@@ -7725,6 +7728,7 @@ export default {
     goblinOverseer: 'Mandor Goblin',
     goblinSlinger: 'Goblin Pengumban',
     goblinShaman: "Dukun Goblin",
+    grassShaman: "Dukun Goblin",
     bombGoblin: "Goblin Bom",
     shieldBrute: "Brutal Berperisai",
     boreMole: "Tikus Tanah Bor",
@@ -7738,6 +7742,7 @@ export default {
     wolfPup: "Anak serigala",
     banditChief: 'Kepala Bandit',
     gnome: 'Gnome',
+    shamanGnome: 'Gnome',
     goblinKing: 'Raja Goblin',
     treant: 'Manusia Pohon',
     spider: 'Laba-laba Raksasa',

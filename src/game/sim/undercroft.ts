@@ -92,12 +92,12 @@ export interface UnderState {
 export const UNDER_LINES = {
   arrive: { who: 0, key: 'dlg.bark.trainerAegis.under.1', gap: 0 },
   cart: { who: 3, key: 'dlg.bark.sbMasterIronmonk.cart.1', gap: 0 },
-  hit: { who: 2, key: 'dlg.bark.sbMasterSoulwarden.hit.1', gap: 9 },
+  hit: { who: 2, key: 'dlg.bark.sbMasterBeastcaller.hit.1', gap: 9 },
   clean: { who: 1, key: 'dlg.bark.trainerPyro.clean.1', gap: 0 },
   won: { who: 0, key: 'dlg.bark.trainerAegis.won.1', gap: 0 },
   // The gang's chalk pictures by the braziers (#254, suggestion 4): a teacher reads each one as its brazier catches.
   chalk0: { who: 1, key: 'dlg.bark.trainerPyro.tally.1', gap: 0 },
-  chalk1: { who: 2, key: 'dlg.bark.sbMasterSoulwarden.trapdoor.1', gap: 0 },
+  chalk1: { who: 2, key: 'dlg.bark.sbMasterBeastcaller.trapdoor.1', gap: 0 },
   chalk2: { who: 3, key: 'dlg.bark.sbMasterIronmonk.hoard.1', gap: 0 },
   chalk3: { who: 0, key: 'dlg.bark.trainerAegis.fear.1', gap: 0 },
   chalk4: { who: 1, key: 'dlg.bark.trainerPyro.crown.1', gap: 0 }
@@ -144,7 +144,7 @@ export const THUMPS: readonly number[] = [
 ]
 
 /** The four teachers of the cage: who they are (looks) and where they stand round the hero. */
-const TEACHERS = ['trainerAegis', 'trainerPyro', 'sbMasterSoulwarden', 'sbMasterIronmonk'] as const
+const TEACHERS = ['trainerAegis', 'trainerPyro', 'sbMasterBeastcaller', 'sbMasterIronmonk'] as const
 /**
  * The teachers chip in (they are his party): each fights the nearest awake foe near him with its own basic blow, a twentieth of
  * the hero's (`TEACHER_SHARE` of his base damage, read every step, so a new weapon shows), and never the last blow (`Unit.spares`):
@@ -154,11 +154,11 @@ const TEACHERS = ['trainerAegis', 'trainerPyro', 'sbMasterSoulwarden', 'sbMaster
 export const TEACHER_SHARE = 1 / 20
 /** They join a fight with a foe this near the hero (m). */
 export const TEACHER_ENGAGE_R = 9
-/** Each teacher's own way of fighting: the Aegis and the iron monk up close, the pyromancer and the soulwarden with a bolt. */
+/** Each teacher's own way of fighting: the Aegis and the iron monk up close, the pyromancer with a bolt, the beast caller with a thorn dart. */
 const TEACHER_ARMS = [
   { style: 'melee', range: 1.8, interval: 1.3, type: 'physical' },
   { style: 'magic', range: 6, interval: 1.6, type: 'fire' },
-  { style: 'magic', range: 6, interval: 1.7, type: 'shadow' },
+  { style: 'magic', range: 6, interval: 1.7, type: 'poison' },
   { style: 'melee', range: 1.6, interval: 1.0, type: 'physical' }
 ] as const
 /** Where they wait while the warden fights (the rails' room, beside the track, well out of the arena's picture). */
@@ -230,6 +230,8 @@ export const armUndercroft = (sim: Sim): void => {
   // The card table and the stash's branded crates (#254) are walked round.
   setCellBit(sim.grid, Math.floor(L.game.x / CELL), Math.floor(L.game.z / CELL), SOLID_LOW | SOLID_ROUND, true)
   for (const c of L.crates) setCellBit(sim.grid, Math.floor(c.x / CELL), Math.floor(c.z / CELL), SOLID_LOW, true)
+  // And the smith's winch by the way out: two posts and a drum, a cell wide (the hero used to walk through it).
+  setCellBit(sim.grid, Math.floor(L.winch.x / CELL), Math.floor(L.winch.z / CELL), SOLID_LOW, true)
   // So is a bay of the robbed caravans' loot beside the rails (#254): its cells by the wall.
   for (const b of LOOT_BAYS) {
     const i = Math.floor(b.x / CELL)

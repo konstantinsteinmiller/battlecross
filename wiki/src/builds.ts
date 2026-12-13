@@ -85,8 +85,8 @@ export const BUILDS: GuideBuild[] = [
     strengths: ['Easiest build to play — the army tanks', 'Charisma = cheaper shops, more quest gold', 'Scales with every minion passive'],
     weaknesses: ['Slow pack clear between summons', 'Bosses with big area attacks wipe the army', 'Needs CHA 36 for the Champion'],
     leveling: [
-      { range: '1–8', text: 'Royal Guard (Oakhaven or Silverbridge) and Call Wolf (Beastcaller: pass Rowan\'s test in Silverbridge). Pure CHA.' },
-      { range: '9–15', text: 'Call Archers, Call the Fallen, Deploy Turret. Free Briar in the Hollows and keep the herb pouch full for Rowan\'s test.' },
+      { range: '1–8', text: 'Royal Guard (Oakhaven or Silverbridge) and Call Wolf (Beastcaller: free Old Rowan from the bandits\' cage on the first level and he teaches in Sunford; otherwise pass his test in Silverbridge). Pure CHA.' },
+      { range: '9–15', text: 'Call Archers, Call the Fallen, Deploy Turret. Free Briar in the Hollows; keep the herb pouch full if you still owe Rowan his test.' },
       { range: '16–25', text: 'Call Bear, War Marshal, Army of the Realm. The Sovereign\'s Signet drops in Dragon\'s Peak.' },
       { range: '26–30', text: 'Summon Champion and Leader of the Pack: the full legion.' }
     ],
@@ -266,14 +266,14 @@ export const BUILDS: GuideBuild[] = [
     actives: ['callWolf', 'wolfPounce', 'callHawk', 'callBear', 'spiritStampede', 'alphaHowl', 'wildHunt', 'galeArrow'],
     passives: ['wildKinship', 'packTactics', 'leaderOfThePack', 'inspiringPresence'],
     gear: { main: 'scepterOfTheFirstKing', off: 'codexOfOaths', head: 'crownOfTheRightfulKing', body: 'vestmentsOfSovereign', hands: 'duelistsGrips', feet: 'pathfindersBoots', trinket1: 'sovereignsSignet', trinket2: 'ringOfAbsolutePower' },
-    choices: ['Pass Old Rowan\'s test (12 spiders in the Woods + 2 Moonbells) — opens around level 7', 'Spare the Goblin King with the pact (CHA 8)'],
+    choices: ['Free Old Rowan from the cage on the first level: he teaches in Sunford from then on', 'Or pass his test (8 spiders in the Woods + 2 Moonbells) — opens around level 7', 'Spare the Goblin King with the pact (CHA 8)'],
     intro: 'A ranger who brings the forest. Pack Tactics gives 5% damage per beast, Leader of the Pack and Inspiring Presence make them faster. Alpha Howl enrages the pack, Wild Hunt calls three more wolves. Call Hawk marks a target 15% vulnerable for the pack.',
     playstyle: ['Wolves + bear up before the fight, hawk on the target.', 'Alpha Howl at the start of every big fight.', 'Gale Arrow pushes away anything that reaches you.'],
     rotation: ['Call Wolf ×2', 'Call Bear', 'Call Hawk', 'Alpha Howl', 'Wolf Pounce', 'Spirit Stampede', 'Wild Hunt'],
     strengths: ['Fast early game (wolves at level 1)', 'Very safe', 'Hawk vulnerability + pack bonus'],
-    weaknesses: ['Beasts die to area bosses', 'Needs the secret master'],
+    weaknesses: ['Beasts die to area bosses', 'Needs Old Rowan freed, or his test passed'],
     leveling: [
-      { range: '1–7', text: 'Royal Guard from a Sovereign trainer; head to Silverbridge for Rowan\'s test.' },
+      { range: '1–7', text: 'Call Wolf from Old Rowan at the camp of the first level, then his lessons in Sunford. Left him caged? Royal Guard from a Sovereign trainer, and Silverbridge for his test.' },
       { range: '7–20', text: 'Call Wolf, Wolf Pounce, Call Hawk, Call Bear, Pack Bond.' },
       { range: '20–30', text: 'Pack Tactics, Alpha Howl, Leader of the Pack, Wild Hunt.' }
     ]

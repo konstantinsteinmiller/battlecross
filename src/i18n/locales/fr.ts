@@ -318,6 +318,8 @@ export default {
   level: {
     exitTitle: "Quitter la zone ?",
     exitLead: "La lumière t’emmène loin d’ici.",
+    exitCage: "Les maîtres sont encore enfermés dans la cage. Partir quand même ?",
+    exitLesson: "Ta leçon gratuite t’attend encore. Partir quand même ?",
     mentorLead: "{name} t'enseigne {skill}",
     mentorTake: "Je le prends",
     mentorTakeSkill: "Prendre {skill}",
@@ -384,6 +386,7 @@ export default {
     gateKey: 'Une clé d’argent ! Elle doit ouvrir la porte.',
     kingKey: "La clé d’or du Roi gobelin ! Elle ouvre la cage de ses prisonniers.",
     bladeUp: "{item} : +{n} dégâts !",
+    hatUp: "{item} : +{n} mana !",
     virtualDex: "Tes {n} points non dépensés combattent comme Dextérité jusqu'à la chute du Roi. Dépense-les quand tu veux.",
     kingCageLocked: "Verrouillé. C’est le Roi gobelin qui porte la clé.",
     ore: 'Extrait : {n} × {ore}',
@@ -481,7 +484,7 @@ export default {
       style: {
         aegis: 'Tenir bon et riposter',
         pyro: 'Tout brûler à portée',
-        soulwarden: 'Combattre avec les défunts',
+        beastcaller: 'Combattre aux côtés de tes bêtes',
         ironmonk: 'Frapper à mains nues'
       }
     }
@@ -499,7 +502,7 @@ export default {
   wanted: { title: "Recherché" },
   tricks: { pot: "La marmite du cuisinier soigne la bande. Fais d’abord taire le cuisinier !", lever: "Un levier ! Tire-le pour faire rouler les rochers sur la bande.", gallery: "Frondeurs sur l’échafaudage, hors de portée ! Coupe la corde du poteau pour les faire tomber." },
   under: {
-    'here': "Il est là !", place: "La Crypte", hop: "Sauter", hopStop: "Un tonneau devant ! Saute par-dessus !", jump: "Sauter", dynamite: "De la dynamite sur les rails ! Saute !", goal: { corridor: "Suis le tunnel et allume les braseros.", ride: "Monte dans le wagon de tête et appuie sur Monter !", cart: "Accroche-toi ! Penche-toi à gauche ou à droite pour choisir la voie à la prochaine aiguille, et saute par-dessus tonneaux et trous.", stash: "La planque des contrebandiers.", thieves: "Des voleurs ! Ils veulent reprendre leur cache. Repousse-les !", warden: "La taupe-foreuse ! Esquive ses forets, évite la cage de pierre et frappe quand elle remonte.", done: "La sortie est ouverte." }, ride: "Monter", toast: { drop: "Le sol de la cage cède : une seconde trappe !", purse: "La bourse des contrebandiers : +{gold} or", out: "Le tunnel débouche sous la forge de Sunford." } },
+    'here': "Il est là !", place: "La Crypte", hop: "Sauter", hopStop: "Un tonneau devant ! Saute par-dessus !", jump: "Sauter", dynamite: "De la dynamite sur les rails ! Saute !", goal: { corridor: "Suis le tunnel et allume les braseros.", ride: "Monte dans le wagon de tête et appuie sur Monter !", cart: "Accroche-toi ! Penche-toi à gauche ou à droite pour choisir la voie à la prochaine aiguille, et saute par-dessus tonneaux et trous.", stash: "Ouvre les coffres des contrebandiers ({n}/3).", stashDone: "La planque est à toi. Suis le tunnel plus loin.", thieves: "Des voleurs ! Ils veulent reprendre leur cache. Repousse-les !", warden: "La taupe-foreuse ! Esquive ses forets, évite la cage de pierre et frappe quand elle remonte.", done: "La sortie est ouverte." }, ride: "Monter", toast: { drop: "Le sol de la cage cède : une seconde trappe !", purse: "La bourse des contrebandiers : +{gold} or", out: "Le tunnel débouche sous la forge de Sunford." } },
   tusker: { hint: "Attire la charge de Tusker dans un pilier pourri !", crash: "Le plafond s’effondre sur le Roi !", throne: "Le trône du Roi gobelin : un siège de chariot volé sur un tas d’or volé, couronné du crâne de la grand-mère de Tusker.", throneRuin: "Des échardes et des pièces : tout ce qui reste du trône du Roi gobelin." },
   chase: {
     title: "Bandits sur la route !",
@@ -3258,6 +3261,7 @@ export default {
     rustedShortsword: {
       name: 'Épée courte rouillée'
     },
+    hedgeMagesHat: { name: "Chapeau du sorcier de haie" },
     sunfordBlade: {
       name: "Lame de Sunford"
     },
@@ -6430,12 +6434,11 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Des pillards… au nord…" } },
       woodsTrader: { hopOn: { 1: "Des bandits, monte !" }, thanks: { 1: "Tu m'as sauvé la vie, mon chariot et ma mule ! Tiens, c'est tout ce que j'ai sur moi." } },
-      hero: { follow: { 1: "Suivez-moi, si vous voulez vous venger !" }, bags: { 1: "Je devrais regarder dans mes sacs. Il y a peut-être mieux à équiper." }, cage: { 1: 'Quelqu’un crie à l’aide ?' }, hunt: { 1: 'Quelqu’un d’autre traque cette bête.' }, levelUp: { 1: 'Je suis devenu plus fort !' }, king: { 1: "Le Roi Gobelin doit se cacher quelque part par ici !" }, gnomes: { 1: "Des gnomes enchaînés ? Je pourrais peut-être en libérer quelques-uns." }, introLeave: { 1: "Laisse-moi tranquille !" }, introHit: { 1: "Aaargh !" } },
+      hero: { follow: { 1: "Suivez-moi, si vous voulez vous venger !" }, bags: { 1: "Je devrais regarder dans mes sacs. Il y a peut-être mieux à équiper." }, cage: { 1: 'Quelqu’un crie à l’aide ?' }, dog: { 1: "Et toi, d’où viens-tu ?" }, hunt: { 1: 'Quelqu’un d’autre traque cette bête.' }, levelUp: { 1: 'Je suis devenu plus fort !' }, king: { 1: "Le Roi Gobelin doit se cacher quelque part par ici !" }, gnomes: { 1: "Des gnomes enchaînés ? Je pourrais peut-être en libérer quelques-uns." }, introLeave: { 1: "Laisse-moi tranquille !" }, introHit: { 1: "Aaargh !" } },
       trainerPyro: { help: { 1: 'À l’aide, quelqu’un !' }, clean: { 1: "Pas une égratignure ! Frimeur." }, tally: { 1: "Des bâtons de comptage. Ils comptaient les caravanes." }, crown: { 1: "Une couronne ! Les bandits obéissent donc au Roi gobelin." } },
-      sbMasterSoulwarden: { help: { 1: 'On nous a enlevés !' }, hit: { 1: "Aïe ! Attention aux tonneaux !" }, trapdoor: { 1: "Une trappe sous un chariot. Voilà donc comment ils nous ont eus." } },
       sbMasterIronmonk: { help: { 1: 'Des monstres ! Au secours !' }, cart: { 1: "Accroche-toi !" }, hoard: { 1: "Tout ce qu'ils dérobent finit ici, en bas." } },
       sbMasterAether: { fight: { 1: 'Affronte-moi, Cauchemar !' } },
-      sbMasterBeastcaller: { introHelp: { 1: "Ne t'inquiète pas, paysan, je vais vaincre ce monstre !" }, introSure: { 1: "Sois-en assuré !" } },
+      sbMasterBeastcaller: { introHelp: { 1: "Ne t'inquiète pas, paysan, je vais vaincre ce monstre !" }, introSure: { 1: "Sois-en assuré !" }, help: { 1: 'On nous a enlevés !' }, hit: { 1: "Aïe ! Attention aux tonneaux !" }, trapdoor: { 1: "Une trappe sous un chariot. Voilà donc comment ils nous ont eus." } },
       sphinx: {
         intro: { '1': "Réponds-moi, petit, ou sois enseveli sous mon sable." },
         riddle: { '1': "Une énigme, donc. Marche là où je te montre, dans cet ordre." },
@@ -7776,6 +7779,7 @@ export default {
     goblinOverseer: 'Contremaître gobelin',
     goblinSlinger: 'Gobelin frondeur',
     goblinShaman: "Chaman gobelin",
+    grassShaman: "Chaman gobelin",
     bombGoblin: "Gobelin bombe",
     shieldBrute: "Brute au bouclier",
     boreMole: "Taupe-foreuse",
@@ -7789,6 +7793,7 @@ export default {
     wolfPup: "Louveteau",
     banditChief: 'Chef des bandits',
     gnome: 'Gnome',
+    shamanGnome: 'Gnome',
     goblinKing: 'Le Roi gobelin',
     treant: 'Tréant',
     spider: 'Araignée géante',

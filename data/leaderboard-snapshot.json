@@ -1,8 +1,8 @@
 {
   "source": "https://battlecross-leaderboard.rodent-race.workers.dev",
-  "fetchedAt": 1796406928645,
-  "updatedAt": 1796406928584,
-  "total": 171,
+  "fetchedAt": 1796482329322,
+  "updatedAt": 1796482329279,
+  "total": 173,
   "entries": [
     {
       "rank": 1,
@@ -575,32 +575,32 @@
       "flair": 2
     },
     {
-      "rank": 96,
+      "rank": 94,
+      "name": "Servo545136",
+      "score": 197,
+      "flair": 2
+    },
+    {
+      "rank": 97,
       "name": "Servo669433",
       "score": 196,
       "flair": 2
     },
     {
-      "rank": 96,
+      "rank": 97,
       "name": "Rivet509753",
       "score": 196,
       "flair": 2
     },
     {
-      "rank": 98,
+      "rank": 99,
       "name": "Servo359091",
       "score": 185,
       "flair": 2
     },
     {
-      "rank": 98,
+      "rank": 99,
       "name": "Rivet828309",
-      "score": 185,
-      "flair": 2
-    },
-    {
-      "rank": 98,
-      "name": "Circuit388233",
       "score": 185,
       "flair": 2
     }
@@ -952,7 +952,7 @@
     ],
     [
       197,
-      2
+      3
     ],
     [
       196,
@@ -960,7 +960,7 @@
     ],
     [
       185,
-      6
+      7
     ],
     [
       184,

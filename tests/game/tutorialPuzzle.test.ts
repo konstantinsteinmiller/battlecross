@@ -4,23 +4,40 @@ import { ZONES } from '@/game/data/zones'
 import { K_PLATE } from '@/game/sim/zoneFeatures'
 
 /**
- * The first level has no rune puzzle any more (#273: nearly every player walked past it; it was #136's three plates, a carved
- * stone and a hidden gold chest). Its place is still found and kept (`stoneSpot`): the shadowstep dummy (#271) and Brann's ore
- * rock (#195) stand by where the stone stood, north of the start, by the first fight's clearing.
+ * The first level's rune puzzle. #273 took it out (nearly every player walked past it; it was #136's three plates, a carved stone
+ * and a hidden gold chest); the owner's notes of 2026-12-12 put it back on the stretched first level, in the second room, with the
+ * plates and the chest to the right of the two goblins. The old short first level (no longer played) still has none, and its
+ * place is still found and kept there (`stoneSpot`).
  */
 const SEEDS = [...Array.from({ length: 38 }, (_, k) => k + 1), 1234, 99991]
 
-describe('the first level: no rune puzzle (#273)', () => {
-  it('no plates, no stone, no hidden chest or door in any layout', () => {
+describe('the first level\'s rune puzzle', () => {
+  it('the stretched level has it again: three plates and the carved stone in the second room, the hidden chest to the right', () => {
     for (const seed of SEEDS) {
-      for (const alt of [false, true]) {
-        const plan = generateZone(ZONES.plains, seed, { tutorial: true, alt })
-        const tag = `#${seed}${alt ? ' alt' : ''}`
-        expect(plan.puzzle, tag).toBeNull()
-        expect(plan.plates, tag).toEqual([])
-        expect(plan.chests.some(c => c.role === 'puzzle'), tag).toBe(false)
-        expect(plan.kind.includes(K_PLATE), tag).toBe(false)
-      }
+      const plan = generateZone(ZONES.plains, seed, { tutorial: true, alt: true })
+      const tag = `#${seed}`
+      expect(plan.puzzle, tag).toBeTruthy()
+      expect(plan.plates, tag).toHaveLength(3)
+      expect(plan.kind.includes(K_PLATE), tag).toBe(true)
+      const room = plan.packs[0]!
+      const chest = plan.chests.find(c => c.role === 'puzzle')!
+      expect(chest, tag).toBeTruthy()
+      expect(chest.door, `${tag}: behind its door`).toBeGreaterThanOrEqual(0)
+      expect(chest.x, `${tag}: right of the room`).toBeGreaterThan(room.x + 4)
+      for (const p of plan.plates) expect(Math.hypot(p.x - room.x, p.z - room.z), `${tag}: a plate in the room`).toBeLessThan(room.r + 3)
+      expect(plan.plates.filter(p => p.x > room.x).length, `${tag}: the plates on the right`).toBeGreaterThanOrEqual(2)
+      expect(Math.hypot(plan.puzzle!.hint.x - room.x, plan.puzzle!.hint.z - room.z), `${tag}: the stone in the room`).toBeLessThan(room.r + 3)
+    }
+  })
+
+  it('the old short level has none: no plates, no stone, no hidden chest or door', () => {
+    for (const seed of SEEDS) {
+      const plan = generateZone(ZONES.plains, seed, { tutorial: true })
+      const tag = `#${seed}`
+      expect(plan.puzzle, tag).toBeNull()
+      expect(plan.plates, tag).toEqual([])
+      expect(plan.chests.some(c => c.role === 'puzzle'), tag).toBe(false)
+      expect(plan.kind.includes(K_PLATE), tag).toBe(false)
     }
   })
 

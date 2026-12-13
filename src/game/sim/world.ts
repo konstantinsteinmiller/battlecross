@@ -9,6 +9,7 @@ import type { OreState } from './ores'
 import type { CageKeyState, CaptiveState } from './cages'
 import type { CampState } from './camp'
 import type { ExitLight } from './exitLight'
+import type { ExitGateState } from './exitGate'
 import type { AssaultState } from './assault'
 import type { TrickState } from './tricks'
 import type { MimicState } from './mimic'
@@ -21,6 +22,8 @@ import type { ChaseState } from './chase'
 import type { GateState } from './gate'
 import type { CartState, PurseState } from './corridor'
 import type { FallenState } from './fallen'
+import type { DogState } from './dog'
+import type { ShamanState } from './shaman'
 import type { DigState } from './digging'
 import type { MuleState } from './roadStory'
 import type { CaravanState } from './caravan'
@@ -158,13 +161,17 @@ export interface GroupState {
   optional?: boolean
   /** The over-levelled optional elite. */
   champion?: boolean
+  /** A side pack that stands its post (the first level's archer behind the cart): it counts toward the level's full clear (`firstXp.ts`). */
+  post?: boolean
   /** Metres it sees the hero at, at most (the tutorial's first pack: it wakes mid-screen, never under the HUD; #playtest-weakspots #3). */
   wakeR?: number
+  /** The goblin shaman hidden in the grass (the stretched first level, `shaman.ts`): nobody stands here until it jumps out. */
+  shaman?: ShamanState
   /** A pack lying in wait (the stretched tutorial's ambush, `ambush.ts`): nobody stands here until the trapdoor is sprung. */
-  ambush?: { kinds: string[]; x: number; z: number; carts: Array<{ x: number; z: number }>; sprung: boolean; /** Sim time the hatch started to crack (-1: not yet). */ crackAt?: number; /** The cart on the left: it breaks to small pieces when the hatch gives way (its cells open to walk). */ smash?: { x: number; z: number; a: number; cells: number[] }; /** The wolves' pounce after the raiders (`ambush.ts`): when the last raider fell, each wolf's leap, and whether all have landed. */ wolves?: WolfPounce }
+  ambush?: { kinds: string[]; x: number; z: number; carts: Array<{ x: number; z: number }>; sprung: boolean; /** Sim time the hatch started to crack (-1: not yet). */ crackAt?: number; /** The cart on the left: it breaks to small pieces when the hatch gives way (its cells open to walk). */ smash?: { x: number; z: number; a: number; cells: number[] }; /** The wagon on the hatch's other side: it breaks up too (owner, 2026-12-12). */ smash2?: { x: number; z: number; a: number; cells: number[] }; /** The raiders are down: the way leads on past the hatch (the group's point was moved there). */ on?: boolean; /** The wolves' pounce after the raiders (`ambush.ts`): when the last raider fell, each wolf's leap, and whether all have landed. */ wolves?: WolfPounce }
 }
 
-/** The wolves that pounce out of the trees once the ambush's raiders are down (`ambush.ts`). */
+/** The wolves that pounce out of the trees once the hero has walked on past the beaten ambush (`ambush.ts`). */
 export interface WolfPounce {
   t0: number
   snarled: boolean
@@ -347,6 +354,8 @@ export class Sim {
   cart: CartState | null = null
   /** The robbed caravan's dying guard by the first chest (`fallen.ts`, #255); null elsewhere. */
   fallen: FallenState | null = null
+  /** The stray dog of the first level (`dog.ts`); null elsewhere. */
+  dog: DogState | null = null
   /** Where the ground gives under the first level's road (`digging.ts`, #254); null elsewhere. */
   dig: DigState | null = null
   /** The caravan's mule on the first level's road (#254): has it seen the hero yet. */
@@ -359,6 +368,8 @@ export class Sim {
   camp: CampState | null = null
   /** The way out in the world (#268): a light the hero walks into to leave, once the place may be left (`exitLight.ts`). */
   exitLight: ExitLight | null = null
+  /** The gate in the north rim of the boss's room (`exitGate.ts`): walking through it leaves a won place. */
+  exitGate: ExitGateState | null = null
   /** The siege of the Hollows' gate before the first entry (roadmap #204, `assault.ts`); null elsewhere. */
   assault: AssaultState | null = null
   /** The Hollows' sections' tricks: the cook's stew pot and the boulder lane's lever (`tricks.ts`, roadmap #EXT-2); null elsewhere. */
@@ -427,6 +438,8 @@ export class Sim {
   /** XP is earned but the level-up waits for the result screen (the opening
    *  fight: a refill there would undo its tuning). */
   holdLevelUp = false
+  /** The stretched first level's own XP plan (`firstXp.ts`): level 2 with the second raider, level 3 as the Chief's crew falls. */
+  firstXp = false
   /** The goblin rush (#277, `rush.ts`): its slam has landed; its level-up is paid. */
   rushSlammed = false
   rushPaid = false

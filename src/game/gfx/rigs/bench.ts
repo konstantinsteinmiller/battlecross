@@ -57,7 +57,7 @@ export interface Bench {
   /** Enemies (and minions) by id, at their own scale, as a fight builds them: creatures too. */
   enemies(ids: string[], o?: { cols?: number; yaw?: number; attack?: boolean | string; view?: number; walk?: number; hitAt?: number; end?: number }): void
   strip(o: StripOpts): void
-  gear(): void
+  gear(yaw?: number): void
   live(o: StripOpts | null): void
   looks(): string[]
   dispose(): void
@@ -256,22 +256,22 @@ export const mountBench = (host: HTMLElement): Bench => {
       frame()
     },
 
-    gear() {
+    gear(yaw = 0.3) {
       clear()
       liveOpts = null
       const base = heroLook(starter())
-      const heads: HeadGear[] = ['short', 'hood', 'leathercap', 'helm', 'greathelm', 'circlet', 'hat', 'wizard', 'cap']
+      const heads: HeadGear[] = ['short', 'hood', 'leathercap', 'helm', 'greathelm', 'circlet', 'hat', 'wizard', 'magehat', 'cap']
       const kinds: GearKind[] = ['none', 'cloth', 'leather', 'plate']
       const tiers = ['#c9a24a', '#5fd08a', '#5f9fff', '#b06aff']
       heads.forEach((head, c) => {
         kinds.forEach((g, r) => {
           const metal = head === 'helm' || head === 'greathelm'
           const look: Look = {
-            ...base, head, style: 'short', headCol: head === 'short' ? undefined : metal ? '#c9d3e4' : head === 'circlet' ? '#ffd24a' : '#8a5f3a',
+            ...base, head, style: 'short', headCol: head === 'short' ? undefined : metal ? '#c9d3e4' : head === 'circlet' ? '#ffd24a' : head === 'magehat' ? '#629154' : '#8a5f3a',
             headTrim: tiers[r], gloves: g, gloveTrim: tiers[r], boots: g, bootTrim: tiers[r],
             outfit: r === 3 ? 'plate' : r === 2 ? 'leather' : r === 1 ? 'robe' : 'tunic', pauldrons: r === 3, cape: r >= 2 ? tiers[r] : undefined, trim: tiers[r]!
           }
-          add(look, (c - (heads.length - 1) / 2) * 1.5, (r - 1.5) * 1.9, 0.3)
+          add(look, (c - (heads.length - 1) / 2) * 1.5, (r - 1.5) * 1.9, yaw)
         })
       })
       cam = { x: 0, z: 0.2, w: heads.length * 1.5 + 0.6, d: 4 * 1.9 + 1.2 }

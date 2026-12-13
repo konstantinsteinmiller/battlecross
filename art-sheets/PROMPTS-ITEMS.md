@@ -1953,7 +1953,7 @@ BEFORE YOU CALL IT FINISHED, count and check:
 OUTPUT: one image, 1024 x 768 pixels (4:3, landscape), or the same shape larger. If your tool has an aspect-ratio control, set it to 4:3 — any other shape crushes the grid and cannot be cut. PNG. No labels, captions, numbers or watermarks.
 ```
 
-## Item icons: the first chest's blade  (sheet-items-gift.png → images/items/)
+## Item icons: the first level's gifts  (sheet-items-gift.png → images/items/)
 
 ```text
 WHAT COMES BACK IS A SHEET OF 12 SEPARATE OBJECTS, NOT ONE PICTURE.
@@ -1962,7 +1962,7 @@ One landscape image, 1024 x 768 pixels (4:3), holding 12 separate small drawings
 · ONE big illustration filling the canvas is the wrong answer however well it is painted, and so is a canvas of any other shape.
 · Do NOT draw the panel edges: no boxes, borders, gutters, guides or numbers, in any colour, magenta included. The panels are found by measuring.
 · That rule covers every SHADE of the ground too. An earlier attempt came back with a thin, lighter pink line around each panel, and it could not be used. The magenta is ONE unbroken field from one edge of the canvas to the other: where one panel ends and the next begins there is no lighter line, no darker line, no tint and no seam. Looking at the finished image, nobody should be able to tell where the panels are except by where the drawings sit.
-· 11 panels are BLANK in the reference. Leave them flat magenta: do not invent anything for them.
+· 10 panels are BLANK in the reference. Leave them flat magenta: do not invent anything for them.
 
 EACH PANEL IS ONE OBJECT, NOT A SCENE.
 · Paint ONLY the object the reference shows in that panel. No hand holding it, no wearer, no mannequin, no stand, no ground, no shadow, no sparkle cloud, no scenery.
@@ -1970,7 +1970,7 @@ EACH PANEL IS ONE OBJECT, NOT A SCENE.
 
 WHAT EACH PANEL IS:
 Panel 1 (row 1, column 1): a one-handed arming sword, a hand longer than a shortsword: a bright straight steel blade with a glowing green line down its fuller, a brass crossguard, a blue leather grip and a brass pommel shaped like a small sun. Accent, where the reference shows one: green (about #67e08a).
-Panel 2 (row 1, column 2): BLANK — flat magenta and nothing else.
+Panel 2 (row 1, column 2): a tall pointed moss-green felt hat with a bent tip and a wide soft brim, a braided straw band round the cone with one small glowing green leaf tucked into it. Accent, where the reference shows one: green (about #67e08a).
 Panel 3 (row 1, column 3): BLANK — flat magenta and nothing else.
 Panel 4 (row 1, column 4): BLANK — flat magenta and nothing else.
 Panel 5 (row 2, column 1): BLANK — flat magenta and nothing else.
@@ -1986,7 +1986,7 @@ COLOUR — each object keeps the colours its panel shows in the reference. Where
 
 THE VIEW — flat and front-on, the way the reference shows it, at the same tilt. No three-quarter view, no perspective, no foreshortening.
 
-ONE HAND — all 1 objects are painted by the same artist in the same sitting: the same line weight, the same two-step shading, the same light from the upper left. A sheet where one object is glossy and the next is flat is not one set.
+ONE HAND — all 2 objects are painted by the same artist in the same sitting: the same line weight, the same two-step shading, the same light from the upper left. A sheet where one object is glossy and the next is flat is not one set.
 
 STYLE — the same hand as every other picture in this game.
 · Chunky, rounded, toy-like forms. Simplify: few large shapes, no fine detail that vanishes at thumbnail size.
@@ -2009,7 +2009,7 @@ READABLE AT 40 PIXELS — each of these is shown about 40 pixels wide in the gam
 · Hold each panel at thumbnail size: if it is not instantly recognisable as a silhouette with two or three big areas of colour, simplify it.
 
 SIZE AND PLACE — measure against the PANEL, not against the paper.
-· In the reference no drawing is wider than about 72% of its panel or taller than about 84%, and every panel keeps a clear magenta margin on all four sides.
+· In the reference no drawing is wider than about 84% of its panel or taller than about 84%, and every panel keeps a clear magenta margin on all four sides.
 · Paint each one as LARGE as the reference shows it: it takes up most of its panel, with a narrow, even margin of magenta around it. A small drawing in the middle of a big empty panel is the wrong answer.
 · Keep each one at the size and in the spot its own panel shows. If yours reaches a panel edge it is too big, and it will be cut in half by the slice.
 · Where a drawing sits in its panel is not a composition choice: do not re-centre, do not even out the spacing, do not let one lean into the next panel.

@@ -587,6 +587,10 @@ const beatsOf = (u: Unit, strike = 0.1): Beats => {
 /** Rest → coiled → struck → rest, for one channel. */
 const beat = (b: Beats, coiled: number, struck: number): number => (coiled * b.coil * (1 - Math.min(1, b.hit)) + struck * b.hit) * (1 - b.out)
 
+/** A beast sitting (`Unit.sit`): the body's pitch (rad, the chest up), how far its middle sinks and shifts back (rig units), the
+ *  head's counter-tilt and the hind legs' fold (rad, forward along the ground). */
+const BEAST_SIT = { pitch: -0.5, drop: -0.11, back: -0.03, head: 0.4, hind: -0.85 } as const
+
 const beast = (v: RigView, u: Unit, time: number, speed: number): void => {
   const r = v.rig
   const walking = u.anim === 'walk' && speed > 0.3
@@ -651,12 +655,23 @@ const beast = (v: RigView, u: Unit, time: number, speed: number): void => {
     headX += (0.3 + 0.1 * Math.sin(time * 4)) * v.dazed
     bodyY -= 0.08 * v.dazed
   }
+  // On its haunches (the stray dog by the camp fire): the chest up and the rump down, the front legs straight under the chest,
+  // the hind legs folded forward along the ground, the head level again.
+  const sit = !b.on && !walking ? inOut(clamp01(u.sit ?? 0)) : 0
+  if (sit > 0.001) {
+    bodyX += BEAST_SIT.pitch * sit
+    bodyY += BEAST_SIT.drop * sit
+    bodyZ += BEAST_SIT.back * sit
+    headX += BEAST_SIT.head * sit
+    fl = lerp(fl, -BEAST_SIT.pitch, sit)
+    bl = lerp(bl, BEAST_SIT.hind, sit)
+  }
   const headZ = v.dazed > 0.01 ? Math.sin(time * 4.2 + v.phase) * 0.35 * v.dazed : 0
   // Walking: diagonal pairs. Striking: the front pair reaches, the back pair drives.
   pose(r, 'legFL', fl, 0, 0)
-  pose(r, 'legFR', b.on ? fl : -fl, 0, 0)
-  pose(r, 'legBL', b.on ? bl : -fl, 0, 0)
-  pose(r, 'legBR', b.on ? bl : fl, 0, 0)
+  pose(r, 'legFR', b.on || sit > 0.001 ? fl : -fl, 0, 0)
+  pose(r, 'legBL', b.on || sit > 0.001 ? bl : -fl, 0, 0)
+  pose(r, 'legBR', b.on || sit > 0.001 ? bl : fl, 0, 0)
   pose(r, 'body', bodyX, 0, 0)
   nudge(r, 'body', 0, bodyY, bodyZ)
   pose(r, 'head', headX, 0, headZ)

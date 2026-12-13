@@ -318,6 +318,8 @@ export default {
   level: {
     exitTitle: "Sortir de la zona?",
     exitLead: "La llum t’emporta fora d’aquí.",
+    exitCage: "Els mestres encara són tancats a la gàbia. Vols marxar igualment?",
+    exitLesson: "La teva lliçó gratuïta encara t’espera. Vols marxar igualment?",
     mentorLead: "{name} t'ensenya {skill}",
     mentorTake: "Agafa-ho",
     mentorTakeSkill: "Agafa {skill}",
@@ -384,6 +386,7 @@ export default {
     gateKey: 'Una clau de plata! Deu obrir la porta.',
     kingKey: "La clau d’or del Rei Goblin! Obre la gàbia dels seus presoners.",
     bladeUp: "{item}: +{n} de dany!",
+    hatUp: "{item}: +{n} de manà!",
     virtualDex: "Els teus {n} punts sense gastar lluiten com a Destresa fins que el Rei caigui. Gasta'ls quan vulguis.",
     kingCageLocked: "Tancada. La clau la porta el Rei Goblin.",
     ore: 'Extret: {n} × {ore}',
@@ -481,7 +484,7 @@ export default {
       style: {
         aegis: 'Mantenir-se ferm i tornar el cop',
         pyro: 'Cremar tot el que tinguis a l’abast',
-        soulwarden: 'Lluitar amb els caiguts',
+        beastcaller: 'Lluitar al costat de les teves bèsties',
         ironmonk: 'Colpeja amb les mans nues'
       }
     }
@@ -499,7 +502,7 @@ export default {
   wanted: { title: "Es busca" },
   tricks: { pot: "L’olla del cuiner cura la colla. Fes callar primer el cuiner!", lever: "Una palanca! Tira-hi per fer rodar els pedrusquets sobre la colla.", gallery: "Fonyadors a la bastida, fora d’abast! Talla la corda del pal per fer-los caure." },
   under: {
-    'here': "És aquí!", place: "La Cripta", hop: "Salta", hopStop: "Un barril al davant! Salta per sobre!", jump: "Salta", dynamite: "Dinamita a les vies! Salta!", goal: { corridor: "Segueix el túnel i encén els braser.", ride: "Puja al vagó del davant i prem «Pujar»!", cart: "Agafa’t fort! Inclina’t a l’esquerra o a la dreta per triar via a la propera agulla, i salta barrils i buits.", stash: "L'amagatall dels contrabandistes.", thieves: "Lladres! Volen recuperar el seu amagatall. Rebutja’ls!", warden: "El talp perforador! Esquiva els seus trepants, evita la gàbia de pedra i colpeja quan surti.", done: "La sortida és oberta." }, ride: "Pujar", toast: { drop: "El terra de la gàbia cedeix: una segona trapa!", purse: "La bossa dels contrabandistes: +{gold} d'or", out: "El túnel surt sota la farreria de Sunford." } },
+    'here': "És aquí!", place: "La Cripta", hop: "Salta", hopStop: "Un barril al davant! Salta per sobre!", jump: "Salta", dynamite: "Dinamita a les vies! Salta!", goal: { corridor: "Segueix el túnel i encén els braser.", ride: "Puja al vagó del davant i prem «Pujar»!", cart: "Agafa’t fort! Inclina’t a l’esquerra o a la dreta per triar via a la propera agulla, i salta barrils i buits.", stash: "Obre els cofres dels contrabandistes ({n}/3).", stashDone: "L'amagatall és teu. Segueix el túnel endins.", thieves: "Lladres! Volen recuperar el seu amagatall. Rebutja’ls!", warden: "El talp perforador! Esquiva els seus trepants, evita la gàbia de pedra i colpeja quan surti.", done: "La sortida és oberta." }, ride: "Pujar", toast: { drop: "El terra de la gàbia cedeix: una segona trapa!", purse: "La bossa dels contrabandistes: +{gold} d'or", out: "El túnel surt sota la farreria de Sunford." } },
   tusker: { hint: "Atrau la càrrega de Tusker cap a un pilar podrit!", crash: "El sostre s’enfonsa sobre el Rei!", throne: "El tron del Rei Goblin: un seient de carro robat sobre un munt d’or robat, coronat amb la calavera de l’àvia d’en Tusker.", throneRuin: "Estelles i monedes: tot el que queda del tron del Rei Goblin." },
   chase: {
     title: "Bandits al camí!",
@@ -3258,6 +3261,7 @@ export default {
     rustedShortsword: {
       name: 'Espasa Curta Rovellada'
     },
+    hedgeMagesHat: { name: "Barret del bruixot de bardissa" },
     sunfordBlade: {
       name: "Fulla de Sunford"
     },
@@ -6428,12 +6432,11 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Saquejadors… al nord…" } },
       woodsTrader: { hopOn: { 1: "Bandits, puja!" }, thanks: { 1: "M'has salvat la vida, el carro i la mula! Té, és tot el que porto a sobre." } },
-      hero: { follow: { 1: "Seguiu-me, si voleu venjança!" }, bags: { 1: "Hauria de mirar les bosses. Potser hi ha alguna cosa millor per equipar." }, cage: { 1: 'Algú crida demanant ajuda?' }, hunt: { 1: 'Algú altre també caça aquesta bèstia.' }, levelUp: { 1: "M'he fet més fort!" }, king: { 1: "El Rei Goblin deu estar amagat per aquí!" }, gnomes: { 1: "Gnoms encadenats? Potser puc alliberar-ne uns quants." }, introLeave: { 1: "Deixa'm en pau!" }, introHit: { 1: "Aaargh!" } },
+      hero: { follow: { 1: "Seguiu-me, si voleu venjança!" }, bags: { 1: "Hauria de mirar les bosses. Potser hi ha alguna cosa millor per equipar." }, cage: { 1: 'Algú crida demanant ajuda?' }, dog: { 1: "I tu, d’on véns?" }, hunt: { 1: 'Algú altre també caça aquesta bèstia.' }, levelUp: { 1: "M'he fet més fort!" }, king: { 1: "El Rei Goblin deu estar amagat per aquí!" }, gnomes: { 1: "Gnoms encadenats? Potser puc alliberar-ne uns quants." }, introLeave: { 1: "Deixa'm en pau!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Ajuda, algú!' }, clean: { 1: "Ni una rascada! Presumit." }, tally: { 1: "Marques de recompte. Han estat comptant caravanes." }, crown: { 1: "Una corona! Així que els bandits obeeixen el Rei Gòblin." } },
-      sbMasterSoulwarden: { help: { 1: 'Ens han segrestat!' }, hit: { 1: "Ai! Compte amb els barrils!" }, trapdoor: { 1: "Una trapa sota un carro. Així és com ens van atrapar." } },
       sbMasterIronmonk: { help: { 1: 'Monstres! Ajuda!' }, cart: { 1: "Agafa't fort!" }, hoard: { 1: "Tot el que roben acaba aquí baix." } },
       sbMasterAether: { fight: { 1: 'Lluita amb mi, Malson!' } },
-      sbMasterBeastcaller: { introHelp: { 1: "No et preocupis, pagès, derrotaré aquest monstre!" }, introSure: { 1: "Pots estar-ne segur!" } },
+      sbMasterBeastcaller: { introHelp: { 1: "No et preocupis, pagès, derrotaré aquest monstre!" }, introSure: { 1: "Pots estar-ne segur!" }, help: { 1: 'Ens han segrestat!' }, hit: { 1: "Ai! Compte amb els barrils!" }, trapdoor: { 1: "Una trapa sota un carro. Així és com ens van atrapar." } },
       sphinx: {
         intro: { '1': "Respon-me, petit, o la meva sorra t'enterrarà." },
         riddle: { '1': "Un endevinall, doncs. Trepitja on t'indiqui, en aquest ordre." },
@@ -7774,6 +7777,7 @@ export default {
     goblinOverseer: 'Capatàs goblin',
     goblinSlinger: 'Gòblin Foner',
     goblinShaman: "Xaman goblin",
+    grassShaman: "Xaman goblin",
     bombGoblin: "Goblin bomba",
     shieldBrute: "Bruta escut",
     boreMole: "Talp perforador",
@@ -7787,6 +7791,7 @@ export default {
     wolfPup: "Cadell de llop",
     banditChief: 'Cap dels Bandits',
     gnome: 'Gnom',
+    shamanGnome: 'Gnom',
     goblinKing: 'El Rei Gòblin',
     treant: 'Arbre Vivent',
     spider: 'Aranya Gegant',

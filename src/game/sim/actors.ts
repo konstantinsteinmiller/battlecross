@@ -1,5 +1,5 @@
 import {
-  CELL, blockOnLine, blocksSightAt, cellOf, centerOf, clearCorridor, detourBlocks, findPath, hasLineOfSight, isSolidAt, isSolidCell, moveCircle,
+  CELL, blockOnLine, blocksShotOverAt, blocksSightAt, cellOf, centerOf, clearCorridor, detourBlocks, findPath, hasLineOfSight, isSolidAt, isSolidCell, moveCircle, sightOverDoors,
   nearestOpen, resolveCircle, setTempSolid, smoothPath
 } from './grid'
 import { applyStatus, attackSpeedOf, dealDamage, heal, isControlled, moveSpeedOf, isRooted } from './combat'
@@ -164,6 +164,24 @@ export const face = (u: Unit, x: number, z: number): void => {
 
 /** How far apart (in summed radii) two of the hero's allies keep. */
 export const ALLY_SPACE = 1.15
+/** A hero pressed against someone who stands fast slides round them by this much of the overlap, sideways, each step. */
+const SLIDE_ROUND = 1.5
+
+/** The way the hero is stepping (a unit vector): to his walk's next path point, else along the stick; null when he stands. */
+const headingOf = (sim: Sim, u: Unit): { x: number; z: number } | null => {
+  let dx = 0
+  let dz = 0
+  if (u.hasGoal) {
+    const k = u.pathI * 2 < u.path.length ? u.pathI * 2 : -1
+    dx = (k >= 0 ? u.path[k]! : u.goalX) - u.x
+    dz = (k >= 0 ? u.path[k + 1]! : u.goalZ) - u.z
+  } else if (sim.hero && sim.hero.unit === u) {
+    dx = sim.hero.stickX
+    dz = sim.hero.stickZ
+  }
+  const l = Math.hypot(dx, dz)
+  return l > 0.05 ? { x: dx / l, z: dz / l } : null
+}
 
 /** Keep bodies from standing inside each other, and apply knockback. */
 export const separate = (sim: Sim, dt: number): void => {
@@ -185,6 +203,8 @@ export const separate = (sim: Sim, dt: number): void => {
     for (let j = i + 1; j < us.length; j++) {
       const b = us[j]!
       if (!b.alive || b.carried) continue
+      // A body the hero walks through (Nettle) shoves nobody and is shoved by nobody.
+      if (a.passable || b.passable) continue
       // The Bore Mole under the floor (or coming up out of it) shoves nobody: its mound only shows where it goes (#251).
       if ((a.boss?.script === 'boreMole' && a.boss.alt !== 0) || (b.boss?.script === 'boreMole' && b.boss.alt !== 0)) continue
       const dx = b.x - a.x
@@ -210,7 +230,24 @@ export const separate = (sim: Sim, dt: number): void => {
       const wa = fixedA || heroA ? 0 : fixedB || heroB ? 2 : 1
       const wb = fixedB || heroB ? 0 : fixedA || heroA ? 2 : 1
       if (wa > 0) {
-        moveCircle(sim.grid, a.x, a.z, -nx * push * wa, -nz * push * wa, a.r, out2, bodyBlocks(a))
+        // A hero walking into someone who stands fast (Nettle beside him on the road, a townsman) slides round them: square to the way
+        // he is stepping, to the side of them he already stands on (so the side only grows, and never flips). Pushed straight back he
+        // stalled against them for good whenever his way led through their middle (#Event-Analysis round 4: a timed run stood 9 minutes
+        // against Nettle after her card; picking the side from the walk's far goal was not enough, his next path point lay beyond her).
+        let sx = 0
+        let sz = 0
+        const way = a.rank === 'hero' && fixedB && b.rank === 'npc' ? headingOf(sim, a) : null
+        if (way) {
+          const px = -way.z
+          const pz = way.x
+          let side = (a.x - b.x) * px + (a.z - b.z) * pz >= 0 ? 1 : -1
+          // Rock or a wagon that way: round the other side.
+          const reach = a.r + 0.35
+          if (isSolidAt(sim.grid, a.x + px * side * reach, a.z + pz * side * reach)) side = -side
+          sx = px * side * push * SLIDE_ROUND
+          sz = pz * side * push * SLIDE_ROUND
+        }
+        moveCircle(sim.grid, a.x, a.z, -nx * push * wa + sx, -nz * push * wa + sz, a.r, out2, bodyBlocks(a))
         a.x = out2[0]
         a.z = out2[1]
       }
@@ -229,7 +266,7 @@ export const separate = (sim: Sim, dt: number): void => {
 export const inAttackRange = (sim: Sim, u: Unit, tgt: Unit, slack = 0): boolean => {
   const d = Math.hypot(tgt.x - u.x, tgt.z - u.z) - tgt.r
   if (d > u.s.atkRange + slack) return false
-  return u.s.atkStyle === 'melee' || hasLineOfSight(sim.grid, u.x, u.z, tgt.x, tgt.z)
+  return u.s.atkStyle === 'melee' || (u.overDoors ? sightOverDoors(sim.grid, u.x, u.z, tgt.x, tgt.z) : hasLineOfSight(sim.grid, u.x, u.z, tgt.x, tgt.z))
 }
 
 /** Begin a basic swing at `tgt` if the weapon is ready. */
@@ -273,7 +310,7 @@ export const resolveAttack = (sim: Sim, u: Unit, tgt: Unit | undefined, mul = 1,
   fire(sim, {
     fx: shotFx || (u.s.atkStyle === 'magic' ? 'bolt' : 'bullet'), src: u, tx: tgt.x, tz: tgt.z, targetId: tgt.id,
     speed: u.s.atkStyle === 'magic' ? 15 : 22, dmg: base, type: u.s.atkType, basic: true, pierce,
-    spell: u.s.atkStyle === 'magic', homing: u.team === 0, color: ''
+    spell: u.s.atkStyle === 'magic', homing: u.team === 0, color: '', over: !!u.overDoors
   })
 }
 
@@ -304,6 +341,8 @@ export interface FireOpts {
   /** Arcs to (tx, tz) over this many seconds and bursts there. */
   lob?: number
   homing?: boolean
+  /** Flies over what is merely shut (the cart's archer). */
+  over?: boolean
   basic?: boolean
   spell?: boolean
   heavy?: boolean
@@ -334,7 +373,9 @@ export const fire = (sim: Sim, o: FireOpts): Projectile => {
   // Leaves from in front of the body, not from inside it.
   p.x = x + (dx / d) * Math.min(d, o.src.r * 0.9)
   p.z = z + (dz / d) * Math.min(d, o.src.r * 0.9)
-  p.y = o.src.h * 0.6
+  p.over = !!o.over
+  // (Over the cart: loosed high enough to clear it.)
+  p.y = o.over ? Math.max(1.9, o.src.h * 0.6) : o.src.h * 0.6
   p.vx = (dx / d) * o.speed
   p.vz = (dz / d) * o.speed
   p.targetId = o.homing ? (o.targetId ?? 0) : 0
@@ -427,7 +468,7 @@ export const stepProjectiles = (sim: Sim, dt: number): void => {
       p.x += sx
       p.z += sz
       // A shot flies over water and low props; rock and walls stop it.
-      if (blocksSightAt(sim.grid, p.x, p.z)) {
+      if (p.over ? blocksShotOverAt(sim.grid, p.x, p.z) : blocksSightAt(sim.grid, p.x, p.z)) {
         burst(sim, p, src, null)
         p.active = false
         break

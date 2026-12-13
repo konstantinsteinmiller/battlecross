@@ -32,6 +32,8 @@ export const LOOKS: Readonly<Record<string, Look>> = {
   celebGoblin: L({ skin: GOBLIN, top: '#9a5a34', bottom: '#6b4a2c', head: 'bandana', hair: '#d8483a', ears: 'goblin', outfit: 'rags', held: 'none', trim: '#e8b73a' }),
   // The Hollows' overseer (#208): a bigger goblin in a plate-trimmed leather coat, horned helm, pauldrons and a red cape, a hammer in hand.
   // #EXT-3: the Hollows' three new kinds.
+  // The first level's mini-boss (`sim/shaman.ts`): the Hollows' shaman in ember colours, a bone-white staff with a fire orb.
+  grassShaman: L({ skin: '#5aa04a', top: '#7a3a1e', bottom: '#3a2416', head: 'wizard', hair: '#c84a1e', ears: 'goblin', outfit: 'robe', held: 'staff', trim: '#ffb24a', eyeGlow: '#ffb24a', metal: '#e8dcc0', glow: '#ff8a3a', bulk: 1.12 }),
   goblinShaman: L({ skin: '#4f9a52', top: '#3f5a2e', bottom: '#2f3a22', head: 'wizard', hair: '#e8e2cf', ears: 'goblin', outfit: 'robe', held: 'staff', trim: '#7dff8a', eyeGlow: '#7dff8a', metal: '#8a6a3a' }),
   bombGoblin: L({ skin: '#a6d44a', top: '#8a3a24', bottom: '#4a3a28', head: 'goggles', hair: '#ffb02a', ears: 'goblin', outfit: 'apron', held: 'flask', trim: '#ffb02a', metal: '#3e3a3a' }),
   shieldBrute: L({ skin: '#5a9a3a', top: '#5d5a66', bottom: '#2f2a34', head: 'greathelm', hair: '#c9483a', ears: 'goblin', outfit: 'plate', held: 'hammer', off: 'shield', pauldrons: true, trim: '#c9a24a', bulk: 1.18, metal: '#9aa4b8' }),
@@ -263,7 +265,7 @@ const HERO_GOLD = '#d9b04e'
  *  deeper than on the icons, for the same reason (the plate's breastplate and
  *  pauldrons are lit to 1.5× their trim, and the pale ones clip flat). */
 const RIG_TIER: Record<number, string> = { 5: '#d9743c', 6: '#d9a531' }
-const tierHex = (tier: number): string => RIG_TIER[tier] ?? TIER_COLOR[tier]!
+export const tierHex = (tier: number): string => RIG_TIER[tier] ?? TIER_COLOR[tier]!
 
 /** A colour scaled darker or lighter (kept local: this file also serves the UI, which should not pull in the 3D kit). */
 const tone = (hex: string, k: number): string => '#' + [1, 3, 5].map(i => Math.max(0, Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * k))).toString(16).padStart(2, '0')).join('')
@@ -300,11 +302,14 @@ export const heroLook = (equipped: Record<EquipSlot, string | null>, gender: Her
     eye: who.eye,
     // Bare-headed the hero wears the hair; under a helmet or a hat it is
     // tucked in (the girl's ponytail still shows below the rim).
-    head: headGear ? (headGear === 'hat' && outfit === 'robe' ? 'wizard' : headGear) : who.style,
+    // A hat that gives Intelligence is a mage's pointed hat, whatever is worn under it (the first level's Hedge Mage's Hat on a
+    // tunic showed as the traveller's hat); any other hat over a robe is still the plain wizard's.
+    head: headGear ? (headGear === 'hat' && (head?.mods.int ?? 0) > 0 ? 'magehat' : headGear === 'hat' && outfit === 'robe' ? 'wizard' : headGear) : who.style,
     style: who.style,
     ...(who.fem ? { fem: true } : {}),
     headCol: head ? (headPal ? headPal[0] : headKind === 'helm' || headKind === 'greathelm' ? (head.tier >= 5 ? HERO_GOLD : head.tier >= 3 ? '#bfe6ff' : '#c9d3e4') : HEAD_COL[headKind]) : undefined,
     headTrim: head ? (headPal ? headPal[1] : tierHex(head.tier)) : undefined,
+    ...(head && headKind === 'hat' ? { headGem: tierHex(head.tier) } : {}),
     gloves: hands ? wornKind(hands.kind, hands.tier, 'gauntlets') : undefined,
     gloveTrim: hands ? (handPal ? handPal[1] : tierHex(hands.tier)) : undefined,
     gloveCol: handPal?.[0],
@@ -332,5 +337,5 @@ export const lookKey = (l: Look): string =>
   [
     l.skin, l.hair, l.head, l.top, l.bottom, l.trim, l.outfit, l.held, l.off, l.metal, l.glow, l.ears, l.eyeGlow, l.cape,
     l.wings, l.tail, l.beard, l.pauldrons ? 1 : 0, l.bulk ?? 1, l.eye, l.cowl ? 1 : 0, l.hero ? 1 : 0, l.style, l.headCol,
-    l.headTrim, l.gloves, l.gloveTrim, l.gloveCol, l.boots, l.bootTrim, l.bootCol, l.fem ? 1 : 0, l.ribbon, l.fierce ? 1 : 0, l.edge ?? 0
+    l.headTrim, l.gloves, l.gloveTrim, l.gloveCol, l.boots, l.bootTrim, l.bootCol, l.fem ? 1 : 0, l.ribbon, l.fierce ? 1 : 0, l.edge ?? 0, l.headGem
   ].join('|')

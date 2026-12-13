@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { ENEMIES, MINIONS } from '@/game/data/enemies'
 import { EQUIP_SLOTS, ITEMS, ITEM_BY_ID, type EquipSlot } from '@/game/data/items'
 import { buildHumanoid, type Look } from '@/game/gfx/rigs/humanoid'
-import { LOOKS, heroLook, lookKey } from '@/game/gfx/rigs/looks'
+import { LOOKS, heroLook, lookKey, tierHex } from '@/game/gfx/rigs/looks'
+import { describe1, findFights, trisOf } from './zfightTools'
 
 /**
  * The chibi rig, held to its budget and its skeleton. The animation poses
@@ -124,7 +125,7 @@ describe('the girl hero (roadmap #71)', () => {
 
   it('wears every head gear layer over her ponytail, within budget', () => {
     const keys = new Set<string>()
-    for (const head of ['ponytail', 'hood', 'cap', 'leathercap', 'helm', 'greathelm', 'circlet', 'hat', 'wizard'] as const) {
+    for (const head of ['ponytail', 'hood', 'cap', 'leathercap', 'helm', 'greathelm', 'circlet', 'hat', 'wizard', 'magehat'] as const) {
       for (const g of ['none', 'cloth', 'leather', 'plate'] as const) {
         const look: Look = { ...girl, head, headCol: '#c9d3e4', gloves: g, boots: g, cape: '#c9483a', pauldrons: true, outfit: 'plate', held: 'greatsword', off: 'shield' }
         keys.add(lookKey(look))
@@ -133,7 +134,7 @@ describe('the girl hero (roadmap #71)', () => {
         expect(rig.bones.hairB, head).toBeDefined()
       }
     }
-    expect(keys.size).toBe(9 * 4)
+    expect(keys.size).toBe(10 * 4)
   })
 })
 
@@ -175,6 +176,30 @@ describe('worn gear on the hero', () => {
     expect(buildHumanoid(withGear({ head: 'tGreat' }), 2).bones.lids).toBeUndefined()
   })
 
+  it("a hat that gives Intelligence is the pointed mage hat, in the item's colours with its tier's leaf; any other hat is the traveller's", () => {
+    // (Owner, 2026-12-12: the first level's Hedge Mage's Hat showed as a fedora, not the pointed hat of its icon.)
+    for (const id of ['hedgeMagesHat', 'apprenticesPointedCap', 'cinderWizardsHat', 'hatOfTheStarweaver']) {
+      const it = ITEM_BY_ID[id]!
+      const l = heroLook({ ...bare, head: id } as Record<EquipSlot, string | null>)
+      expect(l.head, id).toBe('magehat')
+      expect(l.headGem, `${id}: its tier's colour`).toBe(tierHex(it.tier))
+      expect(l.headCol, id).toBeTruthy()
+      // Its point swings on the hair spring, at every detail level.
+      for (const d of [0, 1, 2] as const) expect(buildHumanoid(l, d).bones.hairB, `${id} / ${d}`).toBeDefined()
+    }
+    for (const id of ['minstrelsHat', 'heraldsCap']) expect(heroLook({ ...bare, head: id } as Record<EquipSlot, string | null>).head, id).toBe('hat')
+    // Two tiers are two templates (the leaf's colour is part of the look), and no two of its faces lie in one plane.
+    const a = heroLook({ ...bare, head: 'hedgeMagesHat' } as Record<EquipSlot, string | null>)
+    const b = heroLook({ ...bare, head: 'cinderWizardsHat' } as Record<EquipSlot, string | null>)
+    expect(lookKey(a)).not.toBe(lookKey(b))
+    for (const look of [a, heroLook({ ...bare, head: 'hedgeMagesHat' } as Record<EquipSlot, string | null>, 'f')]) {
+      for (const d of [0, 1, 2] as const) {
+        const tris = trisOf(buildHumanoid(look, d).mesh.geometry, null, 'magehat', [], 'rig')
+        expect(findFights(tris, 0.003, 0.004, 8).map(describe1), `detail ${d}`).toEqual([])
+      }
+    }
+  })
+
   it('maps gloves and boots to cloth or leather by tier, gauntlets and greaves to plate', () => {
     expect(withGear({ hands: 'tGloves' }).gloves).toBe('cloth')
     expect(withGear({ hands: 'tGloves3' }).gloves).toBe('leather')
@@ -200,14 +225,14 @@ describe('worn gear on the hero', () => {
   it('builds every gear layer within the hero budget, and each one is its own template', () => {
     const keys = new Set<string>()
     const base = heroLook(bare)
-    for (const head of ['short', 'hood', 'cap', 'leathercap', 'helm', 'greathelm', 'circlet', 'hat', 'wizard'] as const) {
+    for (const head of ['short', 'hood', 'cap', 'leathercap', 'helm', 'greathelm', 'circlet', 'hat', 'wizard', 'magehat'] as const) {
       for (const g of ['none', 'cloth', 'leather', 'plate'] as const) {
         const look: Look = { ...base, head, headCol: '#c9d3e4', gloves: g, boots: g, cape: '#c9483a', pauldrons: true, outfit: 'plate', held: 'greatsword', off: 'shield' }
         keys.add(lookKey(look))
         expect(buildHumanoid(look, 2).tris, `${head} / ${g}`).toBeLessThanOrEqual(HERO_BUDGET)
       }
     }
-    expect(keys.size).toBe(9 * 4)
+    expect(keys.size).toBe(10 * 4)
     expect(lookKey({ ...base, gloves: 'plate' })).not.toBe(lookKey({ ...base, gloves: 'plate', gloveTrim: '#ff0000' }))
     expect(lookKey({ ...base, boots: 'plate' })).not.toBe(lookKey({ ...base, boots: 'plate', bootTrim: '#ff0000' }))
   })

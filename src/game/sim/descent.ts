@@ -31,7 +31,7 @@ export interface DescentState {
 }
 
 /** The four teachers, as the Undercroft's fall-in brings them down (`sim/undercroft.ts`). */
-const TEACHERS = ['trainerAegis', 'trainerPyro', 'sbMasterSoulwarden', 'sbMasterIronmonk'] as const
+const TEACHERS = ['trainerAegis', 'trainerPyro', 'sbMasterBeastcaller', 'sbMasterIronmonk'] as const
 
 const ease = (k: number): number => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k))
 

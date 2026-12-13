@@ -294,7 +294,7 @@ describe('the way to the camp (#177)', () => {
 })
 
 describe('the cage and its teachers', () => {
-  it('four of Sunford\'s teachers behind the bars (the knight, the pyromancer, the Soul Warden and the monk), in their own looks, nobody to talk to yet', () => {
+  it('four of Sunford\'s teachers behind the bars (the knight, the pyromancer, the beast caller and the monk), in their own looks, nobody to talk to yet', () => {
     const { sim } = visit()
     const cage = sim.chests.find(c => c.role === 'cage')!
     const people = sim.captives.map(p => sim.get(p.unit)!)
@@ -418,7 +418,7 @@ describe('the camp\'s gift and the teachers\' way home', () => {
   afterEach(() => { drainPersist(); vi.restoreAllMocks() })
 
   /** A first lesson of the three teachers' classes this hero could take for nothing. */
-  const firstLessons = (): string[] => ['aegis', 'pyro', 'soulwarden'].flatMap(c => skillsOf(c as never).map(s => s.id))
+  const firstLessons = (): string[] => ['aegis', 'pyro', 'beastcaller'].flatMap(c => skillsOf(c as never).map(s => s.id))
 
   it('the first lesson bought in the camp is free, once; elsewhere every lesson has its price', () => {
     p.profile.gold = 0

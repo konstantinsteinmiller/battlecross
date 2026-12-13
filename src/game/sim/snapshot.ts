@@ -1,4 +1,4 @@
-import { SOLID_SEALED, setCellBit } from './grid'
+import { SOLID_LOW, SOLID_SEALED, setCellBit } from './grid'
 import { rngState, setRngState } from './rng'
 import type { Unit } from './types'
 import type {
@@ -15,6 +15,7 @@ import type { CampState } from './camp'
 import type { TrickState } from './tricks'
 import type { CartState, PurseState } from './corridor'
 import type { FallenState } from './fallen'
+import type { DogState } from './dog'
 import type { DigState } from './digging'
 import type { MuleState } from './roadStory'
 import { frenzyOf, setFrenzyOf, type FrenzyState } from './frenzy'
@@ -102,6 +103,8 @@ export interface SimSnapshot {
   cart?: CartState | null
   /** The robbed caravan's dying guard (#255): waiting, his last words, or fallen back. */
   fallen?: FallenState | null
+  /** The first level's stray dog (`dog.ts`). */
+  dog?: DogState | null
   /** The ground giving under the first level's road (#254): where, and whether it has. */
   dig?: DigState | null
   /** The caravan's mule (#254): whether it has brayed. */
@@ -200,6 +203,7 @@ export const snapshotSim = (sim: Sim, base: SimBaseline): SimSnapshot => {
     purses: plain(sim.purses),
     cart: plain(sim.cart),
     fallen: plain(sim.fallen),
+    dog: plain(sim.dog),
     dig: plain(sim.dig),
     mule: plain(sim.mule),
     roadSign: plain(sim.roadSign),
@@ -267,6 +271,7 @@ export const restoreSim = (sim: Sim, base: SimBaseline, s: SimSnapshot): boolean
   if (s.purses) sim.purses = plain(s.purses)
   if (s.cart !== undefined) sim.cart = plain(s.cart)
   if (s.fallen !== undefined) sim.fallen = plain(s.fallen)
+  if (s.dog !== undefined) sim.dog = plain(s.dog)
   if (s.dig !== undefined) sim.dig = plain(s.dig)
   if (s.mule !== undefined) sim.mule = plain(s.mule)
   if (s.roadSign !== undefined) sim.roadSign = plain(s.roadSign)
@@ -291,6 +296,8 @@ export const restoreSim = (sim: Sim, base: SimBaseline, s: SimSnapshot): boolean
       setCellBit(g, i, (k - i) / g.w, SOLID_SEALED, false)
     }
   }
+  // A thorn hedge that was up is up again (the shaman's room, `shaman.ts`).
+  for (const gr of sim.groups) for (const q of gr.shaman?.hedges ?? []) if (q.shut) for (const k of q.cells) setCellBit(g, k % g.w, Math.floor(k / g.w), SOLID_LOW, true)
   sim.specialOpened = [...s.specialOpened]
   sim.wave = plain(s.wave)
   sim.owned = new Set(s.owned)

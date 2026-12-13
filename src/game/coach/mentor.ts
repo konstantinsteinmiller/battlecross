@@ -55,6 +55,7 @@ export type MentorBeat = 'wait' | 'walk' | 'stand'
  * the road (it would be in her way from the top). The group whose fall brings her: the ambush's, else the first pack.
  */
 const cueGroup = (sim: Sim): number => {
+  if (states.get(sim)?.post) return 0
   const k = sim.groups.findIndex(g => !!g.ambush)
   return k >= 0 ? k : 0
 }
@@ -80,6 +81,14 @@ const WAYS_IN: ReadonlyArray<{ x: number; z: number; d: number; top?: true }> = 
   { x: 0.7, z: 0.7, d: 8 },
   { x: 0, z: 1, d: 7.5 }
 ]
+/**
+ * Since 2026-12-12 (the owner's rework of the first rooms) she is in the level from its first frame: she stands in the corridor
+ * past the two goblins' room (`MENTOR_POST_AT` of the way to the shaman's grass) and sets off toward the hero only once the two
+ * goblins are down or he has walked up to within `MENTOR_POST_NEAR` of her, never into a fight.
+ */
+export const MENTOR_POST_AT = 0.45
+export const MENTOR_POST_NEAR = 7.5
+
 /** Her card opens this long after she has stopped beside the hero and turned to him (s): seen standing there first. */
 export const MENTOR_OFFER_WAIT_S = 1.2
 
@@ -96,14 +105,41 @@ interface MentorState {
   left: boolean
   /** Seconds to the next try at the way, when she is held up. */
   retry: number
+  /** She waits here from the level's start (`MENTOR_POST_AT`). */
+  post?: { x: number; z: number }
 }
 
 const states = new WeakMap<Sim, MentorState>()
 
 /** Arm the beat for this visit (the tutorial visit only). */
-export const armMentor = (sim: Sim): void => {
-  states.set(sim, { beat: 'wait', t: 0, x: 0, z: 0, left: false, retry: 0 })
+export const armMentor = (sim: Sim, o: { post?: boolean } = {}): void => {
+  const post = o.post ? postOf(sim) : null
+  states.set(sim, { beat: 'wait', t: 0, x: 0, z: 0, left: false, retry: 0, ...(post ? { post } : {}) })
 }
+
+/** Her post in the corridor between the two goblins' room and the shaman's (null where the level has no such rooms). */
+const postOf = (sim: Sim): { x: number; z: number } | null => {
+  const a = sim.groups[0]
+  const b = sim.groups[1]
+  if (!a || !b?.shaman) return null
+  const shut = new Set(b.shaman.hedges.flatMap(h => h.cells))
+  const out: [number, number] = [0, 0]
+  for (const at of [MENTOR_POST_AT, MENTOR_POST_AT - 0.08, MENTOR_POST_AT + 0.08, MENTOR_POST_AT - 0.16]) {
+    let x = a.x + (b.x - a.x) * at
+    let z = a.z + (b.z - a.z) * at
+    if (isSolidAt(sim.grid, x, z)) {
+      if (!nearestOpen(sim.grid, x, z, out, 4)) continue
+      x = out[0]
+      z = out[1]
+    }
+    if (shut.has(Math.floor(z / CELL) * sim.grid.w + Math.floor(x / CELL))) continue
+    return { x, z }
+  }
+  return null
+}
+
+/** Where she waits from the level's start (the scene shows her at once); null when she walks in the old way. */
+export const mentorPost = (sim: Sim): { x: number; z: number } | null => states.get(sim)?.post ?? null
 
 /** Where the beat is; null when it was never armed. */
 export const mentorBeat = (sim: Sim): MentorBeat | null => states.get(sim)?.beat ?? null
@@ -238,6 +274,30 @@ export const stepMentor = (sim: Sim, dt: number): MentorBeat | null => {
   if (!s || sim.ended === 'defeat' || (sim.ended === 'victory' && sim.camp)) return null
   const hero = sim.hero.unit
   let u = mentorUnit(sim)
+  // A shadow the hero walks through: she stands beside him, often in the one way on (`Unit.passable`).
+  if (u) u.passable = true
+
+  if (s.beat === 'wait' && s.post) {
+    // At her post from the first frame (a saved visit gave her back where she stood), turned to the hero.
+    if (!u) u = arrive(sim, s.post)
+    u.anim = 'idle'
+    u.vx = u.vz = 0
+    face(u, hero.x, hero.z)
+    if (sim.ended || !hero.alive) return null
+    const l = Math.hypot(u.x - hero.x, u.z - hero.z)
+    if (!sim.groups[0]?.cleared && l > MENTOR_POST_NEAR) return null
+    // Never into a fight, nor while the view is away.
+    if (heroInTrouble(sim) || sim.cutAway) return null
+    s.toHero = l > 0.01 ? { x: (u.x - hero.x) / l, z: (u.z - hero.z) / l } : { x: 0, z: -1 }
+    const spot = placeOf(sim, s.toHero)
+    s.x = spot?.x ?? u.x
+    s.z = spot?.z ?? u.z
+    s.t = 0
+    if (!spot || l < BESIDE + 0.8) { s.beat = 'stand'; return s.beat }
+    setGoal(sim, u, s.x, s.z)
+    s.beat = 'walk'
+    return s.beat
+  }
 
   if (s.beat === 'wait') {
     // A saved visit gave her back: pick the beat up where she stands.

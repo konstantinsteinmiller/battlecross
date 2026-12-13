@@ -94,7 +94,7 @@ const glare = (b: RigBuilder, bone: string, x: number, y: number, z: number, r: 
 
 // ─── Four legs: wolf, void stalker, frost howler ─────────────────────────────
 
-type BeastVariant = 'mole' | 'boreMole' | 'wolf' | 'wolfSire' | 'pup' | 'stalker' | 'howler' | 'spiritWolf' | 'spiritBear' | 'hellhound' | 'frostHound' | 'acolyte' | 'chimera' | 'centaur' | 'sphinx'
+type BeastVariant = 'mole' | 'boreMole' | 'wolf' | 'wolfSire' | 'pup' | 'dog' | 'stalker' | 'howler' | 'spiritWolf' | 'spiritBear' | 'hellhound' | 'frostHound' | 'acolyte' | 'chimera' | 'centaur' | 'sphinx'
 
 const BEAST: Record<BeastVariant, { fur: string; back: string; belly: string; eye: string; accent: string; nose: string }> = {
   // The Undercroft's moles: velvet grey-brown, a rosy nose, eyes like pinheads (`buildMole`).
@@ -104,6 +104,8 @@ const BEAST: Record<BeastVariant, { fur: string; back: string; belly: string; ey
   wolf: { fur: '#8e98ac', back: '#58627a', belly: '#e4e8f0', eye: '#ffb02a', accent: '#c8ced8', nose: '#2a2430' },
   // The den's sire: the same wolf a shade darker (he is the male); its pups lighter and softer than the grown wolves.
   wolfSire: { fur: '#6c758a', back: '#39415a', belly: '#c4cad8', eye: '#ffb02a', accent: '#a8afbf', nose: '#241e2a' },
+  // The first level's stray dog (`sim/dog.ts`): the wolf's body in a warm brown with a cream belly and dark, friendly eyes.
+  dog: { fur: '#b07a44', back: '#7a4c26', belly: '#f0dfc0', eye: '#2a1c14', accent: '#d8a868', nose: '#241810' },
   pup: { fur: '#a6aebf', back: '#7a8499', belly: '#eef0f6', eye: '#ffc24a', accent: '#d4d9e4', nose: '#2a2430' },
   stalker: { fur: '#4a2a8a', back: '#24104a', belly: '#9a6ae8', eye: '#f0c0ff', accent: '#b06aff', nose: '#14081f' },
   howler: { fur: '#dce6f4', back: '#8ea8cc', belly: '#ffffff', eye: '#7fe8ff', accent: '#9fd8ff', nose: '#3a4a66' },

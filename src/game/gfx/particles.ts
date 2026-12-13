@@ -257,7 +257,7 @@ export class Particles {
 // alpha (0: dust, dark shadow-stuff) to additive (1: light).
 
 export const SHAPE = {
-  streak: 0, star: 1, slash: 2, ring: 3, needle: 4, shard: 5, bolt: 6, bubble: 7, cross: 8, puff: 9, claw: 10, dot: 11, band: 12
+  streak: 0, star: 1, slash: 2, ring: 3, needle: 4, shard: 5, bolt: 6, bubble: 7, cross: 8, puff: 9, claw: 10, dot: 11, band: 12, flame: 13
 } as const
 export type Shape = (typeof SHAPE)[keyof typeof SHAPE]
 
@@ -360,14 +360,27 @@ void main() {
     a = smoothstep(1.0, 0.0, r);
     a *= a;
     core = smoothstep(0.45, 0.0, r);
-  } else {
+  } else if (shape < 12.5) {
     // Band: a soft-edged bar that does not taper, so a chain of them laid end
     // to end along a flight is one smooth ribbon (no beads where they meet).
     a = smoothstep(1.0, 0.45, abs(p.y)) * smoothstep(1.0, 0.55, abs(p.x));
     core = smoothstep(0.4, 0.0, abs(p.y)) * smoothstep(1.0, 0.6, abs(p.x));
+  } else {
+    // Flame: a tongue of fire, round at its foot (-x) and drawn out to a point
+    // (+x), its edge licking from side to side as it ages. Its heart is a hot
+    // yellow (not white: a heap of them is a fire, not a lamp), and it reddens
+    // as it burns out.
+    float t = p.x * 0.5 + 0.5;
+    float w = 0.9 * sin(3.14159 * pow(t, 0.52)) * (1.0 - 0.25 * t);
+    float y = p.y - 0.22 * t * sin(t * 5.5 - age * 16.0);
+    a = smoothstep(w, w * 0.45, abs(y)) * smoothstep(0.0, 0.07, t);
+    core = smoothstep(w * 0.62, 0.0, abs(y)) * smoothstep(0.85, 0.12, t);
   }
   a = clamp(a, 0.0, 1.0) * vColor.a;
-  vec3 col = mix(vColor.rgb, vec3(1.0), clamp(core, 0.0, 1.0) * vMisc.y);
+  float fl = step(12.5, shape);
+  // (A flame's heart is yellow however much of it is light: it is drawn mostly as matter, so a heap of them stays red and orange.)
+  vec3 col = mix(vColor.rgb, mix(vec3(1.0), vec3(1.0, 0.86, 0.42), fl), clamp(core, 0.0, 1.0) * mix(vMisc.y, 0.85, fl));
+  col *= mix(vec3(1.0), vec3(0.84, 0.42, 0.22), fl * smoothstep(0.4, 1.0, age));
   gl_FragColor = vec4(col * a, a * (1.0 - vMisc.y));
   #include <colorspace_fragment>
 }

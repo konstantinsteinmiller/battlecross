@@ -68,7 +68,9 @@ export const GALLERY_SHOT_GAP = 2.4
 export const GALLERY_RANGE = 14
 export const GALLERY_FALL_HIT = 0.35
 export const TRAP_R = 2.1
-export const TRAP_CRACK_S = 1
+/** How long the floor cracks before it gives (s). Nothing shows before the hero is on it (owner, 2026-12-12), so the warning is the whole
+ *  of his chance: long enough to finish lifting a lid and still walk off it. */
+export const TRAP_CRACK_S = 1.6
 export const TRAP_HIT = 0.12
 
 const snap = (sim: Sim, x: number, z: number): [number, number] => {

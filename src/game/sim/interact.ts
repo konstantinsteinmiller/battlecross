@@ -1,13 +1,15 @@
 import { coinMulFor } from '../data/difficulty'
 import { maybeMimic } from './mimic'
-import { FIRST_BLADE, ITEM_BY_ID, sellValue, type ZoneId } from '../data/items'
+import { FIRST_BLADE, FIRST_HAT, ITEM_BY_ID, sellValue, type ZoneId } from '../data/items'
 import { freeCaptives } from './cages'
 import {
   POTION_BELT_MAX, POTION_HEAL, ZONE_LOOT, finaleGold, manaPotionGold, secretGold, type ChestTable, type ChestTier
 } from '../data/loot'
 import { face, setGoal, stop } from './actors'
 import { grantXp, heal } from './combat'
+import { firstXpGift } from './firstXp'
 import { xpToNext } from '../data/progression'
+import { CART_ARCHER } from '../data/altTutorial'
 import { SOLID_SEALED, setCellBit } from './grid'
 import { mulberry32, type Rng } from './rng'
 import { spawnEnemy } from './spawn'
@@ -289,7 +291,7 @@ export const stepPlates = (sim: Sim): void => {
       if (p.solved) {
         openDoor(sim, p.door)
         // Solving the puzzle is worth experience: a fifth of the bar to the next level.
-        grantXp(sim, Math.round(xpToNext(sim.hero.level) / 5))
+        grantXp(sim, firstXpGift(sim, Math.round(xpToNext(sim.hero.level) / 5)))
       }
       continue
     }
@@ -321,7 +323,7 @@ export const populateFeatures = (sim: Sim, plan: ZonePlan, zone: ZoneId, opened:
   sim.withStream(mulberry32((sim.seed ^ SIDE_SALT) >>> 0), () => plan.optionalPacks.forEach((p, n) => {
     const id = SIDE_GROUP + n
     // A branch boss wakes like a boss (its sting, its plate) but decides nothing.
-    const group: GroupState = { id, x: p.x, z: p.z, members: [], awake: false, cleared: false, finale: false, boss: p.boss ?? '', optional: true, champion: p.champion }
+    const group: GroupState = { id, x: p.x, z: p.z, members: [], awake: false, cleared: false, finale: false, boss: p.boss ?? '', optional: true, champion: p.champion, ...(p.post ? { post: true } : {}) }
     sim.sideGroups.push(group)
     p.kinds.forEach((kind, k) => {
       const a = (k / Math.max(1, p.kinds.length)) * Math.PI * 2
@@ -329,6 +331,8 @@ export const populateFeatures = (sim: Sim, plan: ZonePlan, zone: ZoneId, opened:
       const u = spawnEnemy(sim, kind, p.x + Math.cos(a) * d, p.z + Math.sin(a) * d, id, null, p.levelOffset)
       if (!u) return
       u.facing = 0
+      // At his post: he shoots from where he stands.
+      if (p.post) { u.s.moveSpeed = 0; u.rooted = true; u.overDoors = true; u.s.atkRange = Math.max(u.s.atkRange, CART_ARCHER.range) }
       if (p.champion) u.champion = true
       group.members.push(u.id)
     })
@@ -385,6 +389,9 @@ export const populateFeatures = (sim: Sim, plan: ZonePlan, zone: ZoneId, opened:
     } else if (c.role === 'tutorial' && !sim.owned.has(FIRST_BLADE)) {
       // The first chest (#277): a blade that goes on at once (`zoneMode`), and a little purse.
       draws = [{ kind: 'item', gold: 0, u: 0, item: FIRST_BLADE }, ...rollChest(loot.tables[c.tier], rng).filter(d => d.kind === 'gold')]
+    } else if (c.role === 'den' && !sim.owned.has(FIRST_HAT)) {
+      // The den's golden chest (owner, 2026-12-12): a mage's hat that goes on at once (`zoneMode`), and its purse.
+      draws = [{ kind: 'item', gold: 0, u: 0, item: FIRST_HAT }, ...rollChest(loot.tables[c.tier], rng).filter(d => d.kind === 'gold')]
     } else draws = rollChest(loot.tables[c.tier], rng)
     sim.chests.push({
       id: c.id, x: c.x, z: c.z, sx: c.sx, sz: c.sz, tier, role: c.role, state: c.door >= 0 ? 'hidden' : 'closed',

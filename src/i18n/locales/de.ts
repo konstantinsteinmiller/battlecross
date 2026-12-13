@@ -318,6 +318,8 @@ export default {
   level: {
     exitTitle: "Das Gebiet verlassen?",
     exitLead: "Das Licht bringt dich von hier fort.",
+    exitCage: "Die Lehrmeister sind noch im Käfig eingesperrt. Trotzdem gehen?",
+    exitLesson: "Deine kostenlose Lektion wartet noch. Trotzdem gehen?",
     mentorLead: "{name} bringt dir {skill} bei",
     mentorTake: "Nimm es",
     mentorTakeSkill: "{skill} nehmen",
@@ -384,6 +386,7 @@ export default {
     gateKey: 'Ein Silberschlüssel! Er muss das Tor öffnen.',
     kingKey: "Der goldene Schlüssel des Goblinkönigs! Er öffnet den Käfig seiner Gefangenen.",
     bladeUp: "{item}: +{n} Schaden!",
+    hatUp: "{item}: +{n} Mana!",
     virtualDex: "Deine {n} unverteilten Punkte kämpfen als Geschick, bis der König fällt. Verteile sie jederzeit.",
     kingCageLocked: "Verschlossen. Den Schlüssel trägt der Goblinkönig.",
     ore: 'Abgebaut: {n} × {ore}',
@@ -481,7 +484,7 @@ export default {
       style: {
         aegis: 'Standhaft bleiben und zurückschlagen',
         pyro: 'Alles in Reichweite verbrennen',
-        soulwarden: 'Mit den Gefallenen kämpfen',
+        beastcaller: 'Seite an Seite mit Tieren kämpfen',
         ironmonk: 'Mit bloßen Händen zuschlagen'
       }
     }
@@ -499,7 +502,7 @@ export default {
   wanted: { title: "Gesucht" },
   tricks: { pot: "Der Eintopf des Kochs heilt das Rudel. Erst den Koch zum Schweigen bringen!", lever: "Ein Hebel! Zieh ihn, und die Felsbrocken rollen ins Rudel.", gallery: "Schleuderer auf dem Gerüst, außer Reichweite! Kappe den Seilpfosten, dann stürzen sie ab." },
   under: {
-    'here': "Hier kommt er!", place: "Das Untergewölbe", hop: "Hüpfen", hopStop: "Ein Fass voraus! Spring drüber!", jump: "Springen", dynamite: "Dynamit auf den Schienen! Spring!", goal: { corridor: "Folge dem Tunnel und entzünde die Feuerschalen.", ride: "Steig in den vorderen Wagen und drücke Fahren!", cart: "Festhalten! Lehne dich nach links oder rechts, um an der nächsten Weiche das Gleis zu wählen, und hüpfe über Fässer und Lücken.", stash: "Das Schmugglerlager.", thieves: "Diebe! Sie wollen ihr Versteck zurück. Wehr sie ab!", warden: "Der Bohrmaulwurf! Weiche den Bohrern aus, lass dich nicht einmauern und schlage zu, wenn er auftaucht.", done: "Der Weg nach draußen ist frei." }, ride: "Fahren", toast: { drop: "Der Käfigboden gibt nach: eine zweite Falltür!", purse: "Die Schmugglerbeute: +{gold} Gold", out: "Der Tunnel kommt unter der Schmiede in Sunford heraus." } },
+    'here': "Hier kommt er!", place: "Das Untergewölbe", hop: "Hüpfen", hopStop: "Ein Fass voraus! Spring drüber!", jump: "Springen", dynamite: "Dynamit auf den Schienen! Spring!", goal: { corridor: "Folge dem Tunnel und entzünde die Feuerschalen.", ride: "Steig in den vorderen Wagen und drücke Fahren!", cart: "Festhalten! Lehne dich nach links oder rechts, um an der nächsten Weiche das Gleis zu wählen, und hüpfe über Fässer und Lücken.", stash: "Öffne die Truhen der Schmuggler ({n}/3).", stashDone: "Das Lager gehört dir. Folge dem Tunnel tiefer hinein.", thieves: "Diebe! Sie wollen ihr Versteck zurück. Wehr sie ab!", warden: "Der Bohrmaulwurf! Weiche den Bohrern aus, lass dich nicht einmauern und schlage zu, wenn er auftaucht.", done: "Der Weg nach draußen ist frei." }, ride: "Fahren", toast: { drop: "Der Käfigboden gibt nach: eine zweite Falltür!", purse: "Die Schmugglerbeute: +{gold} Gold", out: "Der Tunnel kommt unter der Schmiede in Sunford heraus." } },
   tusker: { hint: "Lock Tuskers Ansturm in einen morschen Pfeiler!", crash: "Die Decke stürzt auf den König!", throne: "Der Thron des Goblinkönigs: ein gestohlener Wagensitz auf einem Haufen gestohlenen Goldes, gekrönt vom Schädel von Tuskers Großmutter.", throneRuin: "Splitter und Münzen: alles, was vom Thron des Goblinkönigs übrig ist." },
   chase: {
     title: "Banditen auf der Straße!",
@@ -3258,6 +3261,7 @@ export default {
     rustedShortsword: {
       name: 'Rostiges Kurzschwert'
     },
+    hedgeMagesHat: { name: "Wanderzauberer-Hut" },
     sunfordBlade: {
       name: "Sunford-Klinge"
     },
@@ -6401,12 +6405,11 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Räuber… Norden…" } },
       woodsTrader: { hopOn: { 1: "Banditen, spring auf!" }, thanks: { 1: "Du hast mein Leben gerettet, meinen Wagen und mein Maultier! Hier, mehr hab ich nicht dabei." } },
-      hero: { follow: { 1: "Mir nach, wenn ihr euch rächen wollt!" }, bags: { 1: "Ich sollte mal in meine Taschen schauen. Vielleicht ist da etwas Besseres zum Ausrüsten." }, cage: { 1: 'Schreit da jemand um Hilfe?' }, hunt: { 1: 'Noch jemand jagt diese Bestie.' }, levelUp: { 1: 'Ich bin stärker geworden!' }, king: { 1: "Der Goblinkönig muss sich hier irgendwo verstecken!" }, gnomes: { 1: "Gnome in Ketten? Vielleicht kann ich ein paar von ihnen befreien." }, introLeave: { 1: "Lass mich in Ruhe!" }, introHit: { 1: "Aaargh!" } },
+      hero: { follow: { 1: "Mir nach, wenn ihr euch rächen wollt!" }, bags: { 1: "Ich sollte mal in meine Taschen schauen. Vielleicht ist da etwas Besseres zum Ausrüsten." }, cage: { 1: 'Schreit da jemand um Hilfe?' }, dog: { 1: "Wo kommst du denn her?" }, hunt: { 1: 'Noch jemand jagt diese Bestie.' }, levelUp: { 1: 'Ich bin stärker geworden!' }, king: { 1: "Der Goblinkönig muss sich hier irgendwo verstecken!" }, gnomes: { 1: "Gnome in Ketten? Vielleicht kann ich ein paar von ihnen befreien." }, introLeave: { 1: "Lass mich in Ruhe!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Hilfe, ist da jemand?' }, clean: { 1: "Kein Kratzer! Angeber." }, tally: { 1: "Strichlisten. Die haben Karawanen gezählt." }, crown: { 1: "Eine Krone! Die Banditen dienen also dem Goblinkönig." } },
-      sbMasterSoulwarden: { help: { 1: 'Wir wurden entführt!' }, hit: { 1: "Autsch! Pass auf die Fässer auf!" }, trapdoor: { 1: "Eine Falltür unter einem Wagen. So haben sie uns also gefangen." } },
       sbMasterIronmonk: { help: { 1: 'Monster! Hilfe!' }, cart: { 1: "Halt dich fest!" }, hoard: { 1: "Alles, was sie stehlen, landet hier unten." } },
       sbMasterAether: { fight: { 1: 'Kämpf gegen mich, Albtraum!' } },
-      sbMasterBeastcaller: { introHelp: { 1: "Keine Sorge, Bauer, ich werde dieses Monster besiegen!" }, introSure: { 1: "Verlass dich drauf!" } },
+      sbMasterBeastcaller: { introHelp: { 1: "Keine Sorge, Bauer, ich werde dieses Monster besiegen!" }, introSure: { 1: "Verlass dich drauf!" }, help: { 1: 'Wir wurden entführt!' }, hit: { 1: "Autsch! Pass auf die Fässer auf!" }, trapdoor: { 1: "Eine Falltür unter einem Wagen. So haben sie uns also gefangen." } },
       sphinx: {
         intro: { '1': "Antworte mir, Kleines, oder mein Sand begräbt dich." },
         riddle: { '1': "Ein Rätsel also. Tritt dorthin, wo ich es zeige, in dieser Reihenfolge." },
@@ -7746,6 +7749,7 @@ export default {
     goblinOverseer: 'Goblin-Aufseher',
     goblinSlinger: 'Goblin-Schleuderer',
     goblinShaman: "Goblin-Schamane",
+    grassShaman: "Goblin-Schamane",
     bombGoblin: "Bombengoblin",
     shieldBrute: "Schildbrecher-Brocken",
     boreMole: "Bohrmaulwurf",
@@ -7759,6 +7763,7 @@ export default {
     wolfPup: "Wolfswelpe",
     banditChief: 'Banditenanführer',
     gnome: 'Gnom',
+    shamanGnome: 'Gnom',
     goblinKing: 'Der Goblinkönig',
     treant: 'Treant',
     spider: 'Riesenspinne',

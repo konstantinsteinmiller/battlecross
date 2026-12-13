@@ -318,6 +318,8 @@ export default {
   level: {
     exitTitle: "Forlate området?",
     exitLead: "Lyset tar deg bort herfra.",
+    exitCage: "Lærerne er fortsatt innelåst i buret. Vil du dra likevel?",
+    exitLesson: "Gratistimen din venter fortsatt. Vil du dra likevel?",
     mentorLead: "{name} lærer deg {skill}",
     mentorTake: "Ta den",
     mentorTakeSkill: "Ta {skill}",
@@ -384,6 +386,7 @@ export default {
     gateKey: 'En sølvnøkkel! Den må åpne porten.',
     kingKey: "Goblinkongens gyldne nøkkel! Den åpner buret til fangene hans.",
     bladeUp: "{item}: +{n} skade!",
+    hatUp: "{item}: +{n} mana!",
     virtualDex: "De {n} ubrukte poengene dine kjemper som Smidighet til Kongen faller. Bruk dem når som helst.",
     kingCageLocked: "Låst. Goblinkongen bærer nøkkelen.",
     ore: 'Utvunnet: {n} × {ore}',
@@ -480,7 +483,7 @@ export default {
       style: {
         aegis: 'Stå støtt og slå tilbake',
         pyro: 'Brenn alt innen rekkevidde',
-        soulwarden: 'Kjemp med de falne',
+        beastcaller: 'Kjemp sammen med dyrene dine',
         ironmonk: 'Slå med bare never'
       }
     }
@@ -498,7 +501,7 @@ export default {
   wanted: { title: "Etterlyst" },
   tricks: { pot: "Kokkens gryte leger flokken. Ta kokken først!", lever: "En spak! Trekk i den, så ruller steinblokkene ned på flokken.", gallery: "Slyngekastere på stillaset, utenfor rekkevidde! Kutt tauet ved stolpen, så faller de ned." },
   under: {
-    'here': "Den er her!", place: "Underhvelvet", hop: "Hopp", hopStop: "En tønne foran! Hopp over den!", jump: "Hopp", dynamite: "Dynamitt på skinnene! Hopp!", goal: { corridor: "Følg tunnelen og tenn kullbekkene.", ride: "Klatre opp i den fremste vognen og trykk Kjør!", cart: "Hold deg fast! Len deg til venstre eller høyre for å velge spor ved neste sporveksel, og hopp over tønner og hull.", stash: "Smuglernes gjemmested.", thieves: "Tyver! De vil ha gjemmestedet sitt tilbake. Slå dem tilbake!", warden: "Borremulvarpen! Unngå borene, hold deg unna steinburet og slå når den kommer opp.", done: "Veien ut er åpen." }, ride: "Kjør", toast: { drop: "Burets gulv gir etter: en andre fallem!", purse: "Smuglernes pung: +{gold} gull", out: "Tunnelen kommer opp under smia i Sunford." } },
+    'here': "Den er her!", place: "Underhvelvet", hop: "Hopp", hopStop: "En tønne foran! Hopp over den!", jump: "Hopp", dynamite: "Dynamitt på skinnene! Hopp!", goal: { corridor: "Følg tunnelen og tenn kullbekkene.", ride: "Klatre opp i den fremste vognen og trykk Kjør!", cart: "Hold deg fast! Len deg til venstre eller høyre for å velge spor ved neste sporveksel, og hopp over tønner og hull.", stash: "Åpne smuglernes kister ({n}/3).", stashDone: "Gjemmestedet er ditt. Følg tunnelen lenger inn.", thieves: "Tyver! De vil ha gjemmestedet sitt tilbake. Slå dem tilbake!", warden: "Borremulvarpen! Unngå borene, hold deg unna steinburet og slå når den kommer opp.", done: "Veien ut er åpen." }, ride: "Kjør", toast: { drop: "Burets gulv gir etter: en andre fallem!", purse: "Smuglernes pung: +{gold} gull", out: "Tunnelen kommer opp under smia i Sunford." } },
   tusker: { hint: "Lokk Tuskers anløp inn i en råtten påle!", crash: "Taket styrter ned over Kongen!", throne: "Goblinkongens trone: et stjålet vognsete på en haug stjålet gull, kronet med hodeskallen til Tuskers bestemor.", throneRuin: "Fliser og mynter: alt som er igjen av Goblinkongens trone." },
   chase: {
     title: "Banditter på veien!",
@@ -3257,6 +3260,7 @@ export default {
     rustedShortsword: {
       name: 'Rustent kortsverd'
     },
+    hedgeMagesHat: { name: "Hekktryllerens hatt" },
     sunfordBlade: {
       name: "Sunford-klingen"
     },
@@ -6381,12 +6385,11 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Røvere… nordover…" } },
       woodsTrader: { hopOn: { 1: "Banditter, hopp på!" }, thanks: { 1: "Du reddet livet mitt, vogna mi og muldyret mitt! Her, det er alt jeg har på meg." } },
-      hero: { follow: { 1: "Følg meg, hvis dere vil ha hevn!" }, bags: { 1: "Jeg burde sjekke sekkene mine. Kanskje det er noe bedre å utruste meg med." }, cage: { 1: 'Er det noen som roper om hjelp?' }, hunt: { 1: 'Noen andre jakter også på det udyret.' }, levelUp: { 1: 'Jeg ble sterkere!' }, king: { 1: "Goblinkongen må gjemme seg her et sted!" }, gnomes: { 1: "Gnomer i lenker? Kanskje jeg kan sette noen av dem fri." }, introLeave: { 1: "La meg være i fred!" }, introHit: { 1: "Aaargh!" } },
+      hero: { follow: { 1: "Følg meg, hvis dere vil ha hevn!" }, bags: { 1: "Jeg burde sjekke sekkene mine. Kanskje det er noe bedre å utruste meg med." }, cage: { 1: 'Er det noen som roper om hjelp?' }, dog: { 1: "Hvor kommer du fra?" }, hunt: { 1: 'Noen andre jakter også på det udyret.' }, levelUp: { 1: 'Jeg ble sterkere!' }, king: { 1: "Goblinkongen må gjemme seg her et sted!" }, gnomes: { 1: "Gnomer i lenker? Kanskje jeg kan sette noen av dem fri." }, introLeave: { 1: "La meg være i fred!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Hjelp, noen!' }, clean: { 1: "Ikke en skramme! Skrytepave." }, tally: { 1: "Tellestreker. De har talt karavaner." }, crown: { 1: "En krone! Så bandittene adlyder Goblinkongen." } },
-      sbMasterSoulwarden: { help: { 1: 'Vi ble kidnappet!' }, hit: { 1: "Au! Pass på tønnene!" }, trapdoor: { 1: "En fallem under en vogn. Så det var sånn de fanget oss." } },
       sbMasterIronmonk: { help: { 1: 'Monstre! Hjelp!' }, cart: { 1: "Hold deg fast!" }, hoard: { 1: "Alt de stjeler, havner her nede." } },
       sbMasterAether: { fight: { 1: 'Kjemp mot meg, Mareritt!' } },
-      sbMasterBeastcaller: { introHelp: { 1: "Ikke vær redd, bonde, jeg skal beseire dette monsteret!" }, introSure: { 1: "Vær helt trygg!" } },
+      sbMasterBeastcaller: { introHelp: { 1: "Ikke vær redd, bonde, jeg skal beseire dette monsteret!" }, introSure: { 1: "Vær helt trygg!" }, help: { 1: 'Vi ble kidnappet!' }, hit: { 1: "Au! Pass på tønnene!" }, trapdoor: { 1: "En fallem under en vogn. Så det var sånn de fanget oss." } },
       sphinx: {
         intro: { '1': "Svar meg, lille venn, eller bli begravd i sanden min." },
         riddle: { '1': "En gåte, da. Tråkk der jeg viser, i den rekkefølgen." },
@@ -7725,6 +7728,7 @@ export default {
     goblinOverseer: 'Goblin-oppsynsmann',
     goblinSlinger: 'Goblinslynger',
     goblinShaman: "Goblinsjaman",
+    grassShaman: "Goblinsjaman",
     bombGoblin: "Bombegoblin",
     shieldBrute: "Skjoldbrute",
     boreMole: "Borremulvarp",
@@ -7738,6 +7742,7 @@ export default {
     wolfPup: "Ulvevalp",
     banditChief: 'Banditthøvding',
     gnome: 'Nisse',
+    shamanGnome: 'Nisse',
     goblinKing: 'Goblinkongen',
     treant: 'Trevette',
     spider: 'Kjempeedderkopp',

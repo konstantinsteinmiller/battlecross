@@ -47,8 +47,10 @@ describe('item coverage: every line has a piece in every slot at every quality',
   it('a ladder climbs: the lowest level of a quality never drops below the one under it', () => {
     for (const line of ITEM_LINES) for (const slot of MATRIX_SLOTS) {
       let prev = 0
+      // (What is found: a gift is handed over once at its own moment, the first level's blade and hat at level 1.)
+      const found = ITEMS.filter(i => i.drop.src !== 'gift')
       for (const tier of MATRIX_TIERS) {
-        const lv = Math.min(...cellOf(ITEMS, line, slot, tier).map(i => i.level))
+        const lv = Math.min(...cellOf(found, line, slot, tier).map(i => i.level))
         expect(lv, `${line} ${slot} tier ${tier}`).toBeGreaterThanOrEqual(prev)
         prev = lv
       }

@@ -318,6 +318,8 @@ export default {
   level: {
     exitTitle: "Pamest apvidu?",
     exitLead: "Gaisma tevi aiznesīs prom no šejienes.",
+    exitCage: "Skolotāji joprojām ir ieslēgti būrī. Vai tomēr doties prom?",
+    exitLesson: "Tava bezmaksas nodarbība joprojām gaida. Vai tomēr doties prom?",
     mentorLead: "{name} tev māca {skill}",
     mentorTake: "Ņem",
     mentorTakeSkill: "Ņem {skill}",
@@ -384,6 +386,7 @@ export default {
     gateKey: 'Sudraba atslēga! Tā noteikti atver vārtus.',
     kingKey: "Goblinu karaļa zelta atslēga! Tā atslēdz viņa gūstekņu būri.",
     bladeUp: "{item}: +{n} bojājumi!",
+    hatUp: "{item}: +{n} mana!",
     virtualDex: "Tavi {n} neiztērētie punkti cīnās kā Veiklība, līdz Karalis krīt. Iztērē tos jebkurā laikā.",
     kingCageLocked: "Aizslēgts. Atslēga ir Goblinu karalim.",
     ore: 'Izrakts: {n} × {ore}',
@@ -480,7 +483,7 @@ export default {
       style: {
         aegis: 'Turēties stingri un sist pretī',
         pyro: 'Sadedzināt visu aizsniedzamo',
-        soulwarden: 'Cīnīties kopā ar kritušajiem',
+        beastcaller: 'Cīnīties kopā ar saviem zvēriem',
         ironmonk: 'Sit ar kailām rokām'
       }
     }
@@ -498,7 +501,7 @@ export default {
   wanted: { title: "Meklēts" },
   tricks: { pot: "Pavāra katls dziedē bariņu. Vispirms apklusini pavāru!", lever: "Svira! Pavelc to, lai laukakmeņi ripo bariņam virsū.", gallery: "Katapultētāji uz sastatnēm, nesasniedzami! Pārgriez virves stabu, lai viņi nokristu." },
   under: {
-    'here': "Tas ir te!", place: "Pazemes velves", hop: "Lēkt", hopStop: "Priekšā muca! Pārlec tai pāri!", jump: "Lēciens", dynamite: "Dinamīts uz sliedēm! Lec!", goal: { corridor: "Seko tunelim un aizdedzini ugunskurus.", ride: "Kāp priekšējā vagonetē un spied «Braukt»!", cart: "Turies! Sasveries pa kreisi vai pa labi, lai nākamajā pārmijā izvēlētos sliedi, un pārlec mucām un spraugām.", stash: "Kontrabandistu slēptuve.", thieves: "Zagļi! Viņi grib atgūt savu slēptuvi. Atvaldi tos!", warden: "Urbjkurmis! Izvairies no tā urbjiem, netiec akmens būrī un sit, kad tas uznirst.", done: "Izeja ir vaļā." }, ride: "Braukt", toast: { drop: "Būra grīda iebrūk: otrs lūkas!", purse: "Kontrabandistu maks: +{gold} zelta", out: "Tunelis iznāk zem Sanfordas kalēja darbnīcas." } },
+    'here': "Tas ir te!", place: "Pazemes velves", hop: "Lēkt", hopStop: "Priekšā muca! Pārlec tai pāri!", jump: "Lēciens", dynamite: "Dinamīts uz sliedēm! Lec!", goal: { corridor: "Seko tunelim un aizdedzini ugunskurus.", ride: "Kāp priekšējā vagonetē un spied «Braukt»!", cart: "Turies! Sasveries pa kreisi vai pa labi, lai nākamajā pārmijā izvēlētos sliedi, un pārlec mucām un spraugām.", stash: "Atver kontrabandistu lādes ({n}/3).", stashDone: "Slēptuve ir tava. Turpini pa tuneli dziļāk.", thieves: "Zagļi! Viņi grib atgūt savu slēptuvi. Atvaldi tos!", warden: "Urbjkurmis! Izvairies no tā urbjiem, netiec akmens būrī un sit, kad tas uznirst.", done: "Izeja ir vaļā." }, ride: "Braukt", toast: { drop: "Būra grīda iebrūk: otrs lūkas!", purse: "Kontrabandistu maks: +{gold} zelta", out: "Tunelis iznāk zem Sanfordas kalēja darbnīcas." } },
   tusker: { hint: "Ievilini Taskera triecienu satrunējušā stabā!", crash: "Griesti sabrūk uz Karali!", throne: "Goblinu karaļa tronis: zagts vezuma sēdeklis uz zagta zelta kaudzes, vainagots ar Taskera vecmāmiņas galvaskausu.", throneRuin: "Šķembas un monētas: tas ir viss, kas palicis no Goblinu karaļa troņa." },
   chase: {
     title: "Laupītāji uz ceļa!",
@@ -3257,6 +3260,7 @@ export default {
     rustedShortsword: {
       name: 'Sarūsējis īsais zobens'
     },
+    hedgeMagesHat: { name: "Dzīvžoga burvja cepure" },
     sunfordBlade: {
       name: "Sanfordas asmens"
     },
@@ -6453,12 +6457,11 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Laupītāji… uz ziemeļiem…" } },
       woodsTrader: { hopOn: { 1: "Laupītāji, lec augšā!" }, thanks: { 1: "Tu izglābi manu dzīvību, ratus un mūli! Še, tas ir viss, kas man ir līdzi." } },
-      hero: { follow: { 1: "Sekojiet man, ja gribat atriebties!" }, bags: { 1: "Man vajadzētu apskatīt somas. Varbūt tur ir kaut kas labāks, ko uzvilkt." }, cage: { 1: 'Vai kāds sauc palīgā?' }, hunt: { 1: 'Vēl kāds medī to zvēru.' }, levelUp: { 1: 'Es kļuvu stiprāks!' }, king: { 1: "Goblinu karalim jābūt paslēpušamies kaut kur šeit!" }, gnomes: { 1: "Rūķi važās? Varbūt dažus no viņiem varu atbrīvot." }, introLeave: { 1: "Liec mani mierā!" }, introHit: { 1: "Aaargh!" } },
+      hero: { follow: { 1: "Sekojiet man, ja gribat atriebties!" }, bags: { 1: "Man vajadzētu apskatīt somas. Varbūt tur ir kaut kas labāks, ko uzvilkt." }, cage: { 1: 'Vai kāds sauc palīgā?' }, dog: { 1: "No kurienes tu uzradies?" }, hunt: { 1: 'Vēl kāds medī to zvēru.' }, levelUp: { 1: 'Es kļuvu stiprāks!' }, king: { 1: "Goblinu karalim jābūt paslēpušamies kaut kur šeit!" }, gnomes: { 1: "Rūķi važās? Varbūt dažus no viņiem varu atbrīvot." }, introLeave: { 1: "Liec mani mierā!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Palīgā, vai kāds ir!' }, clean: { 1: "Ne skrāpējuma! Plātīgais." }, tally: { 1: "Skaitīšanas svītras. Viņi skaitīja karavānas." }, crown: { 1: "Kronis! Tātad laupītāji klausa Goblinu karalim." } },
-      sbMasterSoulwarden: { help: { 1: 'Mūs nolaupīja!' }, hit: { 1: "Au! Uzmanies no mucām!" }, trapdoor: { 1: "Lūka zem ratiem. Tātad tā viņi mūs noķēra." } },
       sbMasterIronmonk: { help: { 1: 'Briesmoņi! Palīgā!' }, cart: { 1: "Turies cieši!" }, hoard: { 1: "Viss, ko viņi nozog, nonāk šeit lejā." } },
       sbMasterAether: { fight: { 1: 'Cīnies ar mani, Murg!' } },
-      sbMasterBeastcaller: { introHelp: { 1: "Neuztraucies, zemniek, es uzvarēšu šo briesmoni!" }, introSure: { 1: "Esi drošs!" } },
+      sbMasterBeastcaller: { introHelp: { 1: "Neuztraucies, zemniek, es uzvarēšu šo briesmoni!" }, introSure: { 1: "Esi drošs!" }, help: { 1: 'Mūs nolaupīja!' }, hit: { 1: "Au! Uzmanies no mucām!" }, trapdoor: { 1: "Lūka zem ratiem. Tātad tā viņi mūs noķēra." } },
       sphinx: {
         intro: { '1': "Atbildi man, mazulīt, vai tevi apraks manas smiltis." },
         riddle: { '1': "Tad mīkla. Kāp tur, kur rādu, tādā secībā." },
@@ -7800,6 +7803,7 @@ export default {
     goblinOverseer: 'Goblinu uzraugs',
     goblinSlinger: 'Goblins lingotājs',
     goblinShaman: "Goblinu šamanis",
+    grassShaman: "Goblinu šamanis",
     bombGoblin: "Bumbu goblins",
     shieldBrute: "Vairoga brutālis",
     boreMole: "Urbjkurmis",
@@ -7813,6 +7817,7 @@ export default {
     wolfPup: "Vilka mazulis",
     banditChief: 'Laupītāju vadonis',
     gnome: 'Gnoms',
+    shamanGnome: 'Gnoms',
     goblinKing: 'Goblinu karalis',
     treant: 'Kokvīrs',
     spider: 'Milzu zirneklis',

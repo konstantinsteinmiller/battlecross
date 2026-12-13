@@ -28,7 +28,7 @@ import {
 
 export type HeadGear =
   | 'none' | 'short' | 'long' | 'spiky' | 'bun' | 'ponytail' | 'hood' | 'helm' | 'greathelm' | 'crown' | 'wizard' | 'bandana'
-  | 'horns' | 'bald' | 'goggles' | 'skull' | 'cap' | 'leathercap' | 'circlet' | 'hat'
+  | 'horns' | 'bald' | 'goggles' | 'skull' | 'cap' | 'leathercap' | 'circlet' | 'hat' | 'magehat'
 
 /** Hand and foot gear, worn as its own layer over the body outfit. */
 export type GearKind = 'none' | 'cloth' | 'leather' | 'plate'
@@ -88,6 +88,8 @@ export interface Look {
   /** The head gear's own colour and trim (default: `hair` and `trim`). */
   headCol?: string
   headTrim?: string
+  /** The stone or leaf tucked into a mage hat's band (`magehat`): the item's tier colour, lit. Unset: the look's glow. */
+  headGem?: string
   /** Gloves: 'none' is bare hands. Unset: whatever the body outfit implies. */
   gloves?: GearKind
   gloveTrim?: string
@@ -334,7 +336,7 @@ const isHair = (h: HeadGear): h is HairStyle => h === 'short' || h === 'long' ||
 const RIBBON = '#e0505e'
 
 /** Head gear whose own swinging part (a plume, a hat's point, a hood's tip) takes the back hair bone. */
-const GEAR_SWINGS: ReadonlySet<HeadGear> = new Set<HeadGear>(['hood', 'helm', 'greathelm', 'wizard', 'bandana'])
+const GEAR_SWINGS: ReadonlySet<HeadGear> = new Set<HeadGear>(['hood', 'helm', 'greathelm', 'wizard', 'magehat', 'bandana'])
 
 /**
  * A head of hair. `under` = worn under a hat or a helmet: only what shows is
@@ -497,6 +499,37 @@ const headGear = (b: RigBuilder, l: Look, q: Detail): void => {
       b.part('hairB', sph(0.04, 5, 4), trim, { p: [0, 0.31, -0.045] })
       under()
       break
+    case 'magehat': {
+      // A mage's pointed hat (owner, 2026-12-12: the uncommon hat of the first level showed as the traveller's hat; "as cute as Vivi's"):
+      // far too big for the head, a wide soft brim that droops all round, a tall cone that folds over backward halfway up and hangs its
+      // tip, a broad band with a buckle, a patch sewn on. Felt in the item's colour, the band in its accent, and in the band the leaf
+      // (or stone) of its tier, lit. Tipped back so the face shows under the brim; the cone above the fold swings (`hairB`).
+      const tx = MAGE_HAT_TILT[0]
+      const tz = MAGE_HAT_TILT[2]
+      /** A point of the hat (x across, y up its axis, z forward) in the head's space. */
+      const at = (x: number, y: number, z: number): V3 => {
+        const x1 = x * Math.cos(tz) - y * Math.sin(tz)
+        const y1 = x * Math.sin(tz) + y * Math.cos(tz)
+        return [x1 + MAGE_HAT_AT[0], y1 * Math.cos(tx) - z * Math.sin(tx) + MAGE_HAT_AT[1], y1 * Math.sin(tx) + z * Math.cos(tx) + MAGE_HAT_AT[2]]
+      }
+      const gem = l.headGem ?? l.glow ?? trim
+      // The brim: thick felt, drooping toward its edge, a rolled rim.
+      b.painted(bone, gradY(lathe([[0, -0.014], [0.46, -0.05], [0.56, -0.115], [0.585, -0.1], [0.45, -0.012], [0, 0.03]], 9), lo, c), { p: at(0, 0, 0), r: MAGE_HAT_TILT })
+      // The cone's lower half, a little crumpled (wider at its foot than the head).
+      b.painted(bone, gradY(lathe([[0.315, 0], [0.3, 0.09], [0.225, 0.25], [0.175, 0.315], [0, 0.325]], 8), lo, hi), { p: at(0, 0.02, -0.01), r: MAGE_HAT_TILT })
+      // The band and its buckle.
+      b.part(bone, tube(0.318, 0.332, 0.085, 9), trim, { p: at(0, 0.075, -0.01), r: MAGE_HAT_TILT })
+      b.part(bone, rbox(0.105, 0.105, 0.04, 0.35, 3, 2), GOLD, { p: at(0.03, 0.078, 0.325), r: [tx, 0.09, tz] })
+      // The leaf tucked into the band, on the side the fold leans away from.
+      b.part(bone, ell(0.032, 0.085, 0.018, 5, 3), gem, { p: at(-0.2, 0.15, 0.265), r: [tx - 0.3, -0.65, tz + 0.5], glow: true, outline: false })
+      // A patch sewn on the cone.
+      b.part(bone, rbox(0.1, 0.09, 0.03, 0.3, 3, 2), tone(c, 1.28), { p: at(0.17, 0.21, 0.165), r: [tx - 0.5, 0.8, tz], outline: false })
+      // Above the fold: the cone leans back, breaks, and its tip hangs behind.
+      b.painted('hairB', gradY(lathe([[0.18, -0.03], [0.17, 0.05], [0.13, 0.2], [0.07, 0.25], [0, 0.255]], 7), c, hi), { p: [0, 0, 0], r: [tx - 0.62, 0, 0.1] })
+      b.painted('hairB', gradY(spike(0.125, 0.4, 6), hi, c), { p: [0.025, 0.07, -0.27], r: [-2.05, 0, 0.12] })
+      under()
+      break
+    }
     case 'hat':
       // A traveller's hat: a wide brim turned up at one side, a low crown, a band and a feather.
       b.part(bone, lathe([[0, -0.018], [0.43, -0.008], [0.43, 0.008], [0, 0.018]], 11), c, { p: [0, cy + 0.205, -0.01], r: [-0.1, 0, 0.07] })
@@ -553,9 +586,18 @@ const hasFace = (l: Look): boolean => l.head !== 'greathelm'
 
 /** Where the swinging part of each head's hair (or plume, or hat point) hinges. */
 const NAPE: V3 = [0, CY - 0.05, -0.27]
+/** The mage hat's seat on the head (the middle of its brim) and its tilt: back, and a little to one side. */
+const MAGE_HAT_AT: V3 = [0, CY + 0.2, -0.03]
+const MAGE_HAT_TILT: V3 = [-0.24, 0, 0.06]
+/** Where its cone folds (0.3 up its axis), in the head's space: the hinge of the part that swings. */
+const MAGE_HAT_FOLD: V3 = [
+  MAGE_HAT_AT[0] - 0.3 * Math.sin(MAGE_HAT_TILT[2]),
+  MAGE_HAT_AT[1] + 0.3 * Math.cos(MAGE_HAT_TILT[2]) * Math.cos(MAGE_HAT_TILT[0]),
+  MAGE_HAT_AT[2] + 0.3 * Math.cos(MAGE_HAT_TILT[2]) * Math.sin(MAGE_HAT_TILT[0])
+]
 const HAIR_B: Partial<Record<HeadGear, V3>> = {
   long: [0, CY + 0.02, -0.26], bun: [0, CY + 0.3, -0.13], ponytail: [0, CY + 0.16, -0.285], hood: [0, CY + 0.25, -0.24], helm: [0, CY + 0.33, -0.05],
-  greathelm: [0, CY + 0.33, -0.05], wizard: [0, CY + 0.44, -0.05], bandana: [0, CY + 0.14, -0.3]
+  greathelm: [0, CY + 0.33, -0.05], wizard: [0, CY + 0.44, -0.05], magehat: MAGE_HAT_FOLD, bandana: [0, CY + 0.14, -0.3]
 }
 
 /**

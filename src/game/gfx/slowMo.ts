@@ -37,3 +37,27 @@ export const slowMoScale = (t: number): number => {
   if (k < 0.55) return SLOW_MO_FLOOR
   return SLOW_MO_FLOOR + (1 - SLOW_MO_FLOOR) * smooth((k - 0.55) / 0.45)
 }
+
+/**
+ * The dodge lesson in slow motion (#Event-Analysis round 4, E; it used to stop the world dead, which reads as a game that hung): the
+ * world eases down to a tenth of its speed and stays there while "Dodge out of the danger zone!" is up, so what is coming still
+ * moves. The roll ends it and the world eases back up. Nobody rolling: the danger arrives at last (the hatch gives way, the charge
+ * lands), about eight seconds later, and the lesson ends with it.
+ */
+export const DODGE_SLOW_FLOOR = 0.1
+/** Real seconds from full speed down to the floor. */
+export const DODGE_SLOW_IN_S = 0.25
+/** Real seconds from the floor back up to full speed, after the roll. */
+export const DODGE_SLOW_OUT_S = 0.3
+
+/** The world's speed `t` real seconds into the lesson. */
+export const dodgeSlowIn = (t: number): number => {
+  if (t >= DODGE_SLOW_IN_S) return DODGE_SLOW_FLOOR
+  return 1 - (1 - DODGE_SLOW_FLOOR) * smooth(Math.max(0, t) / DODGE_SLOW_IN_S)
+}
+
+/** The world's speed `t` real seconds after the lesson ended (1 once `DODGE_SLOW_OUT_S` is past). */
+export const dodgeSlowOut = (t: number): number => {
+  if (t >= DODGE_SLOW_OUT_S) return 1
+  return DODGE_SLOW_FLOOR + (1 - DODGE_SLOW_FLOOR) * smooth(Math.max(0, t) / DODGE_SLOW_OUT_S)
+}

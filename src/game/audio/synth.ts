@@ -479,6 +479,14 @@ const RECIPES: Record<SfxName, (pan: number, g: number) => void> = {
     growl(260, 330, 0.4, 0.06 * g, p, 0.14, 46)
     burst({ dur: 0.06, vol: 0.06 * g, type: 'highpass', f0: 3200, f1: 4200, attack: 0.005, at: 0.62, pan: p })
   },
+  // The stray dog: two short barks, the second a little higher (a friend's, not a wolf's).
+  dogBark: (p, g) => {
+    space(0.12)
+    growl(430, 300, 0.11, 0.13 * g, p, 0, 70)
+    growl(470, 320, 0.12, 0.12 * g, p, 0.19, 70)
+    burst({ dur: 0.04, vol: 0.03 * g, type: 'bandpass', f0: 1800, f1: 1200, q: 1.2, attack: 0.004, pan: p })
+    burst({ dur: 0.04, vol: 0.03 * g, type: 'bandpass', f0: 1900, f1: 1300, q: 1.2, attack: 0.004, at: 0.19, pan: p })
+  },
   // The cart coming down on its rails: a heavy iron thump, a rattle of loose plates and a ring of the springs.
   cartLand: (p, g) => {
     space(0.16)

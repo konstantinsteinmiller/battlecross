@@ -318,6 +318,8 @@ export default {
   level: {
     exitTitle: "Ərazini tərk edirsən?",
     exitLead: "İşıq səni buradan aparacaq.",
+    exitCage: "Müəllimlər hələ də qəfəsdə kilidlidir. Yenə də gedirsən?",
+    exitLesson: "Pulsuz dərsin hələ səni gözləyir. Yenə də gedirsən?",
     mentorLead: "{name} sənə {skill} öyrədir",
     mentorTake: "Götür",
     mentorTakeSkill: "{skill} al",
@@ -384,6 +386,7 @@ export default {
     gateKey: 'Gümüş açar! Yəqin ki, darvazanı açır.',
     kingKey: "Qoblin Kralının qızıl açarı! O, əsirlərinin qəfəsini açır.",
     bladeUp: "{item}: +{n} zərər!",
+    hatUp: "{item}: +{n} mana!",
     virtualDex: "Xərclənməmiş {n} xalın Kral yıxılana qədər Çeviklik kimi döyüşür. Onları istədiyin vaxt xərclə.",
     kingCageLocked: "Kilidlidir. Açar Qoblin Kralındadır.",
     ore: 'Qazıldı: {n} × {ore}',
@@ -480,7 +483,7 @@ export default {
       style: {
         aegis: 'Möhkəm dur və cavab ver',
         pyro: 'Əlçatan hər şeyi yandır',
-        soulwarden: 'Düşənlərlə döyüş',
+        beastcaller: 'Heyvanlarınla birgə döyüş',
         ironmonk: 'Çılpaq əllərlə vur'
       }
     }
@@ -498,7 +501,7 @@ export default {
   wanted: { title: "Axtarılır" },
   tricks: { pot: "Aşpazın qazanı dəstəni sağaldır. Əvvəlcə aşpazı susdur!", lever: "Qol! Onu çək, qayalar dəstənin üstünə yuvarlansın.", gallery: "Sapançılar iskelədə, əlçatmazdır! Onları endirmək üçün ip dirəyini kəs." },
   under: {
-    'here': "Buradadır!", place: "Yeraltı zal", hop: "Atıl", hopStop: "Qarşıda çəllək var! Üstündən atıl!", jump: "Tullan", dynamite: "Relslərdə dinamit var! Tullan!", goal: { corridor: "Tuneli izlə və manqalları yandır.", ride: "Ön vaqona min və «Min» düyməsini bas!", cart: "Möhkəm tut! Növbəti strelkada yolu seçmək üçün sola və ya sağa əyil, çəlləklərin və boşluqların üstündən tullan.", stash: "Qaçaqmalçıların gizlətməsi.", thieves: "Oğrular! Gizlətdikləri yeri geri istəyirlər. Onları qov!", warden: "Qazıcı Köstəbək! Buruqlardan yayın, daş qəfəsə düşmə və yerdən çıxanda vur.", done: "Çıxış açıqdır." }, ride: "Min", toast: { drop: "Qəfəsin döşəməsi çökür: ikinci lyuk!", purse: "Qaçaqmalçıların kisəsi: +{gold} qızıl", out: "Tunel Sanfordun dəmirçixanasının altından çıxır." } },
+    'here': "Buradadır!", place: "Yeraltı zal", hop: "Atıl", hopStop: "Qarşıda çəllək var! Üstündən atıl!", jump: "Tullan", dynamite: "Relslərdə dinamit var! Tullan!", goal: { corridor: "Tuneli izlə və manqalları yandır.", ride: "Ön vaqona min və «Min» düyməsini bas!", cart: "Möhkəm tut! Növbəti strelkada yolu seçmək üçün sola və ya sağa əyil, çəlləklərin və boşluqların üstündən tullan.", stash: "Qaçaqmalçıların sandıqlarını aç ({n}/3).", stashDone: "Xəzinə sənindir. Tunellə daha dərinə get.", thieves: "Oğrular! Gizlətdikləri yeri geri istəyirlər. Onları qov!", warden: "Qazıcı Köstəbək! Buruqlardan yayın, daş qəfəsə düşmə və yerdən çıxanda vur.", done: "Çıxış açıqdır." }, ride: "Min", toast: { drop: "Qəfəsin döşəməsi çökür: ikinci lyuk!", purse: "Qaçaqmalçıların kisəsi: +{gold} qızıl", out: "Tunel Sanfordun dəmirçixanasının altından çıxır." } },
   tusker: { hint: "Tuskerin hücumunu çürük sütuna yönəlt!", crash: "Tavan Kralın üstünə çökür!", throne: "Qoblin Kralının taxtı: oğurlanmış qızıl yığınının üstündə oğurlanmış araba oturacağı, başında Taskerin nənəsinin kəlləsi.", throneRuin: "Qırıntılar və sikkələr: Qoblin Kralının taxtından qalan budur." },
   chase: {
     title: "Yolda quldurlar!",
@@ -3257,6 +3260,7 @@ export default {
     rustedShortsword: {
       name: 'Paslı Qısa Qılınc'
     },
+    hedgeMagesHat: { name: "Çəpər Sehrbazının Papağı" },
     sunfordBlade: {
       name: "Sanford qılıncı"
     },
@@ -6381,12 +6385,11 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Quldurlar… şimala…" } },
       woodsTrader: { hopOn: { 1: "Quldurlar, min!" }, thanks: { 1: "Həyatımı, arabamı və qatırımı xilas etdin! Al, üstümdə olan hamısı budur." } },
-      hero: { follow: { 1: "İntiqam istəyirsinizsə, arxamca gəlin!" }, bags: { 1: "Çantalarıma baxmalıyam. Bəlkə geyinmək üçün daha yaxşı bir şey var." }, cage: { 1: 'Kimsə kömək üçün qışqırır?' }, hunt: { 1: 'O vəhşini başqa biri də ovlayır.' }, levelUp: { 1: 'Güclənmişəm!' }, king: { 1: "Goblin Kralı burada hardasa gizlənməlidir!" }, gnomes: { 1: "Zəncirli gnomlar? Bəlkə onlardan bəzilərini azad edə bilərəm." }, introLeave: { 1: "Məni rahat burax!" }, introHit: { 1: "Aaargh!" } },
+      hero: { follow: { 1: "İntiqam istəyirsinizsə, arxamca gəlin!" }, bags: { 1: "Çantalarıma baxmalıyam. Bəlkə geyinmək üçün daha yaxşı bir şey var." }, cage: { 1: 'Kimsə kömək üçün qışqırır?' }, dog: { 1: "Sən haradan gəlmisən?" }, hunt: { 1: 'O vəhşini başqa biri də ovlayır.' }, levelUp: { 1: 'Güclənmişəm!' }, king: { 1: "Goblin Kralı burada hardasa gizlənməlidir!" }, gnomes: { 1: "Zəncirli gnomlar? Bəlkə onlardan bəzilərini azad edə bilərəm." }, introLeave: { 1: "Məni rahat burax!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Kömək, kimsə!' }, clean: { 1: "Cızıq belə yoxdur! Öyünən." }, tally: { 1: "Sayma cizgiləri. Karvanları sayırmışlar." }, crown: { 1: "Tac! Deməli, quldurlar Qoblin Kralına tabedir." } },
-      sbMasterSoulwarden: { help: { 1: 'Bizi qaçırdılar!' }, hit: { 1: "Ay! Çəlləklərə diqqət!" }, trapdoor: { 1: "Arabanın altında gizli qapı. Deməli, bizi belə tutublar." } },
       sbMasterIronmonk: { help: { 1: 'Canavarlar! Kömək!' }, cart: { 1: "Bərk yapış!" }, hoard: { 1: "Oğurladıqları hər şey bura, aşağı düşür." } },
       sbMasterAether: { fight: { 1: 'Mənimlə döyüş, Kabus!' } },
-      sbMasterBeastcaller: { introHelp: { 1: "Narahat olma, kəndli, mən bu canavarı məğlub edəcəyəm!" }, introSure: { 1: "Arxayın ol!" } },
+      sbMasterBeastcaller: { introHelp: { 1: "Narahat olma, kəndli, mən bu canavarı məğlub edəcəyəm!" }, introSure: { 1: "Arxayın ol!" }, help: { 1: 'Bizi qaçırdılar!' }, hit: { 1: "Ay! Çəlləklərə diqqət!" }, trapdoor: { 1: "Arabanın altında gizli qapı. Deməli, bizi belə tutublar." } },
       sphinx: {
         intro: { '1': "Cavab ver mənə, balaca, yoxsa qumum səni basdıracaq." },
         riddle: { '1': "Onda tapmaca. Göstərdiyim yerə, o ardıcıllıqla bas." },
@@ -7725,6 +7728,7 @@ export default {
     goblinOverseer: 'Qoblin nəzarətçisi',
     goblinSlinger: 'Sapandçı Qoblin',
     goblinShaman: "Goblin Şamanı",
+    grassShaman: "Goblin Şamanı",
     bombGoblin: "Bomba Qoblini",
     shieldBrute: "Qalxanlı Cəllad",
     boreMole: "Qazıcı Köstəbək",
@@ -7738,6 +7742,7 @@ export default {
     wolfPup: "Qurd balası",
     banditChief: 'Quldurbaşı',
     gnome: 'Qnom',
+    shamanGnome: 'Qnom',
     goblinKing: 'Qoblin Kralı',
     treant: 'Ağacadam',
     spider: 'Nəhəng Hörümçək',

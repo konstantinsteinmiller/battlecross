@@ -4,13 +4,13 @@ import { layTown } from '@/game/sim/town'
 import { conversationOf } from '@/game/data/dialogs'
 
 /**
- * Sunford's teachers (#106, #121): six classes in the first town, a spread of
+ * Sunford's teachers (#106, #121; the beast caller since 2026-12-12): seven classes in the first town, a spread of
  * main attributes, and every one of them has a door to walk in at.
  */
 describe('Sunford teaches', () => {
   const trainers = TOWNS.sunford.npcs.filter(n => n.role === 'trainer' && !n.needs)
-  it('six classes from the start, the Shadowblade and the Soul Warden among them', () => {
-    expect(trainers.map(n => n.cls).sort()).toEqual(['aegis', 'geo', 'ironmonk', 'pyro', 'shadow', 'soulwarden'])
+  it('seven classes from the start, the Shadowblade, the Soul Warden and the beast caller among them', () => {
+    expect(trainers.map(n => n.cls).sort()).toEqual(['aegis', 'beastcaller', 'geo', 'ironmonk', 'pyro', 'shadow', 'soulwarden'])
     for (const n of trainers) expect(conversationOf(n.id), n.id).toBeTruthy()
   })
 

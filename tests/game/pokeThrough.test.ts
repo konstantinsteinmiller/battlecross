@@ -93,6 +93,8 @@ const MODULES: Record<string, string> = {
   'gfx/interiors.ts': 'audited: the rooms of the houses, and the town props it lends (armour stand, pack)',
   'gfx/plants.ts': 'audited: the herbs of the level props',
   'gfx/dummyProp.ts': 'audited: the training dummy',
+  'gfx/hedgeProp.ts': 'the thorn hedges of the first level\'s shaman room: brush, a row of leafy lumps sunk into each other with canes and thorns growing out of them; it is meant to run through itself (its faces are checked for fights in hedgeProp.test.ts)',
+  'gfx/exitGateProp.ts': 'the gate of the way out: tree crowns sunk into their trunks and each other, a timber frame set into two banks of rock, an arch standing on its piers, standing stones with rubble at their feet; one body each, checked for fights and for its cover in exitGate.test.ts',
   'gfx/arenaCrowd.ts': 'audited: the arena\'s stands and banners',
   'gfx/celebrateProps.ts': 'audited: the celebration crest, mug, barrel, feast table, bench, banner pole and bunting',
   'gfx/rebelProps.ts': 'audited: the chain gang post, chain, rubble heap and ore cart',

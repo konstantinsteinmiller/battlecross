@@ -1,13 +1,12 @@
-import { CircleGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, type BufferGeometry, type Scene } from 'three'
+import { Group, Mesh, type MeshBasicMaterial, type BufferGeometry, type Scene } from 'three'
 import { sfx } from '../audio/sfx'
 import { sceneQuality } from '../engine/quality'
 import type { SimEvent } from '../sim/types'
 import type { Sim } from '../sim/world'
-import { boulderAt, GALLERY_LIFT, LANE_OFFSETS } from '../sim/tricks'
+import { boulderAt, GALLERY_LIFT, LANE_OFFSETS, TRAP_CRACK_S } from '../sim/tricks'
 import { celVC, glowVC, outlineMat } from './cel'
 import { groundAt } from './ground'
 import { merge, paint, rbox, rcyl, sph, xform } from './kit'
-import { crackedSlabTexture } from './textures'
 import { decal, discGeo, ease, rgba, ribbon } from './descentProps'
 import { mulberry32 } from '../sim/rng'
 import type { Vfx } from './vfx'
@@ -44,8 +43,9 @@ const scaffoldGeo = (): BufferGeometry => merge([
   P(rbox(0.12, 1.5, 0.1, 0.3, 3, 3), IRON, [0.0, 0.8, -0.9], [0.6, 0, 0])
 ])
 /**
- * The false floor's slab, broken: six to eight pieces of it lying in the sunken pit and tipped on its lip, each sunk a little into the
- * earth and tilted toward the middle (where the floor dropped). Built round (0, 0), the trap's middle, `r` its radius.
+ * The false floor, broken: six to eight clods of its crust lying in the sunken pit and tipped on its lip, each sunk a little into the
+ * earth and tilted toward the middle (where the floor dropped), in the ground's own browns (it was the ground until it gave). Built
+ * round (0, 0), the trap's middle, `r` its radius.
  */
 export const trapShardsGeo = (r: number, seed: number, n = 7): BufferGeometry => {
   const rng = mulberry32(seed >>> 0)
@@ -58,13 +58,14 @@ export const trapShardsGeo = (r: number, seed: number, n = 7): BufferGeometry =>
     const l = 0.3 + rng() * 0.35
     const h = 0.07 + rng() * 0.05
     const tip = (q % 2 ? 0.35 : 0.15) + rng() * 0.25
-    parts.push(P(rbox(w, h, l, 0.25, 3, 3), q % 3 ? '#7a6a56' : '#665846', [Math.cos(a) * d, h * 0.2 - 0.03, Math.sin(a) * d], [0, -a + (rng() - 0.5) * 0.6, tip]))
+    parts.push(P(rbox(w, h, l, 0.25, 3, 3), q % 3 ? '#6b563f' : '#544230', [Math.cos(a) * d, h * 0.2 - 0.03, Math.sin(a) * d], [0, -a + (rng() - 0.5) * 0.6, tip]))
   }
   return merge(parts)
 }
 
-/** The sunken pit a false floor leaves (built round its middle): the layers, from the outside in. */
-interface Pit { g: Group; mats: MeshBasicMaterial[]; seams: Mesh[]; shards: Group; t: number }
+/** The sunken pit a false floor leaves (built round its middle): the layers, from the outside in (`halo`, the cracks' `seams`, the pit's
+ *  own `inner` discs). */
+interface Pit { g: Group; mats: MeshBasicMaterial[]; halo: MeshBasicMaterial; inner: MeshBasicMaterial[]; seams: Mesh[]; shards: Group; t: number }
 
 const leverGeo = (): BufferGeometry => merge([
   P(rbox(0.5, 0.3, 0.5, 0.2, 4, 4), ROCK, [0, 0.15, 0]),
@@ -80,8 +81,6 @@ export class HollowsTricks {
   private pots: Array<{ g: Group; brew: Mesh }> = []
   private scaffolds: Group[] = []
   private posts: Group[] = []
-  private floors: Mesh[] = []
-  private floorMats: MeshBasicMaterial[] = []
   private pits: Pit[] = []
   private mats: MeshBasicMaterial[] = []
   private levers: Group[] = []
@@ -164,19 +163,9 @@ export class HollowsTricks {
       this.root.add(pg)
       this.posts.push(pg)
     }
-    // The false floor: a cracked slab with a rune laid on the ground, seen from the start (a decal: no depth write, pulled toward
-    // the camera). It reddens as it gives, and is a black hole once it has.
+    // The false floor: nothing to see until the hero is on it (owner, 2026-12-12: the painted slab gave it away and stood out of the
+    // picture). Then its cracks run out under his feet while it gives (`stepCrack`), and the pit is left (`stepPit`).
     for (const tp of tr.traps) {
-      const mat = new MeshBasicMaterial({ map: crackedSlabTexture(), color: '#ffffff', transparent: true, opacity: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, side: DoubleSide })
-      // A flat disc with planar UVs, so the slab's picture lies on it as drawn.
-      const geo = new CircleGeometry(tp.r, 28).rotateX(-Math.PI / 2)
-      this.geos.push(geo)
-      const m = new Mesh(geo, mat)
-      m.position.set(tp.x, groundAt(tp.x, tp.z) + 0.04, tp.z)
-      m.frustumCulled = false
-      this.root.add(m)
-      this.floors.push(m)
-      this.floorMats.push(mat)
       const pit = this.makePit(tp.x, tp.z, tp.r, this.pits.length)
       // Already given way when the place is built (a resumed visit): the pit as it lies, no fall.
       if (tp.state === 'gone') pit.t = 10
@@ -210,6 +199,7 @@ export class HollowsTricks {
       return m
     }
     lay(discGeo(rng, 0.16, rgba('#3b2d1e', 0.6), rgba('#3b2d1e', 0), r * 1.45), -1, 10)
+    const halo = mats[0]!
     const seams: Mesh[] = []
     const n = this.low ? 4 : 7
     for (let k = 0; k < n; k++) {
@@ -222,9 +212,23 @@ export class HollowsTricks {
       const deep = lay(ribbon(sx, sz, a, len, 0.05, mulberry32(seed >>> 0), 0, rgba('#120c07', 1), rgba('#1a110a', 0.3), undefined, 0.7), -3, 12)
       seams.push(wide, deep)
     }
+    // And the cracks across the false floor itself, from its middle out to the lip: what shows first, under his feet (the pit's own
+    // discs lie over them once it has dropped).
+    const ni = this.low ? 3 : 5
+    for (let k = 0; k < ni; k++) {
+      const a = (k / ni) * Math.PI * 2 + (rng() - 0.5) * 0.8
+      const from = r * (0.06 + rng() * 0.1)
+      const seed = Math.floor(rng() * 1e9)
+      const len = r * (0.62 + rng() * 0.2)
+      const wide = lay(ribbon(Math.cos(a) * from, Math.sin(a) * from, a, len, 0.11, mulberry32(seed >>> 0), 0, rgba('#5e4830', 0.85), rgba('#8c7048', 0), undefined, 0.7), -2, 11)
+      const deep = lay(ribbon(Math.cos(a) * from, Math.sin(a) * from, a, len, 0.05, mulberry32(seed >>> 0), 0, rgba('#120c07', 1), rgba('#1a110a', 0.5), undefined, 0.7), -3, 12)
+      seams.push(wide, deep)
+    }
+    const at = mats.length
     lay(discGeo(rng, 0.2, rgba('#56402a', 1), rgba('#a2865a', 0), r * 1.1, r * 0.82), -2, 13)
     lay(discGeo(rng, 0.14, rgba('#1d150d', 1), rgba('#4b3824', 1), r * 0.88), -3, 14)
     lay(discGeo(rng, 0.12, rgba('#0d0906', 1), rgba('#1d150d', 0), r * 0.5), -4, 15)
+    const inner = mats.slice(at)
     const sg = trapShardsGeo(r, 0x5a1b + q * 131, this.low ? 5 : 7)
     this.geos.push(sg)
     const shards = new Group()
@@ -235,7 +239,7 @@ export class HollowsTricks {
     shards.add(body, line)
     g.add(shards)
     this.root.add(g)
-    return { g, mats, seams, shards, t: -1 }
+    return { g, mats, halo, inner, seams, shards, t: -1 }
   }
 
   onEvent(e: SimEvent): void {
@@ -317,16 +321,20 @@ export class HollowsTricks {
       if (gl.state === 'up' && this.ringT <= 0 && po) this.vfx.ring(gl.px, gl.pz, 0.25, 1.7, '#ffd24a', 0.8, 0.07)
     })
     tr.traps.forEach((tp, q) => {
-      const mat = this.floorMats[q]
-      if (!mat) return
-      // A slab at rest; it glows red as it gives; then it drops, and the pit it leaves comes up in its place.
       const pit = this.pits[q]
-      if (tp.state === 'armed') { mat.opacity = 0.85; mat.color.set('#ffffff') } else if (tp.state === 'cracking') { mat.opacity = 0.95; mat.color.setRGB(1, 0.55 + 0.25 * Math.sin(this.pulse * 40), 0.45) } else if (pit) {
+      if (!pit) return
+      // At rest it is the floor like any other. Stepped on, cracks run out from under his feet and the ground sags; then it drops, and
+      // the pit it leaves comes up in its place.
+      if (tp.state === 'armed') { pit.g.visible = false; return }
+      if (tp.state === 'cracking') this.stepCrack(pit, Math.min(1, tp.t / TRAP_CRACK_S))
+      else {
         pit.t = pit.t < 0 ? 0 : pit.t + dt
-        this.stepPit(pit, mat)
-      } else { mat.opacity = 0.92; mat.color.set('#000000') }
-      if (tp.state === 'cracking' && !this.low && Math.random() < dt * 12) {
-        this.vfx.particles.emit({ x: tp.x + (Math.random() - 0.5) * tp.r * 1.6, y: 0.1, z: tp.z + (Math.random() - 0.5) * tp.r * 1.6, vx: 0, vy: 0.8, vz: 0, color: '#b3a48c', size: 0.2, sizeEnd: 0.05, life: 0.5, gravity: 2 })
+        this.stepPit(pit)
+      }
+      if (tp.state === 'cracking' && !this.low && Math.random() < dt * 16) {
+        const a = Math.random() * Math.PI * 2
+        const d = Math.sqrt(Math.random()) * tp.r
+        this.vfx.particles.emit({ x: tp.x + Math.cos(a) * d, y: 0.1, z: tp.z + Math.sin(a) * d, vx: 0, vy: 0.8 + Math.random() * 0.8, vz: 0, color: Math.random() < 0.5 ? '#8a7256' : '#b3a48c', size: 0.2, sizeEnd: 0.05, life: 0.5, gravity: 2 })
       }
     })
     this.ringT -= dt
@@ -352,18 +360,26 @@ export class HollowsTricks {
     })
   }
 
-  /** The slab falls away (a quarter second), the pit comes up (0.4 s), its cracks run out, and the pieces drop into it. */
-  private stepPit(p: Pit, slab: MeshBasicMaterial): void {
-    const k = ease(p.t / 0.4)
-    slab.color.set('#7a6a56')
-    slab.opacity = 0.92 * (1 - ease(p.t / 0.25))
+  /** The floor gives under him (`k` 0…1 of its warning): the cracks run out from the middle, the ground round them darkens and sags. */
+  private stepCrack(p: Pit, k: number): void {
     p.g.visible = true
-    for (const m of p.mats) m.opacity = k
-    const run = ease(p.t / 0.55)
+    p.shards.visible = false
+    for (const m of p.mats) m.opacity = 1
+    p.halo.opacity = 0.55 * k
+    for (const m of p.inner) m.opacity = 0.32 * k * k
+    const run = ease(k * 1.15)
     for (const s of p.seams) {
       const n = s.geometry.index?.count ?? 0
       s.geometry.setDrawRange(0, Math.floor((n * run) / 3) * 3)
     }
+  }
+
+  /** The floor drops: the pit comes up (0.4 s) from whatever the cracking had shown of it, and the pieces drop into it. */
+  private stepPit(p: Pit): void {
+    const k = ease(p.t / 0.4)
+    p.g.visible = true
+    for (const m of p.mats) m.opacity = m === p.halo || p.inner.includes(m) ? Math.max(m.opacity, k) : 1
+    for (const s of p.seams) s.geometry.setDrawRange(0, Infinity)
     const drop = ease(p.t / 0.35)
     p.shards.position.y = 0.35 * (1 - drop)
     p.shards.visible = p.t > 0.05

@@ -318,6 +318,8 @@ export default {
   level: {
     exitTitle: "Het gebied verlaten?",
     exitLead: "Het licht brengt je hier weg.",
+    exitCage: "De leraren zitten nog opgesloten in de kooi. Toch vertrekken?",
+    exitLesson: "Je gratis les wacht nog op je. Toch vertrekken?",
     mentorLead: "{name} leert je {skill}",
     mentorTake: "Neem het",
     mentorTakeSkill: "Neem {skill}",
@@ -384,6 +386,7 @@ export default {
     gateKey: 'Een zilveren sleutel! Die opent vast de poort.',
     kingKey: "De gouden sleutel van de Goblinkoning! Hij opent de kooi van zijn gevangenen.",
     bladeUp: "{item}: +{n} schade!",
+    hatUp: "{item}: +{n} mana!",
     virtualDex: "Je {n} ongebruikte punten vechten als Behendigheid tot de Koning valt. Verdeel ze wanneer je wilt.",
     kingCageLocked: "Op slot. De Goblinkoning draagt de sleutel.",
     ore: 'Gedolven: {n} × {ore}',
@@ -481,7 +484,7 @@ export default {
       style: {
         aegis: 'Standvastig blijven en terugslaan',
         pyro: 'Alles binnen bereik verbranden',
-        soulwarden: 'Vechten met de gevallenen',
+        beastcaller: 'Vechten zij aan zij met je beesten',
         ironmonk: 'Sla toe met blote handen'
       }
     }
@@ -499,7 +502,7 @@ export default {
   wanted: { title: "Gezocht" },
   tricks: { pot: "De pot van de kok geneest de bende. Breng eerst de kok tot zwijgen!", lever: "Een hendel! Trek eraan en de rotsblokken rollen op de bende af.", gallery: "Slingeraars op de steiger, buiten bereik! Kap de touwpaal door en ze storten neer." },
   under: {
-    'here': "Hier is hij!", place: "Het Ondergewelf", hop: "Spring", hopStop: "Een ton vooruit! Spring eroverheen!", jump: "Springen", dynamite: "Dynamiet op de rails! Spring!", goal: { corridor: "Volg de tunnel en steek de vuurschalen aan.", ride: "Stap in de voorste kar en druk op Rijden!", cart: "Hou je vast! Leun naar links of rechts om bij de volgende wissel een spoor te kiezen, en spring over tonnen en gaten.", stash: "De schuilplaats van de smokkelaars.", thieves: "Dieven! Ze willen hun schuilplaats terug. Sla ze af!", warden: "De boormol! Ontwijk zijn boren, blijf uit de stenen kooi en sla toe als hij boven komt.", done: "De uitgang is open." }, ride: "Rijden", toast: { drop: "De vloer van de kooi geeft mee: een tweede valluik!", purse: "De buidel van de smokkelaars: +{gold} goud", out: "De tunnel komt uit onder de smederij in Sunford." } },
+    'here': "Hier is hij!", place: "Het Ondergewelf", hop: "Spring", hopStop: "Een ton vooruit! Spring eroverheen!", jump: "Springen", dynamite: "Dynamiet op de rails! Spring!", goal: { corridor: "Volg de tunnel en steek de vuurschalen aan.", ride: "Stap in de voorste kar en druk op Rijden!", cart: "Hou je vast! Leun naar links of rechts om bij de volgende wissel een spoor te kiezen, en spring over tonnen en gaten.", stash: "Open de kisten van de smokkelaars ({n}/3).", stashDone: "De schuilplaats is van jou. Volg de tunnel dieper in.", thieves: "Dieven! Ze willen hun schuilplaats terug. Sla ze af!", warden: "De boormol! Ontwijk zijn boren, blijf uit de stenen kooi en sla toe als hij boven komt.", done: "De uitgang is open." }, ride: "Rijden", toast: { drop: "De vloer van de kooi geeft mee: een tweede valluik!", purse: "De buidel van de smokkelaars: +{gold} goud", out: "De tunnel komt uit onder de smederij in Sunford." } },
   tusker: { hint: "Lok Tuskers aanval in een verrotte pilaar!", crash: "Het plafond stort op de Koning neer!", throne: "De troon van de Goblinkoning: een gestolen wagenbank op een berg gestolen goud, bekroond met de schedel van Tuskers grootmoeder.", throneRuin: "Splinters en munten: meer is er niet over van de troon van de Goblinkoning." },
   chase: {
     title: "Bandieten op de weg!",
@@ -3258,6 +3261,7 @@ export default {
     rustedShortsword: {
       name: 'Roestig Kortzwaard'
     },
+    hedgeMagesHat: { name: "Heggentovenaarshoed" },
     sunfordBlade: {
       name: "Zwaard van Sunford"
     },
@@ -6392,12 +6396,11 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Rovers… noorden…" } },
       woodsTrader: { hopOn: { 1: "Bandieten, spring erop!" }, thanks: { 1: "Je hebt mijn leven gered, mijn wagen en mijn muilezel! Hier, meer heb ik niet bij me." } },
-      hero: { follow: { 1: "Volg mij, als jullie wraak willen!" }, bags: { 1: "Ik moet even in mijn tassen kijken. Misschien zit er iets beters in om aan te trekken." }, cage: { 1: 'Schreeuwt daar iemand om hulp?' }, hunt: { 1: 'Iemand anders jaagt ook op dat beest.' }, levelUp: { 1: 'Ik ben sterker geworden!' }, king: { 1: "De Goblinkoning moet zich hier ergens verstoppen!" }, gnomes: { 1: "Gnomen in ketenen? Misschien kan ik er een paar bevrijden." }, introLeave: { 1: "Laat me met rust!" }, introHit: { 1: "Aaargh!" } },
+      hero: { follow: { 1: "Volg mij, als jullie wraak willen!" }, bags: { 1: "Ik moet even in mijn tassen kijken. Misschien zit er iets beters in om aan te trekken." }, cage: { 1: 'Schreeuwt daar iemand om hulp?' }, dog: { 1: "Waar kom jij vandaan?" }, hunt: { 1: 'Iemand anders jaagt ook op dat beest.' }, levelUp: { 1: 'Ik ben sterker geworden!' }, king: { 1: "De Goblinkoning moet zich hier ergens verstoppen!" }, gnomes: { 1: "Gnomen in ketenen? Misschien kan ik er een paar bevrijden." }, introLeave: { 1: "Laat me met rust!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Help, is daar iemand!' }, clean: { 1: "Geen schrammetje! Opschepper." }, tally: { 1: "Turfstreepjes. Ze hebben karavanen geteld." }, crown: { 1: "Een kroon! Dus de bandieten gehoorzamen de Goblinkoning." } },
-      sbMasterSoulwarden: { help: { 1: 'We zijn ontvoerd!' }, hit: { 1: "Au! Pas op voor de vaten!" }, trapdoor: { 1: "Een valluik onder een wagen. Zo hebben ze ons dus gevangen." } },
       sbMasterIronmonk: { help: { 1: 'Monsters! Help!' }, cart: { 1: "Hou je vast!" }, hoard: { 1: "Alles wat ze stelen, belandt hier beneden." } },
       sbMasterAether: { fight: { 1: 'Vecht tegen me, Nachtmerrie!' } },
-      sbMasterBeastcaller: { introHelp: { 1: "Maak je geen zorgen, boer, ik versla dit monster!" }, introSure: { 1: "Wees gerust!" } },
+      sbMasterBeastcaller: { introHelp: { 1: "Maak je geen zorgen, boer, ik versla dit monster!" }, introSure: { 1: "Wees gerust!" }, help: { 1: 'We zijn ontvoerd!' }, hit: { 1: "Au! Pas op voor de vaten!" }, trapdoor: { 1: "Een valluik onder een wagen. Zo hebben ze ons dus gevangen." } },
       sphinx: {
         intro: { '1': "Antwoord me, kleintje, of word begraven in mijn zand." },
         riddle: { '1': "Een raadsel dan. Stap waar ik het toon, in die volgorde." },
@@ -7736,6 +7739,7 @@ export default {
     goblinOverseer: 'Goblin-opzichter',
     goblinSlinger: 'Goblin-slingeraar',
     goblinShaman: "Goblinsjamaan",
+    grassShaman: "Goblinsjamaan",
     bombGoblin: "Bomgoblin",
     shieldBrute: "Schildbeul",
     boreMole: "Boormol",
@@ -7749,6 +7753,7 @@ export default {
     wolfPup: "Wolvenwelp",
     banditChief: 'Bandietenleider',
     gnome: 'Gnoom',
+    shamanGnome: 'Gnoom',
     goblinKing: 'De Goblinkoning',
     treant: 'Boomreus',
     spider: 'Reuzenspin',

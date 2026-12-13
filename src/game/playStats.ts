@@ -275,33 +275,36 @@ export const noteStep = (beat: string, sceneKey: string = scene?.key ?? ''): voi
 }
 
 /**
- * The first level's story beats, numbered (#277, "step rows inside the first level"): `step / plains:01-opening` … `16-out`, so the
- * dashboard's rows read as the level's funnel in order. Renumbered for the owner's batch of 2026-12-05 (the goblin rush at the
- * landing, the chest and the dummy after it, the cut to the cage at the trapdoor, the drake's strafe before the wolves, the palisade
- * opening by itself, the camp's cards, the way out). The drake's swoop and landing and the surprises are rows of their own words
- * (`drake1`, `drakeLand`, `balloon1`, `bolt2`) and the wolves' pounce after the raiders (`wolfScare`), not numbered.
+ * The first level's story beats, numbered (#277, "step rows inside the first level"): `step / plains:01-dummy` … `20-out`, so the
+ * dashboard's rows read as the level's funnel in order. Renumbered for the owner's rework of 2026-12-12 (the first rooms as they
+ * were in 0.12.0, with corridors: the dummy, the chest up and to the left of it, the dying guard; the stray dog and the cut to the
+ * cage it brings; the two goblins by the rune puzzle; Nettle in the corridor; the shaman in the grass; the trapdoor and its raiders;
+ * the drake's strafe and the wolves; the den's hat; the palisade, the Chief, the cage, the camp's cards, the way out). The drake's
+ * glides and landing and the surprises are rows of their own words (`drake1`, `drakeRaiders`, `drakeLand`, `balloon1`, `bolt2`), and
+ * the wolves' pounce after the raiders (`wolfScare`), not numbered. (`thief` and `opening` only come on levels that still have them:
+ * none, in play.)
  */
 export const FIRST_LEVEL_BEATS: Readonly<Record<string, string>> = {
-  // Renumbered for #Event-Analysis round 3 (2026-12-08): the level opens on the cage (`01-opening`, the old `04-cagepan` cut from the
-  // trapdoor is gone), and the chest thief runs off after the rush (`03-thief`); the chest opens when he is caught. The dummy row
-  // only comes on the old first level now (a profile that is not fresh). A hero who stood 4 s and walked on by himself sends
-  // `idle-walk`, outside the funnel (it can happen anywhere on the level).
-  opening: '01-opening',
-  pack1: '02-pack1',
-  thief: '03-thief',
-  chest: '04-chest',
-  dummy: '05-dummy',
-  'lesson-dodge': '06-dodge',
-  raiders: '07-raiders',
-  nettle: '08-nettle',
-  strafe: '09-strafe',
-  wolves: '10-wolves',
-  key: '11-gate',
-  chief: '12-chief',
-  cage: '13-cage',
-  won: '14-victory',
-  learn: '15-learn',
-  out: '16-out'
+  dummy: '01-dummy',
+  chest: '02-chest',
+  guard: '03-guard',
+  dog: '04-dog',
+  cagepan: '05-cagepan',
+  pack1: '06-pack1',
+  nettle: '07-nettle',
+  shaman: '08-shaman',
+  'lesson-dodge': '09-dodge',
+  raiders: '10-raiders',
+  archer: '11-archer',
+  strafe: '12-strafe',
+  wolves: '13-wolves',
+  hat: '14-hat',
+  key: '15-gate',
+  chief: '16-chief',
+  cage: '17-cage',
+  won: '18-victory',
+  learn: '19-learn',
+  out: '20-out'
 }
 
 let playerSent = false

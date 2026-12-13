@@ -116,7 +116,7 @@ describe('the slinger gallery and the false floor (#EXT-2)', () => {
     h.z = h.pz = tp.z
     run(a.sim, a.plan, 0.4)
     expect(tp.state).toBe('cracking')
-    run(a.sim, a.plan, 1.1)
+    run(a.sim, a.plan, 1.7)
     expect(tp.state).toBe('gone')
     expect(h.hp).toBeLessThan(1000)
     // Out of it in time: nothing.
@@ -129,7 +129,7 @@ describe('the slinger gallery and the false floor (#EXT-2)', () => {
     hb.z = hb.pz = tq.z
     run(b.sim, b.plan, 0.4)
     hb.x = hb.px = tq.x + 8
-    run(b.sim, b.plan, 1.2)
+    run(b.sim, b.plan, 1.8)
     expect(tq.state).toBe('gone')
     expect(hb.hp).toBe(1000)
   })

@@ -55,8 +55,6 @@ const SPEAKER_VOICE = {
 }
 // The owner's picks (#187): Brian (en) / Liam (de) the pyromancer, Liam (de) / Bill (en) the monk.
 const PICK = {
-  'en/dlg.bark.sbMasterSoulwarden.help.1': 'FGY2WhTYpPnrIDTdsKH5', // Laura
-  'de/dlg.bark.sbMasterSoulwarden.help.1': 'Xb7hH8MSUJpSbSDYk0k2', // Alice
   'en/dlg.bark.trainerPyro.help.1': 'nPczCjzI2devNBz1zQrb', // Brian
   'de/dlg.bark.trainerPyro.help.1': 'TX3LPaxmHKxFdv7VOQHJ', // Liam
   'en/dlg.bark.sbMasterIronmonk.help.1': 'pqHfZKP75CvOlQylNhV4', // Bill

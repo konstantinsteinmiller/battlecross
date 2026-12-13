@@ -182,6 +182,9 @@ export const flow = reactive({
   endingShown: false,
   /** A place the hero walks to by himself when the map next opens (past the ending: the Rift, #164). */
   mapWalkTo: '' as NodeId | '',
+  /** Why the "Leave the area?" window asks: '' the way out's light; 'cage' / 'lesson' the first level's gate, walked through with
+   *  the teachers still caged or their free lesson not taken. */
+  exitWhy: '' as '' | 'cage' | 'lesson',
   /** The random encounter being fought (roadmap #67), from the veil until the
    *  hero is back on the map. */
   encounter: null as EncounterSpec | null,
@@ -677,7 +680,14 @@ const buildZone = async (node: NodeId, onProgress: (p01: number) => void, encoun
     onUndercroftEnd: (how) => { void finishUndercroft(how) },
     onDescentEnd: () => { finishDescent() },
     onCelebrateEnd: () => { finishCelebration() },
-    onExitLight: () => { if (!flow.modal && !flow.talk && !flow.loading) flow.modal = 'exitPortal' },
+    onExitLight: () => { if (!flow.modal && !flow.talk && !flow.loading) { flow.exitWhy = ''; flow.modal = 'exitPortal' } },
+    // Out through the gate (`sim/exitGate.ts`): at once, or after the question on the first level.
+    onExitGate: (why) => {
+      if (flow.modal || flow.talk || flow.loading) return
+      flow.exitWhy = why
+      if (why) flow.modal = 'exitPortal'
+      else leaveByLight()
+    },
     onCampCards: () => { if (!flow.modal && !flow.talk && !flow.loading) flow.modal = 'campPick' },
     onKingCall: () => { void maraCall() },
     onEnd: (outcome) => { void finishVisit(outcome) },

@@ -1,10 +1,10 @@
-import { armOpeningCall, cageCallAtTrapdoor, HELP_MONOLOG, OPEN_SHOT_TIP, campPending, CAMP_NEXT, CAMP_NEXT_TIP, CAMP_SPEAKER, CAMP_THANKS, CAMP_WANTED, CAMP_WANTED_GAP, CAMP_WANTED_TIP, HELP_CALLS, TROUBLE_PEACE_S, heroInTrouble } from '../sim/camp'
+import { campPending, CAMP_CAGE_FLAGS, CAMP_NEXT, CAMP_NEXT_TIP, CAMP_SPEAKER, CAMP_THANKS, CAMP_WANTED, CAMP_WANTED_GAP, CAMP_WANTED_TIP, HELP_CALLS, TROUBLE_PEACE_S, heroInTrouble } from '../sim/camp'
 import { TRAP_HOLD_S } from '../data/altTutorial'
 import { applyStatus, dealDamage, removeStatus, wakeGroup } from '../sim/combat'
 import { heroChoice } from '../heroChoice'
 import { introWake } from '../intro/state'
 import { campCardsCost, campLessonPending, newCampNudge, stepCampNudge } from '../coach/campLesson'
-import { stepFallen } from '../sim/fallen'
+import { DYING_LINE, stepFallen } from '../sim/fallen'
 import { stepDig } from '../sim/digging'
 import { stepMule } from '../sim/roadStory'
 import { trackFtue } from '@/use/useAnalytics'
@@ -32,7 +32,9 @@ import { BOSS_SCRIPTS } from '../sim/bosses'
 import { ACTIVE_SLOTS, SKILL_BY_ID } from '../data/skills'
 import { IMPACT_SOUND, castSoundOf, skillElement } from '../data/skillSounds'
 import { ARENA_WAVES, CAMPAIGN_HARDER, OPENING, TOWNS, ZONES, ZONE_XP_MUL, unitLevelTier, type ThemeId, type TownId } from '../data/zones'
-import { FIRST_BLADE, ITEM_BY_ID, type ZoneId } from '../data/items'
+import { FIRST_BLADE, FIRST_HAT, ITEM_BY_ID, type ZoneId } from '../data/items'
+import { armDog, dogUnit, stepDog } from '../sim/dog'
+import { SHAMAN_KIND } from '../sim/shaman'
 import { applyPlan, populateTown, populateZone, summonDragonAlly } from '../sim/director'
 import { arenaKinds, leaveLadder, leaveVisit } from '../sim/director'
 import { waveKind } from '../sim/arenaWaves'
@@ -42,7 +44,7 @@ import { setGoal } from '../sim/actors'
 import { kingCallDue, MARA_FROM_M, MARA_NPC, MARA_SET_OFF_S, MARA_TALK_BY_S, MARA_TALK_R } from '../data/kingCall'
 import { armBossCheckpoint } from '../sim/bossCheckpoint'
 import { preloadBossHead } from '../assets/bossHeads'
-import { castSkill, createHero, cycleTarget, orderAttack, orderMove, setStick, slotState, usePotion } from '../sim/hero'
+import { castSkill, createHero, cycleTarget, orderAttack, orderMove, orderStop, setStick, slotState, usePotion } from '../sim/hero'
 import { stepSim } from '../sim/step'
 import { giveReviveFlasks, grantXp, reviveHero } from '../sim/combat'
 import { generateArena, generateEncounter, generateZone, type ZonePlan } from '../sim/zoneGen'
@@ -50,9 +52,6 @@ import { Sim, outOfReach } from '../sim/world'
 import { captureBaseline, restoreSim, snapshotSim, type SimBaseline, type SimSnapshot } from '../sim/snapshot'
 import type { DamageType, SimEvent, Unit } from '../sim/types'
 import { RUSH_SLAM_R } from '../sim/rush'
-import { startWalk, walkActive } from '../sim/autowalk'
-import { objectiveOf } from '../coach/world'
-import { rushBeaten, thiefRun } from '../sim/thief'
 import { REBEL_KIND } from '../sim/rebelHurt'
 import { Xray } from '../gfx/xray'
 import { setCelMood, updateCelFrame, updateSeeThrough } from '../gfx/cel'
@@ -109,8 +108,10 @@ import { ASSAULT_FLAG, KING_DONE_FLAG, PANORAMA_S, SALLY_KINDS } from '../data/a
 import { Vfx } from '../gfx/vfx'
 import { ExitLightFx } from '../gfx/exitLight'
 import { raiseExitLight, stepExitLight } from '../sim/exitLight'
+import { stepExitGate } from '../sim/exitGate'
 import { NO_STATUSES, StackOrbs } from '../gfx/stackOrbs'
-import { FINISHER_S, SLOW_MO, finisherScale, slowMoScale } from '../gfx/slowMo'
+import { newFightRows, packBeatOf, stepFightRows } from '../coach/fightRows'
+import { DODGE_SLOW_OUT_S, FINISHER_S, SLOW_MO, dodgeSlowIn, dodgeSlowOut, finisherScale, slowMoScale } from '../gfx/slowMo'
 import { lastOfPack } from '../gfx/finisher'
 import { LevelProps } from '../gfx/levelProps'
 import type { TownView } from '../gfx/townView'
@@ -275,6 +276,9 @@ export interface ZoneCallbacks {
   onCelebrateEnd?(how: 'watched' | 'skipped'): void
   /** The hero stepped into the way out's light (#268): ask whether he leaves. */
   onExitLight?(): void
+  /** The hero has walked out through the gate of a won place (`sim/exitGate.ts`): `why` '' leaves at once; on the first level,
+   *  'cage' (the teachers still caged) or 'lesson' (their free lesson not taken) asks first. */
+  onExitGate?(why: '' | 'cage' | 'lesson'): void
   /** The first visit's camp: the knight has said his thanks; the three cards come up (owner's batch of 2026-12-05). */
   onCampCards?(): void
   /** Mara has walked up to the hero on his first day in Sunford: her Goblin King lines, then the window (`data/kingCall.ts`). */
@@ -356,7 +360,7 @@ const BAG_CLEAR_R = 22
 const WAKE_LIE_S = 1.6
 const WAKE_RISE_S = 0.9
 const WAKE_LIFT = 0.42
-/** The cart's hop lesson (#playtest-weakspots #6): its tip, and how long the stop waits before the train hops by itself. */
+/** The cart's hop lesson (#playtest-weakspots #6): its tip, and how long the stop waits before the ride goes on without the hop. */
 const HOP_TIP = 'hopLesson'
 export const HOP_HOLD_MAX_S = 3
 /** The shield-bash lesson (#216): the first telegraphed blow of a foe within reach stops the world this long into its wind-up, until the stun is cast. */
@@ -386,8 +390,6 @@ export const RUSH_FIRST_WAKE_M = 1.4
 export const BASH_HOLD_MAX_S = 3
 /** The boss's first charge has wound up this long when the world stops for the dodge. */
 const DODGE_STOP_AFTER_S = 0.5
-/** Seconds with no input before the first level's hero sets off to the goal by himself (#Event-Analysis round 3, C). */
-export const IDLE_WALK_S = 4
 /** The camera rests on the cages this long after the first cry for help, then flies back to the hero. */
 const HELP_SHOT_S = 3
 const HELP_SHOT_ZOOM = 1.3
@@ -579,31 +581,24 @@ export class ZoneMode implements GameMode {
   get hollowsRun(): boolean { return this.setup.kind === 'zone' && this.setup.zone === 'hollows' && !this.setup.invaded && !this.setup.encounter }
   /** The defeat waits on the player's answer to Second wind. */
   private windHeld = false
-  /** Seconds the player has given no input while the first level's hero stood free (`stepIdleWalk`). */
-  private idleT = 0
   /** The first cry for help has cut the view to the cages (seconds into the shot; -1: not showing). */
   private helpShotT = -1
   private helpBackT = 0
   private helpShown = false
   /** The cut is owed: it waits for the dummy and any lesson (#playtest-weakspots round 2 #6: it panned away mid-dummy). */
   private helpOwed = false
-  /**
-   * The stretched first level opens on the cage (owner's pick of 2026-12-08, in place of the cut from the trapdoor's clearing,
-   * `armOpeningCall`): `openArm` the cries begin at the first frame of play; `openWait` the view rests on the cage until then (behind
-   * the hero pick too), and then holds there `HELP_SHOT_S` with the first cry before it flies back to the hero (once per save);
-   * `openMonolog` his "is somebody screaming for help?" is owed as it flies back.
-   */
-  private openArm = false
-  private openWait = false
-  private openMonolog = false
   /** Seconds the hero has been out of any fight, on him or about to be (`heroInTrouble`): the owed cut to the cages waits for two. */
   private peaceT = 0
   /** The tutorial level (the plains before their first clear): revives are free and unlimited, big blows are capped. */
   readonly tutorialLevel: boolean
   /** The goblin rush waits round the landing (`RUSH_FIRST_WAKE_S`): seconds the hero has been his player's, and where he stood. */
   private rushFirst = false
-  /** The plan's rush waits round the landing (the stretched first level's layout, owner's batch of 2026-12-05). */
+  /** The plan's rush waits round the landing (the classic first level only: the stretched one has none since 2026-12-12). */
   private rushFirstLayout = false
+  /** The stretched first level (the one a new player gets): its dog, its shaman in the grass, its trapdoor. */
+  private stretched = false
+  /** The drake's second glide is owed: the trapdoor's raiders have just come out (owner, 2026-12-12). */
+  private skyGlide = false
   /** Nettle stands beside the hero: her card opens at the first free moment after `MENTOR_OFFER_WAIT_S` (-1: not due). */
   private mentorOffer = -1
   private rushT = 0
@@ -663,8 +658,15 @@ export class ZoneMode implements GameMode {
   private allyMarksOn = false
   /** The dodge lesson (tutorial level): seconds of the first boss charge's wind-up left before the world stops (-1: not running). */
   private dodgeT = -1
-  /** The world waits for the dodge roll. */
+  /** The dodge lesson is up: the world runs in slow motion (`dodgeSlowIn`) until the roll, or until the danger lands. */
   private dodgeStop = false
+  /** Real seconds since the dodge lesson began, and since it ended (its ease back up; past `DODGE_SLOW_OUT_S`: over). */
+  private dodgeSlowT = 0
+  private dodgeOutT = DODGE_SLOW_OUT_S
+  /** The first level's middle, measured (`coach/fightRows.ts`): which fights were seen, ran long, which walks began, idle spells. */
+  private fightRows = newFightRows()
+  /** The player gave any input this frame (read before `handleInput` takes it). */
+  private actedNow = false
   /** The lane the charge was aimed along (its start, its direction), for the way out. */
   private dodgeLane = { x: 0, z: 0, a: 0, src: 0 }
   private dodgeDone = !!profile.tips[DODGE_TIP]
@@ -715,7 +717,8 @@ export class ZoneMode implements GameMode {
   private dexVirtual = 0
   /** The first level's packs already counted for its numbered step rows (#277). */
   private beatGroups = new Set<number>()
-  private dodgeUp = false
+  /** The dodge stop is the trapdoor's: the roll goes back down the screen (`dodgeWay`). */
+  private dodgeBack = false
   private bashHeld = 0
   private bashDone = !!profile.tips[BASH_TIP]
   /** The units as this visit was generated: what a saved game is told apart from. */
@@ -811,6 +814,8 @@ export class ZoneMode implements GameMode {
       // XP is paid into the profile on every kill and the hero levels on the spot, with a celebration (no banking for the result screen).
       // The first level pays so that the boss's fall leaves the hero at level 2 and a half (the siege then takes him to 3, `siegeXp`).
       sim.xpMul = OPENING.xpMul
+      // …and on the stretched level by its own plan (`firstXp.ts`): level 2 with the second raider, level 3 as the Chief's crew falls.
+      sim.firstXp = !!setup.altTutorial
       // A hero who already knows the teacher's skill meets foes that carry it in (a saved visit regenerates the same).
       if (profile.hero.learned.includes(MENTOR_SKILL)) sim.enemyHpMul = OPENING.skillHp
     }
@@ -883,7 +888,8 @@ export class ZoneMode implements GameMode {
     if (setup.encounter || setup.chase) { sim.dropTable.mob = []; sim.dropTable.chest = []; sim.dropTable.boss = []; sim.dropTable.infernal = []; sim.dropTable.after = [] }
     // The first visit's training dummy, until it has been dealt with once.
     // (A saved game says whether it stood: the visit may have dealt with it since.)
-    // (Not on the stretched first level, #Event-Analysis round 3: after eight goblins blown apart a straw dummy was a step down.)
+    // (Back on the stretched first level since 2026-12-12: the dummy first, the chest up and to the left of it, the dying guard beyond.)
+    m.stretched = setup.kind === 'zone' && !!setup.tutorial && !!setup.altTutorial && sim.groups.some(g => !!g.ambush)
     m.dummy = setup.kind === 'zone' && !!setup.tutorial && !m.rushFirstLayout && (resume ? !!resume.dummy : !profile.tips.dummy)
     if (m.dummy) spawnDummy(sim, plan)
     // A weak device leaves out most of the folk; every visit is a different day.
@@ -892,11 +898,15 @@ export class ZoneMode implements GameMode {
     if (setup.dragonAlly) summonDragonAlly(sim)
     // The road teacher (#136) walks into the opening fight once its first pack is down.
     if (setup.kind === 'zone' && setup.tutorial && !profile.hero.learned.includes(MENTOR_SKILL)) {
-      armMentor(sim)
+      // On the stretched level she waits in the corridor past the two goblins from the first frame (`MENTOR_POST_AT`).
+      armMentor(sim, { post: m.stretched })
       // …and shows the skill on a dummy below the puzzle's stone (#245), which nobody may hit until she has. (Not where she comes after
       // the raiders and walks up to the hero, owner's batch of 2026-12-05: the dummy by the stone would stand in the rush's clearing.)
-      if (!adoptDemoDummy(sim) && !m.rushFirstLayout) spawnDemoDummy(sim, plan)
+      // (…nor on the stretched level, where she walks up to the hero and her card is one tap.)
+      if (!m.stretched && !adoptDemoDummy(sim) && !m.rushFirstLayout) spawnDemoDummy(sim, plan)
     }
+    // The stray dog of the stretched first level (`sim/dog.ts`): it comes once the dying guard has spoken.
+    if (m.stretched) armDog(sim)
     // The gunslinger and the chimera (#210) pass by once the pack of four is down: once per save, never on a replay.
     if (setup.kind === 'zone' && setup.tutorial && !profile.tips[CAMEO_TIP]) m.cameo = armCameo()
     // Brann at the opening level's ore rock (#195) is not in the scene of the first level any more: a second person to talk to,
@@ -914,11 +924,6 @@ export class ZoneMode implements GameMode {
     if (resume?.sim && !restoreSim(sim, m.baseline, resume.sim)) throw new Error('[zone] the saved visit does not match this zone')
     // A visit saved mid-cameo kept its actors: they go (the scene was marked seen as it began, it is not played again).
     clearCameoUnits(sim)
-    // The stretched first level opens on the cage (`openArm`); the shot itself once per save, never on a saved visit put back.
-    if (setup.kind === 'zone' && setup.tutorial && setup.altTutorial && sim.camp && cageCallAtTrapdoor(sim) && !sim.camp.help?.armed && sim.chests.some(q => q.role === 'cage' && q.state !== 'open')) {
-      m.openArm = true
-      m.openWait = !resume?.sim && profile.tips[OPEN_SHOT_TIP] !== true
-    }
     m.bankedGold = sim.hero.gold
     m.visitKey = `${setup.kind}:${setup.zone ?? setup.town ?? ''}:${setup.seed}:${setup.tutorial ? 1 : 0}:${setup.encounter ? 1 : 0}`
     const paid = profile.meta.visitGold
@@ -969,8 +974,7 @@ export class ZoneMode implements GameMode {
       const groups = new Set<number>()
       for (let g = amb + 1; g < plan.packs.length; g++) groups.add(g)
       const units = new Set<number>()
-      // (The cage's teachers are built now when the level opens on them.)
-      for (const u of sim.units) if ((u.group !== undefined && groups.has(u.group)) || (!m.openWait && sim.captives.some(p => p.unit === u.id))) units.add(u.id)
+      for (const u of sim.units) if ((u.group !== undefined && groups.has(u.group)) || sim.captives.some(p => p.unit === u.id)) units.add(u.id)
       m.lazyFar = { groups, units }
     }
     const far = m.lazyFar?.units
@@ -1117,8 +1121,7 @@ export class ZoneMode implements GameMode {
     m.still.collect(m.scene)
     onProgress(0.95)
     m.cam.snap()
-    const openOn = m.openWait ? sim.chests.find(q => q.role === 'cage') : undefined
-    const at = resume ? sim.hero.unit : openOn ?? plan.start
+    const at = resume ? sim.hero.unit : plan.start
     m.cam.follow(at.x, at.z, 0, 0, 0.016, groundAt(at.x, at.z))
     m.syncHud(true)
     onProgress(1)
@@ -1173,6 +1176,34 @@ export class ZoneMode implements GameMode {
   private heroLookNow(bow: boolean): ReturnType<typeof heroLook> {
     const look = heroLook(profile.inv.equipped, profile.hero.gender)
     return bow ? { ...look, held: 'bow', off: 'none' } : look
+  }
+
+  /**
+   * The den's hat (owner, 2026-12-12): like the first chest's blade it is owned and worn at once in the first level, the hero's
+   * stats and rig rebuilt, and a toast says what it adds. False when it could not be put on.
+   */
+  private takeFirstHat(x: number, z: number): boolean {
+    const sim = this.sim
+    const u = sim.hero.unit
+    const before = u.s.maxMana
+    if (!owns(FIRST_HAT)) gainItem(FIRST_HAT)
+    if (!equipItem(FIRST_HAT)) return false
+    const at = sim.hero.items.indexOf(FIRST_HAT)
+    if (at >= 0) sim.hero.items.splice(at, 1)
+    sim.owned.add(FIRST_HAT)
+    saveProfile()
+    refreshHeroStats(sim, heroBuild())
+    const n = Math.max(1, Math.round(u.s.maxMana - before))
+    u.mana = Math.min(u.s.maxMana, u.mana + n)
+    this.restyleHero()
+    this.vfx.lootBeam(x, z, ITEM_BY_ID[FIRST_HAT]?.tier ?? 2)
+    this.vfx.ring(u.x, u.z, 0.3, 2.4, '#67e08a', 0.6)
+    pushHud({ t: 'toast', key: 'toast.hatUp', params: { item: 'item.' + FIRST_HAT + '.name', n }, icon: FIRST_HAT, at: { x: u.x, y: 1.4, z: u.z } })
+    pushHud({ t: 'flash', color: '#c8ffd8', strength: 0.3 })
+    this.cam.punchZoom(0.9, 0.12, 0.4)
+    sfx('lootRare', this.pan(x))
+    this.stepRow('hat')
+    return true
   }
 
   /**
@@ -1737,6 +1768,8 @@ export class ZoneMode implements GameMode {
         case 'chest':
           // The Goblin King's prisoners out (#269): the Frostwarden's class is found on the spot, to be learned from him here.
           if (e.state === 'open' && sim.chests.find(c => c.id === e.id)?.role === 'kingCage') raiseFlags(KING_CAGE_FLAGS)
+          // The camp's teachers out: the beast caller among them teaches his rescuer in town from now on (no test asked).
+          else if (e.state === 'open' && sim.camp && sim.chests.find(c => c.id === e.id)?.role === 'cage') raiseFlags(CAMP_CAGE_FLAGS)
           break
         case 'tusker':
           // His throne smashed by the boar's charge (#270): the hall shakes; the King's own howl is his bark.
@@ -1919,6 +1952,33 @@ export class ZoneMode implements GameMode {
         case 'trapCrack':
           this.armTrapLesson(e)
           break
+        // The raiders are out: the hero, rolled back off the hatch, turns to them; the drake's shadow glides over once more.
+        case 'trapSprung': {
+          const hu = sim.hero.unit
+          if (this.stretched && hu.alive && !hu.action) hu.facing = Math.atan2(e.x - hu.x, e.z - hu.z)
+          if (this.stretched && this.sky) this.skyGlide = true
+          break
+        }
+        // The shaman in the grass (`sim/shaman.ts`): out it leaps, the thorns shut the room; down it goes, they wither.
+        case 'shaman': {
+          const p = this.pan(e.x)
+          if (e.id === 'leap') {
+            sfx('mimicLeap', p, 0.9)
+            sfx('alert', p, 0.7)
+            this.vfx.burst(e.x, e.z, 1.6, 'leaf', '#8fce5a')
+            this.cam.addTrauma(TRAUMA_HEAVY * 0.4)
+            this.noteSurprise()
+          } else if (e.id === 'land') {
+            sfx('cartLand', p, 0.7)
+            this.cam.addTrauma(TRAUMA_HEAVY * 0.6)
+            this.slowT = 0
+            pushHud({ t: 'toast', key: 'toast.bossJoins', params: { boss: 'enemy.' + SHAMAN_KIND } })
+          } else {
+            sfx('summon', p, 0.6)
+            this.stepRow('shaman')
+          }
+          break
+        }
         case 'tele':
           this.vfx.telegraph(e.tele, sim.get(e.tele.src ?? 0) ?? null, sim.time, e.tele.follow ? sim.get(e.tele.follow) ?? null : null)
           this.armDodgeLesson(e.tele)
@@ -1958,6 +2018,8 @@ export class ZoneMode implements GameMode {
           }
           // The first chest's blade (#277): on at once, the hero's look changes, and the toast says by how much he hits harder.
           if (e.item === FIRST_BLADE && this.takeFirstBlade(e.x, e.z)) break
+          // The den's hat (owner, 2026-12-12): on at once in the first level, like the blade.
+          if (e.item === FIRST_HAT && this.tutorialLevel && this.takeFirstHat(e.x, e.z)) break
           if (e.item) {
             // A find is an event: a beam in its tier's colour, a fanfare by tier,
             // and its icon flying from the drop to the bag (`FloatLayer`).
@@ -2019,7 +2081,7 @@ export class ZoneMode implements GameMode {
           sayBark(e.unit, e.key)
           if (e.key === CAMP_THANKS) this.campNudge.thanked = true
           // The first cry from the cages: the view cuts to them, so the player sees where the goal is (`helpShot`).
-          if (!this.helpShown && e.key === HELP_CALLS[0]!.key) { this.helpShown = true; this.helpOwed = true }
+          if (!this.helpShown && e.key === HELP_CALLS[0]!.key) { this.helpShown = true; this.helpOwed = true; this.stepRow('cagepan') }
           break
         case 'bossPhase': {
           const u = sim.get(e.unit)
@@ -2086,6 +2148,15 @@ export class ZoneMode implements GameMode {
   private statsBeat(e: SimEvent): void {
     switch (e.t) {
       case 'groupDone': if (this.tutorialLevel) this.packBeats(); else noteStep(`pack${e.done}`); break
+      // The archer at his post: his row as he falls (a side pack ends without a `groupDone`).
+      case 'death': {
+        if (!this.tutorialLevel || e.team !== 1) break
+        const g = this.sim.sideGroups.find(q => q.post && q.members.includes(e.unit))
+        if (!g || this.beatGroups.has(g.id) || g.members.some(id => id !== e.unit && this.sim.get(id)?.alive)) break
+        this.beatGroups.add(g.id)
+        this.stepRow('archer')
+        break
+      }
       case 'chest': {
         if (e.state !== 'open') break
         const role = this.sim.chests.find(c => c.id === e.id)?.role
@@ -2111,10 +2182,11 @@ export class ZoneMode implements GameMode {
         break
       }
       case 'mimic': if (e.id === 'wake') noteStep('mimic'); break
-      // The chest thief (#Event-Analysis round 3): up with the chest (the chip says "Catch the thief!"), darting away when cornered.
+      // The chest thief (the classic first level's rush only): up with the chest, darting away when cornered.
       case 'thief':
         if (e.id === 'grab') { sfx('chest', this.pan(e.x), 0.8); this.noteSurprise(); this.stepRow('thief') } else sfx('dodge', this.pan(e.x), 0.6)
         break
+      case 'bark': if (this.stretched && e.key === DYING_LINE) this.stepRow('guard'); break
     }
   }
   private bruteLesson(tgt: number): void {
@@ -2180,7 +2252,7 @@ export class ZoneMode implements GameMode {
   update(dt: number, first: boolean): void {
     // Before anything reads (and drains) this frame's input.
     if (first) this.notePlay()
-    if (first && this.playerActed()) this.idleT = 0
+    this.actedNow = first && this.playerActed()
     // A lesson that stops the world stops the cameo and its music with it (they go on together after).
     if (cameoPlaying(this.cameo)) {
       holdSceneCue(this.potionStop || this.dodgeStop || this.bashStop || this.prepStop)
@@ -2188,7 +2260,8 @@ export class ZoneMode implements GameMode {
       if (this.potionStop || this.dodgeStop || this.bashStop || this.prepStop) this.cameoWall = performance.now()
     }
     if (this.potionStop) { this.holdForPotion(first); return }
-    if (this.dodgeStop) { this.holdForDodge(first); return }
+    // The dodge lesson does not stop the world: it slows it (below), and only the roll is taken.
+    if (this.dodgeStop) this.holdForDodge(first)
     if (this.hopStop) { this.holdForHop(first, dt); return }
     // The cart's hop lesson (#playtest-weakspots #6): once per save, just short of the first barrel in his lane.
     if (this.sim.under && !this.hopDone && !profile.tips[HOP_TIP] && hopLessonDue(this.sim)) {
@@ -2210,26 +2283,14 @@ export class ZoneMode implements GameMode {
     // The owed cut to the cages: once the dummy is down and no lesson or talk is on, and no fight is on the hero or about to be
     // (a sleeping pack he has all but walked into counts), for two seconds after the last one ended. Queued, never dropped.
     this.peaceT = heroInTrouble(this.sim) ? 0 : this.peaceT + dt
-    // The stretched first level opens on the cage (owner's pick of 2026-12-08; it used to cut there from the trapdoor's clearing): at
-    // the first frame of play the first teacher cries out with the view on them, and it rests there before it flies back to the hero.
-    if (this.openArm && !heroChoice.open && !this.sim.ended) {
-      this.openArm = false
-      this.helpShown = true
-      if (armOpeningCall(this.sim)) {
-        if (this.openWait) {
-          this.helpShotT = 0
-          this.openMonolog = true
-          markTip(OPEN_SHOT_TIP)
-          this.stepRow('opening')
-        }
-        this.drain()
-      }
-      this.openWait = false
-    }
     // (Nor over the drake's pass: the view stays on the sky while it crosses.)
-    if (this.helpOwed && !(this.dummy && !profile.tips.dummy) && !this.talkOn && !this.sim.ended && this.peaceT >= TROUBLE_PEACE_S && !this.sky?.flying) {
+    if (this.helpOwed && !this.dodgeStop && !(this.dummy && !profile.tips.dummy) && !this.talkOn && !this.sim.ended && this.peaceT >= TROUBLE_PEACE_S && !this.sky?.flying) {
       this.helpOwed = false
       this.helpShotT = 0
+      this.restForShot()
+      // What the shot shows (the cage, the teachers, the Chief's camp) is in the level's far half, built a job at a time since the
+      // level began (`pumpLazy`): whatever of it is still owed is built now, under the cut, so nothing is missing in the picture.
+      while (this.lazy.length) this.lazy.shift()!()
       this.cam.snap()
     }
     // (The road teacher also waits out the gunslinger's scene, which comes after the same pack.)
@@ -2237,12 +2298,6 @@ export class ZoneMode implements GameMode {
     // The cut to the cages and the way back: nobody fights or walks while the view is away from the fight.
     if (this.helpShotT >= 0 || this.helpBackT > 0) {
       if (this.helpShotT < 0) this.helpBackT -= dt
-      // The opening shot flies back: the hero's own line as he comes into view.
-      if (this.helpShotT < 0 && this.openMonolog) {
-        this.openMonolog = false
-        this.sim.emit({ t: 'bark', unit: this.sim.hero.unit.id, key: HELP_MONOLOG })
-        this.drain()
-      }
       this.holdForShot(first)
       return
     }
@@ -2260,8 +2315,7 @@ export class ZoneMode implements GameMode {
     else this.stepMonologue(dt)
     this.stepWeaponyHint(dt)
     if (this.maraT >= 0) this.stepMaraCall(dt)
-    this.stepIdleWalk(dt)
-    if (first && this.wakeT < 0) this.handleInput()
+    if (first && this.wakeT < 0 && !this.dodgeStop) this.handleInput()
     if (this.talkOn) this.holdTalk()
     else if (this.talkHold > 0) this.talkHold -= dt
     // Hit-stop: the world all but freezes, for attacker and victim alike.
@@ -2275,6 +2329,8 @@ export class ZoneMode implements GameMode {
       if (this.finT < FINISHER_S) { sc = Math.min(sc, finisherScale(this.finT)); this.finT += dt }
       // The Hollows' cart: half speed while the dynamite crate is in sight.
       sc = Math.min(sc, rideTimeScale(this.sim))
+      // The dodge lesson's slow motion, and its ease back up once it is over.
+      if (this.dodgeStop) { sc = Math.min(sc, dodgeSlowIn(this.dodgeSlowT)); this.dodgeSlowT += dt } else if (this.dodgeOutT < DODGE_SLOW_OUT_S) { sc = Math.min(sc, dodgeSlowOut(this.dodgeOutT)); this.dodgeOutT += dt }
       simDt = dt * sc
     }
     if (this.slowT < SLOW_MO) this.slowT += dt
@@ -2296,6 +2352,12 @@ export class ZoneMode implements GameMode {
       this.trapT -= simDt
       if (this.trapT <= 0) this.beginTrapStop()
     }
+    if (this.tutorialLevel) {
+      const held = this.talkOn || !!this.cb.menuOpen?.() || heroChoice.open || this.dodgeStop
+      for (const r of stepFightRows(this.fightRows, this.sim, this.plan, dt, this.actedNow, held)) this.stepRow(r)
+    }
+    // Nobody rolled and the danger has landed (the hatch gave way, the charge struck or broke off): the lesson ends with it.
+    if (this.dodgeStop && this.dodgeMissed()) this.endDodge(false)
     // The goblin rush (#277): once three of them are on the hero, one swinging, the same lesson stops the world, so the first
     // Shield Slam lands among them (`rushSlam`). A goblin's plain blow has no wind-up to arm it, and they fall to one blow each.
     this.armRushBash()
@@ -2337,9 +2399,17 @@ export class ZoneMode implements GameMode {
     if (stepMentor(this.sim, simDt) === 'stand' && mentorBeside(this.sim) && !profile.hero.learned.includes(MENTOR_SKILL)) this.mentorOffer = MENTOR_OFFER_WAIT_S
     // Seen standing beside him first, turned to him, before the card.
     if (this.mentorOffer > 0) this.mentorOffer = Math.max(0, this.mentorOffer - simDt)
-    if (this.mentorOffer === 0 && !this.talkOn && !this.cb.menuOpen?.() && this.sim.hero.unit.alive && !this.sim.ended) {
+    if (this.mentorOffer === 0 && !this.talkOn && !this.cb.menuOpen?.() && this.sim.hero.unit.alive && !this.sim.ended && !heroInTrouble(this.sim) && !this.dodgeStop) {
       this.mentorOffer = -1
       this.cb.onInteract?.(MENTOR_NPC)
+    }
+    // The stray dog: in from the top, at the hero's heel, to the cage (`sim/dog.ts`).
+    switch (stepDog(this.sim, simDt)) {
+      case 'come': sfx('dogBark', this.pan(dogUnit(this.sim)?.x ?? this.sim.hero.unit.x), 0.8); this.noteSurprise(); break
+      case 'heel': this.stepRow('dog'); break
+      case 'cage': sfx('dogBark', this.pan(dogUnit(this.sim)?.x ?? this.sim.hero.unit.x), 0.9); break
+      case 'camp': sfx('dogBark', this.pan(dogUnit(this.sim)?.x ?? this.sim.hero.unit.x), 0.6); break
+      default: break
     }
     stepShadowDemo(this.sim, simDt)
     this.stepSky(simDt)
@@ -2427,6 +2497,18 @@ export class ZoneMode implements GameMode {
       if (this.talkOn || this.cb.menuOpen?.()) this.sim.exitLight.armed = true
       else this.cb.onExitLight?.()
     }
+    // The gate in the north rim of the boss's room (owner, 2026-12-12): a won place is walked out of. At once, where it may be left
+    // (the Leave button's own rule); on the first level always, after a question while the teachers are caged or their lesson waits.
+    const xg = this.sim.exitGate
+    if (xg && stepExitGate(this.sim)) {
+      const sim = this.sim
+      if (this.talkOn || this.cb.menuOpen?.()) xg.armed = true
+      else if (this.tutorialLevel && campPending(sim)) this.cb.onExitGate?.('cage')
+      else if (this.tutorialLevel && campLessonPending(sim)) this.cb.onExitGate?.('lesson')
+      else if (hud.canLeave || this.tutorialLevel) this.cb.onExitGate?.('')
+      // (A window is still owed, the hoard or the decision: it acts as soon as the place may be left.)
+      else xg.armed = true
+    }
     // The robbed caravan's dying guard (#255): he waves once the hero is on his feet; right up to him, his last words.
     if (this.sim.fallen) {
       const menu = !!this.cb.menuOpen?.()
@@ -2491,8 +2573,9 @@ export class ZoneMode implements GameMode {
 
   /**
    * Something big crosses the sky (#277): at `SKY_PASSES_S` seconds of play in the first level (the world running: a lesson's
-   * stop, a window or a talk holds the count) the drake flies over, across the view a little up the screen from the hero, and
-   * spits fire at a tree of the edge beyond him. Not while the cut to the cages or a lesson has the view.
+   * stop, a window or a talk holds the count) the drake's shadow glides over, across the view a little up the screen from the hero,
+   * and again the moment the trapdoor's raiders have come out (`skyGlide`). It sets nothing alight on these two (owner, 2026-12-12:
+   * the tree it spat at is gone; its fire is kept for the wolves, `beginStrafe`). Not while the cut to the cages or a lesson has the view.
    */
   private stepSky(dt: number): void {
     const sky = this.sky
@@ -2506,19 +2589,20 @@ export class ZoneMode implements GameMode {
       sky.farewell(cage ? { x: cage.x, z: cage.z } : { x: h.x, z: h.z - 3 })
       this.stepRow('drakeLand')
     }
-    if (sky.flying || this.skyN >= SKY_PASSES_S.length || this.sim.ended || this.talkOn) return
-    this.skyT += dt
-    if (this.skyT < SKY_PASSES_S[this.skyN]!) return
+    if (sky.flying || this.sim.ended || this.talkOn) return
+    const timed = this.skyN < SKY_PASSES_S.length
+    if (timed) this.skyT += dt
+    const due = timed && this.skyT >= SKY_PASSES_S[this.skyN]!
+    if (!due && !this.skyGlide) return
     const h = this.sim.hero.unit
-    if (!h.alive || hud.bagHint) return
-    const side = this.skyN % 2 ? -1 : 1
-    this.skyN++
-    noteStep(`drake${this.skyN}`)
-    // In from the side, across the field a little up the screen from the hero, and off past the other side.
+    if (!h.alive || hud.bagHint || this.dodgeStop || this.helpShotT >= 0 || this.helpBackT > 0) return
+    // The glide over the raiders comes from the other side than the first.
+    const side = due ? (this.skyN % 2 ? -1 : 1) : -1
+    if (due) { this.skyN++; noteStep(`drake${this.skyN}`) } else { this.skyGlide = false; noteStep('drakeRaiders') }
+    // In from the side, across the field a little up the screen from the hero, and off past the other side: a shadow, no fire.
     const from = { x: h.x - SKY_HALF * side, z: h.z + 2 }
     const to = { x: h.x + SKY_HALF * side, z: h.z - 5 }
-    // The tree it spits at: on the far side, in the top of the picture.
-    sky.fly(from, to, this.burnSpot(h.x + 6 * side, h.z - 4))
+    sky.fly(from, to, null)
     this.lastSurprise = this.skyT
   }
 
@@ -2614,7 +2698,7 @@ export class ZoneMode implements GameMode {
         if (p && Math.hypot(p.x - h.x, p.z - h.z) < LAZY_NEAR_M) { while (this.lazy.length) this.lazy.shift()!(); return }
       }
     }
-    const held = heroChoice.open || this.talkOn || !!this.cb.menuOpen?.() || this.bashStop || this.dodgeStop || this.potionStop || this.helpShotT >= 0
+    const held = heroChoice.open || this.talkOn || !!this.cb.menuOpen?.() || this.bashStop || this.potionStop || this.helpShotT >= 0
     const t0 = performance.now()
     if (held) {
       while (this.lazy.length && performance.now() - t0 < 10) this.lazy.shift()!()
@@ -2649,6 +2733,7 @@ export class ZoneMode implements GameMode {
     // Across the picture, from the side the hero is not on, a little down the screen as it goes.
     const side = h.x <= mx ? 1 : -1
     sky.strafe(targets, { x: side, z: 0.18 }, id => this.burnWolf(id))
+    this.restForShot()
     this.strafeAt = { x: (mx * 2 + h.x) / 3, z: (mz * 2 + h.z) / 3 }
     this.strafeT = 0
     this.stepRow('strafe')
@@ -2732,29 +2817,6 @@ export class ZoneMode implements GameMode {
   }
 
   /**
-   * Never leave a new player standing (#Event-Analysis round 3, C: in the 0.14.0 fit test a hero left alone after the goblin rush
-   * stood about 35 s before anything moved him). On the stretched first level, once the rush is beaten, `IDLE_WALK_S` with no input,
-   * no fight on him and nothing open, the hero sets off to the goal himself: after the chest thief (and strikes him), else along the
-   * goal chip's own walk to the next objective, given up the moment the player moves.
-   */
-  private stepIdleWalk(dt: number): void {
-    const sim = this.sim
-    if (!this.tutorialLevel || !this.rushFirstLayout || sim.ended || sim.leaving) { this.idleT = 0; return }
-    if (!rushBeaten(sim)) { this.idleT = 0; return }
-    const h = sim.hero
-    if (!h.unit.alive || this.talkOn || this.cb.menuOpen?.() || heroChoice.open || walkActive(sim) || h.order.kind !== 'none' || h.unit.action || heroInTrouble(sim)) { this.idleT = 0; return }
-    this.idleT += dt
-    if (this.idleT < IDLE_WALK_S) return
-    this.idleT = 0
-    const run = thiefRun(sim)
-    const thief = run && (run.phase === 'run' || run.phase === 'cornered') ? sim.live(run.id) : undefined
-    if (thief) { orderAttack(sim, thief.id); this.stepRow('idle-walk'); return }
-    const goal = onboard.goal?.id
-    const o = goal ? objectiveOf(sim, goal) : null
-    if (o && startWalk(sim, o.x, o.z, o.kind === 'exit' ? 0.35 : undefined)) this.stepRow('idle-walk')
-  }
-
-  /**
    * A play-stats beat (#277, "step rows inside the first level"): in the first level the beats of its story are numbered, so the
    * dashboard lists them in order (`FIRST_LEVEL_BEATS`); elsewhere the beat's own word.
    */
@@ -2799,9 +2861,15 @@ export class ZoneMode implements GameMode {
     for (const g of this.sim.groups) {
       if (!g.cleared || this.beatGroups.has(g.id)) continue
       this.beatGroups.add(g.id)
-      const p = plan.packs[g.id]
-      const b = !p ? '' : p.finale ? 'chief' : p.rush ? 'pack1' : p.ambush ? 'raiders' : plan.gate?.pack === g.id ? 'key' : p.kinds.some(k => k.startsWith('wolf')) ? 'wolves' : ''
-      if (b) this.stepRow(b)
+      const b = packBeatOf(plan, g.id)
+      // (The shaman's row goes out as it falls, `shaman` / `down`.)
+      if (b && b !== 'shaman') this.stepRow(b)
+    }
+    // The archer behind the cart (a side pack at its post).
+    for (const g of this.sim.sideGroups) {
+      if (!g.post || !g.cleared || this.beatGroups.has(g.id)) continue
+      this.beatGroups.add(g.id)
+      this.stepRow('archer')
     }
   }
 
@@ -2976,8 +3044,8 @@ export class ZoneMode implements GameMode {
   }
 
   /**
-   * The stretched level's trapdoor starts to crack under the hero's feet: the world stops at once and the dodge roll is the only
-   * order taken, out of the pit, whichever way he stands (the lesson is mandatory: the roll is the one way off the hatch in time).
+   * The stretched level's trapdoor starts to crack under the hero's feet: the world slows almost to a stand and the dodge roll is the
+   * only order taken, out of the pit, whichever way he stands (nobody rolling: the hatch gives way at last, `dodgeMissed`).
    */
   private armTrapLesson(e: { x: number; z: number; dx: number; dz: number }): void {
     if (!this.tutorialLevel || this.dodgeDone || this.dodgeStop || this.trapT >= 0) return
@@ -2987,15 +3055,17 @@ export class ZoneMode implements GameMode {
     this.trapT = TRAP_HOLD_S
   }
 
-  /** The hatch is open a third: the world stops and the dodge roll, up the screen and over the far edge, is the only order taken. */
+  /** The hatch is open a fifth: the world slows and the dodge roll, back down the screen the way he came (owner, 2026-12-12: he ends
+   *  up facing the raiders as they come out, the shut pit between him and the way on), is the only order taken. */
   private beginTrapStop(): void {
     this.trapT = -1
     const h = this.sim.hero
     if (!h.unit.alive || this.sim.ended || this.dodgeStop) return
     this.readyDodge()
     this.dodgeStop = true
+    this.dodgeSlowT = 0
     hud.rollStop = true; this.stepRow('lesson-dodge')
-    this.dodgeUp = true
+    this.dodgeBack = true
   }
 
   /**
@@ -3007,7 +3077,7 @@ export class ZoneMode implements GameMode {
     readyDodge(this.sim)
   }
 
-  /** Half a second in: the world stops, the dodge is ready (its cooldown cleared if it was running) and its button is lit. */
+  /** Half a second in: the world slows, the dodge is ready (its cooldown cleared if it was running) and its button is lit. */
   private beginDodgeStop(): void {
     this.dodgeT = -1
     const sim = this.sim
@@ -3017,7 +3087,26 @@ export class ZoneMode implements GameMode {
     if (!h.unit.alive || sim.ended || !src || !src.alive || !src.action || src.action.done) return
     this.readyDodge()
     this.dodgeStop = true
+    this.dodgeSlowT = 0
     hud.rollStop = true; this.stepRow('lesson-dodge')
+  }
+
+  /** The dodge lesson's danger has landed without a roll: the hatch gave way, or the charge struck, broke off or lost its boss. */
+  private dodgeMissed(): boolean {
+    const sim = this.sim
+    if (!sim.hero.unit.alive || sim.ended) return true
+    if (this.dodgeLane.src < 0) return sim.groups.some(g => !!g.ambush?.sprung)
+    const src = sim.get(this.dodgeLane.src)
+    return !src || !src.alive || !src.action || src.action.done
+  }
+
+  /** The dodge lesson is over: rolled (taught, for good), or missed (`dodge-missed`; the next charge teaches it). The world eases back up. */
+  private endDodge(rolled: boolean): void {
+    this.dodgeStop = false
+    this.dodgeBack = false
+    hud.rollStop = false
+    this.dodgeOutT = 0
+    if (rolled) { this.dodgeDone = true; markTip(DODGE_TIP) } else this.stepRow('dodge-missed')
   }
 
   /** The slot the stun skill sits in, ready to cast (-1: none). */
@@ -3130,9 +3219,9 @@ export class ZoneMode implements GameMode {
   /** The way out: sideways across the charge's lane, to the side the hero already stands on (the other if rock is there). */
   private dodgeWay(): { x: number; z: number } {
     const u = this.sim.hero.unit
-    // The trapdoor's: up the screen, over the hatch's far edge (away from the middle where the way up is rock).
-    if (this.dodgeUp) {
-      if (!isSolidAt(this.sim.grid, u.x, u.z - ROLL_DIST)) return { x: 0, z: -1 }
+    // The trapdoor's: back down the screen, off the hatch the way he came (the raiders come out on that side, the pit shuts behind them).
+    if (this.dodgeBack) {
+      if (!isSolidAt(this.sim.grid, u.x, u.z + ROLL_DIST) && !isSolidAt(this.sim.grid, u.x, u.z + ROLL_DIST * 0.5)) return { x: 0, z: 1 }
     }
     const { a, x, z } = this.dodgeLane
     const px = Math.cos(a)
@@ -3143,19 +3232,21 @@ export class ZoneMode implements GameMode {
   }
 
   /** The hop stop: nothing moves; the pause still opens, and the hop (the HOP button or the dodge key) is the only order taken. Unanswered,
-   *  the train hops by itself after a moment: the stop never outlasts what it teaches. */
+   *  the ride goes on after a moment and the cart hits what it was to hop over (owner, 2026-12-12: the crash is all but never deadly, and it
+   *  teaches the same); the tip is kept for a ride on which the hop was pressed. The stop never outlasts what it teaches. */
   private holdForHop(first: boolean, dt: number): void {
     if (!first) return
     this.hopHeld += dt
     const i = this.input
     hud.device = i.device
     if (i.pauseQueued) this.cb.onPause()
-    if (i.rollQueued || this.hopTap || this.hopHeld > HOP_HOLD_MAX_S) {
-      cartHop(this.sim)
+    const pressed = i.rollQueued || this.hopTap
+    if (pressed || this.hopHeld > HOP_HOLD_MAX_S) {
+      if (pressed) { cartHop(this.sim); markTip(HOP_TIP) }
       this.hopStop = false
       this.hopDone = true
       underHud.hopStop = false
-      markTip(HOP_TIP)
+      noteStep(pressed ? 'lesson-hop' : 'lesson-hop-missed')
     }
     this.hopTap = false
     consumeEdges(i)
@@ -3171,13 +3262,7 @@ export class ZoneMode implements GameMode {
       // Whatever kept the dodge cooling or rolling while the world stood still is cleared: the lesson never refuses its own roll.
       this.readyDodge()
       const way = this.dodgeWay()
-      if (rollHero(this.sim, way.x, way.z)) {
-        this.dodgeStop = false
-        this.dodgeDone = true
-        this.dodgeUp = false
-        hud.rollStop = false
-        markTip(DODGE_TIP)
-      }
+      if (rollHero(this.sim, way.x, way.z)) this.endDodge(true)
     }
     consumeEdges(i)
   }
@@ -3207,6 +3292,24 @@ export class ZoneMode implements GameMode {
   }
 
   /** The view is on the cages (or on its way back): the world waits; only the pause is taken, and the hero's orders are dropped. */
+  /**
+   * A shot is about to take the view away while the sim holds (the cut to the cage, the drake's strafe): everybody comes to rest first.
+   * The sim does not step under a shot, so a body caught mid-stride kept its walk cycle and ran on the spot for the whole of it (owner,
+   * 2026-12-12: "it looks like a bug"). The hero's order is dropped (he stands when the view comes back); the others take their walk up
+   * again with the sim's next step.
+   */
+  private restForShot(): void {
+    orderStop(this.sim)
+    setStick(this.sim, 0, 0)
+    for (const u of this.sim.units) {
+      if (!u.alive) continue
+      u.vx = u.vz = 0
+      u.px = u.x
+      u.pz = u.z
+      if (u.anim === 'walk') u.anim = 'idle'
+    }
+  }
+
   private holdForShot(first: boolean): void {
     if (!first) return
     const i = this.input
@@ -4124,8 +4227,6 @@ export class ZoneMode implements GameMode {
    */
   private helpShot(dt: number): { x: number; z: number } | null {
     const cage = this.sim.chests.find(q => q.role === 'cage')
-    // The level opens on the cage: the view waits there (behind the hero pick) until play begins.
-    if (this.openWait && cage) { this.assaultZoom = HELP_SHOT_ZOOM; return { x: cage.x, z: cage.z } }
     if (this.helpShotT < 0) return null
     this.helpShotT += dt
     if (!cage || this.helpShotT >= HELP_SHOT_S) { this.helpShotT = -1; if (cage) this.helpBackT = HELP_BACK_S; return null }

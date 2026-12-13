@@ -1,4 +1,4 @@
-import { ALT_AMBUSH_KINDS, AMBUSH_WOLVES, WOLF_POUNCE, TRAP_AVOID_R, TRAP_CRACK_S, TRAP_HOLE_R, TRAP_RADIUS, TRAP_SIZE } from '../data/altTutorial'
+import { ALT_AMBUSH_KINDS, AMBUSH_WOLVES, RAIDER_OUT_M, WOLF_POUNCE, TRAP_AVOID_R, TRAP_CRACK_S, TRAP_HOLE_R, TRAP_RADIUS, TRAP_SIZE } from '../data/altTutorial'
 import { K_BLOCK, K_CLIFF, K_GROUND, K_WATER } from './zoneFeatures'
 import { CELL, SOLID_LOW, SOLID_ROUND, isSolidAt, nearestOpen, setCellBit } from './grid'
 import { dealDamage, knockback } from './combat'
@@ -41,14 +41,21 @@ export const stepAmbush = (sim: Sim): void => {
     a.sprung = true
     g.awake = true
     const ids: number[] = []
+    // The cart on either side of the hatch falls to pieces: nothing of them blocks any more (foes, hero and helpers move through).
+    const w = sim.grid.w
+    for (const sm of [a.smash, a.smash2]) if (sm) for (const k of sm.cells) { const i = k % w; const j = (k - i) / w; setCellBit(sim.grid, i, j, SOLID_LOW | SOLID_ROUND, false) }
     a.kinds.forEach((kind, k) => {
-      // Out of the wagons (a ring about the trapdoor where none stands), facing the hero.
+      // Out of the wagons on the side the hero came from (down the screen from the wall), in a cloud of smoke: he has rolled back
+      // off the hatch and has all three in front of him (owner, 2026-12-12).
       const cart = a.carts[k % Math.max(1, a.carts.length)]
-      const ang = (k / a.kinds.length) * Math.PI * 2 + 0.7
-      const x = cart ? cart.x + Math.cos(ang) * 0.9 : a.x + Math.cos(ang) * 4
-      const z = cart ? cart.z + Math.sin(ang) * 0.9 : a.z + Math.sin(ang) * 4
+      let x = cart ? cart.x + (k >= a.carts.length ? 1.2 : 0) : a.x + (k - (a.kinds.length - 1) / 2) * 2.6
+      let z = a.z + RAIDER_OUT_M + (k % 2) * 0.6
+      if (isSolidAt(sim.grid, x, z) && nearestOpen(sim.grid, x, z, landAt, 5)) { x = landAt[0]; z = landAt[1] }
       const u = spawnEnemy(sim, kind, x, z, g.id)
       if (!u) return
+      u.x = u.px = x
+      u.z = u.pz = z
+      sim.emit({ t: 'fx', id: 'reveal', x, z, r: 2.2 })
       u.awake = true
       u.facing = Math.atan2(hero!.x - u.x, hero!.z - u.z)
       g.members.push(u.id)
@@ -56,24 +63,24 @@ export const stepAmbush = (sim: Sim): void => {
     })
     // A hero still over the hatch when it gives way falls onto the spikes: hurt, and set on the rim.
     if (Math.hypot(hero.x - a.x, hero.z - a.z) < TRAP_SIZE / 2 + 0.1) hero.hp = Math.max(1, hero.hp - hero.s.maxHp * 0.3)
-    // The cart on the left falls to pieces: nothing of it blocks any more (foes, hero and helpers move through).
-    const w = sim.grid.w
-    if (a.smash) for (const k of a.smash.cells) { const i = k % w; const j = (k - i) / w; setCellBit(sim.grid, i, j, SOLID_LOW | SOLID_ROUND, false) }
     sim.emit({ t: 'trapSprung', x: a.x, z: a.z, ids })
-    // (The broken cart's ground stays open even where it lies in the pit's ring: the wagons stand tight round the hatch.)
-    closePit(sim, a.x, a.z, new Set(a.smash?.cells))
+    // (The broken carts' ground stays open even where it lies in the pit's ring: the wagons stand tight round the hatch.)
+    closePit(sim, a.x, a.z, new Set([...(a.smash?.cells ?? []), ...(a.smash2?.cells ?? [])]))
   }
 }
 
-/** The group's raiders are all down, the wolves have pounced and landed: from here it clears like any pack (`director.ts`). */
+/** The group's raiders are all down, the hero has walked on past the hatch, the wolves have pounced and landed: from here it clears
+ *  like any pack (`director.ts`). */
 export const ambushHolds = (g: GroupState): boolean => !!g.ambush && (!g.ambush.sprung || !g.ambush.wolves?.done)
 
 const landAt: [number, number] = [0, 0]
 
 /**
- * The wolves after the raiders (owner, 2026-12-07): when the last raider falls, a wolf and a pup lying in the trees just off the picture
- * to the left and the right snarl and pounce at the hero, through trees and boulders (no body stops them in the air, nothing can hit
- * them there). Where they land they are wolves like any other. The group is not cleared until they are down too.
+ * The wolves after the raiders (owner, 2026-12-07; a little north of the trapdoor since 2026-12-12): once the last raider is down and
+ * the hero has walked on `WOLF_POUNCE.north` past the hatch, a wolf and a pup lying in the trees just off the picture to the left and
+ * the right snarl and pounce at him, through trees and boulders (no body stops them in the air, nothing can hit them there). Where
+ * they land they are wolves like any other. The group is not cleared until they are down too; until they come its point lies on the
+ * road past the hatch, so the way (the chevrons, the goal) leads on.
  */
 const stepWolves = (sim: Sim, g: GroupState, a: NonNullable<GroupState['ambush']>): void => {
   const hero = sim.hero?.unit
@@ -82,6 +89,13 @@ const stepWolves = (sim: Sim, g: GroupState, a: NonNullable<GroupState['ambush']
   let w = a.wolves
   if (!w) {
     if (!hero.alive || g.members.some(id => sim.get(id)?.alive)) return
+    if (!a.on) {
+      a.on = true
+      g.x = a.x
+      g.z = a.z - P.north - 2.2
+      if (isSolidAt(sim.grid, g.x, g.z) && nearestOpen(sim.grid, g.x, g.z, landAt, 6)) { g.x = landAt[0]; g.z = landAt[1] }
+    }
+    if (hero.z > a.z - P.north) return
     w = a.wolves = { t0: sim.time, snarled: false, done: false, pack: [] }
     const W = sim.grid.w * CELL
     const H = sim.grid.h * CELL
@@ -175,8 +189,10 @@ const closePit = (sim: Sim, x: number, z: number, open: ReadonlySet<number> = ne
     let dz = u.z - z
     const d = Math.hypot(dx, dz)
     if (d < 0.05) { dx = 1; dz = 0 } else { dx /= d; dz /= d }
-    // Out along the line from the middle until the ground is open again.
-    for (let step = 0; step < 24 && isSolidAt(g, u.x, u.z); step++) { u.x = u.px = u.x + dx * 0.25; u.z = u.pz = u.z + dz * 0.25 }
+    // Out along the line from the middle until the ground is open again, and (onto a broken wagon's ground beside the hatch, which
+    // stays open inside the ring) a body's half clear of the hatch's own square.
+    const clear = TRAP_SIZE / 2 + 0.45
+    for (let step = 0; step < 24 && (isSolidAt(g, u.x, u.z) || (d < clear && Math.hypot(u.x - x, u.z - z) < clear)); step++) { u.x = u.px = u.x + dx * 0.25; u.z = u.pz = u.z + dz * 0.25 }
   }
 }
 
@@ -293,6 +309,8 @@ export const pockets = (c: SealCtx, p: { x: number; z: number }, cell: number = 
 export interface Wall {
   carts: Array<{ x: number; z: number }>
   smash: DressPlan
+  /** The wagon beside the gap on the other side: it breaks up with the first (a second way on). */
+  smash2?: DressPlan
 }
 
 /** The ground of the clearing's two rows at the hatch, between the rock on either side and the gap, nearest the gap first. */
@@ -380,5 +398,6 @@ export const buildWall = (pieces: DressPlan[], c: SealCtx, hi: number, hj: numbe
     pieces.push({ kind: 'wheelHeap', x: ((k % c.w) + 0.5) * cell, z: (Math.floor(k / c.w) + 0.5) * cell, a: ((k * 0.37) % 3) - 1.5, cells: [k] })
   }
   if (pockets(ctx, p, cell).length) return undo()
-  return { carts: order.slice(0, 3).map(v => ({ x: v.piece.x, z: v.piece.z })), smash: smash.piece }
+  const other = near.find(v => v !== smash)
+  return { carts: order.slice(0, 3).map(v => ({ x: v.piece.x, z: v.piece.z })), smash: smash.piece, ...(other ? { smash2: other.piece } : {}) }
 }

@@ -1,7 +1,7 @@
 <template lang="pug">
   FModal(:model-value="true" :title="t('level.exitTitle')" :is-closable="false" surface="parchment" tone="gold")
     div.exit(data-exit-portal)
-      p.exit__text {{ t('level.exitLead') }}
+      p.exit__text {{ flow.exitWhy === 'cage' ? t('level.exitCage') : flow.exitWhy === 'lesson' ? t('level.exitLesson') : t('level.exitLead') }}
       p.exit__left(v-if="hud.chestsLeft > 0") {{ t('level.chestsLeft', { n: hud.chestsLeft }) }}
     template(#footer)
       div.exit__ways
@@ -12,7 +12,8 @@
 <script setup lang="ts">
 /**
  * The way out's light, stepped into (#268): "Leave the area?" A safety question, so a hero who wanders into it by
- * accident is not sent home. Leave is the same as the Leave button (the finale's chest opens for him if he never did);
+ * accident is not sent home. The first level's gate asks the same when he walks out with the teachers still caged or their free
+ * lesson not taken (`flow.exitWhy`); everywhere else the gate leaves without a question. Leave is the same as the Leave button (the finale's chest opens for him if he never did);
  * Stay closes the window, and the light does not ask again until he has stepped out of it.
  */
 import { useI18n } from 'vue-i18n'

@@ -34,6 +34,12 @@ export const FLAP_S = 1.6
 export const SKY_SWAY = 1.4
 /** How long the struck tree burns, seconds. */
 export const BURN_S = 28
+/** How long the fire on the strafe's wolves burns (s): it gets smaller all the way and is out at the end (owner, 2026-12-12). */
+export const WOLF_BURN_S = 5
+/** How often a burning thing puts out new flames (s). */
+export const FLAME_EVERY_S = 0.07
+/** The breath's flight to the tree, seconds. */
+export const TREE_FLIGHT = 0.8
 /** Where the fire comes from: this high over the shadow, and this far up the screen (it is above the picture). */
 export const FIRE_FROM_ALT = 7.5
 export const FIRE_FROM_UP = 4
@@ -46,8 +52,13 @@ export const STRAFE_FLIGHT = 0.45
 export const FAREWELL_IN = 16
 export const FAREWELL_OUT = 22
 
-interface Burn { x: number; z: number; t: number; next: number }
+/** A fire: where, how long it has burned (negative: the breath is still on its way) of `dur`, how wide, how high it climbs (a tree),
+ *  and how small it burns down to (0: out). */
+interface Burn { x: number; z: number; t: number; next: number; dur: number; r: number; h: number; low: number }
 interface Breath { id: number; x: number; z: number; t: number }
+
+/** How much of a fire is left (1…`low`) `t` seconds into its `dur`: it shrinks evenly all the way. */
+export const burnLeft = (t: number, dur: number, low = 0): number => 1 - Math.min(1, Math.max(0, t) / dur) * (1 - low)
 
 /** The body, neck, head and tail as one flat outline (shape units: x across, y forward). */
 const bodyShape = (): Shape => {
@@ -197,9 +208,9 @@ export class SkyDrake {
     if (!this.fired && this.fireAt && k >= this.fireK) {
       this.fired = true
       const f = this.fireAt
-      this.vfx.orb(x, FIRE_FROM_ALT, z - FIRE_FROM_UP, f.x, 1.4, f.z, 0.9, '#ffb02a', '#ff6a1a', 0.8, 0, 'fireball')
+      this.vfx.fireJet(x, groundAt(x, z) + FIRE_FROM_ALT, z - FIRE_FROM_UP, f.x, groundAt(f.x, f.z) + 1.4, f.z, TREE_FLIGHT)
       this.say('breath', x)
-      this.burns.push({ x: f.x, z: f.z, t: -0.8, next: 0 })
+      this.burns.push({ x: f.x, z: f.z, t: -TREE_FLIGHT, next: 0, dur: BURN_S, r: 1.1, h: 2, low: 0.3 })
     }
     // The strafe: each wolf it comes over (a little ahead of the shadow) gets the fire, falling from above.
     for (let q = this.targets.length - 1; q >= 0; q--) {
@@ -207,7 +218,7 @@ export class SkyDrake {
       const along = (w.x - this.from.x) * this.dir.x + (w.z - this.from.z) * this.dir.z
       if (d < along - STRAFE_LEAD) continue
       this.targets.splice(q, 1)
-      this.vfx.orb(x + this.dir.x * 1.5, FIRE_FROM_ALT, z - FIRE_FROM_UP, w.x, 0.6, w.z, 0.7, '#ffb02a', '#ff6a1a', STRAFE_FLIGHT, 0, 'fireball')
+      this.vfx.fireJet(x + this.dir.x * 1.5, groundAt(x, z) + FIRE_FROM_ALT, z - FIRE_FROM_UP, w.x, groundAt(w.x, w.z) + 0.5, w.z, STRAFE_FLIGHT)
       this.say('breath', x)
       this.breaths.push({ id: w.id, x: w.x, z: w.z, t: 0 })
     }
@@ -245,27 +256,27 @@ export class SkyDrake {
       b.t += dt
       if (b.t < STRAFE_FLIGHT) continue
       this.breaths.splice(q, 1)
-      this.vfx.burst(b.x, b.z, 1.6, 'fireball')
-      this.burns.push({ x: b.x, z: b.z, t: 0, next: 0 })
+      this.vfx.fireBloom(b.x, b.z, 1)
+      this.burns.push({ x: b.x, z: b.z, t: 0, next: 0, dur: WOLF_BURN_S, r: 1, h: 0, low: 0 })
       this.onHit?.(b.id)
     }
   }
 
-  /** The tree it struck (and the strafe's ground): a burst when the fireball lands, then flames for `BURN_S`. */
+  /** The tree it struck and the strafe's wolves: the breath splashes as it lands, then the fire burns its time, smaller and smaller. */
   private stepBurns(dt: number): void {
     for (const b of this.burns) {
       const was = b.t
       b.t += dt
-      if (was < 0 && b.t >= 0) this.vfx.burst(b.x, b.z, 1.8, 'fireball')
+      if (was < 0 && b.t >= 0) this.vfx.fireBloom(b.x, b.z, 1.15)
       if (b.t < 0) continue
       b.next -= dt
       if (b.next <= 0) {
-        b.next = 0.14
-        // Weaker as it burns down.
-        this.vfx.flames(b.x, b.z, 1.1, 1 - Math.min(1, b.t / BURN_S) * 0.7)
+        b.next = FLAME_EVERY_S
+        // Smaller and smaller as it burns down.
+        this.vfx.flames(b.x, b.z, b.r, burnLeft(b.t, b.dur, b.low), b.h)
       }
     }
-    this.burns = this.burns.filter(b => b.t < BURN_S)
+    this.burns = this.burns.filter(b => b.t < b.dur)
   }
 
   private end(): void {

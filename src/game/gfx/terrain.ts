@@ -6,6 +6,7 @@ import type { LiquidId, ThemeId } from '../data/zones'
 import { CELL, createGrid, type Grid } from '../sim/grid'
 import { mulberry32 } from '../sim/rng'
 import { townExitClear } from '../sim/townCells'
+import { exitGateLane, exitGateMouth, exitGatePost } from '../sim/exitGate'
 import { fillGrid, type ZonePlan } from '../sim/zoneGen'
 import { K_BLOCK, K_BRIDGE, K_CLIFF, K_FORD, K_GROUND, K_RAMP, K_WATER, riverRow } from '../sim/zoneFeatures'
 import { groundAt } from './ground'
@@ -944,12 +945,18 @@ export const layScenery = (
   const wallShapes = wallShapesOf(themeId)
   const wallPlaces: Place[][] = wallShapes.map(() => [])
   const townExits = plan.town?.exits
+  const wayOut = plan.exitGate
   for (let j = -WILDS; j < h + WILDS; j++) {
     for (let i = -WILDS; i < w + WILDS; i++) {
       const inside = i >= 0 && j >= 0 && i < w && j < h
       const k = j * w + i
       // The way out of a town (#131) is open ground out to the horizon: no tree in front of it.
       if (townExits && townExitClear(townExits, i, j)) continue
+      // The two rim cells the way out's gate stands on are the gate's (`sim/exitGate.ts`, `gfx/exitGateProp.ts`).
+      if (wayOut && exitGatePost(wayOut, i, j)) continue
+      // Behind the gate the way goes on as a lane through the border, out of the picture (or into a tunnel's mouth, which has
+      // its cells to itself): nothing stands in it.
+      if (wayOut && (exitGateLane(wayOut, i, j) || exitGateMouth(wayOut, i, j))) continue
       const d = inside ? near[k]! : 9
       if (d === 0 || (inside && footprint.has(k))) continue
       // A river runs on past the grid; a level prop has its cell to itself.
@@ -1030,6 +1037,7 @@ export const layScenery = (
       const k = j * w + i
       if (!solid[k] || near[k] !== 1 || footprint.has(k) || plan.kind[k] === K_BLOCK) continue
       if (townExits && townExitClear(townExits, i, j)) continue
+      if (wayOut && (exitGatePost(wayOut, i, j) || exitGateLane(wayOut, i, j) || exitGateMouth(wayOut, i, j))) continue
       if (anyWet && wetCell(plan, i, j)) continue
       const pts = cellSamples(i, j, CELL)
       if (pts.every(([x, z]) => index.covered(x, z))) continue

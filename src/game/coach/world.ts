@@ -1,3 +1,4 @@
+import { exitGateSpot } from '../sim/exitGate'
 import type { Sim } from '../sim/world'
 import type { Unit } from '../sim/types'
 import { TOWNS } from '../data/zones'
@@ -69,7 +70,8 @@ export const objectiveOf = (sim: Sim, goal: string): Objective | null => {
   }
   if (goal === 'exit' || goal === 'accompany') {
     // The way out's light (#268).
-    const e = sim.exitLight
+    // …or, where the place has one, the gate in the north rim of the boss's room (`sim/exitGate.ts`).
+    const e = sim.exitGate ? exitGateSpot(sim.exitGate) : sim.exitLight
     return e ? { x: e.x, z: e.z, kind: 'exit' } : null
   }
   if (goal === 'escort') {

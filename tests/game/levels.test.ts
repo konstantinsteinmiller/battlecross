@@ -749,8 +749,11 @@ describe('optional corners', () => {
         // (A stretch's small pack stands on the road between the camps by design: `stretches.ts`.)
         for (const p of plan.optionalPacks.filter(q => !q.snack)) {
           let near = Infinity
+          // (The nook of the way out above the boss's room is trodden ground too, but no road anybody is sent along: `exitGate.ts`.)
+          const g = plan.exitGate
           for (let k = 0; k < plan.trail.length; k++) {
             if (!plan.trail[k]) continue
+            if (g && Math.floor(k / plan.w) < g.row && k % plan.w >= g.col && k % plan.w <= g.col + 1) continue
             near = Math.min(near, Math.hypot((k % plan.w + 0.5) * CELL - p.x, (Math.floor(k / plan.w) + 0.5) * CELL - p.z))
           }
           expect(near, `${zone}#${seed}`).toBeGreaterThan(7)

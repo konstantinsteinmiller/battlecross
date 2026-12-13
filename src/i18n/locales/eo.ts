@@ -318,6 +318,8 @@ export default {
   level: {
     exitTitle: "Ĉu forlasi la regionon?",
     exitLead: "La lumo forportas vin de ĉi tie.",
+    exitCage: "La instruistoj ankoraŭ estas ŝlositaj en la kaĝo. Ĉu tamen foriri?",
+    exitLesson: "Via senpaga leciono ankoraŭ atendas. Ĉu tamen foriri?",
     mentorLead: "{name} instruas al vi {skill}",
     mentorTake: "Prenu ĝin",
     mentorTakeSkill: "Prenu {skill}",
@@ -384,6 +386,7 @@ export default {
     gateKey: 'Arĝenta ŝlosilo! Ĝi certe malfermas la pordegon.',
     kingKey: "La ora ŝlosilo de la Goblena Reĝo! Ĝi malfermas la kaĝon de liaj kaptitoj.",
     bladeUp: "{item}: +{n} damaĝo!",
+    hatUp: "{item}: +{n} manao!",
     virtualDex: "Viaj {n} neelspezitaj poentoj batalas kiel Lerteco ĝis la Reĝo falos. Elspezu ilin iam ajn.",
     kingCageLocked: "Ŝlosita. La Goblena Reĝo portas la ŝlosilon.",
     ore: 'Elfosita: {n} × {ore}',
@@ -480,7 +483,7 @@ export default {
       style: {
         aegis: 'Stari firme kaj bati reen',
         pyro: 'Bruligi ĉion en atingo',
-        soulwarden: 'Batali kun la falintoj',
+        beastcaller: 'Batali apud viaj bestoj',
         ironmonk: 'Frapu per nudaj manoj'
       }
     }
@@ -498,7 +501,7 @@ export default {
   wanted: { title: "Serĉata" },
   tricks: { pot: "La poto de la kuiristo resanigas la bandon. Unue silentigu la kuiriston!", lever: "Levilo! Tiru ĝin por ruli la rokojn sur la bandon.", gallery: "Ĵetistoj sur la fasto, ekster atingo! Distranĉu la ŝnurpoŝton por faligi ilin." },
   under: {
-    'here': "Ĝi estas ĉi tie!", place: "La Subvolbo", hop: "Saltu", hopStop: "Barelo antaŭe! Saltu super ĝin!", jump: "Saltu", dynamite: "Dinamito sur la reloj! Saltu!", goal: { corridor: "Sekvu la tunelon kaj ŝaltu la fajrujojn.", ride: "Supreniru en la antaŭan vagonon kaj premu «Veturi»!", cart: "Tenu vin! Klinu maldekstren aŭ dekstren por elekti reton ĉe la sekva ŝanĝilo, kaj saltu super bareloj kaj truoj.", stash: "La kaŝejo de la kontrabandistoj.", thieves: "Ŝtelistoj! Ili volas rehavi sian kaŝejon. Forpelu ilin!", warden: "La bortalpo! Evitu ĝiajn borilojn, ne enfalu en la ŝtonan kaĝon kaj frapu kiam ĝi eliras.", done: "La elirejo estas libera." }, ride: "Veturi", toast: { drop: "La planko de la kaĝo cedas: dua klapo!", purse: "La monujo de la kontrabandistoj: +{gold} oro", out: "La tunelo eliras sub la forĝejo en Sunford." } },
+    'here': "Ĝi estas ĉi tie!", place: "La Subvolbo", hop: "Saltu", hopStop: "Barelo antaŭe! Saltu super ĝin!", jump: "Saltu", dynamite: "Dinamito sur la reloj! Saltu!", goal: { corridor: "Sekvu la tunelon kaj ŝaltu la fajrujojn.", ride: "Supreniru en la antaŭan vagonon kaj premu «Veturi»!", cart: "Tenu vin! Klinu maldekstren aŭ dekstren por elekti reton ĉe la sekva ŝanĝilo, kaj saltu super bareloj kaj truoj.", stash: "Malfermu la kestojn de la kontrabandistoj ({n}/3).", stashDone: "La kaŝejo estas via. Sekvu la tunelon pli profunden.", thieves: "Ŝtelistoj! Ili volas rehavi sian kaŝejon. Forpelu ilin!", warden: "La bortalpo! Evitu ĝiajn borilojn, ne enfalu en la ŝtonan kaĝon kaj frapu kiam ĝi eliras.", done: "La elirejo estas libera." }, ride: "Veturi", toast: { drop: "La planko de la kaĝo cedas: dua klapo!", purse: "La monujo de la kontrabandistoj: +{gold} oro", out: "La tunelo eliras sub la forĝejo en Sunford." } },
   tusker: { hint: "Logu la ŝargon de Tusker en putran kolonon!", crash: "La plafono falas sur la Reĝon!", throne: "La trono de la Goblena Reĝo: ŝtelita ĉarseĝo sur amaso da ŝtelita oro, kronita per la kranio de la avino de Tusker.", throneRuin: "Splitoj kaj moneroj: jen ĉio, kio restas de la trono de la Goblena Reĝo." },
   chase: {
     title: "Banditoj sur la vojo!",
@@ -3257,6 +3260,7 @@ export default {
     rustedShortsword: {
       name: 'Rusta Mallonga Glavo'
     },
+    hedgeMagesHat: { name: "Ĉapelo de la heĝa sorĉisto" },
     sunfordBlade: {
       name: "Klingo de Sunford"
     },
@@ -6381,12 +6385,11 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Rabistoj… norden…" } },
       woodsTrader: { hopOn: { 1: "Banditoj, saltu sur!" }, thanks: { 1: "Vi savis mian vivon, mian ĉaron kaj mian mulon! Jen, tio estas ĉio, kion mi havas ĉe mi." } },
-      hero: { follow: { 1: "Sekvu min, se vi volas venĝon!" }, bags: { 1: "Mi kontrolu miajn sakojn. Eble estas io pli bona por ekipi." }, cage: { 1: 'Ĉu iu krias pri helpo?' }, hunt: { 1: 'Iu alia ankaŭ ĉasas tiun beston.' }, levelUp: { 1: 'Mi plifortiĝis!' }, king: { 1: "La Koboldreĝo certe kaŝas sin ie ĉi tie!" }, gnomes: { 1: "Gnomoj en ĉenoj? Eble mi povas liberigi kelkajn el ili." }, introLeave: { 1: "Lasu min trankvila!" }, introHit: { 1: "Aaargh!" } },
+      hero: { follow: { 1: "Sekvu min, se vi volas venĝon!" }, bags: { 1: "Mi kontrolu miajn sakojn. Eble estas io pli bona por ekipi." }, cage: { 1: 'Ĉu iu krias pri helpo?' }, dog: { 1: "De kie vi venas?" }, hunt: { 1: 'Iu alia ankaŭ ĉasas tiun beston.' }, levelUp: { 1: 'Mi plifortiĝis!' }, king: { 1: "La Koboldreĝo certe kaŝas sin ie ĉi tie!" }, gnomes: { 1: "Gnomoj en ĉenoj? Eble mi povas liberigi kelkajn el ili." }, introLeave: { 1: "Lasu min trankvila!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Helpon, ĉu iu!' }, clean: { 1: "Eĉ ne grataĵo! Fanfaronulo." }, tally: { 1: "Kalkulaj strekoj. Ili kalkulis karavanojn." }, crown: { 1: "Krono! Do la banditoj obeas la Koboldan Reĝon." } },
-      sbMasterSoulwarden: { help: { 1: 'Ni estis kidnapitaj!' }, hit: { 1: "Aj! Atentu la barelojn!" }, trapdoor: { 1: "Klappordo sub ĉaro. Do tiel ili kaptis nin." } },
       sbMasterIronmonk: { help: { 1: 'Monstroj! Helpon!' }, cart: { 1: "Tenu vin forte!" }, hoard: { 1: "Ĉio, kion ili ŝtelas, finiĝas ĉi tie malsupre." } },
       sbMasterAether: { fight: { 1: 'Batalu kontraŭ mi, Koŝmaro!' } },
-      sbMasterBeastcaller: { introHelp: { 1: "Ne maltrankviliĝu, kamparano, mi venkos ĉi tiun monstron!" }, introSure: { 1: "Estu certa!" } },
+      sbMasterBeastcaller: { introHelp: { 1: "Ne maltrankviliĝu, kamparano, mi venkos ĉi tiun monstron!" }, introSure: { 1: "Estu certa!" }, help: { 1: 'Ni estis kidnapitaj!' }, hit: { 1: "Aj! Atentu la barelojn!" }, trapdoor: { 1: "Klappordo sub ĉaro. Do tiel ili kaptis nin." } },
       sphinx: {
         intro: { '1': "Respondu al mi, etulo, aŭ mia sablo entombigos vin." },
         riddle: { '1': "Enigmo do. Paŝu, kien mi montras, en tiu ordo." },
@@ -7725,6 +7728,7 @@ export default {
     goblinOverseer: 'Goblina kontrolisto',
     goblinSlinger: 'Kobolda Ŝtonĵetisto',
     goblinShaman: "Koboldo-ŝamano",
+    grassShaman: "Koboldo-ŝamano",
     bombGoblin: "Bomba koboldo",
     shieldBrute: "Ŝilda brutulo",
     boreMole: "Bortalpo",
@@ -7738,6 +7742,7 @@ export default {
     wolfPup: "Lupido",
     banditChief: 'Banditestro',
     gnome: 'Gnomo',
+    shamanGnome: 'Gnomo',
     goblinKing: 'La Kobolda Reĝo',
     treant: 'Arbulo',
     spider: 'Giganta Araneo',

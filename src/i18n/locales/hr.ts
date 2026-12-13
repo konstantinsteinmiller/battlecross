@@ -318,6 +318,8 @@ export default {
   level: {
     exitTitle: "Napustiti područje?",
     exitLead: "Svjetlo te odnosi odavde.",
+    exitCage: "Učitelji su još zatvoreni u kavezu. Ipak otići?",
+    exitLesson: "Tvoja besplatna lekcija još čeka. Ipak otići?",
     mentorLead: "{name} te uči {skill}",
     mentorTake: "Uzmi",
     mentorTakeSkill: "Uzmi {skill}",
@@ -384,6 +386,7 @@ export default {
     gateKey: 'Srebrni ključ! Sigurno otvara vrata.',
     kingKey: "Zlatni ključ Goblinskog kralja! Otvara kavez njegovih zarobljenika.",
     bladeUp: "{item}: +{n} štete!",
+    hatUp: "{item}: +{n} mane!",
     virtualDex: "Tvojih {n} nepotrošenih bodova bori se kao Spretnost dok Kralj ne padne. Potroši ih kad god želiš.",
     kingCageLocked: "Zaključano. Ključ nosi Goblinski kralj.",
     ore: 'Iskopano: {n} × {ore}',
@@ -483,7 +486,7 @@ export default {
       style: {
         aegis: 'Izdrži i uzvrati udarac',
         pyro: 'Spali sve na dohvat ruke',
-        soulwarden: 'Bori se s palima',
+        beastcaller: 'Bori se uz svoje zvijeri',
         ironmonk: 'Udaraj golim rukama'
       }
     }
@@ -501,7 +504,7 @@ export default {
   wanted: { title: "Traži se" },
   tricks: { pot: "Kuharov kotao liječi skupinu. Prvo ušutkaj kuhara!", lever: "Poluga! Povuci je da se gromade otkotrljaju na skupinu.", gallery: "Praćkaši na skeli, izvan dosega! Prereži uže na stupu da ih srušiš." },
   under: {
-    'here': "Ovdje je!", place: "Podzemlje", hop: "Skok", hopStop: "Bačva ispred! Preskoči je!", jump: "Skoči", dynamite: "Dinamit na tračnicama! Skoči!", goal: { corridor: "Slijedi tunel i zapali žarišta.", ride: "Uđi u prednji vagon i pritisni Vozi!", cart: "Drži se! Nagni se ulijevo ili udesno da odabereš kolosijek na idućoj skretnici i preskoči bačve i rupe.", stash: "Krijumčarska skrovišta.", thieves: "Lopovi! Žele natrag svoje skrovište. Odbij ih!", warden: "Krtica bušilica! Izbjegavaj njezine svrdla, kloni se kamenog kaveza i udari kad izroni.", done: "Izlaz je otvoren." }, ride: "Vozi", toast: { drop: "Pod kaveza popušta: druga zamka!", purse: "Krijumčarska kesa: +{gold} zlata", out: "Tunel izlazi ispod kovačnice u Sunfordu." } },
+    'here': "Ovdje je!", place: "Podzemlje", hop: "Skok", hopStop: "Bačva ispred! Preskoči je!", jump: "Skoči", dynamite: "Dinamit na tračnicama! Skoči!", goal: { corridor: "Slijedi tunel i zapali žarišta.", ride: "Uđi u prednji vagon i pritisni Vozi!", cart: "Drži se! Nagni se ulijevo ili udesno da odabereš kolosijek na idućoj skretnici i preskoči bačve i rupe.", stash: "Otvori krijumčarske škrinje ({n}/3).", stashDone: "Skrovište je tvoje. Slijedi tunel dublje.", thieves: "Lopovi! Žele natrag svoje skrovište. Odbij ih!", warden: "Krtica bušilica! Izbjegavaj njezine svrdla, kloni se kamenog kaveza i udari kad izroni.", done: "Izlaz je otvoren." }, ride: "Vozi", toast: { drop: "Pod kaveza popušta: druga zamka!", purse: "Krijumčarska kesa: +{gold} zlata", out: "Tunel izlazi ispod kovačnice u Sunfordu." } },
   tusker: { hint: "Namami Tuskerov juriš u trulo stupište!", crash: "Strop se ruši na Kralja!", throne: "Prijestolje Goblinskog kralja: ukradeno sjedalo s kola na hrpi ukradenog zlata, okrunjeno lubanjom Tuskerove bake.", throneRuin: "Iverje i novčići: sve što je ostalo od prijestolja Goblinskog kralja." },
   chase: {
     title: "Razbojnici na cesti!",
@@ -3260,6 +3263,7 @@ export default {
     rustedShortsword: {
       name: 'Zahrđali kratki mač'
     },
+    hedgeMagesHat: { name: "Šešir živičarskog čarobnjaka" },
     sunfordBlade: {
       name: "Sunfordska oštrica"
     },
@@ -6494,12 +6498,11 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Pljačkaši… na sjever…" } },
       woodsTrader: { hopOn: { 1: "Razbojnici, uskoči!" }, thanks: { 1: "Spasio si mi život, kola i mazgu! Evo, to je sve što imam kod sebe." } },
-      hero: { follow: { 1: "Slijedite me, ako želite osvetu!" }, bags: { 1: "Moram provjeriti torbe. Možda ima nešto bolje za opremiti se." }, cage: { 1: 'Viče li netko upomoć?' }, hunt: { 1: 'Još netko lovi tu zvijer.' }, levelUp: { 1: 'Ojačao sam!' }, king: { 1: "Goblinski kralj mora se negdje ovdje skrivati!" }, gnomes: { 1: "Gnomovi u lancima? Možda neke od njih mogu osloboditi." }, introLeave: { 1: "Ostavi me na miru!" }, introHit: { 1: "Aaargh!" } },
+      hero: { follow: { 1: "Slijedite me, ako želite osvetu!" }, bags: { 1: "Moram provjeriti torbe. Možda ima nešto bolje za opremiti se." }, cage: { 1: 'Viče li netko upomoć?' }, dog: { 1: "A odakle ti ovdje?" }, hunt: { 1: 'Još netko lovi tu zvijer.' }, levelUp: { 1: 'Ojačao sam!' }, king: { 1: "Goblinski kralj mora se negdje ovdje skrivati!" }, gnomes: { 1: "Gnomovi u lancima? Možda neke od njih mogu osloboditi." }, introLeave: { 1: "Ostavi me na miru!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Upomoć, ima li koga!' }, clean: { 1: "Ni ogrebotine! Hvalisavče." }, tally: { 1: "Crtice za brojanje. Brojali su karavane." }, crown: { 1: "Kruna! Dakle, razbojnici služe Kralju goblina." } },
-      sbMasterSoulwarden: { help: { 1: 'Otete su nas!' }, hit: { 1: "Au! Pazi na bačve!" }, trapdoor: { 1: "Zaklopna vrata ispod kola. Dakle, tako su nas uhvatili." } },
       sbMasterIronmonk: { help: { 1: 'Čudovišta! Upomoć!' }, cart: { 1: "Čvrsto se drži!" }, hoard: { 1: "Sve što ukradu završi ovdje dolje." } },
       sbMasterAether: { fight: { 1: 'Bori se sa mnom, Noćna moro!' } },
-      sbMasterBeastcaller: { introHelp: { 1: "Ne brini, seljače, pobijedit ću ovo čudovište!" }, introSure: { 1: "Budi siguran!" } },
+      sbMasterBeastcaller: { introHelp: { 1: "Ne brini, seljače, pobijedit ću ovo čudovište!" }, introSure: { 1: "Budi siguran!" }, help: { 1: 'Otete su nas!' }, hit: { 1: "Au! Pazi na bačve!" }, trapdoor: { 1: "Zaklopna vrata ispod kola. Dakle, tako su nas uhvatili." } },
       sphinx: {
         intro: { '1': "Odgovori mi, mališa, ili će te zakopati moj pijesak." },
         riddle: { '1': "Zagonetka, dakle. Stani gdje pokažem, tim redom." },
@@ -7840,6 +7843,7 @@ export default {
     goblinOverseer: 'Goblinski nadglednik',
     goblinSlinger: 'Goblin praćkaš',
     goblinShaman: "Goblinski šaman",
+    grassShaman: "Goblinski šaman",
     bombGoblin: "Goblin bombaš",
     shieldBrute: "Štitonoša",
     boreMole: "Krtica bušilica",
@@ -7853,6 +7857,7 @@ export default {
     wolfPup: "Vučić",
     banditChief: 'Razbojnički poglavica',
     gnome: 'Gnom',
+    shamanGnome: 'Gnom',
     goblinKing: 'Kralj goblina',
     treant: 'Drvodiv',
     spider: 'Divovski pauk',

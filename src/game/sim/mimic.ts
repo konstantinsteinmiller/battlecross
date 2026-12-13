@@ -31,9 +31,13 @@ export const mimicCount = (zone: string, u: number): number => {
   return 0
 }
 
-/** Roll the visit's mimics (once the zone is populated). */
-export const rollMimics = (sim: Sim, zone: string): void => {
+/**
+ * Roll the visit's mimics (once the zone is populated). `none`: a place that never has one (the first level: its rune chest and
+ * the wolves' den's hat are what they look like; a champion that bites is no lesson for a hero of level 1).
+ */
+export const rollMimics = (sim: Sim, zone: string, none = false): void => {
   sim.mimics = []
+  if (none) { sim.mimicLeft = 0; return }
   // The test suite's chests are plain ones (`tests/setup.mimic.ts`).
   if ((globalThis as { __NO_MIMIC__?: boolean }).__NO_MIMIC__) { sim.mimicLeft = 0; return }
   const eligible = sim.chests.filter(c => mimicable(c)).length

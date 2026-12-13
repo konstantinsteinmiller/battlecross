@@ -318,6 +318,8 @@ export default {
   level: {
     exitTitle: "Opuścić obszar?",
     exitLead: "Światło zabierze cię stąd.",
+    exitCage: "Nauczyciele wciąż są zamknięci w klatce. Odejść mimo to?",
+    exitLesson: "Twoja darmowa lekcja wciąż czeka. Odejść mimo to?",
     mentorLead: "{name} uczy cię: {skill}",
     mentorTake: "Bierz",
     mentorTakeSkill: "Weź {skill}",
@@ -384,6 +386,7 @@ export default {
     gateKey: 'Srebrny klucz! Na pewno otwiera bramę.',
     kingKey: "Złoty klucz Króla Goblinów! Otwiera klatkę jego jeńców.",
     bladeUp: "{item}: +{n} obrażeń!",
+    hatUp: "{item}: +{n} many!",
     virtualDex: "Twoje {n} niewydane punkty walczą jako Zręczność, dopóki Król nie padnie. Wydaj je kiedy chcesz.",
     kingCageLocked: "Zamknięte. Klucz nosi Król Goblinów.",
     ore: 'Wydobyto: {n} × {ore}',
@@ -481,7 +484,7 @@ export default {
       style: {
         aegis: 'Stój twardo i oddawaj ciosy',
         pyro: 'Spal wszystko w zasięgu',
-        soulwarden: 'Walcz razem z poległymi',
+        beastcaller: 'Walcz u boku swoich bestii',
         ironmonk: 'Walcz gołymi rękami'
       }
     }
@@ -499,7 +502,7 @@ export default {
   wanted: { title: "Poszukiwany" },
   tricks: { pot: "Garnek kucharza leczy bandę. Najpierw uciszaj kucharza!", lever: "Dźwignia! Pociągnij, a głazy stoczą się na bandę.", gallery: "Procarze na rusztowaniu, poza zasięgiem! Przetnij linę przy słupie, a spadną." },
   under: {
-    'here': "Jest tutaj!", place: "Podziemia", hop: "Skok", hopStop: "Beczka przed tobą! Przeskocz ją!", jump: "Skocz", dynamite: "Dynamit na torach! Skacz!", goal: { corridor: "Idź tunelem i rozpal kosze z ogniem.", ride: "Wsiądź do przedniego wagonika i naciśnij Jedź!", cart: "Trzymaj się! Przechyl się w lewo lub w prawo, by na następnej zwrotnicy wybrać tor, i przeskakuj beczki oraz luki.", stash: "Kryjówka przemytników.", thieves: "Złodzieje! Chcą odzyskać swoją skrytkę. Odeprzyj ich!", warden: "Kret Wiertło! Unikaj jego wierteł, nie daj się zamknąć w kamiennej klatce i uderz, gdy wyskoczy.", done: "Droga na zewnątrz jest wolna." }, ride: "Jedź", toast: { drop: "Podłoga klatki się zapada: drugi właz!", purse: "Sakiewka przemytników: +{gold} złota", out: "Tunel wychodzi pod kuźnią w Sunford." } },
+    'here': "Jest tutaj!", place: "Podziemia", hop: "Skok", hopStop: "Beczka przed tobą! Przeskocz ją!", jump: "Skocz", dynamite: "Dynamit na torach! Skacz!", goal: { corridor: "Idź tunelem i rozpal kosze z ogniem.", ride: "Wsiądź do przedniego wagonika i naciśnij Jedź!", cart: "Trzymaj się! Przechyl się w lewo lub w prawo, by na następnej zwrotnicy wybrać tor, i przeskakuj beczki oraz luki.", stash: "Otwórz skrzynie przemytników ({n}/3).", stashDone: "Kryjówka jest twoja. Idź tunelem dalej w głąb.", thieves: "Złodzieje! Chcą odzyskać swoją skrytkę. Odeprzyj ich!", warden: "Kret Wiertło! Unikaj jego wierteł, nie daj się zamknąć w kamiennej klatce i uderz, gdy wyskoczy.", done: "Droga na zewnątrz jest wolna." }, ride: "Jedź", toast: { drop: "Podłoga klatki się zapada: drugi właz!", purse: "Sakiewka przemytników: +{gold} złota", out: "Tunel wychodzi pod kuźnią w Sunford." } },
   tusker: { hint: "Zwab szarżę Tuskera na zbutwiały filar!", crash: "Strop wali się na Króla!", throne: "Tron Króla Goblinów: skradzione siedzisko z wozu na stercie skradzionego złota, zwieńczone czaszką babci Tuskera.", throneRuin: "Drzazgi i monety: tyle zostało z tronu Króla Goblinów." },
   chase: {
     title: "Bandyci na drodze!",
@@ -3258,6 +3261,7 @@ export default {
     rustedShortsword: {
       name: 'Zardzewiały krótki miecz'
     },
+    hedgeMagesHat: { name: "Kapelusz czarownika z żywopłotu" },
     sunfordBlade: {
       name: "Ostrze z Sunford"
     },
@@ -6480,12 +6484,11 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Rabusie… na północ…" } },
       woodsTrader: { hopOn: { 1: "Bandyci, wskakuj!" }, thanks: { 1: "Uratowałeś mi życie, wóz i muła! Masz, to wszystko, co mam przy sobie." } },
-      hero: { follow: { 1: "Za mną, jeśli chcecie zemsty!" }, bags: { 1: "Zajrzę do toreb. Może znajdę coś lepszego do założenia." }, cage: { 1: 'Czy ktoś woła o pomoc?' }, hunt: { 1: 'Ktoś jeszcze poluje na tę bestię.' }, levelUp: { 1: 'Jestem silniejszy!' }, king: { 1: "Król Goblinów musi się tu gdzieś ukrywać!" }, gnomes: { 1: "Gnomy w łańcuchach? Może uda mi się kilku uwolnić." }, introLeave: { 1: "Zostaw mnie w spokoju!" }, introHit: { 1: "Aaargh!" } },
+      hero: { follow: { 1: "Za mną, jeśli chcecie zemsty!" }, bags: { 1: "Zajrzę do toreb. Może znajdę coś lepszego do założenia." }, cage: { 1: 'Czy ktoś woła o pomoc?' }, dog: { 1: "A ty skąd się tu wziąłeś?" }, hunt: { 1: 'Ktoś jeszcze poluje na tę bestię.' }, levelUp: { 1: 'Jestem silniejszy!' }, king: { 1: "Król Goblinów musi się tu gdzieś ukrywać!" }, gnomes: { 1: "Gnomy w łańcuchach? Może uda mi się kilku uwolnić." }, introLeave: { 1: "Zostaw mnie w spokoju!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Pomocy, ktokolwiek!' }, clean: { 1: "Ani draśnięcia! Pyszałek." }, tally: { 1: "Kreski do liczenia. Liczyli karawany." }, crown: { 1: "Korona! Więc bandyci służą Królowi Goblinów." } },
-      sbMasterSoulwarden: { help: { 1: 'Porwano nas!' }, hit: { 1: "Au! Uważaj na beczki!" }, trapdoor: { 1: "Zapadnia pod wozem. Więc tak nas złapali." } },
       sbMasterIronmonk: { help: { 1: 'Potwory! Pomocy!' }, cart: { 1: "Trzymaj się mocno!" }, hoard: { 1: "Wszystko, co ukradną, trafia tutaj, na dół." } },
       sbMasterAether: { fight: { 1: 'Walcz ze mną, Koszmarze!' } },
-      sbMasterBeastcaller: { introHelp: { 1: "Nie bój się, wieśniaku, pokonam tego potwora!" }, introSure: { 1: "Bądź spokojny!" } },
+      sbMasterBeastcaller: { introHelp: { 1: "Nie bój się, wieśniaku, pokonam tego potwora!" }, introSure: { 1: "Bądź spokojny!" }, help: { 1: 'Porwano nas!' }, hit: { 1: "Au! Uważaj na beczki!" }, trapdoor: { 1: "Zapadnia pod wozem. Więc tak nas złapali." } },
       sphinx: {
         intro: { '1': "Odpowiedz mi, maleństwo, albo pogrzebie cię mój piasek." },
         riddle: { '1': "Zagadka, zatem. Stąpaj tam, gdzie pokażę, w tej kolejności." },
@@ -7826,6 +7829,7 @@ export default {
     goblinOverseer: 'Goblinski nadzorca',
     goblinSlinger: 'Goblin procarz',
     goblinShaman: "Goblinia szamanka",
+    grassShaman: "Goblinia szamanka",
     bombGoblin: "Goblin bombowy",
     shieldBrute: "Tarczowy osiłek",
     boreMole: "Kret Wiertło",
@@ -7839,6 +7843,7 @@ export default {
     wolfPup: "Wilczek",
     banditChief: 'Herszt bandytów',
     gnome: 'Gnom',
+    shamanGnome: 'Gnom',
     goblinKing: 'Król Goblinów',
     treant: 'Drzewiec',
     spider: 'Wielki pająk',

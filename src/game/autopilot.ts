@@ -5,6 +5,7 @@ import {
 } from './flow'
 import { currentZone, input } from './boot'
 import { botThink } from './sim/bot'
+import { chestLock, orderOpen } from './sim/interact'
 import { CAMP_LESSONS } from './sim/camp'
 import { campLessonPending } from './coach/campLesson'
 import { endTalk, talk, talkLeave, talkNext, talkPick } from './talk'
@@ -400,6 +401,8 @@ const driveModal = (): void => {
     case 'arenaUnlock': closeArenaUnlock('map'); return
     case 'unlock': run(declineUnlock()); return
     case 'campPick': takeCampLesson(); flow.modal = ''; return
+    // Nettle's card: taken, as nearly every player takes it (its one button).
+    case 'mentorCard': { const take = el('[data-mentor-take]'); if (take) take.click(); else closeModal(); return }
     default: closeModal()
   }
 }
@@ -454,7 +457,23 @@ const driveZone = (): void => {
   if (sim.time < nextThink - 1) nextThink = 0
   if (sim.time < nextThink || sim.time < thinkFrom) return
   nextThink = sim.time + THINK_S
+  if (giftChest(sim)) return
   botThink(sim)
+}
+
+/** How near a gift chest has to be for him to go and open it. */
+const GIFT_CHEST_M = 12
+/**
+ * The first level's two gift chests (the blade by the dummy, the hat in the wolves' den): a player opens them, so does he, once
+ * nobody near is awake. True: he is on his way to one or opening it.
+ */
+const giftChest = (sim: NonNullable<ReturnType<typeof currentZone>>['sim']): boolean => {
+  const h = sim.hero
+  const u = h.unit
+  if (!u.alive || sim.units.some(e => e.alive && e.team === 1 && e.awake)) return false
+  if (h.opening >= 0 || h.order.kind === 'chest') return true
+  const c = sim.chests.find(q => (q.role === 'tutorial' || q.role === 'den') && q.state === 'closed' && chestLock(sim, q) === '' && Math.hypot(q.sx - u.x, q.sz - u.z) < GIFT_CHEST_M)
+  return !!c && orderOpen(sim, c.id)
 }
 
 // ─── The map and the towns ───────────────────────────────────────────────────

@@ -318,6 +318,8 @@ export default {
   level: {
     exitTitle: "Hududni tark etasizmi?",
     exitLead: "Nur sizni bu yerdan olib ketadi.",
+    exitCage: "Ustozlar hali ham qafasda qamalgan. Baribir ketasizmi?",
+    exitLesson: "Bepul darsingiz hali ham kutmoqda. Baribir ketasizmi?",
     mentorLead: "{name} senga {skill} o‘rgatadi",
     mentorTake: "Ol",
     mentorTakeSkill: "{skill}ni ol",
@@ -384,6 +386,7 @@ export default {
     gateKey: 'Kumush kalit! U darvozani ochsa kerak.',
     kingKey: "Goblin qirolining oltin kaliti! U uning asirlari qafasini ochadi.",
     bladeUp: "{item}: +{n} zarar!",
+    hatUp: "{item}: +{n} mana!",
     virtualDex: "Sarflanmagan {n} ochkoing Qirol yiqilguncha Chaqqonlik sifatida jang qiladi. Ularni istalgan vaqtda sarfla.",
     kingCageLocked: "Qulflangan. Kalit Goblin qirolida.",
     ore: 'Qazildi: {n} × {ore}',
@@ -480,7 +483,7 @@ export default {
       style: {
         aegis: 'Mustahkam tur va zarbani qaytar',
         pyro: 'Yetadigan hamma narsani yoq',
-        soulwarden: 'Qulaganlar bilan birga jang qil',
+        beastcaller: 'Hayvonlaring bilan birga jang qil',
         ironmonk: 'Yalang qo‘l bilan ur'
       }
     }
@@ -498,7 +501,7 @@ export default {
   wanted: { title: "Qidirilmoqda" },
   tricks: { pot: "Oshpazning qozoni to‘dani davolaydi. Avval oshpazni jim qiling!", lever: "Dasta! Torting, toshlar to‘daning ustiga dumalaydi.", gallery: "Iskala ustidagi sopqonchilar yetib bo‘lmas! Ularni tushirish uchun arqon ustunini kesing." },
   under: {
-    'here': "U shu yerda!", place: "Yerosti gumbazi", hop: "Sakrash", hopStop: "Oldinda bochka! Ustidan sakra!", jump: "Sakra", dynamite: "Relsda dinamit! Sakra!", goal: { corridor: "Tunnel bo‘ylab yuring va mash‘al qozonlarini yoqing.", ride: "Oldingi vagonetkaga chiq va «Minish» tugmasini bos!", cart: "Mahkam ushla! Keyingi strelkada yo‘lni tanlash uchun chapga yoki o‘ngga egil, bochkalar va oraliqlardan sakra.", stash: "Kontrabandachilar yashirinma joyi.", thieves: "O‘g‘rilar! Ular o‘z yashirin joyini qaytarib olmoqchi. Ularni daf qil!", warden: "Parmali Mol! Parmalaridan qoch, tosh qafasga tushma va yerdan chiqqanda ur.", done: "Chiqish yo‘li ochiq." }, ride: "Minish", toast: { drop: "Qafasning poli qulaydi: ikkinchi lyuk!", purse: "Kontrabandachilar hamyoni: +{gold} oltin", out: "Tunnel Sanfordning temirchilik ustaxonasi ostidan chiqadi." } },
+    'here': "U shu yerda!", place: "Yerosti gumbazi", hop: "Sakrash", hopStop: "Oldinda bochka! Ustidan sakra!", jump: "Sakra", dynamite: "Relsda dinamit! Sakra!", goal: { corridor: "Tunnel bo‘ylab yuring va mash‘al qozonlarini yoqing.", ride: "Oldingi vagonetkaga chiq va «Minish» tugmasini bos!", cart: "Mahkam ushla! Keyingi strelkada yo‘lni tanlash uchun chapga yoki o‘ngga egil, bochkalar va oraliqlardan sakra.", stash: "Kontrabandachilarning sandiqlarini och ({n}/3).", stashDone: "Yashirinma joy seniki. Tunnel bo'ylab chuqurroq yur.", thieves: "O‘g‘rilar! Ular o‘z yashirin joyini qaytarib olmoqchi. Ularni daf qil!", warden: "Parmali Mol! Parmalaridan qoch, tosh qafasga tushma va yerdan chiqqanda ur.", done: "Chiqish yo‘li ochiq." }, ride: "Minish", toast: { drop: "Qafasning poli qulaydi: ikkinchi lyuk!", purse: "Kontrabandachilar hamyoni: +{gold} oltin", out: "Tunnel Sanfordning temirchilik ustaxonasi ostidan chiqadi." } },
   tusker: { hint: "Tuskerning hujumini chirigan ustunga yo‘naltiring!", crash: "Shift Qirolning ustiga qulaydi!", throne: "Goblin qirolining taxti: o‘g‘irlangan oltin uyumi ustidagi o‘g‘irlangan arava o‘rindig‘i, tepasida Taskerning buvisining bosh suyagi.", throneRuin: "Yog‘och parchalari va tangalar: Goblin qirolining taxtidan qolgani shu." },
   chase: {
     title: "Yo'lda qaroqchilar!",
@@ -3257,6 +3260,7 @@ export default {
     rustedShortsword: {
       name: 'Zanglagan kalta qilich'
     },
+    hedgeMagesHat: { name: "To‘siq sehrgarining shlyapasi" },
     sunfordBlade: {
       name: "Sanford tig‘i"
     },
@@ -6381,12 +6385,11 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Bosqinchilar… shimolga…" } },
       woodsTrader: { hopOn: { 1: "Qaroqchilar, min!" }, thanks: { 1: "Hayotimni, aravamni va xachirimni qutqarding! Ma, yonimda bori shu." } },
-      hero: { follow: { 1: "Qasos olishni istasangiz, ortimdan yuring!" }, bags: { 1: "Sumkalarimni tekshirib ko‘rishim kerak. Balki kiyishga yaxshiroq narsa bordir." }, cage: { 1: 'Kimdir yordam so‘rab qichqiryaptimi?' }, hunt: { 1: 'U yirtqichni yana kimdir ham ovlayapti.' }, levelUp: { 1: "Men kuchliroq bo'ldim!" }, king: { 1: "Goblinlar qiroli shu yerlarda biror joyda yashiringan bo‘lsa kerak!" }, gnomes: { 1: "Zanjirdagi gnomlar? Balki ba'zilarini ozod qila olarman." }, introLeave: { 1: "Meni tinch qo‘ying!" }, introHit: { 1: "Aaargh!" } },
+      hero: { follow: { 1: "Qasos olishni istasangiz, ortimdan yuring!" }, bags: { 1: "Sumkalarimni tekshirib ko‘rishim kerak. Balki kiyishga yaxshiroq narsa bordir." }, cage: { 1: 'Kimdir yordam so‘rab qichqiryaptimi?' }, dog: { 1: "Sen qayerdan kelding?" }, hunt: { 1: 'U yirtqichni yana kimdir ham ovlayapti.' }, levelUp: { 1: "Men kuchliroq bo'ldim!" }, king: { 1: "Goblinlar qiroli shu yerlarda biror joyda yashiringan bo‘lsa kerak!" }, gnomes: { 1: "Zanjirdagi gnomlar? Balki ba'zilarini ozod qila olarman." }, introLeave: { 1: "Meni tinch qo‘ying!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Yordam bering, kimdir!' }, clean: { 1: "Bitta chiziq ham yo‘q! Maqtanchoq." }, tally: { 1: "Sanoq chiziqlari. Ular karvonlarni sanab yurgan." }, crown: { 1: "Toj! Demak, qaroqchilar Goblinlar qiroliga boʻysunadi." } },
-      sbMasterSoulwarden: { help: { 1: 'Bizni o‘g‘irlab ketishdi!' }, hit: { 1: "Voy! Bochkalardan ehtiyot bo‘ling!" }, trapdoor: { 1: "Arava ostida yashirin qopqoq. Demak, bizni shunday tutishgan." } },
       sbMasterIronmonk: { help: { 1: 'Hayvonlar! Yordam bering!' }, cart: { 1: "Mahkam ushlang!" }, hoard: { 1: "Ular oʻgʻirlagan hamma narsa shu yerga, pastga tushadi." } },
       sbMasterAether: { fight: { 1: 'Men bilan jang qil, Qorabosti!' } },
-      sbMasterBeastcaller: { introHelp: { 1: "Xavotir olma, dehqon, men bu maxluqni yengaman!" }, introSure: { 1: "Ishonavering!" } },
+      sbMasterBeastcaller: { introHelp: { 1: "Xavotir olma, dehqon, men bu maxluqni yengaman!" }, introSure: { 1: "Ishonavering!" }, help: { 1: 'Bizni o‘g‘irlab ketishdi!' }, hit: { 1: "Voy! Bochkalardan ehtiyot bo‘ling!" }, trapdoor: { 1: "Arava ostida yashirin qopqoq. Demak, bizni shunday tutishgan." } },
       sphinx: {
         intro: { '1': "Javob ber, kichkintoy, aks holda qumim seni ko‘mib yuboradi." },
         riddle: { '1': "Unda topishmoq. Men ko‘rsatgan joyga, o‘sha tartibda qadam bos." },
@@ -7725,6 +7728,7 @@ export default {
     goblinOverseer: 'Goblin nazoratchisi',
     goblinSlinger: 'Palaxmonchi goblin',
     goblinShaman: "Goblin shamani",
+    grassShaman: "Goblin shamani",
     bombGoblin: "Bombali goblin",
     shieldBrute: "Qalqonli vahshiy",
     boreMole: "Parmali Mol",
@@ -7738,6 +7742,7 @@ export default {
     wolfPup: "Bo‘ri bolasi",
     banditChief: 'Qaroqchilar boshligʻi',
     gnome: 'Gnom',
+    shamanGnome: 'Gnom',
     goblinKing: 'Goblinlar qiroli',
     treant: 'Daraxt odam',
     spider: 'Ulkan oʻrgimchak',

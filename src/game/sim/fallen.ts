@@ -88,7 +88,8 @@ export interface FallenCtx {
   start: { x: number; z: number }
   chest: { x: number; z: number; sx: number; sz: number } | null
   /** The road on from the dummy's clearing (a) to the trapdoor's (b): the dying guard sits beside it, not by the chest. */
-  corridor?: { a: { x: number; z: number }; b: { x: number; z: number } }
+  /** `at`: how far up the way from `a` to `b` he sits (shares of it, in the order tried; default about the middle). */
+  corridor?: { a: { x: number; z: number }; b: { x: number; z: number }; at?: readonly number[] }
   /** Where the first visit's rune stone stood (#273): the speared guard lies there. */
   stone?: { x: number; z: number }
   /** The road up to the trapdoor's clearing (metres, start first; the last point the hatch), and on from there to the palisade. */
@@ -140,7 +141,7 @@ export const placeFallen = (c: FallenCtx, dresser: Dresser): FallenPlan => {
     const len = Math.hypot(b.x - a.x, b.z - a.z) || 1
     const ux = (b.x - a.x) / len
     const uz = (b.z - a.z) / len
-    found: for (const t of [0.5, 0.42, 0.58, 0.35, 0.65]) {
+    found: for (const t of c.corridor.at ?? [0.5, 0.42, 0.58, 0.35, 0.65]) {
       for (const off of [2.6, 3.2, 2.1, 3.8, 1.7]) {
         for (const side of [1, -1]) {
           const x = a.x + ux * len * t - uz * off * side

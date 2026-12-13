@@ -8,15 +8,16 @@ import { referenceBuild } from '@/game/sim/bot'
 import { heroStats } from '@/game/sim/stats'
 import { OPENING, ZONES } from '@/game/data/zones'
 import { FIRST_BLADE, ITEM_BY_ID } from '@/game/data/items'
-import { RUSH_COUNT, RUSH_SLAM_R, rushGroup, rushSlam } from '@/game/sim/rush'
+import { rushGroup } from '@/game/sim/rush'
+import { dealDamage } from '@/game/sim/combat'
 import { firstActionsDone, pastSign, SIGN_PAST_M } from '@/game/sim/camp'
 import { openChest } from '@/game/sim/interact'
 import { heroLook, lookKey } from '@/game/gfx/rigs/looks'
 import { spawnDummy } from '@/game/coach/dummy'
 
 /**
- * #277, the first level's first minute: the goblin rush in the tall grass and its slam, level 2 for beating it, the first chest's
- * blade (about +6 damage, a bigger glowing sword), and the cage's first cry kept off the first actions.
+ * #277, the first level's first minute: the first chest's blade (about +6 damage, a bigger glowing sword), and the cage's first
+ * cry kept off the first actions. (Its goblin rush is gone again: owner, 2026-12-12.)
  */
 
 const start = (seed: number): { sim: Sim; plan: ReturnType<typeof generateZone> } => {
@@ -31,51 +32,22 @@ const start = (seed: number): { sim: Sim; plan: ReturnType<typeof generateZone> 
 
 const SEEDS = [1, 2, 3, 5, 7, 11, 42, 99]
 
-describe('the goblin rush (#277)', () => {
-  it('the first pack is seven goblins crouched in tall grass on the far rim of its clearing', () => {
+describe('the goblin rush (#277) is gone from the first level (owner, 2026-12-12)', () => {
+  it('the first pack is the pair of goblins again: nobody crouches in the grass round the landing, and the first fight pays no level', () => {
     for (const seed of SEEDS) {
       const { plan, sim } = start(seed)
       const p = plan.packs[0]!
-      expect(p.rush, `seed ${seed}`).toBeTruthy()
-      expect(p.kinds.length, `seed ${seed}`).toBe(p.rush!.length)
-      expect(p.kinds.length).toBeGreaterThanOrEqual(6)
-      expect(p.kinds.length).toBeLessThanOrEqual(RUSH_COUNT)
-      expect(new Set(p.kinds)).toEqual(new Set(['goblin']))
-      // Each in a patch of grass, nearer the rim than the middle, and none on the hero's side of the clearing.
-      const grass = plan.dressing!.filter(d => d.kind === 'tallGrass')
-      expect(grass.length).toBeGreaterThanOrEqual(p.rush!.length * 2)
-      for (const s of p.rush!) {
-        expect(grass.some(g => Math.hypot(g.x - s.x, g.z - s.z) < 0.1)).toBe(true)
-        expect(Math.hypot(s.x - p.x, s.z - p.z)).toBeGreaterThan(p.r * 0.5)
-      }
-      const rushers = sim.units.filter(u => u.rush)
-      expect(rushers.length).toBe(p.kinds.length)
-      for (const u of rushers) expect(u.hp).toBe(1)
-      expect(rushGroup(sim)).toBe(0)
+      expect(p.rush, `seed ${seed}`).toBeUndefined()
+      expect(p.kinds).toEqual(['goblin', 'goblin'])
+      expect(sim.units.filter(u => u.rush)).toHaveLength(0)
+      expect(rushGroup(sim)).toBe(-1)
     }
-  })
-
-  it('the first Shield Slam among them fells every one in reach at once; a second does nothing more', () => {
-    const { sim } = start(3)
-    const h = sim.hero.unit
-    const rushers = sim.units.filter(u => u.rush)
-    // Gather them round the hero (they have charged).
-    rushers.forEach((u, k) => { u.x = u.px = h.x + Math.cos(k) * 2.5; u.z = u.pz = h.z + Math.sin(k) * 2.5 })
-    const far = rushers[rushers.length - 1]!
-    far.x = far.px = h.x + RUSH_SLAM_R + 3
-    expect(rushSlam(sim)).toBe(rushers.length - 1)
-    expect(rushers.filter(u => u.alive)).toEqual([far])
-    far.x = far.px = h.x + 1
-    expect(rushSlam(sim)).toBe(0)
-  })
-
-  it('beating the rush is level 2', () => {
     const { sim, plan } = start(5)
-    expect(sim.hero.level).toBe(1)
-    for (const u of sim.units) if (u.rush) { u.hp = 0; u.alive = false }
+    sim.firstXp = true
+    for (const u of sim.units) if (u.group === 0 && u.team === 1) dealDamage(sim, sim.hero.unit, u, 1e9, { type: 'true', canCrit: false })
     for (let i = 0; i < 10; i++) stepSim(sim, plan, 1 / 30)
     expect(sim.groups[0]!.cleared).toBe(true)
-    expect(sim.hero.level).toBe(2)
+    expect(sim.hero.level).toBe(1)
   })
 })
 

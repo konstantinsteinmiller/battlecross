@@ -17,11 +17,14 @@ import { placeKingCage } from './kingCage'
 import { placeRebels, type RebelSite } from './rebelSite'
 import { CAMP_ROOM, dressCamp, placeCamp, type CampPlan } from './camp'
 import { placeGate, type GatePlan } from './gate'
-import { ALT_AMBUSH_KINDS, ALT_AMBUSH_SECTION, ALT_DOOMED, ALT_GAP, ALT_NEAR_STEP, ALT_PACKS, ALT_SECTIONS, CART_NOOK_CELLS, PURSE_GOLD } from '../data/altTutorial'
+import { ALT_AMBUSH_KINDS, ALT_AMBUSH_SECTION, ALT_DEN_SECTION, ALT_DOOMED, ALT_GAP, ALT_PACKS, ALT_ROOM_STEP, ALT_SECTIONS, ALT_SHAMAN_R, ALT_SHAMAN_SECTION, CART_NOOK_CELLS, PURSE_GOLD } from '../data/altTutorial'
 import type { CartPlan, PursePlan } from './corridor'
 import { buildWall } from './ambush'
+import { CART_ARCHER } from '../data/altTutorial'
+import { EXIT_GATE_STYLE, planExitGate, type ExitGatePlan } from './exitGate'
+import { planHedges, planShamanRoom, type ShamanPlan } from './shaman'
+import type { DigPlan } from './digging'
 import { placeFallen, type FallenPlan } from './fallen'
-import { placeDigging, type DigPlan } from './digging'
 import { placeRoadStory, type RoadStoryPlan } from './roadStory'
 import { rushSpots } from './rush'
 import { LAID_SHAPES, STRETCHED_LAID, carveDisc, shapeStretch, carveLine, carveRect, layOut, layoutHeight, wallFace, type Chamber, type Fixture, type Guide, type Laid } from './layouts'
@@ -68,10 +71,12 @@ export interface PackPlan {
   turncoat?: number
   /** The last this many of the pack are the sky drake's to burn as it wakes (the stretched first level's wolves, `ALT_DOOMED`). */
   doomed?: number
+  /** The goblin shaman hidden in the tall grass (the stretched first level, `shaman.ts`): its patch, its landing, the two hedges. */
+  shaman?: ShamanPlan
   /** The goblin rush (#277, `rush.ts`): where each of `kinds` crouches in the tall grass. */
   rush?: Array<{ x: number; z: number }>
   /** A pack lying in wait under a trapdoor (the stretched tutorial, `ambush.ts`): its kinds, the trapdoor, the wagons it hides in. */
-  ambush?: { kinds: string[]; x: number; z: number; carts: Array<{ x: number; z: number }>; smash?: { x: number; z: number; a: number; cells: number[] } }
+  ambush?: { kinds: string[]; x: number; z: number; carts: Array<{ x: number; z: number }>; smash?: { x: number; z: number; a: number; cells: number[] }; smash2?: { x: number; z: number; a: number; cells: number[] } }
 }
 
 export interface BuildingPlan {
@@ -168,6 +173,8 @@ export interface ZonePlan {
   rebels?: RebelSite
   /** The first visit's palisade gate before the boss and the pack that keeps its key (`gate.ts`). */
   gate?: GatePlan
+  /** The way out through the north rim of the boss's room and the gate at its mouth (`exitGate.ts`); absent where the rim is too thick. */
+  exitGate?: ExitGatePlan
   /** The stretched first level's road after the ambush: the purse lying on it and the cart across it (`corridor.ts`). */
   purses?: PursePlan[]
   cart?: CartPlan
@@ -226,9 +233,6 @@ const PYLON_SALT = 0x71c3a5e9
 /** Rock either side of the chain where the branches run (roadmap #70): the
  *  chain is laid exactly as in a 40-wide zone, then set this far in. */
 export const BRANCH_MARGIN = 10
-
-/** Where the stretched first level's goblin rush waits: round the landing, its middle this many metres up the screen from it. */
-export const RUSH_FIRST_UP = 1.2
 
 /**
  * The training dummy's spot: in the opening clearing, off to one side of the
@@ -411,11 +415,11 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
   // The stretched tutorial's goblins after the ambush lie far (`ALT_GAP` cells, not 11): the raiders must not be pulled into their clearing,
   // and the road between has its wheels, its purse and its cart. (Only that gap: the gate before the boss needs the road's usual neck.)
   const step = 11
-  // …and the trapdoor's clearing comes sooner (#Event-Analysis round 3, C: about 20 m from the landing, not 36): the two steps up to
-  // it are `ALT_NEAR_STEP` cells each, and their sideways wobble a third of the road's.
+  // …and the rooms up to the trapdoor stand `ALT_ROOM_STEP` apart, a corridor between each two (owner, 2026-12-12).
   const altNear = (k: number): boolean => !!(o.alt && o.tutorial) && k >= 1 && k <= ALT_AMBUSH_SECTION
-  const stepAt = (k: number): number => (o.alt && o.tutorial && k === ALT_AMBUSH_SECTION + 1 ? ALT_GAP : altNear(k) ? ALT_NEAR_STEP : step)
-  const altCut = o.alt && o.tutorial ? 11 - ALT_GAP + ALT_AMBUSH_SECTION * (11 - ALT_NEAR_STEP) : 0
+  const stepAt = (k: number): number => (o.alt && o.tutorial && k === ALT_AMBUSH_SECTION + 1 ? ALT_GAP : altNear(k) ? ALT_ROOM_STEP : step)
+  let altCut = 0
+  if (o.alt && o.tutorial) for (let k = 1; k <= n; k++) altCut += step - stepAt(k)
   // The place's own layout (#103, #120); the first visit and a bare chain are always the chain.
   const shape: ZoneShape = o.tutorial || o.bare ? 'chain' : ZONE_SHAPE[def.id] ?? 'chain'
   // The stretches between the clearings (#playtest-weakspots); the Hollows' cart run up to the boss's hall (the invaded Hollows keep it:
@@ -499,11 +503,13 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
       } else {
         // The mini-boss's arena (#241) is a wider glade than the road's others.
         const wide = hasMini && k === n - 1
-        const r = last ? (boss ? 7.4 : 6.4) : wide ? (rng(), 7) : 4.6 + rng() * 1.4
+        // (The shaman's room has its own width: the dice roll all the same.)
+        const r0 = last ? (boss ? 7.4 : 6.4) : wide ? (rng(), 7) : 4.6 + rng() * 1.4
+        const r = o.alt && o.tutorial && k === ALT_SHAMAN_SECTION ? ALT_SHAMAN_R : r0
         cj -= stepAt(k) + stretch + (last && boss ? 2 : 0) + (wide ? 2 : 0) + Math.round(rng() * 1.5)
         // The long road after the ambush runs straight up (the cart and its niche are cut into it).
         const wob = Math.round((rng() - 0.5) * 16)
-        ci = Math.max(Math.ceil(r) + 3, Math.min(W - Math.ceil(r) - 4, ci + (o.alt && o.tutorial && k === ALT_AMBUSH_SECTION + 1 ? 0 : last && ride ? Math.round(wob / 4) : altNear(k) ? Math.round(wob / 3) : wob)))
+        ci = Math.max(Math.ceil(r) + 3, Math.min(W - Math.ceil(r) - 4, ci + (o.alt && o.tutorial && k === ALT_AMBUSH_SECTION + 1 ? 0 : last && ride ? Math.round(wob / 4) : altNear(k) ? Math.round(wob / 2) : wob)))
         // The King's hall stands at the top of the cart's tunnel, a short walk past its stop.
         if (last && ride) {
           const p = cs[k - 1]!
@@ -674,6 +680,11 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
       packs.push({ x: c.x, z: c.z, r: c.r, kinds: [], finale: false, boss: '', ambush: { kinds: [...ALT_AMBUSH_KINDS], x: c.x, z: c.z, carts: [] } })
       continue
     }
+    if (o.alt && o.tutorial && k === ALT_SHAMAN_SECTION) {
+      // The goblin shaman: nobody stands here either. It jumps out of the tall grass (`shaman.ts`; the room is laid out below).
+      packs.push({ x: c.x, z: c.z, r: c.r, kinds: [], finale: false, boss: '', shaman: { hide: { x: c.x, z: c.z }, land: { x: c.x, z: c.z }, hedges: [] } })
+      continue
+    }
     if (o.alt && o.tutorial && ALT_PACKS[k]) {
       packs.push({ x: c.x, z: c.z, r: c.r, kinds: [...ALT_PACKS[k]!], finale: false, boss: '', ...(ALT_DOOMED[k] ? { doomed: ALT_DOOMED[k] } : {}) })
       continue
@@ -722,7 +733,9 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
   }
   // The first level's opening pack stands a little further up its clearing: it sees the hero later, so the cry for help and the
   // view of the cages come before the fight, not into it.
-  if (o.tutorial && packs[0] && !packs[0].ambush) packs[0].z -= Math.min(3, packs[0].r * 0.4)
+  // (The stretched first level's two goblins stand a little down their room instead, toward the way in: they see the hero as he
+  // comes out of the corridor, owner 2026-12-12.)
+  if (o.tutorial && packs[0] && !packs[0].ambush) packs[0].z += o.alt ? Math.min(2.4, packs[0].r * 0.3) : -Math.min(3, packs[0].r * 0.4)
   // A hostile faction lies in wait in one of the middle clearings.
   if (o.ambush && packs.length >= 2) {
     const p = packs[Math.floor(rng() * (packs.length - 1))]!
@@ -800,7 +813,7 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
   const sealed = new Uint8Array(Wd * h)
   const side = new Uint8Array(Wd * h)
   for (const k of secretCells) if (!solid[k]) side[k] = 1
-  const features = addFeatures({ def, seed, w: Wd, h, solid, trail, kind, cave, sealed, side, cs, chest, secret, secretSlot, tutorial: !!o.tutorial, ...(o.alt && o.tutorial ? { rushFirst: true } : {}), bare: !!o.bare, branches: M > 0, ...(laid?.loopSites.length ? { loopSites: laid.loopSites } : {}) })
+  const features = addFeatures({ def, seed, w: Wd, h, solid, trail, kind, cave, sealed, side, cs, chest, secret, secretSlot, tutorial: !!o.tutorial, ...(o.alt && o.tutorial ? { stretched: true, den: ALT_DEN_SECTION } : {}), bare: !!o.bare, branches: M > 0, ...(laid?.loopSites.length ? { loopSites: laid.loopSites } : {}) })
   if (lake) features.ponds.push(lake)
   if (laid) features.crossings.unshift(...laid.crossings)
   // The stretches' small packs (#playtest-weakspots): side packs, so they never count toward the win.
@@ -887,19 +900,15 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
     const rows = [rb + 4, rb + 7, rb + 10].filter(j => j <= altRoad.bottom - 2)
     rows.forEach((j, q) => { dresser.stand('wheelHeap', altRoad.i + (q % 2 ? 1 : -1), j, ((q * 1.3) % 3) - 1.5, { clear: 0 }) })
     altPurses.push({ x: (altRoad.i + 0.5) * CELL, z: (rb + 5.5 + 0.5) * CELL, gold: PURSE_GOLD })
+    // An archer stands at his post just behind the cart (owner, 2026-12-12: someone to walk up to the cart for). A side pack of one:
+    // he never counts toward the road, never leaves his post, and looses his first arrow as the cart begins to slide (`corridor.ts`).
+    features.optionalPacks.push({ x: (altRoad.i + 0.5) * CELL + CART_ARCHER.side, z: (rb + 1) * CELL - CART_ARCHER.up, r: 2, kinds: [CART_ARCHER.kind], levelOffset: 0, champion: false, post: true })
   }
   // The goblin rush (#277, `rush.ts`): the first pack crouches in tall grass round the far rim of its clearing.
-  const rushPack = o.tutorial && !o.bare && packs[0] && !packs[0].ambush && !packs[0].finale ? packs[0] : null
-  if (rushPack && o.alt && !o.bare) {
-    // The stretched first level (owner's batch of 2026-12-05): the rush waits round the landing itself, so its Shield Slam comes in
-    // the first seconds; the second clearing holds the first chest, the training dummy and the dying guard instead.
-    rushPack.x = (cs[0]!.i + 0.5) * CELL
-    rushPack.z = (cs[0]!.j + 0.5) * CELL - RUSH_FIRST_UP
-    rushPack.r = cs[0]!.r * CELL
-  }
+  // (Not on the stretched first level, owner 2026-12-12: its first fight is the two goblins by the carved stone again.)
+  const rushPack = o.tutorial && !o.alt && !o.bare && packs[0] && !packs[0].ambush && !packs[0].finale ? packs[0] : null
   if (rushPack) {
-    // The way the hero comes from: the landing, or (when the rush waits round the landing) straight below it.
-    const startAt = o.alt && !o.bare ? { x: rushPack.x, z: rushPack.z + 6 } : { x: (cs[0]!.i + 0.5) * CELL, z: (cs[0]!.j + 0.5) * CELL }
+    const startAt = { x: (cs[0]!.i + 0.5) * CELL, z: (cs[0]!.j + 0.5) * CELL }
     // Not over where the rune stone stood: the speared guard lies there in sight (`fallen.ts`), not hidden in the grass.
     const stone = features.stoneSpot
     const clearOfStone = (i: number, j: number): boolean => !stone || Math.hypot((i + 0.5) * CELL - stone.x, (j + 0.5) * CELL - stone.z) > 3.2
@@ -916,6 +925,13 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
       }
     }
   }
+  // The shaman's room (the stretched first level, `shaman.ts`): its tall grass, and the patch the shaman hides in.
+  const shamanPack = o.alt && o.tutorial && !o.bare ? packs.find(q => q.shaman) : undefined
+  const shamanCtx = shamanPack && cs.length > ALT_SHAMAN_SECTION + 1
+    ? { seed, w: Wd, h, solid, kind, sealed, trail, room: cs[ALT_SHAMAN_SECTION]!, from: cs[ALT_SHAMAN_SECTION - 1]!, to: cs[ALT_SHAMAN_SECTION + 1]! }
+    : null
+  if (shamanPack && shamanCtx) shamanPack.shaman = planShamanRoom(shamanCtx, dresser)
+  const shamanRoom = shamanPack?.shaman?.room
   const camp = campCut ? dressCamp(dresser, { w: Wd, h, solid, kind, sealed, ...campCut }) : null
   for (const k of secretCells) masonry[k] = 0
   // The secret's pocket is a side place too: it lies a little above its clearing.
@@ -957,8 +973,7 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
   const brannRock = def.id === 'woods' && !o.tutorial && !o.alt && !o.bare
     ? placeOres({ ...spots, cave }, def.min, oreAvoid, 1, undefined, WOODS_ROCK_REACH)
     : []
-  // (No ore rock on the stretched first level, #Event-Analysis round 3: the rush and the chest thief are its first minute.)
-  const ores = o.bare || (o.alt && o.tutorial) ? [] : [...brannRock, ...placeOres({ ...spots, cave }, def.min, [...oreAvoid, ...brannRock], o.tutorial ? 1 : undefined, o.tutorial ? features.puzzle?.hint ?? features.stoneSpot : undefined, undefined, brannRock.length)]
+  const ores = o.bare ? [] : [...brannRock, ...placeOres({ ...spots, cave }, def.min, [...oreAvoid, ...brannRock], o.tutorial ? 1 : undefined, o.tutorial ? features.puzzle?.hint ?? features.stoneSpot : undefined, undefined, brannRock.length)]
   if (x) {
     // Its cell is its own, like any chest's (it stood on open ground with
     // nothing to stop a body walking into it).
@@ -979,7 +994,12 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
   const cageKey = cage?.key ?? campCut?.key
   widenWays({ w: Wd, h, solid, kind, sealed, masonry, doors: features.doors, pieces: dresser.pieces, crossings: features.crossings, anchored: ores.map(q => Math.floor(q.z / CELL) * Wd + Math.floor(q.x / CELL)) }, start,
     [...waysTo({ ...features, packs, herbs, pieces, ores, ...(cageKey ? { cageKey } : {}) }), ...(camp ? camp.spots : []), ...(rebels ? [{ x: rebels.x, z: rebels.z }] : [])])
+  // The shaman's two thorn hedges, across the corridors in and on (after the widening: a way cut beside one would lead round it).
+  if (shamanPack?.shaman && shamanCtx) {
+    shamanPack.shaman.hedges = planHedges(shamanCtx, k => !!solid[k] || kind[k] === K_WATER || kind[k] === K_BLOCK || kind[k] === K_CLIFF || !!sealed[k])
+  }
   let smashPiece: DressPlan | undefined
+  let smashPiece2: DressPlan | undefined
   // The stretched first level's ambush: the clearing is shut across by a wall of wagons from rock to rock with the hatch for its gap, so that
   // the only way on is over it (`buildWall`); the broken cart beside the gap is the way on once the hatch has given way.
   if (o.alt && o.tutorial && cs.length > ALT_AMBUSH_SECTION + 1) {
@@ -1001,6 +1021,7 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
         q.ambush.z = hj * CELL
         q.ambush.carts = wall.carts
         smashPiece = wall.smash
+        smashPiece2 = wall.smash2
         break
       }
     }
@@ -1039,6 +1060,11 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
     for (const k of nookCells) sealed[k] = cartId + 2
     cart = { door: cartId, nook: cartId + 1, x: cx, z: (rb + 1) * CELL, a: Math.PI / 2, tx: cx - 3 * CELL }
   }
+  // The way out through the north rim of the boss's room, and the gate at its mouth (`exitGate.ts`). Last of the cuts: plain rock
+  // nothing else uses, before the relief is raised (the way lies as flat as a road).
+  const exitGate = o.bare ? null : planExitGate({ w: Wd, h, solid, kind, sealed, trail, cave, masonry }, cs[n]!,
+    [...features.chests.flatMap(q => [{ x: q.x, z: q.z }, { x: q.sx, z: q.sz }]), ...(camp ? [camp.fire, ...camp.spots] : []), ...(cageKey ? [cageKey] : []), ...(king ? [king.key] : [])],
+    EXIT_GATE_STYLE[def.theme])
   const height = buildRelief({
     seed, w: Wd, h, kind, trail, cs, lobes, ledges: features.ledges, dais: features.dais, rivers: features.rivers, crossings: features.crossings,
     relief: ZONE_RELIEF[def.id], tutorial: !!o.tutorial, guides
@@ -1095,12 +1121,14 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
     const chosen = smashPiece && p.ambush.carts.some(c => c.x === smashPiece!.x && c.z === smashPiece!.z) ? smashPiece : undefined
     const wp = chosen ?? (left ? dresser.pieces.find(q => q.kind === 'wagon' && q.x === left.x && q.z === left.z) : undefined)
     if (wp) p.ambush.smash = { x: wp.x, z: wp.z, a: wp.a, cells: [...wp.cells] }
+    // …and the one on the hatch's other side with it (owner, 2026-12-12), where it still stands.
+    const wp2 = smashPiece2 && wp && smashPiece2 !== wp && p.ambush.carts.some(c => c.x === smashPiece2!.x && c.z === smashPiece2!.z) ? smashPiece2 : undefined
+    if (wp2) p.ambush.smash2 = { x: wp2.x, z: wp2.z, a: wp2.a, cells: [...wp2.cells] }
   }
-  const dummy = o.tutorial ? placeDummy(solid, h, o.alt && cs.length > 2 ? cs.slice(1) : cs, features.chests, packs[0]!) : undefined
+  const dummy = o.tutorial ? features.firstDummy ?? placeDummy(solid, h, cs, features.chests, packs[0]!) : undefined
   // The stretched first level's story (#255): the robbed caravan's guards, and what fell off its wagons along the road. Last of all
   // and on a stream of its own: nothing above moves for it, and nothing it lays blocks a cell.
   let fallen: FallenPlan | undefined
-  let dig: DigPlan | undefined
   let story: RoadStoryPlan | undefined
   const hatch = packs.find(p => p.ambush)?.ambush
   if (o.alt && o.tutorial && !o.bare && hatch && clearings.length > ALT_AMBUSH_SECTION + 2) {
@@ -1111,8 +1139,8 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
     if (gate) toGate.push({ x: gate.x, z: gate.z })
     const avoid: Array<{ x: number; z: number; r: number }> = [
       ...(dummy ? [{ ...dummy, r: 1.8 }] : []),
-      // The rush's patches of tall grass round the landing.
-      ...(rushPack?.rush ?? []).map(q => ({ x: q.x, z: q.z, r: 1.4 })),
+      // The shaman's room: its grass, and the two hedges.
+      ...(shamanRoom ? [{ x: shamanRoom.x, z: shamanRoom.z, r: shamanRoom.r }] : []),
       ...features.plates.map(q => ({ x: q.x, z: q.z, r: 1.2 })),
       ...(features.puzzle ? [{ x: features.puzzle.hint.x, z: features.puzzle.hint.z, r: 2.6 }] : []),
       ...features.chests.filter(q => q !== tut).flatMap(q => [{ x: q.x, z: q.z, r: 1.4 }, { x: q.sx, z: q.sz, r: 1.0 }]),
@@ -1126,20 +1154,16 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
     fallen = placeFallen({
       seed, w: Wd, h, solid, kind, sealed, start,
       chest: tut ? { x: tut.x, z: tut.z, sx: tut.sx, sz: tut.sz } : null,
-      // He sits by the road from the dummy's clearing up to the trapdoor's, and speaks as the hero passes (owner's batch of 2026-12-05).
-      corridor: { a: at(1), b: at(2) },
+      // He sits at the landing's far end, north of the first chest, where the corridor to the goblins begins, and speaks as the hero
+      // passes (owner, 2026-12-12).
+      corridor: { a: at(0), b: at(1), at: [0.3, 0.26, 0.34, 0.38, 0.22, 0.42] },
       ...(features.stoneSpot ? { stone: { ...features.stoneSpot } } : {}),
       toHatch: [start, ...Array.from({ length: ALT_AMBUSH_SECTION - 1 }, (_, q) => at(q + 1)), { x: hatch.x, z: hatch.z }],
       toGate,
       ...(cart ? { cart: { x: cart.x, z: cart.z } } : {}),
       avoid
     }, dresser)
-    // And after it, the mounds of whatever digs under that road (#254): on a stream of their own, nothing above moves for them.
-    dig = placeDigging({
-      seed, w: Wd, h, solid, kind, sealed, toGate,
-      ...(camp ? { camp: { x: camp.x, z: camp.z } } : {}),
-      avoid: [...avoid, ...fallen.guards.map(g => ({ x: g.x, z: g.z, r: 1.2 })), { x: hatch.x, z: hatch.z, r: 4.6 }]
-    }, dresser)
+    // (The earth mounds of whatever digs under that road, #254, are gone: nobody read them as the Bore Mole's, owner 2026-12-12.)
     // And the rest of the road's story (#254): its signpost, the raiders' marks and trophies, the caravan's livery, its mule.
     const gp = gate ? packs[gate.pack] : undefined
     story = placeRoadStory({
@@ -1174,10 +1198,10 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
     ...(camp ? { camp } : {}),
     ...(rebels ? { rebels } : {}),
     ...(gate ? { gate } : {}),
+    ...(exitGate ? { exitGate } : {}),
     ...(cart ? { cart } : {}),
     ...(altPurses.length ? { purses: altPurses } : {}),
     ...(fallen ? { fallen } : {}),
-    ...(dig ? { dig } : {}),
     ...(story ? { story } : {}),
     ...(webs.length ? { webs } : {}),
     ...(ridePlan ? { ride: ridePlan } : {}),

@@ -957,10 +957,10 @@ export const LINE_DELIVERY: Readonly<Record<string, { direction: string; situati
     direction: 'Quick and curious, working it out aloud as she reads the marks, the second sentence landing with a little chill.',
     situation: 'Ember Wren, freed from the bandits, looks at rows of tally marks chalked on a tunnel wall by a brazier and realises what they count.'
   },
-  'dlg.bark.sbMasterSoulwarden.trapdoor.1': {
-    direction: 'Quiet and bitter, understanding at last: a woman who was snatched from a caravan seeing how it was done.',
-    situation: 'Warden Odalys, freed from the bandits, looks at a chalk drawing of a wagon over a trapdoor on a tunnel wall: the trick that caught her caravan.',
-    tone: 'sad'
+  'dlg.bark.sbMasterBeastcaller.trapdoor.1': {
+    direction: 'Low and grumbling, understanding at last: an old man who was snatched from a caravan seeing how it was done, more annoyed than sad.',
+    situation: 'Old Rowan Thistlefoot, freed from the bandits, looks at a chalk drawing of a wagon over a trapdoor on a tunnel wall: the trick that caught his caravan.',
+    tone: 'calm'
   },
   'dlg.bark.sbMasterIronmonk.hoard.1': {
     direction: 'Calm, low and certain, a monk stating a plain fact, a touch of distaste.',

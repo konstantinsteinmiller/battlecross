@@ -44,7 +44,7 @@ export interface UnderLayout {
   bats: number[]
   /** The cars of the waiting train (z of each, the hero's first), on the middle lane. */
   train: number[]
-  /** The pressure plate before the trapped chest (the third). */
+  /** The false floor in front of the trapped chest (the third): nothing to see until it cracks. */
   plate: { x: number; z: number }
   /** The boss's spot, and the arena's rotten pillars (none stand now: the Bore Mole digs). */
   warden: { x: number; z: number }
@@ -77,7 +77,8 @@ const layoutOf = (): UnderLayout => {
     moles: [{ x: mid(10), z: mid(ROOMS.corridor.j1 - 27) }, { x: mid(12), z: mid(ROOMS.corridor.j1 - 28) }],
     bats: [mid(ROOMS.corridor.j1 - 10), mid(ROOMS.corridor.j1 - 25), mid(ROOMS.corridor.j1 - 36)],
     train: [0, 1, 2].map(k => CART_START_Z - 9 + k * 2.9),
-    plate: { x: chests[2]!.sx, z: chests[2]!.sz + 0.6 },
+    // Right in front of the golden chest (owner, 2026-12-12): whoever goes for its lid stands on it, from the stand point or nearer.
+    plate: { x: chests[2]!.x, z: chests[2]!.z + 1.9 },
     warden: { x: mid(11), z: mid(ROOMS.warden.j0 + 4) },
     pillars: [[5, 10], [17, 10], [5, 18], [17, 18]].map(([i, j]) => ({ x: mid(i!), z: mid(j!) })),
     exit: { x: mid(11), z: mid(ROOMS.warden.j0 + 1) },

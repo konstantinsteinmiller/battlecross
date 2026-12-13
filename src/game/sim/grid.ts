@@ -410,6 +410,15 @@ const lineClear = (g: Grid, ax: number, az: number, bx: number, bz: number, mask
 export const hasLineOfSight = (g: Grid, ax: number, az: number, bx: number, bz: number): boolean =>
   lineClear(g, ax, az, bx, bz, SIGHT_MASK)
 
+/** A look or a shot over what is merely shut (a cart across the road, a door): only the terrain and the temporary walls stop it. */
+export const sightOverDoors = (g: Grid, ax: number, az: number, bx: number, bz: number): boolean =>
+  lineClear(g, ax, az, bx, bz, SOLID_TERRAIN | SOLID_TEMP)
+export const blocksShotOverAt = (g: Grid, x: number, z: number): boolean => {
+  const i = cellOf(x)
+  const j = cellOf(z)
+  return i < 0 || j < 0 || i >= g.w || j >= g.h || (g.solid[j * g.w + i]! & (SOLID_TERRAIN | SOLID_TEMP)) !== 0
+}
+
 /** Would the line be clear but for the temporary walls (ice spikes, a barrier)? */
 export const sightPastWalls = (g: Grid, ax: number, az: number, bx: number, bz: number): boolean =>
   lineClear(g, ax, az, bx, bz, SOLID_TERRAIN | SOLID_SEALED)

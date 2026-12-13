@@ -136,6 +136,12 @@ export interface Dresser {
    * changed) where it does not fit or would cut anything off.
    */
   stand(kind: DressKind, i0: number, j0: number, a: number, o?: { clear?: number; byPack?: boolean; verge?: boolean }): boolean
+  /**
+   * Block `fw` × `fd` cells from (i0, j0) for something that is not a set piece (the caravan's mule and its cart, a unit that stands
+   * for good): the same rules as `stand` (open ground, nothing cut off), but no piece is drawn for it. False (and nothing changed)
+   * where it does not fit. Returns the cells it took.
+   */
+  hold(i0: number, j0: number, fw: number, fd: number, o?: { clear?: number }): number[] | null
   /** A piece that blocks nothing (or stands in rock), as it is. */
   lay(kind: DressKind, x: number, z: number, a: number): void
   /** Is the cell open ground a piece could stand on? */
@@ -227,7 +233,12 @@ export const makeDresser = (c: DressCtx): Dresser => {
       for (const ch of c.chests) if (Math.abs(ch.x - x) < (fw / 2 + 2) * CELL && z - ch.z > 0 && z - ch.z < (fd / 2 + 4) * CELL) return false
       for (let j = j0 - 4; j < j0; j++) for (let i = i0 - 2; i < i0 + fw + 2; i++) if (j >= 0 && i >= 0 && i < w && side[j * w + i]) return false
     }
-    // The transaction: block, walk again, and take it back if anything else fell out of reach.
+    if (!take(cells)) return false
+    pieces.push({ kind: kd, x, z, a, cells })
+    return true
+  }
+  /** The transaction: block the cells, walk again, and take them back if anything else fell out of reach. */
+  const take = (cells: number[]): boolean => {
     const was = cells.map(k => kind[k]!)
     for (const k of cells) kind[k] = K_BLOCK
     const ns = new Uint8Array(w * h)
@@ -244,8 +255,17 @@ export const makeDresser = (c: DressCtx): Dresser => {
     open = op
     seenShut = ns
     seenOpen = no
-    pieces.push({ kind: kd, x, z, a, cells })
     return true
+  }
+  const hold: Dresser['hold'] = (i0, j0, fw, fd, o = {}) => {
+    const cells: number[] = []
+    for (let j = j0; j < j0 + fd; j++) {
+      for (let i = i0; i < i0 + fw; i++) {
+        if (!free(i, j, o.clear ?? 1)) return null
+        cells.push(j * w + i)
+      }
+    }
+    return take(cells) ? cells : null
   }
   const lay: Dresser['lay'] = (kd, x, z, a) => { pieces.push({ kind: kd, x, z, a, cells: [] }) }
   const settle = (): void => {
@@ -255,7 +275,7 @@ export const makeDresser = (c: DressCtx): Dresser => {
     open = shut
     if (anySealed) { seenOpen = new Uint8Array(w * h); open = reach(true, seenOpen) }
   }
-  return { pieces, stand, lay, free, settle }
+  return { pieces, stand, hold, lay, free, settle }
 }
 
 // ─── What each place is dressed with ─────────────────────────────────────────

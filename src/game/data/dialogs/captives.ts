@@ -39,6 +39,8 @@ const heroThought: ConversationDef = {
   voice: 'hero',
   greet: [
     { id: 'cage', lines: [{ id: 'dlg.bark.hero.cage.1', by: 'hero', emotion: 'neutral' }] },
+    // The stray dog trots up to him on the first level's road (`sim/dog.ts`): "Where do you come from?"
+    { id: 'dog', lines: [{ id: 'dlg.bark.hero.dog.1', by: 'hero', emotion: 'warm' }] },
     { id: 'hunt', lines: [{ id: 'dlg.bark.hero.hunt.1', by: 'hero', emotion: 'neutral' }] },
     { id: 'king', lines: [{ id: 'dlg.bark.hero.king.1', by: 'hero', emotion: 'neutral' }] },
     { id: 'gnomes', lines: [{ id: 'dlg.bark.hero.gnomes.1', by: 'hero', emotion: 'warm' }] },
@@ -62,15 +64,20 @@ const heroThought: ConversationDef = {
  */
 const gunslinger = freed('sbMasterAether', 'cameoGunslinger', 'shout', ['fight'])
 
-/** The intro film's beast caller (Rowan Thistlefoot, mythic gear) lands beside the fallen hero and says two lines (`intro/script.ts`). */
-const introBeast = freed('sbMasterBeastcaller', 'sbMasterBeastcaller', 'proud', ['introHelp', 'introSure'])
+/** The intro film's beast caller (Rowan Thistlefoot, mythic gear) lands beside the fallen hero and says two lines (`intro/script.ts`); caged with
+ *  the teachers on the first level he cries for help, and in the Undercroft he grumbles at a barrel and reads the trapdoor's chalk (owner, 2026-12-12:
+ *  he took the Soul Warden's place in the cage). */
+const introBeast: ConversationDef = (() => {
+  const proud = freed('sbMasterBeastcaller', 'sbMasterBeastcaller', 'proud', ['introHelp', 'introSure'])
+  const caged = freed('sbMasterBeastcaller', 'sbMasterBeastcaller', 'gruff', ['help', 'hit', 'trapdoor'])
+  return { ...proud, greet: [...proud.greet, ...caged.greet] }
+})()
 
 export const CAPTIVE_BARKS: readonly ConversationDef[] = [
   heroThought,
   gunslinger,
   introBeast,
   freed('trainerPyro', 'trainerPyro', 'excited', ['help', 'clean', 'tally', 'crown'], 'pyroCry'),
-  freed('sbMasterSoulwarden', 'sbMasterSoulwarden', 'grave', ['help', 'hit', 'trapdoor']),
   freed('sbMasterIronmonk', 'sbMasterIronmonk', 'excited', ['help', 'cart', 'hoard']),
   ...CAGES.filter(c => !c.afterplay).map(c => freed(c.npc, c.look, FEEL[c.npc] ?? 'warm')),
   // The first visit's camp (#156): Ser Aldric thanks the hero for the three of them

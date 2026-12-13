@@ -47,7 +47,7 @@ or a fight on the road (`encounter`, `siege`). The world map is not a scene.
 | `quit_time` | `<m bucket>` | How long the session had been running at the leave. |
 | `quit_peak` | `<scene>` | The furthest scene of the story the session reached (`intro` → `plains` → `descent` → `undercroft` → `sunford` → `assault` → `hollows` → `party` → `woods` → …). This is the "highest level reached". |
 | `quit_deaths` | `n00` … `n11+` | Deaths in the session, counted at the leave. |
-| `step` | `<scene>:<beat>` | A beat of the story's first scenes (`intro`, `plains`, `descent`, `undercroft`, `sunford`, `assault`, `hollows`), sent once a session the moment it happens. Gameplays = sessions that got there, so sorted by Gameplays the rows of one scene read as its funnel. Beats: the intro's `pick-shown` (the hero pick on screen) and `pick` (a hero picked), `shown` / `shown-late` / `shown-slow` (the scene was on screen after under 3 s, 3–6 s, or more), `no-build`, `film`, `done`, `skipped`; in a level `dummy`, `chest1`…, `pack1`…, `rune`, `gate-key`, `cage-key`, `trap`, `mimic`, `lesson-dodge`, `lesson-bash`, `lesson-potion`, `lesson-bag`, `level<n>`, `boss-<kind>`, `won`, `lost`; the Undercroft's `under-brazier`, `under-cartStart`, `under-cartEnd`, `under-warden`, `under-won`; the siege's `tower<n>`, `breach`, `sally`; the Hollows cart's `ride-leap`, `ride-clear`; Sunford's `arrive`, `mara` (the elder walked up with the Goblin King, the first day) and `gate` (on from Sunford to the Hollows' gate); anywhere `talk-<npc>`, `menu-<window>` and `map` (the map opened from that scene). |
+| `step` | `<scene>:<beat>` | A beat of the story's first scenes (`intro`, `plains`, `descent`, `undercroft`, `sunford`, `assault`, `hollows`), sent once a session the moment it happens. Gameplays = sessions that got there, so sorted by Gameplays the rows of one scene read as its funnel. Beats: the intro's `pick-shown` (the hero pick on screen) and `pick` (a hero picked), `shown` / `shown-late` / `shown-slow` (the scene was on screen after under 3 s, 3–6 s, or more), `no-build`, `film`, `done`, `skipped`; in a level `dummy`, `chest1`…, `pack1`…, `rune`, `gate-key`, `cage-key`, `trap`, `mimic`, `lesson-dodge`, `lesson-bash`, `lesson-potion`, `lesson-bag`, `lesson-hop` (the cart ride's hop pressed at its stop) or `lesson-hop-missed` (the stop ran out after 3 s and the cart hit the obstacle), `level<n>`, `boss-<kind>`, `won`, `lost`; the Undercroft's `under-brazier`, `under-cartStart`, `under-cartEnd`, `under-warden`, `under-won`; the siege's `tower<n>`, `breach`, `sally`; the Hollows cart's `ride-leap`, `ride-clear`; Sunford's `arrive`, `mara` (the elder walked up with the Goblin King, the first day) and `gate` (on from Sunford to the Hollows' gate); anywhere `talk-<npc>`, `menu-<window>` and `map` (the map opened from that scene). |
 | `alive` | `m01`, `m02`, `m03`, `m04`, `m05`, `m06`, `m08`, `m10`, `m12`, `m15`, `m20`, `m30` | A heartbeat: the session has been in view that many minutes. Gameplays of `m05` = sessions that played 5 minutes, which matches the fit test's curve without relying on the leave row. |
 | `player` | `new`, `returning` | One row per session, once the save is read: a brand-new save, or one that has played. Sizes the traffic outside a fit test. |
 | `load` | `s00-05`, `s05-10`, `s10-20`, `s20-40`, `s40+` | Seconds from the page's start to the end of the loader. |
@@ -62,26 +62,30 @@ In the first level the main beats carry a number, so the rows sort in the order 
 
 | Row | The beat |
 | --- | --- |
-| `plains:01-opening` | The level opens on the cage: the teachers' cry for help, then the view pans to the hero (once per save, new saves only). |
-| `plains:02-pack1` | The goblin rush round the landing beaten. |
-| `plains:03-thief` | The goblin behind the first chest grabs it and runs ("Catch the thief!"). |
-| `plains:04-chest` | The first chest opened: the thief felled, it bursts at his feet (its blade put on). |
-| `plains:05-dummy` | The training dummy knocked down (only on the old first level, a profile that is not fresh). |
-| `plains:06-dodge` | The dodge lesson on the trapdoor. |
-| `plains:07-raiders` | The ambush (the trapdoor and the raiders in their wagons) beaten. |
-| `plains:08-nettle` | The road teacher's skill taken from her card ("Take Shadowstep", one tap). |
-| `plains:09-strafe` | The wolves woke and the drake strafed them (three burn). |
-| `plains:10-wolves` | The wolves beaten. |
-| `plains:11-gate` | The four before the palisade beaten (it lowers by itself). |
-| `plains:12-chief` | The bandit chief beaten. |
-| `plains:13-cage` | The cage opened (its key flies from the Chief's drop into the lock). |
-| `plains:14-victory` | The level won. |
-| `plains:15-learn` | A skill learned from the camp's three cards. |
-| `plains:16-out` | The way out taken (the light, "Leave"). |
+| `plains:01-dummy` | The training dummy knocked down (it stands first on the road again). |
+| `plains:02-chest` | The first chest opened, a little north-west of the dummy (its blade put on). |
+| `plains:03-guard` | The dying caravan guard has said his "Raiders… north…". |
+| `plains:04-dog` | The stray dog has come down the road and the hero has asked it "Where do you come from?". |
+| `plains:05-cagepan` | The teachers' cry for help and the view's pan to the cage (after the dog, in the corridor north). |
+| `plains:06-pack1` | The two goblins of the second room beaten. |
+| `plains:07-nettle` | The road teacher's skill taken from her card ("Take Shadowstep", one tap); she waits in the corridor behind the goblins. |
+| `plains:08-shaman` | The goblin shaman of the tall grass beaten (the thorn hedges wither). |
+| `plains:09-dodge` | The dodge lesson on the trapdoor (the world slows to a tenth of its speed; the roll goes backwards). |
+| `plains:10-raiders` | The ambush (the trapdoor and the three raiders) beaten; the first level-up comes with its second raider. |
+| `plains:11-archer` | The archer behind the cart beaten (he shoots over it from the moment it comes into sight; the row goes out as he falls). |
+| `plains:12-strafe` | The wolves woke and the drake strafed them (three burn). |
+| `plains:13-wolves` | The wolves beaten. |
+| `plains:14-hat` | The golden chest of the wolves' den opened: the Hedge Mage's Hat, put on at once. |
+| `plains:15-gate` | The four before the palisade beaten (it lowers by itself). |
+| `plains:16-chief` | The bandit chief beaten (level 3 with the last of his crew, for a hero who beat everyone on the way). |
+| `plains:17-cage` | The cage opened (its key flies from the Chief's drop into the lock). |
+| `plains:18-victory` | The level won. |
+| `plains:19-learn` | A skill learned from the camp's three cards. |
+| `plains:20-out` | The way out taken (the gate in the north rim, the light, "Leave"). |
 
-Renumbered again on 2026-12-08 (#Event-Analysis round 3: the opening on the cage, the chest thief; the cut to the cage from the trapdoor is gone): rows of 0.14.0 and earlier read `01-pack1` … `15-out`. Renumbered on 2026-12-05 for the new first level (the rush at the landing, the chest and the dummy after it, the drake's strafe, the palisade without a key, the cards in the camp): rows of 0.13.2 and earlier read `01-dummy` … `11-victory` in the old order and do not line up with these.
+Renumbered on 2026-12-12 for the first level after the owner's notes on 0.14.x (the old first rooms, the dog, the shaman, the archer, the den's hat; the opening on the cage, the goblin rush and the chest thief are gone): rows of 0.14.1 to 0.14.3 read `01-opening` … `16-out`. Renumbered again on 2026-12-08 (#Event-Analysis round 3: the opening on the cage, the chest thief; the cut to the cage from the trapdoor is gone): rows of 0.14.0 and earlier read `01-pack1` … `15-out`. Renumbered on 2026-12-05 for the new first level (the rush at the landing, the chest and the dummy after it, the drake's strafe, the palisade without a key, the cards in the camp): rows of 0.13.2 and earlier read `01-dummy` … `11-victory` in the old order and do not line up with these.
 
-Unnumbered rows of the same level say what the player saw, not what they did: `plains:drake1` (the drake's shadow swept over and it set a tree alight, at about 0:08 of play), `plains:drakeLand` (its shadow passed over the cage at the victory, toward the Hollows), `plains:wolfScare` (the wolf and the pup pounced out of the trees the moment the trapdoor's last raider fell), `plains:balloon1`, `plains:bolt2` and on (each surprise of the quiet stretches, numbered in the order they came, at most three). `plains:idle-walk`: a hero left 4 s without input after the rush set off to the goal by himself (sent once). The heartbeat (`alive`) is unchanged.
+Unnumbered rows of the same level say what the player saw, not what they did: `plains:drake1` (the drake's shadow swept over, at about 0:08 of play; it sets nothing alight there any more), `plains:drakeRaiders` (its shadow again as the trapdoor's raiders come out), `plains:drakeLand` (its shadow passed over the cage at the victory, toward the Hollows), `plains:wolfScare` (the wolf and the pup pounced out of the trees the moment the trapdoor's last raider fell), `plains:balloon1`, `plains:bolt2` and on (each surprise of the quiet stretches, numbered in the order they came, at most three). `plains:idle-walk`: a hero left 4 s without input after the rush set off to the goal by himself (sent once). The middle of the level, split for #Event-Analysis round 4 (C), each sent once: `plains:fight-<pack>` (the pack woke: the fight was seen; `<pack>` is `pack1`, `raiders`, `wolves`, `key` or `chief`), `plains:long-<pack>` (that fight was still on 20 s of play after it woke), `plains:walk-<next>` (after the raiders, the wolves or the key's four fell, the hero set off 6 m toward the next: `walk-wolves`, `walk-key`, `walk-chief`) and `plains:idle10-<last>` (10 s with no input, no fight and nothing open after `<last>` fell and before the Chief: a player who put the game down). `plains:dodge-missed`: the dodge lesson's slow motion ran out without a roll (the hatch gave way under the hero, or the charge landed). The heartbeat (`alive`) is unchanged.
 
 ## When a leave is reported
 

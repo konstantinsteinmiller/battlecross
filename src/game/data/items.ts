@@ -76,6 +76,8 @@ export interface ItemDef {
 
 /** The first level's first chest holds this (#277), and it goes on at once. */
 export const FIRST_BLADE = 'sunfordBlade'
+/** The golden chest in the first level's wolf den holds this (owner, 2026-12-12), and it goes on at once too. */
+export const FIRST_HAT = 'hedgeMagesHat'
 
 const melee = (scale: Attr, interval = 0.95, heavy = false) => ({ scale, style: 'melee' as const, range: 2.1, interval, heavy })
 const ranged = (scale: Attr, interval = 0.9) => ({ scale, style: 'ranged' as const, range: 9.5, interval })
@@ -313,6 +315,7 @@ const ITEM_TABLE: readonly ItemDef[] = [
   { id: 'studentsGrimoire', slot: 'off', kind: 'tome', tier: 2, level: 10, mods: { int: 12, skl: 5, maxMana: 25 }, drop: { zone: 'outskirts', src: 'chest' } },
   { id: 'frostfireOrb', slot: 'off', kind: 'orb', tier: 4, level: 19, mods: { int: 34, skl: 14, maxMana: 60 }, drop: { zone: 'tundra', src: 'mob' } },
   { id: 'orbOfTheUnwrittenHour', slot: 'off', kind: 'orb', tier: 6, level: 30, mods: { int: 71, skl: 31, maxMana: 130 }, drop: { zone: 'fortress', src: 'chest' } },
+  { id: FIRST_HAT, slot: 'head', kind: 'hat', tier: 2, level: 1, mods: { int: 8, end: 4, maxMana: 20 }, drop: { zone: 'plains', src: 'gift' } },
   { id: 'apprenticesPointedCap', slot: 'head', kind: 'hat', tier: 1, level: 5, mods: { int: 3, cha: 1, maxMana: 10 }, drop: { zone: 'hollows', src: 'chest' } },
   { id: 'sagesCirclet', slot: 'head', kind: 'circlet', tier: 2, level: 8, mods: { int: 6, cha: 2, maxMana: 20 }, drop: { zone: 'woods', src: 'mob' } },
   { id: 'cinderWizardsHat', slot: 'head', kind: 'hat', tier: 3, level: 13, mods: { int: 13, cha: 6, maxMana: 30 }, drop: { zone: 'crags', src: 'mob' } },

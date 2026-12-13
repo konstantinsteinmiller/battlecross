@@ -358,6 +358,7 @@ const GAPFILL_BLURBS: Readonly<Record<string, string>> = {
   studentsGrimoire: 'a thin closed book seen from the front: a worn blue cloth cover, a leather spine down its left side and a single small ink-stained star on the cover',
   frostfireOrb: 'a smooth glass sphere on a small silver foot, with a swirl of pale blue flame inside it that turns white at its centre',
   orbOfTheUnwrittenHour: 'a large clear sphere held between two gold crescent arms on a stepped gold foot, with a tiny pale clock face floating in its centre',
+  hedgeMagesHat: 'a tall pointed moss-green felt hat with a bent tip and a wide soft brim, a braided straw band round the cone with one small glowing green leaf tucked into it',
   apprenticesPointedCap: 'a plain pointed blue cloth hat with a floppy tip, a narrow brim and one small pale star stitched on the cone',
   sagesCirclet: 'a thin silver headband seen from the front, with one small round blue stone set in its middle and a fine engraved line running along it',
   cinderWizardsHat: 'a tall pointed charcoal-grey cloth hat with a wide curled brim, a band of dull orange embroidery at its base and a scorched tip',
@@ -1388,7 +1389,7 @@ export const SETS: readonly ArtSet[] = [
   itemSet('sheet-items-after-1', 'Item icons: the afterplay bosses and the siege, 1 of 2', AFTER_ITEMS.slice(0, 12)),
   itemSet('sheet-items-after-2', 'Item icons: the afterplay bosses and the siege, 2 of 2', AFTER_ITEMS.slice(12).filter(i => i.id !== 'oraclesHourglass')),
   itemSet('sheet-items-oracle', 'Item icons: the Oracle hourglass', AFTER_ITEMS.filter(i => i.id === 'oraclesHourglass')),
-  itemSet('sheet-items-gift', "Item icons: the first chest's blade", gifts),
+  itemSet('sheet-items-gift', "Item icons: the first level's gifts", gifts),
   ...Array.from({ length: INFERNAL_SHEETS }, (_, n) => infernalSet(n)),
   // The strength line keeps its sheets' names; every other build's (#148) carries the attribute.
   ...SMITH_LINES.flatMap(line => (Object.keys(SMITH_METAL) as SmithMetal[]).map(metal => line === 'str'

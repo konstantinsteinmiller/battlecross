@@ -7,7 +7,8 @@ import { referenceBuild } from '@/game/sim/bot'
 import { OPENING, ZONES } from '@/game/data/zones'
 import { CELL } from '@/game/sim/grid'
 import { DRESS_FOOT, DRESS_ROLE } from '@/game/sim/dressing'
-import { MULE_KIND, MULE_LOOK_S, MULE_NOTICE_R, stepMule } from '@/game/sim/roadStory'
+import { MULE_KIND, MULE_LEN_CELLS, MULE_LOOK_S, MULE_NOTICE_R, MULE_RIG_BACK, stepMule } from '@/game/sim/roadStory'
+import { K_BLOCK } from '@/game/sim/zoneFeatures'
 import { captureBaseline, restoreSim, snapshotSim } from '@/game/sim/snapshot'
 import { SUNFORD_TALK } from '@/game/data/dialogs/sunford'
 import { UNDER_FLAG } from '@/game/data/undercroft'
@@ -99,6 +100,34 @@ describe('the caravan\'s mule (tutorial)', () => {
       expect(Math.hypot(m!.x - p.gate!.x, m!.z - p.gate!.z)).toBeGreaterThanOrEqual(5)
       const k = Math.floor(m!.z / CELL) * p.w + Math.floor(m!.x / CELL)
       expect(p.solid[k]).toBe(0)
+    }
+  })
+
+  it('it and its cart are two blocked cells, squared to the grid, that cover the whole of the body (owner, 2026-12-12: the hero walked into the cart and through the mule)', () => {
+    for (const seed of SEEDS) {
+      const p = plan(seed)
+      const m = p.story!.mule!
+      // A quarter turn, and two cells end to end along it.
+      expect(Math.abs(Math.sin(2 * m.a)), `seed ${seed}`).toBeLessThan(1e-9)
+      expect(m.cells).toHaveLength(MULE_LEN_CELLS)
+      const fx = Math.sin(m.a)
+      const fz = Math.cos(m.a)
+      const cs = m.cells.map(k => ({ i: k % p.w, j: Math.floor(k / p.w) }))
+      for (const k of m.cells) expect(p.kind[k], `seed ${seed}: cell ${k}`).toBe(K_BLOCK)
+      expect(Math.abs(cs[0]!.i - cs[1]!.i), `seed ${seed}`).toBe(Math.abs(Math.round(fx)))
+      expect(Math.abs(cs[0]!.j - cs[1]!.j), `seed ${seed}`).toBe(Math.abs(Math.round(fz)))
+      // The rig (`buildCart`: the mule's nose 1.45 m ahead of the unit, the cart's tail 1.6 m behind, 0.75 m either side) lies
+      // inside the two cells.
+      const inCells = (x: number, z: number): boolean => m.cells.includes(Math.floor(z / CELL) * p.w + Math.floor(x / CELL))
+      expect(MULE_RIG_BACK).toBeCloseTo((1.6 - 1.45) / 2, 5)
+      for (const [along, across] of [[1.4, 0.7], [1.4, -0.7], [-1.55, 0.7], [-1.55, -0.7], [0, 0]] as const) {
+        const x = m.x + along * fx + across * fz
+        const z = m.z + along * fz - across * fx
+        expect(inCells(x, z), `seed ${seed}: the body at ${along}, ${across}`).toBe(true)
+      }
+      // The hero cannot stand in either cell, and still walks all round it.
+      const { sim } = start(seed)
+      for (const k of m.cells) expect(sim.grid.solid[k], `seed ${seed}`).toBeTruthy()
     }
   })
 

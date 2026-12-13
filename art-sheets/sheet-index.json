@@ -4179,7 +4179,7 @@
     {
       "id": "sheet-items-gift",
       "kind": "set",
-      "title": "Item icons: the first chest's blade",
+      "title": "Item icons: the first level's gifts",
       "files": {
         "clean": "sheet-items-gift.png",
         "key": "sheet-items-gift-key.png"
@@ -4206,6 +4206,22 @@
             "w": 0.723,
             "bottom": 0.918,
             "cx": 0.502
+          }
+        },
+        {
+          "id": "hedgeMagesHat",
+          "label": "Hedge Mages Hat",
+          "variant": "items",
+          "x": 256,
+          "y": 0,
+          "w": 256,
+          "h": 256,
+          "target": "images/items/hedgeMagesHat.webp",
+          "fit": {
+            "h": 0.82,
+            "w": 0.844,
+            "bottom": 0.91,
+            "cx": 0.5
           }
         }
       ]

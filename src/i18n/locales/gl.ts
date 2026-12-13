@@ -318,6 +318,8 @@ export default {
   level: {
     exitTitle: "Saír da zona?",
     exitLead: "A luz lévate fóra de aquí.",
+    exitCage: "Os mestres seguen pechados na gaiola. Saír igualmente?",
+    exitLesson: "A túa lección de balde segue agardando. Saír igualmente?",
     mentorLead: "{name} ensínache {skill}",
     mentorTake: "Cólleo",
     mentorTakeSkill: "Colle {skill}",
@@ -384,6 +386,7 @@ export default {
     gateKey: 'Unha chave de prata! Debe de abrir a porta.',
     kingKey: "A chave de ouro do Rei Goblin! Abre a gaiola dos seus prisioneiros.",
     bladeUp: "{item}: +{n} de dano!",
+    hatUp: "{item}: +{n} de maná!",
     virtualDex: "Os teus {n} puntos sen gastar loitan como Destreza ata que caia o Rei. Gástaos cando queiras.",
     kingCageLocked: "Pechada. A chave lévaa o Rei Goblin.",
     ore: 'Extraído: {n} × {ore}',
@@ -481,7 +484,7 @@ export default {
       style: {
         aegis: 'Aguantar firme e devolver o golpe',
         pyro: 'Queimar todo o que teñas ao alcance',
-        soulwarden: 'Loitar cos caídos',
+        beastcaller: 'Loitar xunto ás túas bestas',
         ironmonk: 'Golpea coas mans núas'
       }
     }
@@ -499,7 +502,7 @@ export default {
   wanted: { title: "Búscase" },
   tricks: { pot: "A pota do cociñeiro cura a manda. Cala primeiro o cociñeiro!", lever: "Unha panca! Tira dela para rolar as penas sobre a manda.", gallery: "Fondeiros no andamio, fóra de alcance! Corta a corda do poste para derrubalos." },
   under: {
-    'here': "Está aquí!", place: "A Cripta", hop: "Saltar", hopStop: "Un barril diante! Salta por riba!", jump: "Saltar", dynamite: "Dinamita nas vías! Salta!", goal: { corridor: "Segue o túnel e acende os braseiros.", ride: "Sobe ao vagón dianteiro e preme Subir!", cart: "Agárrate! Inclínate á esquerda ou á dereita para escoller vía no seguinte desvío e salta barrís e ocos.", stash: "O alixo dos contrabandistas.", thieves: "Ladróns! Queren recuperar o seu agocho. Rexéitaos!", warden: "A toupa perforadora! Esquiva os seus trebellos, evita a gaiola de pedra e golpea cando saia.", done: "A saída está aberta." }, ride: "Subir", toast: { drop: "O chan da gaiola cede: unha segunda trampilla!", purse: "A bolsa dos contrabandistas: +{gold} de ouro", out: "O túnel sae baixo a ferrería de Sunford." } },
+    'here': "Está aquí!", place: "A Cripta", hop: "Saltar", hopStop: "Un barril diante! Salta por riba!", jump: "Saltar", dynamite: "Dinamita nas vías! Salta!", goal: { corridor: "Segue o túnel e acende os braseiros.", ride: "Sobe ao vagón dianteiro e preme Subir!", cart: "Agárrate! Inclínate á esquerda ou á dereita para escoller vía no seguinte desvío e salta barrís e ocos.", stash: "Abre os cofres dos contrabandistas ({n}/3).", stashDone: "O alixo é teu. Segue o túnel cara a dentro.", thieves: "Ladróns! Queren recuperar o seu agocho. Rexéitaos!", warden: "A toupa perforadora! Esquiva os seus trebellos, evita a gaiola de pedra e golpea cando saia.", done: "A saída está aberta." }, ride: "Subir", toast: { drop: "O chan da gaiola cede: unha segunda trampilla!", purse: "A bolsa dos contrabandistas: +{gold} de ouro", out: "O túnel sae baixo a ferrería de Sunford." } },
   tusker: { hint: "Atrae a carga de Tusker cara a un piar podre!", crash: "O teito desprómase sobre o Rei!", throne: "O trono do Rei Goblin: un asento de carro roubado sobre un monte de ouro roubado, coroado coa caveira da avoa de Tusker.", throneRuin: "Estelas e moedas: todo o que queda do trono do Rei Goblin." },
   chase: {
     title: "Bandidos no camiño!",
@@ -3258,6 +3261,7 @@ export default {
     rustedShortsword: {
       name: 'Espada Curta Enferruxada'
     },
+    hedgeMagesHat: { name: "Sombreiro do feiticeiro de sebe" },
     sunfordBlade: {
       name: "Folla de Sunford"
     },
@@ -6431,12 +6435,11 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Saqueadores… ao norte…" } },
       woodsTrader: { hopOn: { 1: "Bandidos, sobe!" }, thanks: { 1: "Salváchesme a vida, o carro e a mula! Toma, é todo o que levo enriba." } },
-      hero: { follow: { 1: "Seguídeme, se queredes vinganza!" }, bags: { 1: "Debería mirar nas bolsas. Quizais haxa algo mellor para equipar." }, cage: { 1: 'Hai alguén berrando pedindo axuda?' }, hunt: { 1: 'Alguén máis está a cazar esa besta.' }, levelUp: { 1: 'Fíxenme máis forte!' }, king: { 1: "O Rei Goblin debe de estar agochado por aquí!" }, gnomes: { 1: "Gnomos encadeados? Quizais poida liberar algúns." }, introLeave: { 1: "Déixame en paz!" }, introHit: { 1: "Aaargh!" } },
+      hero: { follow: { 1: "Seguídeme, se queredes vinganza!" }, bags: { 1: "Debería mirar nas bolsas. Quizais haxa algo mellor para equipar." }, cage: { 1: 'Hai alguén berrando pedindo axuda?' }, dog: { 1: "E ti de onde vés?" }, hunt: { 1: 'Alguén máis está a cazar esa besta.' }, levelUp: { 1: 'Fíxenme máis forte!' }, king: { 1: "O Rei Goblin debe de estar agochado por aquí!" }, gnomes: { 1: "Gnomos encadeados? Quizais poida liberar algúns." }, introLeave: { 1: "Déixame en paz!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Axuda, alguén!' }, clean: { 1: "Nin un rabuñazo! Presumido." }, tally: { 1: "Marcas de conta. Estiveron contando caravanas." }, crown: { 1: "Unha coroa! Entón os bandidos obedecen ao Rei Trasno." } },
-      sbMasterSoulwarden: { help: { 1: 'Secuestráronnos!' }, hit: { 1: "Ai! Coidado cos barrís!" }, trapdoor: { 1: "Unha trapela baixo un carro. Así foi como nos colleron." } },
       sbMasterIronmonk: { help: { 1: 'Monstros! Axuda!' }, cart: { 1: "Agárrate forte!" }, hoard: { 1: "Todo o que rouban remata aquí abaixo." } },
       sbMasterAether: { fight: { 1: 'Loita comigo, Pesadelo!' } },
-      sbMasterBeastcaller: { introHelp: { 1: "Non te preocupes, labrego, vou derrotar este monstro!" }, introSure: { 1: "Podes estar seguro!" } },
+      sbMasterBeastcaller: { introHelp: { 1: "Non te preocupes, labrego, vou derrotar este monstro!" }, introSure: { 1: "Podes estar seguro!" }, help: { 1: 'Secuestráronnos!' }, hit: { 1: "Ai! Coidado cos barrís!" }, trapdoor: { 1: "Unha trapela baixo un carro. Así foi como nos colleron." } },
       sphinx: {
         intro: { '1': "Respóndeme, pequeno, ou a miña area enterrarate." },
         riddle: { '1': "Unha adiviña, logo. Pisa onde che amose, nesa orde." },
@@ -7777,6 +7780,7 @@ export default {
     goblinOverseer: 'Capataz goblin',
     goblinSlinger: 'Trasno Fondeiro',
     goblinShaman: "Xamán goblin",
+    grassShaman: "Xamán goblin",
     bombGoblin: "Goblin bomba",
     shieldBrute: "Bruto do escudo",
     boreMole: "Toupa perforadora",
@@ -7790,6 +7794,7 @@ export default {
     wolfPup: "Cadelo de lobo",
     banditChief: 'Xefe dos Bandidos',
     gnome: 'Gnomo',
+    shamanGnome: 'Gnomo',
     goblinKing: 'O Rei Trasno',
     treant: 'Árbore Vivente',
     spider: 'Araña Xigante',

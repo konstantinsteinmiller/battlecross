@@ -306,7 +306,7 @@ describe('the Undercroft (#EXT-1)', () => {
     expect(boardCart(sim)).toBe(true)
     for (let t = 0; t < 40; t += DT) { stepSim(sim, plan, DT); watch(); sim.events.length = 0 }
     expect(keys).toContain('dlg.bark.sbMasterIronmonk.cart.1')
-    expect(keys).toContain('dlg.bark.sbMasterSoulwarden.hit.1')
+    expect(keys).toContain('dlg.bark.sbMasterBeastcaller.hit.1')
     expect(keys).not.toContain('dlg.bark.trainerPyro.clean.1')
     // The warden falls.
     u.phase = 'warden'

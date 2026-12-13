@@ -455,6 +455,10 @@ export const TOWNS: Readonly<Record<TownId, TownDef>> = {
       // first build can lean on spirits or on bare hands: the same people,
       // their own words and voices (one id, one conversation, met once).
       { id: 'sbMasterSoulwarden', role: 'trainer', look: 'sbMasterSoulwarden', at: [0.5, 0.82], place: 'inside', house: 'hall', job: 'scholar', cls: 'soulwarden' },
+      // And the beast caller (owner, 2026-12-12): he is the one freed from the first level's cage, so he is found here too, out on the
+      // street by the Soul Warden's hall (she keeps her house; nobody's place changed for him). Opening that cage finds his
+      // class (`sim/camp.ts` CAMP_CAGE_FLAGS); a hero who left him in it has his test to pass first, as in Silverbridge.
+      { id: 'sbMasterBeastcaller', role: 'trainer', look: 'sbMasterBeastcaller', at: [0.62, 0.66], place: 'street', job: 'farmer', cls: 'beastcaller', secret: 'foundBeastcaller' },
       { id: 'sbMasterIronmonk', role: 'trainer', look: 'sbMasterIronmonk', at: [0.8, 0.82], place: 'inside', house: 'hall', job: 'knight', cls: 'ironmonk' },
       { id: 'elderMara', role: 'quest', look: 'elder', at: [0.42, 0.36], place: 'street', job: 'elder', quest: 'goblinKing' }
     ],

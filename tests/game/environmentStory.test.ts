@@ -40,63 +40,24 @@ const start = (seed: number): Sim => {
   return sim
 }
 
-describe('something digging under the road (tutorial)', () => {
-  it('a line of three mounds and one burst open lies on open ground along the road to the palisade, on every seed', () => {
+describe('nothing digs under the first level\'s road any more (owner, 2026-12-12)', () => {
+  it('no mound, no burst, no ground that gives, on every seed', () => {
     for (const seed of SEEDS) {
       const p = plan(seed)
-      const mounds = (p.dressing ?? []).filter(d => d.kind === 'digMound')
-      const burst = (p.dressing ?? []).filter(d => d.kind === 'digBurst')
-      expect(mounds.length, `seed ${seed}`).toBeGreaterThanOrEqual(2)
-      expect(burst.length, `seed ${seed}`).toBe(1)
-      for (const d of [...mounds, ...burst]) {
-        expect(d.cells).toEqual([])
-        const k = Math.floor(d.z / CELL) * p.w + Math.floor(d.x / CELL)
-        expect(p.solid[k], `seed ${seed}`).toBe(0)
-        expect(p.kind[k], `seed ${seed}`).toBe(K_GROUND)
-      }
-      // The burst one lies near the palisade's gate, and nearer it than any small mound.
-      const g = p.gate!
-      const dg = (d: { x: number; z: number }): number => Math.hypot(d.x - g.x, d.z - g.z)
-      expect(dg(burst[0]!)).toBeLessThan(11)
-      for (const m of mounds) expect(dg(m)).toBeGreaterThan(dg(burst[0]!))
-      // Clear of the trapdoor, the guards and each other.
-      const hatch = p.packs.find(q => q.ambush)!.ambush!
-      for (const d of [...mounds, ...burst]) expect(Math.hypot(d.x - hatch.x, d.z - hatch.z)).toBeGreaterThan(4)
-      for (const gd of p.fallen!.guards) for (const d of [...mounds, ...burst]) expect(Math.hypot(d.x - gd.x, d.z - gd.z)).toBeGreaterThan(1.5)
-      expect(p.dig).toBeTruthy()
+      expect((p.dressing ?? []).filter(d => d.kind === 'digMound' || d.kind === 'digBurst'), `seed ${seed}`).toEqual([])
+      expect(p.dig, `seed ${seed}`).toBeUndefined()
     }
+    const sim = start(5)
+    expect(sim.dig).toBeNull()
+    expect(stepDig(sim)).toBe(false)
   })
 
-  it('only on the stretched first level', () => {
+  it('nor anywhere else (the pieces themselves are still walked over where a place lays them)', () => {
     expect(generateZone(ZONES.plains, 3, { tutorial: true, openingPack: 2 }).dig).toBeUndefined()
     expect(generateZone(ZONES.plains, 3).dig).toBeUndefined()
     expect((generateZone(ZONES.plains, 3).dressing ?? []).some(d => d.kind === 'digMound')).toBe(false)
     expect(DRESS_FOOT.digMound).toEqual([0, 0])
     expect(DRESS_ROLE.digBurst).toBe('walk')
-  })
-
-  it('the ground gives once as the hero passes the second mound, and a restored visit remembers it', () => {
-    for (const seed of SEEDS.slice(0, 8)) {
-      const sim = start(seed)
-      const d = sim.dig!
-      expect(d.done).toBe(false)
-      const h = sim.hero.unit
-      // Far off: nothing.
-      expect(stepDig(sim)).toBe(false)
-      const base = captureBaseline(sim)
-      h.x = h.px = d.x + TREMOR_R - 0.3
-      h.z = h.pz = d.z
-      const ev: string[] = []
-      const was = sim.emit.bind(sim)
-      sim.emit = (e) => { if (e.t === 'fx') ev.push(e.id); was(e) }
-      expect(stepDig(sim)).toBe(true)
-      expect(ev).toContain('crawlOut')
-      expect(stepDig(sim)).toBe(false)
-      const snap = JSON.parse(JSON.stringify(snapshotSim(sim, base)))
-      const again = start(seed)
-      expect(restoreSim(again, captureBaseline(again), snap)).toBe(true)
-      expect(again.dig?.done).toBe(true)
-    }
   })
 })
 
@@ -175,7 +136,7 @@ describe('the bandits\' chalk by the braziers, and the purses in the loot bays (
     return { sim, plan }
   }
   const DT = 1 / 30
-  const CHALK = ['dlg.bark.trainerPyro.tally.1', 'dlg.bark.sbMasterSoulwarden.trapdoor.1', 'dlg.bark.sbMasterIronmonk.hoard.1', 'dlg.bark.trainerAegis.fear.1', 'dlg.bark.trainerPyro.crown.1']
+  const CHALK = ['dlg.bark.trainerPyro.tally.1', 'dlg.bark.sbMasterBeastcaller.trapdoor.1', 'dlg.bark.sbMasterIronmonk.hoard.1', 'dlg.bark.trainerAegis.fear.1', 'dlg.bark.trainerPyro.crown.1']
   const run = (sim: Sim, plan: ReturnType<typeof generateUndercroft>, s: number, each?: () => void): Array<{ t: string; [k: string]: unknown }> => {
     const got: Array<{ t: string; [k: string]: unknown }> = []
     for (let t = 0; t < s; t += DT) {

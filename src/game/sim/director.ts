@@ -16,6 +16,7 @@ import { townSim } from './townHooks'
 import { fillGrid, type ZonePlan } from './zoneGen'
 import { SIDE_GROUP, type GroupState, type Sim } from './world'
 import { ambushHolds, stepAmbush } from './ambush'
+import { armShaman, shamanHolds, stepShaman } from './shaman'
 import { cartOf } from './corridor'
 import { populateHerbs } from './herbs'
 import { populateOres } from './ores'
@@ -24,6 +25,7 @@ import { populateRebels } from './rebels'
 import { populateCamp } from './camp'
 import { populateKingCage } from './kingCage'
 import { populateFallen } from './fallen'
+import { armExitGate } from './exitGate'
 import { populateDig } from './digging'
 import { populateRoadStory } from './roadStory'
 import { spawnCaravan, stepCaravan } from './caravan'
@@ -96,7 +98,8 @@ export const populateZone = (sim: Sim, plan: ZonePlan, zone: ZoneId, owned: Iter
     // (The first visit's camp fire is the teachers', not a fire the boss's pack sits round.)
     const fire = plan.dressing?.find(d => d.kind === 'fire' && Math.hypot(d.x - p.x, d.z - p.z) < p.r && !(plan.camp && d.x === plan.camp.fire.x && d.z === plan.camp.fire.z))
     // The ambush (the stretched tutorial): nobody is spawned until the trapdoor is sprung (`ambush.ts`).
-    if (p.ambush) group.ambush = { kinds: [...p.ambush.kinds], x: p.ambush.x, z: p.ambush.z, carts: p.ambush.carts.map(q => ({ ...q })), sprung: false, ...(p.ambush.smash ? { smash: { ...p.ambush.smash, cells: [...p.ambush.smash.cells] } } : {}) }
+    if (p.ambush) group.ambush = { kinds: [...p.ambush.kinds], x: p.ambush.x, z: p.ambush.z, carts: p.ambush.carts.map(q => ({ ...q })), sprung: false, ...(p.ambush.smash ? { smash: { ...p.ambush.smash, cells: [...p.ambush.smash.cells] } } : {}), ...(p.ambush.smash2 ? { smash2: { ...p.ambush.smash2, cells: [...p.ambush.smash2.cells] } } : {}) }
+    if (p.shaman) group.shaman = armShaman(p.shaman, p)
     sim.groups.push(group)
     p.kinds.forEach((kind, k) => {
       const leader = p.finale && k === 0
@@ -136,6 +139,7 @@ export const populateZone = (sim: Sim, plan: ZonePlan, zone: ZoneId, owned: Iter
   sim.cart = cartOf(plan.cart)
   // The robbed caravan's guards on that road (#255): two dead, one dying by the first chest.
   populateFallen(sim, plan.fallen)
+  sim.exitGate = armExitGate(plan.exitGate)
   populateDig(sim, plan.dig)
   populateRoadStory(sim, plan.story)
   // The Hollows' cart run up to the King's hall: the cart waits at the foot of its tunnel.
@@ -152,7 +156,7 @@ export const populateZone = (sim: Sim, plan: ZonePlan, zone: ZoneId, owned: Iter
   // The Hollows' sections each have a trick (#EXT-2).
   layTricks(sim, plan, zone)
   // Some chests are mimics (#225).
-  rollMimics(sim, zone)
+  rollMimics(sim, zone, !!plan.camp)
   // An escort's caravan, at the start of its road (#85).
   if (plan.caravan) spawnCaravan(sim, plan.caravan.path)
   // The first level's chest thief (#Event-Analysis round 3), last: his spawn rolls the dice, and nothing laid before him changes.
@@ -412,10 +416,11 @@ export const stepDirector = (sim: Sim, plan: ZonePlan, dt: number): void => {
   stepRout(sim, dt)
   clearSideGroups(sim)
   stepAmbush(sim)
+  stepShaman(sim)
   for (const g of sim.groups) {
     if (g.cleared || counts[g.id]! > 0) continue
     // (An ambush holds until its hatch is sprung and the wolves after its raiders have landed.)
-    if (ambushHolds(g)) continue
+    if (ambushHolds(g) || shamanHolds(g)) continue
     g.cleared = true
     sim.groupsDone++
     sim.emit({ t: 'groupDone', done: sim.groupsDone, total: sim.groups.length })

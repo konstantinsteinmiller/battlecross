@@ -38,7 +38,7 @@ describe('wiki items and smithing', () => {
       expect(sourcesOf(it).length, it.id).toBeGreaterThan(0)
     }
     expect(ALL_ITEMS).toHaveLength(ITEMS.length + SMITHED.length)
-    expect(ITEMS).toHaveLength(211)
+    expect(ITEMS).toHaveLength(212)
   })
   it('states the forge summary from the data', () => {
     const s = forgeSummary(z => z)

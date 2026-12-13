@@ -59,13 +59,13 @@ const fakeFits = (): Fits => Object.fromEntries([...manifestTargets().keys()]
 describe('the manifest covers the game', () => {
   const targets = manifestTargets()
 
-  it('every item has a panel: 211 ids on twenty 4x3 sheets (105 of them, the gap-fill set, on nine of their own), the 438 forged and mythic ones on the rest, in items.ts order', () => {
+  it('every item has a panel: 212 ids on twenty 4x3 sheets (105 of them, the gap-fill set, on nine of their own), the 438 forged and mythic ones on the rest, in items.ts order', () => {
     const TABLED = ITEMS.filter(i => !CHARISMA_ITEMS.has(i.id) && !DEXTERITY_ITEMS.has(i.id) && !GAPFILL_ITEMS.has(i.id) && i.drop.src !== 'gift')
     const main = TABLED.filter(i => i.slot === 'main').map(i => i.id)
     const bySlot = (slot: string): string[] => TABLED.filter(i => i.slot === slot).map(i => i.id)
-    expect(ITEMS).toHaveLength(211)
-    // The first chest's blade (#277): a sheet of its own, so the slot sheets did not shift.
-    expect(idsOf('sheet-items-gift')).toEqual(['sunfordBlade'])
+    expect(ITEMS).toHaveLength(212)
+    // The first chest's blade (#277) and the wolves' den's hat (owner, 2026-12-12): a sheet of their own, so the slot sheets did not shift.
+    expect(idsOf('sheet-items-gift')).toEqual(['sunfordBlade', 'hedgeMagesHat'])
     // The gap-fill set (items-gap-audit.md): nine sheets, 105 panels in the audit's order, three blank.
     const fill = ITEMS.filter(i => GAPFILL_ITEMS.has(i.id)).map(i => i.id)
     expect(fill).toHaveLength(105)
@@ -295,7 +295,7 @@ describe('the manifest covers the game', () => {
     // ... and the bosses' heads and the bag lesson's arrow (#playtest-weakspots: `BOSS_HEAD_SETS`, the last +1), and the wagon
     // chase's bandit and mule (#261: `CHASE_HEAD_SETS`).
     const heads = [...BOSS_HEAD_SETS, ...CHASE_HEAD_SETS].reduce((n, s) => n + s.cells.filter(c => c).length, 0)
-    expect(seen.size).toBe(heads + 1 + 211 + SMITHED.length + 6 + AFTER_ITEMS.length + INFERNALS.length + SKILLS.length + ENDGAME_SKILLS.length + ART_CATALOGUE.portraits.length + 1 + 2 + 6 + ORNAMENTS.length + Object.keys(BAR_FRAME_REFS).length + icons + 2 + 1 + 1 + 1 + MAP.length + RUINED_TOWNS.length)
+    expect(seen.size).toBe(heads + 1 + 212 + SMITHED.length + 6 + AFTER_ITEMS.length + INFERNALS.length + SKILLS.length + ENDGAME_SKILLS.length + ART_CATALOGUE.portraits.length + 1 + 2 + 6 + ORNAMENTS.length + Object.keys(BAR_FRAME_REFS).length + icons + 2 + 1 + 1 + 1 + MAP.length + RUINED_TOWNS.length)
     // The catalogue `pnpm art:status` reports on is exactly what the sheets write.
     const catalogue = Object.entries(ART_CATALOGUE).flatMap(([kind, ids]) => ids.map(id => artTarget(kind as keyof typeof ART_CATALOGUE, id)))
     expect([...catalogue].sort()).toEqual([...seen].sort())

@@ -220,18 +220,27 @@ export interface Unit {
   champion?: boolean
   /** Stands where it was put whatever pushes it (a demon pylon): bodies walk round it. */
   rooted?: boolean
+  /** On its haunches, 0…1 (a beast's rig: the stray dog by the cage and by the camp fire). */
+  sit?: number
+  /** Looks and shoots over what is merely shut (the cart across the road, a door): only rock and walls stop him (the cart's archer). */
+  overDoors?: boolean
   /** Which look of a kind it wears (a mimic: the tier of the chest it hid in). */
   variant?: string
   /** One of the first level's goblin rush (#277, `rush.ts`): one blow fells it. */
   rush?: boolean
   /** The first level's chest thief (#Event-Analysis round 3, `thief.ts`): no fight of his own, so nothing counts him as one. */
   thief?: boolean
+  /** Falls to this many blows, whatever each deals (the first level's shaman: six; its gnomes: one; `EnemyDef.blows`). */
+  blows?: number
   /** One of the sky drake's wolves (the first level's strafe, owner's batch of 2026-12-05): it burns as its pack wakes. */
   doomed?: boolean
   /** Hands full (the siege's lever and ram): no swing, no cast, no auto-engage while it is set. */
   noFight?: boolean
   /** An NPC that moves in a crowd (the siege's storming party): it is a body like any other in the separation pass, not a fixed one. */
   crowd?: boolean
+  /** The hero walks through it (Nettle, a shadow: after her card she stands beside him, and on the first level that is often the one
+   *  gap out of the trapdoor's clearing; as a body she wedged him there, #Event-Analysis round 4). */
+  passable?: boolean
   /** Its blows never finish a foe (the Undercroft's teachers): they leave it at 1 health, and the last blow is the hero's. */
   spares?: boolean
   /** Of the Breaking's hordes (an invaded zone, the afterplay): drawn tinted red. */
@@ -315,6 +324,8 @@ export interface BossState {
 
 export interface Projectile {
   active: boolean
+  /** Flies over what is merely shut (`Unit.overDoors`). */
+  over?: boolean
   /** Visual id (the view picks the mesh / trail by it). */
   fx: string
   team: Team
@@ -487,6 +498,9 @@ export type SimEvent =
   | { t: 'pounce'; id: 'snarl' | 'leap' | 'land'; unit: number; x: number; z: number }
   /** The first level's chest thief (`thief.ts`): up with the chest, or darting away from the hero. */
   | { t: 'thief'; id: 'grab' | 'dart'; unit: number; x: number; z: number }
+  /** The first level's goblin shaman (`shaman.ts`): out of the grass, down on its feet (the hedges are up), beaten (they wither). */
+  | { t: 'dog'; id: 'come' | 'met' | 'lead' | 'sit' | 'camp'; unit: number; x: number; z: number }
+  | { t: 'shaman'; id: 'leap' | 'land' | 'down'; unit: number; x: number; z: number }
   /** The hatch starts to crack under the hero's feet: the dodge roll is the way out (`dodge` = the way, a unit vector). */
   | { t: 'trapCrack'; x: number; z: number; dx: number; dz: number }
   | { t: 'xp'; amount: number }

@@ -30,6 +30,7 @@ import { ENEMY_BY_ID, RANK_REWARD } from '../data/enemies'
 import { SOUL_RISE_LIFE, isSpirit, spawnEnemy, spawnSpirit } from './spawn'
 import { killGold, killXp, addXp, xpToNext } from '../data/progression'
 import { RUSH_REWARD } from './rush'
+import { firstXp } from './firstXp'
 import { pylonAura } from './invasion'
 import { CHAMPION_REWARD } from '../data/loot'
 import { RESTED_XP } from '../rested'
@@ -448,6 +449,9 @@ export const dealDamage = (sim: Sim, src: Unit | null, tgt: Unit, base: number, 
   // A mimic's bite: at most `MIMIC_BITE_CAP` of his health, wherever it is (it is a scare, not a wall).
   if (toHero && src && src.kind === 'mimic' && o.attack && amount > tgt.s.maxHp * MIMIC_BITE_CAP) amount = tgt.s.maxHp * MIMIC_BITE_CAP
   if (amount < 0.5 && !o.dot) amount = 0.5
+  // A foe that falls to a set number of blows (the first level's shaman and its gnomes): each blow takes that share of its health,
+  // however hard or soft it is; damage over time only nibbles (a quarter of a blow at most).
+  if (tgt.blows && tgt.team === 1) amount = o.dot || o.echo ? Math.min(amount, tgt.s.maxHp / tgt.blows / 4) : tgt.s.maxHp / tgt.blows + 0.01
   // The hard-fight ramp (#157) measures a boss's, champion's or elite's own blows.
   if (toHero && src && !o.dot && !o.echo) noteBossHit(sim, src, amount, !!o.attack)
 
@@ -701,7 +705,7 @@ export const kill = (sim: Sim, u: Unit, by: Unit | null): void => {
     const cha = h.unit.s.power.cha
     // An invaded zone pays the afterplay's multiplier (`sim.xpMul`, §2.1).
     // The chest thief (`sim/thief.ts`) pays in the chest he carried, nothing more.
-    const xp = u.rush || u.thief ? 0 : Math.round(killXp(u.level, mul, h.level) * (h.rested > 0 ? RESTED_XP : 1) * sim.xpMul)
+    const xp = u.rush || u.thief ? 0 : firstXp(sim, u, Math.round(killXp(u.level, mul, h.level) * (h.rested > 0 ? RESTED_XP : 1) * sim.xpMul))
     // The Ashen Syndicate's blessing (+5 standing, #15): more gold from every kill.
     const blessing = h.build.blessings?.includes('syndicate') ? 1 + BLESSING.syndicate.goldPct : 1
     // The difficulty setting pays on top: Easy a tenth less, Hard 30% more (`data/difficulty.ts`).

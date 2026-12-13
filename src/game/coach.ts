@@ -17,6 +17,7 @@ import { mentorCue, mentorUnit } from './coach/mentor'
 import { nudgeWorld, senseFinder, senseWorld } from './coach/world'
 import type { ClassId } from './data/skills'
 import { campPending, campTarget } from './sim/camp'
+import { exitGateSpot } from './sim/exitGate'
 import { kingCagePending, kingCageTarget } from './sim/kingCage'
 import { gateGoal } from './sim/gate'
 import { campLessonPending } from './coach/campLesson'
@@ -288,11 +289,12 @@ class Coach {
       if (to) { findWay(sim, u, to, dt); hintPath.lead = wayWorld.length > 0 }
     } else if (u.alive && sim.ended === 'victory' && !sim.leaving && campLessonPending(sim)) {
       // The teachers are out: their three cards come up by themselves (owner's batch of 2026-12-05), no walk to one of them.
-    } else if (u.alive && sim.ended === 'victory' && !sim.leaving && sim.exitLight && host.setup.kind === 'zone' && host.setup.tutorial &&
+    } else if (u.alive && sim.ended === 'victory' && !sim.leaving && (sim.exitGate || sim.exitLight) && host.setup.kind === 'zone' && host.setup.tutorial &&
       (onboard.goal?.id === 'exit' || onboard.goal?.id === 'accompany')) {
       // The first level is won and its lesson taken (owner, 2026-12-05): the chevrons lead to the way out's light, as the chip says.
-      const e = sim.exitLight
-      if (Math.hypot(e.x - u.x, e.z - u.z) > EXIT_NEAR) { findWay(sim, u, { id: -9, x: e.x, z: e.z }, dt); hintPath.lead = wayWorld.length > 0 }
+      // (Through the gate in the room's north rim where the level has one, owner 2026-12-12; else to the light.)
+      const e = sim.exitGate ? exitGateSpot(sim.exitGate) : sim.exitLight!
+      if (Math.hypot(e.x - u.x, e.z - u.z) > (sim.exitGate ? 0.6 : EXIT_NEAR)) { findWay(sim, u, { id: -9, x: e.x, z: e.z }, dt); hintPath.lead = wayWorld.length > 0 }
     } else if (u.alive && sim.under && !sim.ended) {
       // The Undercroft's way (#251): chevrons lead on through the dark, so nobody is left alone in it (the train, the chests, the arena's door).
       const to = underTarget(sim)

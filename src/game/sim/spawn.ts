@@ -61,6 +61,7 @@ export const spawnEnemy = (sim: Sim, kind: string, x: number, z: number, group =
   if (def.script) u.boss = newBossState(def.script)
   // A helper that burns out (the whistle's gnomes, #136): its time is its `life`.
   if (def.fleeting) u.life = def.fleeting.life
+  if (def.blows) u.blows = def.blows
   // Called in by something already fighting: it joins the fight at once.
   if (owner) {
     u.awake = true

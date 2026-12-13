@@ -318,6 +318,8 @@ export default {
   level: {
     exitTitle: "Lasciare la zona?",
     exitLead: "La luce ti porta via da qui.",
+    exitCage: "I maestri sono ancora chiusi nella gabbia. Andare via lo stesso?",
+    exitLesson: "La tua lezione gratuita ti aspetta ancora. Andare via lo stesso?",
     mentorLead: "{name} ti insegna {skill}",
     mentorTake: "Prendilo",
     mentorTakeSkill: "Prendi {skill}",
@@ -384,6 +386,7 @@ export default {
     gateKey: 'Una chiave d’argento! Deve aprire il cancello.',
     kingKey: "La chiave d’oro del Re dei goblin! Apre la gabbia dei suoi prigionieri.",
     bladeUp: "{item}: +{n} danni!",
+    hatUp: "{item}: +{n} mana!",
     virtualDex: "I tuoi {n} punti non spesi combattono come Destrezza finché il Re non cade. Spendili quando vuoi.",
     kingCageLocked: "Chiusa. La chiave ce l’ha il Re dei goblin.",
     ore: 'Estratto: {n} × {ore}',
@@ -481,7 +484,7 @@ export default {
       style: {
         aegis: 'Reggere e rispondere ai colpi',
         pyro: 'Bruciare tutto ciò che è a tiro',
-        soulwarden: 'Combattere con i caduti',
+        beastcaller: 'Combattere al fianco delle tue bestie',
         ironmonk: 'Colpire a mani nude'
       }
     }
@@ -499,7 +502,7 @@ export default {
   wanted: { title: "Ricercato" },
   tricks: { pot: "Il pentolone del cuoco cura il branco. Zittisci prima il cuoco!", lever: "Una leva! Tirala per far rotolare i massi sul branco.", gallery: "Frombolieri sull’impalcatura, fuori portata! Taglia la corda del palo per farli cadere." },
   under: {
-    'here': "È qui!", place: "La Cripta", hop: "Salta", hopStop: "Un barile davanti! Saltalo!", jump: "Salta", dynamite: "Dinamite sui binari! Salta!", goal: { corridor: "Segui il tunnel e accendi i bracieri.", ride: "Sali sul vagone di testa e premi Sali!", cart: "Tieniti forte! Inclinati a sinistra o a destra per scegliere il binario al prossimo scambio e salta botti e buchi.", stash: "Il nascondiglio dei contrabbandieri.", thieves: "Ladri! Rivogliono il loro nascondiglio. Respingili!", warden: "La talpa trivella! Schiva le sue trivelle, evita la gabbia di pietra e colpisci quando riemerge.", done: "La via d'uscita è aperta." }, ride: "Sali", toast: { drop: "Il pavimento della gabbia cede: una seconda botola!", purse: "La borsa dei contrabbandieri: +{gold} oro", out: "Il tunnel esce sotto la fucina di Sunford." } },
+    'here': "È qui!", place: "La Cripta", hop: "Salta", hopStop: "Un barile davanti! Saltalo!", jump: "Salta", dynamite: "Dinamite sui binari! Salta!", goal: { corridor: "Segui il tunnel e accendi i bracieri.", ride: "Sali sul vagone di testa e premi Sali!", cart: "Tieniti forte! Inclinati a sinistra o a destra per scegliere il binario al prossimo scambio e salta botti e buchi.", stash: "Apri i forzieri dei contrabbandieri ({n}/3).", stashDone: "Il nascondiglio è tuo. Segui il tunnel più a fondo.", thieves: "Ladri! Rivogliono il loro nascondiglio. Respingili!", warden: "La talpa trivella! Schiva le sue trivelle, evita la gabbia di pietra e colpisci quando riemerge.", done: "La via d'uscita è aperta." }, ride: "Sali", toast: { drop: "Il pavimento della gabbia cede: una seconda botola!", purse: "La borsa dei contrabbandieri: +{gold} oro", out: "Il tunnel esce sotto la fucina di Sunford." } },
   tusker: { hint: "Attira la carica di Tusker contro un pilastro marcio!", crash: "Il soffitto crolla sul Re!", throne: "Il trono del Re dei goblin: un sedile di carro rubato su un mucchio d’oro rubato, coronato dal teschio della nonna di Tusker.", throneRuin: "Schegge e monete: è tutto ciò che resta del trono del Re dei goblin." },
   chase: {
     title: "Banditi sulla strada!",
@@ -3258,6 +3261,7 @@ export default {
     rustedShortsword: {
       name: 'Spada corta arrugginita'
     },
+    hedgeMagesHat: { name: "Cappello dello stregone di siepe" },
     sunfordBlade: {
       name: "Lama di Sunford"
     },
@@ -6461,12 +6465,11 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Predoni… a nord…" } },
       woodsTrader: { hopOn: { 1: "Banditi, salta su!" }, thanks: { 1: "Mi hai salvato la vita, il carro e il mulo! Tieni, è tutto quello che ho con me." } },
-      hero: { follow: { 1: "Seguitemi, se volete vendetta!" }, bags: { 1: "Dovrei controllare le borse. Forse c'è qualcosa di meglio da equipaggiare." }, cage: { 1: 'Qualcuno sta gridando aiuto?' }, hunt: { 1: 'Qualcun altro sta dando la caccia a quella bestia.' }, levelUp: { 1: 'Sono diventato più forte!' }, king: { 1: "Il Re dei Goblin deve nascondersi qui da qualche parte!" }, gnomes: { 1: "Gnomi in catene? Forse posso liberarne qualcuno." }, introLeave: { 1: "Lasciami in pace!" }, introHit: { 1: "Aaargh!" } },
+      hero: { follow: { 1: "Seguitemi, se volete vendetta!" }, bags: { 1: "Dovrei controllare le borse. Forse c'è qualcosa di meglio da equipaggiare." }, cage: { 1: 'Qualcuno sta gridando aiuto?' }, dog: { 1: "E tu da dove arrivi?" }, hunt: { 1: 'Qualcun altro sta dando la caccia a quella bestia.' }, levelUp: { 1: 'Sono diventato più forte!' }, king: { 1: "Il Re dei Goblin deve nascondersi qui da qualche parte!" }, gnomes: { 1: "Gnomi in catene? Forse posso liberarne qualcuno." }, introLeave: { 1: "Lasciami in pace!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Aiuto, c’è qualcuno?' }, clean: { 1: "Nemmeno un graffio! Sbruffone." }, tally: { 1: "Tacche di conteggio. Contavano le carovane." }, crown: { 1: "Una corona! Quindi i banditi obbediscono al Re dei Goblin." } },
-      sbMasterSoulwarden: { help: { 1: 'Siamo stati rapiti!' }, hit: { 1: "Ahi! Attento ai barili!" }, trapdoor: { 1: "Una botola sotto un carro. Ecco come ci hanno presi." } },
       sbMasterIronmonk: { help: { 1: 'Mostri! Aiuto!' }, cart: { 1: "Tieniti forte!" }, hoard: { 1: "Tutto ciò che rubano finisce quaggiù." } },
       sbMasterAether: { fight: { 1: 'Affrontami, Incubo!' } },
-      sbMasterBeastcaller: { introHelp: { 1: "Non temere, contadino, sconfiggerò questo mostro!" }, introSure: { 1: "Stanne certo!" } },
+      sbMasterBeastcaller: { introHelp: { 1: "Non temere, contadino, sconfiggerò questo mostro!" }, introSure: { 1: "Stanne certo!" }, help: { 1: 'Siamo stati rapiti!' }, hit: { 1: "Ahi! Attento ai barili!" }, trapdoor: { 1: "Una botola sotto un carro. Ecco come ci hanno presi." } },
       sphinx: {
         intro: { '1': "Rispondimi, piccolo, o sarai sepolto nella mia sabbia." },
         riddle: { '1': "Un indovinello, allora. Calpesta dove ti mostro, in quell'ordine." },
@@ -7807,6 +7810,7 @@ export default {
     goblinOverseer: 'Sorvegliante goblin',
     goblinSlinger: 'Goblin fromboliere',
     goblinShaman: "Sciamano goblin",
+    grassShaman: "Sciamano goblin",
     bombGoblin: "Goblin bomba",
     shieldBrute: "Bruto scudato",
     boreMole: "Talpa trivella",
@@ -7820,6 +7824,7 @@ export default {
     wolfPup: "Cucciolo di lupo",
     banditChief: 'Capo dei banditi',
     gnome: 'Gnomo',
+    shamanGnome: 'Gnomo',
     goblinKing: 'Il Re Goblin',
     treant: 'Treant',
     spider: 'Ragno gigante',

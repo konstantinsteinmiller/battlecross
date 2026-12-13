@@ -402,15 +402,16 @@ const sbMasterLightbringer = conversation('sbMasterLightbringer', {
 const sbMasterBeastcaller = conversation('sbMasterBeastcaller', {
   name: 'npc.sbMasterBeastcaller.name', look: 'sbMasterBeastcaller', mood: 'gruff',
   greet: [
-    { id: 'hello', when: { met: false }, lines: 'nn' },
+    // (Freed from the first level's cage, he knows the hero: `sim/camp.ts` CAMP_CAGE_FLAGS.)
+    { id: 'hello', when: { met: false, not: ['foundBeastcaller'] }, lines: 'nn' },
     { id: 'open', when: { flags: ['foundBeastcaller'] }, mood: 'warm' },
     { id: 'again' }
   ],
   topics: [
     train({ when: { flags: ['foundBeastcaller'] } }),
     // The test (#86): asked, waited on, handed in.
-    { id: 'favor', lines: 'nnn', when: { errand: { beastcallerTest: 'none' } }, fx: [{ t: 'errand', id: 'beastcallerTest', act: 'start' }] },
-    { id: 'waiting', once: false, when: { errand: { beastcallerTest: 'active' } } },
+    { id: 'favor', lines: 'nnn', when: { errand: { beastcallerTest: 'none' }, not: ['foundBeastcaller'] }, fx: [{ t: 'errand', id: 'beastcallerTest', act: 'start' }] },
+    { id: 'waiting', once: false, when: { errand: { beastcallerTest: 'active' }, not: ['foundBeastcaller'] } },
     { id: 'favorDone', lines: 'nn', when: { errand: { beastcallerTest: 'ready' } }, fx: [{ t: 'errand', id: 'beastcallerTest', act: 'complete' }], mood: 'warm' },
     { id: 'class', lines: 'nn', when: { flags: ['foundBeastcaller'] } },
     { ...ready('beastcaller'), when: { flags: ['foundBeastcaller'] } },

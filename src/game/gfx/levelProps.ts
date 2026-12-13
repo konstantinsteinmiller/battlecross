@@ -22,6 +22,8 @@ import type { Vfx } from './vfx'
 import { DummyProp } from './dummyProp'
 import { DEMO_DUMMY_KIND } from '../coach/dummy'
 import { PylonProps } from './pylonProp'
+import { HedgeProps } from './hedgeProp'
+import { ExitGateProp } from './exitGateProp'
 import { RoadProps } from './roadProps'
 import { SCAR_R } from '../sim/invasion'
 import { mapPieceGeometry, plantGeometry } from './plants'
@@ -505,6 +507,10 @@ export class LevelProps {
   private demoDummy: DummyProp | null = null
   /** An invaded zone's demon pylons (`pylonProp.ts`). */
   private pylons: PylonProps | null = null
+  /** The thorn hedges of the shaman's room (`hedgeProp.ts`). */
+  private hedges: HedgeProps | null = null
+  /** The gate of the way out in the north rim of the boss's room (`exitGateProp.ts`). */
+  private exitGate: ExitGateProp | null = null
   /** Herbs in the wild (#88): a sway, a glint now and then, a pop when picked. */
   private herbs: HerbView[] = []
   private ores: OreView[] = []
@@ -512,8 +518,8 @@ export class LevelProps {
   private mists: Array<{ mesh: Mesh; spin: number; ph: number }> = []
   /** The ambush's trapdoor (the stretched tutorial level, `sim/ambush.ts`): two leaves over a pit; `t` runs from the moment it is sprung (-1: shut). */
   private trap: { leaves: Array<{ g: Group; dir: number }>; t: number; x: number; z: number; spikes: Group; walls: Group; crack: number; dust: number; cover: Group } | null = null
-  /** The ambush's cart on the left: whole until the hatch gives way, then it breaks into small pieces that fly apart and lie low (`buildCart`). */
-  private cart: { whole: Group; group: Group; bits: Array<{ m: Group; from: [number, number, number]; to: [number, number, number]; spin: number; rest: number }>; t: number; x: number; z: number } | null = null
+  /** The ambush's carts on either side of the hatch: whole until it gives way, then each breaks into small pieces that fly apart and lie low (`buildCart`). */
+  private carts: Array<{ whole: Group; group: Group; bits: Array<{ m: Group; from: [number, number, number]; to: [number, number, number]; spin: number; rest: number }>; t: number; x: number; z: number }> = []
   /** A cage's key lying in the place (#100). */
   private key: KeyView | null = null
   /** The first visit's silver key for the palisade gate (`sim/gate.ts`). */
@@ -578,10 +584,11 @@ export class LevelProps {
     // The place's set pieces (#120): beds and fires, mills, columns, timbers…
     if (plan.dressing?.length) {
       const pal = piecePalette(this.theme.ground[1], this.theme.rim)
-      const smash = plan.packs.find(q => q.ambush)?.ambush?.smash
+      const amb = plan.packs.find(q => q.ambush)?.ambush
+      const smashes = [amb?.smash, amb?.smash2].filter((q): q is NonNullable<typeof q> => !!q)
       for (const { d, g } of piecesOf(plan, pal, walk)) {
         const y = d.kind === 'wagon' ? wagonBase(d.x, d.z, d.a, groundAt) : groundAt(d.x, d.z)
-        if (smash && d.kind === 'wagon' && d.x === smash.x && d.z === smash.z) { this.buildCart(d, g.lit, y, plan.seed); continue }
+        if (d.kind === 'wagon' && smashes.some(q => d.x === q.x && d.z === q.z)) { this.buildCart(d, g.lit, y, plan.seed + this.carts.length * 97); continue }
         const l0 = lit.length
         const g0 = glow.length
         for (const x of g.lit) lit.push(xform(x, [d.x, y, d.z], [0, d.a, 0]))
@@ -642,6 +649,14 @@ export class LevelProps {
     if (plan.pylons?.length) {
       this.pylons = new PylonProps(this.sim, this.vfx)
       if (!this.pylons.build(scene)) this.pylons = null
+    }
+    if (plan.exitGate && this.sim.exitGate) {
+      this.exitGate = new ExitGateProp(this.sim, this.vfx, this.theme, this.low)
+      this.exitGate.build(scene, plan.exitGate, plan.seed)
+    }
+    if (this.sim.groups.some(g => !!g.shaman)) {
+      this.hedges = new HedgeProps(this.sim, this.vfx, x => this.pan(x))
+      if (!this.hedges.build(scene, plan.seed)) this.hedges = null
     }
   }
 
@@ -1458,7 +1473,7 @@ export class LevelProps {
     add(merge([P(rbox(1.0, 0.04, 0.8, 0.3, 4, 2), '#d8ccae', [0, 0, 0])]), 0.04)
     const group = new Group()
     group.visible = false
-    const bits: NonNullable<LevelProps['cart']>['bits'] = []
+    const bits: LevelProps['carts'][number]['bits'] = []
     specs.forEach((sp, i) => {
       const m = new Group()
       const mesh = new Mesh(sp.g, celVC())
@@ -1476,8 +1491,9 @@ export class LevelProps {
       m.rotation.y = rng() * Math.PI * 2
     })
     this.root.add(group)
-    this.cart = { whole, group, bits, t: this.sim.groups.some(g => g.ambush?.sprung) ? 1 : -1, x: d.x, z: d.z }
-    if (this.cart.t >= 1) { whole.visible = false; group.visible = true; for (const b of bits) { b.m.position.set(b.to[0], b.to[1], b.to[2]) } }
+    const cart = { whole, group, bits, t: this.sim.groups.some(g => g.ambush?.sprung) ? 1 : -1, x: d.x, z: d.z }
+    this.carts.push(cart)
+    if (cart.t >= 1) { whole.visible = false; group.visible = true; for (const b of bits) { b.m.position.set(b.to[0], b.to[1], b.to[2]) } }
   }
 
 
@@ -2030,12 +2046,13 @@ export class LevelProps {
       case 'trapSprung': {
         // The hatch gives way under the hero: dust and planks, a rumble, and the raiders jump out.
         if (this.trap) { this.trap.t = 0; this.trap.crack = -1 }
-        if (this.cart && this.cart.t < 0) {
-          this.cart.t = 0
-          this.cart.whole.visible = false
-          this.cart.group.visible = true
-          this.vfx.ring(this.cart.x, this.cart.z, 0.3, 3.2, '#cdb48a', 0.5)
-          this.vfx.particles.riseRing(this.cart.x, 0.2, this.cart.z, '#bda27a', 1.6, this.low ? 8 : 18)
+        for (const ct of this.carts) {
+          if (ct.t >= 0) continue
+          ct.t = 0
+          ct.whole.visible = false
+          ct.group.visible = true
+          this.vfx.ring(ct.x, ct.z, 0.3, 3.2, '#cdb48a', 0.5)
+          this.vfx.particles.riseRing(ct.x, 0.2, ct.z, '#bda27a', 1.6, this.low ? 6 : 12)
         }
         this.vfx.ring(e.x, e.z, 0.4, 4.5, '#cdb48a', 0.6)
         this.vfx.ring(e.x, e.z, 0.2, 2.5, '#8a6a46', 0.45)
@@ -2254,6 +2271,8 @@ export class LevelProps {
     this.dummy?.update(dt)
     this.demoDummy?.update(dt)
     this.pylons?.update(dt)
+    this.hedges?.update(dt)
+    this.exitGate?.update(dt)
     if (this.water) this.water.uniforms.uTime!.value = this.time * (this.water.userData.flow as number)
     // Mist turns slowly where it lies, and thins and thickens.
     for (const m of this.mists) {
@@ -2448,9 +2467,9 @@ export class LevelProps {
       this.setTrap(TRAP_HOLD_OPEN + (1 - TRAP_HOLD_OPEN) * f)
       if (u >= 1) tp.t = 2
     }
-    // The cart's pieces fly apart and settle.
-    const ct = this.cart
-    if (ct && ct.t >= 0 && ct.t < 1) {
+    // The carts' pieces fly apart and settle.
+    for (const ct of this.carts) {
+      if (ct.t < 0 || ct.t >= 1) continue
       ct.t = Math.min(1, ct.t + dt / 0.55)
       const e = 1 - (1 - ct.t) * (1 - ct.t)
       for (const b of ct.bits) {
@@ -2587,6 +2606,10 @@ export class LevelProps {
     this.road = null
     this.pylons?.dispose()
     this.pylons = null
+    this.hedges?.dispose()
+    this.hedges = null
+    this.exitGate?.dispose()
+    this.exitGate = null
     for (const g of this.owned) g.dispose()
     for (const m of this.mats) m.dispose()
     for (const d of this.doors) { d.mesh.dispose(); d.line.dispose() }

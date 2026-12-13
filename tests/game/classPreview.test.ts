@@ -44,7 +44,7 @@ describe('the first build choice (D1)', () => {
     // Four in the cage, three of them teach (the knight's first skill is the hero's already: he steps aside, the monk takes his place on the cards).
     const { CAMP_LESSONS } = await import('@/game/sim/camp')
     expect(CAMP_TEACHERS).toHaveLength(4)
-    expect(CAMP_LESSONS.map(t => t.cls)).toEqual(['pyro', 'soulwarden', 'ironmonk'])
+    expect(CAMP_LESSONS.map(t => t.cls)).toEqual(['pyro', 'beastcaller', 'ironmonk'])
     const open = CAMP_LESSONS.filter(t => skillsOf(t.cls).some(q => { const b = p.learnBlock(q.id); return b === '' || b === 'gold' }))
     expect(open).toHaveLength(3)
   })

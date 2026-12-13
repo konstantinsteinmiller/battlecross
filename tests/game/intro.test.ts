@@ -320,7 +320,7 @@ describe('the waking after the film', () => {
   it('lays the hero on the opening level\'s ground and lets him get up before any order is his', () => {
     const zone = read('game/modes/zoneMode.ts')
     expect(read('game/intro/runner.ts')).toContain('introWake.pending = true')
-    expect(zone).toContain('if (first && this.wakeT < 0) this.handleInput()')
+    expect(zone).toContain('if (first && this.wakeT < 0 && !this.dodgeStop) this.handleInput()')
     expect(zone).toContain("applyStatus(this.sim, u, 'knockdown', 1e9")
     expect(zone).toContain("removeStatus(u, 'knockdown')")
   })

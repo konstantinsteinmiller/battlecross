@@ -277,6 +277,8 @@ export default {
   'level': {
     'exitTitle': "Leave the area?",
     'exitLead': "The light takes you out of here.",
+    'exitCage': "The teachers are still locked in their cage. Leave anyway?",
+    'exitLesson': "Your free lesson is still waiting. Leave anyway?",
     'mentorLead': "{name} teaches you {skill}",
     'mentorTake': "Take it",
     'mentorTakeSkill': "Take {skill}",
@@ -345,6 +347,7 @@ export default {
     'gateKey': 'A silver key! It must open the gate.',
     'kingKey': "The Goblin King's golden key! It opens his prisoners' cage.",
     'bladeUp': "{item}: +{n} damage!",
+    'hatUp': "{item}: +{n} mana!",
     'virtualDex': "Your {n} unspent points fight as Dexterity until the King falls. Spend them any time.",
     'kingCageLocked': "Locked. The Goblin King carries its key.",
     'cageLocked': 'Locked. The key must be somewhere in this place.',
@@ -446,7 +449,7 @@ export default {
       'style': {
         'aegis': 'Stand firm and hit back',
         'pyro': 'Burn everything in reach',
-        'soulwarden': 'Fight with the fallen',
+        'beastcaller': 'Fight beside your beasts',
         'ironmonk': 'Strike with bare hands'
       }
     }
@@ -464,7 +467,7 @@ export default {
   'wanted': { 'title': "Wanted" },
   'tricks': { 'pot': "The cook's stew pot mends the pack. Silence the cook first!", 'lever': "A lever! Pull it to roll the boulders onto the pack.", 'gallery': "Slingers on the scaffold, out of reach! Cut its rope post to bring them down." },
   'under': {
-    'here': "It's here!", 'place': "The Undercroft", 'hop': "Hop", 'hopStop': "A barrel ahead! Hop over it!", 'jump': "Jump", 'dynamite': "Dynamite on the rails! Jump!", 'goal': { 'corridor': "Follow the tunnel and light the braziers.", 'ride': "Climb into the front cart and press Ride!", 'cart': "Hold on! Lean left or right to pick a track at the next switch, and hop over barrels and gaps.", 'stash': "The smugglers' stash.", 'thieves': "Thieves! They want their stash back. Fight them off!", 'warden': "The Bore Mole! Dodge its drills, stay out of the stone cage, and strike when it comes up.", 'done': "The way out is open." }, 'ride': "Ride", 'toast': { 'drop': "The cage's floor gives way: a second trapdoor!", 'purse': "The smugglers' purse: +{gold} gold", 'out': "The tunnel comes out under the smithy in Sunford." } },
+    'here': "It's here!", 'place': "The Undercroft", 'hop': "Hop", 'hopStop': "A barrel ahead! Hop over it!", 'jump': "Jump", 'dynamite': "Dynamite on the rails! Jump!", 'goal': { 'corridor': "Follow the tunnel and light the braziers.", 'ride': "Climb into the front cart and press Ride!", 'cart': "Hold on! Lean left or right to pick a track at the next switch, and hop over barrels and gaps.", 'stash': "Open the smugglers' chests ({n}/3).", 'stashDone': "The stash is yours. Follow the tunnel deeper in.", 'thieves': "Thieves! They want their stash back. Fight them off!", 'warden': "The Bore Mole! Dodge its drills, stay out of the stone cage, and strike when it comes up.", 'done': "The way out is open." }, 'ride': "Ride", 'toast': { 'drop': "The cage's floor gives way: a second trapdoor!", 'purse': "The smugglers' purse: +{gold} gold", 'out': "The tunnel comes out under the smithy in Sunford." } },
   'tusker': { 'hint': "Lure Tusker's charge into a rotten pillar!", 'crash': "The roof falls on the King!", 'throne': "The Goblin King's throne: a stolen wagon seat on a heap of stolen gold, crowned with the skull of Tusker's grandmother.", 'throneRuin': "Splinters and coins: all that is left of the Goblin King's throne." },
   'chase': {
     'title': "Bandits on the Road!",
@@ -1674,6 +1677,7 @@ export default {
     'smithMasterAdamantGreaves': { 'name': 'Masterwork Adamant Greaves' },
     'smithMasterAetheriteGreaves': { 'name': 'Masterwork Aetherite Greaves' },
     'rustedShortsword': { 'name': 'Rusted Shortsword' },
+    'hedgeMagesHat': { 'name': "Hedge Mage's Hat" },
     'sunfordBlade': { 'name': "Sunford Blade" },
     'apprenticeStaff': { 'name': 'Apprentice Staff' },
     'scoutsHandgun': { 'name': 'Scout\'s Handgun' },
@@ -3949,12 +3953,11 @@ export default {
     'bark': {
       'caravanGuard': { 'raiders': { '1': "Raiders… north…" } },
       'woodsTrader': { 'hopOn': { '1': "Bandits, hop on!" }, 'thanks': { '1': "You saved my life, my wagon and my mule! Here, it's all I have on me." } },
-      'hero': { 'follow': { '1': "Follow me, if you want revenge!" }, 'bags': { '1': "I should check my bags. Maybe there is something better to equip." }, 'cage': { '1': 'Is there somebody screaming for help?' }, 'hunt': { '1': 'Someone else is hunting that beast.' }, 'levelUp': { '1': 'I got stronger!' }, 'king': { '1': "The Goblin King must be hiding here somewhere!" }, 'gnomes': { '1': "Gnomes in chains? Maybe I can set some of them free." }, 'introLeave': { '1': "Leave me alone!" }, 'introHit': { '1': "Aarghh!" } },
+      'hero': { 'follow': { '1': "Follow me, if you want revenge!" }, 'bags': { '1': "I should check my bags. Maybe there is something better to equip." }, 'cage': { '1': 'Is there somebody screaming for help?' }, 'dog': { '1': "Where do you come from?" }, 'hunt': { '1': 'Someone else is hunting that beast.' }, 'levelUp': { '1': 'I got stronger!' }, 'king': { '1': "The Goblin King must be hiding here somewhere!" }, 'gnomes': { '1': "Gnomes in chains? Maybe I can set some of them free." }, 'introLeave': { '1': "Leave me alone!" }, 'introHit': { '1': "Aarghh!" } },
       'trainerPyro': { 'help': { '1': 'Help! Anybody!' }, 'clean': { '1': "Not a scratch! Show-off." }, 'tally': { '1': "Tally marks. They've been counting caravans." }, 'crown': { '1': "A crown! So the bandits answer to the Goblin King." } },
-      'sbMasterSoulwarden': { 'help': { '1': 'We were kidnapped!' }, 'hit': { '1': "Ouch! Watch the barrels!" }, 'trapdoor': { '1': "A trapdoor under a wagon. So that's how they caught us." } },
       'sbMasterIronmonk': { 'help': { '1': 'Monsters! Help!' }, 'cart': { '1': "Hold on tight!" }, 'hoard': { '1': "Everything they steal ends up down here." } },
       'sbMasterAether': { 'fight': { '1': 'Fight me, Nightmare!' } },
-      'sbMasterBeastcaller': { 'introHelp': { '1': "Don't worry, peasant, I will defeat this monster!" }, 'introSure': { '1': "Be rest assured!" } },
+      'sbMasterBeastcaller': { 'introHelp': { '1': "Don't worry, peasant, I will defeat this monster!" }, 'introSure': { '1': "Be rest assured!" }, 'help': { '1': 'We were kidnapped!' }, 'hit': { '1': "Ouch! Watch the barrels!" }, 'trapdoor': { '1': "A trapdoor under a wagon. So that's how they caught us." } },
       sphinx: {
         intro: { '1': "Answer me, little one, or be buried in my sand." },
         riddle: { '1': "A riddle, then. Step where I show you, in that order." },
@@ -4182,6 +4185,7 @@ export default {
     'goblinOverseer': 'Goblin Overseer',
     'goblinSlinger': 'Goblin Slinger',
     'goblinShaman': "Goblin Shaman",
+    'grassShaman': "Goblin Shaman",
     'bombGoblin': "Bomb Goblin",
     'shieldBrute': "Shield Brute",
     'boreMole': "Bore Mole",
@@ -4195,6 +4199,7 @@ export default {
     'wolfPup': "Wolf Pup",
     'banditChief': 'Bandit Chief',
     'gnome': 'Gnome',
+    'shamanGnome': 'Gnome',
     'goblinKing': 'The Goblin King',
     'treant': 'Treant',
     'spider': 'Giant Spider',

@@ -1131,7 +1131,7 @@ The guide to reading the rows is `docs/poki-play-stats.md`.
   - a clawed thing scratched out in red;
   - a crown over coins, with an arrow pointing west.
 
-  One teacher reads each picture aloud: Ember Wren, Warden Odalys, Master Oru, Ser Aldric, then Ember Wren again. A line is read 1.1 s after the brazier catches, but only once nobody has spoken for 3.5 s. It is dropped if the hero has moved on for 7 s or left the corridor. Each line is read once.
+  One teacher reads each picture aloud: Ember Wren, Old Rowan Thistlefoot (the beast caller; Warden Odalys until 2026-12-12), Master Oru, Ser Aldric, then Ember Wren again. A line is read 1.1 s after the brazier catches, but only once nobody has spoken for 3.5 s. It is dropped if the hero has moved on for 7 s or left the corridor. Each line is read once.
 - **The smith's mark (5).**
   - An anvil brand is burnt into three crates against the stash walls. The crates block their cells.
   - A winch, rope and drum stand at the arena's exit.
@@ -1349,7 +1349,151 @@ Still open:
 
 - **F. The dodge freeze.** One line and the lit button in the freeze (no speech bubble, no movement hint), or slow motion instead of a
   full stop?
-- **G. The hero pick (39 of 508 leave at it).** Start as the boy and offer the girl later, or a pick that chooses itself after 6 s?
+
+## #Event-Analysis round 4: open questions (report: reports/event-analysis-report-4.html, the two 0.14.2 fit tests)
+
+0.14.2 averaged 5:06 and 4:06 (pooled 4:36; 0.14.0: 5:24, inside the noise). Per new player the same share beats the raiders and
+about the same the Chief; they only get there 10–20 s sooner, so the median fell (2:01 → 1:50 / 1:40). Nettle's one-tap card
+(78 % → 96 % take it) and the Hollows ease (40 % → 56 % of entrants win, Woods reached 4.1 % → 6.5 %) clearly worked. Ranked by worth:
+
+- **A. The camp's three cards as one tap each (+0:22).** 22 % close the cards without a skill, as Nettle's card did before it became
+  one tap. Three big "Learn <skill>" buttons, no costs, stats or close; the camp and the walk to the way out stay (not round 3's B).
+- **B. The Hollows, softer on each retry (+0:29).** 44 % of entrants still don't win. Each defeat by a Hollows boss takes another
+  10 % off that boss's health and damage, down to half, until it is beaten; the defeat screen says so.
+- **C. The first level's middle: BUILT 2026-12-10** (the owner's pick). Rows for the next test and a timed playthrough; see below.
+- **E. The dodge lesson in slow motion: BUILT 2026-12-10** (the owner's pick; the idle walk stays). See below.
+
+Don't shorten the first level further to keep players: it only shortens the sessions.
+
+## The first level after the owner's notes of 2026-12-12 (0.14.x did not hold players): what was built, defaults chosen, change freely
+
+The order now: start room (dead soldier, dummy, chest north-west of it, the dying guard north of that) → the dog → the corridor and
+the cage pan → the two goblins, the ore and the rune plates on the right → Nettle in the corridor → the shaman's room → the trapdoor →
+the cart and its archer → the wolves' den and its golden chest → the key's four, the palisade, the Chief, the cage → the gate out.
+Gone: the opening shot on the cage, the goblin rush and its lightbox, the chest thief, the idle walk, the mounds under the road, the
+tree the drake set alight at 0:08 (its shadow still glides over there, and again as the raiders come out).
+
+- **The cage pan can come before two seconds are up.** You asked for it 2 s after the hero walks into the corridor north. The
+  corridor is about 8 m and the goblins see him at 5.5 m, so a hero who runs is in the fight after about one second. *Default:* from
+  the moment the dog is met the two goblins do not look up until the pan is over, and the cries begin 2 s after he enters the
+  corridor or as soon as he is within 8 m of a goblin, whichever is first. Alternative: a longer corridor (one more room step).
+- **A hero who never stops for the dying guard** is among the goblins before the dog reaches him: he meets the dog after that fight
+  and the pan follows it. Alternative: hold him for the guard's four seconds (a stop; the fit tests punish stops).
+- **The dog.** A brown wolf's body at three quarters of its size, in from 10.5 m up the road. It never fights, nothing targets it,
+  the hero walks through it, and left 15 m behind it is simply back at his heel. Past the palisade it runs to the cage and sits.
+  **It stays in the first level (your answer of 2026-12-12):** 0.9 s after the cage opens it runs to the camp fire behind the
+  teachers and sits on its haunches at the place round the fire farthest from theirs, until the hero leaves. *Defaults:* that
+  place (2.2 m from the fire), a soft bark as it sets off, its eyes on the hero while he is within 7 m, else on the flames.
+- **The shaman** (`grassShaman`): six blows whatever they deal (a damage-over-time tick is a quarter of a blow at most), fireballs
+  from 8 m every 2.3 s at 0.42 of a goblin-level hit, two gnomes 1.6 s in and again every 13 s (two at a time, one blow each, no
+  reward). It jumps out when the hero is within 3.6 m of its grass or 45 % up the room. Its bar toast says "Goblin Shaman".
+- **The thorn hedges** shut both corridors a quarter second after the jump and wither with the shaman. Anybody standing in one as
+  it grows is set on the room's side; the dog left outside is put back at the hero's heel.
+- **The two level-ups** (`sim/firstXp.ts`). Kills still pay by the formula, scaled so that the road adds up; the second raider tops
+  the bar up to level 2 and the last of the Chief's crew to level 3, and no kill before either fills it. The rune plates' fifth of a
+  bar never fills it either. A hero who left a pack or the archer standing ends at level 2. The later siege's "then makes it 3" no
+  longer applies.
+- **The archer** (your note of 2026-12-12: he attacks from afar). He stands rooted 2.9 m behind the cart, sees the hero as soon as
+  the hero is within 8 m of the cart (about when it comes onto a desktop screen) and looses over it, as far as 12.5 m. His arrows
+  fly straight at where the hero stood (a walking hero is seldom hit; about 6 damage each at level 2) and only rock stops them.
+  Pushing the cart aside is how the hero gets at him. He counts for level 3. Alternatives: harder arrows, or a second archer.
+- **No mimic on the first level** (a bug the timed run found: the den's golden chest was the visit's mimic on the first-visit seed).
+  Its rune chest and the hat's chest are always what they look like.
+- **The training run opens the two gift chests** (the blade, the hat), as players do; the coach's WASD / click hint is hidden
+  while a film shot plays (it hung in the middle of the cage pan).
+- **The den's hat**, "Hedge Mage's Hat": uncommon, level 1, +8 INT, +4 END, +20 mana, a gift (never in a drop table), put on at once
+  on the first level with a "+n mana" toast. **Its icon is painted** (2026-12-12, one generation on the gift sheet: a moss-green
+  pointed hat with a bent tip, a leather band and a green leaf); the Sunford Blade, which shared that sheet and had never been
+  painted, got its painting in the same pass (a steel blade with a green glowing fuller and a sun pommel). Worn, both take their
+  colours from their icons like every painted item (the hat is green on the hero's head now, it was the rig's purple). I added
+  only their two lines to `itemPalette.ts`: running `tools/item-palette.mjs` over everything would re-derive 634 existing
+  entries with slightly different values (some swap main and accent), which would recolour worn gear across the game.
+- **Exit gates.** A way two cells wide and one or two deep into the rim above the boss's room, the gate at its mouth: two big trees
+  (plains, woods, farms), a timbered adit (caves, mines), a stone arch (temple, citadel, fortress), two standing stones (ash, snow,
+  peak, rift). *It is a nook, not a path to the map's edge:* the first build cut through to the edge and broke the two rules every
+  place keeps (a solid rim; nothing unseen stops the hero). 114 of 120 probed layouts have one; the six without (four of them the
+  rift) keep the light and the Leave button only. Pale motes rise in it once the place is won. Open: a painted look per place.
+- **The gate's question on the first level** uses the light's window with its own sentence ("The teachers are still locked in their
+  cage. Leave anyway?" / "Your free lesson is still waiting. Leave anyway?"). Leaving anyway skips the free lesson, as the light does.
+- **The raiders** come up on the south side of the hatch in a puff of seven sprites each (no flash, no ring); the roll of the dodge
+  lesson goes south, away from the hatch. A hero thrown off the hatch lands clear of its square.
+- **The wolves' pounce** waits until he is 3.4 m north of the hatch.
+- **Kept in the code but no longer reached in play:** the goblin rush, the chest thief and the digging (the old short first level
+  still lays the rush, and nothing starts that level any more). Say the word and they go, with their sounds, strings and set pieces.
+- **A visit saved in the middle of the old first level** does not fit the new one: it starts the level again (the flow's own fallback).
+- **Voice core cap raised to 409.** The hero's "Where do you come from?" (`dlg.bark.hero.dog.1`, hero and heroine) is a `dlg.bark.`
+  line, so it is voiced in all eight languages (German with the cast voices, 36 credits): 407 to 409, `max` in
+  `data/voice-core.json` follows. Keep it or trim a bark.
+- **Step rows renumbered** `01-dummy` … `20-out` (`docs/poki-play-stats.md`); 0.14.1–0.14.3 rows read `01-opening` … `16-out`.
+
+## The owner's ten notes of 2026-12-12 (second batch): what was built, defaults chosen, change freely
+
+- **The beast caller in the cage (your note).** Old Rowan Thistlefoot takes Warden Odalys's place among the four caged teachers, in
+  the Undercroft's party and on the camp's three cards (Flame Bolt, **Call Wolf**, the monk's). My defaults, each one line to undo:
+  - **Sunford teaches both** (your note of 2026-12-13: "keep the soul warden teacher in sunford too"): Warden Odalys is back in
+    her hall at her old place, and Rowan stands out on the street some 7 m from her door, with no house of his own (seven schools
+    in the first town now). Silverbridge is unchanged: Odalys teaches there openly, and Rowan's own corner there still needs its
+    secret (`foundBeastcaller`). *Alternative:* a house for him (it would move the other houses of the south row).
+  - **Freeing him opens his school.** Opening the first level's cage finds the Beastcaller's class on the spot, as the Goblin
+    King's cage does for the Frostwarden. In Sunford (and Silverbridge) he then greets the hero as someone he knows ("Oh, it's
+    you. Bramble's been waiting.") and teaches; his test (eight spiders in the Woods, two moonbells) is not asked. A hero who
+    left him in the cage finds a stranger with that test in both towns, with no trainer's sign or goal chip till it is passed.
+    No line was written or re-voiced for this. *Alternative:* keep the test for everyone and let the camp's Call Wolf be a
+    one-off gift.
+  - The chalk picture of the wagon over the trapdoor in the Undercroft is read by him too (the line and its eight recordings were
+    made with the other two), so nothing of Odalys's is heard on the first level or below it; he stays a man.
+  - His three caged lines ("We were kidnapped!", "Ouch! Watch the barrels!", "A trapdoor under a wagon. So that's how they caught
+    us.") are voiced in all eight languages (German with his cast voice). Odalys's three recordings of them are no longer used.
+  - His companion's dart in the Undercroft is poison-green (hers was shadow).
+- **The hop stop on the cart ride** runs out after 3 s as before, but no longer hops for the player: the cart hits the obstacle.
+  The tip is only marked done when the hop was pressed, so a player who missed it gets the stop again on the next ride. Step rows:
+  `lesson-hop` (pressed) and `lesson-hop-missed`.
+- **The false floor** (Undercroft, and the Hollows' one) shows nothing until someone stands on it: then cracks run out under his
+  feet, the ground sags, dust rises, the red warning ring shows, and after **1.6 s** (was 1 s) it drops. In the Undercroft it lies
+  right in front of the golden chest (its middle 1.9 m south of the chest, 1.7 m radius), so opening the lid from the front or
+  either front corner stands on it; a hero who walks off after the lid is up is out in time. The painted slab with the rune ring
+  is gone, and the goal line no longer says "Mind the pressure plate!" (all 39 languages).
+- **The mule and its cart** block two cells (3 m × 1.5 m), squared to the grid, so they can stand at one of four headings only
+  (it was any angle). The sack it eats from lies in front of its nose.
+- **The mage hat:** any hat that gives Intelligence is the new pointed hat (Hedge Mage's Hat, Apprentice's Pointed Cap, Cinder
+  Wizard's Hat, Hat of the Starweaver): felt in the icon's colour, the band in its accent, a lit leaf in the tier's colour, a
+  buckle, a patch, the point folded over backward and swinging. Hats without Intelligence (Minstrel's Hat, Herald's Cap) keep the
+  traveller's hat. The enemies' and townsfolk's plain wizard hat is unchanged.
+- **The way out of every fighting place** (your notes of 2026-12-12 and -13): nothing of the border stands behind the way's end
+  any more. A lane four cells wide runs on through the trees, rocks or walls out of the picture, and a low gate across the way's
+  end is shut until the place is won, then swings open (wooden pales behind the two trees, the adit and the standing stones; iron
+  bars under the stone arch). The two trees' crowns stand outward so the gap shows. The map's rim there is still solid: he leaves
+  0.6 m into the way, long before it. On the first level, a player who answers "stay" at the gate's question can walk up to the
+  open gate and no further.
+  - **The peak is the exception:** its summit is ringed by the place's own path, so no lane can reach the map's edge. There the
+    lane is one row long and ends in the dark mouth of a tunnel into the rock (a lintel and two jambs of the peak's stone), the
+    wooden gate in front of it. *Alternative:* move the peak's gate to a side of the summit; every side has the path behind it.
+  - A place whose rim behind the way is neither free to the edge nor three rows of plain rock keeps the old nook (none in the
+    seeds tested; the peak always has the three rows). Places with no gate at all (the rift in about 4 seeds of 10, the plains in
+    1 of 10) still have only the Leave button and the light, as before.
+- **The drake's fire** is tongues of flame now (a new sprite shape), red at the edge to yellow at the heart, with sparks and dark
+  smoke; its breath is a jet of the same from the sky, splashing where it lands. On the wolves it burns 5 s and shrinks evenly to
+  nothing. The tree of its first pass burns on for 28 s as before, with the new flames; so does a tree struck by lightning.
+- **Nettle's card** is the game's own window (parchment, purple) with the skill as its title and one green "Take Shadowstep" button;
+  it still cannot be closed, and Space or Enter take the skill.
+- **Before a cut** (the cage, the drake's strafe) the hero and everyone else stop and stand: no running on the spot.
+- **The smith's winch** in the Undercroft's cove blocks its cell.
+
+## #Event-Analysis round 4: what was built (2026-12-10), defaults chosen, change freely
+
+- **The Nettle wedge (a bug the timed run found).** After her card Nettle stood 1.7 m beside the hero, on his way on, often in the one
+  gap out of the trapdoor's clearing; a hero walking up into it was pushed straight back with a wagon on the other side and could not
+  pass (4 of 8 timed runs stuck for good, in the raiders → strafe stretch that loses 13 %). Now the hero walks through her (`passable`,
+  a shadow), and a hero pressed into anyone else who stands fast slides round them on the open side. After: 7 of 7 runs went through.
+  *Default:* walking through her. Alternative: she steps aside or vanishes in a puff once her card is answered.
+- **E: the dodge lesson in slow motion.** The world eases to 10 % speed in 0.25 s, holds there while the prompt is up, and eases back
+  up over 0.3 s after the roll. Nobody rolling: the hatch gives way about 8 s later (30 % damage, set on the rim, as before) and the
+  next charge teaches the roll; row `dodge-missed`. *Defaults:* the 10 % floor (≈8 s to roll) and only the roll taken during it.
+- **C: rows for the next fit test** (`docs/poki-play-stats.md`): `fight-<pack>`, `long-<pack>` (20 s of play), `walk-wolves` /
+  `walk-key` / `walk-chief` (6 m set off), `idle10-<last pack>` (10 s, no input, no fight, nothing open, raiders to Chief).
+- **C: the timed playthrough** (`scripts/first-level-timing.mjs`, the training run on a first-visit save; it now takes Nettle's card
+  as players do): about 104 s from the pick to the way out; after the rush each fight 9–14 s, each walk 4–9 s (≤ 25 m). Real players
+  are 4–5× slower over the same ground, so the next test's rows decide what to change in the middle; nothing else was changed there.
 
 ## #Event-Analysis round 3: what was built (2026-12-08), defaults chosen, change freely
 

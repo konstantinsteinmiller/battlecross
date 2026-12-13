@@ -6,7 +6,7 @@
     div.under__veil(:class="{ 'is-on': underHud.dark }" :style="veilStyle" aria-hidden="true")
     //- (Not in the fight: the boss's plate and chip are the goal then, and the telegraphs say the rest.)
     //- On the cart the line sits low, under the train: the rails ahead (up the picture) stay clear (#playtest-weakspots #6).
-    div.under__goal(v-if="underHud.phase !== 'warden' && !underHud.hopStop" :key="goalKey" :class="{ 'is-low': underHud.riding }") {{ t(`under.goal.${goalKey}`) }}
+    div.under__goal(v-if="underHud.phase !== 'warden' && !underHud.hopStop" :key="goalKey" :class="{ 'is-low': underHud.riding }") {{ t(`under.goal.${goalKey}`, { n: Math.min(underHud.chests, STASH_CHESTS) }) }}
     //- The waiting train: the Ride button shows when he stands by the front cart.
     //- The standard button: the wheel glyph, the word, and on a keyboard the key that does the same.
     div.under__ride(v-if="underHud.canRide")
@@ -30,6 +30,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { underActions, underHud } from '@/game/state/underHud'
 import { hud } from '@/game/state/hud'
+import { STASH_CHESTS } from '@/game/sim/undercroft'
 import { DEFAULT_BINDINGS } from '@/game/engine/keyBindings'
 import FButton from '@/components/atoms/FButton.vue'
 import KeyCap from '@/components/glyphs/KeyCap.vue'
@@ -46,7 +47,9 @@ const veilStyle = computed(() => ({
   '--sun-y': `${(underHud.sunY * 100).toFixed(2)}%`,
   '--sun-r': `${underHud.sun ? Math.round(underHud.sunR) : 0}px`
 }))
-const goalKey = computed(() => (underHud.thieves ? 'thieves' : underHud.station && !underHud.riding ? 'ride' : underHud.phase))
+// The stash says what to do there: open its chests (counted), then, plundered and its thieves beaten, on down the tunnel (it used to
+// name the place and nothing else, "The smugglers' stash.", owner 2026-12-10).
+const goalKey = computed(() => (underHud.thieves ? 'thieves' : underHud.station && !underHud.riding ? 'ride' : underHud.phase === 'stash' && underHud.chests >= STASH_CHESTS ? 'stashDone' : underHud.phase))
 </script>
 
 <style scoped lang="scss">

@@ -411,17 +411,96 @@ export class Vfx {
     p.mesh.visible = !!kind && shotOf(kind).body === 'matter'
   }
 
-  /** A burning thing (#277: the tree the sky drake set alight): a few flames rising, `k` (0..1) how strongly it still burns. Call often. */
-  flames(x: number, z: number, r: number, k = 1): void {
+  /**
+   * A fire burning at (x, z), `r` wide (#277: what the sky drake set alight; owner, 2026-12-12: "like a real fire", the soft glowing
+   * dots it was read as a lamp). Tongues of flame in three heats (red at the edge, orange, yellow at the heart) rising and licking,
+   * sparks flying up out of it, dark smoke above. `k` (0…1) is how much of it is left: it gets narrower,
+   * lower and thinner with it, down to a last few flames. `h` is how high up the burning thing it climbs (a tree; 0: on the ground).
+   * Call about every 0.07 s while it burns.
+   */
+  flames(x: number, z: number, r: number, k = 1, h = 0): void {
     const sp = this.sprites
-    const y0 = groundAt(x, z)
-    const n = Math.max(1, Math.round(this.n(5) * k))
+    const s = 0.3 + 0.7 * k
+    const rr = r * (0.25 + 0.75 * k)
+    const n = Math.max(1, Math.round(this.n(5) * (0.35 + 0.65 * k)))
     for (let q = 0; q < n; q++) {
       const a = Math.random() * Math.PI * 2
-      const d = Math.random() * r
-      sp.emit({ x: x + Math.cos(a) * d, y: y0 + 0.4 + Math.random() * 2.2 * k, z: z + Math.sin(a) * d, vx: (Math.random() - 0.5) * 0.6, vy: 2 + Math.random() * 2.5, vz: (Math.random() - 0.5) * 0.6, color: Math.random() < 0.5 ? '#ffd27a' : '#ff7a1a', size: 0.55 * (0.6 + k * 0.4), sizeEnd: 0.08, life: 0.55 + Math.random() * 0.4, drag: 0.6, shape: SHAPE.dot })
+      const d = Math.sqrt(Math.random()) * rr
+      // Taller at the heart, and hotter there.
+      const mid = 1 - d / (rr + 1e-3)
+      const len = (0.7 + Math.random() * 0.7) * s * (0.6 + 0.7 * mid)
+      const heat = Math.random() * 0.6 + mid * 0.4
+      const up = Math.random() * h * k
+      sp.emit({
+        x: x + Math.cos(a) * d, y: 0.04 + up + len * 0.5, z: z + Math.sin(a) * d,
+        vx: (Math.random() - 0.5) * 0.5, vy: (1 + Math.random() * 1.2) * s, vz: (Math.random() - 0.5) * 0.3,
+        color: heat > 0.78 ? '#ffb52e' : heat > 0.4 ? '#ff7a14' : '#dc3a0a',
+        size: len, sizeEnd: len * 0.4, aspect: 0.62 + Math.random() * 0.16, align: true, life: 0.4 + Math.random() * 0.3, drag: 0.4, shape: SHAPE.flame, add: heat > 0.78 ? 0.45 : 0.2, hold: 0.35
+      })
     }
-    if (Math.random() < 0.45) sp.emit({ x: x + (Math.random() - 0.5) * r, y: y0 + 2.4 * k + 0.6, z: z + (Math.random() - 0.5) * r, vx: 0.3, vy: 1.4, vz: 0, color: '#4a4440', size: 0.7, sizeEnd: 1.6, life: 1.6, drag: 0.3, shape: SHAPE.dot })
+    // Sparks out of it.
+    if (Math.random() < 0.12 + 0.5 * k) {
+      const a = Math.random() * Math.PI * 2
+      sp.emit({ x: x + Math.cos(a) * rr * 0.6, y: 0.3 * s + Math.random() * (0.6 * s + h * k), z: z + Math.sin(a) * rr * 0.6, vx: (Math.random() - 0.5) * 1.6, vy: 2.2 + Math.random() * 2.2, vz: (Math.random() - 0.5) * 1.2, color: '#ffb450', size: 0.1, sizeEnd: 0.03, aspect: 0.45, align: true, stretch: 0.035, life: 0.6 + Math.random() * 0.5, drag: 0.7, shape: SHAPE.streak })
+    }
+    // Smoke above it: matter, not light.
+    if (Math.random() < 0.26 * k) {
+      sp.emit({ x: x + (Math.random() - 0.5) * rr, y: 1.2 * s + h * k + Math.random() * 0.4, z: z + (Math.random() - 0.5) * rr, vx: 0.3 + Math.random() * 0.2, vy: 1 + Math.random() * 0.5, vz: 0, color: '#3a332f', size: 0.5 * s, sizeEnd: 1.5 * s, life: 1.5, drag: 0.3, shape: SHAPE.puff, add: 0, hold: 0.1 })
+    }
+  }
+
+  /**
+   * A dragon's breath: a jet of fire from (x0, y0, z0) to (x1, y1, z1), the first of it landing `dur` seconds from now and the rest
+   * streaming after it for a moment. Tongues of flame flying along it, widening as they go, sparks with them.
+   */
+  fireJet(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, dur: number): void {
+    const dx = x1 - x0
+    const dy = y1 - y0
+    const dz = z1 - z0
+    const steps = 6
+    for (let q = 0; q < steps; q++) {
+      this.later(q * 0.05, () => {
+        const sp = this.sprites
+        for (let m = 0; m < this.n(4); m++) {
+          // Each tongue aims a little off the mark (a cone), and the later ones start further down the jet.
+          const off = 0.55
+          const tx = dx + (Math.random() - 0.5) * off * 2
+          const tz = dz + (Math.random() - 0.5) * off * 2
+          const sp0 = (0.85 + Math.random() * 0.3) / dur
+          const heat = Math.random()
+          sp.emit({
+            x: x0, y: y0 - groundAt(x0, z0), z: z0, vx: tx * sp0, vy: dy * sp0, vz: tz * sp0,
+            color: heat > 0.7 ? '#ffb52e' : heat > 0.3 ? '#ff7a14' : '#dc3a0a',
+            size: 0.8, sizeEnd: 2.1, aspect: 0.46, align: true, life: dur * (0.95 + Math.random() * 0.2), shape: SHAPE.flame, add: heat > 0.7 ? 0.45 : 0.2, hold: 0.7
+          })
+        }
+        sp.emit({ x: x0, y: y0 - groundAt(x0, z0), z: z0, vx: (dx + (Math.random() - 0.5) * 2) / dur, vy: dy / dur, vz: (dz + (Math.random() - 0.5) * 2) / dur, color: '#ffb450', size: 0.14, sizeEnd: 0.04, aspect: 0.4, align: true, stretch: 0.02, life: dur * 1.1, shape: SHAPE.streak })
+      })
+    }
+  }
+
+  /** Where a breath of fire lands: it splashes out along the ground and up, sparks fly, smoke rolls off it. */
+  fireBloom(x: number, z: number, r: number): void {
+    const sp = this.sprites
+    for (let q = 0; q < this.n(14); q++) {
+      const a = (q / 14) * Math.PI * 2 + Math.random() * 0.5
+      const out = (1.6 + Math.random() * 2.2) * r
+      const heat = Math.random()
+      const len = 0.8 + Math.random() * 0.7
+      sp.emit({
+        x: x + Math.cos(a) * 0.2, y: 0.25, z: z + Math.sin(a) * 0.2, vx: Math.cos(a) * out, vy: 1.4 + Math.random() * 2.6, vz: Math.sin(a) * out,
+        color: heat > 0.7 ? '#ffb52e' : heat > 0.3 ? '#ff7a14' : '#dc3a0a',
+        size: len, sizeEnd: len * 0.5, aspect: 0.6, align: true, life: 0.34 + Math.random() * 0.22, drag: 3, shape: SHAPE.flame, add: heat > 0.7 ? 0.45 : 0.2, hold: 0.3
+      })
+    }
+    for (let q = 0; q < this.n(10); q++) {
+      const a = Math.random() * Math.PI * 2
+      const out = 2 + Math.random() * 4
+      sp.emit({ x, y: 0.3, z, vx: Math.cos(a) * out, vy: 3 + Math.random() * 4, vz: Math.sin(a) * out, color: '#ffb450', size: 0.12, sizeEnd: 0.03, aspect: 0.45, align: true, stretch: 0.03, life: 0.5 + Math.random() * 0.4, gravity: 7, drag: 1, shape: SHAPE.streak })
+    }
+    for (let q = 0; q < this.n(3); q++) {
+      sp.emit({ x: x + (Math.random() - 0.5) * r, y: 0.7 + Math.random() * 0.5, z: z + (Math.random() - 0.5) * r, vx: (Math.random() - 0.5) * 1.2, vy: 1.6 + Math.random(), vz: 0, color: '#3a332f', size: 0.7, sizeEnd: 1.9, life: 1.3, drag: 0.8, shape: SHAPE.puff, add: 0, hold: 0.1 })
+    }
   }
 
   /** A column of light standing on the ground for `dur` seconds. */
@@ -1157,6 +1236,17 @@ export class Vfx {
       case 'deploy':
         this.poof(e.x, e.z, c)
         break
+      case 'reveal': {
+        // Somebody steps out of a cloud (the trapdoor's raiders): seven big soft puffs that swell and hang, in the sprite batch
+        // that is drawn anyway. No light, no ring, no sparks, the same count on every device: it costs nothing to speak of.
+        const R = e.r ?? 2
+        for (let k = 0; k < 7; k++) {
+          const a = (k / 6) * Math.PI * 2 + 0.4
+          const d = k === 6 ? 0 : R * 0.42
+          this.sprites.emit({ x: e.x + Math.cos(a) * d, y: 0.55 + (k % 3) * 0.35, z: e.z + Math.sin(a) * d, vx: Math.cos(a) * d * 0.9, vy: 0.35 + (k % 2) * 0.25, vz: Math.sin(a) * d * 0.9, color: k % 2 ? '#6a6272' : '#8a8494', size: 1.3, sizeEnd: 2.9, life: 0.95 + (k % 3) * 0.2, drag: 2.2, shape: SHAPE.puff, add: 0, hold: 0.4 })
+        }
+        break
+      }
       case 'smoke':
         // A cloud that billows out and hangs: plain smoke, not light.
         for (let k = 0; k < this.n(20); k++) {

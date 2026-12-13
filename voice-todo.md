@@ -16,7 +16,7 @@ rewrites it, and a test fails when it is stale. Do not edit by hand.
 
 | Voice | Lines | EN voiced |
 | --- | --- | --- |
-| hero | 219 | 219 |
+| hero | 220 | 220 |
 | freedPeddler | 9 | 9 |
 | lightDisciple | 14 | 14 |
 | sfShadow | 18 | 18 |
@@ -75,9 +75,9 @@ rewrites it, and a test fails when it is stale. Do not edit by hand.
 | sbMasterWindrunner | 19 | 19 |
 | sbMasterFrostwarden | 18 | 18 |
 | sbMasterLightbringer | 18 | 18 |
-| sbMasterBeastcaller | 22 | 22 |
+| sbMasterBeastcaller | 25 | 25 |
 | sbMasterElementalist | 13 | 13 |
-| sbMasterSoulwarden | 16 | 16 |
+| sbMasterSoulwarden | 13 | 13 |
 | sbMasterIronmonk | 16 | 16 |
 | sbMasterBard | 14 | 14 |
 | goblinKing | 15 | 15 |
@@ -112,8 +112,8 @@ rewrites it, and a test fails when it is stale. Do not edit by hand.
 | pyroCry | 4 | 4 |
 | caravanGuard | 1 | 1 |
 | woodsTrader | 2 | 2 |
-| heroine | 219 | 219 |
-| **All** | **1654** | **1654** |
+| heroine | 220 | 220 |
+| **All** | **1656** | **1656** |
 
 ## Other languages voiced in full
 
@@ -121,22 +121,22 @@ English and German voice every line. A line with no file there is a silent bubbl
 
 | Language | Voiced | Lines |
 | --- | --- | --- |
-| de | 1654 | 1654 |
+| de | 1656 | 1656 |
 
 ## Other languages: the core lines only
 
-English and German are voiced in full. Every other voiced language ships only the **core**: 407 of 1654 lines (79 of them the girl hero's `__f` twins, limit 407), set in data/voice-core.json by id pattern plus an explicit list. Core: the hero's "Will you teach me?" and goodbye lines, the main quest decisions with their boss monologues (Goblin King, Krag, the Colossus core, the oracle, the dragon, the Arch-Demon's throne), the five endings, the story beats of Elder Mara, Captain Hale, Mayor Brenna, Madam Ash and the exiled Sovereign, the intro, the first visit's road teacher (Nettle) and the camp's thanks, every bark (bosses, the siege, freed captives), the afterplay's story (its beats, Scout Wren, the fort's Hale and Mara, the seal decision and its epilogue) and the Wanderer's greeting. Not core: smalltalk, shops, gamblers, the fair's barkers, trainer and master Q&A, trade and heal chatter. A non-core line is a silent bubble; a test fails when a language folder holds a file outside the core.
+English and German are voiced in full. Every other voiced language ships only the **core**: 409 of 1656 lines (80 of them the girl hero's `__f` twins, limit 409), set in data/voice-core.json by id pattern plus an explicit list. Core: the hero's "Will you teach me?" and goodbye lines, the main quest decisions with their boss monologues (Goblin King, Krag, the Colossus core, the oracle, the dragon, the Arch-Demon's throne), the five endings, the story beats of Elder Mara, Captain Hale, Mayor Brenna, Madam Ash and the exiled Sovereign, the intro, the first visit's road teacher (Nettle) and the camp's thanks, every bark (bosses, the siege, freed captives), the afterplay's story (its beats, Scout Wren, the fort's Hale and Mara, the seal decision and its epilogue) and the Wanderer's greeting. Not core: smalltalk, shops, gamblers, the fair's barkers, trainer and master Q&A, trade and heal chatter. A non-core line is a silent bubble; a test fails when a language folder holds a file outside the core.
 Make them with `voice:gen --engine chatterbox --lang <code>` (then `--retry 2`); `voice:collect` builds jobs for the core lines only.
 Indonesian (id) and Vietnamese (vi) are not voiced: Chatterbox cannot speak them. pt-PT keeps English too.
 
 | Language | Core voiced | Core lines |
 | --- | --- | --- |
-| fr | 407 | 407 |
-| es | 407 | 407 |
-| ru | 407 | 407 |
-| ja | 407 | 407 |
-| pt | 407 | 407 |
-| zh | 407 | 407 |
+| fr | 409 | 409 |
+| es | 409 | 409 |
+| ru | 409 | 409 |
+| ja | 409 | 409 |
+| pt | 409 | 409 |
+| zh | 409 | 409 |
 
 ## Parked takes (decision 2026-10-18)
 
@@ -147,7 +147,7 @@ To widen a language beyond the core, change data/voice-core.json and settle the 
 
 Nothing: every line has its recording.
 
-## Every line (1654)
+## Every line (1656)
 
 | File | Who | Scene | English | EN |
 | --- | --- | --- | --- | --- |
@@ -1523,6 +1523,7 @@ Nothing: every line has its recording.
 | `dlg.bark.rebelGnome.nomore.1` | Gnome (rebelGnome) | bark.rebelGnome | No king! | chatterbox |
 | `dlg.bark.rebelGnome.free.1` | Gnome (rebelGnome) | bark.rebelGnome | For freedom! | chatterbox |
 | `dlg.bark.hero.cage.1` | The hero (hero) | bark.hero | Is there somebody screaming for help? | chatterbox |
+| `dlg.bark.hero.dog.1` | The hero (hero) | bark.hero | Where do you come from? | chatterbox |
 | `dlg.bark.hero.hunt.1` | The hero (hero) | bark.hero | Someone else is hunting that beast. | chatterbox |
 | `dlg.bark.hero.king.1` | The hero (hero) | bark.hero | The Goblin King must be hiding here somewhere! | chatterbox |
 | `dlg.bark.hero.gnomes.1` | The hero (hero) | bark.hero | Gnomes in chains? Maybe I can set some of them free. | chatterbox |
@@ -1534,13 +1535,13 @@ Nothing: every line has its recording.
 | `dlg.bark.sbMasterAether.fight.1` | Professor Quint Sprocket (sbMasterAether) | bark.sbMasterAether | Fight me, Nightmare! | chatterbox |
 | `dlg.bark.sbMasterBeastcaller.introHelp.1` | Old Rowan Thistlefoot (sbMasterBeastcaller) | bark.sbMasterBeastcaller | Don't worry, peasant, I will defeat this monster! | chatterbox |
 | `dlg.bark.sbMasterBeastcaller.introSure.1` | Old Rowan Thistlefoot (sbMasterBeastcaller) | bark.sbMasterBeastcaller | Be rest assured! | chatterbox |
+| `dlg.bark.sbMasterBeastcaller.help.1` | Old Rowan Thistlefoot (sbMasterBeastcaller) | bark.sbMasterBeastcaller | We were kidnapped! | chatterbox |
+| `dlg.bark.sbMasterBeastcaller.hit.1` | Old Rowan Thistlefoot (sbMasterBeastcaller) | bark.sbMasterBeastcaller | Ouch! Watch the barrels! | chatterbox |
+| `dlg.bark.sbMasterBeastcaller.trapdoor.1` | Old Rowan Thistlefoot (sbMasterBeastcaller) | bark.sbMasterBeastcaller | A trapdoor under a wagon. So that's how they caught us. | chatterbox |
 | `dlg.bark.trainerPyro.help.1` | Ember Wren (pyroCry) | bark.trainerPyro | Help! Anybody! | chatterbox |
 | `dlg.bark.trainerPyro.clean.1` | Ember Wren (pyroCry) | bark.trainerPyro | Not a scratch! Show-off. | chatterbox |
 | `dlg.bark.trainerPyro.tally.1` | Ember Wren (pyroCry) | bark.trainerPyro | Tally marks. They've been counting caravans. | chatterbox |
 | `dlg.bark.trainerPyro.crown.1` | Ember Wren (pyroCry) | bark.trainerPyro | A crown! So the bandits answer to the Goblin King. | chatterbox |
-| `dlg.bark.sbMasterSoulwarden.help.1` | Warden Odalys Lanternlight (sbMasterSoulwarden) | bark.sbMasterSoulwarden | We were kidnapped! | chatterbox |
-| `dlg.bark.sbMasterSoulwarden.hit.1` | Warden Odalys Lanternlight (sbMasterSoulwarden) | bark.sbMasterSoulwarden | Ouch! Watch the barrels! | chatterbox |
-| `dlg.bark.sbMasterSoulwarden.trapdoor.1` | Warden Odalys Lanternlight (sbMasterSoulwarden) | bark.sbMasterSoulwarden | A trapdoor under a wagon. So that's how they caught us. | chatterbox |
 | `dlg.bark.sbMasterIronmonk.help.1` | Master Oru Stillwater (sbMasterIronmonk) | bark.sbMasterIronmonk | Monsters! Help! | chatterbox |
 | `dlg.bark.sbMasterIronmonk.cart.1` | Master Oru Stillwater (sbMasterIronmonk) | bark.sbMasterIronmonk | Hold on tight! | chatterbox |
 | `dlg.bark.sbMasterIronmonk.hoard.1` | Master Oru Stillwater (sbMasterIronmonk) | bark.sbMasterIronmonk | Everything they steal ends up down here. | chatterbox |
@@ -1779,6 +1780,7 @@ Nothing: every line has its recording.
 | `dlg.quest.seal.ajar.say__f` | The girl hero (heroine) | quest.seal | Leave it ajar. We'll be ready. | chatterbox |
 | `dlg.mysteriousWanderer.trial.say__f` | The girl hero (heroine) | mysteriousWanderer | What trials do you mean? | chatterbox |
 | `dlg.bark.hero.cage.1__f` | The girl hero (heroine) | bark.hero | Is there somebody screaming for help? | chatterbox |
+| `dlg.bark.hero.dog.1__f` | The girl hero (heroine) | bark.hero | Where do you come from? | chatterbox |
 | `dlg.bark.hero.hunt.1__f` | The girl hero (heroine) | bark.hero | Someone else is hunting that beast. | chatterbox |
 | `dlg.bark.hero.king.1__f` | The girl hero (heroine) | bark.hero | The Goblin King must be hiding here somewhere! | chatterbox |
 | `dlg.bark.hero.gnomes.1__f` | The girl hero (heroine) | bark.hero | Gnomes in chains? Maybe I can set some of them free. | chatterbox |

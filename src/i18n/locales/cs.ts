@@ -318,6 +318,8 @@ export default {
   level: {
     exitTitle: "Opustit oblast?",
     exitLead: "Světlo tě odsud odnese.",
+    exitCage: "Učitelé jsou pořád zavření v kleci. Přesto odejít?",
+    exitLesson: "Tvoje lekce zdarma na tebe pořád čeká. Přesto odejít?",
     mentorLead: "{name} tě učí {skill}",
     mentorTake: "Vezmi si to",
     mentorTakeSkill: "Vezmi si {skill}",
@@ -384,6 +386,7 @@ export default {
     gateKey: 'Stříbrný klíč! Ten musí otevírat bránu.',
     kingKey: "Zlatý klíč Skřetího krále! Otevírá klec jeho zajatců.",
     bladeUp: "{item}: +{n} poškození!",
+    hatUp: "{item}: +{n} many!",
     virtualDex: "Tvých {n} neutracených bodů bojuje jako Obratnost, dokud Král nepadne. Utrať je kdykoli.",
     kingCageLocked: "Zamčeno. Klíč nosí Skřetí král.",
     ore: 'Vytěženo: {n} × {ore}',
@@ -483,7 +486,7 @@ export default {
       style: {
         aegis: 'Vydržet a oplácet',
         pyro: 'Spálit vše v dosahu',
-        soulwarden: 'Bojovat s padlými',
+        beastcaller: 'Bojovat po boku svých šelem',
         ironmonk: 'Udeř holýma rukama'
       }
     }
@@ -501,7 +504,7 @@ export default {
   wanted: { title: "Hledá se" },
   tricks: { pot: "Kuchařův hrnec léčí smečku. Nejdřív umlč kuchaře!", lever: "Páka! Zatáhni a valouny se skutálejí na smečku.", gallery: "Prakovníci na lešení, mimo dosah! Přeřízni lano u sloupku a srazíš je dolů." },
   under: {
-    'here': "Je tady!", place: "Podzemí", hop: "Skok", hopStop: "Před tebou sud! Přeskoč ho!", jump: "Skok", dynamite: "Dynamit na kolejích! Skoč!", goal: { corridor: "Následuj tunel a zapal ohniště.", ride: "Nastup do předního vozíku a stiskni Jet!", cart: "Drž se! Nakloň se doleva nebo doprava a vyber si kolej na další výhybce, barely a mezery přeskoč.", stash: "Pašerácká skrýš.", thieves: "Zloději! Chtějí zpět svou skrýš. Odrazte je!", warden: "Vrtný krtek! Uhýbej jeho vrtákům, nenech se zavřít do kamenné klece a udeř, když vyskočí.", done: "Cesta ven je volná." }, ride: "Jet", toast: { drop: "Podlaha klece se propadá: druhý padací poklop!", purse: "Pašerácká měna: +{gold} zlata", out: "Tunel ústí pod kovárnou v Sunfordu." } },
+    'here': "Je tady!", place: "Podzemí", hop: "Skok", hopStop: "Před tebou sud! Přeskoč ho!", jump: "Skok", dynamite: "Dynamit na kolejích! Skoč!", goal: { corridor: "Následuj tunel a zapal ohniště.", ride: "Nastup do předního vozíku a stiskni Jet!", cart: "Drž se! Nakloň se doleva nebo doprava a vyber si kolej na další výhybce, barely a mezery přeskoč.", stash: "Otevři pašerácké truhly ({n}/3).", stashDone: "Skrýš je tvoje. Pokračuj tunelem hlouběji.", thieves: "Zloději! Chtějí zpět svou skrýš. Odrazte je!", warden: "Vrtný krtek! Uhýbej jeho vrtákům, nenech se zavřít do kamenné klece a udeř, když vyskočí.", done: "Cesta ven je volná." }, ride: "Jet", toast: { drop: "Podlaha klece se propadá: druhý padací poklop!", purse: "Pašerácká měna: +{gold} zlata", out: "Tunel ústí pod kovárnou v Sunfordu." } },
   tusker: { hint: "Nalákej Tuskerův nájezd do shnilého sloupu!", crash: "Strop se zřítil na Krále!", throne: "Trůn Skřetího krále: ukradené sedátko z vozu na hromadě ukradeného zlata, korunované lebkou Tuskerovy babičky.", throneRuin: "Třísky a mince: vše, co zbylo z trůnu Skřetího krále." },
   chase: {
     title: "Bandité na cestě!",
@@ -3260,6 +3263,7 @@ export default {
     rustedShortsword: {
       name: 'Rezavý krátký meč'
     },
+    hedgeMagesHat: { name: "Klobouk křovinářského kouzelníka" },
     sunfordBlade: {
       name: "Sunfordská čepel"
     },
@@ -6480,12 +6484,11 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Lupiči… na sever…" } },
       woodsTrader: { hopOn: { 1: "Bandité, naskoč!" }, thanks: { 1: "Zachránil jsi mi život, vůz i mezka! Tady, víc u sebe nemám." } },
-      hero: { follow: { 1: "Pojďte za mnou, jestli chcete pomstu!" }, bags: { 1: "Mrknu do zavazadel. Možná tam najdu něco lepšího na sebe." }, cage: { 1: 'Volá tam někdo o pomoc?' }, hunt: { 1: 'Tu bestii loví ještě někdo jiný.' }, levelUp: { 1: 'Zesílil jsem!' }, king: { 1: "Goblinský král se tu musí někde skrývat!" }, gnomes: { 1: "Skřítci v řetězech? Možná některé z nich dokážu osvobodit." }, introLeave: { 1: "Nech mě být!" }, introHit: { 1: "Aaargh!" } },
+      hero: { follow: { 1: "Pojďte za mnou, jestli chcete pomstu!" }, bags: { 1: "Mrknu do zavazadel. Možná tam najdu něco lepšího na sebe." }, cage: { 1: 'Volá tam někdo o pomoc?' }, dog: { 1: "Odkud ses tu vzal?" }, hunt: { 1: 'Tu bestii loví ještě někdo jiný.' }, levelUp: { 1: 'Zesílil jsem!' }, king: { 1: "Goblinský král se tu musí někde skrývat!" }, gnomes: { 1: "Skřítci v řetězech? Možná některé z nich dokážu osvobodit." }, introLeave: { 1: "Nech mě být!" }, introHit: { 1: "Aaargh!" } },
       trainerPyro: { help: { 1: 'Pomoc, je tu někdo!' }, clean: { 1: "Ani škrábnutí! Chvástal." }, tally: { 1: "Čárky. Počítali karavany." }, crown: { 1: "Koruna! Takže bandité poslouchají goblinského krále." } },
-      sbMasterSoulwarden: { help: { 1: 'Byli jsme unesení!' }, hit: { 1: "Au! Pozor na sudy!" }, trapdoor: { 1: "Padací dveře pod vozem. Tak takhle nás chytili." } },
       sbMasterIronmonk: { help: { 1: 'Příšery! Pomoc!' }, cart: { 1: "Drž se pevně!" }, hoard: { 1: "Všechno, co ukradnou, skončí tady dole." } },
       sbMasterAether: { fight: { 1: 'Bojuj se mnou, Noční můro!' } },
-      sbMasterBeastcaller: { introHelp: { 1: "Neboj se, sedláku, tohle monstrum porazím!" }, introSure: { 1: "Buď si jistý!" } },
+      sbMasterBeastcaller: { introHelp: { 1: "Neboj se, sedláku, tohle monstrum porazím!" }, introSure: { 1: "Buď si jistý!" }, help: { 1: 'Byli jsme unesení!' }, hit: { 1: "Au! Pozor na sudy!" }, trapdoor: { 1: "Padací dveře pod vozem. Tak takhle nás chytili." } },
       sphinx: {
         intro: { '1': "Odpověz mi, maličký, nebo tě pohřbí můj písek." },
         riddle: { '1': "Tedy hádanka. Šlápni tam, kam ukážu, v tomto pořadí." },
@@ -7826,6 +7829,7 @@ export default {
     goblinOverseer: 'Goblinský dozorce',
     goblinSlinger: 'Goblin prakovník',
     goblinShaman: "Goblinský šaman",
+    grassShaman: "Goblinský šaman",
     bombGoblin: "Goblin s bombou",
     shieldBrute: "Štítový surovec",
     boreMole: "Vrtný krtek",
@@ -7839,6 +7843,7 @@ export default {
     wolfPup: "Vlčí mládě",
     banditChief: 'Náčelník banditů',
     gnome: 'Trpaslík',
+    shamanGnome: 'Trpaslík',
     goblinKing: 'Král goblinů',
     treant: 'Stromovec',
     spider: 'Obří pavouk',

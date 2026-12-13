@@ -1,5 +1,6 @@
-import { CART_HALF_X, CART_HALF_Z, CART_SLIDE_S, CART_TOUCH } from '../data/altTutorial'
+import { CART_ARCHER, CART_HALF_X, CART_HALF_Z, CART_SLIDE_S, CART_TOUCH } from '../data/altTutorial'
 import { PICK_REACH } from './herbs'
+import { wakeGroup } from './combat'
 import { openDoor } from './interact'
 import type { Sim } from './world'
 
@@ -37,6 +38,9 @@ export interface CartState extends CartPlan {
   open: boolean
 }
 
+/** A side pack at its post this near the cart (m) is its guard: it wakes as the cart comes into the hero's sight (`CART_ARCHER.sight`). */
+export const CART_GUARD_M = 9
+
 export const cartOf = (plan: CartPlan | undefined): CartState | null => (plan ? { ...plan, t: 0, moving: false, open: false } : null)
 
 /** Is the way free for the cart to go: the raiders of the trapdoor are down, or were never sprung. */
@@ -63,6 +67,14 @@ export const cartX = (c: CartState): number => {
   return c.x + (c.tx - c.x) * e
 }
 
+const wakeCartGuard = (sim: Sim, c: CartState): void => {
+  for (const sg of sim.sideGroups) {
+    if (sg.awake || sg.cleared || !sg.post || Math.hypot(sg.x - c.x, sg.z - c.z) > CART_GUARD_M) continue
+    const m = sg.members.map(id => sim.get(id)).find(q => q?.alive)
+    if (m) wakeGroup(sim, m)
+  }
+}
+
 export const stepCorridor = (sim: Sim, dt: number): void => {
   const h = sim.hero?.unit
   // The purse: walked over, it is the hero's.
@@ -74,11 +86,15 @@ export const stepCorridor = (sim: Sim, dt: number): void => {
     sim.emit({ t: 'purse', x: p.x, z: p.z, gold: p.gold })
   }
   const c = sim.cart
-  if (!c || c.open) return
+  if (!c) return
+  // The cart in sight: whoever stands guard behind it (the archer at his post) has seen him, and looses over it.
+  if (h?.alive && Math.hypot(h.x - c.x, h.z - c.z) <= CART_ARCHER.sight) wakeCartGuard(sim, c)
+  if (c.open) return
   if (!c.moving) {
     if (!h?.alive || !cartTouched(c, h.x, h.z) || !cartMayMove(sim)) return
     c.moving = true
     sim.emit({ t: 'cart', id: 'move', x: c.x, z: c.z })
+    wakeCartGuard(sim, c)
     return
   }
   c.t = Math.min(1, c.t + dt / CART_SLIDE_S)

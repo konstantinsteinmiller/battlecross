@@ -5,8 +5,10 @@ import { generateArena, generateEncounter, generateZone, type ZonePlan } from '@
 import { K_BLOCK, K_CLIFF, K_WATER, hintCells } from '@/game/sim/zoneFeatures'
 import { ZONES, ZONE_IDS, type ThemeId } from '@/game/data/zones'
 import { invadedZone } from '@/game/data/invasion'
-import { layScenery, shapeFoot, wetCell } from '@/game/gfx/terrain'
+import { THEMES, layScenery, shapeFoot, wetCell } from '@/game/gfx/terrain'
 import { COVER_TOL, FootIndex, cellSamples, footOf } from '@/game/gfx/footprint'
+import { exitGateGeo } from '@/game/gfx/exitGateProp'
+import { exitGateEnd } from '@/game/sim/exitGate'
 import { piecePalette, setPiece } from '@/game/gfx/setPieces'
 import { mulberry32 } from '@/game/sim/rng'
 import { WAY_W } from '@/game/sim/widen'
@@ -90,6 +92,11 @@ describe('walk truth: no invisible walls, a road to everything', () => {
         const f = shapeFoot(grp.shape)
         for (const p of grp.places) scenery.add({ foot: f, x: p[0], z: p[1], rot: p[2], sc: p[3] })
       }
+      // The way out's gate stands on the two rim cells beside its mouth (`gfx/exitGateProp.ts`): its sides are what is drawn there.
+      if (plan.exitGate) {
+        const gg = exitGateGeo(plan.exitGate.style, THEMES[theme], plan.seed)
+        scenery.add({ foot: footOf([...gg.lit, ...gg.glow]), x: plan.exitGate.x, z: plan.exitGate.z, rot: 0, sc: 1 })
+      }
       const pieces = new FootIndex()
       pieceIndex(plan, theme, pieces)
       // What stands on a level prop's cell.
@@ -100,6 +107,8 @@ describe('walk truth: no invisible walls, a road to everything', () => {
       for (const k of plan.camp?.cells ?? []) owned.set(k, 'cage')
       // The first visit's palisade (#194): its fence cells, drawn as a wooden wall either side of the gate.
       for (const k of plan.gate?.fence ?? []) owned.set(k, 'palisade')
+      // The caravan's mule and its cart (`sim/roadStory.ts`): two cells, the rig lying on them.
+      for (const k of plan.story?.mule?.cells ?? []) owned.set(k, 'mule')
       for (const s of plan.signs) own(s.x, s.z, 'sign')
       for (const s of plan.forks) own(s.x, s.z, 'fork')
       if (plan.puzzle) for (const k of hintCells(Math.floor(plan.puzzle.hint.z / CELL) * w + Math.floor(plan.puzzle.hint.x / CELL))) owned.set(k, 'hint')
@@ -111,6 +120,9 @@ describe('walk truth: no invisible walls, a road to everything', () => {
         const j = (k - i) / w
         const at = `${name}: cell ${i},${j}`
         if (plan.solid[k]) {
+          // Behind the end of a way out between two trees: bare on purpose, the lane goes on there and the field gate across
+          // the way's end is what bars it (`tests/game/exitGate.test.ts`).
+          if (plan.exitGate && exitGateEnd(plan.exitGate, i, j)) continue
           const miss = cellSamples(i, j, CELL).filter(([x, z]) => !scenery.covered(x, z))
           if (miss.length) bad.push(`${at} is rock with ${miss.length}/16 of it bare`)
         } else if (plan.sealed[k]) {

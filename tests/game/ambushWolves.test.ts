@@ -8,13 +8,12 @@ import { referenceBuild } from '@/game/sim/bot'
 import { OPENING, ZONES } from '@/game/data/zones'
 import { AMBUSH_WOLVES, WOLF_POUNCE } from '@/game/data/altTutorial'
 import { isSolidAt } from '@/game/sim/grid'
-import { mentorUnit, stepMentor, armMentor } from '@/game/coach/mentor'
 import type { SimEvent } from '@/game/sim/types'
 
 /**
- * The wolves after the trapdoor's raiders (owner, 2026-12-07: "a small scare moment"): the moment the last raider falls, a wolf and a
- * pup lying in the trees off the left and the right of the picture snarl and pounce at the hero through trees and boulders, then fight
- * like any wolf. Nettle waits until they are down too.
+ * The wolves after the trapdoor's raiders (owner, 2026-12-07: "a small scare moment"): once the last raider has fallen and the hero
+ * has walked on a few steps north of the hatch (owner, 2026-12-12: "a bit north of the trapdoor"), a wolf and a pup lying in the
+ * trees off the left and the right of the picture snarl and pounce at him through trees and boulders, then fight like any wolf.
  */
 
 const DT = 1 / 30
@@ -26,7 +25,6 @@ const atTheRaiders = (seed: number): { sim: Sim; plan: ReturnType<typeof generat
   applyPlan(sim, plan)
   createHero(sim, { build: ref.build, skills: ref.skills, x: plan.start.x, z: plan.start.z, xpInto: 0, potions: 3 })
   populateZone(sim, plan, 'plains', [])
-  armMentor(sim)
   const h = sim.hero.unit
   h.s.maxHp = h.hp = 1e6
   const gi = sim.groups.findIndex(g => !!g.ambush)
@@ -41,9 +39,18 @@ const atTheRaiders = (seed: number): { sim: Sim; plan: ReturnType<typeof generat
   return { sim, plan, gi }
 }
 
+/** Set the hero a few steps north of the hatch, on the road on. */
+const north = (sim: Sim, gi: number): void => {
+  const a = sim.groups[gi]!.ambush!
+  const h = sim.hero.unit
+  h.x = h.px = a.x
+  h.z = h.pz = a.z - WOLF_POUNCE.north - 0.4
+  expect(isSolidAt(sim.grid, h.x, h.z), 'open road north of the hatch').toBe(false)
+}
+
 describe('the wolves after the trapdoor\'s raiders', () => {
   for (const seed of [1, 5, 42]) {
-    it(`pounce out of the trees from both sides the moment the last raider falls (seed ${seed})`, () => {
+    it(`pounce out of the trees from both sides once the raiders are down and the hero has walked on north of the hatch (seed ${seed})`, () => {
       const { sim, plan, gi } = atTheRaiders(seed)
       const g = sim.groups[gi]!
       const h = sim.hero.unit
@@ -51,9 +58,13 @@ describe('the wolves after the trapdoor\'s raiders', () => {
       for (let i = 0; i < 5; i++) stepSim(sim, plan, DT)
       expect(g.ambush!.wolves, 'no wolves while a raider stands').toBeUndefined()
       for (const id of raiders) { const u = sim.get(id)!; u.hp = 0; u.alive = false }
+      for (let i = 0; i < 20; i++) stepSim(sim, plan, DT)
+      expect(g.ambush!.wolves, 'not while he stands by the hatch').toBeUndefined()
+      expect(g.cleared, 'the ambush is not over yet').toBe(false)
+      north(sim, gi)
       stepSim(sim, plan, DT)
       const w = g.ambush!.wolves!
-      expect(w, 'the wolves come the step the last raider falls').toBeTruthy()
+      expect(w, 'the wolves come the step he is north of it').toBeTruthy()
       expect(w.pack.map(p => sim.get(p.id)!.kind)).toEqual(AMBUSH_WOLVES.map(d => d.kind))
       expect(g.cleared, 'the ambush is not over while they are out').toBe(false)
       // Off the picture to the left and the right (the view sees about 7 m to each side), in the trees.
@@ -90,9 +101,8 @@ describe('the wolves after the trapdoor\'s raiders', () => {
         expect(u.awake && !u.scripted && !u.carried && !u.truce).toBe(true)
         expect(u.targetId).toBe(h.id)
       }
-      // Nettle waits for them: no mentor until they are down, and the group clears then.
-      for (let i = 0; i < 30; i++) { stepSim(sim, plan, DT); stepMentor(sim, DT) }
-      expect(mentorUnit(sim)).toBeNull()
+      // The group clears once they are down.
+      for (let i = 0; i < 30; i++) stepSim(sim, plan, DT)
       expect(g.cleared).toBe(false)
       for (const p of w.pack) { const u = sim.get(p.id)!; u.hp = 0; u.alive = false }
       stepSim(sim, plan, DT)
@@ -104,6 +114,8 @@ describe('the wolves after the trapdoor\'s raiders', () => {
     const { sim, plan, gi } = atTheRaiders(7)
     const g = sim.groups[gi]!
     for (const id of [...g.members]) { const u = sim.get(id)!; u.hp = 0; u.alive = false }
+    stepSim(sim, plan, DT)
+    north(sim, gi)
     stepSim(sim, plan, DT)
     const w = g.ambush!.wolves!
     sim.get(w.pack[0]!.id)!.alive = false
