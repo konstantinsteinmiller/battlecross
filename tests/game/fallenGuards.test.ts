@@ -112,13 +112,13 @@ describe('the robbed caravan on the first level (#255)', () => {
   it('the guards are bodies nothing fights: npc rank, rooted, posed as they lie, each with a look of his own', () => {
     const { sim } = start(7)
     const guards = sim.units.filter(u => u.wounded)
-    expect(guards.map(u => u.variant).sort()).toEqual(['dying', 'slain', 'spear'])
+    expect(guards.map(u => u.variant).sort()).toEqual(['dying', 'gutted', 'slain', 'spear'])
     for (const u of guards) {
       expect(u.rank).toBe('npc')
       expect(u.rooted).toBe(true)
       expect(LOOKS[u.kind], u.kind).toBeTruthy()
       expect(GUARD_KINDS).toContain(u.kind)
-      expect(u.wounded!.pose).toBe(u.variant === 'dying' ? 'sit' : 'prone')
+      expect(u.wounded!.pose).toBe(u.variant === 'dying' ? 'sit' : u.variant === 'gutted' ? 'back' : 'prone')
     }
     expect(sim.fallen?.dying).toBe(guards.find(u => u.variant === 'dying')!.id)
   })

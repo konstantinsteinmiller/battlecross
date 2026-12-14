@@ -31,6 +31,8 @@ import { addHerbs, addOres, addPieces, markTreasureDug, treasureFor, setElixirs,
 import { zoneMastery, type Mastery } from './sim/route'
 import { inCamp } from './sim/camp'
 import { KING_CAGE_FLAG, isKingMaster, startKingRescue } from './sim/kingCage'
+import { HOLLOWS_GIFT, HOLLOWS_GIFT_BARK, HOLLOWS_GIFT_ROW, HOLLOWS_TEACHER_CLS, isHollowsTeacher } from './coach/hollowsTeacher'
+import { giftCard } from './coach/giftCard'
 import { playJingle } from './audio/music'
 import { flushSaveNow } from '@/use/useSaveStatus'
 import { resumeMusicAfterAd, setMusicTrack, startGameMusic } from '@/use/useSound'
@@ -1882,7 +1884,11 @@ export const talkTo = (npcId: string): void => {
   if (npc.id === MENTOR_NPC) {
     markTip(MENTOR_MET_TIP)
     flow.npc = null
-    if (!profile.hero.learned.includes(MENTOR_SKILL)) { flow.modal = 'mentorCard'; return }
+    if (!profile.hero.learned.includes(MENTOR_SKILL)) {
+      Object.assign(giftCard, { npc: MENTOR_NPC, skill: MENTOR_SKILL, bark: 'dlg.sfShadowRoad.trainBack.1', row: FIRST_LEVEL_BEATS.nettle ?? '', whatever: false })
+      flow.modal = 'mentorCard'
+      return
+    }
     const zone = liveZone()
     const her = zone?.sim.units.find(u => u.npc === MENTOR_NPC && u.alive)
     if (zone && her) zone.sim.emit({ t: 'bark', unit: her.id, key: 'dlg.sfShadowRoad.bye.1' })
@@ -1909,6 +1915,20 @@ export const talkTo = (npcId: string): void => {
   }
   // The Goblin King's freed masters in his hall (#269): their lessons and nothing else (their Silverbridge talk would not fit here).
   if (zone && isKingMaster(zone.sim, npc.id)) { flow.modal = roleWindow(npc); return }
+  // The Windrunner's master at the Hollows' way in (`coach/hollowsTeacher.ts`): her class is found, her first lesson is one card
+  // and a gift; after it, her lesson window and nothing else.
+  if (zone && isHollowsTeacher(zone.sim, npc.id)) {
+    const found = foundFlag(HOLLOWS_TEACHER_CLS)
+    if (!hasFlag(found)) { profile.world.flags.push(found); saveProfile() }
+    if (!profile.hero.learned.includes(HOLLOWS_GIFT)) {
+      Object.assign(giftCard, { npc: npc.id, skill: HOLLOWS_GIFT, bark: HOLLOWS_GIFT_BARK, row: HOLLOWS_GIFT_ROW, whatever: true })
+      flow.npc = null
+      flow.modal = 'mentorCard'
+      return
+    }
+    flow.modal = roleWindow(npc)
+    return
+  }
   const conv = conversationOf(npc.id)
   // Everyone has a conversation (a test holds the data to it); without one
   // the trade itself is still reachable.

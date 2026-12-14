@@ -267,7 +267,7 @@ export interface Unit {
    * against his pain (dying), `back` fallen onto his back (gone quiet); `t` seconds in that pose, `wave` seconds into a wave of
    * his hand (-1: none), `talk` seconds into his last words (-1: none). Drawn only.
    */
-  wounded?: { pose: 'prone' | 'sit' | 'back'; t: number; wave: number; talk: number }
+  wounded?: { pose: 'prone' | 'sit' | 'back'; t: number; wave: number; talk: number; /** The guard with the sword in him: seconds since it began to tip over (-1: it stands). */ stir?: number }
   /** Sitting on a bench (#261, the chase's trader on his wagon): the rig sits; a shout turns his chest toward `aim`. */
   seated?: boolean
 }
@@ -492,6 +492,11 @@ export type SimEvent =
   | { t: 'purse'; x: number; z: number; gold: number }
   /** The cart across the road starts to slide aside, and has slid. */
   | { t: 'cart'; id: 'move' | 'open'; x: number; z: number }
+  /** The first level's bridge under the archers' ledge (#279, `gorge.ts`): the scene begins, a draw, its line locks, the arrows fly
+   *  (`n`: which volley), how the volley ended (he was hit, he rolled, it simply missed), how the archers were let go (he stepped up
+   *  through the shadows, climbed the ramp, struck one from below), and both of them down. */
+  | { t: 'grace'; id: 'begin' | 'end' }
+  | { t: 'gorge'; id: 'begin' | 'draw' | 'lock' | 'loose' | 'hit' | 'roll' | 'clear' | 'step' | 'climb' | 'struck' | 'out'; x: number; z: number; n?: number }
   /** The ambush's trapdoor gives way under the hero; the raiders (`ids`) jump out of their wagons. */
   | { t: 'trapSprung'; x: number; z: number; ids: number[] }
   /** The wolves after the ambush's raiders (`ambush.ts`): a snarl from the trees, a leap, a landing. */

@@ -434,6 +434,26 @@ const RECIPES: Record<SfxName, (pan: number, g: number) => void> = {
     }
     growl(110, 52, 0.7, 0.14 * g, p, 0.05, 20)
   },
+  // The sword in the fallen guard tips over (owner, 2026-12-13): a short rush of air as it goes, then the flat of a long blade on
+  // packed earth: a crack, a low thud under it, and the steel ringing on in three partials.
+  swordFall: (p, g) => {
+    space(0.3)
+    burst({ dur: 0.1, vol: 0.08 * g, type: 'bandpass', f0: 600, f1: 1900, q: 2, pan: p })
+    crack(0.36 * g, p, 0.02, 2500, 0.012)
+    boom(125, 62, 0.15, 0.22 * g, p, 0.02)
+    metal(1180, 0.95, 0.17 * g, p, 0.02, 1.3)
+    metal(1765, 0.6, 0.085 * g, p, 0.026, 1.2)
+    metal(2650, 0.4, 0.04 * g, p, 0.03)
+  },
+  // …and its hop: lighter, higher, shorter.
+  swordBounce: (p, g) => {
+    space(0.24)
+    crack(0.2 * g, p, 0, 2900, 0.01)
+    metal(1330, 0.55, 0.1 * g, p, 0, 1.3)
+    metal(1990, 0.3, 0.05 * g, p, 0.004)
+    tone({ wave: 'sine', f0: 150, f1: 95, dur: 0.08, vol: 0.1 * g, pan: p, dirt: true })
+    metal(1480, 0.3, 0.045 * g, p, 0.2, 1.2)
+  },
   // ── The Undercroft (#EXT-1) ──
   // A bat's shriek: a run of very high, very short rising chirps, each with a fast flutter in it, and a thin hiss of air under them.
   batScreech: (p, g) => {

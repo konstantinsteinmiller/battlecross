@@ -17,7 +17,11 @@ import type { Sim } from './world'
  *     his feet he raises a hand and waves (again now and then, while the hero is not near); when the hero comes right up to
  *     him he says his last words, "Raiders… north…", without being spoken to, then falls back, a hand on his chest, and
  *     says no more;
- *   • a third lies dead just past the cart the hero pushes aside on the long road.
+ *   • a third lies dead just past the cart the hero pushes aside on the long road;
+ *   • a fourth lies on his back on the way on out of the two goblins' room, a sword standing in his belly and his broken shield
+ *     beside him (owner, 2026-12-13), in sight of that fight. When the goblins are down the sword tips over and clatters to the
+ *     ground, bouncing once, and the man's limbs move for a second and a half; then he is still (`stepGutted`): the eye is drawn
+ *     to the way on.
  *
  * And what fell off the wagons as they fled north: grain sacks along the way, and a few spilled coal nuggets, up to the clearing
  * of the three broken-down wagons (the trapdoor); more sacks from there up the road to the palisade.
@@ -49,7 +53,18 @@ export const WAVE_SEEN = 16
 /** The sitting guard's height (m): his bubble sits over his head, not over a standing man's. */
 export const SITTING_H = 0.95
 
-export type FallenPose = 'spear' | 'dying' | 'slain'
+export type FallenPose = 'spear' | 'dying' | 'slain' | 'gutted'
+/** The sword in the fourth guard tips over this long after the goblins fell (s); its fall, with its bounce, and the limbs' last
+ *  movements run this long from then (the view's: `gfx/rigs/anim.ts`, `gfx/rigs/wounds.ts`). */
+export const SWORD_FALL_AFTER = 0.55
+export const SWORD_FALL_S = 1.1
+export const TWITCH_S = 1.5
+/** When the falling sword first meets the ground, and when it comes down again off its bounce (s into the fall): the two clatters. */
+export const SWORD_HITS: readonly [number, number] = [0.42, 0.78]
+/** The count stops here (s): the sword lies, he is stiff. */
+export const STIR_END = 4
+/** His broken shield lies this far from him (m), on his left. */
+export const SHIELD_OFF = 0.95
 
 /** A guard on the road: where he lies, which way his head points (radians, as a unit's facing), how. */
 export interface FallenGuardPlan { x: number; z: number; a: number; pose: FallenPose }
@@ -97,6 +112,8 @@ export interface FallenCtx {
   toGate: ReadonlyArray<{ x: number; z: number }>
   /** The cart across the long road (its middle; the hero comes from +Z and goes on toward -Z). */
   cart?: { x: number; z: number }
+  /** Where the guard with the sword in him lies: on the way on out of the first fight's room. */
+  gutted?: { x: number; z: number }
   /** Places nothing is laid on, each with its radius (m): the dummy, plates, the purse, the cart and its niche, herbs, ore… */
   avoid: ReadonlyArray<{ x: number; z: number; r: number }>
 }
@@ -198,6 +215,20 @@ export const placeFallen = (c: FallenCtx, dresser: Dresser): FallenPlan => {
       break
     }
   }
+  // The fourth: on his back on the way on out of the first fight's room, his head up the road, his broken shield at his left hand.
+  if (c.gutted) {
+    for (const [dx, dz] of [[0, 0], [0.5, 0], [-0.5, 0], [0, 0.6], [0, -0.6], [0.9, 0.4], [-0.9, 0.4], [1.3, 0], [-1.3, 0]] as const) {
+      const x = c.gutted.x + dx
+      const z = c.gutted.z + dz
+      if (!fits(x, z, 0.6, false)) continue
+      // (Facing down the screen: his feet toward the camera, the head up the road, so the sword in him stands clear of his body.)
+      const a = (rng() - 0.5) * 0.5
+      add({ x, z, a, pose: 'gutted' }, 1.5)
+      dresser.lay('brokenShield', x + Math.cos(a) * SHIELD_OFF, z - Math.sin(a) * SHIELD_OFF, rng() * Math.PI * 2)
+      taken.push({ x: x + Math.cos(a) * SHIELD_OFF, z: z - Math.sin(a) * SHIELD_OFF, r: 0.6 })
+      break
+    }
+  }
   // The third: just past the cart (the side toward the den), lying across the road.
   if (c.cart) {
     for (const [dx, dz] of [[0.4, -2.2], [-0.5, -2.4], [0.6, -3.4], [-0.4, -3.6], [0, -2.8]] as const) {
@@ -274,7 +305,9 @@ export const populateFallen = (sim: Sim, plan: FallenPlan | undefined): void => 
     u.z = u.pz = g.z
     u.rooted = true
     u.variant = g.pose
-    u.wounded = { pose: g.pose === 'dying' ? 'sit' : 'prone', t: 0, wave: -1, talk: -1 }
+    // (The one with the sword in him lies on his back from the first picture: the fall is long over.)
+    u.wounded = g.pose === 'gutted' ? { pose: 'back', t: 60, wave: -1, talk: -1, stir: -1 } : { pose: g.pose === 'dying' ? 'sit' : 'prone', t: 0, wave: -1, talk: -1 }
+    if (g.pose === 'gutted') sim.gutted = { unit: u.id, at: -1, hits: 0 }
     if (g.pose === 'dying') sim.fallen = { dying: u.id, phase: 'wait', t: 0, waves: 0, next: WAVE_FIRST, ...(passZ !== undefined ? { passZ } : {}) }
   })
 }
@@ -333,6 +366,37 @@ export const stepFallen = (sim: Sim, dt: number, o: { ready: boolean; quiet: boo
     sim.emit({ t: 'fx', id: 'step', x: u.x - Math.sin(u.facing) * 0.55, z: u.z - Math.cos(u.facing) * 0.55, color: '#c8b48c' })
   }
   return null
+}
+
+/**
+ * The guard with the sword in him (owner, 2026-12-13). Once the first fight's pack is down, `SWORD_FALL_AFTER` s later, the sword
+ * tips over (`wounded.stir` counts up from 0: the view turns the sword by it and moves his limbs for `TWITCH_S`), and each time the
+ * steel meets the ground a clatter is heard (`SWORD_HITS`). Once, and never again.
+ */
+export const stepGutted = (sim: Sim, dt: number): void => {
+  const g = sim.gutted
+  if (!g) return
+  const u = sim.get(g.unit)
+  const wd = u?.wounded
+  if (!u || !wd) return
+  if (g.at < 0) {
+    // A visit given back with the sword already down: it lies, he is stiff, nothing is heard again.
+    if ((wd.stir ?? -1) >= 0) { g.at = 0; g.hits = SWORD_HITS.length; wd.stir = STIR_END; return }
+    const first = sim.groups[0]
+    if (!first?.cleared) return
+    g.at = sim.time + SWORD_FALL_AFTER
+    return
+  }
+  if ((wd.stir ?? -1) >= STIR_END) return
+  if (wd.stir === undefined || wd.stir < 0) {
+    if (sim.time < g.at || g.hits >= SWORD_HITS.length) return
+    wd.stir = 0
+  }
+  wd.stir = Math.min(STIR_END, wd.stir + dt)
+  while (g.hits < SWORD_HITS.length && wd.stir >= SWORD_HITS[g.hits]!) {
+    sim.emit({ t: 'fx', id: g.hits === 0 ? 'swordFall' : 'swordBounce', x: u.x - Math.cos(u.facing) * 0.5, z: u.z + Math.sin(u.facing) * 0.5, color: '#c8ccd4' })
+    g.hits++
+  }
 }
 
 /** The guard a unit is, if it is one (for the view: which way he lies, what sticks out of him). */

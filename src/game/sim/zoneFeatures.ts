@@ -121,6 +121,8 @@ export interface OptionalPackPlan {
   snack?: boolean
   /** It stands its post and never moves from it (the first level's archer behind the cart). */
   post?: boolean
+  /** The two archers on the ledge over the first level's bridge (#279): `gorge.ts` holds them and looses their volleys. */
+  gorge?: boolean
 }
 
 export interface CavePlan {
@@ -180,6 +182,8 @@ export interface LedgePlan {
   step: number
   /** A cell on top that must be reachable (by the ramp). */
   probe: number
+  /** It stands over a river's bank (the first level's ledge by the bridge): the river's valley does not pull its top down. */
+  bank?: boolean
 }
 
 /** The raised floor a finale stands on: a plateau of radius `r`, sloping down to `rim`. */
@@ -887,23 +891,40 @@ export const addFeatures = (c: FeatureCtx): Features => {
     // as they did, so the rest of the level is laid as before, and the place is kept for what stood by the stone.
     if (c.stretched && cs.length > 2) {
       // The stretched first level keeps the puzzle (owner, 2026-12-12: "almost nobody solves it, but it was good environmental
-      // design"): the carved stone and its three plates off the first fight's clearing, its pocket on the right of the road.
+      // design"): the carved stone and its three plates, since 2026-12-13 in the wolves' den with its pocket off that room
+      // (#Event-Analysis round 5 F: the first fight's room is where the most players stopped; 29 of 794 solved the plates there).
+      const pk = c.den ?? 1
       let laid = false
-      for (let t = 0; t < 40 && !laid; t++) laid = puzzle(3, 1, 1, 1)
-      for (let t = 0; t < 20 && !laid; t++) laid = puzzle(3, 1, 1)
-      // The landing: the training dummy a few steps up and to the right of the hero, the first chest up and to the left of the dummy
-      // (north-west of it), so the two and the dying guard beyond them are one walk north.
+      // (Its pocket on the room's west side: the east side looks over the pond to the camp.)
+      for (let t = 0; t < 40 && !laid; t++) laid = puzzle(3, pk, pk, -1)
+      for (let t = 0; t < 20 && !laid; t++) laid = puzzle(3, pk, pk)
+      // The landing: the training dummy a few steps along the road and off to the side that is up the screen, the first chest right
+      // beside the road a few steps further (#Event-Analysis round 5 B: three in ten walked past it where it stood off the road), so
+      // the two and the dying guard beyond them are one walk along the road.
       const s = cs[0]!
+      const to = cs[1]!
+      const rl = Math.hypot(to.i - s.i, to.j - s.j) || 1
+      const ux = (to.i - s.i) / rl
+      const uz = (to.j - s.j) / rl
+      // Across the road, on the side that is up the screen (to the right of a road that runs straight up it).
+      let nx = -uz
+      let nz = ux
+      if (nz > 1e-6 || (Math.abs(nz) <= 1e-6 && nx < 0)) { nx = -nx; nz = -nz }
+      const at = (along: number, sd: number): [number, number] => [Math.round(s.i + ux * along + nx * sd), Math.round(s.j + uz * along + nz * sd)]
       const open3 = (i: number, j: number): boolean => {
         for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { const k = (j + dj) * w + i + di; if (!inside(i + di, j + dj) || solid[k] || kind[k] !== K_GROUND || claimed[k] || sealed[k]) return false }
         return true
       }
-      found: for (const [di, dj] of [[2, -2], [2, -1], [1, -2], [3, -1], [3, -2], [2, 0], [1, -1]] as const) {
-        if (!open3(s.i + di, s.j + dj)) continue
-        for (const [ci, cj] of [[-2, -2], [-3, -1], [-2, -1], [-3, -2], [-1, -2], [-2, -3], [-4, -1]] as const) {
-          // (The hero opens it from below, from the dummy's side.)
-          if (!attempt(() => addChest(s.i + di + ci, s.j + dj + cj, 'wood', 'tutorial', s.i + di, s.j + dj))) continue
-          out.firstDummy = { x: cx(s.i + di), z: cx(s.j + dj) }
+      found: for (const [da, ds] of [[2, 2], [1, 2], [3, 2], [2, 3], [1, 3], [3, 1], [2, -2], [1, -2]] as const) {
+        const [di, dj] = at(da, ds)
+        if (!open3(di, dj)) continue
+        for (const [ca, cs2] of [[5, 1], [6, 1], [4, 1], [5, -1], [6, -1], [4, -1], [7, 1], [7, -1], [5, 2], [6, 2]] as const) {
+          const [ci, cj] = at(ca, cs2)
+          if (Math.abs(ci - di) <= 1 && Math.abs(cj - dj) <= 1) continue
+          const [pi, pj] = at(ca, 0)
+          // (It is opened from the road.)
+          if (!attempt(() => addChest(ci, cj, 'wood', 'tutorial', pi, pj))) continue
+          out.firstDummy = { x: cx(di), z: cx(dj) }
           break found
         }
       }

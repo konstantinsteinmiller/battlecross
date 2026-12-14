@@ -1352,6 +1352,8 @@ Still open:
 
 ## #Event-Analysis round 5: open questions (report: reports/event-analysis-report-5.html, the two 0.15.0 fit tests)
 
+Answered by the owner on 2026-12-13 and built on 2026-12-14 (see "The owner's build request of 2026-12-13" below): A with the dodge roll, B, C and F (into the wolves' den). D and E are still open.
+
 0.15.0 averaged 5:33 and 5:54 (pooled 5:43; 0.14.2 pooled 4:32), median 2:12, engaged (3 minutes and more) 40 % and 43 %. The gain is
 time, not players: per new player the same share beats the Chief (29 %) and enters the Hollows (14 %) as in 0.14.x, about 1.5 to 2
 minutes later on the clock. The median player leaves at the trapdoor (the dodge lesson: 50.3 % of new players, at about 2:11). Before
@@ -1395,6 +1397,51 @@ about the same the Chief; they only get there 10–20 s sooner, so the median fe
 - **E. The dodge lesson in slow motion: BUILT 2026-12-10** (the owner's pick; the idle walk stays). See below.
 
 Don't shorten the first level further to keep players: it only shortens the sessions.
+
+## The owner's build request of 2026-12-13 (#279, #280; round 5's A, B, C and F; the first level's ground plan; the Hollows): what was built (2026-12-14), defaults chosen, change freely
+
+**The first level's ground plan.** The rooms are laid by hand (`data/altTutorial.ts`, `ALT_ROOMS`) and the road no longer runs one line north: from the landing west along a river's open bank (dead guard, dummy, first chest, dying guard, the dog), into the two goblins' room at its west end, north over a plank bridge under an archers' ledge, on to the shaman, north-east to the trapdoor, north up the cart road, into the wolves' den top-left, south-east to the four with the key, north-east through the palisade to the Chief. Every prop and scripted scene of the old level is kept. What is seen before it is reached: the river from the road; the bridge, the ledge and the guard with the sword from the goblins' room; the four with the key across a pond from the cart road; the camp's caravan across a second pond from the den. At five places the view leans toward what lies ahead and pulls back by 10 to 20 % (`ALT_VISTAS`).
+
+- **Not as proposal A had it: the cage is not in sight from the bridge.** The Chief's camp is at the far end of the map; the cut to the cage that the dog brings shows it as before.
+- **A loop was not built** (the Chief's camp on the river's north bank, opposite the landing, so the whole level circles back): its corridors were longer, its way out lay beside the way in, and in landscape only a strip of the camp showed. Say if it should be tried.
+- **The four with the key wake only for a hero who can walk to them in 15 m.** Seen across the pond they would wake, run to the water and stand there.
+- **The mule finds no place on 3 of 66 seeds** (7 of 66 before the rebuild); the fresh save's seed has it.
+- The level is 50 by 87 cells (the old one was 40 wide and taller).
+
+**A. The bridge (#279), with the dodge roll.** Two bandit archers stand on a ledge over the far bank. From the hero's first step onto the planks: a draw after 0.55 s; each archer's red line follows the hero for 0.65 s and stands still for the last 0.3 s; the arrows fly at 21 m/s; a volley every 1.3 s for as long as he is on the bridge or on the way under the ledge. The first volley runs in slow motion with the dodge button lit, once a visit, only for a player who has not learned the dodge. A hit takes 8 % of his health and shoves him a step, one arrow a volley, and never takes him under 30 %. A roll as the arrows fly, or one of the two stacks of crates between him and the bow, saves him.
+
+- **"Two more at full speed" became "as long as he stands there".** After three volleys Nettle walks to him from behind the second stack and her card opens; the bows are still while she walks and while the card is due. After it they shoot again until he is up on the ledge or has walked on.
+- **The lines show 0.95 s before the arrows fly**, not 0.8 s (plus the flight, about 0.5 s).
+- **The trapdoor's lesson is unchanged** (the default named in round 5): the bridge marks nothing learned, so the trapdoor still slows the world for its roll.
+- **The archer behind the cart is unchanged** (the default named in round 5 was the same red lines; left as he is because the owner did not ask for it).
+- **Level 2 lands with the second of the ledge's archers.** A player who walks past them gets it with the second raider, as before. They are no part of the win or of level 3.
+- **Shadowstep onto the ledge, or the ramp at its north end**: both let the archers go and they fight as archers do. Rows say which (`gorge-step`, `gorge-climb`).
+- **It is a river with a plank bridge, not a chasm**: nothing can be fallen into.
+
+**B. The first chest** stands right beside the road between the dummy and the dying guard.
+
+**C. The roll pays off.** A hero who began a roll after the hatch cracked and is off it when it gives way sees the first raider leap onto it (0.42 s) and go down with it (0.6 s): two to fight, and the kill is his. A hero still on the hatch falls onto the spikes and fights three, as before. A defeat on the first level sends `plains:down-<where>`.
+
+**F. The rune plates and the ore** are in the wolves' den (the plates on its west side), and the den is wider (radius 6.6 cells, was about 5).
+
+**#280. The guard with the sword** lies on his back north of the goblins' room, on the way to the bridge, a broken shield beside him. 0.55 s after the last goblin falls the sword tips over, meets the ground and bounces once (two sounds of their own, a little dust); his limbs move for 1.5 s and he is stiff. Once a visit.
+
+**The Goblin Hollows, three soft minutes.** Corrected by the owner on 2026-12-14 (first built as "every blow at 30 % from the first fight", which was not what was meant: "the goblin hollows should not become a cakewalk"). Nothing is eased for a hero who holds his own. Once he has lost more than 30 % of his full health (his health under 70 %), for 180 s or until the visit ends: every enemy blow lands 30 % lighter (70 % of it), and nothing that hardens foes is in force (the adaptive pressure is held at nought and put back afterwards, no damage ramps, no damage floors, no frenzy, no bonus for a foe above the hero's level).
+
+- **Once a visit.** The three minutes begin the first time he is under 70 % and do not begin again after they have run out. Say if a second fall under 70 % should start them anew.
+- **The clock runs on from there**, between fights too (not while the game is paused or a window is open).
+- **Until then the Hollows are as hard as before this build**: the pressure, the ramps, the floors and the frenzy are all in force above 70 % health.
+- **Every visit of the campaign's Hollows has it**, a veteran's too (as asked: "only goblin hollows"). Not the invaded Hollows, the Undercroft or the siege. Should it end once the Goblin King has first fallen?
+- **The 30 % comes on top of what already eases a visit** (the kit's ease, the bosses' ease before the King's first fall).
+- **Nothing on the screen says so.** A line or a mark would be new text in 39 languages; say if it is wanted.
+- **A row says when it began** (`hollows:hollows-soft`), so the next test shows how many visits needed it and how they ended.
+
+**The Hollows' entrance hall and the Windrunner's master.** The way in is a hall nine rows longer than it was. Weapony Landfill stands a few steps in, and past him, on the other side of the way, Sefa Galewing of Silverbridge.
+
+- **Her first lesson is a gift on one card** (my addition, after Nettle's card: 96 % take a one-tap card). "Sefa Galewing teaches you Gale Arrow", one button, whatever its fee and asks. After it she opens her lesson window, where the rest of her school costs and asks what it does in Silverbridge.
+- **Meeting her finds her class** (`foundWindrunner`): she teaches in Silverbridge without her test of eight archers and two swiftferns. Say if the test should stay.
+- **No new text and no new recordings**: the card's words, her name and her one line after the gift ("Feel the wind on your cheek? …") all exist.
+- **The invaded Hollows keep the short way in** (nobody stands there).
 
 ## The first level after the owner's notes of 2026-12-12 (0.14.x did not hold players): what was built, defaults chosen, change freely
 

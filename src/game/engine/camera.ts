@@ -58,6 +58,8 @@ export class FollowCam {
   zoom = 1
   /** The fitted distance, stretched for a place whose picture is the show (the colosseum's stands): 1 is the usual shot. */
   distScale = 1
+  /** A place with a view (the first level's `ZonePlan.vistas`): the distance once more, eased by the scene; 1 everywhere else. */
+  vista = 1
   /**
    * A film's own angle (the wagon chase's opening, #260): the pitch above the horizon (radians; null: the usual `CAM_PITCH`) and the
    * yaw round the look-at point (radians; 0: from the south, the usual; π: from the north). The game's view is always the default.
@@ -164,7 +166,7 @@ export class FollowCam {
     const ox = s > 0 ? (Math.random() * 2 - 1) * s : 0
     const oy = s > 0 ? (Math.random() * 2 - 1) * s * 0.6 : 0
     const oz = s > 0 ? (Math.random() * 2 - 1) * s : 0
-    const d = this.dist * this.zoom
+    const d = this.dist * this.zoom * this.vista
     const c = this.camera
     if (this.pitch !== null || this.yaw !== 0) {
       const p = this.pitch ?? CAM_PITCH
@@ -177,7 +179,7 @@ export class FollowCam {
 
   /** The view depth of the look-at point (the outline's reference depth). */
   get refDepth(): number {
-    return this.dist * this.zoom
+    return this.dist * this.zoom * this.vista
   }
 
   /**

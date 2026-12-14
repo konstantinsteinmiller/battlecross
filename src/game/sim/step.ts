@@ -6,6 +6,7 @@ import { SCRIPTED, landScripted } from './bosses'
 import { resolveAttack, separate, stepFields, stepProjectiles, stepWalls, stride } from './actors'
 import { stepAlly, stepEnemy } from './ai'
 import { stepStatuses } from './combat'
+import { stepGrace } from './grace'
 import { stepDirector } from './director'
 import { stepHero } from './hero'
 import { finishOpen } from './interact'
@@ -19,6 +20,8 @@ import { stepCampKey, stepRescue } from './rescue'
 import { stepWalk } from './autowalk'
 import { stepGate } from './gate'
 import { stepCorridor } from './corridor'
+import { stepGorge } from './gorge'
+import { stepGutted } from './fallen'
 import { stepAssault } from './assault'
 import { stepChase } from './chase'
 import { stepTricks } from './tricks'
@@ -114,6 +117,9 @@ export const stepSim = (sim: Sim, plan: ZonePlan, dt: number): void => {
   stepPickups(sim)
   if (sim.gate) stepGate(sim, dt)
   if (sim.purses.length || sim.cart) stepCorridor(sim, dt)
+  if (sim.grace) stepGrace(sim, dt)
+  if (sim.gorge) stepGorge(sim, dt)
+  if (sim.gutted) stepGutted(sim, dt)
   // The besieged gate before the Hollows (#204): the catapults, the ram, the storming rebels.
   if (sim.assault) stepAssault(sim, dt)
   if (sim.tricks) stepTricks(sim, dt)

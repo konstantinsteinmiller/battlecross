@@ -217,6 +217,8 @@ export const noteBossHit = (sim: Sim, foe: Unit, amount: number, attack: boolean
   const p = sim.pressure
   const kind = rampKindOf(foe)
   if (!p || !kind || !sim.hero || sim.mode !== 'zone') return
+  // The Hollows' soft minutes (`grace.ts`): no ramp is fed.
+  if (sim.grace && sim.grace.left > 0) return
   const max = sim.hero.unit.s.maxHp
   if (kind === 'boss') {
     let r = p.ramps.get(foe.id)
@@ -287,11 +289,32 @@ export const notePotion = (sim: Sim): void => {
   sim.pressure.pool.potions++
 }
 
+/** Take the pressure off for a while (`grace.ts`): the foes standing lose what it gave them, the level drops to nought. Returns what was held. */
+export const holdPressure = (sim: Sim): number => {
+  const p = sim.pressure
+  if (!p || p.bonus <= 0) return 0
+  const from = p.bonus
+  for (const u of sim.units) if (u.alive && u.team === 1) rescale(u, from, 0)
+  p.bonus = 0
+  return from
+}
+
+/** …and put it back: the foes still standing take it again. */
+export const releasePressure = (sim: Sim, held: number): void => {
+  const p = sim.pressure
+  if (!p || held <= 0 || p.bonus >= held) return
+  const from = p.bonus
+  for (const u of sim.units) if (u.alive && u.team === 1) rescale(u, from, held)
+  p.bonus = held
+}
+
 /** One step of fight time: watch the hero, judge each minute. */
 export const stepPressure = (sim: Sim, dt: number): void => {
   const p = sim.pressure
   const h = sim.hero
   if (!p || !h || sim.ended || sim.mode !== 'zone' || !h.unit.alive) return
+  // The Hollows' soft minutes (`grace.ts`): nothing is judged, nothing ramps; the window opens when they are over.
+  if (sim.grace && sim.grace.left > 0) { p.t = 0; p.potions = 0; p.low = h.unit.hp / h.unit.s.maxHp; p.lost0 = h.lost; p.dealt0 = h.dealt; return }
   stepRamps(sim, dt)
   p.low = Math.min(p.low, h.unit.hp / h.unit.s.maxHp)
   p.t += dt

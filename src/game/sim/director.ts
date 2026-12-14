@@ -18,6 +18,7 @@ import { SIDE_GROUP, type GroupState, type Sim } from './world'
 import { ambushHolds, stepAmbush } from './ambush'
 import { armShaman, shamanHolds, stepShaman } from './shaman'
 import { cartOf } from './corridor'
+import { gorgeOf } from './gorge'
 import { populateHerbs } from './herbs'
 import { populateOres } from './ores'
 import { populateCage } from './cages'
@@ -93,7 +94,7 @@ export const populateZone = (sim: Sim, plan: ZonePlan, zone: ZoneId, owned: Iter
     secret: itemsOfZone(zone, 'secret').map(i => i.id)
   }
   plan.packs.forEach((p, gi) => {
-    const group: GroupState = { id: gi, x: p.x, z: p.z, members: [] as number[], awake: false, cleared: false, finale: p.finale, boss: p.boss }
+    const group: GroupState = { id: gi, x: p.x, z: p.z, members: [] as number[], awake: false, cleared: false, finale: p.finale, boss: p.boss, ...(p.walkWake !== undefined ? { walkWake: p.walkWake } : {}) }
     // A pack with its camp fire (the Hollows, #120) sits round it, warming itself.
     // (The first visit's camp fire is the teachers', not a fire the boss's pack sits round.)
     const fire = plan.dressing?.find(d => d.kind === 'fire' && Math.hypot(d.x - p.x, d.z - p.z) < p.r && !(plan.camp && d.x === plan.camp.fire.x && d.z === plan.camp.fire.z))
@@ -137,6 +138,7 @@ export const populateZone = (sim: Sim, plan: ZonePlan, zone: ZoneId, owned: Iter
   // The stretched first level's long road: its purse and its cart.
   sim.purses = (plan.purses ?? []).map(p => ({ ...p, taken: false }))
   sim.cart = cartOf(plan.cart)
+  sim.gorge = gorgeOf(plan.gorge, sim.sideGroups.find(q => q.gorge)?.id ?? -1)
   // The robbed caravan's guards on that road (#255): two dead, one dying by the first chest.
   populateFallen(sim, plan.fallen)
   sim.exitGate = armExitGate(plan.exitGate)

@@ -217,6 +217,13 @@ export const buildRelief = (c: ReliefCtx): Float32Array => {
     return k === K_WATER || k === K_BRIDGE || k === K_FORD
   }
   const onDais = (ci: number, cj: number): boolean => !!c.dais && Math.hypot(ci * CELL - c.dais.x, cj * CELL - c.dais.z) < c.dais.rim + 2 * CELL
+  // A ledge that stands over the river's bank (`LedgePlan.bank`) keeps its top: the valley ends at the foot of its cliff.
+  const onBankLedge = (ci: number, cj: number): boolean => c.ledges.some(l => {
+    if (!l.bank) return false
+    const di = ci - l.x / CELL
+    const dj = cj - l.z / CELL
+    return di * l.ux + dj * l.uz >= l.d0 / CELL + 0.4 && Math.hypot(di, dj) <= (l.r / CELL) * 1.25
+  })
   const cornerOf = (ci: number, cj: number): number => Math.max(0, Math.min(H1 - 1, cj)) * W1 + Math.max(0, Math.min(W1 - 1, ci))
   for (const r of c.rivers) {
     // The band of corners the river and its banks touch, column by column.
@@ -241,7 +248,7 @@ export const buildRelief = (c: ReliefCtx): Float32Array => {
         const k = cj * W1 + ci
         const out = cj < a ? a - cj : cj > b ? cj - b : 0
         // (A finale's dais keeps its height: a river that passes close below the hall's rim does not drag it into the valley.)
-        if (out === 0) { H[k] = lr; pinned[k] = 1 } else if (!pinned[k] && !onDais(ci, cj)) H[k] = lr + (H[k]! - lr) * smooth(0, 5.5, out)
+        if (out === 0) { H[k] = lr; pinned[k] = 1 } else if (!pinned[k] && !onDais(ci, cj) && !onBankLedge(ci, cj)) H[k] = lr + (H[k]! - lr) * smooth(0, 5.5, out)
       }
     }
   }

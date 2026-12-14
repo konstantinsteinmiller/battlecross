@@ -589,6 +589,20 @@ const guardCloak = (seed: number): PieceGeo => {
   return { lit, glow: [] }
 }
 
+const brokenShield = (seed: number): PieceGeo => {
+  // A caravan guard's round shield, split by the blow that felled him (owner, 2026-12-13; beside the guard with the sword in him,
+  // `sim/fallen.ts`): the bigger piece lies face up with its iron boss, the smaller a hand away and tipped, splinters between.
+  const lit: BufferGeometry[] = []
+  const turn = (seed % 5) * 0.3
+  lit.push(P(ell(0.36, 0.035, 0.27, 12, 5), CARAVAN_BLUE, [-0.1, 0.04, 0], [0, turn, 0.04]))
+  lit.push(P(torus(0.3, 0.026, 4, 14, Math.PI * 1.1), '#c9a86a', [-0.1, 0.06, 0], [Math.PI / 2, 0, turn + 0.5]))
+  lit.push(P(ell(0.11, 0.07, 0.11, 9, 6), '#8a909a', [-0.14, 0.09, 0.01]))
+  lit.push(P(ell(0.24, 0.03, 0.16, 10, 5), '#34507a', [0.38, 0.07, 0.14], [0.12, turn - 0.7, -0.22]))
+  lit.push(P(torus(0.19, 0.022, 4, 10, Math.PI * 0.8), '#c9a86a', [0.4, 0.09, 0.16], [Math.PI / 2 + 0.12, 0, turn]))
+  for (let q = 0; q < 3; q++) lit.push(P(rcone(0.02, 0.004, 0.2, 0.005, 4), '#b89a6a', [0.1 + q * 0.07, 0.022 + q * 0.006, -0.3 + q * 0.07], [Math.PI / 2, 0, 0.5 * q + turn]))
+  return { lit, glow: [] }
+}
+
 const trophyHelm = (seed: number): PieceGeo => {
   // The raiders' trophies on the palisade (#254, suggestion 10): a caravan guard's helmet, its blue band, hung from a nail on a log.
   const lit: BufferGeometry[] = []
@@ -746,6 +760,7 @@ export const setPiece = (kind: DressKind, pal: PiecePalette, seed: number): Piec
     case 'pennant': return pennant(seed)
     case 'guardCloak': return guardCloak(seed)
     case 'trophyHelm': return trophyHelm(seed)
+    case 'brokenShield': return brokenShield(seed)
     case 'trophyPennant': return trophyPennant()
     // Decals, drawn by `levelProps.ts` itself (never merged with what is opaque).
     case 'mist':

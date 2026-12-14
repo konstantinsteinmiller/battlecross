@@ -5,6 +5,7 @@ import { face, setGoal, walk } from '../sim/actors'
 import { mulberry32 } from '../sim/rng'
 import { heroPastDummy } from './dummy'
 import { cageCryDue, heroInTrouble } from '../sim/camp'
+import { gorgeBusy, gorgeTaught } from '../sim/gorge'
 import { plainStats } from '../sim/stats'
 import type { Sim } from '../sim/world'
 import type { Unit } from '../sim/types'
@@ -88,6 +89,14 @@ const WAYS_IN: ReadonlyArray<{ x: number; z: number; d: number; top?: true }> = 
  */
 export const MENTOR_POST_AT = 0.45
 export const MENTOR_POST_NEAR = 7.5
+/**
+ * Since 2026-12-14 (#279) her post is behind the crates past the bridge (`GorgePlan.nettle`), out of the arrows' ground, and she
+ * keeps to it while the archers shoot: she sets off once the scene has had its say (`gorgeTaught`) or the hero has come up to
+ * within this far of her (m), never while a volley is drawn or in the air. The volleys hold their breath while she is on her way
+ * and for this long after (s; the scene keeps it up while her card is due).
+ */
+export const MENTOR_GORGE_NEAR = 3.4
+export const MENTOR_GORGE_HUSH_S = 2.5
 
 /** Her card opens this long after she has stopped beside the hero and turned to him (s): seen standing there first. */
 export const MENTOR_OFFER_WAIT_S = 1.2
@@ -119,6 +128,7 @@ export const armMentor = (sim: Sim, o: { post?: boolean } = {}): void => {
 
 /** Her post in the corridor between the two goblins' room and the shaman's (null where the level has no such rooms). */
 const postOf = (sim: Sim): { x: number; z: number } | null => {
+  if (sim.gorge && !isSolidAt(sim.grid, sim.gorge.plan.nettle.x, sim.gorge.plan.nettle.z)) return { ...sim.gorge.plan.nettle }
   const a = sim.groups[0]
   const b = sim.groups[1]
   if (!a || !b?.shaman) return null
@@ -285,6 +295,9 @@ export const stepMentor = (sim: Sim, dt: number): MentorBeat | null => {
     face(u, hero.x, hero.z)
     if (sim.ended || !hero.alive) return null
     const l = Math.hypot(u.x - hero.x, u.z - hero.z)
+    // The bridge's scene first (#279): she waits behind the crates and never walks out under the arrows.
+    const gorge = sim.gorge && sim.gorge.phase !== 'over' ? sim.gorge : null
+    if (gorge && ((!gorgeTaught(sim) && l > MENTOR_GORGE_NEAR) || gorgeBusy(sim))) return null
     if (!sim.groups[0]?.cleared && l > MENTOR_POST_NEAR) return null
     // Never into a fight, nor while the view is away.
     if (heroInTrouble(sim) || sim.cutAway) return null
@@ -293,6 +306,7 @@ export const stepMentor = (sim: Sim, dt: number): MentorBeat | null => {
     s.x = spot?.x ?? u.x
     s.z = spot?.z ?? u.z
     s.t = 0
+    if (gorge) gorge.hush = MENTOR_GORGE_HUSH_S
     if (!spot || l < BESIDE + 0.8) { s.beat = 'stand'; return s.beat }
     setGoal(sim, u, s.x, s.z)
     s.beat = 'walk'
@@ -351,6 +365,7 @@ export const stepMentor = (sim: Sim, dt: number): MentorBeat | null => {
   s.left = !!next?.awake && !next.cleared
 
   if (s.beat === 'walk') {
+    if (sim.gorge) sim.gorge.hush = Math.max(sim.gorge.hush, MENTOR_GORGE_HUSH_S)
     u.anim = 'walk'
     const near = Math.hypot(s.x - u.x, s.z - u.z) < 0.5
     // This runs after the sim step, which measured velocity before she moved:

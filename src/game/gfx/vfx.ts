@@ -538,6 +538,17 @@ export class Vfx {
     this.teles.add(t, caster, simTime, follow)
   }
 
+  /** A line preview that follows a shot while it is aimed (`shot` is the sim's own, moved until it locks; `over`: metres on past its mark). */
+  telegraphAim(t: Telegraph, caster: Unit | null, simTime: number, shot: { x0: number; z0: number; x1: number; z1: number }, over: number): void {
+    this.teles.add(t, caster, simTime, null, shot, over)
+  }
+
+  /** One frame of an arrow in the air that is no projectile of the sim's (the first level's volleys, `sim/gorge.ts`). */
+  arrowAt(x: number, y: number, z: number, vx: number, vy: number, vz: number, dt: number): void {
+    const s = shotOf('arrow')
+    this.flight(s, x, y, z, vx, vy, vz, s.size, s.color, dt)
+  }
+
   // ─── Compound effects ──────────────────────────────────────────────────────
 
   /**
@@ -1278,6 +1289,23 @@ export class Vfx {
       case 'radiant':
         this.arc(e.x, e.z, e.a ?? 0, 2.4, 1.1, c, 0.22)
         if (id === 'radiant') this.pillar(e.x, e.z, 0.8, 6, '#fff2a8', 0.45)
+        break
+      case 'swordFall':
+      case 'swordBounce': {
+        // Steel on packed earth (the sword out of the fallen guard, `sim/fallen.ts`): a little dust knocked up where it lands.
+        const n = id === 'swordFall' ? 5 : 3
+        for (let k = 0; k < n; k++) {
+          const a = k * 2.4 + 0.7
+          this.sprites.emit({ x: e.x + Math.cos(a) * 0.25, y: 0.12, z: e.z + Math.sin(a) * 0.25, vx: Math.cos(a) * 0.9, vy: 0.5, vz: Math.sin(a) * 0.9, color: k % 2 ? '#b8a888' : '#9a8c70', size: 0.3, sizeEnd: 0.85, life: 0.5, drag: 2.4, shape: SHAPE.puff, add: 0 })
+        }
+        break
+      }
+      case 'pitFall':
+        // A raider gone down the trapdoor's pit (`sim/ambush.ts`): dust out of the hole.
+        for (let k = 0; k < 6; k++) {
+          const a = k * 1.05
+          this.sprites.emit({ x: e.x + Math.cos(a) * 0.7, y: 0.2, z: e.z + Math.sin(a) * 0.7, vx: Math.cos(a) * 0.6, vy: 1.1, vz: Math.sin(a) * 0.6, color: k % 2 ? '#8a7a62' : '#a09078', size: 0.6, sizeEnd: 1.7, life: 0.8, drag: 2, shape: SHAPE.puff, add: 0 })
+        }
         break
       case 'spike':
         this.pillar(e.x, e.z, 0.5, 2.6, c, 0.35)

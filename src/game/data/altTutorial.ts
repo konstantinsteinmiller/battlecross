@@ -1,21 +1,103 @@
 /**
  * ─── The stretched first level (`/#/alt-tutorial`) ────────────────────────────
  *
- * The first level every fresh save plays (`flow.ts`). One road north, room after room with a short corridor between each two, so a
- * new player has time to take in what each room holds (owner, 2026-12-12: the 0.14 levels opened on a rush of eight goblins and a
- * chest thief and lost more players in the first three minutes, not fewer; the rooms of 0.12 are back, with more on the way):
+ * The first level every fresh save plays (`flow.ts`). Room after room with a short way between each two, so a new player has time
+ * to take in what each room holds (owner, 2026-12-12: the 0.14 levels opened on a rush of eight goblins and a chest thief and lost
+ * more players in the first three minutes, not fewer; the rooms of 0.12 are back, with more on the way).
  *
- *   0. the landing            a dead caravan guard, the training dummy, and up and to the left of it the first chest; just north, the
- *                             dying guard ("Raiders… north…"); in the corridor a stray dog comes down the road and stays with the hero
- *   1. two goblins            round the carved stone, the plate puzzle to its right, the first ore rock
- *      (the corridor)         Nettle Quickhand waits there, and walks up once the goblins are down or the hero comes her way
+ * Since 2026-12-13 the road is no longer one line north (owner: "the players are a bit bored of going north all the time … the
+ * player only sees the current room"): the rooms are laid by hand (`ALT_ROOMS`) on a road that runs west along a river, north over
+ * its bridge, north-east, north, then south-east and north-east into the camp; and water, which is seen over, lies between rooms
+ * that are still to come, so they are in sight before they are reached (`ALT_PONDS`, `ALT_VISTAS`):
+ *
+ *   0. the landing            on the river's south bank: a dead caravan guard, the training dummy, the first chest right beside the
+ *                             road, then the dying guard ("Raiders… north…"); a stray dog comes down the road and stays with the hero
+ *   1. two goblins            west along the bank; on the way on north, a guard on his back with a sword in him (`fallen.ts`)
+ *      (the river, #279)      the bridge under two archers on a ledge: the dodge roll's first use, then Nettle Quickhand and her
+ *                             Shadowstep up onto the ledge (`sim/gorge.ts`)
  *   2. the goblin shaman      hidden in tall grass; thorn bushes shut both ways until it is beaten (`sim/shaman.ts`)
- *   3. the ambush (#218)      three bandit raiders in broken-down wagons, sprung by a trapdoor: the dodge roll's lesson
- *      (the long road)        the cart across it, an archer behind
- *   4. the den                wolves and pups; the drake burns three of them; a golden chest
+ *   3. the ambush (#218)      three bandit raiders in broken-down wagons, sprung by a trapdoor: the dodge roll's lesson (a hero who
+ *                             rolled off in time sees the first of them go down with the hatch, round 5 C)
+ *      (the long road)        the cart across it, an archer behind; over a pond to the east, the four with the key at their gate
+ *   4. the den                wolves and pups; the drake burns three of them; a golden chest; the plate puzzle and the first ore
+ *                             rock (out of the first fight's room, #Event-Analysis round 5 F); over a pond, the camp's caravan
  *   5. the four with the key  the palisade gate
  *   6. the Bandit Chief, then the cage and the teachers.
  */
+
+/** The map's size, cells. */
+export const ALT_W = 50
+export const ALT_H = 87
+/**
+ * The rooms, by hand: each one's middle (cells; north is up, row 0 the top) and its radius. The ways between them are straight
+ * (`zoneGen.ts`), but for the one over the bridge. The trapdoor's room is entered from the south and left to the north (its wall of
+ * wagons runs east to west), so is the shaman's (its hedges are rows); the den stands straight north of the trapdoor, `ALT_GAP`
+ * cells up the long road; the Chief's room is the top of the map (its way out is a lane north out of the picture).
+ */
+export const ALT_ROOMS: ReadonlyArray<{ i: number; j: number; r: number }> = [
+  { i: 38, j: 79, r: 4.2 },
+  { i: 12, j: 79, r: 5.2 },
+  { i: 11, j: 51, r: 5.6 },
+  { i: 19, j: 36, r: 5 },
+  { i: 19, j: 12, r: 6.6 },
+  { i: 27, j: 24, r: 5.3 },
+  { i: 38, j: 8, r: 7.4 }
+]
+/**
+ * The river between the two goblins and the shaman (#279): its middle row (it is three rows wide and runs from edge to edge), the
+ * first of the bridge's two columns, and the riverside it opens onto: from the landing to the goblins' room the bank is open ground
+ * (`bank`: the rows, the first and last column), so the water, the bridge and the ledge over it are in sight from the first step.
+ */
+export const ALT_RIVER = { j: 71, half: 1, bridge: 11, bank: { j0: 73, j1: 77, i0: 8, i1: 42 } } as const
+/**
+ * The way north of the bridge, and the ledge beside it. The way is four cells wide (`road`: its columns, its rows); east of it the
+ * ground stands `step` m higher (`top`: the ledge's cells), its west face a cliff (`cliff`: column, rows) but for a ramp at its north
+ * end (`ramp`: the rows, three cells across the edge), and its south face a cliff over the water (the row below `top`; the river is a
+ * row wider under it). Two archers stand on its south-west corner over the bridge (`archers`: the pair's middle, cells), two stacks
+ * of crates on the way are cover from them (`crates`), and Nettle
+ * waits past them (`nettle`).
+ */
+export const ALT_LEDGE = {
+  road: { i0: 10, i1: 13, j0: 57, j1: 69 },
+  top: { i0: 15, i1: 19, j0: 62, j1: 67 },
+  cliff: { i: 14, j0: 65, j1: 68 },
+  ramp: { j0: 62, j1: 64 },
+  step: 1.5,
+  archers: [16.9, 65.6] as readonly [number, number],
+  crates: [[12, 67], [11, 64]] as ReadonlyArray<readonly [number, number]>,
+  nettle: [11.2, 62.5] as readonly [number, number]
+} as const
+/**
+ * Ponds between rooms (cells: a box that becomes water, but for what stands or lies in it): one between the long road and the four
+ * with the key, one between the den and the Chief's floor. Water is looked over and shot over, so what lies behind it is seen; and
+ * nobody walks through it, so no pond is a way round the cart or the palisade.
+ */
+export const ALT_PONDS: ReadonlyArray<{ i0: number; i1: number; j0: number; j1: number }> = [
+  { i0: 21, i1: 22, j0: 20, j1: 30 },
+  { i0: 26, i1: 30, j0: 4, j1: 13 }
+]
+/**
+ * Where the view leans toward what is to come (the camera's alone, `zoneMode.ts`): the hero within `r` m of a spot (cells) has the
+ * view's middle shifted `dx`, `dz` m (eased in and out) and the camera a little further back (`zoom`: 1 is the usual distance).
+ */
+export const ALT_VISTAS: ReadonlyArray<{ i: number; j: number; r: number; dx: number; dz: number; zoom: number }> = [
+  // The road along the south bank: north, to the river beside it (the landing itself is as it was: the dummy's lesson first).
+  { i: 25, j: 78, r: 13, dx: -0.8, dz: -2.6, zoom: 1.14 },
+  // The goblins' room: north, over the river, to the bridge and the guard with the sword.
+  { i: 12, j: 77, r: 6.5, dx: 1.2, dz: -2.6, zoom: 1.1 },
+  // The bridge and the way under the ledge: north-east, to the archers who are shooting.
+  { i: 12, j: 68, r: 9, dx: 3.4, dz: -3, zoom: 1.2 },
+  // The long road beside the pond: east, to the four with the key.
+  { i: 19.5, j: 26.5, r: 4.5, dx: 3, dz: -0.4, zoom: 1.14 },
+  // The den's east side: east, over the pond, to the camp.
+  { i: 24, j: 10, r: 4, dx: 3, dz: 0, zoom: 1.12 }
+]
+/**
+ * The four with the key stand in sight of the long road, across a pond. They look up for a hero they see only where he can WALK
+ * to them within this far (m): never for one on the far bank, who would have them standing at the water or coming round through
+ * the den the moment the cart is aside.
+ */
+export const ALT_KEY_WALK_M = 15
 
 /** Sections of the stretched road (the classic first level has 3). */
 export const ALT_SECTIONS = 6

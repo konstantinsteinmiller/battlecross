@@ -5,7 +5,7 @@
       span.mentor__icon(aria-hidden="true")
         SkillIcon(:id="skill")
       div.mentor__words
-        p.mentor__lead {{ t('level.mentorLead', { name: t('npc.sfShadowRoad.name'), skill: t(`skill.${skill}.name`) }) }}
+        p.mentor__lead {{ t('level.mentorLead', { name: t(`npc.${npc}.name`), skill: t(`skill.${skill}.name`) }) }}
         p.mentor__desc {{ t(`skill.${skill}.desc`, SKILL_BY_ID[skill]?.p ?? {}) }}
     template(#footer)
       div.mentor__ways
@@ -26,7 +26,9 @@ import SkillIcon from '@/components/art/SkillIcon.vue'
 import FModal from '@/components/molecules/FModal.vue'
 import FButton from '@/components/atoms/FButton.vue'
 import { flow } from '@/game/flow'
-import { lesson, learnSkill } from '@/game/state/profile'
+import { giftSkill, lesson, learnSkill } from '@/game/state/profile'
+import { flushPersist } from '@/use/useGameState'
+import { giftCard } from '@/game/coach/giftCard'
 import { MENTOR_NPC, MENTOR_SKILL } from '@/game/data/mentor'
 import { SKILL_BY_ID } from '@/game/data/skills'
 import { currentZone } from '@/game/boot'
@@ -34,21 +36,33 @@ import { sfx } from '@/game/audio/sfx'
 import { FIRST_LEVEL_BEATS, noteStep } from '@/game/playStats'
 
 const { t } = useI18n()
-const skill = MENTOR_SKILL
+// Whose card it is (`coach/giftCard.ts`): Nettle's unless `flow.talkTo` named another teacher (Sefa Galewing in the Hollows).
+const npc = giftCard.npc || MENTOR_NPC
+const skill = giftCard.npc ? giftCard.skill : MENTOR_SKILL
+const bark = giftCard.npc ? giftCard.bark : 'dlg.sfShadowRoad.trainBack.1'
+const row = giftCard.npc ? giftCard.row : FIRST_LEVEL_BEATS.nettle!
+const whatever = !!giftCard.npc && giftCard.whatever
 const tint = SKILL_BY_ID[skill]?.color ?? '#9c7bff'
 let done = false
 const take = (): void => {
   if (done) return
   done = true
-  lesson.free = MENTOR_SKILL
-  const ok = learnSkill(MENTOR_SKILL)
-  lesson.free = ''
+  let ok: boolean
+  if (whatever) {
+    // A gift past the trainer's own gates, written out at once like every learned skill.
+    ok = giftSkill(skill)
+    if (ok) flushPersist()
+  } else {
+    lesson.free = skill
+    ok = learnSkill(skill)
+    lesson.free = ''
+  }
   sfx(ok ? 'uiLearn' : 'denied')
-  if (ok) noteStep(FIRST_LEVEL_BEATS.nettle!)
+  if (ok && row) noteStep(row)
   flow.modal = ''
   const zone = currentZone()
-  const her = zone?.sim.units.find(u => u.npc === MENTOR_NPC && u.alive)
-  if (ok && zone && her) zone.sim.emit({ t: 'bark', unit: her.id, key: 'dlg.sfShadowRoad.trainBack.1' })
+  const her = zone?.sim.units.find(u => u.npc === npc && u.alive)
+  if (ok && bark && zone && her) zone.sim.emit({ t: 'bark', unit: her.id, key: bark })
 }
 const onKey = (e: KeyboardEvent): void => {
   if (e.repeat || (e.code !== 'Space' && e.code !== 'Enter' && e.code !== 'NumpadEnter')) return

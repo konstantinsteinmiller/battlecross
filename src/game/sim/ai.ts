@@ -1,5 +1,5 @@
 import { ENEMY_BY_ID, MINIONS, type Fleeting } from '../data/enemies'
-import { hasLineOfSight } from './grid'
+import { findPath, hasLineOfSight } from './grid'
 import { abilityReady, startAbility } from './abilities'
 import { setArena, stepBoss } from './bosses'
 import { bossTeleLive } from './bosses/kit'
@@ -93,6 +93,21 @@ const submerge = (sim: Sim, u: Unit, s: { every: number; dur: number }): boolean
   return true
 }
 
+const walkWay: number[] = []
+/** How far it is on foot from one point to another (m; Infinity: no way). */
+export const walkLength = (sim: Sim, x0: number, z0: number, x1: number, z1: number): number => {
+  if (findPath(sim.grid, x0, z0, x1, z1, walkWay) <= 0) return Infinity
+  let l = 0
+  let px = x0
+  let pz = z0
+  for (let k = 0; k + 1 < walkWay.length; k += 2) {
+    l += Math.hypot(walkWay[k]! - px, walkWay[k + 1]! - pz)
+    px = walkWay[k]!
+    pz = walkWay[k + 1]!
+  }
+  return l
+}
+
 /** One enemy's turn. */
 export const stepEnemy = (sim: Sim, u: Unit, dt: number): void => {
   const def = ENEMY_BY_ID[u.kind]
@@ -103,11 +118,19 @@ export const stepEnemy = (sim: Sim, u: Unit, dt: number): void => {
     // Asleep: wake when the hero is seen. A silent hero gets closer first.
     if (!hero.alive || hasStatus(hero, 'stealth') || hero.truce) return
     // A side pack keeps to its corner: it notices only who walks up to it.
-    const cap = sim.groupById(u.group)?.wakeR
+    const grp = sim.groupById(u.group)
+    const cap = grp?.wakeR
     const aggro = Math.min(u.group >= SIDE_GROUP ? Math.min(def.aggro, SIDE_AGGRO) : def.aggro, cap ?? Infinity)
     const reach = aggro * (1 - Math.min(0.6, hero.s.mods.stealthy ?? 0))
     const d = Math.hypot(hero.x - u.x, hero.z - u.z)
-    if (d < reach && hasLineOfSight(sim.grid, u.x, u.z, hero.x, hero.z)) wakeGroup(sim, u)
+    if (d < reach && hasLineOfSight(sim.grid, u.x, u.z, hero.x, hero.z)) {
+      // A pack seen across water: only for a hero who can walk to it (looked at five times a second).
+      if (grp?.walkWake !== undefined) {
+        if (Math.floor(sim.time * 5) === Math.floor((sim.time - dt) * 5)) return
+        if (walkLength(sim, u.x, u.z, hero.x, hero.z) > grp.walkWake) return
+      }
+      wakeGroup(sim, u)
+    }
     return
   }
   for (let i = 0; i < u.cds.length; i++) if (u.cds[i]! > 0) u.cds[i]! -= dt

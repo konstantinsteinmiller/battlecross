@@ -35,7 +35,8 @@ export const setFrenzyOf = (u: Unit, s: FrenzyState): void => { states.set(u, s)
 /** Once a tick for an awake foe with a target `tgt` within reach of the fight. */
 export const stepFrenzy = (sim: Sim, u: Unit, tgt: Unit, d: number, dt: number): void => {
   // The opening fight is merciful (its damage is scaled up, mercy aside): no frenzy there.
-  if (!frenzyEligible(u) || sim.enemyDmgMul > 1.5 || sim.foeHitMul < 1) return
+  // …and none in the Goblin Hollows' soft minutes (`grace.ts`).
+  if (!frenzyEligible(u) || sim.enemyDmgMul > 1.5 || sim.foeHitMul < 1 || (sim.grace && sim.grace.left > 0)) return
   let s = states.get(u)
   if (!s) { s = { n: 0, refHp: u.hp, refT: 0, calmT: 0, foeHp: tgt.hp, busy: 0 }; states.set(u, s) }
   if (s.n >= FRENZY_MAX || hasStatus(u, 'frenzy')) { s.refHp = u.hp; s.refT = 0; return }

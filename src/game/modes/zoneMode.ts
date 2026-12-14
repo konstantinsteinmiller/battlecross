@@ -5,6 +5,7 @@ import { heroChoice } from '../heroChoice'
 import { introWake } from '../intro/state'
 import { campCardsCost, campLessonPending, newCampNudge, stepCampNudge } from '../coach/campLesson'
 import { DYING_LINE, stepFallen } from '../sim/fallen'
+import { GORGE } from '../sim/gorge'
 import { stepDig } from '../sim/digging'
 import { stepMule } from '../sim/roadStory'
 import { trackFtue } from '@/use/useAnalytics'
@@ -146,6 +147,8 @@ import { INTRO_FIGHT_AT } from '../audio/songs'
 import { MENTOR_NPC, MENTOR_SKILL } from '../data/mentor'
 import { ALCHEMIST_NPC, ALCHEMIST_WOODS_TIP, placeWoodsFolk, stepWoodsFolk } from '../coach/woodsFolk'
 import { WEAPONY_HINT_FOR_S, placeWeapony, stepWeaponyHint, weaponyHint } from '../coach/weapony'
+import { placeHollowsTeacher } from '../coach/hollowsTeacher'
+import { armGrace, graceBonus } from '../sim/grace'
 import { BAG_TIP as BAG_TIP_ID, equipCandidate } from '../coach/features'
 import { POINTS_PER_LEVEL } from '../data/attributes'
 import { bossEase, firstVisitEase, isKitLevel, kitEase } from '../coach/kitEase'
@@ -600,6 +603,12 @@ export class ZoneMode implements GameMode {
   private skyGlide = false
   /** Nettle stands beside the hero: her card opens at the first free moment after `MENTOR_OFFER_WAIT_S` (-1: not due). */
   private mentorOffer = -1
+  /** The bridge under the archers (#279, `sim/gorge.ts`): its first volley's slow motion has been shown this visit; and the dodge
+   *  lesson running now is the bridge's (it marks no tip: the trapdoor's lesson is still to come). */
+  private gorgeShown = false
+  private dodgeGorge = false
+  /** A place with a view (`ZonePlan.vistas`): the view's lean toward what lies beyond, eased. */
+  private vista = { x: 0, z: 0 }
   private rushT = 0
   private rushFrom: { x: number; z: number } | null = null
   private stepSfx = 0
@@ -914,7 +923,12 @@ export class ZoneMode implements GameMode {
     if (setup.kind === 'zone' && setup.zone === 'woods' && !setup.tutorial && !setup.invaded && !setup.chase) placeWoodsFolk(sim)
     // Weapony Landfill (#256) trades just inside the Goblin Hollows: the Hollows themselves, never the Undercroft, the gate's siege or
     // assault, the films or an invasion staged on the same node.
-    if (setup.kind === 'zone' && setup.zone === 'hollows' && !setup.tutorial && !setup.invaded && !setup.undercroft && !setup.assault && !setup.celebrate && !setup.descent) placeWeapony(sim)
+    if (setup.kind === 'zone' && setup.zone === 'hollows' && !setup.tutorial && !setup.invaded && !setup.undercroft && !setup.assault && !setup.celebrate && !setup.descent) {
+      placeWeapony(sim)
+      // …the Windrunner's master a few steps past him (`coach/hollowsTeacher.ts`), and the Hollows' three soft minutes, armed for a hero who falls under 70 % of his health (`sim/grace.ts`).
+      placeHollowsTeacher(sim)
+      armGrace(sim)
+    }
     // An escort (#85): what the visit is about, said once at the start.
     if (setup.escort) pushHud({ t: 'toast', key: 'escort.start' })
     sim.events.length = 0
@@ -1942,6 +1956,7 @@ export class ZoneMode implements GameMode {
             break
           }
           if (e.id === 'moleHereSay') { pushHud({ t: 'word', x: e.x, y: 1.6, z: e.z, key: 'under.here', kind: 'status' }); break }
+          if (e.id === 'pitFall') { this.stepRow('raider-pit'); this.cam.addTrauma(TRAUMA_HEAVY * 0.35) }
           this.vfx.play(e, id => sim.get(id)?.h ?? 1.2)
           if (e.id.startsWith('cameo:')) { this.cameoSound(e.id.slice(6), e.x, e.z); break }
           // A boss attack's recorded sound replaces the generic one of its effect (`-`: the attack's own sound covers it).
@@ -1950,6 +1965,13 @@ export class ZoneMode implements GameMode {
           break
         case 'bossSfx':
           playBossSfx(e.id, this.pan(e.x))
+          break
+        case 'gorge':
+          this.gorgeEvent(e)
+          break
+        // The Hollows' soft minutes (`sim/grace.ts`): when they began (the hero fell under 70 % of his health) and that they ran out (the fit test's rows).
+        case 'grace':
+          noteStep(e.id === 'begin' ? 'hollows-soft' : 'hollows-soft-end')
           break
         case 'trapCrack':
           this.armTrapLesson(e)
@@ -2124,7 +2146,7 @@ export class ZoneMode implements GameMode {
           if (!sim.hero.unit.alive) { setSessionPressure(0); setSessionRampPool(0) }
           break
         case 'pressure':
-          setSessionPressure(sim.pressure?.bonus ?? 0)
+          setSessionPressure(graceBonus(sim))
           pushHud({ t: 'toast', key: e.up ? 'toast.pressureUp' : 'toast.pressureDown', params: { skulls: '\u2620'.repeat(e.pips) } })
           break
         case 'caravan':
@@ -2156,7 +2178,7 @@ export class ZoneMode implements GameMode {
       // The archer at his post: his row as he falls (a side pack ends without a `groupDone`).
       case 'death': {
         if (!this.tutorialLevel || e.team !== 1) break
-        const g = this.sim.sideGroups.find(q => q.post && q.members.includes(e.unit))
+        const g = this.sim.sideGroups.find(q => q.post && !q.gorge && q.members.includes(e.unit))
         if (!g || this.beatGroups.has(g.id) || g.members.some(id => id !== e.unit && this.sim.get(id)?.alive)) break
         this.beatGroups.add(g.id)
         this.stepRow('archer')
@@ -2174,7 +2196,7 @@ export class ZoneMode implements GameMode {
       case 'awake': this.noteSurprise(); if (e.boss) this.kingDex(e.boss); if (e.boss && ENEMY_BY_ID[e.boss]?.rank === 'boss') noteStep(`boss-${e.boss}`); break
       case 'levelUp': noteStep(`level${e.level}`); break
       case 'victory': this.stepRow('won'); break
-      case 'defeat': noteStep('lost'); break
+      case 'defeat': noteStep('lost'); if (this.tutorialLevel) this.stepRow(`down-${this.downAt()}`); break
       case 'under': if (e.id === 'brazier' || e.id === 'cartStart' || e.id === 'cartEnd' || e.id === 'warden' || e.id === 'won') noteStep(`under-${e.id}`); break
       case 'assault': if (e.id === 'tower' || e.id === 'breach' || e.id === 'sally') noteStep(`${e.id}${e.id === 'tower' ? e.n : ''}`); break
       case 'ride': if (e.id === 'leap' || e.id === 'clear') noteStep(`ride-${e.id}`); break
@@ -2267,6 +2289,10 @@ export class ZoneMode implements GameMode {
     else if (id === 'cleave' || id === 'dash') sfx('swingHeavy', p, 0.8)
     else if (id === 'shield' || id === 'bastion' || id === 'buff' || id === 'fatalSave') sfx('shieldUp', p)
     else if (id === 'chest') sfx('chest', p)
+    else if (id === 'swordFall' || id === 'swordBounce') sfx(id, p)
+    else if (id === 'impact:arrow') sfx('hitPierce', p, 0.45)
+    else if (id === 'pitLeap') sfx('cameoLeap', p, 0.6)
+    else if (id === 'pitFall') sfx('cartLand', p, 0.85)
   }
 
   // ─── The step ──────────────────────────────────────────────────────────────
@@ -2422,6 +2448,8 @@ export class ZoneMode implements GameMode {
     if (stepMentor(this.sim, simDt) === 'stand' && mentorBeside(this.sim) && !profile.hero.learned.includes(MENTOR_SKILL)) this.mentorOffer = MENTOR_OFFER_WAIT_S
     // Seen standing beside him first, turned to him, before the card.
     if (this.mentorOffer > 0) this.mentorOffer = Math.max(0, this.mentorOffer - simDt)
+    // While her card is due the archers over the bridge hold their breath.
+    if (this.mentorOffer >= 0 && this.sim.gorge) this.sim.gorge.hush = Math.max(this.sim.gorge.hush, 1.5)
     if (this.mentorOffer === 0 && !this.talkOn && !this.cb.menuOpen?.() && this.sim.hero.unit.alive && !this.sim.ended && !heroInTrouble(this.sim) && !this.dodgeStop) {
       this.mentorOffer = -1
       this.cb.onInteract?.(MENTOR_NPC)
@@ -2843,6 +2871,104 @@ export class ZoneMode implements GameMode {
    * A play-stats beat (#277, "step rows inside the first level"): in the first level the beats of its story are numbered, so the
    * dashboard lists them in order (`FIRST_LEVEL_BEATS`); elsewhere the beat's own word.
    */
+  /** Where the hero fell on the first level (#Event-Analysis round 5 C: no row said where): the fight nearest him, by its row's word. */
+  private downAt(): string {
+    const sim = this.sim
+    const h = sim.hero.unit
+    let best = ''
+    let bd = Infinity
+    const near = (g: { members: number[]; x: number; z: number }): number => {
+      let d = Infinity
+      for (const id of g.members) { const m = sim.get(id); if (m?.alive) d = Math.min(d, Math.hypot(m.x - h.x, m.z - h.z)) }
+      return d
+    }
+    for (const g of sim.groups) {
+      if (!g.awake || g.cleared) continue
+      const d = near(g)
+      if (d < bd) { bd = d; best = packBeatOf(this.plan, g.id) || `pack${g.id}` }
+    }
+    for (const g of sim.sideGroups) {
+      if (!g.awake || g.cleared) continue
+      const d = near(g)
+      if (d < bd) { bd = d; best = g.gorge ? 'gorge' : g.post ? 'archer' : 'side' }
+    }
+    return best || 'road'
+  }
+
+  /**
+   * The bridge under the archers (#279, `sim/gorge.ts`): the scene's rows, each archer's red line as he draws (it follows the hero
+   * until it locks, in the game's own warning: the fill arrives as the arrows do), the bows' sound, and the first volley's lesson.
+   */
+  private gorgeEvent(e: Extract<SimEvent, { t: 'gorge' }>): void {
+    const sim = this.sim
+    const g = sim.gorge
+    switch (e.id) {
+      case 'begin': this.stepRow('gorge'); break
+      case 'draw':
+        for (const s of g?.aim?.shots ?? []) {
+          const len = Math.hypot(s.x1 - s.x0, s.z1 - s.z0)
+          this.vfx.telegraphAim({ shape: 'line', x: s.x0, z: s.z0, r: len + GORGE.over, w: GORGE.r, a: Math.atan2(s.x1 - s.x0, s.z1 - s.z0), dur: GORGE.aim + len / GORGE.speed, team: 1, src: s.src, lock: GORGE.aim }, sim.get(s.src) ?? null, sim.time, s, GORGE.over)
+        }
+        sfx('telegraph', this.pan(e.x), 0.5)
+        break
+      case 'loose':
+        sfx('shootBow', this.pan(g ? (g.plan.top.x0 + g.plan.top.x1) / 2 : e.x), 0.9)
+        if (e.n === 1) this.beginGorgeLesson()
+        break
+      case 'hit':
+      case 'roll':
+      case 'clear':
+        if (e.n === 1) this.stepRow(`gorge-${e.id}`)
+        break
+      case 'step': this.stepRow('gorge-step'); break
+      case 'climb': this.stepRow('gorge-climb'); break
+      case 'out': this.stepRow('gorge-out'); break
+    }
+  }
+
+  /**
+   * The first volley is in the air: the world slows as it does at the trapdoor and the dodge is the only order taken, once a visit,
+   * for a player who has not learned the dodge yet. It marks nothing: the trapdoor's lesson comes as it always did.
+   */
+  private beginGorgeLesson(): void {
+    if (!this.tutorialLevel || this.gorgeShown || this.dodgeDone || this.dodgeStop || this.trapT >= 0 || this.dodgeT >= 0) return
+    const h = this.sim.hero
+    if (!h.unit.alive || this.sim.ended || h.unit.action?.id === 'roll') return
+    this.gorgeShown = true
+    this.readyDodge()
+    this.dodgeGorge = true
+    this.dodgeStop = true
+    this.dodgeSlowT = 0
+    hud.rollStop = true
+    this.stepRow('lesson-gorge')
+  }
+
+  /** The view's lean at a place with a view (`ZonePlan.vistas`): toward what lies beyond the water, and a little back. */
+  private vistaLean(hx: number, hz: number, dt: number, quiet: boolean): { x: number; z: number } {
+    const vs = this.plan.vistas
+    if (!vs) return this.vista
+    let tx = 0
+    let tz = 0
+    let zoom = 1
+    let top = 0
+    if (!quiet && !this.sim.ended) {
+      for (const v of vs) {
+        const k = Math.max(0, Math.min(1, (v.r - Math.hypot(hx - v.x, hz - v.z)) / (v.r * 0.45)))
+        if (k <= top) continue
+        const e = k * k * (3 - 2 * k)
+        top = k
+        tx = v.dx * e
+        tz = v.dz * e
+        zoom = 1 + (v.zoom - 1) * e
+      }
+    }
+    const a = 1 - Math.exp(-dt * 1.8)
+    this.vista.x += (tx - this.vista.x) * a
+    this.vista.z += (tz - this.vista.z) * a
+    this.cam.vista += (zoom - this.cam.vista) * a
+    return this.vista
+  }
+
   private stepRow(b: string): void {
     noteStep(this.tutorialLevel ? FIRST_LEVEL_BEATS[b] ?? b : b)
   }
@@ -2890,7 +3016,7 @@ export class ZoneMode implements GameMode {
     }
     // The archer behind the cart (a side pack at its post).
     for (const g of this.sim.sideGroups) {
-      if (!g.post || !g.cleared || this.beatGroups.has(g.id)) continue
+      if (!g.post || g.gorge || !g.cleared || this.beatGroups.has(g.id)) continue
       this.beatGroups.add(g.id)
       this.stepRow('archer')
     }
@@ -3118,6 +3244,8 @@ export class ZoneMode implements GameMode {
   private dodgeMissed(): boolean {
     const sim = this.sim
     if (!sim.hero.unit.alive || sim.ended) return true
+    // The bridge's first volley: its arrows have struck or passed.
+    if (this.dodgeGorge) return !sim.gorge || sim.gorge.arrows.length === 0
     if (this.dodgeLane.src < 0) return sim.groups.some(g => !!g.ambush?.sprung)
     const src = sim.get(this.dodgeLane.src)
     return !src || !src.alive || !src.action || src.action.done
@@ -3129,6 +3257,8 @@ export class ZoneMode implements GameMode {
     this.dodgeBack = false
     hud.rollStop = false
     this.dodgeOutT = 0
+    // (The bridge's lesson marks nothing and sends no row of its own here: `gorge-roll` / `gorge-hit` say how it went.)
+    if (this.dodgeGorge) { this.dodgeGorge = false; return }
     if (rolled) { this.dodgeDone = true; markTip(DODGE_TIP) } else this.stepRow('dodge-missed')
   }
 
@@ -3242,6 +3372,16 @@ export class ZoneMode implements GameMode {
   /** The way out: sideways across the charge's lane, to the side the hero already stands on (the other if rock is there). */
   private dodgeWay(): { x: number; z: number } {
     const u = this.sim.hero.unit
+    // The bridge's: on along the way he is walking (across the planks), else up the road, else back.
+    if (this.dodgeGorge) {
+      const sp = Math.hypot(u.vx, u.vz)
+      const fx = sp > 0.5 ? u.vx / sp : Math.sin(u.facing)
+      const fz = sp > 0.5 ? u.vz / sp : Math.cos(u.facing)
+      for (const [x, z] of [[fx, fz], [0, -1], [0, 1]] as const) {
+        if (!isSolidAt(this.sim.grid, u.x + x * ROLL_DIST, u.z + z * ROLL_DIST) && !isSolidAt(this.sim.grid, u.x + x * ROLL_DIST * 0.5, u.z + z * ROLL_DIST * 0.5)) return { x, z }
+      }
+      return { x: fx, z: fz }
+    }
     // The trapdoor's: back down the screen, off the hatch the way he came (the raiders come out on that side, the pit shuts behind them).
     if (this.dodgeBack) {
       if (!isSolidAt(this.sim.grid, u.x, u.z + ROLL_DIST) && !isSolidAt(this.sim.grid, u.x, u.z + ROLL_DIST * 0.5)) return { x: 0, z: 1 }
@@ -3419,11 +3559,11 @@ export class ZoneMode implements GameMode {
     // A film of the scene's own (the descent, the siege's panorama, the cut to the cages, a scripted shot): the HUD's corners step
     // aside, the stick too (#playtest-weakspots round 2 #6).
     hud.film = !!(this.sim.descent || (this.sim.assault && this.sim.assault.phase === 'panorama') || this.camShot || this.helpShotT >= 0 || this.strafeT >= 0)
-    if (shot) this.cam.follow(shot.x, shot.z, 0, 0, dt, groundAt(shot.x, shot.z))
-    else {
+    if (shot) { this.vistaLean(hx, hz, dt, true); this.cam.follow(shot.x, shot.z, 0, 0, dt, groundAt(shot.x, shot.z)) } else {
+      const vista = this.vistaLean(hx, hz, dt, tk > 0.01)
       const lean = this.bossLean(hx, hz, dt, tk)
       const ride = this.rideLean(dt)
-      this.cam.follow(hx + this.talkDx * tk + peek.x + lean.x + ride.x, hz + this.talkDz * tk + peek.z + lean.z + ride.z, hero.vx, hero.vz, dt, groundAt(hx, hz))
+      this.cam.follow(hx + this.talkDx * tk + peek.x + lean.x + ride.x + vista.x, hz + this.talkDz * tk + peek.z + lean.z + ride.z + vista.z, hero.vx, hero.vz, dt, groundAt(hx, hz))
     }
     if (shot && !this.camShot) this.cam.zoom = this.sim.descent ? this.descentZoom : this.sim.celebrate ? this.celebrateZoom : this.sim.chase ? this.chaseZoom : this.helpShotT >= 0 || this.strafeT >= 0 ? HELP_SHOT_ZOOM : this.assaultZoom
     this.cam.update(dt)
@@ -3542,6 +3682,18 @@ export class ZoneMode implements GameMode {
     this.markers.update(dt)
 
     this.vfx.syncProjectiles(sim.projectiles, a, fxDt)
+    // The volleys over the bridge (`sim/gorge.ts`): each arrow on its line, from the bow down to the mark.
+    if (sim.gorge?.arrows.length) {
+      for (const ar of sim.gorge.arrows) {
+        if (ar.done) continue
+        const k = ar.d / ar.len
+        const ax = ar.x0 + (ar.x1 - ar.x0) * k
+        const az = ar.z0 + (ar.z1 - ar.z0) * k
+        const y0 = groundAt(ar.x0, ar.z0) + 1.25
+        const y1 = groundAt(ar.x1, ar.z1) + 0.3
+        this.vfx.arrowAt(ax, y0 + (y1 - y0) * k, az, ((ar.x1 - ar.x0) / ar.len) * GORGE.speed, ((y1 - y0) / ar.len) * GORGE.speed, ((ar.z1 - ar.z0) / ar.len) * GORGE.speed, fxDt)
+      }
+    }
     this.vfx.update(fxDt, sim.time)
     if (sim.exitLight && !this.exitFx) this.exitFx = new ExitLightFx(this.scene, this.vfx.particles, this.low)
     this.exitFx?.update(fxDt, sim.exitLight, sim.leaving)

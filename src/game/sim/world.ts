@@ -21,6 +21,8 @@ import type { DescentState } from './descent'
 import type { ChaseState } from './chase'
 import type { GateState } from './gate'
 import type { CartState, PurseState } from './corridor'
+import type { GorgeState } from './gorge'
+import type { GraceState } from './grace'
 import type { FallenState } from './fallen'
 import type { DogState } from './dog'
 import type { ShamanState } from './shaman'
@@ -163,12 +165,16 @@ export interface GroupState {
   champion?: boolean
   /** A side pack that stands its post (the first level's archer behind the cart): it counts toward the level's full clear (`firstXp.ts`). */
   post?: boolean
+  /** The two archers on the ledge over the first level's bridge (`gorge.ts`). */
+  gorge?: boolean
   /** Metres it sees the hero at, at most (the tutorial's first pack: it wakes mid-screen, never under the HUD; #playtest-weakspots #3). */
   wakeR?: number
+  /** It looks up for a hero it sees only if he can walk to it within this far (m): a pack seen across water (`PackPlan.walkWake`). */
+  walkWake?: number
   /** The goblin shaman hidden in the grass (the stretched first level, `shaman.ts`): nobody stands here until it jumps out. */
   shaman?: ShamanState
   /** A pack lying in wait (the stretched tutorial's ambush, `ambush.ts`): nobody stands here until the trapdoor is sprung. */
-  ambush?: { kinds: string[]; x: number; z: number; carts: Array<{ x: number; z: number }>; sprung: boolean; /** Sim time the hatch started to crack (-1: not yet). */ crackAt?: number; /** The cart on the left: it breaks to small pieces when the hatch gives way (its cells open to walk). */ smash?: { x: number; z: number; a: number; cells: number[] }; /** The wagon on the hatch's other side: it breaks up too (owner, 2026-12-12). */ smash2?: { x: number; z: number; a: number; cells: number[] }; /** The raiders are down: the way leads on past the hatch (the group's point was moved there). */ on?: boolean; /** The wolves' pounce after the raiders (`ambush.ts`): when the last raider fell, each wolf's leap, and whether all have landed. */ wolves?: WolfPounce }
+  ambush?: { kinds: string[]; x: number; z: number; carts: Array<{ x: number; z: number }>; sprung: boolean; /** Sim time the hatch started to crack (-1: not yet). */ crackAt?: number; /** The cart on the left: it breaks to small pieces when the hatch gives way (its cells open to walk). */ smash?: { x: number; z: number; a: number; cells: number[] }; /** The wagon on the hatch's other side: it breaks up too (owner, 2026-12-12). */ smash2?: { x: number; z: number; a: number; cells: number[] }; /** The raiders are down: the way leads on past the hatch (the group's point was moved there). */ on?: boolean; /** The raider the pit is taking (a hero who rolled off the hatch in time, `ambush.ts` `stepPit`): his unit, the sim time he leapt, where from. */ pit?: { unit: number; at: number; x: number; z: number }; /** The wolves' pounce after the raiders (`ambush.ts`): when the last raider fell, each wolf's leap, and whether all have landed. */ wolves?: WolfPounce }
 }
 
 /** The wolves that pounce out of the trees once the hero has walked on past the beaten ambush (`ambush.ts`). */
@@ -352,6 +358,13 @@ export class Sim {
   /** The stretched first level's road after the ambush: the purse lying on it and the cart across it (`corridor.ts`). */
   purses: PurseState[] = []
   cart: CartState | null = null
+  /** The first level's bridge under the archers' ledge (#279, `gorge.ts`). */
+  gorge: GorgeState | null = null
+  /** The guard with the sword in him on the way on out of the first fight's room (`fallen.ts` `stepGutted`): his unit, the sim
+   *  time his sword tips over (-1: the first pack still stands), the clatters heard. */
+  gutted: { unit: number; at: number; hits: number } | null = null
+  /** The Goblin Hollows' three soft minutes (`grace.ts`), which begin once the hero is under 70 % of his health: null everywhere else. */
+  grace: GraceState | null = null
   /** The robbed caravan's dying guard by the first chest (`fallen.ts`, #255); null elsewhere. */
   fallen: FallenState | null = null
   /** The stray dog of the first level (`dog.ts`); null elsewhere. */

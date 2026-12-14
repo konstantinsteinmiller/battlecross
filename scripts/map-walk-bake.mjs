@@ -33,7 +33,11 @@ const STEP = 10
 
 /** Water blue: a cyan to sky hue, coloured enough. The deep lake blue in the
  *  snow shares its hue with the snow's shade and the ice peaks: there only
- *  the stronger colour is water. */
+ *  the stronger colour is water. The pale mint shallows along the coasts sit at
+ *  hue 151 to 161: the band starts at 154, so a recompression of the painting
+ *  (which moves a hue by a degree or two) does not turn a shore row into ground
+ *  (2026-12-14: at 160 it did, and the bay's shallows were walked). */
+const HUE_LO = 154
 export const isWater = (r, g, b) => {
   const mx = Math.max(r, g, b)
   const mn = Math.min(r, g, b)
@@ -41,7 +45,7 @@ export const isWater = (r, g, b) => {
   if (c < 30 || c / mx < 0.2) return false
   let h = mx === r ? 60 * (((g - b) / c) % 6) : mx === g ? 60 * ((b - r) / c + 2) : 60 * ((r - g) / c + 4)
   if (h < 0) h += 360
-  return (h >= 160 && h <= 200) || (h > 200 && h <= 215 && c / mx >= 0.47)
+  return (h >= HUE_LO && h <= 200) || (h > 200 && h <= 215 && c / mx >= 0.47)
 }
 
 /** The rift's void: near black. */

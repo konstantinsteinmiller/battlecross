@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { generateZone } from '@/game/sim/zoneGen'
 import { ZONES } from '@/game/data/zones'
 import { K_PLATE } from '@/game/sim/zoneFeatures'
+import { ALT_DEN_SECTION } from '@/game/data/altTutorial'
 
 /**
  * The first level's rune puzzle. #273 took it out (nearly every player walked past it; it was #136's three plates, a carved stone
@@ -12,20 +13,20 @@ import { K_PLATE } from '@/game/sim/zoneFeatures'
 const SEEDS = [...Array.from({ length: 38 }, (_, k) => k + 1), 1234, 99991]
 
 describe('the first level\'s rune puzzle', () => {
-  it('the stretched level has it again: three plates and the carved stone in the second room, the hidden chest to the right', () => {
+  it('the stretched level has it in the wolves\' den (since 2026-12-14, #Event-Analysis round 5 F): three plates and the carved stone, the hidden chest off to the side', () => {
     for (const seed of SEEDS) {
       const plan = generateZone(ZONES.plains, seed, { tutorial: true, alt: true })
       const tag = `#${seed}`
       expect(plan.puzzle, tag).toBeTruthy()
       expect(plan.plates, tag).toHaveLength(3)
       expect(plan.kind.includes(K_PLATE), tag).toBe(true)
-      const room = plan.packs[0]!
+      const room = plan.packs[ALT_DEN_SECTION - 1]!
       const chest = plan.chests.find(c => c.role === 'puzzle')!
       expect(chest, tag).toBeTruthy()
       expect(chest.door, `${tag}: behind its door`).toBeGreaterThanOrEqual(0)
-      expect(chest.x, `${tag}: right of the room`).toBeGreaterThan(room.x + 4)
+      expect(Math.abs(chest.x - room.x), `${tag}: off to the side of the room`).toBeGreaterThan(4)
       for (const p of plan.plates) expect(Math.hypot(p.x - room.x, p.z - room.z), `${tag}: a plate in the room`).toBeLessThan(room.r + 3)
-      expect(plan.plates.filter(p => p.x > room.x).length, `${tag}: the plates on the right`).toBeGreaterThanOrEqual(2)
+      expect(plan.plates.filter(p => (p.x - room.x) * (chest.x - room.x) > 0).length, `${tag}: the plates on the chest's side`).toBeGreaterThanOrEqual(2)
       expect(Math.hypot(plan.puzzle!.hint.x - room.x, plan.puzzle!.hint.z - room.z), `${tag}: the stone in the room`).toBeLessThan(room.r + 3)
     }
   })

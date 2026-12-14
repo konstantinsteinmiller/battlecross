@@ -48,6 +48,8 @@ export type SfxName =
   | 'wolfSnarl'
   // The first level's stray dog (`sim/dog.ts`): two short, friendly barks
   | 'dogBark'
+  // The sword in the guard by the bridge (owner, 2026-12-13): it tips out of him onto the ground, and hops
+  | 'swordFall' | 'swordBounce'
   // A chapter's title card on the black ("Prologue", "Chapter 1" …): one clean, short chime
   | 'chapter'
   | 'denied' | 'uiClick' | 'uiOpen' | 'uiClose' | 'uiEquip' | 'uiBuy' | 'uiLearn' | 'uiPoint' | 'uiChoice' | 'mapMove'
@@ -70,6 +72,7 @@ export const SFX_NAMES: readonly SfxName[] = [
   'muleBray',
   'wolfSnarl',
   'dogBark',
+  'swordFall', 'swordBounce',
   'chapter'
 ]
 

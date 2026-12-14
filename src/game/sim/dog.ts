@@ -16,7 +16,8 @@ import type { Sim } from './world'
  * fights, nothing fights it, nothing pushes it and the hero walks through it.
  *
  * Two things hang on it:
- *   • the cut to the cage: once the hero has met it and has walked on into the corridor north of the first room, the cries for
+ *   • the cut to the cage: once the hero has met it and has walked on up the road from the dying guard (north in the level as it
+ *     was; west along the river since the road was laid out anew, 2026-12-14: `DogState.on` is the line across it), the cries for
  *     help begin two seconds later (`armCageCall`: his "Is there somebody screaming for help?", the first cry, the view's cut),
  *     or sooner where two seconds' walk would bring him onto the two goblins of the next room. So that the cut comes before that
  *     fight and not after it, the goblins do not look up from the moment the dog is met until the cut is over (`DogState.hold`):
@@ -82,8 +83,9 @@ export interface DogState {
   call: number
   /** Seconds it has made no way toward where it wants to be. */
   stuck: number
-  /** The row (z, m) up the road from which the hero is in the corridor north. */
-  northZ: number
+  /** The line across the road past which the hero has walked on from the dying guard: a point on it and the road's direction
+   *  there (toward the first pack). */
+  on: { x: number; z: number; ux: number; uz: number }
   /** The next room's pack is held asleep until the cut to the cage is over: the sight it had (`GroupState.wakeR`; -1: none set),
    *  and how long it has been held (s). */
   hold?: { r: number; t: number }
@@ -96,9 +98,17 @@ export const armDog = (sim: Sim): boolean => {
   const f = sim.fallen
   const dying = f ? sim.get(f.dying) : undefined
   if (!f || !dying || !sim.camp || sim.dog) return false
-  sim.dog = { phase: 'wait', unit: 0, said: false, call: 0, stuck: 0, northZ: dying.z - DOG_CORRIDOR_M }
+  // Up the road: toward the first pack (straight up the map where there is none).
+  const g0 = sim.groups[0]
+  const l = g0 ? Math.hypot(g0.x - dying.x, g0.z - dying.z) : 0
+  const ux = l > 0.5 ? (g0!.x - dying.x) / l : 0
+  const uz = l > 0.5 ? (g0!.z - dying.z) / l : -1
+  sim.dog = { phase: 'wait', unit: 0, said: false, call: 0, stuck: 0, on: { x: dying.x + ux * DOG_CORRIDOR_M, z: dying.z + uz * DOG_CORRIDOR_M, ux, uz } }
   return true
 }
+
+/** Has the hero (or any point) walked on up the road from the dying guard? */
+export const dogWalkedOn = (d: DogState, x: number, z: number): boolean => (x - d.on.x) * d.on.ux + (z - d.on.z) * d.on.uz > 0
 
 /** The dog, once it is in the scene. */
 export const dogUnit = (sim: Sim): Unit | null => {
@@ -126,7 +136,7 @@ const way: number[] = []
  *  the top of the picture); where no way is found, straight up the screen as far as the ground is open. */
 const entry = (sim: Sim): { x: number; z: number } => {
   const h = sim.hero.unit
-  const next = sim.groups.find(g => !g.cleared && g.z < h.z - 2)
+  const next = sim.groups.find(g => !g.cleared && Math.hypot(g.x - h.x, g.z - h.z) > 2)
   if (next && findPath(sim.grid, h.x, h.z, next.x, next.z, way) > 0) {
     let px = h.x
     let pz = h.z
@@ -260,7 +270,7 @@ export const stepDog = (sim: Sim, dt: number): DogState['phase'] | null => {
   const g0 = sim.groups[0]
   if (d.said && d.call >= 0) {
     if (sim.camp?.help?.armed) d.call = -1
-    else if (h.alive && h.z < d.northZ && !heroInTrouble(sim) && !fallenSpeaking(sim)) {
+    else if (h.alive && dogWalkedOn(d, h.x, h.z) && !heroInTrouble(sim) && !fallenSpeaking(sim)) {
       d.call += dt
       const upon = !!d.hold && !!g0 && g0.members.some(id => { const m = sim.get(id); return !!m?.alive && Math.hypot(m.x - h.x, m.z - h.z) < DOG_CALL_NEAR_M })
       if (d.call >= DOG_CAGE_AFTER_S || upon) { armCageCall(sim); d.call = -1 }
@@ -332,7 +342,10 @@ export const stepDog = (sim: Sim, dt: number): DogState['phase'] | null => {
 
   // Through the palisade: it leaves his heel for the cage.
   const g = sim.gate
-  if (d.phase === 'heel' && g && g.opened && h.alive && h.z < g.z - 1 && sim.chests.some(c => c.role === 'cage' && c.state !== 'open')) {
+  // (Through: a metre past it, on the side away from where it is opened.)
+  const gl = g ? Math.hypot(g.x - g.fx, g.z - g.fz) || 1 : 1
+  const through = !!g && ((h.x - g.x) * (g.x - g.fx) + (h.z - g.z) * (g.z - g.fz)) / gl > 1
+  if (d.phase === 'heel' && g && g.opened && h.alive && through && sim.chests.some(c => c.role === 'cage' && c.state !== 'open')) {
     d.phase = 'cage'
     d.stuck = 0
     sim.emit({ t: 'dog', id: 'lead', unit: u.id, x: u.x, z: u.z })

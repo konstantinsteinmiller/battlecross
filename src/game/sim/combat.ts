@@ -41,6 +41,7 @@ import { HARD_CC, isPhysical, type DamageType, type Status, type StatusId, type 
 import { atPeace, findStatus, hasStatus, outOfReach, statusV, type Sim } from './world'
 import { bossHurt } from './bosses/hooks'
 import { noteBossHit } from './pressure'
+import { graceHitMul } from './grace'
 import { REBEL_KIND, rebelHurt } from './rebelHurt'
 import { afterBossSpoils, demonGlass, dropsInfernal, relicDefence, relicOffence, relicSteal } from './relics'
 import { BOSS_VS_MINION_MUL, ELITE_VS_MINION_MUL, INVADED_DROP_MUL, MINION_DAMAGE_MUL, SPIRIT_DAMAGE_TAKEN_MUL } from '../data/relics'
@@ -291,6 +292,8 @@ export const dealDamage = (sim: Sim, src: Unit | null, tgt: Unit, base: number, 
   if (src && src !== tgt && src.team === 0 && tgt.team === 0 && src.rank !== 'hero' && !hasStatus(src, 'confuse')) return 0
   // The opening boss's mercy (#155): every enemy blow lands lighter.
   if (src && src.team === 1 && tgt.team !== 1) base *= sim.foeHitMul * sim.reliefMul * (src.rank === 'boss' ? sim.bossHitMul : 1)
+  // The Goblin Hollows' soft minutes (`grace.ts`): every enemy blow 30 % lighter, its out-levelled bonus off.
+  if (sim.grace && sim.grace.left > 0 && src && src.team === 1 && tgt.team !== 1) base *= graceHitMul(sim, src)
   // The siege's sally (#EXT-7): the gate guards hit the hero lighter.
   if (sim.assault?.sally.state === 'on' && src && src.team === 1 && tgt.team !== 1) base *= SALLY_FOE_MUL
   // The wagon chase's fight on foot (#260) is a story scene: the bandits hit softer.
@@ -430,7 +433,7 @@ export const dealDamage = (sim: Sim, src: Unit | null, tgt: Unit, base: number, 
   // health, so a strong build still has something to step out of. Basic blows: 0.5 % (a boss 3 %); heavy abilities: 2 %
   // (an elite or champion 5 %, a boss 10 %); a charged blow 25 %; a boss's damage-over-time tick 0.5 %. Softened places
   // (the tutorial's mercy) and Easy keep their own tuning.
-  if (toHero && src && src.team === 1 && !o.echo && sim.damageFloors && sim.enemyDmgMul >= 1 && !(sim.chargedCap > 0)) {
+  if (toHero && src && src.team === 1 && !o.echo && sim.damageFloors && sim.enemyDmgMul >= 1 && !(sim.chargedCap > 0) && !(sim.grace && sim.grace.left > 0)) {
     const big = src.rank === 'boss'
     const mid = !big && (src.rank === 'elite' || !!src.champion)
     const share = o.capHp !== undefined ? 0.25

@@ -13,7 +13,8 @@ import { I, N, inOut, lerpPose, sample, snap, type Clip, type Pose } from './pos
 import type { RigView } from './index'
 import { sampleLoop } from './townClips'
 import { pickaxeMesh } from './handProps'
-import { DYING_FALL_S, WAVE_S } from '../../sim/fallen'
+import { DYING_FALL_S, TWITCH_S, WAVE_S } from '../../sim/fallen'
+import { tipSword } from './wounds'
 
 /**
  * ─── Animation ───────────────────────────────────────────────────────────────
@@ -1338,6 +1339,8 @@ export const animate = (v: RigView, u: Unit, x: number, z: number, time: number,
 
   // On the ground's height where the body stands (`gfx/ground.ts`).
   root.position.set(px, y + groundAt(px, pz), pz)
+  // The sword in the guard on his back (`wounds.ts`): standing, tipping over, lying.
+  if (wd && rig.bones.hips?.userData.sword) tipSword(rig, wd.stir)
   // A staged forward flip (#188): the whole body over its head, once.
   if (u.stunt && u.stunt.flip > 0) tilt += u.stunt.flip * Math.PI * 2
   root.rotation.set(tilt, v.yaw + v.spin, roll, 'YXZ')
@@ -1621,6 +1624,69 @@ const BACK: typeof SIT = {
 }
 const CHI: Record<keyof typeof SIT, number> = { lLx, lRx, lLz, lRz, kL, kR, torRx, torRz, aLx, aLz, eL, aRx, aRz, eR, headRx, headRy }
 
+/**
+ * The guard on his back with a sword in him (owner, 2026-12-13), over the `BACK` pose. Until the sword goes (`stir` < 0) he is
+ * all but gone: both hands at the blade, a shallow breath now and then. As it tips out of him his last moments run, `TWITCH_S`
+ * long: the chest arches and the head comes up off the ground with a gasp and drops back; the right hand clutches at the wound,
+ * loses its hold and slides off him to the ground; the left leg draws up at the knee and pushes out again, the heel dragging; the
+ * other foot jerks; a tremor runs through him and dies away. Then he is stiff: legs straight, the arm where it fell, the head
+ * rolled aside, the mouth a little open, nothing moving any more.
+ */
+const guttedPose = (stir: number, time: number, O: Pose): void => {
+  // Both hands at the blade.
+  O[aRx] = -0.95
+  O[aRz] = -0.42
+  O[eR] = 2.05
+  O[aLx] = -0.8
+  O[aLz] = 0.2
+  O[eL] = 1.9
+  O[headRy] = 0.3
+  if (stir < 0) {
+    const br = Math.max(0, Math.sin(time * 1.25))
+    O[torRx] = O[torRx]! - 0.035 * br
+    O[headRx] = O[headRx]! + 0.02 * br
+    O[lid] = 0.82
+    O[mouth] = 0.2 + 0.08 * br
+    return
+  }
+  const s = stir
+  const bump = (from: number, to: number): number => Math.sin(clamp01((s - from) / (to - from)) * Math.PI)
+  const live = clamp01(1 - s / TWITCH_S)
+  const done = easeOut(clamp01(s / TWITCH_S))
+  // The jolt as the steel comes free, and a second, weaker heave.
+  const jolt = bump(0, 0.5)
+  const heave = bump(0.72, 1.2)
+  O[torRx] = O[torRx]! - 0.2 * jolt - 0.08 * heave
+  O[headRx] = O[headRx]! + 0.5 * jolt + 0.16 * heave
+  O[headRy] = lerp(0.3, 0.8, done)
+  O[lid] = Math.max(lerp(0.82, 1, done), 1 - 0.75 * jolt)
+  O[mouth] = Math.max(lerp(0.2, 0.42, done), 0.9 * jolt, 0.55 * heave)
+  O[brow] = lerp(0.95, 0.55, done)
+  // The right hand: tighter on the wound, then it lets go and slides off him to the ground, the elbow opening.
+  const clutch = bump(0.04, 0.6)
+  const off = easeOut(clamp01((s - 0.55) / 0.6))
+  O[aRx] = lerp(-0.95 - 0.12 * clutch, -0.28, off)
+  O[aRz] = lerp(-0.42, 0.72, off)
+  O[eR] = lerp(2.05 + 0.2 * clutch, 0.32, off)
+  // The left: it falls away from the blade at once, and its forearm lifts once more and drops.
+  const away = easeOut(clamp01(s / 0.45))
+  O[aLx] = lerp(-0.8, -0.2, away)
+  O[aLz] = lerp(0.2, 1.05, away)
+  O[eL] = lerp(1.9, 0.3, away) + 0.5 * bump(0.6, 1.05)
+  // The left leg draws up at the knee and pushes out straight again; the right foot jerks.
+  const draw = bump(0.18, 1.25)
+  O[lLx] = lerp(-0.08, -0.02, done) - 0.62 * draw
+  O[kL] = lerp(0.22, 0.04, done) + 1.15 * draw
+  O[kR] = lerp(0.06, 0.02, done) + 0.25 * bump(0.5, 0.85)
+  O[lRz] = lerp(0.14, 0.2, done)
+  O[fR] = 0.4 * Math.sin(s * 23) * live * bump(0.1, 1.4)
+  O[fL] = 0.25 * Math.sin(s * 17 + 1) * live * draw
+  // The tremor that runs through him and dies away.
+  const tr = Math.sin(s * 31) * live * live
+  O[torRz] = 0.03 * tr
+  O[headRz] = 0.04 * tr
+}
+
 const woundedPose = (u: Unit, time: number, O: Pose): void => {
   const wd = u.wounded!
   // Nothing of the stance's own sway, nor of a weapon: a body, not a fighter.
@@ -1658,6 +1724,7 @@ const woundedPose = (u: Unit, time: number, O: Pose): void => {
   O[lid] = lerp(0.55, 1, f)
   O[brow] = 0.75
   O[mouth] = lerp(0.12, 0.28, f)
+  if (u.variant === 'gutted') guttedPose(wd.stir ?? -1, time + u.id, O)
   if (wd.pose !== 'sit') return
   // The wave: the right arm out and up to his side, the hand swung to and fro from the elbow; he leans off it a little and lifts his
   // head to the one he waves at. Measured from the game's camera: a chibi's arm is shorter than his head is tall, so a hand raised

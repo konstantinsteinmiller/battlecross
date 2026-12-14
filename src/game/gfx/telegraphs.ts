@@ -191,6 +191,10 @@ interface Tele {
   /** The unit it tracks, and how long (seconds) until it locks in place. */
   follow: Unit | null
   lock: number
+  /** A line that is still being aimed (the first level's volleys, `sim/gorge.ts`): until it locks it runs from the bow to the mark
+   *  the sim keeps moving, and `over` metres on past it. */
+  aim: { x0: number; z0: number; x1: number; z1: number } | null
+  over: number
 }
 
 const upload = (at: InstancedBufferAttribute, n: number): void => {
@@ -267,10 +271,10 @@ export class Telegraphs {
    * frame's: a hit-stop slows the sim and the effects by different amounts,
    * and the fill must still arrive exactly when the blow does.
    */
-  add(t: Telegraph, caster: Unit | null, now: number, follow: Unit | null = null): void {
+  add(t: Telegraph, caster: Unit | null, now: number, follow: Unit | null = null, aim: { x0: number; z0: number; x1: number; z1: number } | null = null, over = 0): void {
     let e = this.list.find(q => !q.live)
     if (!e) {
-      e = { live: false, shape: 0, x: 0, z: 0, a: 0, r: 1, w: 0, flags: 0, t0: 0, t: 0, dur: 1, landed: -1, cancelled: -1, caster: null, action: null, wind: 0, follow: null, lock: 0 }
+      e = { live: false, shape: 0, x: 0, z: 0, a: 0, r: 1, w: 0, flags: 0, t0: 0, t: 0, dur: 1, landed: -1, cancelled: -1, caster: null, action: null, wind: 0, follow: null, lock: 0, aim: null, over: 0 }
       this.list.push(e)
     }
     e.live = true
@@ -291,6 +295,8 @@ export class Telegraphs {
     e.wind = t.wind ?? 0
     e.follow = follow
     e.lock = t.lock ?? 0
+    e.aim = aim
+    e.over = over
   }
 
   /** `dt` is the frame's effect time (pulses, fades); `now` the sim's clock (the fill). */
@@ -323,6 +329,15 @@ export class Telegraphs {
       }
       // A shadow that tracks its target until it locks (a dive's warning).
       if (e.follow && e.t < e.lock && e.follow.alive) { e.x = e.follow.x; e.z = e.follow.z }
+      // A line still being aimed: from the bow to the mark, wherever the sim has it now.
+      if (e.aim && e.t < e.lock) {
+        const dx = e.aim.x1 - e.aim.x0
+        const dz = e.aim.z1 - e.aim.z0
+        e.x = e.aim.x0
+        e.z = e.aim.z0
+        e.a = Math.atan2(dx, dz)
+        e.r = Math.hypot(dx, dz) + e.over
+      }
       const prog = Math.min(1, e.t / e.dur)
       const flash = e.landed >= 0 ? 1 - e.landed / FLASH : 0
       const alpha = e.cancelled >= 0 ? 1 - e.cancelled / FADE : Math.min(1, e.t / 0.08 + 0.25) * (e.landed >= 0 ? 0.35 + 0.65 * flash : 1)

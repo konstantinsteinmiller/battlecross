@@ -323,7 +323,7 @@ export const populateFeatures = (sim: Sim, plan: ZonePlan, zone: ZoneId, opened:
   sim.withStream(mulberry32((sim.seed ^ SIDE_SALT) >>> 0), () => plan.optionalPacks.forEach((p, n) => {
     const id = SIDE_GROUP + n
     // A branch boss wakes like a boss (its sting, its plate) but decides nothing.
-    const group: GroupState = { id, x: p.x, z: p.z, members: [], awake: false, cleared: false, finale: false, boss: p.boss ?? '', optional: true, champion: p.champion, ...(p.post ? { post: true } : {}) }
+    const group: GroupState = { id, x: p.x, z: p.z, members: [], awake: false, cleared: false, finale: false, boss: p.boss ?? '', optional: true, champion: p.champion, ...(p.post ? { post: true } : {}), ...(p.gorge ? { gorge: true } : {}) }
     sim.sideGroups.push(group)
     p.kinds.forEach((kind, k) => {
       const a = (k / Math.max(1, p.kinds.length)) * Math.PI * 2

@@ -1,7 +1,8 @@
 import { ALT_AMBUSH_KINDS, AMBUSH_WOLVES, RAIDER_OUT_M, WOLF_POUNCE, TRAP_AVOID_R, TRAP_CRACK_S, TRAP_HOLE_R, TRAP_RADIUS, TRAP_SIZE } from '../data/altTutorial'
 import { K_BLOCK, K_CLIFF, K_GROUND, K_WATER } from './zoneFeatures'
 import { CELL, SOLID_LOW, SOLID_ROUND, isSolidAt, nearestOpen, setCellBit } from './grid'
-import { dealDamage, knockback } from './combat'
+import { applyStatus, dealDamage, knockback } from './combat'
+import { ROLL_CD } from './hero'
 import { spawnEnemy } from './spawn'
 import type { DressPlan } from './dressing'
 import type { GroupState, Sim } from './world'
@@ -15,6 +16,17 @@ import type { GroupState, Sim } from './world'
  * uncleared, so the road does not count it done, the chevrons lead into it and the palisade gate waits for it.
  */
 
+/**
+ * The roll pays off (#Event-Analysis round 5 C): a hero who rolled off the hatch in time has the first raider, who leaps out of
+ * his wagon at where the hero stood, come down on the hatch as it gives way and go into the pit with it. Two to fight, not three;
+ * the one in the pit is the hero's kill (its experience, its place in the level's count). The leap takes `PIT_LEAP_S`, the fall
+ * `PIT_FALL_S`; "in time" is a roll begun since the hatch began to crack, and the hero off it.
+ */
+export const PIT_LEAP_S = 0.42
+export const PIT_FALL_S = 0.6
+const PIT_ROLL_SINCE = TRAP_CRACK_S + 0.4
+const PIT_DEEP = 3.6
+
 /** Each step: the hero near the trapdoor makes it crack; a moment later it gives way (the raiders jump out) and the pit stays shut to every foot. */
 export const stepAmbush = (sim: Sim): void => {
   const hero = sim.hero?.unit
@@ -22,6 +34,7 @@ export const stepAmbush = (sim: Sim): void => {
     const a = g.ambush
     if (!a) continue
     if (a.sprung) {
+      if (a.pit) stepPit(sim, a)
       stepWolves(sim, g, a)
       continue
     }
@@ -41,6 +54,8 @@ export const stepAmbush = (sim: Sim): void => {
     a.sprung = true
     g.awake = true
     const ids: number[] = []
+    const off = Math.hypot(hero.x - a.x, hero.z - a.z) >= TRAP_SIZE / 2 + 0.1
+    const rolled = off && (hero.action?.id === 'roll' || sim.hero.rollCd > ROLL_CD - PIT_ROLL_SINCE)
     // The cart on either side of the hatch falls to pieces: nothing of them blocks any more (foes, hero and helpers move through).
     const w = sim.grid.w
     for (const sm of [a.smash, a.smash2]) if (sm) for (const k of sm.cells) { const i = k % w; const j = (k - i) / w; setCellBit(sim.grid, i, j, SOLID_LOW | SOLID_ROUND, false) }
@@ -60,6 +75,13 @@ export const stepAmbush = (sim: Sim): void => {
       u.facing = Math.atan2(hero!.x - u.x, hero!.z - u.z)
       g.members.push(u.id)
       ids.push(u.id)
+      // The first of them, for a hero who rolled off in time: onto the hatch, and down with it.
+      if (k === 0 && rolled && a.kinds.length > 1) {
+        a.pit = { unit: u.id, at: sim.time, x: u.x, z: u.z }
+        u.facing = Math.atan2(a.x - u.x, a.z - u.z)
+        applyStatus(sim, u, 'stun', PIT_LEAP_S + PIT_FALL_S + 0.3, 1, null, { quiet: true })
+        sim.emit({ t: 'fx', id: 'pitLeap', x: u.x, z: u.z })
+      }
     })
     // A hero still over the hatch when it gives way falls onto the spikes: hurt, and set on the rim.
     if (Math.hypot(hero.x - a.x, hero.z - a.z) < TRAP_SIZE / 2 + 0.1) hero.hp = Math.max(1, hero.hp - hero.s.maxHp * 0.3)
@@ -72,6 +94,32 @@ export const stepAmbush = (sim: Sim): void => {
 /** The group's raiders are all down, the hero has walked on past the hatch, the wolves have pounced and landed: from here it clears
  *  like any pack (`director.ts`). */
 export const ambushHolds = (g: GroupState): boolean => !!g.ambush && (!g.ambush.sprung || !g.ambush.wolves?.done)
+
+/** The raider the pit takes: his leap onto the hatch, his fall, his end. */
+const stepPit = (sim: Sim, a: NonNullable<GroupState['ambush']>): void => {
+  const p = a.pit!
+  const u = sim.get(p.unit)
+  if (!u || !u.alive) { delete a.pit; return }
+  const t = sim.time - p.at
+  if (t < PIT_LEAP_S) {
+    const k = t / PIT_LEAP_S
+    u.x = u.px = p.x + (a.x - p.x) * k
+    u.z = u.pz = p.z + (a.z - p.z) * k
+    u.stunt = { lift: Math.sin(k * Math.PI) * 1.1, flip: 0 }
+    return
+  }
+  const k = Math.min(1, (t - PIT_LEAP_S) / PIT_FALL_S)
+  u.x = u.px = a.x
+  u.z = u.pz = a.z
+  u.stunt = { lift: -PIT_DEEP * k * k, flip: 0, pitch: -0.9 * k }
+  if (k < 1) return
+  delete a.pit
+  sim.emit({ t: 'fx', id: 'pitFall', x: a.x, z: a.z })
+  const hero = sim.hero?.unit
+  dealDamage(sim, hero?.alive ? hero : null, u, u.s.maxHp * 100, { type: 'true', canCrit: false })
+  // (Gone under the ground for good: nothing of him is drawn, alive or dead.)
+  u.stunt = { lift: -PIT_DEEP, flip: 0 }
+}
 
 const landAt: [number, number] = [0, 0]
 

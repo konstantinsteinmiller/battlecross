@@ -11,9 +11,10 @@ import { ALT_AMBUSH_KINDS, CART_ARCHER, WOLF_POUNCE } from '@/game/data/altTutor
 import { FIRST_HAT, ITEM_BY_ID } from '@/game/data/items'
 import { CELL, isSolidAt } from '@/game/sim/grid'
 import { HEDGE_SHUT_S, SHAMAN_GNOME, SHAMAN_KIND, SHAMAN_LEAP, shamanFight } from '@/game/sim/shaman'
-import { DOG_CAGE_AFTER_S, DOG_CALL_NEAR_M, DOG_CAMP_AFTER_S, DOG_FIRE_M, DOG_KIND, DOG_LINE, armDog, dogUnit, stepDog } from '@/game/sim/dog'
+import { DOG_CAGE_AFTER_S, DOG_CALL_NEAR_M, DOG_CAMP_AFTER_S, DOG_FIRE_M, DOG_KIND, DOG_LINE, armDog, dogUnit, dogWalkedOn, stepDog } from '@/game/sim/dog'
 import { DYING_LINE, stepFallen } from '@/game/sim/fallen'
-import { armMentor, mentorBeat, mentorPost, mentorUnit, stepMentor, MENTOR_POST_NEAR } from '@/game/coach/mentor'
+import { armMentor, mentorBeat, mentorPost, mentorUnit, stepMentor, MENTOR_GORGE_NEAR } from '@/game/coach/mentor'
+import { GORGE, gorgeBusy } from '@/game/sim/gorge'
 import { openChest } from '@/game/sim/interact'
 import { stepCorridor } from '@/game/sim/corridor'
 import { HELP_MONOLOG } from '@/game/sim/camp'
@@ -132,19 +133,24 @@ describe('the first level, reworked (owner 2026-12-12)', () => {
   for (const seed of SEEDS) {
     it(`lays out the old first rooms, then the shaman, the trapdoor, the cart's archer and the den's chest (seed ${seed})`, () => {
       const plan = generateZone(ZONES.plains, seed, { tutorial: true, alt: true, openingPack: OPENING.pack })
-      // The start room: the dead soldier, the dummy on the way up, the chest a little north-west of it, the dying guard north of that.
+      // The start room: the dead soldier; then along the road to the two goblins (west along the river's bank since 2026-12-14):
+      // the dummy, the first chest beside the road, the dying guard.
       const dummy = plan.dummy!
       const chest = plan.chests.find(c => c.role === 'tutorial')!
       const dying = plan.fallen!.guards.find(g => g.pose === 'dying')!
       const spear = plan.fallen!.guards.find(g => g.pose === 'spear')!
       expect(dummy, 'a training dummy').toBeTruthy()
       expect(Math.hypot(spear.x - plan.start.x, spear.z - plan.start.z), 'the dead soldier is in the start room').toBeLessThan(8)
-      expect(dummy.z, 'the dummy is up the road from the start').toBeLessThan(plan.start.z)
-      expect(chest.x, 'the chest is west of the dummy').toBeLessThan(dummy.x - 1)
-      expect(chest.z, 'the chest is not south of the dummy').toBeLessThanOrEqual(dummy.z)
-      expect(dummy.z - chest.z, 'only a little north of it').toBeLessThan(5)
-      expect(dying.z, 'the dying guard is north of the chest').toBeLessThan(chest.z)
-      expect(chest.z - dying.z, 'and close to it').toBeLessThan(8)
+      const first = plan.packs[0]!
+      const len = Math.hypot(first.x - plan.start.x, first.z - plan.start.z)
+      const along = (q: { x: number; z: number }): number => ((q.x - plan.start.x) * (first.x - plan.start.x) + (q.z - plan.start.z) * (first.z - plan.start.z)) / len
+      const off = (q: { x: number; z: number }): number => Math.abs((q.x - plan.start.x) * (first.z - plan.start.z) - (q.z - plan.start.z) * (first.x - plan.start.x)) / len
+      expect(along(dummy), 'the dummy is up the road from the start').toBeGreaterThanOrEqual(CELL)
+      expect(along(chest), 'the chest is further up the road than the dummy').toBeGreaterThan(along(dummy) + 1)
+      expect(off(chest), 'right beside the road').toBeLessThan(CELL * 2.6)
+      expect(along(dying), 'the dying guard is further up the road than the chest').toBeGreaterThan(along(chest) + 1)
+      expect(along(dying) - along(chest), 'and not far from it').toBeLessThan(16)
+      expect(along(dying), 'well before the goblins').toBeLessThan(len - 12)
       // The packs in order: the two goblins, the shaman, the trapdoor, the den, the key's four, the Chief.
       const [p0, p1, p2, p3, , p5] = plan.packs
       expect(plan.packs.length).toBe(6)
@@ -157,16 +163,17 @@ describe('the first level, reworked (owner 2026-12-12)', () => {
       expect(p3!.doomed, 'three of the den\'s wolves are the drake\'s').toBe(3)
       expect(p5!.finale).toBe(true)
       expect(p5!.boss).toBe('banditChief')
-      // The second room: the goblins in its south half, the plates to the right of them, an ore outcrop.
+      // The wolves' den (since 2026-12-14, #Event-Analysis round 5 F): the rune plates, their chest behind its door, an ore outcrop.
       expect(plan.plates.length).toBe(3)
-      const rightOf = plan.plates.filter(q => q.x > p0!.x).length
-      expect(rightOf, 'the plates lie right of the room\'s middle').toBeGreaterThanOrEqual(2)
-      expect(plan.chests.find(c => c.role === 'puzzle')!.x, 'and their chest further right').toBeGreaterThan(p0!.x + 4)
-      expect((plan.ores ?? []).some(o => Math.hypot(o.x - p0!.x, o.z - p0!.z) < p0!.r + 6), 'ore in the second room').toBe(true)
+      for (const q of plan.plates) expect(Math.hypot(q.x - p3!.x, q.z - p3!.z), 'a plate in the den').toBeLessThan(p3!.r + 3)
+      expect(Math.abs(plan.chests.find(c => c.role === 'puzzle')!.x - p3!.x), 'their chest off to the side').toBeGreaterThan(4)
+      expect((plan.ores ?? []).some(o => Math.hypot(o.x - p3!.x, o.z - p3!.z) < p3!.r + 6), 'ore in the den').toBe(true)
+      expect((plan.ores ?? []).some(o => Math.hypot(o.x - p0!.x, o.z - p0!.z) < p0!.r + 6), 'none in the goblins\' room').toBe(false)
+      for (const q of plan.plates) expect(Math.hypot(q.x - p0!.x, q.z - p0!.z), 'no plate in the goblins\' room').toBeGreaterThan(p0!.r + 6)
       // Nothing digs here any more, and nobody steals the chest.
       expect(plan.dig, 'no mounds').toBeUndefined()
       // The archer at his post behind the cart, and the golden chest in the wolves' den.
-      const archer = plan.optionalPacks.find(q => q.post)!
+      const archer = plan.optionalPacks.find(q => q.post && !q.gorge)!
       expect(archer.kinds).toEqual([CART_ARCHER.kind])
       expect(archer.z, 'behind the cart, seen from the hero').toBeLessThan(plan.cart!.z)
       expect(plan.cart!.z - archer.z).toBeLessThan(8)
@@ -180,14 +187,15 @@ describe('the first level, reworked (owner 2026-12-12)', () => {
     })
   }
 
-  it('the two goblins stand in the south half of their room', () => {
+  it('the two goblins stand in the half of their room that the hero comes into', () => {
     for (const seed of SEEDS) {
       const { sim, plan } = firstLevel(seed)
       const room = plan.clearings[1]!
       const foes = foesOf(sim, 0)
       expect(foes.length).toBe(2)
-      expect(sim.groups[0]!.z, `seed ${seed}: the pack's spot is south of the room's middle`).toBeGreaterThan(room.z + 1)
-      for (const u of foes) expect(u.z, `seed ${seed}: south of the room's middle`).toBeGreaterThan(room.z)
+      const far = (q: { x: number; z: number }): number => Math.hypot(q.x - plan.start.x, q.z - plan.start.z)
+      expect(far(sim.groups[0]!), `seed ${seed}: the pack's spot is on the landing's side of the room's middle`).toBeLessThan(far(room) - 1)
+      for (const u of foes) expect(far(u), `seed ${seed}: on the landing's side of the room`).toBeLessThan(far(room) + CELL * 1.5)
     }
   })
 
@@ -300,7 +308,7 @@ describe('the first level, reworked (owner 2026-12-12)', () => {
   it('the archer keeps his post and looses over the cart from afar the moment it comes into sight', () => {
     const l = firstLevel(FIRST_SEED)
     const { sim, plan } = l
-    const sg = sim.sideGroups.find(q => q.post)!
+    const sg = sim.sideGroups.find(q => q.post && !q.gorge)!
     const u = sim.get(sg.members[0]!)!
     expect(u.kind).toBe(CART_ARCHER.kind)
     expect(u.s.moveSpeed, 'he never leaves it').toBe(0)
@@ -397,7 +405,7 @@ describe('the first level, reworked (owner 2026-12-12)', () => {
     const u = dogUnit(sim)!
     expect(u.kind).toBe(DOG_KIND)
     expect(u.team, 'nobody\'s foe').toBe(0)
-    expect(u.z, 'it comes from up the road').toBeLessThan(sim.hero.unit.z - 3)
+    expect((u.x - sim.hero.unit.x) * dog.on.ux + (u.z - sim.hero.unit.z) * dog.on.uz, 'it comes from up the road').toBeGreaterThan(3)
     expect(u.s.dmg ?? 0, 'it never fights').toBe(0)
     // It runs to him; his line waits for the guard's last words.
     run(l, 9, both)
@@ -411,7 +419,7 @@ describe('the first level, reworked (owner 2026-12-12)', () => {
     expect(dog.hold, 'the goblins are held').toBeTruthy()
     expect(g0.wakeR).toBe(0)
     // Into the corridor north: two seconds later the cage is called.
-    put(l, sim.hero.unit.x, dog.northZ - 0.3)
+    put(l, dog.on.x + dog.on.ux * 0.3, dog.on.z + dog.on.uz * 0.3)
     for (const m of foesOf(sim, 0)) expect(Math.hypot(m.x - sim.hero.unit.x, m.z - sim.hero.unit.z), 'not yet upon them').toBeGreaterThan(DOG_CALL_NEAR_M)
     run(l, DOG_CAGE_AFTER_S - 0.3, both)
     expect(sim.camp!.help?.armed ?? false).toBe(false)
@@ -476,41 +484,54 @@ describe('the first level, reworked (owner 2026-12-12)', () => {
     expect(sim.dog!.said).toBe(true)
     const near = foesOf(sim, 0).sort((a, b) => b.z - a.z)[0]!
     put(l, near.x, near.z + DOG_CALL_NEAR_M - 0.6)
-    expect(sim.hero.unit.z, 'in the corridor').toBeLessThan(sim.dog!.northZ)
+    expect(dogWalkedOn(sim.dog!, sim.hero.unit.x, sim.hero.unit.z), 'in the corridor').toBe(true)
     run(l, DT * 2, both)
     expect(sim.camp!.help?.armed, 'at once').toBe(true)
     expect(sim.groups[0]!.awake, 'and the goblins have not seen him').toBeFalsy()
   })
 
-  it('Nettle waits in the corridor behind the goblins until they are down or the hero walks up to her', () => {
-    for (const how of ['cleared', 'near'] as const) {
+  it('Nettle waits behind the crates past the bridge until the archers have had their say or the hero walks up to her', () => {
+    for (const how of ['taught', 'near'] as const) {
       const l = firstLevel(FIRST_SEED)
       const { sim } = l
       armMentor(sim, { post: true })
       const post = mentorPost(sim)!
       const g0 = sim.groups[0]!
       const sham = sim.groups.find(q => !!q.shaman)!
+      const gorge = l.plan.gorge!
+      expect(post, "her place in the bridge's plan").toEqual(gorge.nettle)
       expect(post.z, 'north of the goblins').toBeLessThan(g0.z)
-      expect(post.z, 'south of the shaman\'s room').toBeGreaterThan(sham.z + sham.shaman!.room.r)
+      expect(post.z, "out of the arrows' ground").toBeLessThan(gorge.zone.z0)
+      expect(post.z, "south of the shaman's room").toBeGreaterThan(sham.z + sham.shaman!.room.r)
       const mentor = (): void => { stepMentor(sim, DT) }
       run(l, 3, mentor)
       const m = mentorUnit(sim)!
       expect(m, 'she is there from the start').toBeTruthy()
       expect(Math.hypot(m.x - post.x, m.z - post.z), 'at her post').toBeLessThan(0.5)
       expect(mentorBeat(sim)).toBe('wait')
-      if (how === 'cleared') {
-        for (const u of foesOf(sim, 0)) fell(l, u)
-        put(l, g0.x, g0.z + 1)
+      // The goblins down does not bring her out under the arrows.
+      for (const u of foesOf(sim, 0)) fell(l, u)
+      put(l, g0.x, g0.z + 1)
+      run(l, 2.5, mentor)
+      expect(mentorBeat(sim), `${how}: she stays`).toBe('wait')
+      if (how === 'taught') {
+        // Three volleys on the planks; never a step while a bow is drawn or an arrow flies.
+        let walkedUnderFire = false
+        for (let n = 0; n < 60 && sim.gorge!.volleys < GORGE.lesson; n++) {
+          put(l, gorge.bridge.x, gorge.bridge.z)
+          run(l, 0.25, () => { mentor(); if (gorgeBusy(sim) && mentorBeat(sim) !== 'wait') walkedUnderFire = true })
+        }
+        expect(sim.gorge!.volleys).toBe(GORGE.lesson)
+        expect(walkedUnderFire).toBe(false)
+        l.events.length = 0
         run(l, 2.5, mentor)
+        expect(mentorBeat(sim), 'taught: she walks to him').not.toBe('wait')
+        expect(l.events.some(e => e.t === 'gorge' && e.id === 'draw'), 'and the bows are still while she does').toBe(false)
       } else {
-        // Past the goblins without a fight (they are held still for the test).
-        for (const u of foesOf(sim, 0)) { u.hp = 0; u.alive = false }
-        g0.cleared = false
-        put(l, post.x, post.z + MENTOR_POST_NEAR - 0.5)
+        put(l, post.x, post.z + MENTOR_GORGE_NEAR - 0.6)
         run(l, 1.5, mentor)
+        expect(mentorBeat(sim), 'near: she turns to him').not.toBe('wait')
       }
-      expect(mentorBeat(sim), `${how}: she walks to him`).not.toBe('wait')
-      expect(Math.hypot(m.x - post.x, m.z - post.z)).toBeGreaterThan(0.5)
     }
   })
 })
