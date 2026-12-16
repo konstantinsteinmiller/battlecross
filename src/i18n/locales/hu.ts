@@ -269,7 +269,7 @@ export default {
     potion: 'Gyógyital (maradt: {n})',
     manaPotion: 'Manaital (maradt: {n})',
     potionStop: 'Igyál egy gyógyitalt a folytatáshoz',
-    rollStop: 'Gurulj ki a veszélyzónából!',
+    rollStop: 'Gurulj ki a veszélyzónából!', noFoes: 'Nincs ellenség a közelben!',
     rollStopKey: 'Szóköz',
     bagHintFirst: "Nyisd meg a táskádat és a felszerelésedet a portrédról!",
     bagHint: 'Nyisd meg a táskádat és a felszerelésedet a portrédról, akárcsak a városban!',
@@ -320,6 +320,7 @@ export default {
     exitLead: "A fény elvisz innen.",
     exitCage: "A tanítók még mindig a ketrecbe vannak zárva. Mégis elmész?",
     exitLesson: "Az ingyenes leckéd még vár rád. Mégis elmész?",
+    'dealCard': "A Szindikátus szekere elgördül a ketreccel.",
     mentorLead: "{name} megtanítja neked: {skill}",
     mentorTake: "Elfogadom",
     mentorTakeSkill: "Vedd fel: {skill}",
@@ -331,6 +332,11 @@ export default {
     potion: '+1 ital',
     manaPotion: '+1 manaital',
     leave: 'Távozás',
+    leaveTeachers: 'Kísérd el a tanárokat',
+    leaveTown: 'A városba',
+    bookLead: 'A(z) {school} iskola képességkönyve! Megtanítja: {skill}.',
+    bookLearn: 'Tanuld meg: {skill}',
+    bookDecline: 'Nincs rá szükségem',
     chestsLeft: 'Még {n} zárt láda van itt'
   },
   status: {
@@ -485,7 +491,9 @@ export default {
         pyro: 'Égess el mindent, ami a közelben van',
         beastcaller: 'Harcolj az állataid oldalán',
         ironmonk: 'Ütés puszta kézzel'
-      }
+      },
+      'grows': "Ebből lesz",
+      'becomes': { 'aegis': "Idővel: szent fényből álló fal, amely visszaüt.", 'pyro': "Idővel: tűzvihar, amely egész hordákat éget el.", 'beastcaller': "Idővel: egy farkasfalka, egy sólyom és egy medve.", 'ironmonk': "Idővel: ökölcsapások, százszor egymás után." }
     }
   },
   celebrate: {
@@ -501,10 +509,10 @@ export default {
   wanted: { title: "Körözött" },
   tricks: { pot: "A szakács fazeka gyógyítja a bandát. Előbb a szakácsot hallgattasd el!", lever: "Egy kar! Húzd meg, és a sziklák a bandára gördülnek.", gallery: "Parittyások az állványon, elérhetetlenül! Vágd el a kötéloszlopot, hogy leessenek." },
   under: {
-    'here': "Itt van!", place: "A Pincebolt", hop: "Ugrás", hopStop: "Hordó előtted! Ugord át!", jump: "Ugrás", dynamite: "Dinamit a síneken! Ugorj!", goal: { corridor: "Kövesd az alagutat, és gyújtsd meg a parázstartókat.", ride: "Szállj be az első csillébe, és nyomd meg az Indulás gombot!", cart: "Kapaszkodj! Dőlj balra vagy jobbra, hogy a következő váltónál vágányt válassz, és ugord át a hordókat és a réseket.", stash: "Nyisd ki a csempészek ládáit ({n}/3).", stashDone: "A rejtekhely a tiéd. Kövesd az alagutat beljebb.", thieves: "Tolvajok! Vissza akarják a rejtekhelyüket. Verd vissza őket!", warden: "A fúrókrtya! Hajolj ki a fúrói elől, kerüld el a kőketrecet, és üss, amikor előbukkan.", done: "A kijárat nyitva áll." }, ride: "Indulás", toast: { drop: "A kalitka padlója beszakad: egy második csapóajtó!", purse: "A csempészek erszénye: +{gold} arany", out: "Az alagút a sunfordi kovácsműhely alatt jön fel." } },
+    'here': "Itt van!", place: "A Pincebolt", hop: "Ugrás", hopStop: "Hordó előtted! Ugord át!", jump: "Ugrás", dynamite: "Dinamit a síneken! Ugorj!", goal: { corridor: "Kövesd az alagutat, és gyújtsd meg a parázstartókat.", ride: "Szállj be az első csillébe, és nyomd meg az Indulás gombot!", cart: "Kapaszkodj! Dőlj balra vagy jobbra, hogy a következő váltónál vágányt válassz, és ugord át a hordókat és a réseket.", stash: "Nyisd ki a csempészek ládáit.", rails: "Kövesd a síneket beljebb.", stashDone: "A rejtekhely a tiéd. Kövesd az alagutat beljebb.", thieves: "Tolvajok! Vissza akarják a rejtekhelyüket. Verd vissza őket!", warden: "A fúrókrtya! Hajolj ki a fúrói elől, kerüld el a kőketrecet, és üss, amikor előbukkan.", done: "A kijárat nyitva áll." }, ride: "Indulás", toast: { drop: "A kalitka padlója beszakad: egy második csapóajtó!", purse: "A csempészek erszénye: +{gold} arany", out: "Az alagút a sunfordi kovácsműhely alatt jön fel." } },
   tusker: { hint: "Csalogasd Tusker rohamát egy korhadt oszlopnak!", crash: "A tető rázuhan a Királyra!", throne: "A Goblinkirály trónja: egy lopott szekérülés egy halom lopott aranyon, Tusker nagyanyjának koponyájával a tetején.", throneRuin: "Szilánkok és érmék: ennyi maradt a Goblinkirály trónjából." },
   chase: {
-    title: "Banditák az úton!",
+    title: "Banditák az úton!", goal: "Verd vissza a banditákat!",
     later: "…később",
     mule: "Öszvér",
     foes: "{total} banditából {n} legyőzve",
@@ -515,7 +523,7 @@ export default {
     title: 'A Barlangok kapujának ostroma',
     skipCut: 'Jelenet kihagyása',
     skip: 'Ostrom kihagyása',
-    goal: 'Törd be a kaput: döntsd le mindkét tornyot',
+    goal: 'Törd be a kaput: döntsd le mindkét tornyot', ready: 'Készen állsz legyőzni a Goblinkirályt?',
     sally: "Tartsátok a vonalat! Hátralévő őrök: {n}",
     breach: 'A kapu nyitva áll!',
     towers: '{total} toronyból {n} ledőlt',
@@ -545,7 +553,7 @@ export default {
   'kingCall': {
     'lead': "A fosztogatói folyton megtámadják a várost. Szembeszállsz vele?",
     'gift': "{who} ajándékai, ha most indulsz:",
-    'stay': "Maradj a városban"
+    'stay': "Maradj a városban", 'woods': "Elindulsz most a Suttogó-erdőbe?"
   },
   arenaUnlock: {
     'onTitle': "Szabad az út!",
@@ -553,7 +561,7 @@ export default {
     title: "Két út áll nyitva!",
     body: "Kövesd a történetet az erdőbe, vagy tedd próbára a képességeidet szörnyhordák ellen az arénában.",
     go: 'A Kolosszeumba',
-    woods: 'A Suttogó-erdőbe'
+    woods: 'A Suttogó-erdőbe', why: 'Mara legközelebb biztosan a Suttogó-erdőbe küld.', mara: 'Vissza Marához Sunfordba'
   },
 
   goal: {
@@ -3261,6 +3269,7 @@ export default {
       name: 'Rozsdás rövidkard'
     },
     hedgeMagesHat: { name: "Sövényvarázsló kalapja" },
+    denMothersRing: { name: "A barlang anyjának gyűrűje" },
     sunfordBlade: {
       name: "Sunfordi penge"
     },
@@ -4226,6 +4235,7 @@ export default {
     }
   },
   quest: {
+    'banditChief': { 'title': "A banditavezér ajánlata", 'free': { 'label': "Engedd szabadon a mestereket." }, 'deal': { 'label': "Add el őket a Szindikátusnak 750 aranyért." } },
     final: 'Ez a döntés végleges.',
     needsRep: '{faction}: megbecsülés {n}',
     gold: '+{n} arany',
@@ -4808,6 +4818,7 @@ export default {
       }
     },
     smalltalkSunford: {
+      'heroSold': { '1': "A síksági út újra szabad. Azt mondják, valaki lefizette a banditákat.", '2': "De kinek szabad?" },
       weather: {
         '1': 'Ma este esni fog. Egész nap fáj a térdem.',
         '2': 'A múlt héten is ezt mondta a térded.',
@@ -5194,6 +5205,7 @@ export default {
       }
     },
     elderMara: {
+      'helloSold': { '1': "Szóval a síksági út újra szabad. Azt mondják, a te műved.", '2': "A mestereink viszont nem jönnek haza. Szeretném tudni, miért." },
       hello: {
         '1': 'Szóval te vagy az, aki az útról jött. Gyere ide, hadd nézzelek meg.',
         '2': 'Mara vagyok. Vigyázok erre a városra... hát, negyven éve már.'
@@ -6244,6 +6256,11 @@ export default {
       }
     },
     quest: {
+      'banditChief': {
+        'ask': { '1': "Várj! Még ne nyisd ki azt a ketrecet. Megegyezhetünk.", '2': "Az a négy többet ér a Szindikátusnak, mint valami kis falunak.", '3': "Hadd vigyék el őket az embereim, és 750 arany a tiéd. Senkinek sem kell tudnia." },
+        'free': { 'say': "Tartsd meg az aranyad. Ide a kulcsot.", '1': "Jó! Vidd. De az arcodat nem felejtem el." },
+        'deal': { 'say': "Áll az alku. Vigyétek őket.", '1': "A vezér emberei elviszik a ketrecet, és a Szindikátus aranya gazdát cserél.", '2': "Öröm volt. A Szindikátus megjegyzi a nevedet." }
+      },
       seal: {
         ask: { '1': "Az Ősi Sárkány halott, és a hasadék nyitva áll előtted.", '2': "Most lepecsételheted, örökre. A fenevadak újra elaludnának.", '3': "Vagy résnyire nyitva hagyhatod, és a legbátrabbak megmérkőzhetnek azzal, ami átjön rajta." },
         seal: { say: "Pecsételd le. Örökre.", '1': "A hasadék bezárul, mint egy gyógyuló seb, és az ég elcsendesedik." },
@@ -6385,10 +6402,11 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Fosztogatók… északra…" } },
       woodsTrader: { hopOn: { 1: "Banditák, ugorj fel!" }, thanks: { 1: "Megmentetted az életemet, a szekeremet és az öszvéremet! Tessék, ennyi van nálam." } },
-      hero: { follow: { 1: "Kövessetek, ha bosszút akartok!" }, bags: { 1: "Meg kéne néznem a táskáimat. Talán van bennük valami jobb felszerelés." }, cage: { 1: 'Valaki segítségért kiabál?' }, dog: { 1: "Hát te honnan jöttél?" }, herb: { 1: "Ebből főzeteket készíthetnék, ha találok egy tanítót!" }, hunt: { 1: 'Valaki más is vadászik arra a fenevadra.' }, levelUp: { 1: 'Erősebb lettem!' }, king: { 1: "A Goblinkirály itt bujkálhat valahol!" }, gnomes: { 1: "Gnómok láncon? Talán néhányukat ki tudom szabadítani." }, introLeave: { 1: "Hagyj békén!" }, introHit: { 1: "Aaargh!" } },
+      'trainerBlood': { 'offer': { '1': "A Szindikátus köszönetét küldi. És engem. Az első leckém a tiéd, ingyen." } },
+      hero: { follow: { 1: "Kövessetek, ha bosszút akartok!" }, bags: { 1: "Meg kéne néznem a táskáimat. Talán van bennük valami jobb felszerelés." }, cage: { 1: 'Valaki segítségért kiabál?' }, dog: { 1: "Hát te honnan jöttél?" }, herb: { 1: "Ebből főzeteket készíthetnék, ha találok egy tanítót!" }, hunt: { 1: 'Valaki más is vadászik arra a fenevadra.' }, levelUp: { 1: 'Erősebb lettem!' }, king: { 1: "A Goblinkirály itt bujkálhat valahol!" }, gnomes: { 1: "Gnómok láncon? Talán néhányukat ki tudom szabadítani." }, introLeave: { 1: "Hagyj békén!" }, introHit: { 1: "Aaargh!" }, hurt: { 1: "Áu!", 2: "Jaj!", 3: "Agh!" }, hurtHard: { 1: "Aaargh!", 2: "Gaaah!", 3: "Uaaa!" }, introPrelude: { 1: "Csak egy újonc voltam az első megbízatásomon, egyedül vágtam át a fagyott mezőkön… amikor valami hatalmas lecsapott rám az égből." } },
       trainerPyro: { help: { 1: 'Segítség, valaki!' }, clean: { 1: "Egy karcolás sincs! Dicsekvő." }, tally: { 1: "Rovásjelek. Számolták a karavánokat." }, crown: { 1: "Egy korona! Szóval a banditák a Goblinkirálynak engedelmeskednek." } },
       sbMasterIronmonk: { help: { 1: 'Szörnyek! Segítség!' }, cart: { 1: "Kapaszkodj!" }, hoard: { 1: "Minden, amit ellopnak, itt köt ki lent." } },
-      sbMasterAether: { fight: { 1: 'Harcolj velem, Rémálom!' } },
+      sbMasterAether: { fight: { 1: 'Harcolj velem, Kiméra!' } },
       sbMasterBeastcaller: { introHelp: { 1: "Ne aggódj, parasztom, legyőzöm ezt a szörnyet!" }, introSure: { 1: "Légy nyugodt!" }, help: { 1: 'Elraboltak minket!' }, hit: { 1: "Au! Vigyázz a hordókra!" }, trapdoor: { 1: "Csapóajtó egy szekér alatt. Szóval így kaptak el minket." } },
       sphinx: {
         intro: { '1': "Felelj, kicsikém, vagy eltemet a homokom." },
@@ -6464,7 +6482,7 @@ export default {
         },
         road: { '1': 'Megtaláltál minket! A démonok elkaptak a sunfordi úton. A Bástyagázlóhoz megyünk: keress minket az erődben.' },
         next: { '1': 'Mara Sunfordban megjutalmaz a megmentésünkért. A Goblinkirályt is meg kell állítani. A döntés a tiéd.' },
-        wanted: { 1: "Nézd, vérdíj a Goblinkirályra! Aki leteríti, azé a kincse." }, under: { 1: "A lámpásvivő nélkül nem megyünk. Gyere!" }, fear: { 1: "Ezt kikaparták. Bármi is az, félnek tőle." }, won: { 1: "Sunford közvetlenül felettünk van. Szép munka, hős!" },
+        wanted: { 1: "Nézd, vérdíj a Goblinkirályra! Aki leteríti, azé a kincse." }, under: { 1: "Beszakadt a föld! Úgy tűnik, valahogy ki kell jutnunk innen. Gyerünk!" }, barrel: { 1: "Hordó előttünk!" }, fear: { 1: "Ezt kikaparták. Bármi is az, félnek tőle." }, won: { 1: "Sunford közvetlenül felettünk van. Szép munka, hős!" },
         learn: { 1: "Rajta, tanuld meg az ingyenes képességedet bármelyikünktől. Aztán továbbmehetünk." }, leave: { 1: "Hagyjuk el ezt a helyet!" }
       },
       sfShadow: {
@@ -7496,6 +7514,7 @@ export default {
       }
     },
     sbMasterBeastcaller: {
+      'sold': { '1': "Te. Miattad töltöttem egy hetet a Szindikátus szekerén.", '2': "A leckéim kellenek? Előbb érdemeld ki őket. Nem bízom benned." },
       hello: {
         '1': 'Vigyázz, hová lépsz. Az ott Szeder. Ő volt itt előbb.',
         '2': 'Bogáncsláb Rowan. Szeretem az állatokat. Az emberekről még nem döntöttem.'
@@ -7733,6 +7752,9 @@ export default {
     shieldBrute: "Pajzsos nyers",
     boreMole: "Fúrókrtya",
     cragMole: "Szikla-vakond",
+    strayRat: "Kóbor patkány",
+    denBear: "Medvemama",
+    bearCub: "Medvebocs",
     mimic: "Mimik",
     bandit: 'Bandita',
     banditArcher: 'Bandita íjász',

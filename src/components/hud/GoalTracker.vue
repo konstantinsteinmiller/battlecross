@@ -1,18 +1,24 @@
 <template lang="pug">
   //- One short goal, always: what to do next (`game/coach/goal.ts`). A tap
   //- shows the way to it again.
+  //- ONE badge for every objective (owner, 2026-12-14: the Undercroft, the siege of the Hollows' gate and the wagon chase each had
+  //- a banner of their own make): a set piece's step is said here too, in the same paper, with the icon that fits it.
   button.goal(
-    v-if="visible && goal"
+    v-if="visible && (goal || piece)"
     type="button"
-    :class="[`goal--${goal.id}`, { 'is-done': flashing, 'is-attn': attn, 'is-dim': dim }]"
+    :class="[`goal--${kind}`, { 'is-done': flashing, 'is-attn': attn, 'is-dim': dim, 'is-wrap': !!piece, 'is-foe': !!piece?.foe, 'has-face': !!face || !!look }]"
     :aria-label="t('goal.show', { goal: text })"
-    @click="show"
+    :data-goal="piece ? piece.key : kind"
+    @click="show($event)"
   )
     //- A new goal (#playtest-weakspots): one ring of light thrown off the chip's middle, once.
     span.goal__glow(v-if="attn" :key="`w${onboard.goalN}`" aria-hidden="true")
     //- "Defeat the Goblin King" (#273): a very small bounce now and then, for as long as it is the goal.
     span.goal__icon(:key="`i${who}`" aria-hidden="true")
-      GameIcon(:name="goal.prisoners === 'rescue' ? 'unlock' : ICON[goal.id]")
+      //- Who is to be beaten, where there is a picture of him: the boss's painted head, the Goblin King's portrait.
+      img.goal__face(v-if="face" :src="face" alt="" draggable="false")
+      Portrait.goal__face(v-else-if="look" :look="look" ring="transparent")
+      GameIcon(v-else :name="icon")
       //- A goal reached: a tick flashes over the icon as the next one comes in.
       span.goal__tick(v-if="flashing" :key="`t${onboard.goalDoneN}`")
         GameIcon(name="check")
@@ -21,8 +27,21 @@
       i(v-for="n in 8" :key="n" :style="{ '--k': n }")
     span.goal__text(:key="`g${who}`") {{ text }}
     //- The Leave key, on a keyboard only (a touch screen has the button).
-    KeyCap.goal__key(v-if="goal.id === 'accompany' && !touch" code="KeyL")
-    span.goal__count(v-if="count" :key="`c${count}`") {{ count }}
+    KeyCap.goal__key(v-if="kind === 'accompany' && !touch" code="KeyL")
+    //- The siege's two towers: standing (stone, battlements, a slit and a banner), or rubble with a tick once fallen.
+    span.goal__towers(v-if="piece && piece.towers !== undefined" :key="`t${piece.towers}`" :aria-label="t('assault.towers', { n: piece.towers, total: 2 })" data-goal-towers)
+      span.goal__tower(v-for="q in 2" :key="q" :class="{ 'is-down': q <= piece.towers }")
+        svg(v-if="q > piece.towers" viewBox="0 0 24 30" aria-hidden="true")
+          path.tw-flag(d="M12 1v6M12 1.5l5 1.8-5 1.8")
+          path.tw-stone(d="M5 10h2.6V7.6h2.6V10h3.6V7.6h2.6V10H19v4l-1.2 1.4V27H6.2V15.4L5 14z")
+          path.tw-slit(d="M11 15h2v4.5h-2z")
+          path.tw-door(d="M9.4 27v-3.4a2.6 2.6 0 0 1 5.2 0V27z")
+        svg(v-else viewBox="0 0 24 30" aria-hidden="true")
+          path.tw-stone(d="M2 27l3-6 4 1.4 2.6-4.2 3.6 2.6 3-3.4 4.4 4.2 1.4 5.4z")
+          path.tw-stone(d="M7 21l2.4-3.2 3 .8")
+          circle.tw-badge(cx="17.5" cy="8" r="6")
+          path.tw-tick(d="M14.4 8l2.2 2.3 3.6-4.4")
+    span.goal__count(v-else-if="count" :key="`c${count}`" data-goal-count) {{ count }}
 </template>
 
 <script setup lang="ts">
@@ -53,6 +72,9 @@ import KeyCap from '@/components/glyphs/KeyCap.vue'
 import { hud } from '@/game/state/hud'
 import { assaultHud } from '@/game/state/assaultHud'
 import { underHud } from '@/game/state/underHud'
+import { STASH_CHESTS } from '@/game/sim/undercroft'
+import { bossHeadSrc } from '@/game/assets/bossHeads'
+import Portrait from '@/components/art/Portrait.vue'
 
 const props = defineProps<{
   /** The badge at the top of a level ("Quest UI is blocking the view", players on phones): it shows at full strength for
@@ -77,23 +99,86 @@ const GOAL_PANEL: Partial<Record<GoalId, 'character' | 'skills'>> = { points: 'c
 const goal = computed(() => onboard.goal)
 const touch = computed(() => hud.device !== 'mouse')
 /** Which goal it is (its progress aside): a new one pops in, a count only bumps. */
-const who = computed(() => (goal.value ? `${goal.value.id}|${goal.value.place ?? ''}|${goal.value.foe ?? ''}|${goal.value.prisoners ?? ''}` : ''))
+const who = computed(() => (piece.value ? piece.value.key : goal.value ? `${goal.value.id}|${goal.value.place ?? ''}|${goal.value.foe ?? ''}|${goal.value.prisoners ?? ''}` : ''))
 // After a win the Leave button (with its chest count) is the goal on screen
 // itself: the chip steps aside rather than stand beside it.
 // A zone's "clear" goal is the zone badge's own count: the chip steps aside for it too.
 // (#playtest-weakspots #3: the chip always names the next step, the clearing too: "Beat the next goblin camp", the count on the badge.)
 // #268: the chip says "Leave the area" too (a playtester missed the button alone), and a tap walks him to the way out's light.
-const visible = computed(() => !flow.talk && !flow.modal && !flow.loading && !isAdShowing.value && !(goal.value?.id === 'boss' && !!hud.bossKey) && !setPieceSays.value)
+const visible = computed(() => !flow.talk && !flow.modal && !flow.loading && !isAdShowing.value && !(!piece.value && goal.value?.id === 'boss' && !!hud.bossKey) && !pieceHides.value)
+
 /**
- * A set piece's own banner names the step (#playtest-weakspots round 2 #1: the chip said "Beat the next goblin camp" with a 0/0 in
- * the Undercroft and at the siege, beside the banner's real goal): the siege's banner, and the Undercroft's until the Bore Mole's
- * arena, where the banner goes and the chip names the boss, then the way out.
+ * A set piece's own step (#playtest-weakspots round 2 #1: the chip said "Beat the next goblin camp" with a 0/0 in the Undercroft and
+ * at the siege). It used to be said on a banner of the set piece's own make, dark where the chip is paper; now the chip says it
+ * (owner, 2026-12-14: one badge for every objective, with the icon that fits): the siege's step with its two towers, and the
+ * Undercroft's until the Bore Mole's arena, where the zone's own goal names the boss and then the way out.
  */
-const setPieceSays = computed(() => assaultHud.active || (underHud.active && underHud.phase !== 'warden' && underHud.phase !== 'done'))
+interface Piece {
+  /** Which step (a new one pops in; `data-goal`). */
+  key: string
+  text: string
+  icon: GameIconName
+  /** "1/3". */
+  count?: string
+  /** The siege: towers down, of two (drawn, in place of a count). */
+  towers?: number
+  /** Enemies to beat: the icon's disc is red, like a boss's. */
+  foe?: boolean
+}
+const UNDER_ICON: Record<string, GameIconName> = { corridor: 'flame', ride: 'steering', rails: 'forward', cart: 'steering', stash: 'chest', stashDone: 'forward', thieves: 'sword' }
+const piece = computed<Piece | null>(() => {
+  if (assaultHud.active) {
+    if (assaultHud.phase === 'panorama') return null
+    if (assaultHud.phase === 'breach') return { key: 'assault.breach', text: t('assault.breach'), icon: 'forward' }
+    if (assaultHud.sally) return { key: 'assault.sally', text: t('assault.sally', { n: assaultHud.foes }), icon: 'shield', foe: true }
+    return { key: 'assault.goal', text: t('assault.goal'), icon: 'sword', towers: 2 - assaultHud.towers }
+  }
+  if (underHud.active && underHud.phase !== 'warden' && underHud.phase !== 'done') {
+    const n = Math.min(underHud.chests, STASH_CHESTS)
+    // The waiting train asks him aboard; once he has walked on down the rails without it, the line follows him (owner, 2026-12-14:
+    // on foot the goal stood at "Climb into the front cart" to the end).
+    const k = underHud.thieves ? 'thieves' : underHud.station && !underHud.riding ? (underHud.afoot ? 'rails' : 'ride') : underHud.phase === 'stash' && n >= STASH_CHESTS ? 'stashDone' : underHud.phase
+    return { key: `under.${k}`, text: t(`under.goal.${k}`, { n }), icon: UNDER_ICON[k] ?? 'forward', count: k === 'stash' ? `${n}/${STASH_CHESTS}` : undefined, foe: k === 'thieves' }
+  }
+  return null
+})
+const rideSaid = ref(false)
+/** No badge at all: the siege's opening film, and the hop lesson's stop (its own line stands in the middle of the picture). */
+const pieceHides = computed(() => (assaultHud.active && assaultHud.phase === 'panorama') || (underHud.active && underHud.hopStop) || (underHud.active && underHud.aboard && rideSaid.value))
+/**
+ * On the Undercroft's train the badge says its piece ("Hold on! Lean left or right …", three lines) and then leaves the picture to
+ * the rails ahead until the train stops (owner, 2026-12-15: nothing over the way ahead while riding).
+ */
+const RIDE_SAY_MS = 4500
+let rideTimer = 0
+watch(() => underHud.active && underHud.riding, (on) => {
+  window.clearTimeout(rideTimer)
+  rideSaid.value = false
+  if (on) rideTimer = window.setTimeout(() => { rideSaid.value = true }, RIDE_SAY_MS)
+})
+/** The chip's kind, for its class: the goal's id, or `piece`. */
+const kind = computed(() => (piece.value ? 'piece' : goal.value?.id ?? ''))
+const icon = computed<GameIconName>(() => {
+  if (piece.value) return piece.value.icon
+  const g = goal.value
+  return g ? (g.prisoners === 'rescue' ? 'unlock' : ICON[g.id]) : 'forward'
+})
+/** The foe a "Beat…" goal names ('' for any other). In the Undercroft the zone's goal is said as the Bore Mole's. */
+const foe = computed(() => {
+  const g = goal.value
+  if (piece.value || !g) return ''
+  if (underHud.active) return underHud.phase === 'done' ? '' : 'boreMole'
+  return g.id === 'king' ? 'goblinKing' : g.id === 'boss' ? g.foe ?? '' : ''
+})
+/** His painted head (`public/images/icons/boss-<kind>.webp`), or '' . */
+const face = computed(() => (foe.value ? bossHeadSrc(foe.value) : ''))
+/** Without a painted head: the Goblin King's portrait (the one his summons shows). Anyone else keeps the glyph. */
+const look = computed(() => (!face.value && foe.value === 'goblinKing' ? 'goblinKing' : ''))
 /** In a zone the clearing's line is the next camp to beat (its count is the zone badge's own). */
 const campLine = computed(() => goal.value?.id === 'clear' && flow.screen === 'zone')
 
 const text = computed(() => {
+  if (piece.value) return piece.value.text
   const g = goal.value
   if (!g) return ''
   // The first visit's road names what it is for: the caged teachers (playtest of #261).
@@ -110,6 +195,7 @@ const text = computed(() => {
 })
 /** "1/3", or a lone count ("3" points), or nothing. */
 const count = computed(() => {
+  if (piece.value) return piece.value.count ?? ''
   const g = goal.value
   if (!g || g.n === undefined || campLine.value) return ''
   return g.of ? `${g.n}/${g.of}` : g.n > 0 ? String(g.n) : ''
@@ -121,7 +207,7 @@ let timer = 0
 watch(() => onboard.goalDoneN, () => {
   // The reward: a soft chime, once per goal (never on a loop), only when the
   // chip itself is on screen to say what was done.
-  if (visible.value && goal.value) sfx('uiPoint', 0, 0.55)
+  if (visible.value && goal.value && !piece.value) sfx('uiPoint', 0, 0.55)
   flashing.value = true
   window.clearTimeout(timer)
   timer = window.setTimeout(() => { flashing.value = false }, 900)
@@ -134,7 +220,7 @@ watch(() => onboard.goalDoneN, () => {
 const ATTN_MS = 2000
 const attn = ref(false)
 let attnTimer = 0
-watch(() => onboard.goalN, () => {
+watch([() => onboard.goalN, () => piece.value?.key], () => {
   attn.value = false
   window.clearTimeout(attnTimer)
   // (A frame apart, so a goal straight after another starts its bounce over.)
@@ -156,12 +242,16 @@ const wake = (): void => {
     breathTimer = window.setTimeout(wake, DIM_MS)
   }, BRIGHT_MS)
 }
-watch([() => onboard.goalN, () => onboard.goalDoneN, count, () => visible.value && !!goal.value], wake)
+watch([() => onboard.goalN, () => onboard.goalDoneN, count, () => piece.value?.key, () => piece.value?.towers, () => visible.value && (!!goal.value || !!piece.value)], wake)
 onMounted(wake)
-onBeforeUnmount(() => { window.clearTimeout(breathTimer); window.clearTimeout(timer); window.clearTimeout(attnTimer) })
+onBeforeUnmount(() => { window.clearTimeout(breathTimer); window.clearTimeout(timer); window.clearTimeout(attnTimer); window.clearTimeout(rideTimer) })
 
-const show = (): void => {
+const show = (e?: MouseEvent): void => {
+  // A click leaves no keyboard focus on the badge: the next key of the game (W, A, S, D) lit its focus ring and kept it lit.
+  if (e && e.detail > 0) (e.currentTarget as HTMLElement | null)?.blur()
   sfx('uiClick')
+  // A set piece's step is the thing in front of him: the tap only brings the badge back to full strength.
+  if (piece.value) { wake(); return }
   // A goal that is a screen ("spend your points") opens that screen: a tap is a
   // yes, where the lesson's pointer alone left the badge looking dead.
   const panel = goal.value ? GOAL_PANEL[goal.value.id] : undefined
@@ -218,13 +308,14 @@ const show = (): void => {
   -webkit-tap-highlight-color: transparent
   user-select: none
   -webkit-user-select: none
-  transition: transform var(--bc-t-release) var(--bc-ease-bounce), opacity 450ms ease
+  transition: transform var(--bc-t-release) var(--bc-ease-bounce), opacity 450ms ease, background-color 450ms ease, color 450ms ease
   // Dimmed between its bright spells (the top badge): most of the screen stays clear; a hover or focus brings it back.
-  // Still readable on grass (#playtest-weakspots round 2 #6: at 0.3 the paper chip vanished): 0.62, on a dark slip of its own.
+  // The same paper chip, a little lighter on the picture: never another design (owner, 2026-12-15: the dark slip with gold words
+  // it turned into between its bright spells was "still not the usual objective badge design"). Ink on paper reads on grass and
+  // in the dark alike (#playtest-weakspots round 2 #6: at 0.3 the chip vanished; it stays at 0.86).
   &.is-dim
-    opacity: 0.62
-    background: rgba(20, 12, 8, 0.78)
-    color: var(--bc-gold-hi)
+    opacity: 0.86
+    box-shadow: none
     &:hover, &:focus-visible
       opacity: 1
   // The tap area is a little larger than the chip (44 px on a phone).
@@ -253,9 +344,68 @@ const show = (): void => {
   > :deep(svg), > :deep(img)
     width: 66%
     height: 66%
-.goal--boss .goal__icon
+.goal--boss .goal__icon, .goal.is-foe .goal__icon
   background: linear-gradient(180deg, var(--bc-red-hi) 0, var(--bc-red-hi) 46%, var(--bc-red) 46%, var(--bc-red) 100%)
   color: var(--bc-text)
+// A face in the disc (a boss's painted head, the Goblin King's portrait): it fills the disc, a little larger than a glyph's.
+.goal.has-face .goal__icon
+  width: max(24px, calc(clamp(1.95rem, 7.6vmin, 2.4rem) * var(--hud-s, 1)))
+  height: max(24px, calc(clamp(1.95rem, 7.6vmin, 2.4rem) * var(--hud-s, 1)))
+  overflow: hidden
+  background: radial-gradient(circle at 50% 30%, var(--bc-red-hi), var(--bc-red-lo))
+  > :deep(.goal__face)
+    width: 100%
+    height: 100%
+    object-fit: cover
+    box-shadow: none
+    background: none
+// A set piece's step is a sentence, not three words: it wraps (two lines at most on a phone's width), the paper stays a pill's kin.
+.goal.is-wrap
+  max-width: min(100%, 27rem)
+  border-radius: var(--bc-r-lg)
+  padding-top: 0.25em
+  padding-bottom: 0.25em
+  .goal__text
+    white-space: normal
+    text-overflow: clip
+    text-wrap: balance
+// The siege's towers: stone on the paper, ink outlines; fallen ones grey rubble under a green tick.
+.goal__towers
+  flex: 0 0 auto
+  display: inline-flex
+  align-items: flex-end
+  gap: 0.2em
+  animation: goal-bump 360ms var(--bc-ease-bounce) both
+.goal__tower
+  display: block
+  width: 1.55em
+  height: 1.9em
+  svg
+    display: block
+    width: 100%
+    height: 100%
+    overflow: visible
+    stroke: var(--bc-ink)
+    stroke-width: 1.5
+    stroke-linejoin: round
+    stroke-linecap: round
+  .tw-stone
+    fill: var(--bc-steel)
+  .tw-slit
+    fill: var(--bc-ink)
+    stroke: none
+  .tw-door
+    fill: var(--bc-leather)
+  .tw-flag
+    fill: var(--bc-red)
+  .tw-badge
+    fill: var(--bc-green)
+  .tw-tick
+    fill: none
+    stroke: var(--bc-white)
+    stroke-width: 2.2
+  &.is-down .tw-stone
+    fill: var(--bc-steel-lo)
 // The long line of the way out with the teachers wraps (the others are a few words and stay on one).
 .goal--accompany
   max-width: min(100%, 26rem)
@@ -403,7 +553,7 @@ const show = (): void => {
   30%
     box-shadow: var(--bc-drop), 0 0 0 3px var(--bc-green-hi), 0 0 1rem var(--bc-green-hi)
 @media (prefers-reduced-motion: reduce)
-  .goal__icon, .goal__text, .goal__count, .goal__tick, .goal.is-done, .goal.is-attn, .goal.goal--king
+  .goal__icon, .goal__text, .goal__count, .goal__towers, .goal__tick, .goal.is-done, .goal.is-attn, .goal.goal--king
     animation: none
   .goal__burst, .goal__glow
     display: none

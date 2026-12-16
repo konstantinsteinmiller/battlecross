@@ -6,6 +6,7 @@ import { SMALLTALK, smalltalkOf } from '@/game/data/dialogs/smalltalk'
 import { meets } from '@/game/dialog/conditions'
 import type { DialogWorld } from '@/game/dialog/types'
 import { QUESTS } from '@/game/data/quests'
+import { STORY_QUESTS } from '@/game/data/breaking'
 import { TOWNS, foundFlag, type TownId } from '@/game/data/zones'
 import { generateTown } from '@/game/sim/townGen'
 import { Sim } from '@/game/sim/world'
@@ -36,7 +37,7 @@ const textOf = (key: string): string => {
 describe('small talk data', () => {
   const quests = new Set(QUESTS.map(q => q.id))
   // The quests' flags, and the ones a hidden class's teacher leaves when met (`foundFlag`).
-  const flags = new Set(['oakhavenFallen', foundFlag('chrono'), foundFlag('blood'), ...QUESTS.flatMap(q => q.choices.flatMap(c => c.flags))])
+  const flags = new Set(['oakhavenFallen', foundFlag('chrono'), foundFlag('blood'), ...[...QUESTS, ...Object.values(STORY_QUESTS)].flatMap(q => q.choices.flatMap(c => c.flags))])
   it('every exchange is two or three short lines, said in turn, starting with the one who began the chat', () => {
     for (const c of SMALLTALK) {
       expect(c.greet.length, c.id).toBeGreaterThanOrEqual(4)

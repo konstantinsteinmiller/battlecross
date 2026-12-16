@@ -9,10 +9,10 @@ import { generateUndercroft, UNDER_LAYOUT, ROOMS } from '@/game/sim/undercroftMa
 import { PEEK, armUndercroft, underTarget } from '@/game/sim/undercroft'
 import { DROP_S } from '@/game/sim/undercroft'
 import { MOLE } from '@/game/data/undercroft'
-import { LAST_STAND } from '@/game/sim/bosses/boreMole'
+import { LAST_STAND, VOLLEY_LOCK, VOLLEY_WIND } from '@/game/sim/bosses/boreMole'
 import { ENEMY_BY_ID } from '@/game/data/enemies'
 import { isSolidAt, CELL } from '@/game/sim/grid'
-import type { SimEvent } from '@/game/sim/types'
+import type { SimEvent, Telegraph } from '@/game/sim/types'
 import type { Unit } from '@/game/sim/types'
 import { UNDER_REACH, outOfReach } from '@/game/sim/world'
 import { separate } from '@/game/sim/actors'
@@ -131,6 +131,125 @@ describe('the Bore Mole', () => {
     expect(shots).toBe(MOLE.cone.count)
     expect(maxAt).toBeGreaterThan(0)
     expect(seen.some(e => e.t === 'tele' && e.tele.shape === 'cone')).toBe(true)
+  })
+
+  it('the drills fly down the cone as it stood: it turns with him until half a second before they leave, then stands, and they are not aimed afresh (owner, 2026-12-14)', () => {
+    const { sim, plan, boss, h } = fight()
+    h.x = h.px = boss.x
+    h.z = h.pz = boss.z + 9
+    // (It opens with its drills as it stands up: that volley is let out first, and the next one is this test's.)
+    for (let i = 0; i < 120 && (boss.action || sim.projectiles.some(p => p.active && p.fx === 'drill')); i++) step(sim, plan, DT)
+    boss.boss!.cd.volley = 0
+    let tele: Telegraph | undefined
+    const aims: Array<{ t: number; a: number }> = []
+    let dirs: number[] = []
+    let heroAt = 0
+    for (let t = 0; t < 2.5 && !dirs.length; t += DT) {
+      // He runs east the whole time the cone is up, at a run.
+      if (tele) h.x = h.px = h.x + 5 * DT
+      sim.hero.order = { kind: 'none', targetId: 0, x: h.x, z: h.z }
+      stepSim(sim, plan, DT)
+      for (const e of sim.events) if (e.t === 'tele' && e.tele.shape === 'cone' && e.tele.r === MOLE.cone.range) tele ??= e.tele
+      sim.events.length = 0
+      const act = boss.action
+      if (act?.id === 'volley' && act.t < VOLLEY_WIND) aims.push({ t: act.t, a: act.a })
+      const live = sim.projectiles.filter(p => p.active && p.fx === 'drill')
+      if (live.length >= MOLE.cone.count) { dirs = live.map(p => Math.atan2(p.vx, p.vz)); heroAt = Math.atan2(h.x - boss.x, h.z - boss.z) }
+    }
+    // The warning says it follows him, and for how long: it stands for the last half second.
+    expect(tele?.follow).toBe(h.id)
+    expect(tele!.lock).toBeCloseTo(VOLLEY_WIND - VOLLEY_LOCK, 6)
+    expect(tele!.dur - tele!.lock!).toBeGreaterThanOrEqual(0.5 - 1e-6)
+    // It did turn with him while it followed, and not at all after it locked.
+    const locked = aims[aims.length - 1]!.a
+    expect(Math.abs(locked - tele!.a)).toBeGreaterThan(0.1)
+    for (const s of aims) if (s.t > VOLLEY_WIND - VOLLEY_LOCK + DT) expect(s.a).toBeCloseTo(locked, 9)
+    // The drills: the middle one down its middle, the outer two along its edges, none outside it.
+    expect(dirs).toHaveLength(MOLE.cone.count)
+    expect(Math.min(...dirs)).toBeCloseTo(locked - MOLE.cone.half, 3)
+    expect(Math.max(...dirs)).toBeCloseTo(locked + MOLE.cone.half, 3)
+    expect(dirs.reduce((n, a) => n + a, 0) / dirs.length).toBeCloseTo(locked, 3)
+    // He ran on for that half second: the middle drill is no longer on him.
+    expect(Math.abs(heroAt - locked)).toBeGreaterThan(0.15)
+  })
+
+  it('the stone rises round the place that was shown, not round wherever he has got to (owner, 2026-12-14)', () => {
+    const { sim, plan, boss, h } = fight()
+    const b = boss.boss!
+    b.cd.dive = 99
+    b.cd.volley = 99
+    b.cd.slam = 0
+    h.x = h.px = boss.x
+    h.z = h.pz = boss.z + 4
+    let ring: Telegraph | undefined
+    let cells: number[] = []
+    const hp0 = h.hp
+    for (let t = 0; t < 3 && !cells.length; t += DT) {
+      // Once the place is shown he goes to its edge: still inside it, a cell and a half from its middle.
+      if (ring) { h.x = h.px = ring.x + 2.4; h.z = h.pz = ring.z }
+      sim.hero.order = { kind: 'none', targetId: 0, x: h.x, z: h.z }
+      stepSim(sim, plan, DT)
+      for (const e of sim.events) if (e.t === 'tele' && e.tele.shape === 'frame') ring ??= e.tele
+      sim.events.length = 0
+      cells = sim.walls.filter(w => w.fx === 'spire' && w.t < w.dur).flatMap(w => w.cells)
+    }
+    expect(ring).toBeDefined()
+    // A square frame over the cells that rise (owner, 2026-12-15: it was a filled circle, the sign of a blow on all inside it).
+    expect(ring!.r).toBeCloseTo((MOLE.slam.cage + 0.5) * CELL, 9)
+    expect(ring!.w).toBeCloseTo(CELL, 9)
+    expect(ring!.x).toBeCloseTo((Math.floor(ring!.x / CELL) + 0.5) * CELL, 9)
+    // The place stood still for the whole wind-up (a second), and it caught him: he stood where the stone came up.
+    expect(ring!.follow).toBeUndefined()
+    expect(ring!.dur).toBeGreaterThanOrEqual(0.25)
+    expect(h.hp).toBeLessThan(hp0)
+    // Every spire is two cells out from the cell of the place shown.
+    const ci = Math.floor(ring!.x / CELL)
+    const cj = Math.floor(ring!.z / CELL)
+    expect(cells.length).toBeGreaterThanOrEqual(8)
+    for (const k of cells) {
+      const i = k % sim.grid.w
+      const j = (k - i) / sim.grid.w
+      expect(Math.max(Math.abs(i - ci), Math.abs(j - cj))).toBe(MOLE.slam.cage)
+    }
+    // And he stands on open ground, in it or out of it, never in the stone.
+    expect(isSolidAt(sim.grid, h.x, h.z)).toBe(false)
+  })
+
+  it('the cage is a wall, not a blow: inside the frame he is shut in unhurt, on its band the rising stone strikes him (owner, 2026-12-15)', () => {
+    const run = (off: number): { hurt: boolean; caged: number; solid: boolean } => {
+      const { sim, plan, boss, h } = fight()
+      const b = boss.boss!
+      b.cd.dive = 99
+      b.cd.volley = 99
+      b.cd.slam = 0
+      h.x = h.px = boss.x
+      h.z = h.pz = boss.z + 4
+      let ring: Telegraph | undefined
+      let caged = 0
+      let hp0 = h.hp
+      for (let t = 0; t < 3 && !caged; t += DT) {
+        // Once the frame is shown he stands this far from its middle and waits. (Only the slam is watched: its blow lands as the stone rises.)
+        if (ring) { h.x = h.px = ring.x + off; h.z = h.pz = ring.z }
+        else hp0 = h.hp
+        sim.hero.order = { kind: 'none', targetId: 0, x: h.x, z: h.z }
+        stepSim(sim, plan, DT)
+        for (const e of sim.events) if (e.t === 'tele' && e.tele.shape === 'frame') ring ??= e.tele
+        sim.events.length = 0
+        caged = sim.walls.filter(w => w.fx === 'spire' && w.t < w.dur).reduce((n, w) => n + w.cells.length, 0)
+      }
+      expect(ring).toBeDefined()
+      return { hurt: h.hp < hp0, caged, solid: isSolidAt(sim.grid, h.x, h.z) }
+    }
+    // In the middle of the frame: the walls close round him, and nothing has touched him.
+    const mid = run(0)
+    expect(mid.caged).toBeGreaterThanOrEqual(8)
+    expect(mid.hurt).toBe(false)
+    expect(mid.solid).toBe(false)
+    // On the band (two cells out): the stone comes up under him and strikes; he is put on open ground.
+    const band = run(MOLE.slam.cage * CELL)
+    expect(band.caged).toBeGreaterThanOrEqual(8)
+    expect(band.hurt).toBe(true)
+    expect(band.solid).toBe(false)
   })
 
   it('dives under the floor (out of reach, a mound running), shows the place, and comes up under the hero with a wide blow, then lies open', () => {
@@ -255,7 +374,7 @@ describe('the Bore Mole', () => {
       caged = Math.max(caged, sim.walls.filter(w => w.fx === 'spire' && w.t < w.dur).length)
     }
     expect(seen.some(e => e.t === 'fx' && e.id === 'crackLine')).toBe(true)
-    expect(seen.some(e => e.t === 'tele' && e.tele.shape === 'circle' && e.tele.r === MOLE.slam.radius)).toBe(true)
+    expect(seen.some(e => e.t === 'tele' && e.tele.shape === 'frame')).toBe(true)
     expect(poundAt).toBeGreaterThanOrEqual(0)
     expect(caged).toBe(0)
     expect(dived).toBe(true)

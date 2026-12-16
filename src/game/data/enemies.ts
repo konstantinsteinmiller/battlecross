@@ -269,12 +269,12 @@ const BASE_ENEMIES: readonly EnemyDef[] = [
     aggro: 9, reward: 0.7, color: '#b4bccb', abilities: []
   }),
   // The first level's mini-boss (owner, 2026-12-12; `sim/shaman.ts`): a goblin shaman that jumps out of the tall grass before the
-  // trapdoor. It keeps its distance and throws fireballs, calls two gnomes to its side (one blow fells each), and falls to six
-  // blows itself, whatever they deal. No other place holds it.
+  // trapdoor. It keeps its distance and throws fireballs, calls two gnomes to its side (one blow fells each), and falls to eight
+  // blows itself, whatever they deal (six until 2026-12-15: the owner found it a bit weak, "about 25 % more"). No other place holds it.
   D({
     id: 'grassShaman', rank: 'elite', rig: 'humanoid', look: 'grassShaman', scale: 1.02, r: 0.46, h: 1.4,
     hp: 1.6, dmg: 0.42, armor: 0, speed: 3.2, style: 'magic', type: 'fire', range: 8, interval: 2.3, windup: 0.6,
-    shotFx: 'ember', aggro: 12, keep: 5, reward: 1.6, color: '#ff8a3a', blows: 6,
+    shotFx: 'ember', aggro: 12, keep: 5, reward: 1.6, color: '#ff8a3a', blows: 8,
     abilities: [{ kind: 'summon', cd: 13, first: 1.6, range: 20, windup: 0.9, recover: 0.5, spawn: 'shamanGnome', count: 2, max: 2 }]
   }),
   D({
@@ -318,6 +318,31 @@ const BASE_ENEMIES: readonly EnemyDef[] = [
     id: 'cragMole', rank: 'weak', rig: 'beast', look: 'mole', scale: 0.7, r: 0.36, h: 0.55,
     hp: 0.45, dmg: 0.22, armor: 0, speed: 3.1, style: 'melee', type: 'physical', range: 1.2, interval: 1.5, windup: 0.4,
     aggro: 9, reward: 0.3, color: '#8a6e58', abilities: []
+  }),
+  // The first level's stray rat (owner, 2026-12-15): something to swing at on the road between the dummy and the two goblins,
+  // nearer the first chest so it is seen. Two blows of the first sword (55 × 0.5 = 27.5 health against 18.8 a blow); it nips, no more.
+  D({
+    id: 'strayRat', rank: 'weak', rig: 'beast', look: 'rat', scale: 0.85, r: 0.34, h: 0.45,
+    hp: 0.5, dmg: 0.25, armor: 0, speed: 3.4, style: 'melee', type: 'physical', range: 1.1, interval: 1.3, windup: 0.35,
+    aggro: 6, reward: 0.35, color: '#7c6e62', abilities: []
+  }),
+  // The first level's optional bear (owner, 2026-12-16; `sim/bear.ts`): a she-bear asleep in her den across the river from the
+  // landing, her cub beside her. A mini-boss off the road: she falls to twelve blows whatever they deal (the shaman takes eight),
+  // rears and slams the ground in front of her (it knocks the hero down), and charges down a lane. Her cub falls to one blow, and
+  // killing it while she lives sends her into a rage (`ALT_BEAR.rageS`).
+  D({
+    id: 'denBear', rank: 'elite', rig: 'beast', look: 'brownBear', scale: 1.45, r: 0.8, h: 1.6,
+    hp: 2.2, dmg: 1.05, armor: 1, speed: 3.7, style: 'melee', type: 'physical', range: 2.2, interval: 1.6, windup: 0.5, heavy: true,
+    aggro: 9, reward: 2.4, color: '#7a4a2a', blows: 12,
+    abilities: [
+      { kind: 'slam', cd: 7, first: 2.5, range: 2.8, windup: 0.9, recover: 0.6, dmg: 1.5, r: 3.2, status: { id: 'knockdown', dur: 0.6, v: 1 } },
+      { kind: 'charge', cd: 12, first: 6, range: 9, min: 3.5, windup: 0.9, recover: 0.8, dmg: 1.4, r: 8, w: 1.1, status: { id: 'knockdown', dur: 0.7, v: 1 } }
+    ]
+  }),
+  D({
+    id: 'bearCub', rank: 'weak', rig: 'beast', look: 'bearCub', scale: 0.62, r: 0.36, h: 0.62,
+    hp: 0.3, dmg: 0.25, armor: 0, speed: 4.2, style: 'melee', type: 'physical', range: 1.2, interval: 1.3, windup: 0.35,
+    aggro: 6, reward: 0.4, color: '#9a6a40', abilities: [], blows: 1
   }),
   // The Smugglers' Undercroft's boss (#EXT-1, #251, `sim/bosses/boreMole.ts`): a mole with a drill on its forehead and razor claws. It fires drills in
   // a cone at the hero, dives and comes up under him, and slams the ground into a stone cage with the dive to follow.

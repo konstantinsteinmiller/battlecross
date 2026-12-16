@@ -747,6 +747,8 @@ export class AssaultProps {
     a.rams.forEach((r, q) => {
       const ramG = this.ramGs[q]!
       ramG.position.set(r.x, groundAt(r.x, r.z), r.z)
+      // (Built pointing north; it turns into its way as it rolls: `sim/assault.ts` `turnRam`.)
+      ramG.rotation.y = r.yaw - Math.PI
       ramG.rotation.z = r.mode === 'roll' ? Math.sin(time * (7 + r.speed * 2)) * 0.012 * (0.4 + r.speed * 0.3) : 0
       let swing = 0
       if (r.mode === 'blow') {

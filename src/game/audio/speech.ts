@@ -222,6 +222,55 @@ export const speakLine = async (id: string, lang: string): Promise<number> => {
   return buf.duration
 }
 
+/**
+ * The hero's cries when a blow lands (#284, `hitCry.ts`): a voice of their own beside the spoken lines, so a cry never cuts a
+ * line short and a line never waits on a cry. Only a recording already decoded is played: a cry that would come late is no cry.
+ * Kept decoded for good once fetched (six tiny files per voice and language), never in the line queue's trim.
+ */
+const cryBufs = new Map<string, AudioBuffer>()
+let cryOn: AudioBufferSourceNode | null = null
+
+/** Fetch and decode the cries for this language and hero now (the first blow of a fight comes soon). */
+export const readyCries = (ids: readonly string[], lang: string): void => {
+  for (const id of ids) {
+    const url = voiceUrl(lang, id)
+    if (!url || cryBufs.has(url)) continue
+    void load(url).then((b) => { if (b) cryBufs.set(url, b) })
+  }
+}
+
+/** A cry is playing. */
+export const crying = (): boolean => cryOn !== null
+
+/**
+ * Cry out, if nothing is speaking: no line, no other cry. Returns the cry's length in seconds, or 0 when it was not played
+ * (spoken over, not decoded yet, the audio locked or muted). Nothing is queued.
+ */
+export const speakCry = (id: string, lang: string): number => {
+  if (current || cryOn) return 0
+  const url = voiceUrl(lang, id)
+  const buf = url ? cryBufs.get(url) : undefined
+  if (!buf) { if (url) readyCries([id], lang); return 0 }
+  if (!canPlay()) return 0
+  const a = audio()
+  if (!a || a.ctx.state !== 'running') return 0
+  const src = a.ctx.createBufferSource()
+  src.buffer = buf
+  const gain = a.ctx.createGain()
+  const t = a.ctx.currentTime + 0.005
+  const end = t + buf.duration
+  gain.gain.setValueAtTime(0, t)
+  gain.gain.linearRampToValueAtTime(1, t + FADE_IN_S)
+  gain.gain.setValueAtTime(1, Math.max(t + FADE_IN_S, end - FADE_OUT_S))
+  gain.gain.linearRampToValueAtTime(0, end)
+  src.connect(gain).connect(a.voice)
+  src.onended = () => { if (cryOn === src) cryOn = null; try { gain.disconnect() } catch { /* gone */ } }
+  src.start(t)
+  registerOneShotSource(src)
+  cryOn = src
+  return buf.duration
+}
+
 let lastBlip = 0
 
 /**

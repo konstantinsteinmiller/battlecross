@@ -29,6 +29,18 @@ export interface HerbState extends HerbPlan {
   taken: boolean
 }
 
+/** A skill book lying in the wild (the first level's, owner 2026-12-15): walked over, it offers its skill on a card. */
+export interface BookPlan {
+  x: number
+  z: number
+  skill: string
+}
+export interface BookState extends BookPlan {
+  taken: boolean
+  /** Its card has been put up (or was not needed). */
+  asked: boolean
+}
+
 /** A piece of the treasure map lying in the wild (roadmap #89). */
 export interface PiecePlan {
   id: string
@@ -224,8 +236,14 @@ export const stepPieceDrop = (sim: Sim, dt: number): void => {
 /** The hero walks over one: it is his (this step's pick-ups). */
 export const stepPickups = (sim: Sim): void => {
   const h = sim.hero
-  if (!h || (!sim.herbs.length && !sim.pieces.length && !sim.cageKey) || !h.unit.alive) return
+  if (!h || (!sim.herbs.length && !sim.pieces.length && !sim.cageKey && !sim.books.length) || !h.unit.alive) return
   const u = h.unit
+  // A skill book.
+  for (const book of sim.books) {
+    if (book.taken || Math.hypot(book.x - u.x, book.z - u.z) > PICK_REACH) continue
+    book.taken = true
+    sim.emit({ t: 'book', skill: book.skill, x: book.x, z: book.z })
+  }
   // A cage's key (#100).
   const key = sim.cageKey
   // A key the boss drops lies still only once it has landed (#182).

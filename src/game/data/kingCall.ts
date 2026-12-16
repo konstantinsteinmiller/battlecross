@@ -33,6 +33,19 @@ export const KING_CALL_GIFT: readonly string[] = ['bandOfSwiftness', 'smithMaste
 /** The one-time flag (in `tips`) that the gifts were given. */
 export const KING_GIFT_TIP = 'kingGift'
 
+/**
+ * ─── Back to Mara after the Goblin King (owner, 2026-12-15) ──────────────────
+ *
+ * The window after the King's decision offered one button into the Whispering Woods, and "the player does not understand why he
+ * should go to the Whispering Woods next". Its first way is now "Return to Mara in Sunford": she gave the quest, so she hears how
+ * it ended. The hero lands `MARA_LAND_M` from where she stands, she walks up as on the first day, greets him with what she
+ * thinks of his answer to the King (her greeting's news), is asked where to go next (her `next` topic: the Woods), and a window
+ * offers the Woods at once or a stay in town. No gifts this time.
+ */
+export const MARA_THANKS_TOPIC = 'next'
+/** Where the hero lands for it: this far from where Mara stands (metres). */
+export const MARA_LAND_M = 5.5
+
 /** Is the call owed on this visit? */
 export const kingCallDue = (town: string | undefined, tips: Readonly<Record<string, unknown>>, kingDone: unknown): boolean =>
   town === KING_CALL_TOWN && tips[KING_CALL_TIP] !== true && !kingDone

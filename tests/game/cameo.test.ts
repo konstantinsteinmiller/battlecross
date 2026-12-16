@@ -10,11 +10,11 @@ import { CELL } from '@/game/sim/grid'
 import { ZONES, OPENING } from '@/game/data/zones'
 import { noGear } from '@/game/data/items'
 import { startAttrs } from '@/game/data/attributes'
-import { INTRO_ACTS as ALL_ACTS, PRE_S } from '@/game/intro/script'
+import { FILM_K, INTRO_ACTS as ALL_ACTS, PRE_S } from '@/game/intro/script'
 import { INTRO_FIGHT_AT, getSong, stepSeconds } from '@/game/audio/songs'
 
 /** The film's own beats, counted from the second the two heroes arrive (the cue and the cameo are cut to that clock; the player's fight before it, #217, has its own). */
-const INTRO_ACTS = ALL_ACTS.filter(b => b.who !== 'dragon' && b.act !== 'counter' && b.act !== 'stomp').map(b => ({ ...b, at: b.at - PRE_S }))
+const INTRO_ACTS = ALL_ACTS.filter(b => b.who !== 'dragon' && b.act !== 'counter' && b.act !== 'stomp').map(b => ({ ...b, at: (b.at - PRE_S) / FILM_K }))
 import { SFX_NAMES } from '@/game/audio/sfx'
 import { conversationOf } from '@/game/data/dialogs'
 import { CAPTIVE_BARKS } from '@/game/data/dialogs/captives'
@@ -456,10 +456,10 @@ describe('the cameo: its words, its look, its sounds', () => {
     expect(conv.voice).toBe('sbMasterAether')
     expect(conv.look).toBe(CAMEO_HERO)
     expect(CARDS[conv.voice!]).toBeDefined()
-    expect((en as any).dlg.bark.sbMasterAether.fight['1']).toBe('Fight me, Nightmare!')
-    // Said bitter and hard, Nightmare a name: the voice pipeline's own direction for it.
+    expect((en as any).dlg.bark.sbMasterAether.fight['1']).toBe('Fight me, Chimera!')
+    // Said bitter and hard, the beast called by what it is: the voice pipeline's own direction for it.
     expect(LINE_DELIVERY[CAMEO_SHOUT]!.tone).toBe('shout')
-    expect(LINE_DELIVERY[CAMEO_SHOUT]!.direction).toMatch(/Nightmare/)
+    expect(LINE_DELIVERY[CAMEO_SHOUT]!.direction).toMatch(/Chimera/)
     const dir = resolve(__dirname, '../../src/i18n/locales')
     const langs = readdirSync(dir).filter(f => f.endsWith('.ts')).map(f => f.slice(0, -3))
     expect(langs).toHaveLength(39)

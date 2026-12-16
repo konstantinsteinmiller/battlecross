@@ -269,7 +269,7 @@ export default {
     potion: 'Can iksiri ({n} kaldı)',
     manaPotion: 'Mana iksiri ({n} kaldı)',
     potionStop: 'Devam etmek için bir can iksiri iç',
-    rollStop: 'Tehlike bölgesinden yuvarlanarak kaç!',
+    rollStop: 'Tehlike bölgesinden yuvarlanarak kaç!', noFoes: 'Yakında düşman yok!',
     rollStopKey: 'Boşluk',
     bagHintFirst: "Çantanı ve teçhizatını portrenden aç!",
     bagHint: 'Çantanı ve teçhizatını portrenden aç, tıpkı şehirdeki gibi!',
@@ -320,6 +320,7 @@ export default {
     exitLead: "Işık seni buradan çıkarır.",
     exitCage: "Öğretmenler hâlâ kafeste kilitli. Yine de ayrılmak mı?",
     exitLesson: "Ücretsiz dersin hâlâ seni bekliyor. Yine de ayrılmak mı?",
+    'dealCard': "Sendikanın arabası kafesle birlikte uzaklaşıyor.",
     mentorLead: "{name} sana {skill} öğretiyor",
     mentorTake: "Al",
     mentorTakeSkill: "{skill} al",
@@ -331,6 +332,11 @@ export default {
     potion: '+1 iksir',
     manaPotion: '+1 mana iksiri',
     leave: 'Ayrıl',
+    leaveTeachers: 'Öğretmenlere eşlik et',
+    leaveTown: 'Kasabaya',
+    bookLead: '{school} okulunun bir yetenek kitabı! {skill} öğretiyor.',
+    bookLearn: '{skill} öğren',
+    bookDecline: 'Gerek yok',
     chestsLeft: 'Burada hâlâ {n} kapalı sandık var'
   },
   status: {
@@ -485,7 +491,9 @@ export default {
         pyro: 'Menzildeki her şeyi yak',
         beastcaller: 'Hayvanlarınla omuz omuza savaş',
         ironmonk: 'Çıplak ellerle vur'
-      }
+      },
+      'grows': "Dönüşür",
+      'becomes': { 'aegis': "Zamanla: karşılık veren kutsal ışıktan bir duvar.", 'pyro': "Zamanla: koca sürüleri yakan bir ateş fırtınası.", 'beastcaller': "Zamanla: bir kurt sürüsü, bir şahin ve bir ayı.", 'ironmonk': "Zamanla: yüz kez vuran yumruklar." }
     }
   },
   celebrate: {
@@ -501,10 +509,10 @@ export default {
   wanted: { title: "Aranıyor" },
   tricks: { pot: "Aşçının kazanı çeteyi iyileştiriyor. Önce aşçıyı sustur!", lever: "Bir kol! Çek, kayalar çetenin üstüne yuvarlansın.", gallery: "Askıdaki sapancılar ulaşılmaz! Onları düşürmek için ip direğini kes." },
   under: {
-    'here': "Burada!", place: "Yeraltı Mahzeni", hop: "Zıpla", hopStop: "Önünde bir fıçı var! Üstünden zıpla!", jump: "Zıpla", dynamite: "Raylarda dinamit var! Zıpla!", goal: { corridor: "Tüneli izle ve mangalları yak.", ride: "Öndeki vagona bin ve Bin düğmesine bas!", cart: "Sıkı tutun! Bir sonraki makasta hattı seçmek için sola ya da sağa yaslan, fıçıların ve boşlukların üzerinden zıpla.", stash: "Kaçakçıların sandıklarını aç ({n}/3).", stashDone: "Depo artık senin. Tüneli izleyip daha derine in.", thieves: "Hırsızlar! Saklandıkları yeri geri istiyorlar. Onları püskürt!", warden: "Matkap Köstebeği! Matkaplarından kaç, taş kafese düşme ve yerden çıkınca vur.", done: "Çıkış yolu açık." }, ride: "Bin", toast: { drop: "Kafesin zemini çöküyor: ikinci tuzak kapağı!", purse: "Kaçakçıların kesesi: +{gold} altın", out: "Tünel, Sunford'daki demirci dükkânının altından çıkıyor." } },
+    'here': "Burada!", place: "Yeraltı Mahzeni", hop: "Zıpla", hopStop: "Önünde bir fıçı var! Üstünden zıpla!", jump: "Zıpla", dynamite: "Raylarda dinamit var! Zıpla!", goal: { corridor: "Tüneli izle ve mangalları yak.", ride: "Öndeki vagona bin ve Bin düğmesine bas!", cart: "Sıkı tutun! Bir sonraki makasta hattı seçmek için sola ya da sağa yaslan, fıçıların ve boşlukların üzerinden zıpla.", stash: "Kaçakçıların sandıklarını aç.", rails: "Rayları izleyip daha derine in.", stashDone: "Depo artık senin. Tüneli izleyip daha derine in.", thieves: "Hırsızlar! Saklandıkları yeri geri istiyorlar. Onları püskürt!", warden: "Matkap Köstebeği! Matkaplarından kaç, taş kafese düşme ve yerden çıkınca vur.", done: "Çıkış yolu açık." }, ride: "Bin", toast: { drop: "Kafesin zemini çöküyor: ikinci tuzak kapağı!", purse: "Kaçakçıların kesesi: +{gold} altın", out: "Tünel, Sunford'daki demirci dükkânının altından çıkıyor." } },
   tusker: { hint: "Tusker’ın hücumunu çürük bir direğe çek!", crash: "Tavan Kral’ın üstüne çöküyor!", throne: "Goblin Kralı’nın tahtı: çalıntı altın yığınının üstünde çalıntı bir araba koltuğu, tepesinde Tusker’ın büyükannesinin kafatası.", throneRuin: "Kıymıklar ve sikkeler: Goblin Kralı’nın tahtından geriye kalan bu." },
   chase: {
-    title: "Yolda haydutlar!",
+    title: "Yolda haydutlar!", goal: "Haydutları püskürt!",
     later: "…sonra",
     mule: "Katır",
     foes: "{total} hayduttan {n} tanesi yere serildi",
@@ -515,7 +523,7 @@ export default {
     title: 'Mağaraların kapısının kuşatması',
     skipCut: 'Sahneyi atla',
     skip: 'Kuşatmayı atla',
-    goal: 'Kapıyı kır: iki kuleyi de yık',
+    goal: 'Kapıyı kır: iki kuleyi de yık', ready: 'Goblin Kralı\'nı yenmeye hazır mısın?',
     sally: "Hattı koruyun! Kalan muhafızlar: {n}",
     breach: 'Kapı açık!',
     towers: '{total} kuleden {n} tanesi yıkıldı',
@@ -545,7 +553,7 @@ export default {
   'kingCall': {
     'lead': "Yağmacıları kasabaya durmadan saldırıyor. Onunla yüzleşecek misin?",
     'gift': "Şimdi gidersen {who} sana hediye veriyor:",
-    'stay': "Kasabada kal"
+    'stay': "Kasabada kal", 'woods': "Şimdi Fısıldayan Orman'a yola çıkıyor musun?"
   },
   arenaUnlock: {
     'onTitle': "Yol açık!",
@@ -553,7 +561,7 @@ export default {
     title: "İki yol açık!",
     body: "Hikâyenin peşinden ormana git ya da arenada canavar sürülerine karşı becerini sına.",
     go: 'Kolezyum\'a',
-    woods: 'Fısıldayan Orman\'a'
+    woods: 'Fısıldayan Orman\'a', why: 'Mara beni büyük ihtimalle şimdi Fısıldayan Orman\'a gönderecek.', mara: 'Sunford\'a, Mara\'nın yanına dön'
   },
 
   goal: {
@@ -3261,6 +3269,7 @@ export default {
       name: 'Paslı Kısa Kılıç'
     },
     hedgeMagesHat: { name: "Çit Büyücüsünün Şapkası" },
+    denMothersRing: { name: "İn Annesinin Yüzüğü" },
     sunfordBlade: {
       name: "Sunford Kılıcı"
     },
@@ -4226,6 +4235,7 @@ export default {
     }
   },
   quest: {
+    'banditChief': { 'title': "Haydut Reisinin Teklifi", 'free': { 'label': "Hocaları serbest bırak." }, 'deal': { 'label': "Onları 750 altına Sendikaya sat." } },
     final: 'Bu seçim kalıcıdır.',
     needsRep: '{faction} itibarı {n}',
     gold: '+{n} altın',
@@ -4808,6 +4818,7 @@ export default {
       }
     },
     smalltalkSunford: {
+      'heroSold': { '1': "Ovadaki yol yeniden açık. Biri haydutlara para ödemiş diyorlar.", '2': "Peki kimin için açık?" },
       weather: {
         '1': 'Bu gece yağmur var. Dizim bütün gün sızladı.',
         '2': 'Dizin geçen hafta da aynısını söylemişti.',
@@ -5194,6 +5205,7 @@ export default {
       }
     },
     elderMara: {
+      'helloSold': { '1': "Demek ovadaki yol yeniden açık. Senin işin olduğunu söylüyorlar.", '2': "Ama hocalarımız eve dönmüyor. Nedenini bilmek isterdim." },
       hello: {
         '1': 'Demek yoldan gelen sensin. Gel, bir bakayım sana.',
         '2': 'Ben Mara. Bu kasabaya... ah, kırk yıldır bakıyorum.'
@@ -6244,6 +6256,11 @@ export default {
       }
     },
     quest: {
+      'banditChief': {
+        'ask': { '1': "Dur! O kafesi henüz açma. Anlaşabiliriz.", '2': "O dördü Sendika için herhangi bir köyden çok daha değerli.", '3': "Adamlarım onları götürsün, 750 altın senin olsun. Kimsenin bilmesine gerek yok." },
+        'free': { 'say': "Altının sende kalsın. Anahtarı ver.", '1': "Peki! Al bakalım. Ama yüzünü unutmayacağım." },
+        'deal': { 'say': "Anlaştık. Götürün onları.", '1': "Reisin adamları kafesi götürür ve Sendikanın altını el değiştirir.", '2': "Memnun oldum. Sendika adını unutmayacak." }
+      },
       seal: {
         ask: { '1': "Kadim Ejderha öldü ve yarık önünde açık duruyor.", '2': "Onu şimdi sonsuza dek mühürleyebilirsin. Canavarlar yeniden uyur.", '3': "Ya da aralık bırakır, en cesurların içinden geçenle sınanmasına izin verirsin." },
         seal: { say: "Mühürle onu. Sonsuza dek.", '1': "Yarık iyileşen bir yara gibi kapanıyor ve gökyüzü susuyor." },
@@ -6385,10 +6402,11 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Yağmacılar… kuzeye…" } },
       woodsTrader: { hopOn: { 1: "Haydutlar, atla!" }, thanks: { 1: "Hayatımı, arabamı ve katırımı kurtardın! Al, üzerimde olan her şey bu." } },
-      hero: { follow: { 1: "İntikam istiyorsanız, beni takip edin!" }, bags: { 1: "Çantalarıma bakmalıyım. Belki kuşanacak daha iyi bir şey vardır." }, cage: { 1: 'Biri yardım için mi bağırıyor?' }, dog: { 1: "Sen nereden çıktın?" }, herb: { 1: "Bundan iksir yapabilirim, bir öğretmen bulursam!" }, hunt: { 1: 'O canavarı başka biri de avlıyor.' }, levelUp: { 1: 'Güçlendim!' }, king: { 1: "Goblin Kral burada bir yerlerde saklanıyor olmalı!" }, gnomes: { 1: "Zincirli cüceler mi? Belki bazılarını özgür bırakabilirim." }, introLeave: { 1: "Beni rahat bırak!" }, introHit: { 1: "Aaargh!" } },
+      'trainerBlood': { 'offer': { '1': "Sendika teşekkür ediyor. Ve beni gönderiyor. İlk dersim senin, bedava." } },
+      hero: { follow: { 1: "İntikam istiyorsanız, beni takip edin!" }, bags: { 1: "Çantalarıma bakmalıyım. Belki kuşanacak daha iyi bir şey vardır." }, cage: { 1: 'Biri yardım için mi bağırıyor?' }, dog: { 1: "Sen nereden çıktın?" }, herb: { 1: "Bundan iksir yapabilirim, bir öğretmen bulursam!" }, hunt: { 1: 'O canavarı başka biri de avlıyor.' }, levelUp: { 1: 'Güçlendim!' }, king: { 1: "Goblin Kral burada bir yerlerde saklanıyor olmalı!" }, gnomes: { 1: "Zincirli cüceler mi? Belki bazılarını özgür bırakabilirim." }, introLeave: { 1: "Beni rahat bırak!" }, introHit: { 1: "Aaargh!" }, hurt: { 1: "Ah!", 2: "Of!", 3: "Ağh!" }, hurtHard: { 1: "Aaargh!", 2: "Gaaah!", 3: "Uaaah!" }, introPrelude: { 1: "Daha ilk görevimde bir acemiydim, donmuş tarlaları tek başıma geçiyordum… derken gökten devasa bir şey üzerime çullandı." } },
       trainerPyro: { help: { 1: 'İmdat, kimse yok mu!' }, clean: { 1: "Bir çizik bile yok! Gösteriş meraklısı." }, tally: { 1: "Sayım çizgileri. Kervanları sayıyorlarmış." }, crown: { 1: "Bir taç! Demek haydutlar Goblin Kralı'na hizmet ediyor." } },
       sbMasterIronmonk: { help: { 1: 'Canavarlar! İmdat!' }, cart: { 1: "Sıkı tutun!" }, hoard: { 1: "Çaldıkları her şey burada, aşağıda son buluyor." } },
-      sbMasterAether: { fight: { 1: 'Benimle dövüş, Kâbus!' } },
+      sbMasterAether: { fight: { 1: 'Benimle dövüş, Kimera!' } },
       sbMasterBeastcaller: { introHelp: { 1: "Merak etme, köylü, bu canavarı ben yeneceğim!" }, introSure: { 1: "İçin rahat olsun!" }, help: { 1: 'Kaçırıldık!' }, hit: { 1: "Ay! Fıçılara dikkat!" }, trapdoor: { 1: "Bir arabanın altında gizli kapak. Demek bizi böyle yakaladılar." } },
       sphinx: {
         intro: { '1': "Cevap ver bana küçük şey, yoksa kumuma gömülürsün." },
@@ -6464,7 +6482,7 @@ export default {
         },
         road: { '1': 'Bizi buldun! İblisler bizi Sunford yolunda yakaladı. Burç Geçidi’ne gidiyoruz: bizi kalede bul.' },
         next: { '1': 'Sunford’daki Mara, bizi kurtardığın için seni ödüllendirecek. Goblin Kralı da durdurulmalı. Seçim senin.' },
-        wanted: { 1: "Bak, Goblin Kralı için ödül konmuş! Onu devirenin hazinesi kendisinin olur." }, under: { 1: "Fenerci olmadan gitmeyiz. Hadi!" }, fear: { 1: "Bunu kazıyıp silmişler. Her neyse, ondan korkuyorlar." }, won: { 1: "Sunford tam üstümüzde. Aferin, kahraman!" },
+        wanted: { 1: "Bak, Goblin Kralı için ödül konmuş! Onu devirenin hazinesi kendisinin olur." }, under: { 1: "Bir obruk! Sanırım buradan bir şekilde çıkış yolu bulmamız gerekecek. Hadi gidelim!" }, barrel: { 1: "İleride fıçı var!" }, fear: { 1: "Bunu kazıyıp silmişler. Her neyse, ondan korkuyorlar." }, won: { 1: "Sunford tam üstümüzde. Aferin, kahraman!" },
         learn: { 1: "Haydi, ücretsiz yeteneğini herhangi birimizden öğren. Sonra yola devam edebiliriz." }, leave: { 1: "Burayı terk edelim!" }
       },
       sfShadow: {
@@ -7496,6 +7514,7 @@ export default {
       }
     },
     sbMasterBeastcaller: {
+      'sold': { '1': "Sen. Senin yüzünden bir hafta Sendikanın arabasında kaldım.", '2': "Derslerimi mi istiyorsun? Önce hak et. Sana güvenmiyorum." },
       hello: {
         '1': 'Ayağına dikkat. O Bramble. Buraya senden önce geldi.',
         '2': 'Rowan Thistlefoot. Hayvanları severim. İnsanlara gelince, hâlâ karar veriyorum.'
@@ -7733,6 +7752,9 @@ export default {
     shieldBrute: "Kalkanlı Canavar",
     boreMole: "Matkap Köstebeği",
     cragMole: "Kaya Köstebeği",
+    strayRat: "Başıboş fare",
+    denBear: "Anne Ayı",
+    bearCub: "Yavru Ayı",
     mimic: "Mimik",
     bandit: 'Haydut',
     banditArcher: 'Okçu Haydut',

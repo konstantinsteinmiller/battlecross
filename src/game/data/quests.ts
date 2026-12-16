@@ -122,6 +122,24 @@ export const QUESTS: readonly QuestDef[] = [
 ]
 
 export const QUEST_BY_ID: Readonly<Record<string, QuestDef>> = Object.fromEntries(QUESTS.map(q => [q.id, q]))
+
+/**
+ * The Bandit Chief's offer on the first level (roadmap #286, `sim/chiefDeal.ts`): free the caged teachers, or sell them to the
+ * Syndicate. A story quest, not one of the campaign's six (no faction window, no journal row of its own): `profile.decideQuest` reads
+ * it from `STORY_QUESTS`. Asked on the field as the chief falls, before his key does.
+ */
+export const CHIEF_QUEST = 'banditChief'
+/** The flag the deal leaves in the save. */
+export const TEACHERS_SOLD = 'teachersSold'
+/** The Syndicate's price for the four (owner, 2026-12-15). */
+export const DEAL_GOLD = 750
+export const CHIEF_DEAL_QUEST: QuestDef = {
+  id: CHIEF_QUEST, node: 'plains', speaker: 'banditChief',
+  choices: [
+    { id: 'free', flags: ['teachersFreed'], rep: { order: 1 }, tone: 'noble' },
+    { id: 'deal', flags: [TEACHERS_SOLD], rep: { syndicate: 1, order: -1 }, gold: DEAL_GOLD, tone: 'ruthless' }
+  ]
+}
 export const questOfNode = (node: string): QuestDef | undefined => QUESTS.find(q => q.node === node)
 
 export interface QuestHero {

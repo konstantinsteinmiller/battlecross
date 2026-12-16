@@ -4,6 +4,7 @@ import { MAP, NODE_BY_ID, TOWNS, townNpcs, type NodeId, type TownId } from '../d
 import { flagSet, isNodeOpen, learnBlock, profile } from '../state/profile'
 import { CAMP_NEXT_TIP } from '../sim/camp'
 import { UNDER_FLAG } from '../data/undercroft'
+import { TEACHERS_SOLD } from '../data/quests'
 import { KING_DONE_FLAG } from '../data/assault'
 import type { FeatureId } from './state'
 
@@ -147,7 +148,8 @@ export const KING_HINT = 'hint.goblinKing'
  *  push (#273). */
 const kingRoad = (): boolean => {
   const f = flagSet()
-  return f.has(UNDER_FLAG) && !f.has(KING_DONE_FLAG) && !profile.world.cleared.includes('hollows') && isNodeOpen('hollows')
+  // (A hero who sold the teachers never went down there, #286: he walked off the first level, and the King is next all the same.)
+  return (f.has(UNDER_FLAG) || f.has(TEACHERS_SOLD)) && !f.has(KING_DONE_FLAG) && !profile.world.cleared.includes('hollows') && isNodeOpen('hollows')
 }
 /** …and Elder Mara has not yet told him of the King: the chip leads him to her first (#273). */
 export const kingTalkPending = (): boolean => kingRoad() && !profile.world.said.includes(KING_HINT)

@@ -1,4 +1,4 @@
-import { AFTER_ITEMS, CHARISMA_ITEMS, DEXTERITY_ITEMS, GAPFILL_ITEMS, INFERNALS, ITEMS, MYTHICS, SMITHED, SMITH_LINES, SMITH_METAL, SMITH_PIECES, smithItemId, TIER_COLOR, type ItemDef, type SmithLine, type SmithMetal, type SmithPiece } from '../data/items'
+import { AFTER_ITEMS, BEAR_RING, CHARISMA_ITEMS, DEXTERITY_ITEMS, GAPFILL_ITEMS, INFERNALS, ITEMS, MYTHICS, SMITHED, SMITH_LINES, SMITH_METAL, SMITH_PIECES, smithItemId, TIER_COLOR, type ItemDef, type SmithLine, type SmithMetal, type SmithPiece } from '../data/items'
 import { CLASSES, CLASS_IDS, PRESTIGE_IDS, endgameOf, skillsOf, type ClassId } from '../data/skills'
 import { HERO_OUTFITS, heroPortraitId } from './heroPortrait'
 import { BRAND_REFS } from './brandRefs'
@@ -6,7 +6,10 @@ import { ORNAMENTS } from './ornamentRefs'
 import { BOSS_HEADS, CHASE_HEADS, type BossHeadLook } from './bossHeadArt'
 import { BAR_FRAME_REFS } from './barFrameRefs'
 import { CG_BANNER, COVER_RECOMPOSED, COVER_SCENES, FAMILY_SIZE, VOID_DRAGON, type CoverScene } from './coverScenes'
-import { CLASS_EMBLEM_BLURBS, MARK_ICONS, SLOT_BLURBS, SLOT_GLYPH, STATUS_BLURBS, UI_ICONS } from './iconBlurbs'
+import { CLASS_EMBLEM_BLURBS, HERB_BLURBS, MARK_ICONS, ORE_BLURBS, SLOT_BLURBS, SLOT_GLYPH, STATUS_BLURBS, UI_ICONS } from './iconBlurbs'
+import { herbArtId, oreArtId } from './pouchRefs'
+import { PLANTS } from '../data/plants'
+import { MAT_LOOK, ORE_LOOK, POUCH_IDS, isMat } from '../data/ores'
 import { GLYPHS } from '../../components/art/glyphs'
 import { MAP } from '../data/zones'
 import { statusTint } from '../../components/art/tints'
@@ -358,6 +361,7 @@ const GAPFILL_BLURBS: Readonly<Record<string, string>> = {
   studentsGrimoire: 'a thin closed book seen from the front: a worn blue cloth cover, a leather spine down its left side and a single small ink-stained star on the cover',
   frostfireOrb: 'a smooth glass sphere on a small silver foot, with a swirl of pale blue flame inside it that turns white at its centre',
   orbOfTheUnwrittenHour: 'a large clear sphere held between two gold crescent arms on a stepped gold foot, with a tiny pale clock face floating in its centre',
+  denMothersRing: 'a heavy bronze finger ring whose band is a bear\'s paw curling round, its claws meeting on top round one small round amber stone',
   hedgeMagesHat: 'a tall pointed moss-green felt hat with a bent tip and a wide soft brim, a braided straw band round the cone with one small glowing green leaf tucked into it',
   apprenticesPointedCap: 'a plain pointed blue cloth hat with a floppy tip, a narrow brim and one small pale star stitched on the cone',
   sagesCirclet: 'a thin silver headband seen from the front, with one small round blue stone set in its middle and a fine engraved line running along it',
@@ -1039,7 +1043,8 @@ const grid = (cells: SheetCell[], cols: number, rows: number): Array<SheetCell |
 // The Charisma set has its own sheet; the slot sheets keep the tables' pieces.
 // The first chest's blade (#277) is on a sheet of its own: added late, it must not shift the painted slot sheets.
 const TABLED = ITEMS.filter(i => !CHARISMA_ITEMS.has(i.id) && !DEXTERITY_ITEMS.has(i.id) && !GAPFILL_ITEMS.has(i.id) && i.drop.src !== 'gift')
-const gifts = ITEMS.filter(i => i.drop.src === 'gift')
+// (The bear's ring, owner 2026-12-16, came after the two were painted: a sheet of its own, so theirs did not change.)
+const gifts = ITEMS.filter(i => i.drop.src === 'gift' && i.id !== BEAR_RING)
 const charisma = ITEMS.filter(i => CHARISMA_ITEMS.has(i.id))
 // The Dexterity set: ten weapons and off-hands, twelve head, body and hands, nine boots and trinkets.
 const dexterity = ITEMS.filter(i => DEXTERITY_ITEMS.has(i.id))
@@ -1068,7 +1073,22 @@ const smithedOf = (metal: SmithMetal, line: SmithLine): ItemDef[] => {
   return SMITHED.filter(i => ids.has(i.id))
 }
 
+/**
+ * #287: the item sheets whose return came back as the reference neatly redrawn (flat fills, no volume: "drawn icons", the
+ * owner said), beside sheets painted with real volume. They are painted again with the finish of four shipped icons attached
+ * (`ITEM_FINISH_REFS`) and the `FINISH` clause in their prompt. Measured on a contact sheet of every item return.
+ */
+export const ITEM_REPAINT: ReadonlySet<string> = new Set([
+  'sheet-items-smith-iron', 'sheet-items-smith-silver', 'sheet-items-smith-gold', 'sheet-items-smith-mithril', 'sheet-items-smith-adamant', 'sheet-items-smith-aetherite',
+  'sheet-items-smith-end-silver', 'sheet-items-smith-end-mithril', 'sheet-items-smith-end-adamant', 'sheet-items-smith-end-aetherite',
+  'sheet-items-smith-dex-silver', 'sheet-items-smith-dex-mithril', 'sheet-items-smith-dex-adamant', 'sheet-items-smith-dex-aetherite',
+  'sheet-items-dexterity-boots'
+])
+/** What "painted" means for an item icon: shipped icons whose finish came back right (a sword, a cuirass, a helm, a greave). */
+export const ITEM_FINISH_REFS: readonly string[] = ['ironBroadsword', 'reinforcedPlate', 'warlordsBarbute', 'stormstrideGreaves'].map(id => `public/${artTarget('items', id)}`)
+
 const itemSet = (stem: string, title: string, items: ItemDef[]): ArtSet => ({
+  ...(ITEM_REPAINT.has(stem) ? { styleRefs: ITEM_FINISH_REFS } : {}),
   stem, title, kind: 'items', doc: 'PROMPTS-ITEMS.md', cols: 4, rows: 3, maxEdge: 192, crop: 1, anchor: 'centre',
   cells: grid(items.map(itemCell), 4, 3)
 })
@@ -1152,6 +1172,12 @@ const prestigeCells = PRESTIGE_IDS.map(classCell)
 const uiCells = UI_ICONS.map(i => iconCell(`ui-${i.ref}`, 'ui', i.ref, i.blurb, i.tint, i.tintName))
 const slotCells = Object.entries(SLOT_BLURBS).map(([slot, blurb]) => iconCell(`slot-${slot}`, 'glyph', SLOT_GLYPH[slot] ?? 'unknown', blurb, '#b8b2c8', 'pale stone grey'))
 const markCells = MARK_ICONS.map(m => iconCell(`mark-${m.ref}`, 'mark', m.ref, m.blurb, m.tint, m.tintName))
+/** The pouch (owner, 2026-12-15: the bag's herbs and ores were drawings beside painted gear): every herb and every nugget, from the drawing the game shows (`pouchRefs.ts`). */
+const herbCells = PLANTS.map(p => iconCell(herbArtId(p.id), 'svg', herbArtId(p.id), need(HERB_BLURBS, p.id), p.bloom, hueName(p.bloom)))
+const oreCells = POUCH_IDS.map((id) => {
+  const vein = (isMat(id) ? MAT_LOOK[id] : ORE_LOOK[id]).vein
+  return iconCell(oreArtId(id), 'svg', oreArtId(id), need(ORE_BLURBS, id), vein, hueName(vein))
+})
 
 const iconSet = (stem: string, title: string, cells: SheetCell[], cols: number, rows: number, maxEdge: number): ArtSet => ({
   stem, title, kind: 'icons', doc: 'PROMPTS-ICONS.md', cols, rows, maxEdge, crop: 1, anchor: 'centre',
@@ -1176,7 +1202,10 @@ export const ICON_SETS: readonly ArtSet[] = [
   iconSet('sheet-icons-ui-3', 'Icons: badges, pins and help', uiCells.slice(24, 36), 4, 3, 96),
   iconSet('sheet-icons-misc', 'Icons: equipment slots and marks', [...uiCells.slice(36), ...slotCells, ...markCells].slice(0, 12), 4, 3, 128),
   // What came after the twelve (a sheet holds twelve): the same kind, a sheet of their own.
-  iconSet('sheet-icons-misc-2', 'Icons: equipment slots and marks (2)', [...uiCells.slice(36), ...slotCells, ...markCells].slice(12), 4, 3, 128)
+  iconSet('sheet-icons-misc-2', 'Icons: equipment slots and marks (2)', [...uiCells.slice(36), ...slotCells, ...markCells].slice(12), 4, 3, 128),
+  // The pouch: eight herbs, and the six ores with the afterplay's two materials.
+  iconSet('sheet-icons-herbs', 'Icons: herbs', herbCells, 3, 3, 128),
+  iconSet('sheet-icons-ores', 'Icons: ores and materials', oreCells, 3, 3, 128)
 ]
 const ICON_CELLS: readonly SheetCell[] = ICON_SETS.flatMap(s => s.cells.flatMap(c => (c ? [c] : [])))
 
@@ -1216,12 +1245,12 @@ const CHASE_HEAD_CELLS: readonly SheetCell[] = CHASE_HEAD_SETS.flatMap(s => s.ce
 // the game (`components/art/ornaments.ts`).
 
 const ORNAMENT_BLURBS: Readonly<Record<string, { label: string; blurb: string }>> = {
-  'orn-corner': { label: 'Ornament: window corner', blurb: 'a gilded corner bracket for the TOP LEFT corner of a window: two thick gold arms, one running down the left edge of the panel and one along its top edge, meeting in a rounded corner with a small curled scroll tucked into the angle, and a round gold bead at the tip of each arm. The arms reach the left and top edges of the drawing, so it can be laid in the corner of a frame' },
-  'orn-corner-sm': { label: 'Ornament: button corner', blurb: 'a small plain gilded corner bracket for the TOP LEFT corner of a button: two short thick gold arms, one down the left and one along the top, meeting in a rounded corner, and a round gold bead at the tip of each arm. No scroll, nothing else' },
-  'orn-rivet': { label: 'Ornament: rivet', blurb: 'one round domed brass rivet stud seen from the front: a darker orange-gold rim, a lighter gold dome, and one small bright highlight at the upper left' },
-  'orn-rule': { label: 'Ornament: rule', blurb: 'a wide, low, left-right SYMMETRIC gold filigree rule: a lozenge-shaped gem in the middle, a thin tapering leaf-blade of gold running out to each side, and a round gold bead at each far end' },
-  'orn-crest': { label: 'Ornament: crest', blurb: 'a small left-right SYMMETRIC gold cartouche: a diamond-shaped gem in the middle with a lighter diamond inside it, and a small pointed gold leaf curling out to each side of it' },
-  'orn-wing': { label: 'Ornament: button scroll', blurb: 'a small gold leaf scroll for the LEFT end of a button, its pointed leaf at the LEFT and a short stem running to a round gold bead at the RIGHT; wide and low' }
+  'orn-corner': { label: 'Ornament: window corner', blurb: 'an ornate gilded corner bracket for the TOP LEFT corner of a window, carved fantasy metalwork: two thick bevelled gold arms, one running down the left edge and one along the top edge, each with an engraved groove along its length and ending in a small curled leaf finial; where they meet, a rounded corner boss set with one small cut ruby-red gem, and a curled acanthus scroll tucked into the inner angle' },
+  'orn-corner-sm': { label: 'Ornament: button corner', blurb: 'a small gilded corner bracket for the TOP LEFT corner of a button: two short thick bevelled gold arms, one down the left and one along the top, meeting in a rounded corner with one round domed gold stud on the corner, each arm ending in a small pointed leaf tip. Bold and simple: it is seen 16 to 24 pixels wide' },
+  'orn-rivet': { label: 'Ornament: rivet', blurb: 'one round domed gold rivet stud seen from the front, like the studs on a knight\'s shield: a polished gold dome with a hard-edged white highlight at the upper left, set in an engraved bevelled ring, the ring\'s lower right in a deeper bronze-gold shadow step' },
+  'orn-rule': { label: 'Ornament: rule', blurb: 'a wide, low, left-right SYMMETRIC gold filigree divider: in the middle one small cut ruby-red gem in a pointed bevelled gold setting; from it on each side a tapering bevelled gold blade with one small curled leaf scroll halfway along, ending in a round gold bead' },
+  'orn-crest': { label: 'Ornament: crest', blurb: 'a small left-right SYMMETRIC gold cartouche: one cut ruby-red diamond gem in a pointed, bevelled gold setting, a curled gold acanthus leaf sweeping out to each side of it, and a tiny gold bead above and below' },
+  'orn-wing': { label: 'Ornament: button scroll', blurb: 'a small gold leaf scroll for the LEFT end of a button: a bevelled pointed gold leaf at the LEFT whose tip curls back on itself, an engraved line down its middle, on a short stem running to a round gold bead at the RIGHT; wide and low' }
 }
 
 const ORNAMENT_TINT = { tint: '#ffc526', tintName: 'warm gold' }
@@ -1235,10 +1264,13 @@ const ornamentCell = (id: string): SheetCell => {
   return { id, draw: 'svg' as const, glyph: id, label: t.label, blurb: t.blurb, target: artTarget('ui', id), ...ORNAMENT_TINT }
 }
 
+/** #287: what the ornaments are painted to match: the champion's and the boss's painted bar frames, the same set of fittings. */
+export const ORNAMENT_FINISH_REFS: readonly string[] = ['bar-frame-champion', 'bar-frame-boss'].map(id => `public/${artTarget('ui', id)}`)
+
 const ornamentSet: ArtSet = {
   stem: 'sheet-ui-ornaments', title: 'UI: the border-inset ornaments (windows, cards, buttons)', kind: 'ui', doc: 'PROMPTS-UI.md',
   cols: 3, rows: 2, panelH: TALL, maxEdge: 192, crop: 1, anchor: 'centre',
-  styleRefs: SKILL_FINISH_REFS,
+  styleRefs: ORNAMENT_FINISH_REFS,
   // The rule and the crest are on `sheet-ui-rule-crest`; their panels stay BLANK here so the other four keep their places.
   cells: ORNAMENTS.map(o => (ORNAMENTS_2.has(o.id) ? null : ornamentCell(o.id)))
 }
@@ -1249,7 +1281,7 @@ const ornamentSet: ArtSet = {
 const ornamentSet2: ArtSet = {
   stem: 'sheet-ui-rule-crest', title: 'UI: the border-inset ornaments, the rule and the crest', kind: 'ui', doc: 'PROMPTS-UI.md',
   cols: 1, rows: 2, panelW: 512, panelH: 192, maxEdge: 192, crop: 1, anchor: 'centre',
-  styleRefs: SKILL_FINISH_REFS,
+  styleRefs: ORNAMENT_FINISH_REFS,
   cells: ORNAMENTS.filter(o => ORNAMENTS_2.has(o.id)).map(o => ornamentCell(o.id))
 }
 
@@ -1390,6 +1422,7 @@ export const SETS: readonly ArtSet[] = [
   itemSet('sheet-items-after-2', 'Item icons: the afterplay bosses and the siege, 2 of 2', AFTER_ITEMS.slice(12).filter(i => i.id !== 'oraclesHourglass')),
   itemSet('sheet-items-oracle', 'Item icons: the Oracle hourglass', AFTER_ITEMS.filter(i => i.id === 'oraclesHourglass')),
   itemSet('sheet-items-gift', "Item icons: the first level's gifts", gifts),
+  itemSet('sheet-items-gift-bear', "Item icons: the first level's bear's ring", ITEMS.filter(i => i.id === BEAR_RING)),
   ...Array.from({ length: INFERNAL_SHEETS }, (_, n) => infernalSet(n)),
   // The strength line keeps its sheets' names; every other build's (#148) carries the attribute.
   ...SMITH_LINES.flatMap(line => (Object.keys(SMITH_METAL) as SmithMetal[]).map(metal => line === 'str'
@@ -1469,8 +1502,10 @@ export const SINGLES: readonly ArtSet[] = [
     cells: [{ id: 'lesson-arrow', draw: 'svg', glyph: 'lesson-arrow', label: 'Lesson arrow', target: artTarget('ui', 'lesson-arrow'), tint: '#ffd24a', tintName: 'warm gold', blurb: 'a chunky hand-painted arrow lying flat, pointing RIGHT: a long, slightly curved tapering shaft that starts thin at the left and swells toward a big bold arrowhead at the right, warm gold with a lighter highlight along its top edge, a darker amber underside, and a thick dark ink outline like every other piece of this game\'s interface; NO letters, NO feathers, NO glow, NO second arrow' }]
   },
   // The Goblin King's wanted poster (#EXT-8): the card in the teachers' camp. The title and the reward are the card's own text.
+  // Written at 512 (`exact`): the black card before the Hollows shows it up to 284 css px (owner, 2026-12-15), 568 device pixels on
+  // a tablet; the slicer's 256 default made it soft there.
   {
-    stem: 'single-ui-wanted', title: 'UI: the Goblin King wanted poster', kind: 'ui', doc: 'PROMPTS-UI.md', cols: 1, rows: 1, maxEdge: 384, crop: 1, anchor: 'centre',
+    stem: 'single-ui-wanted', title: 'UI: the Goblin King wanted poster', kind: 'ui', doc: 'PROMPTS-UI.md', cols: 1, rows: 1, maxEdge: 512, exact: true, crop: 1, anchor: 'centre',
     cells: [{ id: 'wanted', draw: 'svg', glyph: 'wanted', label: 'Wanted poster', target: artTarget('ui', 'wanted'), tint: '#6fae3c', tintName: 'goblin green', blurb: 'a tall WANTED poster painted like the rest of the game: aged cream parchment with visible paper fibre, soft brown stains, scuffed and slightly ragged edges and a nail through each top corner; an empty darker parchment band across the top and another across the bottom (NO letters, NO numbers, NO writing anywhere, both bands completely plain), and between them a dark-inked frame holding the painted portrait of the Goblin King exactly as the reference shows him: a broad green face with a heavy scowling brow, yellow eyes, big pointed ears, a jagged gold crown with one red ruby, a purple-and-red cloak collar, drawn in the same bold cartoon outline and flat cel colours as the reference portrait, slightly sepia-toned as if printed on the poster' }]
   },
   // ── The brand (roadmap #65): the logo's badge and the loader's mascot ──
@@ -1989,6 +2024,7 @@ const itemPrompt = (s: ArtSet, fits?: Fits): string => {
     heading(s.title, s.stem, 'images/items/'),
     '',
     ...comesBack(s, 'object'),
+    ...attached(s),
     '',
     'EACH PANEL IS ONE OBJECT, NOT A SCENE.',
     '· Paint ONLY the object the reference shows in that panel. No hand holding it, no wearer, no mannequin, no stand, no ground, no shadow, no sparkle cloud, no scenery.',
@@ -2003,6 +2039,8 @@ const itemPrompt = (s: ArtSet, fits?: Fits): string => {
     '',
     `ONE HAND — all ${s.cells.filter(c => c).length} objects are painted by the same artist in the same sitting: the same line weight, the same two-step shading, the same light from the upper left. A sheet where one object is glossy and the next is flat is not one set.`,
     '',
+    // #287: a sheet painted again because it came back flat is told what the flat answer was.
+    ...(s.styleRefs?.length ? [FINISH, ''] : []),
     STYLE_PART,
     '',
     READABLE,
@@ -2255,6 +2293,8 @@ const ornamentPrompt = (s: ArtSet, fits?: Fits): string => {
     '',
     'EACH PANEL IS ONE PAINTED GILDED ORNAMENT FOR A MEDIEVAL LOW-FANTASY INTERFACE — A PIECE OF METALWORK, NOT A PICTURE.',
     '· Hammered and gilded brass-gold, like the fittings on an old leather-bound book or a knight shield: chunky scrolls, round beads, pointed leaves.',
+    '· The attached FINISH references are this game\'s own painted health-bar frames. These fittings are part of the SAME set of metalwork: the same bevelled gold with a lit face and a hard shadow step, the same engraved grooves, the same cut ruby gems with a white glint. Next to those frames, a plain flat gold shape is the wrong answer: an earlier attempt came back as flat gold shapes with an outline and looked unfinished.',
+    '· Rich, but inside the reference\'s silhouette and size: the detail is in the bevels, grooves, scrolls and the one gem, never in extra parts that stick out past it.',
     '· Paint ONLY what the reference shows in that panel, in the same orientation and at the same size. No frame, border, card, button, plate, ground or shadow behind it, no leather, parchment or wood, no scene.',
     ...(pair
       ? [

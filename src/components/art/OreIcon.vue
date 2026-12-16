@@ -1,30 +1,33 @@
 <template lang="pug">
-  svg.ore-icon(viewBox="0 0 48 48" aria-hidden="true" focusable="false")
-    g(stroke="#1b1626" stroke-width="2.4" stroke-linejoin="round")
-      //- A nugget: a lumpy stone of the metal's colour, a facet catching the light.
-      path(d="M8 32 L12 18 L22 10 L34 12 L42 22 L40 36 L28 42 L14 40 Z" :fill="look.vein")
-      path(d="M22 10 L26 22 L12 18 Z" :fill="look.glint" stroke-width="1.6")
-      path(d="M26 22 L42 22 L34 12 Z" :fill="look.glint" stroke-width="1.6" opacity="0.7")
-      path(d="M26 22 L28 42" fill="none" stroke-width="1.4" opacity="0.5")
-      circle(cx="17" cy="16" r="1.8" fill="#ffffff" stroke="none")
+  //- The painted nugget once it exists (`images/icons/ore-<id>.webp`), the drawing until then.
+  img.ore-icon(v-if="art" :src="art" alt="" draggable="false" aria-hidden="true")
+  span.ore-icon(v-else aria-hidden="true" v-html="svg")
 </template>
 
 <script setup lang="ts">
 /**
- * A nugget of ore (#99): the toast when one is mined, the bag's Ore tab and
- * the smith's counter. One drawing, in each metal's own colours.
+ * A nugget of ore (#99): the toast when one is mined, the bag's Ore tab and the smith's counter. Painted by the art pipeline
+ * (`sheet-icons-ores`, owner 2026-12-15), each metal its own picture; while a file is missing, the drawing it was painted from
+ * (`art/pouchRefs.ts`): one nugget, in each metal's own colours. Demonglass and Mythic Ichor (afterplay) are nuggets too.
  */
 import { computed } from 'vue'
-import { MAT_LOOK, ORE_LOOK, isMat, isOre } from '@/game/data/ores'
+import { ICON_ART } from '@/game/assets/overrides'
+import { oreArtId, oreSvg } from '@/game/art/pouchRefs'
 
 const props = defineProps<{ id: string }>()
-// Demonglass and Mythic Ichor (afterplay) are drawn as nuggets of their own colours.
-const look = computed(() => (isOre(props.id) ? ORE_LOOK[props.id] : isMat(props.id) ? MAT_LOOK[props.id] : ORE_LOOK.iron))
+const art = computed(() => ICON_ART.get(oreArtId(props.id)))
+const svg = computed(() => oreSvg(props.id))
 </script>
 
 <style scoped lang="sass">
 .ore-icon
+  display: block
   width: 100%
   height: 100%
-  display: block
+  object-fit: contain
+  user-select: none
+  :deep(svg)
+    display: block
+    width: 100%
+    height: 100%
 </style>

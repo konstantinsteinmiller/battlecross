@@ -25,12 +25,19 @@ export const chapterTip = (n: number): string => `chapter${n}`
 /** Has chapter `n`'s card not been shown on this save? */
 export const chapterDue = (n: number): boolean => !profile.tips[chapterTip(n)]
 
-/** The card on screen: its chapter (-1 none), a count that restarts it, and whether a card is mounted to show it at all. */
-export const chapterCard = reactive({ n: -1, seq: 0, mounted: 0 })
+/**
+ * The card on screen: its chapter (-1 none), a count that restarts it, and whether a card is mounted to show it at all. `say`: a
+ * line of its own in place of a chapter's name (`playSceneCard`: an i18n key), `poster`: the Goblin King's wanted sheet right of it.
+ */
+export const chapterCard = reactive({ n: -1, seq: 0, mounted: 0, say: '', poster: false })
+/** The card's number while it shows a line of its own (no chapter). */
+export const SCENE_CARD = 100
+/** A line is read, a name is only seen: a scene card holds this much longer than a chapter's (s). */
+export const SCENE_HOLD_S = 3.2
 let done: (() => void) | null = null
 let guard: ReturnType<typeof setTimeout> | null = null
 /** Past this (ms) the story goes on whatever the card did: a card that never ran its fade (a lost frame loop) never holds the game. */
-const GUARD_MS = (CHAPTER_IN_S + CHAPTER_HOLD_S + CHAPTER_OUT_S + 4) * 1000
+const GUARD_MS = (CHAPTER_IN_S + SCENE_HOLD_S + CHAPTER_OUT_S + 4) * 1000
 
 /** Show chapter `n`'s card (marked seen now); resolves when it has gone. A second call while one is up waits for nothing. */
 export const playChapter = (n: number): Promise<void> => {
@@ -39,7 +46,26 @@ export const playChapter = (n: number): Promise<void> => {
   if (done || !chapterCard.mounted) return Promise.resolve()
   return new Promise<void>((resolve) => {
     done = resolve
+    chapterCard.say = ''
+    chapterCard.poster = false
     chapterCard.n = n
+    chapterCard.seq++
+    guard = setTimeout(endChapter, GUARD_MS)
+  })
+}
+
+/**
+ * The same black card with a line of its own (a message key) and, if asked, the Goblin King's wanted sheet right of it: the step
+ * from the fallen gate into the Hollows ("Ready to defeat the Goblin King?", owner 2026-12-15). Nothing is marked in the save: it
+ * belongs to its scene and shows whenever that scene is played. Resolves when it has gone.
+ */
+export const playSceneCard = (say: string, poster = false): Promise<void> => {
+  if (done || !chapterCard.mounted) return Promise.resolve()
+  return new Promise<void>((resolve) => {
+    done = resolve
+    chapterCard.say = say
+    chapterCard.poster = poster
+    chapterCard.n = SCENE_CARD
     chapterCard.seq++
     guard = setTimeout(endChapter, GUARD_MS)
   })

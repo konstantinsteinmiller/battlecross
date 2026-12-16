@@ -47,7 +47,8 @@ describe('wiring', () => {
 
   it('the corner menu carries the speaker, and the speaker is the one mute', () => {
     const menu = src('src/components/hud/HudMenu.vue')
-    expect(menu).toMatch(/\n\s+FMuteButton\n/)
+    // (It steps aside on the Undercroft's train only, with the rest of the corner: `mute`, owner 2026-12-15.)
+    expect(menu).toMatch(/\n\s+FMuteButton\(v-if="mute"\)\n/)
     const button = src('src/components/atoms/FMuteButton.vue')
     // The click toggles the game's mute first (then counts the tap for the training run's door, #263).
     expect(button).toContain('@click="press"')

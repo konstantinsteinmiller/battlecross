@@ -1,6 +1,6 @@
 import {
-  BREACH_S, CATAPULT_FLIGHT, CATAPULT_WIND, CRIES, CRY_FIRST_S, HINT_IDLE_S, LEVER_REACH, PANORAMA_S, RAM_BLOW_GAP, RAM_BLOWS, RAM_CREEP,
-  RAM_HALF_X, RAM_HALF_Z, RAM_PUSH, RAM_REACH, RAM_RIDE_Z, RAM_SIDE_REACH, RAM_STOP, SALLY_CAP_S, SALLY_FLOOR, SALLY_GNOMES, SALLY_GOBLINS, SALLY_SWING, SALLY_SWING_GAP, SALLY_WAVES,
+  BREACH_MIN_S, BREACH_S, CATAPULT_FLIGHT, CATAPULT_WIND, CRIES, CRY_FIRST_S, HINT_IDLE_S, LEVER_REACH, PANORAMA_S, RAM_BLOW_GAP, RAM_BLOWS, RAM_CREEP,
+  RAM_HALF_X, RAM_HALF_Z, MOUTH_TOUCH_M, RAM_LINE_UP, RAM_PUSH, RAM_REACH, RAM_RIDE_Z, RAM_SIDE_REACH, RAM_STOP, RAM_TURN, SALLY_CAP_S, SALLY_FLOOR, SALLY_GNOMES, SALLY_GOBLINS, SALLY_SWING, SALLY_SWING_GAP, SALLY_WAVES,
   cryKey, cryPeriod, type Cry
 } from '../data/assault'
 import { ASSAULT_LAYOUT, BREACH_I0, BREACH_I1, PAL2_J, PAL_J, SALLY_GATE_I0, SALLY_GATE_I1, palisade2Cells, palisadeCells } from './assaultMap'
@@ -66,6 +66,8 @@ export interface RamState {
   speed: number
   /** The tower this ram is for (index): each has its own, and each is left where it struck. */
   tower: number
+  /** Where it points (a unit's `facing`: π is north, toward the wall, as it stands waiting). It turns into its way as it rolls. */
+  yaw: number
   /** Ready to take the hero in again: he has stepped away since the last ride. */
   armed: boolean
 }
@@ -173,7 +175,7 @@ export const armAssault = (sim: Sim, o: { low?: boolean } = {}): void => {
     const s = L.storm[spot]!
     setGoal(sim, u, s.x + (rng() - 0.5) * 1.4, s.z)
   }
-  const rams: RamState[] = L.rams.map((p, q) => ({ x: p.x, z: p.z, mode: 'idle', t: 0, target: q, blows: 0, riding: false, speed: 0, armed: true, tower: q }))
+  const rams: RamState[] = L.rams.map((p, q) => ({ x: p.x, z: p.z, mode: 'idle', t: 0, target: q, blows: 0, riding: false, speed: 0, armed: true, tower: q, yaw: Math.PI }))
   sim.assault = {
     phase: 'panorama', t: 0, play: 0, idle: 0, towers,
     catapults: L.catapults.map(c => ({ state: 'ready', t: 0, dwell: 0, at: c.at })),
@@ -330,17 +332,25 @@ const stepRam = (sim: Sim, r: RamState, dt: number): void => {
     const want = pushed ? RAM_PUSH : RAM_CREEP
     r.speed += (want - r.speed) * Math.min(1, dt * 3.5)
     const f = ASSAULT_LAYOUT.towers[r.target]!.foot
+    const endZ = f.z + RAM_STOP
+    // Not yet in line with its tower: to the spot south of where it will stand, then straight in.
+    const lined = Math.abs(r.x - f.x) < 0.06
+    const gz = lined ? endZ : Math.max(endZ, Math.min(r.z, endZ + RAM_LINE_UP))
     const dx = f.x - r.x
-    const dz = (f.z + RAM_STOP) - r.z
+    const dz = gz - r.z
     const d = Math.hypot(dx, dz)
-    const step = r.speed * dt
+    // It turns into its way, and rolls slower the further it still has to turn.
+    const off = turnRam(r, Math.atan2(dx, dz), dt)
+    const step = r.speed * dt * Math.max(0.2, Math.cos(off))
     if (d <= step + 0.05) {
       r.x = f.x
-      r.z = f.z + RAM_STOP
-      r.mode = 'blow'
-      r.t = 0
-      r.blows = 0
-      r.speed = 0
+      r.z = gz
+      if (lined) {
+        r.mode = 'blow'
+        r.t = 0
+        r.blows = 0
+        r.speed = 0
+      }
     } else {
       r.x += (dx / d) * step
       r.z += (dz / d) * step
@@ -348,6 +358,7 @@ const stepRam = (sim: Sim, r: RamState, dt: number): void => {
     return
   }
   if (r.mode === 'blow') {
+    turnRam(r, Math.PI, dt)
     // The ram draws back and strikes: a blow at 0.55 s, then one every RAM_BLOW_GAP.
     const due = 0.55 + r.blows * RAM_BLOW_GAP
     if (r.blows < RAM_BLOWS && r.t >= due) {
@@ -364,6 +375,16 @@ const stepRam = (sim: Sim, r: RamState, dt: number): void => {
       r.t = 0
     }
   }
+}
+
+/** Turn the ram toward `want` (a facing) at `RAM_TURN`; returns how far off it still is (radians, 0 or more). */
+const turnRam = (r: RamState, want: number, dt: number): number => {
+  let d = want - r.yaw
+  while (d > Math.PI) d -= Math.PI * 2
+  while (d < -Math.PI) d += Math.PI * 2
+  const turn = Math.sign(d) * Math.min(Math.abs(d), RAM_TURN * dt)
+  r.yaw += turn
+  return Math.abs(d - turn)
 }
 
 /**
@@ -641,6 +662,9 @@ const breach = (sim: Sim): void => {
   if (a.sally.state === 'on') endSally(sim, a, false)
   a.phase = 'breach'
   a.t = 0
+  // His hands come off the ram: he walks in on his own feet.
+  for (const r of a.rams) r.riding = false
+  a.ram.riding = false
   const L = ASSAULT_LAYOUT
   sim.emit({ t: 'assault', id: 'breach', n: 0, x: L.mouth.x, z: L.wallZ })
   // The party pours in: everyone charges the mouth, one after another.
@@ -657,7 +681,14 @@ const breach = (sim: Sim): void => {
 export const stepAssault = (sim: Sim, dt: number): void => {
   const a = sim.assault
   if (!a || a.phase === 'done') {
-    if (a && sim.hero) sim.hero.unit.noFight = false
+    if (a && sim.hero) {
+      sim.hero.unit.noFight = false
+      // The siege is over and the Hollows are loading: he stands where he is (at the cave's mouth, after the walk in), whatever
+      // the stick says.
+      const h = sim.hero
+      h.stickX = h.stickZ = 0
+      h.order = { kind: 'none', targetId: 0, x: h.unit.x, z: h.unit.z }
+    }
     return
   }
   const h = sim.hero
@@ -677,10 +708,11 @@ export const stepAssault = (sim: Sim, dt: number): void => {
   // Under the ram the hero walks with it, whatever the stick says.
   if (a.ram.riding && h.unit.alive) {
     const u = h.unit
-    u.x = a.ram.x
-    u.z = a.ram.z + RAM_RIDE_Z
+    // Behind it, at its handles, wherever it points.
+    u.x = a.ram.x - Math.sin(a.ram.yaw) * RAM_RIDE_Z
+    u.z = a.ram.z - Math.cos(a.ram.yaw) * RAM_RIDE_Z
     u.vx = u.vz = 0
-    u.facing = Math.PI
+    u.facing = a.ram.yaw
     u.anim = 'walk'
     h.order = { kind: 'none', targetId: 0, x: u.x, z: u.z }
   }
@@ -698,7 +730,31 @@ export const stepAssault = (sim: Sim, dt: number): void => {
   stepCries(sim, dt)
   if (a.phase === 'play' && standing(a) === 0 && a.towers.every(t => t.fallT >= 1.4)) breach(sim)
   else if (a.phase === 'breach') {
-    if (a.t >= BREACH_S) { a.phase = 'done'; a.outcome = 'won'; a.t = 0 }
+    walkIn(sim)
+    if ((a.t >= BREACH_MIN_S && atMouth(u)) || a.t >= BREACH_S || !u.alive) { a.phase = 'done'; a.outcome = 'won'; a.t = 0 }
+  }
+}
+
+/** Is he at the cave's entrance: near its middle, or on the line across it? */
+export const atMouth = (u: Unit): boolean => {
+  const m = ASSAULT_LAYOUT.mouth
+  return Math.hypot(m.x - u.x, m.z - u.z) < MOUTH_TOUCH_M || (u.z <= m.z + 0.4 && Math.abs(u.x - m.x) < MOUTH_TOUCH_M * 1.5)
+}
+
+/** The breach: the hero goes in by himself, whatever the stick says, hands off his weapon. */
+const walkIn = (sim: Sim): void => {
+  const h = sim.hero
+  const u = h.unit
+  const m = ASSAULT_LAYOUT.mouth
+  h.stickX = h.stickZ = 0
+  u.noFight = true
+  if (!u.alive || atMouth(u)) return
+  // Ordered once, and again if something took the order from him (a blow's stagger, a cast that was still in his hands).
+  if (h.order.kind !== 'move' || h.order.x !== m.x || h.order.z !== m.z) {
+    h.order = { kind: 'move', targetId: 0, x: m.x, z: m.z }
+    h.queued = null
+    u.targetId = 0
+    setGoal(sim, u, m.x, m.z)
   }
 }
 

@@ -38,7 +38,7 @@ const vec3 = (c: readonly number[]): string => `vec3(${c.map(n => n.toFixed(2)).
 const VERT = /* glsl */`
 ${GROUND_GLSL}
 attribute vec4 iA;   // x, z, heading, lift
-attribute vec4 iB;   // shape (0 circle, 1 cone, 2 line), radius / length, half-angle / half-width, seed
+attribute vec4 iB;   // shape (0 circle, 1 cone, 2 line, 3 frame), radius / length / half the outer width, half-angle / half-width / band, seed
 attribute vec4 iC;   // progress 0..1, flash 0..1, alpha, flags (1 hero's side, 2 boss, 4 charged)
 varying vec2 vP;
 varying vec4 vB;
@@ -50,7 +50,9 @@ void main() {
   float m = 0.35;
   vec2 half_ = vec2(r + m);
   vec2 mid = vec2(0.0);
-  if (iB.x > 1.5) {
+  if (iB.x > 2.5) {
+    // A frame: the square it stands in, like a circle's.
+  } else if (iB.x > 1.5) {
     half_ = vec2(iB.z + m, r * 0.5 + m);
     mid = vec2(0.0, r * 0.5);
   } else if (iB.x > 0.5) {
@@ -81,7 +83,12 @@ void main() {
   // d: metres to the edge (negative inside). along: 0 where the blow starts, 1 at its far edge.
   float d;
   float along;
-  if (shape < 0.5) {
+  if (shape > 2.5) {
+    // A square frame, its inside cut out: the band a wall rises on. It fills from its inner edge outward.
+    float c = max(abs(p.x), abs(p.y));
+    d = max(c - r, (r - w) - c);
+    along = clamp((c - (r - w)) / w, 0.0, 1.0);
+  } else if (shape < 0.5) {
     float l = length(p);
     d = l - r;
     along = l / r;
@@ -137,7 +144,7 @@ void main() {
   float lead = (1.0 - smoothstep(0.0, 0.035, abs(along - f))) * inside * step(0.02, prog);
   col = mix(col, rimCol, lead);
   a = max(a, lead * 0.9);
-  if (shape > 0.5) {
+  if (shape > 0.5 && shape < 2.5) {
     // Chevrons running the way the blow will go.
     float v = fract(p.y * 0.9 - uTime * 1.5 + abs(p.x) * 0.9);
     float chev = smoothstep(0.0, 0.05, v) * (1.0 - smoothstep(0.13, 0.2, v)) * inside;
@@ -278,7 +285,7 @@ export class Telegraphs {
       this.list.push(e)
     }
     e.live = true
-    e.shape = t.shape === 'circle' ? 0 : t.shape === 'cone' ? 1 : 2
+    e.shape = t.shape === 'circle' ? 0 : t.shape === 'cone' ? 1 : t.shape === 'frame' ? 3 : 2
     e.x = t.x
     e.z = t.z
     e.a = t.a
@@ -328,7 +335,11 @@ export class Telegraphs {
         }
       }
       // A shadow that tracks its target until it locks (a dive's warning).
-      if (e.follow && e.t < e.lock && e.follow.alive) { e.x = e.follow.x; e.z = e.follow.z }
+      // A circle goes with the one it follows; a cone or a line turns toward him from where it starts. Until `lock`, then it stands.
+      // (One that was called off stands where it was while it fades.)
+      if (e.follow && e.t < e.lock && e.follow.alive && e.cancelled < 0) {
+        if (e.shape === 0) { e.x = e.follow.x; e.z = e.follow.z } else e.a = Math.atan2(e.follow.x - e.x, e.follow.z - e.z)
+      }
       // A line still being aimed: from the bow to the mark, wherever the sim has it now.
       if (e.aim && e.t < e.lock) {
         const dx = e.aim.x1 - e.aim.x0

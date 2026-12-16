@@ -6,7 +6,7 @@ import type { SimEvent } from '../sim/types'
 import type { Sim } from '../sim/world'
 import { celVC, outlineMat } from './cel'
 import { groundAt } from './ground'
-import { merge, paint, rbox, rcyl, sph, xform } from './kit'
+import { board, merge, paint, rbox, rcyl, sph, xform } from './kit'
 import type { Vfx } from './vfx'
 
 /**
@@ -85,11 +85,12 @@ const heap = (): RebelPieceGeo => ({
 /** An ore cart: a box of boards on two wheels, heaped with ore. */
 const cart = (): RebelPieceGeo => {
   const lit: BufferGeometry[] = [
-    P(rbox(1.3, 0.12, 0.8, 0.3, 8, 3), OAK2, [0, 0.46, 0]),
-    P(rbox(1.3, 0.34, 0.1, 0.3, 8, 3), OAK, [0, 0.67, 0.39]),
-    P(rbox(1.3, 0.34, 0.1, 0.3, 8, 3), OAK, [0, 0.67, -0.39]),
-    P(rbox(0.1, 0.34, 0.68, 0.3, 3, 6), OAK, [0.6, 0.67, 0]),
-    P(rbox(0.1, 0.34, 0.68, 0.3, 3, 6), OAK, [-0.6, 0.67, 0]),
+    // A solid floor, a board on each side and at each end (`kit.ts` `board`: the ends were wedges).
+    P(board(1.3, 0.12, 0.8), OAK2, [0, 0.46, 0]),
+    P(board(1.3, 0.34, 0.1), OAK, [0, 0.67, 0.39]),
+    P(board(1.3, 0.34, 0.1), OAK, [0, 0.67, -0.39]),
+    P(board(0.1, 0.34, 0.68), OAK, [0.6, 0.67, 0]),
+    P(board(0.1, 0.34, 0.68), OAK, [-0.6, 0.67, 0]),
     P(sph(0.34, 9, 6), ORE, [0.1, 0.84, 0], undefined, [1.5, 0.7, 1]),
     P(sph(0.2, 8, 5), ROCK, [-0.3, 0.84, 0.1])
   ]

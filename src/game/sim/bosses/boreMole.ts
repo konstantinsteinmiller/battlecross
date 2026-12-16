@@ -67,6 +67,9 @@ const easeOut = (k: number): number => 1 - (1 - k) * (1 - k)
 const ease = (k: number): number => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k))
 
 const aimAt = (u: Unit, x: number, z: number): number => Math.atan2(x - u.x, z - u.z)
+/** The drills: the wind-up (s), and how long before they fly its red cone stops following him. */
+export const VOLLEY_WIND = 0.9
+export const VOLLEY_LOCK = 0.5
 
 /** The body's pitch for the picture (+: nose down). */
 const pose = (u: Unit, pitch: number): void => { u.stunt = pitch ? { lift: 0, flip: 0, pitch } : undefined }
@@ -120,7 +123,16 @@ const rise = (sim: Sim, u: Unit, s: MoleState): void => {
   b.cd.dive = b.phase >= 2 ? 8 : 11
 }
 
-/** The stone cage: a ring of spires two cells out round the cell the hero stands in, for `hold` seconds. */
+/**
+ * The cage as it is shown and as it rises (owner, 2026-12-15: it was shown as a filled circle, the sign of a blow that hurts all
+ * inside it; it is a wall): the middle of the cell under (x, z), half its outer width, and the wall's thickness. The warning is a
+ * square frame over exactly the cells `cage` raises.
+ */
+export const cageAt = (x: number, z: number): { x: number; z: number; r: number; w: number } => ({
+  x: (Math.floor(x / CELL) + 0.5) * CELL, z: (Math.floor(z / CELL) + 0.5) * CELL, r: (MOLE.slam.cage + 0.5) * CELL, w: CELL
+})
+
+/** The stone cage: a ring of spires two cells out round the cell of (x, z), the slam's shown middle, for `hold` seconds. */
 const cage = (sim: Sim, x: number, z: number): void => {
   const g = sim.grid
   const ci = Math.floor(x / CELL)
@@ -157,6 +169,16 @@ const boreMole: BossScript = {
   },
   tick(sim, u, dt) {
     const s = state(u.boss!)
+    // The drills' cone follows him while it winds up, then stands still for its last `VOLLEY_LOCK` seconds: what is red then is
+    // what the drills fly through (they used to be aimed afresh as they left, out of the cone drawn; owner, 2026-12-14).
+    const act = u.action
+    const mark = act && act.id === 'volley' ? sim.live(act.targetId) : undefined
+    if (act && mark && act.t < VOLLEY_WIND - VOLLEY_LOCK) {
+      act.x = mark.x
+      act.z = mark.z
+      act.a = aimAt(u, mark.x, mark.z)
+      u.facing = act.a
+    }
     // Down to its last: it comes up for the kill (and stays up).
     if (!s.last && u.alive && u.hp <= u.s.maxHp * LAST_STAND && !s.stage) {
       s.last = true
@@ -267,8 +289,8 @@ const boreMole: BossScript = {
     if (s.last) {
       if ((b.cd.volley ?? 0) <= 0 && hasLineOfSight(sim.grid, u.x, u.z, tgt.x, tgt.z)) {
         b.cd.volley = 3.8
-        const act = move(sim, u, 'volley', 0.9, 0.6, tgt, tgt.x, tgt.z, 1, 'moleDrills')
-        warn(sim, u, { shape: 'cone', x: u.x, z: u.z, r: MOLE.cone.range, w: MOLE.cone.half, a: aimAt(u, act.x, act.z), dur: 0.9, wind: 0.9 })
+        const act = move(sim, u, 'volley', VOLLEY_WIND, 0.6, tgt, tgt.x, tgt.z, 1, 'moleDrills')
+        warn(sim, u, { shape: 'cone', x: u.x, z: u.z, r: MOLE.cone.range, w: MOLE.cone.half, a: aimAt(u, act.x, act.z), dur: VOLLEY_WIND, wind: VOLLEY_WIND, follow: tgt.id, lock: VOLLEY_WIND - VOLLEY_LOCK })
       }
       return true
     }
@@ -281,7 +303,7 @@ const boreMole: BossScript = {
       b.cd.run = MOLE.slam.farEvery
       s.far = far
       const act = move(sim, u, 'slam', 1.0, 0.7, tgt, tgt.x, tgt.z)
-      warn(sim, u, { shape: 'circle', x: act.x, z: act.z, r: MOLE.slam.radius, w: 0, a: 0, dur: 1.0, wind: 1.0 })
+      warn(sim, u, { shape: 'frame', ...cageAt(act.x, act.z), a: 0, dur: 1.0, wind: 1.0 })
       // The ground splits all the way to him.
       if (far) sim.emit({ t: 'fx', id: 'crackLine', x: u.x, z: u.z, x2: act.x, z2: act.z, dur: 1.0, sfx: '-' })
       return true
@@ -293,8 +315,8 @@ const boreMole: BossScript = {
     }
     if ((b.cd.volley ?? 0) <= 0 && hasLineOfSight(sim.grid, u.x, u.z, tgt.x, tgt.z)) {
       b.cd.volley = two ? 3.8 : 5
-      const act = move(sim, u, 'volley', 0.9, 0.6, tgt, tgt.x, tgt.z, 1, 'moleDrills')
-      warn(sim, u, { shape: 'cone', x: u.x, z: u.z, r: MOLE.cone.range, w: MOLE.cone.half, a: aimAt(u, act.x, act.z), dur: 0.9, wind: 0.9 })
+      const act = move(sim, u, 'volley', VOLLEY_WIND, 0.6, tgt, tgt.x, tgt.z, 1, 'moleDrills')
+      warn(sim, u, { shape: 'cone', x: u.x, z: u.z, r: MOLE.cone.range, w: MOLE.cone.half, a: aimAt(u, act.x, act.z), dur: VOLLEY_WIND, wind: VOLLEY_WIND, follow: tgt.id, lock: VOLLEY_WIND - VOLLEY_LOCK })
       return true
     }
     // Nothing is ready: it waits, drill up, where it stands (it never charges or claws its way over to him).
@@ -304,9 +326,9 @@ const boreMole: BossScript = {
     const b = u.boss!
     const h = sim.hero.unit
     if (act.id === 'volley') {
-      // Aimed at where he stands as it lands: the middle drill on him, the others fanned either side.
+      // Down the cone as it was shown (fixed `VOLLEY_LOCK` seconds ago): the middle drill along its middle, the others fanned either side.
       const n = b.phase >= 2 ? MOLE.cone.count2 : MOLE.cone.count
-      const mid = aimAt(u, h.x, h.z)
+      const mid = aimAt(u, act.x, act.z)
       for (let i = 0; i < n; i++) {
         const ang = mid + (i / (n - 1) - 0.5) * 2 * MOLE.cone.half
         fire(sim, {
@@ -319,11 +341,17 @@ const boreMole: BossScript = {
       const s = state(b)
       sim.emit({ t: 'fx', id: 'slam', x: act.x, z: act.z, r: MOLE.slam.radius, color: COLOR, sfx: 'moleCage' })
       sim.emit({ t: 'fx', id: 'quake', x: act.x, z: act.z, r: MOLE.slam.radius + 1, color: COLOR, sfx: 'wardenSlam' })
-      const caught = h.alive && Math.hypot(h.x - act.x, h.z - act.z) < MOLE.slam.radius + h.r
+      // Caught: he stands in the square that was shown (on its band or inside it). The stone rises on the band, round the place
+      // shown (not round wherever he has got to: it used to close on him "even though the player moved around", owner
+      // 2026-12-14). It strikes only who stands where it comes up (owner, 2026-12-15: a wall, "not a damaging attack to the
+      // inside of the square"); whoever is inside is shut in and unhurt, and the dive comes up after it. A hero who got out of
+      // the square altogether is not caged: nothing rises.
+      const c = cageAt(act.x, act.z)
+      const off = h.alive ? Math.max(Math.abs(h.x - c.x), Math.abs(h.z - c.z)) : Infinity
+      const caught = off < c.r + h.r
       if (caught) {
-        dealDamage(sim, u, h, u.s.baseDmg * 1.2, { type: 'physical', heavy: true, canCrit: false })
-        // Caught: the stone rises round him, and the dive comes up in the middle of it.
-        cage(sim, h.x, h.z)
+        if (off > c.r - c.w - h.r) dealDamage(sim, u, h, u.s.baseDmg * 1.2, { type: 'physical', heavy: true, canCrit: false })
+        cage(sim, act.x, act.z)
       }
       // Far off, the dive follows whether the stone caught him or not.
       if (caught || s.far) s.follow = 0.6

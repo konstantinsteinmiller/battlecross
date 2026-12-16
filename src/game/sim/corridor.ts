@@ -1,7 +1,8 @@
 import { CART_ARCHER, CART_HALF_X, CART_HALF_Z, CART_SLIDE_S, CART_TOUCH } from '../data/altTutorial'
 import { PICK_REACH } from './herbs'
 import { wakeGroup } from './combat'
-import { openDoor } from './interact'
+import { givePotion, openDoor } from './interact'
+import { boatWrecked } from './riverBoat'
 import type { Sim } from './world'
 
 /**
@@ -15,7 +16,15 @@ import type { Sim } from './world'
  */
 
 /** The purse lying on the road (`taken`: it was picked up). */
-export interface PursePlan { x: number; z: number; gold: number }
+export interface PursePlan {
+  x: number
+  z: number
+  gold: number
+  /** Health potions in it too (the river boat's supplies). */
+  potions?: number
+  /** It is the river boat's: there to pick up only once the boat has broken on the bridge (`riverBoat.ts`). */
+  wreck?: boolean
+}
 export interface PurseState extends PursePlan { taken: boolean }
 
 /** The cart across the road: the two doors (its own cells, the niche it slides into), where it stands and where it ends up. */
@@ -79,11 +88,12 @@ export const stepCorridor = (sim: Sim, dt: number): void => {
   const h = sim.hero?.unit
   // The purse: walked over, it is the hero's.
   for (const p of sim.purses) {
-    if (p.taken || !h?.alive) continue
+    if (p.taken || !h?.alive || (p.wreck && !boatWrecked(sim))) continue
     if (Math.hypot(h.x - p.x, h.z - p.z) > PICK_REACH) continue
     p.taken = true
     sim.hero.gold += p.gold
     sim.emit({ t: 'purse', x: p.x, z: p.z, gold: p.gold })
+    for (let k = 0; k < (p.potions ?? 0); k++) givePotion(sim, p.x, p.z)
   }
   const c = sim.cart
   if (!c) return

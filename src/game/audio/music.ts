@@ -102,11 +102,16 @@ let everStarted = false
 let jingle: Out | null = null
 /** The picture a cue is cut to: seconds into the cue (negative before its first 16th). Null: no film, or it is over. */
 let cueClock: (() => number) | null = null
+/** How much faster than written the cue plays for its picture (the intro's shortened film: 1.5). */
+let cueRate = 1
+/** The rate of the song now playing (a cue's `cueRate`, every other song 1). */
+let songRate = 1
 /** How far ahead of the clock a cue's first note is scheduled. */
 const CUE_LEAD_S = 0.08
 
 /** Cut the cues to a film: `clock` says how many seconds into the cue the picture is. Null: the film is over. */
-export const setCueClock = (clock: (() => number) | null): void => { cueClock = clock }
+/** `rate`: how much faster than written it plays (its clock then counts seconds of the cue as written). */
+export const setCueClock = (clock: (() => number) | null, rate = 1): void => { cueClock = clock; cueRate = rate }
 
 const retire = (o: Out, at: number, fade: number): void => {
   const g = o.master.gain
@@ -139,6 +144,7 @@ const startSong = (id: SongId, at: number | null, fadeIn: number, allowResume: b
   song = s
   out = o
   playing = id
+  songRate = CUE(id) ? cueRate : 1
   nextTime = t0
   if (timer === null) timer = window.setInterval(tick, 30)
   tick()
@@ -186,7 +192,7 @@ const tick = (): void => {
       if (timer === null || !song) return
       continue
     }
-    const spb = stepSeconds(song)
+    const spb = stepSeconds(song) / songRate
     playStep(out, song, stepIdx, nextTime, spb)
     nextTime += spb
     played += spb
@@ -345,7 +351,7 @@ const startCue = (id: SongId, fadeIn: number): void => {
   const s = getSong(id)
   const at = cueClock ? cueClock() : Infinity
   const spb = stepSeconds(s)
-  const first = Math.max(0, Math.ceil((at + CUE_LEAD_S) / spb - 1e-6))
+  const first = Math.max(0, Math.ceil((at + CUE_LEAD_S * cueRate) / spb - 1e-6))
   if (!(first < s.steps.length)) return
   everStarted = true
   const fade = first > 2 ? Math.max(fadeIn, 0.3) : fadeIn
@@ -353,7 +359,7 @@ const startCue = (id: SongId, fadeIn: number): void => {
   if (url) {
     const f = startFile(url, false, fade)
     if (f) {
-      try { f.el.currentTime = Math.max(0, at) } catch { /* not seekable yet */ }
+      try { f.el.currentTime = Math.max(0, at); f.el.playbackRate = cueRate } catch { /* not seekable yet */ }
       playing = id
       fileEl = f.el
       fileGain = f.gain
@@ -367,7 +373,7 @@ const startCue = (id: SongId, fadeIn: number): void => {
       return
     }
   }
-  startSong(id, a.ctx.currentTime + first * spb - at, fade, false, first)
+  startSong(id, a.ctx.currentTime + (first * spb - at) / cueRate, fade, false, first)
 }
 
 /**

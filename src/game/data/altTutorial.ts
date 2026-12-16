@@ -50,6 +50,22 @@ export const ALT_ROOMS: ReadonlyArray<{ i: number; j: number; r: number }> = [
  */
 export const ALT_RIVER = { j: 71, half: 1, bridge: 11, bank: { j0: 73, j1: 77, i0: 8, i1: 42 } } as const
 /**
+ * The river's banks, column by column (owner, 2026-12-15: it was a ruled band "insanely perfectly laid out"): `south` +1 is a bay
+ * (a row more of water into the bank), -1 a spit (the bank's ground runs out over the river's south row), 0 the plain edge; `north`
+ * 1 is a row more of water into the rock. A fixed wander of two waves (a hand-laid level: the same river every time). Straight from
+ * the column west of the bridge to the ledge's cliff (the bridge, the way under the ledge), and the north edge only west of that; the
+ * spits only along the open bank (`ALT_RIVER.bank`), where there is ground for them to run out from.
+ */
+export const altRiverBanks = (i: number): { north: number; south: number } => {
+  const R = ALT_RIVER
+  if (i >= R.bridge - 2 && i <= ALT_LEDGE.cliff.i) return { north: 0, south: 0 }
+  const w = Math.sin(i * 0.61 + 0.4) + 0.55 * Math.sin(i * 1.37 + 2.1)
+  let south = w > 0.7 ? 1 : w < -0.7 ? -1 : 0
+  if (south < 0 && (i < R.bank.i0 || i > R.bank.i1)) south = 0
+  const n = Math.sin(i * 0.83 + 1.7)
+  return { north: i < R.bridge - 2 && n > 0.35 ? 1 : 0, south }
+}
+/**
  * The way north of the bridge, and the ledge beside it. The way is four cells wide (`road`: its columns, its rows); east of it the
  * ground stands `step` m higher (`top`: the ledge's cells), its west face a cliff (`cliff`: column, rows) but for a ramp at its north
  * end (`ramp`: the rows, three cells across the edge), and its south face a cliff over the water (the row below `top`; the river is a
@@ -90,8 +106,74 @@ export const ALT_VISTAS: ReadonlyArray<{ i: number; j: number; r: number; dx: nu
   // The long road beside the pond: east, to the four with the key.
   { i: 19.5, j: 26.5, r: 4.5, dx: 3, dz: -0.4, zoom: 1.14 },
   // The den's east side: east, over the pond, to the camp.
-  { i: 24, j: 10, r: 4, dx: 3, dz: 0, zoom: 1.12 }
+  { i: 24, j: 10, r: 4, dx: 3, dz: 0, zoom: 1.12 },
+  // The water's edge under the bear's den (`ALT_BEAR`): north, over the river, to her asleep with her cub.
+  { i: 32, j: 74.5, r: 4.5, dx: 0, dz: -4, zoom: 1.45 }
 ]
+/**
+ * The stray rat on the road west from the landing (owner, 2026-12-15): between the dummy and the two goblins, nearer the first
+ * chest, so a player who has just opened it sees it (cells).
+ */
+export const ALT_RAT = { i: 29.3, j: 79.4 } as const
+/**
+ * The skill book (owner, 2026-12-15): on the ledge east of the two archers over the bridge (cells), the reward of the way up there;
+ * it lies like a piece of the treasure map, in the same golden light, and offers the bards' `skill` on Nettle's kind of card.
+ */
+export const ALT_BOOK = { i: 18.7, j: 65.4, skill: 'sharpNote' } as const
+/**
+ * The second skill book (owner, 2026-12-16): hidden north-west of the broken-down caravan on the Chief's floor (`at`: cells from the
+ * wagon's middle, tried in order), the light-bringers' `skill`. Laid like the first, offered on the same card.
+ */
+export const ALT_CAMP_BOOK: { at: ReadonlyArray<readonly [number, number]>; skill: string } = {
+  at: [[-2, -2], [-2, -3], [-3, -2], [-1, -3], [-3, -3], [-1, -2], [-3, -1], [-2, -1], [-4, -2], [-2, -4]],
+  skill: 'mendingLight'
+}
+/**
+ * The boat on the river (owner, 2026-12-15; `sim/riverBoat.ts`): it sets off once the hero is west of `wakeX` (m, past the first
+ * chest), `start` m upstream (east) of him; drifts at `speed` m/s, `slow` when it is more than `ahead` m west of him, `fast` when
+ * more than `behind` m east of him; `half` is half its length (m). Its supplies wash up at `loot` (cells: the bank east of the
+ * bridge's south end): `gold` coins and `potions` health potions.
+ */
+export const ALT_BOAT = {
+  wakeX: 49.5, start: 7, speed: 1.7, slow: 0.45, fast: 4.9, ahead: 6, behind: 4, half: 1.15,
+  loot: { i: 15.6, j: 73.6 }, gold: 14, potions: 1
+} as const
+/**
+ * The camp the Beastcaller left the hero in after the drake's blow (owner, 2026-12-15): a tent south of where he wakes and a fire
+ * south-east of him, for the warmth (cells from the start: each piece's first cell, tried in order until one stands).
+ */
+export const ALT_CAMP: ReadonlyArray<{ kind: 'campTent' | 'fire'; a: number; at: ReadonlyArray<readonly [number, number]> }> = [
+  { kind: 'campTent', a: 0, at: [[-1, 3], [0, 3], [-2, 3]] },
+  { kind: 'fire', a: 0, at: [[3, 2], [3, 3], [4, 2]] }
+]
+/**
+ * The optional bear (owner, 2026-12-16; `sim/bear.ts`). A corridor runs south out of the four-with-the-key's room (`way`: its points,
+ * cells; `half` its half-width), past a dead goblin or two and a dead wolf at its mouth (`corpses`), down to a den on the river's
+ * north bank (`den`: a disc, and `floor`: the ground that runs on down to the water), across the river from the road along the south
+ * bank: a player who walks to the water's edge there sees the she-bear asleep with her cub (`bear`, `cub`), and the view leans over
+ * to her (`ALT_VISTAS`' last). She looks up only for a hero who can walk to her within `walkWake` m (never for one across the water), and while
+ * she sleeps nothing reaches her from afar. Her golden chest stands behind her (`chest`: cells from the den's middle, tried in
+ * order). The cub falls to one blow; killing it while she lives sends her into a rage (`rageS` s, `rage` more damage and speed).
+ */
+export const ALT_BEAR = {
+  way: [[27, 27], [29, 31], [29.5, 41], [30.5, 50], [31.5, 58]] as ReadonlyArray<readonly [number, number]>,
+  half: 1.25,
+  den: { i: 32, j: 63, r: 4.5 },
+  floor: { i0: 28, i1: 36, j0: 64, j1: 68 },
+  bear: { i: 32.4, j: 67.5 },
+  cub: { i: 30.4, j: 67.7 },
+  chest: [[2, -3], [3, -3], [1, -4], [-2, -3], [3, -2], [2, -4]] as ReadonlyArray<readonly [number, number]>,
+  corpses: [
+    { kind: 'goblin', i: 28.3, j: 30.3, a: 0.7 },
+    { kind: 'wolf', i: 29.3, j: 31.6, a: 2.4 },
+    { kind: 'goblin', i: 28.8, j: 33.0, a: -1.2 }
+  ] as ReadonlyArray<{ kind: string; i: number; j: number; a: number }>,
+  walkWake: 16,
+  level: 1,
+  rageS: 12,
+  rage: 0.5
+} as const
+
 /**
  * The four with the key stand in sight of the long road, across a pond. They look up for a hero they see only where he can WALK
  * to them within this far (m): never for one on the far bank, who would have them standing at the water or coming round through
@@ -119,6 +201,14 @@ export const ALT_PACKS: Readonly<Record<number, readonly string[]>> = {
  * were always there (two grown wolves, two pups).
  */
 export const ALT_DOOMED: Readonly<Record<number, number>> = { [ALT_DEN_SECTION]: 3 }
+
+/**
+ * The pack lies this many cells north of the den's middle (owner, 2026-12-16: the drake's strafe came while the hero was still on the
+ * cart's archer, and the wolves fell on him in the middle of that fight). A silver chest stands east of where it lies (`ALT_STASH`:
+ * cells from the pack's spot, tried in order), with a common piece in it: a reason to walk on north into the den.
+ */
+export const ALT_DEN_PACK_UP = 4
+export const ALT_STASH: ReadonlyArray<readonly [number, number]> = [[4, -1], [4, 0], [4, -2], [5, 0], [5, 1], [3, -2], [4, 1]]
 
 /** The ambush's section and its raiders (#218). */
 export const ALT_AMBUSH_KINDS: readonly string[] = ['banditRaider', 'banditRaider', 'banditRaider']

@@ -206,7 +206,6 @@ class Coach {
   /** Lessons brought back for one more use (recall, the "?" button). */
   private recalled = new Set<string>()
   private idleT = 0
-  private noTargetT = 0
   private sig = STALE
   private part: Record<string, number> = {}
   /** The chests the hero had opened at the last step (a new one is a use). */
@@ -351,16 +350,15 @@ class Coach {
     const dummyD = dummy ? Math.hypot(dummy.x - u.x, dummy.z - u.z) : 99
     // First the walk up to it, then — once there — the hit: one at a time.
     const atDummy = !!dummy && dummyD < DUMMY_NEAR
-    const aimAt = foe ?? (atDummy ? dummy! : undefined)
+    // The click is taught on the dummy alone (owner, 2026-12-15: a mouse over a boss said "click him", but the hero strikes whoever
+    // is in reach by himself; the dummy never wakes, so it is the one thing that has to be picked).
+    const aimAt = !foe && atDummy ? dummy! : undefined
     const moving = Math.hypot(u.vx, u.vz) > 0.4
     this.idleT = moving || foe ? 0 : this.idleT + dt
     const hasTarget = h.order.kind === 'attack' && !!sim.live(h.order.targetId)
-    this.noTargetT = foe && !hasTarget ? this.noTargetT + dt : 0
-    // Stuck: standing with nothing to fight for a long while, or facing an
-    // enemy without ever locking it.
+    // Stuck: standing with nothing to fight for a long while.
     // (A returning player standing about gets the nudges instead: `coach/nudge.ts`.)
     if (this.idleT > 16 && this.learned('move') && host.setup.kind !== 'town' && !isVeteran()) { this.recalled.add('move'); this.idleT = 0 }
-    if (this.noTargetT > 7 && this.learned('target')) { this.recalled.add('target'); this.noTargetT = 0 }
 
     const want: LessonId[] = []
     const ready = (slot: number): boolean => (h.cd[slot] ?? 1) <= 0 && !!h.skills[slot] && u.mana >= (SKILL_BY_ID[h.skills[slot]!]?.mana ?? 0)
@@ -530,7 +528,6 @@ class Coach {
     this.flashes = {}
     this.recalled.clear()
     this.idleT = 0
-    this.noTargetT = 0
     this.sig = STALE
     this.part = {}
     this.chestSim = null

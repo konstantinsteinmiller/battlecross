@@ -20,6 +20,7 @@ export const JOINTS: Joint[] = [
   { box: 'chariotBody@arenaWaveProps.ts', part: 'chariotBody@arenaWaveProps.ts', rule: 'through', partSize: '190x12x12', why: 'the axle runs through the cart side boards to the wheels' },
   // ── Set pieces and scenery ──
   { box: 'cart@setPieces.ts', part: 'cart@setPieces.ts', rule: 'deep', boxSize: '102x10x132', why: 'the ore heaped on an ore cart sits down in its rim (deeper is inside the cart)' },
+  { box: 'wagon@setPieces.ts', part: 'arrow@setPieces.ts', rule: 'deep', why: 'the intro film\'s arrows are stuck a few centimetres into the broken-down wagon\'s boards' },
   { box: 'mill@setPieces.ts', part: 'mill@setPieces.ts', rule: 'deep', boxSize: '430x22x430', why: 'the mill\'s tower and its foot ring stand in the cobbled yard' },
   { box: 'Object.wheatClump@terrain.ts', part: 'Object.wheatClump@terrain.ts', rule: 'through', why: 'a wheat clump is two crossed cards' },
   { box: 'buildChest@terrain.ts', part: 'buildChest@terrain.ts', rule: 'deep', boxSize: '94x12x64', why: 'the reward chest\'s gold band round the top of its body' },

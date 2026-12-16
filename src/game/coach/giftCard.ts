@@ -14,5 +14,7 @@ export const giftCard = reactive({
   /** The step row that goes out when it is taken ('' none). */
   row: '',
   /** Given whatever it asks (level, attributes): a gift past the trainer's own gates. */
-  whatever: false
+  whatever: false,
+  /** A skill book's card (the first level's), not a teacher's: no teacher, and a way to leave it ("Don't need that"). */
+  book: false
 })

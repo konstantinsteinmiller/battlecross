@@ -71,6 +71,11 @@ export interface TalkOptions {
    * `data/kingCall.ts`): `onEnd` follows its last line.
    */
   only?: string
+  /**
+   * The greeting is heard (as two who know each other: never the first meeting's), then this topic is raised by itself, and the
+   * conversation ends where the list would come again (Mara's thanks after the Goblin King, `data/kingCall.ts`).
+   */
+  then?: string
   /** A topic hands over to a window. */
   onOpen(window: TalkWindow): void
   /** The conversation is over. */

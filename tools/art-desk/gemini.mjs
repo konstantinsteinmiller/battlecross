@@ -354,6 +354,10 @@ export class Gemini {
       }
       await page.locator(menuItem).filter({ hasText: /^\s*Create image\s*$/ }).first().click({ timeout: 3000 })
       await sleep(600)
+      // The tools menu can stay open after the pick (Dec 2026): its transparent backdrop then takes every click meant for the prompt
+      // box. Escape closes the menu and keeps the tool.
+      const backdrop = page.locator('.cdk-overlay-backdrop-showing')
+      for (let i = 0; i < 3 && (await backdrop.count()) > 0; i++) { await page.keyboard.press('Escape').catch(() => {}); await sleep(300) }
       this.log('picked the Create image tool')
       return true
     } catch (e) {

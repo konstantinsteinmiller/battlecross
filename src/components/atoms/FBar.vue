@@ -145,10 +145,7 @@ const phaseMarks = computed(() => (props.marks ?? []).filter(m => m > 0.01 && m 
       span.f-bar__phases(v-else-if="phaseMarks.length" aria-hidden="true")
         i(v-for="m in phaseMarks" :key="m" :style="{ left: `${Math.round(m * 1000) / 10}%` }")
       span.f-bar__flash(ref="flash" aria-hidden="true")
-    //- The painted winged frames end at their gems (the wings in the paintings were cut by the file): the code's own wings go behind them.
-    template(v-if="frameArt && winged")
-      svg.f-bar__orn.f-bar__wing.is-left(:viewBox="WING_BOX" aria-hidden="true" focusable="false" v-html="wing")
-      svg.f-bar__orn.f-bar__wing.is-right(:viewBox="WING_BOX" aria-hidden="true" focusable="false" v-html="wing")
+    //- (A painted winged frame carries its own wings, whole since #287: the slicer had cut them off, and the code's were drawn behind.)
     //- A painted frame, five-sliced: the caps and the middle ornament (crest, crown, stones)
     //- keep their shape, only the plain stretches of rim between them stretch.
     span.f-bar__art(v-if="frameArt" aria-hidden="true" :style="{ '--art': `url(${frameArt})` }")

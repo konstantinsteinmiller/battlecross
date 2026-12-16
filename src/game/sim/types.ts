@@ -222,6 +222,10 @@ export interface Unit {
   rooted?: boolean
   /** On its haunches, 0…1 (a beast's rig: the stray dog by the cage and by the camp fire). */
   sit?: number
+  /** Lying down, 0…1 (a beast's rig: the first level's she-bear and cub asleep in their den, `bear.ts`). */
+  lie?: number
+  /** A body that is only a body (the dead at the bear's corridor): it lies still, no breath; nothing picks it, it never moves. */
+  corpse?: boolean
   /** Looks and shoots over what is merely shut (the cart across the road, a door): only rock and walls stop him (the cart's archer). */
   overDoors?: boolean
   /** Which look of a kind it wears (a mimic: the tier of the chest it hid in). */
@@ -402,9 +406,11 @@ export interface TempWall {
  *  (the reference player's dodge): where it lands and when. */
 export interface Danger {
   tele: Telegraph
-  /** Where it is now (a shadow that follows a unit moves until it locks). */
+  /** Where it is now (a shadow that follows a unit moves until it locks), and which way it points now (a cone or a line that
+   *  follows turns toward its unit from its own start instead). */
   x: number
   z: number
+  a: number
   /** Sim time it lands at, and was raised at; a running number to tell one from another. */
   at: number
   t0: number
@@ -413,12 +419,13 @@ export interface Danger {
 
 /** A warning the view draws on the ground before an attack lands. */
 export interface Telegraph {
-  shape: 'circle' | 'cone' | 'line'
+  /** `frame`: a square with its inside cut out, for a wall that rises (the Bore Mole's cage): the blow is the band, not what it shuts in. */
+  shape: 'circle' | 'cone' | 'line' | 'frame'
   x: number
   z: number
-  /** Radius (circle, cone) or length (line). */
+  /** Radius (circle, cone), length (line), or half the outer width (frame). */
   r: number
-  /** Cone half-angle (radians) or line half-width (metres). */
+  /** Cone half-angle (radians), line half-width (metres), or the band's thickness (frame, metres). */
   w: number
   /** Direction for cones and lines. */
   a: number
@@ -431,7 +438,7 @@ export interface Telegraph {
   wind?: number
   /** A boss's / elite's charged attack (#147): drawn dark red to violet. */
   charged?: boolean
-  /** A shadow that tracks this unit until `lock` seconds in, then stays (a dive's warning). View only. */
+  /** A shadow that tracks this unit until `lock` seconds in, then stays (a dive's warning); a cone or a line turns toward it from its own start instead. View only. */
   follow?: number
   lock?: number
 }
@@ -457,7 +464,8 @@ export type SimEvent =
   | { t: 'death'; unit: number; x: number; z: number; kind: string; rank: Rank; team: Team }
   | { t: 'spawn'; unit: number }
   | { t: 'wall'; cells: number[]; on: boolean; fx: string }
-  | { t: 'loot'; x: number; z: number; gold: number; item: string }
+  /** `chest`: out of this chest (the picture pays a chest's finds out one after another: `zoneMode.ts` `payouts`); `slot`: the picture's own, which of the chest's finds this is (0, 1, …), set as it is paid out. */
+  | { t: 'loot'; x: number; z: number; gold: number; item: string; chest?: number; slot?: number }
   /** A chest changes state: revealed by its door, being opened, open, or left
    *  closed again (the hero was called away). `locked`: it was asked for while
    *  its guard lives or the finale stands. */
@@ -468,7 +476,7 @@ export type SimEvent =
   | { t: 'cageKeyDrop'; x: number; z: number; gate?: boolean; king?: boolean }
   /** Something from a chest that is not gold or gear: a health potion for the
    *  belt, a full belt's potion drunk on the spot, a mana potion for the stock. */
-  | { t: 'pickup'; what: 'potion' | 'heal' | 'mana'; x: number; z: number }
+  | { t: 'pickup'; what: 'potion' | 'heal' | 'mana'; x: number; z: number; chest?: number; slot?: number }
   /** A ladder milestone reached in the colosseum (#117): its mythic, and whether it is new. */
   | { t: 'milestone'; wave: number; item: string; fresh: boolean }
   /** An invaded zone's last demon pylon fell: its chest paid out here (`invasion.ts`). */
@@ -492,6 +500,11 @@ export type SimEvent =
   | { t: 'purse'; x: number; z: number; gold: number }
   /** The cart across the road starts to slide aside, and has slid. */
   | { t: 'cart'; id: 'move' | 'open'; x: number; z: number }
+  /** The first level's river boat sets off down the river, or breaks on the bridge (`riverBoat.ts`). */
+  | { t: 'boat'; id: 'drift' | 'wreck'; x: number; z: number }
+  | { t: 'bear'; id: 'seen' | 'way' | 'wake' | 'rage' | 'down'; x: number; z: number }
+  /** A skill book picked up (the first level's, `herbs.ts`): its card comes up (`ZoneCallbacks.onSkillBook`). */
+  | { t: 'book'; skill: string; x: number; z: number }
   /** The first level's bridge under the archers' ledge (#279, `gorge.ts`): the scene begins, a draw, its line locks, the arrows fly
    *  (`n`: which volley), how the volley ended (he was hit, he rolled, it simply missed), how the archers were let go (he stepped up
    *  through the shadows, climbed the ramp, struck one from below), and both of them down. */
@@ -504,7 +517,7 @@ export type SimEvent =
   /** The first level's chest thief (`thief.ts`): up with the chest, or darting away from the hero. */
   | { t: 'thief'; id: 'grab' | 'dart'; unit: number; x: number; z: number }
   /** The first level's goblin shaman (`shaman.ts`): out of the grass, down on its feet (the hedges are up), beaten (they wither). */
-  | { t: 'dog'; id: 'come' | 'met' | 'lead' | 'sit' | 'camp'; unit: number; x: number; z: number }
+  | { t: 'dog'; id: 'come' | 'met' | 'lead' | 'guide' | 'sit' | 'camp'; unit: number; x: number; z: number }
   | { t: 'shaman'; id: 'leap' | 'land' | 'down'; unit: number; x: number; z: number }
   /** The hatch starts to crack under the hero's feet: the dodge roll is the way out (`dodge` = the way, a unit vector). */
   | { t: 'trapCrack'; x: number; z: number; dx: number; dz: number }

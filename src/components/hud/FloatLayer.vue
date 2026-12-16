@@ -23,6 +23,12 @@
         //- Better than what is worn in its slot: the green arrow (`data/upgrade.ts`).
         span.toast__up(v-if="x.up")
           GameIcon(name="up")
+    //- What came out of a chest: a parchment badge over it, the words and the thing itself.
+    div.reward(v-for="r in rewards" :key="r.id" :class="`reward--${r.icon}`" :ref="el => showReward(el, r)" data-reward)
+      span.reward__text {{ r.text }}
+      span.reward__icon
+        IconCoin(v-if="r.icon === 'coin'")
+        GameIcon(v-else :name="r.icon === 'heal' ? 'heart' : 'flask'")
     //- A find's icon, popping out where it dropped and flying to the bag.
     div.fly(v-for="f in flies" :key="f.id" :ref="el => launch(el, f)")
       ItemIcon(:id="f.item")
@@ -47,13 +53,26 @@ import ItemIcon from '@/components/art/ItemIcon.vue'
 import PlantIcon from '@/components/art/PlantIcon.vue'
 import OreIcon from '@/components/art/OreIcon.vue'
 import GameIcon from '@/components/icons/GameIcon.vue'
+import IconCoin from '@/components/icons/IconCoin.vue'
 import { flyCoins, thunk } from '@/components/game/fx'
 import { ITEM_BY_ID, TIER_COLOR } from '@/game/data/items'
 import { isUpgrade } from '@/game/data/upgrade'
 import { profile } from '@/game/state/profile'
 import { fmt } from '@/utils/format'
+import { readyCries, speakCry } from '@/game/audio/speech'
+import { HIT_CRIES, createCryGate, createCryPicker } from '@/game/audio/hitCry'
 
-const { t, te } = useI18n()
+const { t, te, locale } = useI18n()
+
+/** The hero's cry as a blow lands (#284): one at a time, a breath between, never the same three times running. */
+const pickCry = createCryPicker()
+const cryGate = createCryGate()
+const cry = (hard: boolean): void => {
+  const now = performance.now() / 1000
+  if (!cryGate.open(now)) return
+  const dur = speakCry(pickCry(hard), locale.value)
+  if (dur > 0) cryGate.took(now, dur)
+}
 const host = ref<HTMLElement | null>(null)
 const flash = ref<HTMLElement | null>(null)
 const hurt = ref<HTMLElement | null>(null)
@@ -142,6 +161,44 @@ const launch = (el: unknown, f: Fly): void => {
 const at = { x: 0, y: 0 }
 const timers = new Set<ReturnType<typeof setTimeout>>()
 
+/**
+ * A number or a word over the field lived 820 ms (a critical 1050): "a red -1 flies off within half a second" (owner, 2026-12-14).
+ * 80 % longer now; the pop at the start keeps its own speed (the offsets below are scaled), the hold is what grew.
+ */
+const FLOAT_MS = Math.round(820 * 1.8)
+const FLOAT_CRIT_MS = Math.round(1050 * 1.8)
+/**
+ * A sentence that flies up to the right ("No enemies nearby!", owner 2026-12-15) is read, not glanced at: the numbers' curve is
+ * through its readable part in half a second, so the sentence has a slower one (full strength for about a second).
+ */
+const FLOAT_SAY_MS = 1700
+/** A chest's reward badge stays 2.5 times as long as a number did (owner, 2026-12-14). */
+const REWARD_MS = Math.round(820 * 2.5)
+interface Reward { id: number; text: string; icon: 'coin' | 'potion' | 'mana' | 'heal'; x: number; y: number; slot: number; started: boolean }
+const rewards = ref<Reward[]>([])
+let rewardId = 0
+const showReward = (el: unknown, r: Reward): void => {
+  if (!(el instanceof HTMLElement) || r.started) return
+  r.started = true
+  el.style.left = `${r.x}px`
+  el.style.top = `${r.y}px`
+  // One over the other: the first find lowest.
+  const up = `calc(-50% - ${r.slot} * 2.5em)`
+  const t0 = `translate(-50%, ${up})`
+  const done = (): void => { rewards.value = rewards.value.filter(x => x.id !== r.id) }
+  if (typeof el.animate !== 'function') { const k = setTimeout(() => { timers.delete(k); done() }, REWARD_MS); timers.add(k); return }
+  const a = reduced
+    ? el.animate([{ opacity: 1, transform: t0 }, { opacity: 1, transform: t0, offset: 0.9 }, { opacity: 0, transform: t0 }], { duration: REWARD_MS, fill: 'both' })
+    : el.animate([
+      { opacity: 0, transform: `${t0} translate(0, 18px) scale(0.4)`, offset: 0 },
+      { opacity: 1, transform: `${t0} translate(0, -4px) scale(1.16)`, offset: 0.07 },
+      { opacity: 1, transform: `${t0} scale(1)`, offset: 0.13 },
+      { opacity: 1, transform: `${t0} translate(0, -10px) scale(1)`, offset: 0.86 },
+      { opacity: 0, transform: `${t0} translate(0, -26px) scale(0.92)`, offset: 1 }
+    ], { duration: REWARD_MS, easing: 'ease-out', fill: 'both' })
+  a.onfinish = done
+}
+
 const POOL = 40
 const pool: HTMLElement[] = []
 /** Each element's running animation: cancelled by hand, since `getAnimations()`
@@ -153,7 +210,7 @@ const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced
 
 const SIZE: Record<TextKind, number> = { normal: 1, crit: 1.55, heal: 1.05, mana: 0.9, status: 0.82, hurt: 1.1, gold: 0.95, xp: 0.9 }
 
-const spawn = (x: number, y: number, z: number, text: string, kind: TextKind): void => {
+const spawn = (x: number, y: number, z: number, text: string, kind: TextKind, to?: 'right'): void => {
   const zone = currentZone()
   if (!zone || !zone.project(x, y, z, p)) return
   const el = pool[next]
@@ -165,21 +222,22 @@ const spawn = (x: number, y: number, z: number, text: string, kind: TextKind): v
   el.style.top = `${p.y}px`
   const s = SIZE[kind]
   // The GDD's curve: a pop past full size, a settle, then an arc up and out.
-  const dx = (Math.random() - 0.5) * 46
-  const rise = kind === 'crit' ? 78 : kind === 'status' ? 46 : 60
+  const dx = to === 'right' ? 64 : (Math.random() - 0.5) * 46
+  const rise = to === 'right' ? 70 : kind === 'crit' ? 78 : kind === 'status' ? 46 : 60
   const t0 = `translate(-50%, -50%)`
   running.get(el)?.cancel()
   if (reduced) {
-    running.set(el, el.animate([{ opacity: 1, transform: `${t0} translate(0, -${rise * 0.4}px) scale(${s})` }, { opacity: 0, transform: `${t0} translate(0, -${rise * 0.4}px) scale(${s})` }], { duration: 700, fill: 'both' }))
+    running.set(el, el.animate([{ opacity: 1, transform: `${t0} translate(0, -${rise * 0.4}px) scale(${s})` }, { opacity: 1, transform: `${t0} translate(0, -${rise * 0.4}px) scale(${s})`, offset: 0.7 }, { opacity: 0, transform: `${t0} translate(0, -${rise * 0.4}px) scale(${s})` }], { duration: Math.round(700 * 1.8), fill: 'both' }))
     return
   }
+  // (The pop keeps the speed it had: its two offsets are the old ones over 1.8. It stays readable to 0.84, then goes.)
   running.set(el, el.animate([
     { opacity: 0, transform: `${t0} scale(${s * 0.4})`, offset: 0 },
-    { opacity: 1, transform: `${t0} translate(${dx * 0.15}px, -${rise * 0.18}px) scale(${s * 1.42})`, offset: 0.13 },
-    { opacity: 1, transform: `${t0} translate(${dx * 0.35}px, -${rise * 0.36}px) scale(${s})`, offset: 0.3 },
-    { opacity: 1, transform: `${t0} translate(${dx * 0.8}px, -${rise * 0.86}px) scale(${s})`, offset: 0.74 },
+    { opacity: 1, transform: `${t0} translate(${dx * 0.15}px, -${rise * 0.18}px) scale(${s * 1.42})`, offset: 0.072 },
+    { opacity: 1, transform: `${t0} translate(${dx * 0.35}px, -${rise * 0.36}px) scale(${s})`, offset: 0.167 },
+    { opacity: 1, transform: `${t0} translate(${dx * 0.8}px, -${rise * 0.86}px) scale(${s})`, offset: 0.84 },
     { opacity: 0, transform: `${t0} translate(${dx}px, -${rise}px) scale(${s * 0.86})`, offset: 1 }
-  ], { duration: kind === 'crit' ? 1050 : 820, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)', fill: 'both' }))
+  ], to === 'right' ? { duration: FLOAT_SAY_MS, easing: 'ease-out', fill: 'both' } : { duration: kind === 'crit' ? FLOAT_CRIT_MS : FLOAT_MS, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)', fill: 'both' }))
 }
 
 /** A toast's parameters may themselves be message keys ("item.x.name"). */
@@ -201,6 +259,7 @@ const pulse = (el: HTMLElement | null, strength: number, ms: number, color?: str
 
 let removeTicker: (() => void) | null = null
 onMounted(() => {
+  readyCries([...HIT_CRIES.weak, ...HIT_CRIES.hard], locale.value)
   const h = host.value
   if (h) {
     for (let i = 0; i < POOL; i++) {
@@ -219,7 +278,7 @@ onMounted(() => {
         const sign = e.kind === 'heal' || e.kind === 'mana' || e.kind === 'gold' || e.kind === 'xp' ? '+' : e.kind === 'hurt' ? '-' : ''
         spawn(e.x, e.y, e.z, `${sign}${fmt(n)}${e.kind === 'crit' ? '!' : ''}`, e.kind)
       } else if (e.t === 'word') {
-        spawn(e.x, e.y, e.z, te(e.key) ? t(e.key) : '', e.kind)
+        spawn(e.x, e.y, e.z, te(e.key) ? t(e.key) : '', e.kind, e.to)
       } else if (e.t === 'toast') {
         const id = ++toastId
         const it = e.icon ? ITEM_BY_ID[e.icon] : undefined
@@ -237,6 +296,12 @@ onMounted(() => {
         if (it && e.at && zone && zone.project(e.at.x, e.at.y, e.at.z, at)) {
           flies.value = [...flies.value.slice(-3), { id, item: it.id, x: at.x, y: at.y, started: false }]
         }
+      } else if (e.t === 'reward') {
+        const zone = currentZone()
+        if (zone && zone.project(e.x, e.y, e.z, at)) {
+          const text = e.amount !== undefined ? `+${fmt(Math.max(1, Math.round(e.amount)))}` : e.key && te(e.key) ? t(e.key) : ''
+          rewards.value = [...rewards.value.slice(-5), { id: ++rewardId, text, icon: e.icon, x: at.x, y: at.y, slot: e.slot ?? 0, started: false }]
+        }
       } else if (e.t === 'coins') {
         // Coins found in the world: out of where they lay, over to the coins badge, which takes them with a bump.
         const zone = currentZone()
@@ -249,6 +314,7 @@ onMounted(() => {
         pulse(flash.value, e.strength, 420, e.color)
       } else if (e.t === 'hurt') {
         pulse(hurt.value, 0.25 + e.strength * 0.6, 520)
+        if (e.cry) cry(e.hard ?? false)
       }
     }
     hudEvents.length = 0
@@ -261,6 +327,7 @@ onUnmounted(() => {
   waiting.length = 0
   hud.toastUp = false
   flies.value = []
+  rewards.value = []
   pool.length = 0
 })
 </script>
@@ -282,6 +349,49 @@ onUnmounted(() => {
   background: radial-gradient(ellipse at 50% 50%, transparent 52%, var(--bc-red-lo) 100%)
 .float-layer__low.on
   animation: low-pulse 1s ease-in-out infinite alternate
+// A chest's reward: the objective badge's own parchment (ink on paper, an ink outline, the drop), the thing gained in a disc at its end.
+.reward
+  position: absolute
+  left: 0
+  top: 0
+  display: inline-flex
+  align-items: center
+  gap: 0.35em
+  padding: 0.12em 0.2em 0.12em 0.7em
+  border: var(--bc-ol-thin) solid var(--bc-ink)
+  border-radius: var(--bc-r-pill)
+  background: linear-gradient(180deg, var(--bc-paper-hi) 0, var(--bc-paper-hi) 46%, var(--bc-paper) 46%, var(--bc-paper) 100%)
+  box-shadow: var(--bc-drop)
+  color: var(--bc-paper-ink)
+  font-family: var(--font-ui)
+  font-size: max(12px, calc(clamp(0.8rem, 3.4vmin, 1.15rem) * var(--hud-s, 1)))
+  font-weight: 900
+  line-height: 1
+  white-space: nowrap
+  opacity: 0
+  will-change: transform, opacity
+.reward__icon
+  flex: 0 0 auto
+  display: grid
+  place-items: center
+  width: 1.7em
+  height: 1.7em
+  border: var(--bc-ol-thin) solid var(--bc-ink)
+  border-radius: 50%
+  background: linear-gradient(180deg, var(--bc-gold-hi) 0, var(--bc-gold-hi) 46%, var(--bc-gold) 46%, var(--bc-gold) 100%)
+  color: var(--bc-ink)
+  > :deep(svg), > :deep(img)
+    width: 78%
+    height: 78%
+.reward--potion .reward__icon, .reward--heal .reward__icon
+  background: linear-gradient(180deg, var(--bc-red-hi) 0, var(--bc-red-hi) 46%, var(--bc-red) 46%, var(--bc-red) 100%)
+  color: var(--bc-text)
+.reward--mana .reward__icon
+  background: linear-gradient(180deg, var(--bc-blue-hi) 0, var(--bc-blue-hi) 46%, var(--bc-blue-lo) 46%, var(--bc-blue-lo) 100%)
+  color: var(--bc-text)
+.reward--potion .reward__icon > :deep(svg), .reward--mana .reward__icon > :deep(svg), .reward--heal .reward__icon > :deep(svg)
+  width: 62%
+  height: 62%
 .float-layer__texts :deep(.ft)
   position: absolute
   left: 0

@@ -41,7 +41,7 @@ export const CAMEO_TOWER = 'turret'
 const KINDS: ReadonlySet<string> = new Set([CAMEO_HERO, CAMEO_BEAST, CAMEO_TOWER])
 /** What the player's hero says as the beast leaps away (a hero line: the girl hero has her own take). */
 export const CAMEO_LINE = 'dlg.bark.hero.hunt.1'
-/** What the hunter shouts as he squares up to the beast, in the aether master's own voice ("Fight me, Nightmare!"). */
+/** What the hunter shouts as he squares up to the beast, in the aether master's own voice ("Fight me, Chimera!"). */
 export const CAMEO_SHOUT = 'dlg.bark.sbMasterAether.fight.1'
 
 /** Seconds after the pack of four is down before the scene may start: the kill reads first. */
@@ -77,7 +77,7 @@ export const CAMEO_BREATH = { from: step16(19), to: step16(29) } as const
 /**
  * The script, on the cue's clock (see the table over `introFight` in `audio/songs.ts`):
  *   0.20   the cue's opening blow      the superhero landing (the chimera landed a beat before, turning on him)
- *   0.31   the blow ringing out        his shout ("Fight me, Nightmare!"), in the room before the violin's pickup
+ *   0.31   the blow ringing out        his shout ("Fight me, Chimera!"), in the room before the violin's pickup
  *   1.44   the toms of the build       the chimera roars back
  *   1.90   the summon downbeat         the turret is set down; the chimera rears for its breath
  *   2.23–3.35  the 3+3+2 drive         its breath: a stream of fire, a gust a 16th; the shield closes into it at 2.40

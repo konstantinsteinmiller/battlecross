@@ -1,6 +1,6 @@
 import { coinMulFor } from '../data/difficulty'
 import { maybeMimic } from './mimic'
-import { FIRST_BLADE, FIRST_HAT, ITEM_BY_ID, sellValue, type ZoneId } from '../data/items'
+import { BEAR_RING, FIRST_BLADE, FIRST_HAT, ITEM_BY_ID, sellValue, type ZoneId } from '../data/items'
 import { freeCaptives } from './cages'
 import {
   POTION_BELT_MAX, POTION_HEAL, ZONE_LOOT, finaleGold, manaPotionGold, secretGold, type ChestTable, type ChestTier
@@ -34,7 +34,8 @@ export const CHEST_REACH = 2.15
 /** The prompt offers a chest this near. */
 export const CHEST_NEAR = 3.4
 /** Seconds the lid takes. */
-export const OPEN_TIME = 0.55
+/** (It was 0.55: "a very quick, very hard to read click event", owner 2026-12-14. The lid takes its time now, and the light under it grows.) */
+export const OPEN_TIME = 0.95
 /** A plate is stepped on within this of its centre. */
 export const PLATE_R = 0.62
 /** A side pack only notices a hero who comes this close (or strikes it). */
@@ -90,6 +91,10 @@ export const rollChest = (table: ChestTable, rng: Rng): LootDraw[] => {
 /** Why a chest cannot be opened right now ('' = it can). */
 export const chestLock = (sim: Sim, c: ChestState): '' | 'guard' | 'finale' | 'gone' | 'key' => {
   if (c.state !== 'closed') return 'gone'
+  // The intro film's gold chest (owner, 2026-12-15): there to be seen, the promise of loot to come; nothing to open.
+  if (c.role === 'teaser') return 'gone'
+  // Its people were sold to the Syndicate (#286): an empty cage, nothing to open.
+  if (c.role === 'cage' && sim.camp?.offer === 'sold') return 'gone'
   // The first visit's camp (#156): its cage opens once the boss is down.
   if (c.role === 'cage' && sim.camp && sim.ended !== 'victory') return 'finale'
   // A cage (#100): its key first.
@@ -147,16 +152,16 @@ export const orderOpen = (sim: Sim, id: number): boolean => {
   return true
 }
 
-/** A health potion found at (x, z): into the belt, or drunk on the spot when the belt is full. */
-export const givePotion = (sim: Sim, x: number, z: number): void => {
+/** A health potion found at (x, z): into the belt, or drunk on the spot when the belt is full. `chest`: the chest it came out of. */
+export const givePotion = (sim: Sim, x: number, z: number, chest?: number): void => {
   const h = sim.hero
   if (h.potions < POTION_BELT_MAX) {
     h.potions++
     h.potionsMax = Math.max(h.potionsMax, h.potions)
-    sim.emit({ t: 'pickup', what: 'potion', x, z })
+    sim.emit({ t: 'pickup', what: 'potion', x, z, chest })
   } else {
     heal(sim, h.unit, h.unit.s.maxHp * POTION_HEAL)
-    sim.emit({ t: 'pickup', what: 'heal', x, z })
+    sim.emit({ t: 'pickup', what: 'heal', x, z, chest })
   }
 }
 
@@ -224,13 +229,13 @@ export const openChest = (sim: Sim, c: ChestState): void => {
         continue
       }
       h.items.push(id)
-      sim.emit({ t: 'loot', x: at.x, z: at.z, gold: 0, item: id })
+      sim.emit({ t: 'loot', x: at.x, z: at.z, gold: 0, item: id, chest: c.id })
     } else if (d.kind === 'potion') {
-      givePotion(sim, at.x, at.z)
+      givePotion(sim, at.x, at.z, c.id)
     } else if (h.manaPotions < h.manaPotionsMax) {
       // Into the stock: his to drink when he chooses, this visit or a later one.
       h.manaPotions++
-      sim.emit({ t: 'pickup', what: 'mana', x: at.x, z: at.z })
+      sim.emit({ t: 'pickup', what: 'mana', x: at.x, z: at.z, chest: c.id })
     } else {
       // No room for it: a little gold instead, like a second copy of an item.
       gold += manaPotionGold(sim.level)
@@ -239,7 +244,7 @@ export const openChest = (sim: Sim, c: ChestState): void => {
   if (gold > 0) {
     gold = Math.round(gold * coinMulFor(sim.difficulty))
     h.gold += gold
-    sim.emit({ t: 'loot', x: at.x, z: at.z, gold, item: '' })
+    sim.emit({ t: 'loot', x: at.x, z: at.z, gold, item: '', chest: c.id })
   }
 }
 
@@ -323,7 +328,7 @@ export const populateFeatures = (sim: Sim, plan: ZonePlan, zone: ZoneId, opened:
   sim.withStream(mulberry32((sim.seed ^ SIDE_SALT) >>> 0), () => plan.optionalPacks.forEach((p, n) => {
     const id = SIDE_GROUP + n
     // A branch boss wakes like a boss (its sting, its plate) but decides nothing.
-    const group: GroupState = { id, x: p.x, z: p.z, members: [], awake: false, cleared: false, finale: false, boss: p.boss ?? '', optional: true, champion: p.champion, ...(p.post ? { post: true } : {}), ...(p.gorge ? { gorge: true } : {}) }
+    const group: GroupState = { id, x: p.x, z: p.z, members: [], awake: false, cleared: false, finale: false, boss: p.boss ?? '', optional: true, champion: p.champion, ...(p.post ? { post: true } : {}), ...(p.gorge ? { gorge: true } : {}), ...(p.walkWake !== undefined ? { walkWake: p.walkWake } : {}) }
     sim.sideGroups.push(group)
     p.kinds.forEach((kind, k) => {
       const a = (k / Math.max(1, p.kinds.length)) * Math.PI * 2
@@ -392,6 +397,14 @@ export const populateFeatures = (sim: Sim, plan: ZonePlan, zone: ZoneId, opened:
     } else if (c.role === 'den' && !sim.owned.has(FIRST_HAT)) {
       // The den's golden chest (owner, 2026-12-12): a mage's hat that goes on at once (`zoneMode`), and its purse.
       draws = [{ kind: 'item', gold: 0, u: 0, item: FIRST_HAT }, ...rollChest(loot.tables[c.tier], rng).filter(d => d.kind === 'gold')]
+    } else if (c.role === 'bear') {
+      // The sleeping bear's golden chest (owner, 2026-12-16): its ring, once; its purse.
+      draws = [...(sim.owned.has(BEAR_RING) ? [] : [{ kind: 'item' as const, gold: 0, u: 0, item: BEAR_RING }]), ...rollChest(loot.tables[c.tier], rng).filter(d => d.kind === 'gold')]
+    } else if (c.role === 'stash') {
+      // The den's silver chest (owner, 2026-12-16): a common piece of the place's chests the hero has not got yet, and a purse.
+      const common = sim.dropTable.chest.filter(id => ITEM_BY_ID[id]?.tier === 1 && !sim.owned.has(id))
+      const pick = common.length ? common[Math.floor(rng() * common.length)]! : ''
+      draws = [...(pick ? [{ kind: 'item' as const, gold: 0, u: 0, item: pick }] : []), ...rollChest(loot.tables[c.tier], rng).filter(d => d.kind === 'gold')]
     } else draws = rollChest(loot.tables[c.tier], rng)
     sim.chests.push({
       id: c.id, x: c.x, z: c.z, sx: c.sx, sz: c.sz, tier, role: c.role, state: c.door >= 0 ? 'hidden' : 'closed',

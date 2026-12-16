@@ -31,6 +31,7 @@ import { revealed, speakSeconds } from '@/game/dialog/pacing'
 import SpeechBubble from '@/components/dialog/SpeechBubble.vue'
 import { speakLine, speaking, stopSpeech } from '@/game/audio/speech'
 import { CAMEO_BARK_LOOK } from '@/game/coach/cameo'
+import { underHud } from '@/game/state/underHud'
 
 const { t, locale } = useI18n()
 const line = shallowRef<{ unit: number; key: string; t: number; dur: number; look?: { paper: string; band: string; emotion: string } } | null>(null)
@@ -39,7 +40,16 @@ const text = computed(() => (line.value ? t(line.value.key) : ''))
 
 const LIFT = 0.6
 const TAIL_GAP = 12
+/**
+ * On the Undercroft's train (owner, 2026-12-15: "the player doesn't see the cart and the hero anymore and doesn't know when to
+ * jump") a shout is not set over its speaker's head: the riders sit in a row along the rails, so a bubble over the one behind lay
+ * right on the hero's cart, and one over the hero on the rails ahead of him. It stands beside the cart instead (half a cart's
+ * width off the speaker, in metres), on the side with room for it.
+ */
+const RIDE_SIDE_M = 0.85
+const RIDE_TAIL_IN = 20
 const p = { x: 0, y: 0 }
+const side = { x: 0, y: 0 }
 let remove: (() => void) | null = null
 
 onMounted(() => {
@@ -78,8 +88,17 @@ onMounted(() => {
     const on = zone.project(u.x, u.h + LIFT + (u.boss?.alt ?? 0), u.z, p)
     const w = el.offsetWidth
     const h = el.offsetHeight
-    el.style.transform = on ? `translate3d(${Math.round(p.x - w / 2)}px, ${Math.round(p.y - h - TAIL_GAP)}px, 0)` : 'translate3d(-999px, -999px, 0)'
-    el.style.setProperty('--tail-x', `${Math.round(w / 2)}px`)
+    if (on && underHud.active && underHud.aboard && zone.project(u.x - RIDE_SIDE_M, u.h + LIFT, u.z, side)) {
+      // Left of the cart when it fits on the screen, right of it otherwise; level with the speaker, the tail at the near corner.
+      const off = Math.max(30, p.x - side.x)
+      const left = p.x - off - w >= 6
+      const x = left ? p.x - off - w : Math.min(window.innerWidth - w - 6, p.x + off)
+      el.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(Math.max(6, Math.min(window.innerHeight - h - 6, p.y - h / 2)))}px, 0)`
+      el.style.setProperty('--tail-x', `${left ? Math.round(w - RIDE_TAIL_IN) : RIDE_TAIL_IN}px`)
+    } else {
+      el.style.transform = on ? `translate3d(${Math.round(p.x - w / 2)}px, ${Math.round(p.y - h - TAIL_GAP)}px, 0)` : 'translate3d(-999px, -999px, 0)'
+      el.style.setProperty('--tail-x', `${Math.round(w / 2)}px`)
+    }
     el.style.opacity = String(Math.max(0, Math.min(1, (now.dur - now.t) / 0.35, now.t / 0.15)))
   })
 })

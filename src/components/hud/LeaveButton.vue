@@ -2,7 +2,7 @@
   div.leave(v-if="hud.canLeave && !flow.modal && !flow.talk")
     FButton.leave__btn(
       data-coach="leave"
-      :label="t('level.leave')"
+      :label="t(hud.leaveKey)"
       type="warning"
       size="lg"
       :emphasis="hud.device === 'touch' ? 0.8 : 1"
@@ -12,7 +12,7 @@
     )
       //- "[L] Leave": the key inside the button, before its word (owner, 2026-12-05: it hung outside, left of the button).
       KeyCap.leave__key(v-if="hud.device === 'mouse'" :code="leaveCode")
-      | {{ t('level.leave') }}
+      | {{ t(hud.leaveKey) }}
     //- What this place still holds: a chest and a number, no words. Tapped, it
     //- shows the way to the nearest one (roadmap #79).
     button.leave__left(
@@ -68,6 +68,17 @@ const find = (): void => { input.findChestQueued = true }
   animation: leave-in 320ms var(--bc-ease-pop, cubic-bezier(0.2, 1.4, 0.4, 1)) both
 .leave__btn
   filter: drop-shadow(0 0.25rem 0 rgba(var(--bc-ink-rgb), 0.35))
+// A phone has no room for a long word on one line ("Accompany teachers", "Lehrer begleiten"): it may take two, and the button never
+// pushes the pause row off the screen.
+@media (max-width: 520px)
+  .leave
+    white-space: normal
+  .leave__btn
+    max-width: calc(100vw - 6.5rem)
+  .leave__btn :deep(.f-button__text)
+    white-space: normal
+    text-align: center
+    line-height: 1.05
 // Ink lettering and arrow on the gold (white has no contrast on it): no light outline, a soft light lip instead.
 .leave__btn :deep(.f-button__text)
   color: var(--bc-ink)

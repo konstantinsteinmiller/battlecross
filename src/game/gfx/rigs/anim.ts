@@ -90,6 +90,21 @@ const turn = (from: number, to: number, k: number): number => {
   return from + d * k
 }
 
+/**
+ * A boss turns its body where it means to strike, and is seen doing it (owner, 2026-12-15: it "turns right on activation, making
+ * unrealistic teleport and not giving the player a chance to react"; every body followed its facing within a tenth of a second).
+ * It turns at `BOSS_TURN` rad/s, and faster only where the blow would otherwise land before it has come round: the turn is done
+ * by `BOSS_TURN_BY` of the way to the blow.
+ */
+export const BOSS_TURN = 5.2
+export const BOSS_TURN_BY = 0.55
+export const bossTurn = (from: number, to: number, dt: number, t: number, hitAt: number): number => {
+  const d = angleDiff(to, from)
+  const left = hitAt > 0 ? Math.max(0.05, hitAt * BOSS_TURN_BY - t) : Infinity
+  const rate = Math.max(BOSS_TURN, Math.abs(d) / left)
+  return from + Math.sign(d) * Math.min(Math.abs(d), rate * dt)
+}
+
 /** A damped spring on one value: `s[i]` is the value, `s[i + 1]` its speed. */
 const spring = (s: Float32Array, i: number, target: number, stiff: number, damp: number, dt: number): number => {
   const h = Math.min(dt, 1 / 30)
@@ -357,7 +372,8 @@ const humanoid = (v: RigView, u: Unit, time: number, dt: number, speed: number):
   }
 
   // A hit rocks the body away from whoever dealt it, on a spring.
-  if (u.flinch > v.lastFlinch + 0.3) v.sec[S_HURT + 1] = v.sec[S_HURT + 1]! + 9
+  // (How far: `v.kick`, set per blow for the hero by how hard it was, #284; 1 for everyone else.)
+  if (u.flinch > v.lastFlinch + 0.3) v.sec[S_HURT + 1] = v.sec[S_HURT + 1]! + 9 * v.kick
   v.lastFlinch = u.flinch
   const h = spring(v.sec, S_HURT, 0, 150, 13, dt)
   let hurtPitch = 0
@@ -591,6 +607,9 @@ const beat = (b: Beats, coiled: number, struck: number): number => (coiled * b.c
 /** A beast sitting (`Unit.sit`): the body's pitch (rad, the chest up), how far its middle sinks and shifts back (rig units), the
  *  head's counter-tilt and the hind legs' fold (rad, forward along the ground). */
 const BEAST_SIT = { pitch: -0.5, drop: -0.11, back: -0.03, head: 0.4, hind: -0.85 } as const
+/** A beast lying down (`Unit.lie`): the body's pitch and drop (rig units), the head's tilt down onto the paws, the forelegs out in
+ *  front along the ground, the hind legs tucked under (asleep) or thrown out behind (`sprawl`: a dead one), its roll on its side. */
+const BEAST_LIE = { pitch: 0.06, drop: -0.22, head: 0.38, fore: -1.38, hind: -1.3, sprawl: 1.25, roll: 0.32 } as const
 
 const beast = (v: RigView, u: Unit, time: number, speed: number): void => {
   const r = v.rig
@@ -667,20 +686,36 @@ const beast = (v: RigView, u: Unit, time: number, speed: number): void => {
     fl = lerp(fl, -BEAST_SIT.pitch, sit)
     bl = lerp(bl, BEAST_SIT.hind, sit)
   }
+  // Lying down (the den's she-bear and cub asleep, a dead wolf): the belly on the ground, the forelegs out in front, the head down on
+  // them; asleep it breathes slowly, a dead one lies still with its hind legs thrown out behind it.
+  const lie = !b.on && !walking ? inOut(clamp01(u.lie ?? 0)) : 0
+  const dead = !!u.corpse
+  if (lie > 0.001) {
+    const breath = dead ? 0 : Math.sin(time * 1.4 + v.phase) * 0.014
+    bodyX = lerp(bodyX, BEAST_LIE.pitch, lie)
+    bodyY = lerp(bodyY, BEAST_LIE.drop + breath, lie)
+    bodyZ = lerp(bodyZ, 0, lie)
+    headX = lerp(headX, BEAST_LIE.head + (dead ? 0.1 : breath * 2), lie)
+    fl = lerp(fl, BEAST_LIE.fore, lie)
+    bl = lerp(bl, dead ? BEAST_LIE.sprawl : BEAST_LIE.hind, lie)
+  }
+  const still = lie > 0.5
   const headZ = v.dazed > 0.01 ? Math.sin(time * 4.2 + v.phase) * 0.35 * v.dazed : 0
   // Walking: diagonal pairs. Striking: the front pair reaches, the back pair drives.
   pose(r, 'legFL', fl, 0, 0)
-  pose(r, 'legFR', b.on || sit > 0.001 ? fl : -fl, 0, 0)
-  pose(r, 'legBL', b.on || sit > 0.001 ? bl : -fl, 0, 0)
-  pose(r, 'legBR', b.on || sit > 0.001 ? bl : fl, 0, 0)
+  const paired = b.on || sit > 0.001 || lie > 0.001
+  pose(r, 'legFR', paired ? fl : -fl, 0, 0)
+  pose(r, 'legBL', paired ? bl : -fl, 0, 0)
+  pose(r, 'legBR', paired ? bl : fl, 0, 0)
   pose(r, 'body', bodyX, 0, 0)
   nudge(r, 'body', 0, bodyY, bodyZ)
   pose(r, 'head', headX, 0, headZ)
   // The jaw (where a rig has one): wide on the coil of a bite and snapped shut on it,
   // held open through a breath or a roar, at rest just parted.
-  const jaw = breathing ? beat(b, 0.35, 0.62) : roar || slam ? beat(b, 0.55, 0.3) : b.on ? beat(b, 0.6, 0.02) : 0.05 + Math.sin(time * 1.1 + v.phase) * 0.025
+  const jaw = breathing ? beat(b, 0.35, 0.62) : roar || slam ? beat(b, 0.55, 0.3) : b.on ? beat(b, 0.6, 0.02) : still ? (dead ? 0.12 : 0.02) : 0.05 + Math.sin(time * 1.1 + v.phase) * 0.025
   pose(r, 'jaw', jaw, 0, 0)
   if (lash) pose(r, 'tail', beat(b, -0.75, 1.35), beat(b, 0.7, -0.5), 0)
+  else if (still) pose(r, 'tail', 0.15, dead ? 0.5 : 0.25, 0)
   else pose(r, 'tail', -0.3 + Math.sin(time * 5) * 0.1 - beat(b, 0.5, -0.3), Math.sin(time * 6 + v.phase) * 0.5 * (1 - b.hold), 0)
   // The dragon shares these bones for its neck, wings and second tail.
   pose(r, 'neck', -headX * 0.5 + Math.sin(time * 1.4) * 0.05 + (breathing ? beat(b, -0.4, 0.3) : 0), Math.sin(time * 0.9) * 0.08, 0)
@@ -702,7 +737,7 @@ const beast = (v: RigView, u: Unit, time: number, speed: number): void => {
     v.leapK = k * k * (3 - 2 * k)
   }
   v.pitch = 0
-  v.roll = v.dazed > 0.01 ? Math.sin(time * 4.2) * 0.08 * v.dazed : 0
+  v.roll = v.dazed > 0.01 ? Math.sin(time * 4.2) * 0.08 * v.dazed : dead ? BEAST_LIE.roll * lie : 0
   v.trail = b.on && !roar && !breathing && b.hit > 0 && b.out < 0.25 ? 1 - b.out * 4 : 0
   v.trailOff = 0
   v.trailHeavy = big || u.s.atkHeavy
@@ -1215,7 +1250,8 @@ export const animate = (v: RigView, u: Unit, x: number, z: number, time: number,
 
   // Heading, and how fast along it he is going (capes and hair trail by it).
   const yaw0 = v.yaw
-  v.yaw = turn(v.yaw, u.facing, held ? 0 : Math.min(1, dt * 16))
+  if (u.rank === 'boss' && u.alive && !held) v.yaw = bossTurn(v.yaw, u.facing, dt, u.action && !u.action.done ? u.action.t : 0, u.action && !u.action.done ? u.action.hitAt : 0)
+  else v.yaw = turn(v.yaw, u.facing, held ? 0 : Math.min(1, dt * 16))
   let dy = v.yaw - yaw0
   if (dy > Math.PI) dy -= TAU
   else if (dy < -Math.PI) dy += TAU

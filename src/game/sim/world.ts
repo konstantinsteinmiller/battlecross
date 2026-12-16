@@ -21,6 +21,9 @@ import type { DescentState } from './descent'
 import type { ChaseState } from './chase'
 import type { GateState } from './gate'
 import type { CartState, PurseState } from './corridor'
+import type { BoatState } from './riverBoat'
+import type { BearState } from './bear'
+import type { BookState } from './herbs'
 import type { GorgeState } from './gorge'
 import type { GraceState } from './grace'
 import type { FallenState } from './fallen'
@@ -358,6 +361,12 @@ export class Sim {
   /** The stretched first level's road after the ambush: the purse lying on it and the cart across it (`corridor.ts`). */
   purses: PurseState[] = []
   cart: CartState | null = null
+  /** The skill books lying in the place (the first level's two, `herbs.ts`). */
+  books: BookState[] = []
+  /** The boat on the first level's river (`riverBoat.ts`). */
+  boat: BoatState | null = null
+  /** The first level's optional bear (`bear.ts`). */
+  bear: BearState | null = null
   /** The first level's bridge under the archers' ledge (#279, `gorge.ts`). */
   gorge: GorgeState | null = null
   /** The guard with the sword in him on the way on out of the first fight's room (`fallen.ts` `stepGutted`): his unit, the sim
@@ -500,17 +509,18 @@ export class Sim {
     if (e.t === 'tele') {
       // Those that have landed go; this one stays until it lands.
       if (this.dangers.length > 24 || (this.dangers.length && this.dangers[0]!.at < this.time)) this.dangers = this.dangers.filter(d => d.at >= this.time)
-      this.dangers.push({ tele: e.tele, x: e.tele.x, z: e.tele.z, at: this.time + e.tele.dur, t0: this.time, n: ++this.dangerN })
+      this.dangers.push({ tele: e.tele, x: e.tele.x, z: e.tele.z, a: e.tele.a, at: this.time + e.tele.dur, t0: this.time, n: ++this.dangerN })
     }
   }
 
-  /** A shadow that follows its unit does so until it locks. */
+  /** A shadow that follows its unit does so until it locks; a cone or a line turns toward it from where it starts. */
   stepDangers(): void {
     for (const d of this.dangers) {
       const f = d.tele.follow
       if (!f || this.time - d.t0 >= (d.tele.lock ?? 0)) continue
       const u = this.byId.get(f)
-      if (u && u.alive) { d.x = u.x; d.z = u.z }
+      if (!u || !u.alive) continue
+      if (d.tele.shape === 'circle') { d.x = u.x; d.z = u.z } else d.a = Math.atan2(u.x - d.x, u.z - d.z)
     }
   }
 

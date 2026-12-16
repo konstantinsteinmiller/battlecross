@@ -182,6 +182,30 @@ layout.
   - Stretch the Peak and the Fortress by hand in their own layouts, if their
     playtests still read short.
 
+### The first level's bear, den and dog (owner notes of 2026-12-16)
+
+Defaults taken while building them; overrule any.
+
+- **The bear's strength.** "Mother Bear", an elite at level 2 (one over the level), 12 blows of the hero's to fall, a slam that
+  knocks down and a charge. Her cub falls to one blow; killed while she lives, she rages 12 s (+50 % damage, +30 % speed).
+  - **In effect:** as above. Watch `bear-down` / `bear-fight` on the next playtest; under half: fewer blows (9 or 10).
+- **Her name.** "Mother Bear" (the cub: "Bear Cub"), in all 39 languages. Her ring: "Den Mother's Ring", uncommon, +3 Intelligence.
+- **Her ring's art.** Painted (2026-12-16): a bronze band with an amber stone in a claw setting. A thin green crescent on its left rim is
+  Gemini's; it reads as a highlight at bag size. Say if it should be re-rolled.
+- **The dog.** It leads from the moment it meets the hero (after a one-second sit in front of him): to the bridge, then the cart,
+  the palisade and the cage. It still keeps to his heel while a foe is awake beside him.
+- **The silver chest east of the wolves.** An iron chest (the game's silver-trimmed one) with one common piece the hero does not
+  own and a little gold.
+- **The intro's fight.** The second fireball now always knocks the hero out, even mid-roll (a roll used to turn it aside and
+  leave him standing through the film).
+- **The rescue, 6 s (owner: "shorten the rescue scene to about 6 seconds too").** Every beat of the film plays at two thirds
+  of its old second: the two heroes are on the field from their leap to the fade for about 6.1 s (it was 9.2 s), and the whole
+  film after the knock-out is 8.4 s (was 12). The fight's music plays one and a half times as fast (200 BPM in place of 133),
+  so every blow still lands on its drum; the gunslinger's cameo on the plains uses the same piece at its old speed. The
+  wolf drags the hero off and the pack trots after its mistress 1.5 times as fast. "A few hours later…" holds 1.7 s on the
+  black (was 1.9 s). The beast caller's second line ("Be rest assured!") comes 2.9 s after his first, so both are said
+  before the fade in every language. Change: the factor (`FILM_K` in `intro/script.ts`, 2/3).
+
 ## Defaults taken in the playtest pass, overrule any
 
 The full table is in `game-implementation-plan.md` section 6.
@@ -947,7 +971,7 @@ The demo/unlock is built (`app-store-submission.md`, "In-App Purchase") but was 
 - **The place's theme comes back from its top** after the cue (as after the intro), not from the bar it was stopped in.
 - **The chimera fights back (owner's note: "the chimera does nothing while the foreign hero sets up the tower").** On the cue's clock: it roars back at 1.44 s; it rears at 1.93 s and breathes a stream of fire from 2.23 to 3.35 s (a gust every 16th, the boss's own breath held open); his shield closes into the flames at 2.40 s (he slides back a step, the shell flares on the drums' accents at 2.56, 2.79 and 3.13 s); its serpent tail lashes on the 8ths between his blows, at 4.36 s (on the shield, he hops back) and 5.26 s (through it: a green hit-flash, no harm). Fire in the lion's orange, the lash in the serpent's green (the boss's own head colours). Two new quiet sounds, `cameoBreath` and `cameoLash`, trimmed and played at part gain like the other cameo sounds. **Listen to the mix** (`pnpm dev`, a fresh save, the opening fight's pack of four): the breath runs over the turret's hum and the shield's chord; say if it masks them.
 - **Fixed on the way: the scene's poses ran twice as fast as written.** The fight's step ticked the cameo actors' poses as well as the scene's own clock, so the landing's crouch, the turret and shield casts finished early. They now run once, on the music's clock (`staged` units), as the script was cut.
-- **His shout "Fight me, Nightmare!"** at 0.31 s, as he rises from the landing (before the violin's pickup; the hero's own line at 6.85 s is far off). His voice is the aether master's card, cloned in all 8 voiced languages, a teal bubble over him. Like every voiced line it ducks the music by 7 dB while it plays; the beast's answering roar (1.44 s) overlaps the end of the longest takes (de 2.05 s long). **Listen** whether the duck under the cue's build is wanted, or whether the shout should duck less.
+- **His shout "Fight me, Chimera!"** (until 2026-12-14 "Fight me, Nightmare!") at 0.31 s, as he rises from the landing (before the violin's pickup; the hero's own line at 6.85 s is far off). His voice is the aether master's card, cloned in all 8 voiced languages, a teal bubble over him. Like every voiced line it ducks the music by 7 dB while it plays; the beast's answering roar (1.44 s) overlaps the end of the longest takes (de 2.05 s long). **Listen** whether the duck under the cue's build is wanted, or whether the shout should duck less.
 - **The pause between "Fight me" and the name** is now a QA rule (`pause` in `LINE_DELIVERY`, `tools/voice/pause.mjs`): measured at the line's comma from Whisper's word times, 0.12–0.25 s. Shipped takes: en 0.23 s, de 0.23 s, fr 0.21 s, es 0.21 s, ru 0.14 s, ja 0.15 s, pt 0.12 s, zh 0.17 s. With a plain comma the model ran the two together (0.00–0.09 s); en/de/ru read a dash, fr an exclamation, and zh 梦演 for the rare 魇 (read back as 梦口 before; `SAY` in `tools/voice/collect.mjs`). **Listen** in `pnpm voice:review` (search "fight"): the Spanish take was read back as "Pedea" (QA forgives one word in a short line); if it says "Pedea", reject it there and `voice:gen --rejected` re-voices it.
 - **The name in each language** is the language's word for nightmare used as a name (Albtraum, Cauchemar, Pesadilla, Кошмар, 梦魇, vocatives where the language has them: Noční můro, Koszmarze, Košmare, Coșmarule…); Japanese and Korean use the loanword (ナイトメア, 나이트메어), which reads as a name there. Say if he should call it something else.
 - **The core voice list grew to 366** (its limit was 365) for the shout in fr/es/ru/ja/pt/zh, as the cameo's first lines did.
@@ -1398,6 +1422,93 @@ about the same the Chief; they only get there 10–20 s sooner, so the median fe
 
 Don't shorten the first level further to keep players: it only shortens the sessions.
 
+## Owner notes of 2026-12-14, third and fourth batch (the Undercroft's light, carts, badges, chests, borders; the train's view, numbers, boss warnings, the mole's noise, the ram): what was changed, defaults chosen
+
+**The Undercroft is dark from end to end; the hero's circle is 30 % wider.** The rails' room no longer lights up as a whole. A lit brazier throws its own circle (6 m), and so does every lamp.
+
+- **Lamps in the station, the stash and the arena come on one room after the other** as the hero reaches each, never the whole way at once. Past the arena it is dark to the way out. Say if the arena should be lit in full for the fight.
+- **The train carries a lamp**: a second circle 7.5 m up the rails from the hero, so the way ahead is seen while riding.
+
+**Carts, mine carts and wagons have a floor and side boards.** Their beds were boxes cut with so few segments that they read as a diamond from above; they are planked boxes now. The rails' end buffers had the same fault and are a beam on two posts each.
+
+**Barrels on the rails block a hero on foot**, and so do the standing cars; nothing blocks while he rides. He slides round them and never stands inside one.
+
+**Walking to the stash without the train moves the objective on.** The stash is the stash however he got there.
+
+**One objective badge everywhere: the first level's chip** (parchment, a little quieter once it has been read: see 2026-12-15). The Undercroft's dark banners, the siege's banner and the chase's line are gone or follow it.
+
+- **The stash's count is on the chip** ("Open the smugglers' chests. 1/3", the chest icon); "Defeat the Goblin King" shows his portrait; the siege shows a pip per tower.
+- **The siege's hint ("Walk up to a glowing catapult lever…") stays, on paper**, under the chip.
+- **The wagon chase keeps its bar at the bottom** (the bandits' heads and the mule's health need the room); it opens like the chip, with the gold disc and "Fend off the bandits!". Say if the words should move to the top chip as well.
+- **The dimmed chip** was a dark slip with gold words here; the owner turned that down on 2026-12-15 ("not in the usual objective badge design"). It is the same paper chip at 86 % now (see that day).
+
+**Chests.** What comes out is shown on a small parchment badge with its icon ("+283" and a coin, "+1 potion" and a flask), for 2.05 s (two and a half times the old 0.82 s); every chest in the game.
+
+- **Opening takes 0.95 s** with a shaft of light and two rings off the lid, and **the finds come out one after another** (the first 0.3 s after the lid, each further one 0.5 s later), not all in one frame.
+- **"Better than usual" is a find above the place's commonest tier** (the lower of two equally common ones). It gets its own fanfare and light. Say if it should be rarer (two tiers above).
+
+**Borders and props.** The plains, the cave and the forest draw from 10 to 12 border shapes and 7 to 8 decor shapes each (were 3 to 4): mossy boulders, slabs, rubble, twin spires, stumps, capped rocks, five mushroom builds in their own colours, moss patches, oaks, bushes in bloom, fallen logs, ferns.
+
+- **The still bake's allowance per spot went from 15 % to 20 %** over its triangle budget: more kinds of scenery, each culled on its own before the bake. The frame rate in the browser is unchanged (60 to 61 fps at 1280 × 720).
+
+**The train's view.** Drawn back to twice the usual distance (was 1.34 times), looking 4.6 m up the rails: the hero's cart sits at 0.76 of the picture's height, just over the skill bar, and about 13 m of rail are in view ahead of him.
+
+- **The haze moves back with the view.** At twice the distance the whole picture lay in the distance haze (black from the train up); it now starts just past the picture's top edge as on foot, and comes home when the ride ends.
+- **Barrels stand 3 m past each crossover's end** (were further down), so they are in the picture before the points are thrown.
+- **"Barrel ahead!"** (Ser Aldric, all 39 languages, voiced in the eight) is called 15 m before a barrel on the rail being ridden, about 1.4 s at full speed, and only if the rider has not already leaned to a free rail. **It is dropped if it could not be said within 1.8 s** (another line still playing): later the barrel is under the wheels.
+- French says "Attention, tonneau droit devant !" and German "Achtung, Fass voraus!": the two-word forms were read back wrong by the voices. The cap on voiced core lines went from 411 to 412.
+
+**Numbers over heads stay 80 % longer** (1.48 s, a critical hit 1.89 s).
+
+**Boss warnings.** Every boss was put against a hero who never stands still, in a test and in the browser (all 25 bosses): every announced heavy blow lands inside a warning that stood still for at least its last 0.25 s. Two did not, both the Bore Mole's:
+
+- **Its drills** were aimed anew at the hero the moment they left. The red cone now turns with him for 0.4 s and **stands for the last 0.5 s**, and the five drills fly where it stands (measured in the browser: inside the cone's 0.42 rad half angle every time, a running hero 0.34 to 0.68 rad off its middle).
+- **Its stone cage** rose round wherever the hero had got to. It now rises round **the circle that was shown**, and only if he is still inside it. A hero at the circle's edge may end up outside the ring: say if he should be pulled in.
+- **Ordinary swings have no floor warning**, on any boss, as before: they are the wind-up of the arm. Say if the bigger bosses' swings should get one.
+- A warning that was called off (the boss stunned mid-aim) no longer turns after the hero while it fades.
+
+**The Bore Mole's own sounds are 25 % quieter** (all eight: the bore, the burrow, the cage, the drills, the rise, the drill's run, jam and wind-up).
+
+**The ram rolls where its wheels point.** It turns into its way (2.2 rad/s, slower while it turns), rolls to a spot 4 m south of where it will stand and from there straight at its tower; the hero rides at its back whichever way it faces. The towers and the rams stand where they stood: say if the towers should still move in toward the gate.
+
+**About the browser checks.** They were run in a browser of my own on the same graphics card: the shared browser's window was covered and drew at 1.5 frames a second. Before that, key presses from your keyboard reached the shared window during a check (the train was boarded by a real "E").
+
+## Owner notes of 2026-12-14, second batch (the knight's line in the Undercroft, the cage's cries, the hunter's shout): what was changed, defaults chosen
+
+**Ser Aldric in the Undercroft** no longer speaks of a lantern-bearer nobody has met. As they land he says "A sinkhole! I guess we have to find a way out of here somehow. Let's move!" (all 39 languages; re-voiced in the eight voiced ones, German by his ElevenLabs cast voice, the rest by Chatterbox).
+
+- **A full stop before "Let's move!"** (the note had a comma): the voice takes a breath there. Say if the comma should come back.
+- **"Sinkhole" in German is "Ein Erdloch!"** ("Erdfall" is the exact word, but a rare one for a ten-year-old). Other languages use their everyday word for ground that has fallen in, or say that the ground gave way where there is no such word.
+
+**The cage's cries for help on the first level are heard three times, no longer all level long.** They called every 13 s, then every 20 to 25 s, wherever the hero was. Now:
+
+1. the first round as before (the hero's "Is there somebody screaming for help?", the cut to the cage, each of the three teachers once, 5 s apart);
+2. **one** cry once the bridge's two archers are down and the hero is north of the river, 1.5 s after the fight is over ("Help! Anybody!");
+3. **one** cry as he walks in on the four before the closed palisade: they have seen him, or he is within 8 m of their middle ("We were kidnapped!").
+
+- **One cry at each of the two moments**, not a round of three. Say if the palisade should have all three teachers calling, since the cage is close there.
+- **The first round is kept at three cries.** It can be cut to the one the view cuts to.
+- A hero who reaches the palisade before the bridge's cry was made hears only the palisade's. The rule holds for every first visit, not only the stretched level (a level without the bridge has the first round and the palisade's cry).
+
+**The hunter on the plains shouts "Fight me, Chimera!"** (was "Fight me, Nightmare!"), in all 39 languages with each language's own word for the beast, said as a call (Czech "Chiméro", Polish "Chimero", Ukrainian "Химеро"). Re-voiced in the eight voiced languages with the same engines as before, the pause between "Fight me" and the name still measured on every take.
+
+- **Worth a listen: the Russian shout.** Of sixteen takes only one kept the pause in its range, and the checker read its first word back as "Срайзи" for "Сразись" (a shouted word; the two takes it read back cleanly paused 0.4 s and 0.7 s, too long). Say if it sounds wrong and the pause's range is widened for Russian.
+- The German shout is voiced with ElevenLabs' own break tag between "mich" and "Chimäre": both are the same sound, and twelve takes without it ran them into one.
+- The voice collector now lists, last, every line that is about to be voiced from a spoken override (`SAY` in `tools/voice/collect.mjs`): the shout's overrides still said "Nightmare", and the check lets a three-word line pass with one word wrong, so the first French take said "Cauchemar". It was re-voiced.
+
+## Owner notes of 2026-12-14 (the Goblin King's card, the celebration's shields and mugs): what was changed, defaults chosen
+
+**Mara's Goblin King card shows his portrait.** It asked the icon set for a `crown`, which the set does not have, and `GameIcon` draws the question mark for a name it does not know. The card now shows the Goblin King's painted portrait in a gold ring. A test reads every literal glyph name in the templates against the icon set (the pug templates are not type-checked, so nothing had said so); `crown` was the only one.
+
+**The celebration: the crest is a shield on the goblin's own arm.** It was a loose piece set down beside each goblin (0.42 m from his middle, on whichever side his fist's shadow fell, up to 0.48 m above the fist), 0.68 m across on a goblin 0.94 m tall: so it stood off to one side of a goblin facing the camera, and at the top of the cheer it stood in his head. It is now a child of the rig's shield hand, in his fist through every frame and from every side.
+
+- **The shield is smaller**: 0.48 m across (was 0.68 m). At the old size no hold keeps it out of his head: a goblin's raised fist only reaches his ear.
+- **It is raised up and out, its face to the sky**, not straight overhead: the arm in a V, the head tipped away, the shield reaching past the fist to the height of his crown. The pose was searched for the one that clears head and ear and reads from the camera on every side (the emblem is seen at 57 % to 94 % of its full face, whichever way the goblin stands).
+- **A goblin whose shield arm is on the camera's side holds it in front of his own body** at the top of the cheer (two of the eight): his face stays in view. That is where a real shield on that arm is seen from; say if those two should turn or change places.
+- **The crown on the emblem stays upright on the screen** however the arm turns it.
+- **At rest the goblins stand easy with the shield at the hip** (they stood in the boxer's guard, fists up, at their own feast).
+- **The dwarfs' mugs are in their left fists** (the right holds the hammer). They floated in front of the chest and rose and sank on a beat of their own while the arms hung; now the mug goes up when the arms do, at the cheer. Between cheers it is held at the hip: say if they should lift it to drink in between.
+
 ## The owner's build request of 2026-12-13 (#279, #280; round 5's A, B, C and F; the first level's ground plan; the Hollows): what was built (2026-12-14), defaults chosen, change freely
 
 **The first level's ground plan.** The rooms are laid by hand (`data/altTutorial.ts`, `ALT_ROOMS`) and the road no longer runs one line north: from the landing west along a river's open bank (dead guard, dummy, first chest, dying guard, the dog), into the two goblins' room at its west end, north over a plank bridge under an archers' ledge, on to the shaman, north-east to the trapdoor, north up the cart road, into the wolves' den top-left, south-east to the four with the key, north-east through the palisade to the Chief. Every prop and scripted scene of the old level is kept. What is seen before it is reached: the river from the road; the bridge, the ledge and the guard with the sword from the goblins' room; the four with the key across a pond from the cart road; the camp's caravan across a second pond from the den. At five places the view leans toward what lies ahead and pulls back by 10 to 20 % (`ALT_VISTAS`).
@@ -1751,3 +1862,114 @@ Open choices for the owner:
 **The Undercroft's light.** The hall is dark from the first picture; nothing waits for the Bore Mole any more. One pool of daylight (5 m lit in full, soft past it) lies under the hole and holds both the landing spot and the place the mole dives, 4.5 m in front of the group. It is drawn in the world too: a warm pool on the floor, a soft shaft standing in the dust, motes drifting down. Default I chose: the mole's break out of the east wall (10 m from the landing) is in the half dark at the pool's edge, seen as a shape with its dust burst; its hop and its dive are in the light. A wider pool would light most of the hall again.
 
 **The beast caller's lines were voiced; the dev server did not know it.** Checked: all 1658 lines have a recording in German (ElevenLabs) and in English, the core 411 in the six other voiced languages, none failed its listening check, none is stale, and every line key the code speaks is in the manifest. The silence in the dev game came from the dev server: it lists the voice folder once at its start and kept that list, so a server started before `voice:gen` ran played none of the new lines (the owner's had been up since 2026-12-12 20:02; the recordings were made at 22:58). Now every page load reads the folder again and drops the kept list when it has changed: a reload is enough. The Poki build 0.14.4 lists the folder at build time and has the recordings.
+
+## Owner notes of 2026-12-15 (eleven notes): what was built, defaults chosen, change freely
+
+**The click hint stays on the training dummy only.** The hero strikes whoever is in reach by himself, so the mouse glyph over a foe or a boss said something untrue. The dummy never wakes and is the one thing that has to be picked, so it keeps the glyph.
+
+**A boss turns to its blow during the wind-up** instead of snapping round when it starts. The body turns at up to 5.2 rad/s and faces the blow by 55 % of the wind-up, so the turn is part of the warning. Only the drawn body turns: where the blow lands, and when, are as before. Measured on the Goblin King, the Warlord and the Frost Jarl: the largest step in one frame was 0.31 rad.
+
+**The Undercroft's train has a clear view.**
+- While he is in the cart: the skill bar, the roll, both flasks, Help and the speaker are hidden. Pause, the stick (it leans the cart on a touch screen) and the Hop button stay.
+- The objective chip says its piece for 4.5 s, then leaves the picture until the train stops.
+- **The riders' shouts stand beside the cart**, not over the speaker's head. Over a head, a bubble lay on the hero's own cart or on the rails just ahead of him. Kept on the screen in a phone's landscape.
+- **The hop lesson's stop grows the Hop button where it always is** (bottom right), with its line above it. It used to stand in the middle of the picture, over the cart and the barrel.
+- Checked on desktop, a phone in landscape and in portrait: hero, cart and the next obstacle in view the whole ride.
+
+**The dimmed objective chip is the usual paper chip at 86 %.** It is full strength again on hover, and a click no longer leaves a focus ring on it.
+
+**The Bore Mole's cage is shown as a square frame.** It covers the cells that rise (5 × 5 around his cell); the inside is clear.
+- Only the band strikes: he is shut in unhurt in the middle, and the rising stone hits him if he stands on the band.
+- The cage rises only if he stands inside the shown square. Rolled out of it, he is free, as before.
+
+**The siege's end: he walks into the cave by himself.**
+- Once the second tower is down, he walks to the cave mouth. The stick and the keys do nothing, and the coach is hidden.
+- The siege ends when he touches the mouth (2.6 m), at least 1.6 s after the wall falls. A hero who cannot get there goes in anyway after 16 s.
+- **The black card "Ready to defeat the Goblin King?"** comes at that touch. The Wanted sheet stands right of the line, on every screen. The card holds while the Hollows load (3.2 s at least), and a skipped siege gets no card.
+- The Wanted picture was re-cut from its painting at 512 px: the shipped one was 256 px and drawn larger than that on the card.
+- The sharpness probe still calls the card SOFT. The cause is the title's glow and the parchment painting, not the scale. Say if the glow should be thinner there.
+
+**The equipment screen's hero** was raised or sunk by the terrain height of the level that was loaded, so he could slip out of his frame behind the stats. He stands on his plinth again.
+- Checked through the Chrome MCP on desktop, a tablet and a phone, both ways round. Taking the sword or the shield off shows on him.
+- On upright screens a selected item's card still takes the hero's place (as before).
+
+**A skill never used bounces.**
+- A slotted skill that has never once been cast gathers time in places where there is fighting (a level, an encounter, the arena). A town, a film, the train or the siege's ram does not count.
+- After 2 minutes, with a foe within 11 m and the skill ready, its button hops (3 s cycle) until it is used.
+- One button at a time, the first such slot. "Used once" is kept in the save; the 2 minutes are per session.
+
+**"No enemies nearby!"** rises up and to the right of the hero when a skill is pressed with nobody to cast it at, besides the deny sound and the wiggle. It shows at most once every 1.2 s, and is slower than the damage numbers so it can be read.
+
+**Herbs and ore have painted icons in the bag.** Two new icon sheets were painted on the Art Desk, one Gemini generation each: eight herbs; six ores, demonglass and the mythic ichor. The ores came back as one stone shape in eight colours. Say if they should differ more in shape (a nugget, a crystal, a shard).
+
+**After the Goblin King.**
+- The window says "Mara will probably send me to the Whispering Woods next." over its buttons.
+- "Return to Mara in Sunford" is first and lit; "Into the Whispering Woods" is second.
+- Back in Sunford he lands 5.5 m from Mara, she walks up, and speaks her line about his answer to the King. "Where should I go next?" is asked for him, and she names the Woods.
+- Then the existing Woods window ("Into the Whispering Woods" / "Stay in Town"). No gifts this time.
+- **Mara never walked before.** On the first day too, she spoke from where she stood when her 4.6 s ran out (nothing moved a townsperson the scene had called). She walks now, both times.
+
+## Roadmap #281, #282, #284 and #287 (2026-12-15): what was built, defaults chosen, change freely
+
+**#281: the hero's sentence before the dragon.**
+- After the hero pick the screen stays black, and the hero says one sentence in their own voice, the heroine's take for the girl hero. The words are on screen while it plays: "I was a recruit on my first errand, crossing the frozen fields alone… when something huge came at me out of the sky."
+- The film starts when the line ends (about 7 s), with the scene and its music held until then. Skip (or Space) ends only this part, not the film.
+- The film is shot on frozen fields, so the line says "frozen fields" and not the playtester's "woods".
+- All 39 languages have the line. A feminine version exists wherever the grammar needs one ("Rekrutin", "Я была"…).
+
+**#282: no running on the spot after the cage pan.** Every figure's stride is let go the moment the view cuts away. Before, a hero caught mid-step kept the stride while the view was away and ran on the spot for a moment when it came back.
+
+**#284: cries and flinch when a blow lands.**
+- There are three short cries for an ordinary blow ("Ow!", "Ouch!", "Oof!") and three for a hard one ("Aaargh!", "Gaaah!", "Aaaah!"). They are heard, never written.
+- "Agh!" and "Uaaagh!" were dropped in English: the voice model invented words after "Agh!" and turned "Uaaagh" into "Wow". German keeps "Au!", "Aua!", "Agh!".
+- A blow is hard when it is a boss's heavy attack, or more than 10 % of health in one blow.
+- The cry is picked at random, never the same one three times running.
+- Only one cry plays at a time, none is queued, and none starts within 0.5 s of the last one ending. A cry never cuts a spoken line and is dropped while one plays.
+- The chest is thrown back harder the harder the blow (a scratch about half the old throw, a hard blow 1.5×).
+- The voice core list grew by these 14 lines, so its cap went from 412 to 426.
+
+**#287: icons, ornaments, bar frames.**
+- **Item icons.** Every item had a file, but 15 sheets came back from Gemini as the reference neatly redrawn: flat traced shapes, the "drawn icons". These were the smith iron to aetherite sets; the end build silver, mithril, adamant and aetherite; the dex build silver, mithril, adamant and aetherite; and the Dexterity boots and trinkets. They were painted again with four shipped icons attached as the finish to match (a sword, a cuirass, a helm, a greave) and the "flat is the wrong answer" clause. The other sheets were already painted with volume and were kept.
+- **Finished 2026-12-16:** the last four (dex adamant, dex aetherite, the Dexterity boots and trinkets, the rule and crest) were painted
+  with volume like the rest, so no item sheet is left unpainted (`PAINT-STATUS.md`: 175 sliced, 0 outstanding; the 2 stale entries are
+  world-map pieces, not #287). The desk had stopped on a Gemini tools menu that stayed open after "Create image" was picked and covered
+  the prompt box; it now closes it with Escape.
+- **(Before that) Gemini's image limit ran out twice.** In: the ornaments, end-adamant, and the smith iron, silver, gold, mithril, adamant and aetherite sets. Waiting (9): end silver, mithril and aetherite; dex silver, mithril, adamant and aetherite; the Dexterity boots; the rule and crest. Their flat paintings are parked in `art-sheets/painted/stale/`, and the old icons keep shipping until the new ones come, so nothing is missing in the game. Queue them on the Art Desk once the limit resets (they are listed under To paint).
+- **Ornaments.** All six were repainted as gilded metalwork with bevels, engraved grooves and a ruby gem, using the painted boss and champion frames as the finish, so the fittings and the frames are one set. The corner, scroll and rule keep their shape and size, so the CSS that mirrors them is unchanged.
+- **Bar frames, no re-roll needed.** The three paintings were whole and exactly right: 4:1, with the well where the bar expects it. The slicer cut the wings off, because it left out paint near the panel's edge. It now keeps a frame's whole paint, and the three were cut again.
+- **The code wings.** The bar used to draw vector wings behind the painted elite and boss frames to hide the cut. The boss painting has its own gold-feather wings, never seen until now. Those code wings are gone, and the window script no longer trims or fades the ends.
+- **The champion frame.** It was cut with `--stale-ok`: its reference drawing changed after it was painted, but the painting measures exactly right and is the one that already shipped. Say if it should be repainted from the new drawing. No HUD bar uses the champion frame today.
+- Checked in the game (Chrome MCP) on desktop and on a phone in portrait and landscape: the fill sits in the window, the wings are whole, SHARP.
+
+## Ores with their own shapes, the champion frame repainted, #286's questions (2026-12-15)
+
+- **Ores (owner: "the ore icons should differ in shape").** They came back as one stone because the drawing they were painted from was one stone in eight colours. Each now has its own drawing and blurb, which is also what the bag shows until the painting is in: iron, an angular rock with rust specks; silver, two round pebbles; gold, a blobby nugget; mithril, a hexagonal prism; adamant, a cut octahedron; aetherite, three crystal spikes; demonglass, a jagged shard; ichor, a resin drop. The old painting and its eight icons are parked in `art-sheets/painted/stale/`.
+- **The champion frame** was repainted from its current drawing (the old painting is parked); its well sits at 12–88 % across, as the others' do.
+- **#286, the Bandit Chief's offer:** four questions at the end of the sketch in `roadmap.md` (two or three choices, the price, whether the sold teachers come back, and the knight). Answered and built the same day; see below.
+
+## #286 built: the Bandit Chief's offer (2026-12-15)
+
+Built to the owner's answers: two choices, 750 gold, all four sold (the knight too), none of them in Sunford again, the beast caller back in Silverbridge behind his test errand, and the blood mage's first skill free on Nettle's card. Choices I made that the owner may want to change:
+
+- **Which blood mage.** Doctor Sangrel (`trainerBlood`, the blood class's teacher, who otherwise waits in Oakhaven's chapel after Oakhaven falls), not Vesper (Silverbridge's blood master). He gives Sanguine Flask, the class's first skill. Finding the blood class this way also opens Vesper's school in Silverbridge from the start, because the game unlocks a school's master when its class is found.
+- **When he speaks.** The chief is beaten as before (no kneel), and the offer comes before his key drops. The answer is a decision on the field, as Nettle's and the King's are.
+- **The Undercroft on the deal.** It is skipped, and the deal pays its 45 % of a level so a hero who sold the teachers is not a level behind in Sunford. The Undercroft's purse, epic piece and Fireball gift are not paid; the 750 gold stands in for them.
+- **The iron monk** teaches in Silverbridge with no test (only the beast caller holds a grudge, as asked). The Sunford pyromancer and the knight are only gone from Sunford, since their schools are also taught in Silverbridge.
+- **Left as they are:** the siege's ring of Sunford's teachers, the fort rumour about the teachers on the Sunford road, and the afterplay's cages. With the deal they may name teachers this hero never met.
+- **Not built from the sketch:** the Syndicate contract offered on the spot, the knight's "Don't listen to him!", buying the teachers back or rescuing them later, the plains toll rumours. Say if any of them is wanted.
+- **Voice casting:** Sangrel reads with the "deep" native voice in French and Spanish (the thriller narrator), next to the dragons. The core voice list grew from 426 to 438 lines.
+
+## Owner notes of 2026-12-15 (the first level: the dog that leads, the rat, the camp, the river's boat, the skill book): what was built, defaults chosen, change freely
+
+**The skill book on the archers' ledge.**
+- **Default:** "Don't need that" leaves the book gone for good, like a map piece that was picked up. The card names the bard school as found only if the skill is learned.
+- **Alternative:** put the book back on the ground, so a player who changes their mind can walk over it again.
+
+**The boat on the river.**
+- It sets off once the hero walks west past x 49.5 m (just past the first chest), 7 m upstream of him.
+- It keeps beside him: 1.7 m/s near him, up to 4.9 m/s when it falls more than 4 m behind (he walks about 4.4 m/s), and 0.45 m/s when it is more than 6 m ahead.
+- It breaks on the bridge's east side. Its 14 coins and 1 health potion lie on the bank east of the bridge's south end.
+
+**The wolves' cries in the intro.** Each wolf the dragon's fire lands on cries once, 0.4 s apart. In the film that is 3 cries, all from the third fireball.
+
+**"Accompany teachers" on a phone** wraps onto two lines (under 520 px wide), so the button never pushes the pause row off the screen.

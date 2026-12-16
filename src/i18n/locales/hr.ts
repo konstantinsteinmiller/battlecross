@@ -269,7 +269,7 @@ export default {
     potion: 'Napitak zdravlja (preostalo: {n})',
     manaPotion: 'Napitak mane (preostalo: {n})',
     potionStop: 'Popij napitak zdravlja za nastavak',
-    rollStop: 'Izbjegni opasnu zonu!',
+    rollStop: 'Izbjegni opasnu zonu!', noFoes: 'Nema neprijatelja u blizini!',
     rollStopKey: 'Razmaknica',
     bagHintFirst: "Otvori torbu i opremu preko svog portreta!",
     bagHint: 'Otvori torbu i opremu preko svog portreta, baš kao u gradu!',
@@ -320,6 +320,7 @@ export default {
     exitLead: "Svjetlo te odnosi odavde.",
     exitCage: "Učitelji su još zatvoreni u kavezu. Ipak otići?",
     exitLesson: "Tvoja besplatna lekcija još čeka. Ipak otići?",
+    'dealCard': "Kola Sindikata odlaze s kavezom.",
     mentorLead: "{name} te uči {skill}",
     mentorTake: "Uzmi",
     mentorTakeSkill: "Uzmi {skill}",
@@ -331,6 +332,11 @@ export default {
     potion: '+1 napitak',
     manaPotion: '+1 napitak mane',
     leave: 'Odlazak',
+    leaveTeachers: 'Otprati učitelje',
+    leaveTown: 'U grad',
+    bookLead: 'Knjiga vještina škole {school}! Uči vještinu {skill}.',
+    bookLearn: 'Nauči {skill}',
+    bookDecline: 'Ne treba mi',
     chestsLeft: 'Ovdje je još {n} zatvorenih škrinja'
   },
   status: {
@@ -488,7 +494,9 @@ export default {
         pyro: 'Spali sve na dohvat ruke',
         beastcaller: 'Bori se uz svoje zvijeri',
         ironmonk: 'Udaraj golim rukama'
-      }
+      },
+      'grows': "Postaje",
+      'becomes': { 'aegis': "S vremenom: zid svetog svjetla koji uzvraća udarac.", 'pyro': "S vremenom: vatrena oluja koja spaljuje cijele horde.", 'beastcaller': "S vremenom: čopor vukova, jastreb i medvjed.", 'ironmonk': "S vremenom: šake koje udaraju sto puta." }
     }
   },
   celebrate: {
@@ -504,10 +512,10 @@ export default {
   wanted: { title: "Traži se" },
   tricks: { pot: "Kuharov kotao liječi skupinu. Prvo ušutkaj kuhara!", lever: "Poluga! Povuci je da se gromade otkotrljaju na skupinu.", gallery: "Praćkaši na skeli, izvan dosega! Prereži uže na stupu da ih srušiš." },
   under: {
-    'here': "Ovdje je!", place: "Podzemlje", hop: "Skok", hopStop: "Bačva ispred! Preskoči je!", jump: "Skoči", dynamite: "Dinamit na tračnicama! Skoči!", goal: { corridor: "Slijedi tunel i zapali žarišta.", ride: "Uđi u prednji vagon i pritisni Vozi!", cart: "Drži se! Nagni se ulijevo ili udesno da odabereš kolosijek na idućoj skretnici i preskoči bačve i rupe.", stash: "Otvori krijumčarske škrinje ({n}/3).", stashDone: "Skrovište je tvoje. Slijedi tunel dublje.", thieves: "Lopovi! Žele natrag svoje skrovište. Odbij ih!", warden: "Krtica bušilica! Izbjegavaj njezine svrdla, kloni se kamenog kaveza i udari kad izroni.", done: "Izlaz je otvoren." }, ride: "Vozi", toast: { drop: "Pod kaveza popušta: druga zamka!", purse: "Krijumčarska kesa: +{gold} zlata", out: "Tunel izlazi ispod kovačnice u Sunfordu." } },
+    'here': "Ovdje je!", place: "Podzemlje", hop: "Skok", hopStop: "Bačva ispred! Preskoči je!", jump: "Skoči", dynamite: "Dinamit na tračnicama! Skoči!", goal: { corridor: "Slijedi tunel i zapali žarišta.", ride: "Uđi u prednji vagon i pritisni Vozi!", cart: "Drži se! Nagni se ulijevo ili udesno da odabereš kolosijek na idućoj skretnici i preskoči bačve i rupe.", stash: "Otvori krijumčarske škrinje.", rails: "Slijedi tračnice dublje.", stashDone: "Skrovište je tvoje. Slijedi tunel dublje.", thieves: "Lopovi! Žele natrag svoje skrovište. Odbij ih!", warden: "Krtica bušilica! Izbjegavaj njezine svrdla, kloni se kamenog kaveza i udari kad izroni.", done: "Izlaz je otvoren." }, ride: "Vozi", toast: { drop: "Pod kaveza popušta: druga zamka!", purse: "Krijumčarska kesa: +{gold} zlata", out: "Tunel izlazi ispod kovačnice u Sunfordu." } },
   tusker: { hint: "Namami Tuskerov juriš u trulo stupište!", crash: "Strop se ruši na Kralja!", throne: "Prijestolje Goblinskog kralja: ukradeno sjedalo s kola na hrpi ukradenog zlata, okrunjeno lubanjom Tuskerove bake.", throneRuin: "Iverje i novčići: sve što je ostalo od prijestolja Goblinskog kralja." },
   chase: {
-    title: "Razbojnici na cesti!",
+    title: "Razbojnici na cesti!", goal: "Odbij razbojnike!",
     later: "…kasnije",
     mule: "Mazga",
     foes: "Oboreno razbojnika: {n} od {total}",
@@ -518,7 +526,7 @@ export default {
     title: 'Opsada vrata Špilja',
     skipCut: 'Preskoči scenu',
     skip: 'Preskoči opsadu',
-    goal: 'Probij vrata: sruši oba tornja',
+    goal: 'Probij vrata: sruši oba tornja', ready: 'Je li vrijeme da pobijediš kralja goblina?',
     sally: "Držite liniju! Preostalo stražara: {n}",
     breach: 'Vrata su otvorena!',
     towers: '{n} od {total} tornjeva palo',
@@ -548,7 +556,7 @@ export default {
   'kingCall': {
     'lead': "Njegovi pljačkaši stalno napadaju grad. Hoćeš li mu se suprotstaviti?",
     'gift': "Darovi koje ti {who} daje ako kreneš sada:",
-    'stay': "Ostani u gradu"
+    'stay': "Ostani u gradu", 'woods': "Krećeš li sada u Šaptavu šumu?"
   },
   arenaUnlock: {
     'onTitle': "Put je otvoren!",
@@ -556,7 +564,7 @@ export default {
     title: "Dva su puta otvorena!",
     body: "Slijedi priču u šumu ili iskušaj svoju vještinu protiv horda čudovišta u areni.",
     go: 'U Koloseum',
-    woods: 'U Šaptavu šumu'
+    woods: 'U Šaptavu šumu', why: 'Mara će me sada vjerojatno poslati u Šaptavu šumu.', mara: 'Vrati se Mari u Sunford'
   },
 
   goal: {
@@ -3264,6 +3272,7 @@ export default {
       name: 'Zahrđali kratki mač'
     },
     hedgeMagesHat: { name: "Šešir živičarskog čarobnjaka" },
+    denMothersRing: { name: "Prsten majke jazbine" },
     sunfordBlade: {
       name: "Sunfordska oštrica"
     },
@@ -4231,6 +4240,7 @@ export default {
     }
   },
   quest: {
+    'banditChief': { 'title': "Ponuda razbojničkog poglavice", 'free': { 'label': "Oslobodi učitelje." }, 'deal': { 'label': "Prodaj ih Sindikatu za 750 zlatnika." } },
     final: 'Ovaj je izbor trajan.',
     needsRep: '{faction}: ugled {n}',
     gold: '+{n} zlata',
@@ -4835,6 +4845,7 @@ export default {
       }
     },
     smalltalkSunford: {
+      'heroSold': { '1': "Cesta preko ravnice opet je otvorena. Kažu da je netko platio razbojnicima.", '2': "Otvorena za koga, doduše?" },
       weather: {
         '1': 'Večeras kiša. Koljeno me boli cijeli dan.',
         '2': 'Tvoje je koljeno i prošli tjedan tako govorilo.',
@@ -5235,6 +5246,7 @@ export default {
       }
     },
     elderMara: {
+      'helloSold': { '1': "Dakle, cesta preko ravnice opet je otvorena. Kažu da je to tvoje djelo.", '2': "A naši učitelji se ne vraćaju kući. Voljela bih znati zašto." },
       hello: {
         '1': 'Dakle ti si taj s ceste. Dođi, da te pogledam.',
         '1__f': 'Dakle ti si ta s ceste. Dođi, da te pogledam.',
@@ -6354,6 +6366,11 @@ export default {
       }
     },
     quest: {
+      'banditChief': {
+        'ask': { '1': "Čekaj! Ne otvaraj još taj kavez. Možemo se dogovoriti.", '2': "Ta četvorica vrijede Sindikatu više nego nekom selcu.", '3': "Pusti moje ljude da ih odvedu, i 750 zlatnika je tvoje. Nitko ne mora znati." },
+        'free': { 'say': "Zadrži svoje zlato. Daj ključ.", '1': "Dobro! Uzmi ga. Ali tvoje lice neću zaboraviti." },
+        'deal': { 'say': "Dogovoreno. Vodite ih.", '1': "Poglavičini ljudi odvoze kavez, a zlato Sindikata mijenja vlasnika.", '2': "Zadovoljstvo. Sindikat će zapamtiti tvoje ime." }
+      },
       seal: {
         ask: { '1': "Drevni zmaj je mrtav, a raskol zjapi pred tobom.", '2': "Mogao bi ga sad zapečatiti, zauvijek. Zvijeri bi opet zaspale.", '3': "Ili ga možeš ostaviti odškrinutim, pa neka se najhrabriji ogledaju s onim što prođe." },
         seal: { say: "Zapečati ga. Zauvijek.", '1': "Raskol se zatvara kao rana koja zacjeljuje, a nebo utihne." },
@@ -6498,10 +6515,11 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Pljačkaši… na sjever…" } },
       woodsTrader: { hopOn: { 1: "Razbojnici, uskoči!" }, thanks: { 1: "Spasio si mi život, kola i mazgu! Evo, to je sve što imam kod sebe." } },
-      hero: { follow: { 1: "Slijedite me, ako želite osvetu!" }, bags: { 1: "Moram provjeriti torbe. Možda ima nešto bolje za opremiti se." }, cage: { 1: 'Viče li netko upomoć?' }, dog: { 1: "A odakle ti ovdje?" }, herb: { 1: "Od ovoga bi se mogli kuhati napitci, ako nađem učitelja!" }, hunt: { 1: 'Još netko lovi tu zvijer.' }, levelUp: { 1: 'Ojačao sam!' }, king: { 1: "Goblinski kralj mora se negdje ovdje skrivati!" }, gnomes: { 1: "Gnomovi u lancima? Možda neke od njih mogu osloboditi." }, introLeave: { 1: "Ostavi me na miru!" }, introHit: { 1: "Aaargh!" } },
+      'trainerBlood': { 'offer': { '1': "Sindikat ti zahvaljuje. I šalje mene. Moja prva lekcija je tvoja, besplatno." } },
+      hero: { follow: { 1: "Slijedite me, ako želite osvetu!" }, bags: { 1: "Moram provjeriti torbe. Možda ima nešto bolje za opremiti se." }, cage: { 1: 'Viče li netko upomoć?' }, dog: { 1: "A odakle ti ovdje?" }, herb: { 1: "Od ovoga bi se mogli kuhati napitci, ako nađem učitelja!" }, hunt: { 1: 'Još netko lovi tu zvijer.' }, levelUp: { 1: 'Ojačao sam!' }, king: { 1: "Goblinski kralj mora se negdje ovdje skrivati!" }, gnomes: { 1: "Gnomovi u lancima? Možda neke od njih mogu osloboditi." }, introLeave: { 1: "Ostavi me na miru!" }, introHit: { 1: "Aaargh!" }, hurt: { 1: "Au!", 2: "Joj!", 3: "Agh!" }, hurtHard: { 1: "Aaargh!", 2: "Gaaah!", 3: "Uaaa!" }, introPrelude: { 1: "Bio sam tek novak na prvom zadatku, posve sam na zaleđenim poljima… kad se na mene s neba obrušilo nešto golemo.", '1__f': "Bila sam tek novakinja na prvom zadatku, posve sama na zaleđenim poljima… kad se na mene s neba obrušilo nešto golemo." } },
       trainerPyro: { help: { 1: 'Upomoć, ima li koga!' }, clean: { 1: "Ni ogrebotine! Hvalisavče." }, tally: { 1: "Crtice za brojanje. Brojali su karavane." }, crown: { 1: "Kruna! Dakle, razbojnici služe Kralju goblina." } },
       sbMasterIronmonk: { help: { 1: 'Čudovišta! Upomoć!' }, cart: { 1: "Čvrsto se drži!" }, hoard: { 1: "Sve što ukradu završi ovdje dolje." } },
-      sbMasterAether: { fight: { 1: 'Bori se sa mnom, Noćna moro!' } },
+      sbMasterAether: { fight: { 1: 'Bori se sa mnom, Himero!' } },
       sbMasterBeastcaller: { introHelp: { 1: "Ne brini, seljače, pobijedit ću ovo čudovište!" }, introSure: { 1: "Budi siguran!" }, help: { 1: 'Otete su nas!' }, hit: { 1: "Au! Pazi na bačve!" }, trapdoor: { 1: "Zaklopna vrata ispod kola. Dakle, tako su nas uhvatili." } },
       sphinx: {
         intro: { '1': "Odgovori mi, mališa, ili će te zakopati moj pijesak." },
@@ -6577,7 +6595,7 @@ export default {
         },
         road: { '1': 'Pronašao si nas! Demoni su nas uhvatili na cesti za Sunford. Idemo u Bastionski prijelaz: nađi nas u utvrdi.' },
         next: { '1': 'Mara u Sunfordu nagradit će te za naše spašavanje. Kralja goblina također treba zaustaviti. Izbor je tvoj.' },
-        wanted: { 1: "Gle, nagrada na glavu Goblinskog kralja! Tko ga sruši, zadržava njegovo blago." }, under: { 1: "Bez nositelja fenjera ne idemo. Hajde!" }, fear: { 1: "To su izgrebli. Što god to bilo, boje se toga." }, won: { 1: "Sunford je točno iznad nas. Bravo, junače!" },
+        wanted: { 1: "Gle, nagrada na glavu Goblinskog kralja! Tko ga sruši, zadržava njegovo blago." }, under: { 1: "Ponor! Izgleda da nekako moramo pronaći izlaz odavde. Idemo!" }, barrel: { 1: "Bačva pred nama!" }, fear: { 1: "To su izgrebli. Što god to bilo, boje se toga." }, won: { 1: "Sunford je točno iznad nas. Bravo, junače!" },
         learn: { 1: "Hajde, nauči svoju besplatnu vještinu od bilo koga od nas. Onda možemo dalje." }, leave: { 1: "Napustimo ovo mjesto!" }
       },
       sfShadow: {
@@ -7611,6 +7629,7 @@ export default {
       }
     },
     sbMasterBeastcaller: {
+      'sold': { '1': "Ti. Zbog tebe sam proveo tjedan dana u kolima Sindikata.", '2': "Želiš moje lekcije? Najprije ih zasluži. Ne vjerujem ti." },
       hello: {
         '1': 'Pazi kamo staješ. To je Kupina. Ona je bila ovdje prva.',
         '2': 'Rowan Čičkonog. Volim životinje. Za ljude još odlučujem.'
@@ -7848,6 +7867,9 @@ export default {
     shieldBrute: "Štitonoša",
     boreMole: "Krtica bušilica",
     cragMole: "Stjenovita krtica",
+    strayRat: "Lutajući štakor",
+    denBear: "Medvjedica",
+    bearCub: "Medvjedić",
     mimic: "Mimik",
     bandit: 'Razbojnik',
     banditArcher: 'Razbojnik strijelac',

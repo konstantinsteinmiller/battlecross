@@ -14,7 +14,7 @@ from the last image). `pnpm art:desk` does this by itself.
 
 ## UI: the border-inset ornaments (windows, cards, buttons)  (sheet-ui-ornaments.png → images/ui/)
 
-Attach, in this order: `public/images/items/ironBroadsword.webp`, `public/images/items/dragonSmasher.webp`, `public/images/items/voidCannon.webp`, then the reference named in the heading.
+Attach, in this order: `public/images/ui/bar-frame-champion.webp`, `public/images/ui/bar-frame-boss.webp`, then the reference named in the heading.
 
 ```text
 WHAT COMES BACK IS A SHEET OF 6 SEPARATE ORNAMENTS, NOT ONE PICTURE.
@@ -26,23 +26,25 @@ One landscape image, 768 x 576 pixels (4:3), holding 6 separate small drawings l
 · The panels are NOT square: each is a little taller than it is wide (8:9), because the canvas divides into 3 equal columns and 2 equal rows. Each drawing sits in the MIDDLE of its panel, with plain magenta above and below it: do not stretch a drawing to fill the extra height.
 · 2 panels are BLANK in the reference. Leave them flat magenta: do not invent anything for them.
 
-ATTACHED IMAGES — there are 4, and they do two different jobs.
-· The first 3 are FINISH references: finished paintings from this same game. Take the FINISH from them and nothing else — how thick the outline is, how the lit side and the shadow side meet along a hard edge, where the highlights sit. They are never subjects: nothing they show may appear in any panel unless the layout reference shows it there.
+ATTACHED IMAGES — there are 3, and they do two different jobs.
+· The first 2 are FINISH references: finished paintings from this same game. Take the FINISH from them and nothing else — how thick the outline is, how the lit side and the shadow side meet along a hard edge, where the highlights sit. They are never subjects: nothing they show may appear in any panel unless the layout reference shows it there.
 · The LAST image is the LAYOUT reference: the grid, and the shape, size and place of each panel. Wherever this text says "the reference", it means that last image.
 
 EACH PANEL IS ONE PAINTED GILDED ORNAMENT FOR A MEDIEVAL LOW-FANTASY INTERFACE — A PIECE OF METALWORK, NOT A PICTURE.
 · Hammered and gilded brass-gold, like the fittings on an old leather-bound book or a knight shield: chunky scrolls, round beads, pointed leaves.
+· The attached FINISH references are this game's own painted health-bar frames. These fittings are part of the SAME set of metalwork: the same bevelled gold with a lit face and a hard shadow step, the same engraved grooves, the same cut ruby gems with a white glint. Next to those frames, a plain flat gold shape is the wrong answer: an earlier attempt came back as flat gold shapes with an outline and looked unfinished.
+· Rich, but inside the reference's silhouette and size: the detail is in the bevels, grooves, scrolls and the one gem, never in extra parts that stick out past it.
 · Paint ONLY what the reference shows in that panel, in the same orientation and at the same size. No frame, border, card, button, plate, ground or shadow behind it, no leather, parchment or wood, no scene.
 · The game lays these pieces INSIDE the borders of its own buttons, cards and windows, and mirrors the corner and the scroll for the other corners and the other end. So the piece is drawn exactly one way, as the reference has it, and is never drawn as a pair or a full frame.
 · A corner bracket keeps its two arms running to the left and top edges of its drawing, exactly as the reference does: an arm that stops short, or a bracket drawn in another corner, cannot be mirrored into place.
 
 WHAT EACH PANEL IS:
-Panel 1 (row 1, column 1): a gilded corner bracket for the TOP LEFT corner of a window: two thick gold arms, one running down the left edge of the panel and one along its top edge, meeting in a rounded corner with a small curled scroll tucked into the angle, and a round gold bead at the tip of each arm. The arms reach the left and top edges of the drawing, so it can be laid in the corner of a frame. Main colour: warm gold (about #ffc526).
-Panel 2 (row 1, column 2): a small plain gilded corner bracket for the TOP LEFT corner of a button: two short thick gold arms, one down the left and one along the top, meeting in a rounded corner, and a round gold bead at the tip of each arm. No scroll, nothing else. Main colour: warm gold (about #ffc526).
-Panel 3 (row 1, column 3): one round domed brass rivet stud seen from the front: a darker orange-gold rim, a lighter gold dome, and one small bright highlight at the upper left. Main colour: warm gold (about #ffc526).
+Panel 1 (row 1, column 1): an ornate gilded corner bracket for the TOP LEFT corner of a window, carved fantasy metalwork: two thick bevelled gold arms, one running down the left edge and one along the top edge, each with an engraved groove along its length and ending in a small curled leaf finial; where they meet, a rounded corner boss set with one small cut ruby-red gem, and a curled acanthus scroll tucked into the inner angle. Main colour: warm gold (about #ffc526).
+Panel 2 (row 1, column 2): a small gilded corner bracket for the TOP LEFT corner of a button: two short thick bevelled gold arms, one down the left and one along the top, meeting in a rounded corner with one round domed gold stud on the corner, each arm ending in a small pointed leaf tip. Bold and simple: it is seen 16 to 24 pixels wide. Main colour: warm gold (about #ffc526).
+Panel 3 (row 1, column 3): one round domed gold rivet stud seen from the front, like the studs on a knight's shield: a polished gold dome with a hard-edged white highlight at the upper left, set in an engraved bevelled ring, the ring's lower right in a deeper bronze-gold shadow step. Main colour: warm gold (about #ffc526).
 Panel 4 (row 2, column 1): BLANK — flat magenta and nothing else.
 Panel 5 (row 2, column 2): BLANK — flat magenta and nothing else.
-Panel 6 (row 2, column 3): a small gold leaf scroll for the LEFT end of a button, its pointed leaf at the LEFT and a short stem running to a round gold bead at the RIGHT; wide and low. Main colour: warm gold (about #ffc526).
+Panel 6 (row 2, column 3): a small gold leaf scroll for the LEFT end of a button: a bevelled pointed gold leaf at the LEFT whose tip curls back on itself, an engraved line down its middle, on a short stem running to a round gold bead at the RIGHT; wide and low. Main colour: warm gold (about #ffc526).
 
 COLOUR — warm gold: a bright lit side (about #ffe978), the base (about #ffc526) and a deeper shade (about #f09410) on the shadow side, with a charcoal-violet outline. Take the HUE, not the flatness. The gold must stay readable on blue, green, red and brown fills.
 
@@ -115,7 +117,7 @@ OUTPUT: one image, 768 x 576 pixels (4:3, landscape), or the same shape larger. 
 
 ## UI: the border-inset ornaments, the rule and the crest  (sheet-ui-rule-crest.png → images/ui/)
 
-Attach, in this order: `public/images/items/ironBroadsword.webp`, `public/images/items/dragonSmasher.webp`, `public/images/items/voidCannon.webp`, then the reference named in the heading.
+Attach, in this order: `public/images/ui/bar-frame-champion.webp`, `public/images/ui/bar-frame-boss.webp`, then the reference named in the heading.
 
 ```text
 WHAT COMES BACK IS A SHEET OF 2 SEPARATE ORNAMENTS, NOT ONE PICTURE.
@@ -126,12 +128,14 @@ One landscape image, 512 x 384 pixels (4:3), holding 2 separate small drawings l
 · That rule covers every SHADE of the ground too. An earlier attempt came back with a thin, lighter pink line around each panel, and it could not be used. The magenta is ONE unbroken field from one edge of the canvas to the other: where one panel ends and the next begins there is no lighter line, no darker line, no tint and no seam. Looking at the finished image, nobody should be able to tell where the panels are except by where the drawings sit.
 · The panels are WIDE, not square: each is 512 x 192 (8:3), because the canvas divides into 1 equal column and 2 equal rows. Each drawing sits in the MIDDLE of its own panel, with plain magenta on every side of it: it never reaches the panel's edge, never crosses into the next panel, and never needs a second panel's room. Do not stretch a drawing to fill the panel.
 
-ATTACHED IMAGES — there are 4, and they do two different jobs.
-· The first 3 are FINISH references: finished paintings from this same game. Take the FINISH from them and nothing else — how thick the outline is, how the lit side and the shadow side meet along a hard edge, where the highlights sit. They are never subjects: nothing they show may appear in any panel unless the layout reference shows it there.
+ATTACHED IMAGES — there are 3, and they do two different jobs.
+· The first 2 are FINISH references: finished paintings from this same game. Take the FINISH from them and nothing else — how thick the outline is, how the lit side and the shadow side meet along a hard edge, where the highlights sit. They are never subjects: nothing they show may appear in any panel unless the layout reference shows it there.
 · The LAST image is the LAYOUT reference: the grid, and the shape, size and place of each panel. Wherever this text says "the reference", it means that last image.
 
 EACH PANEL IS ONE PAINTED GILDED ORNAMENT FOR A MEDIEVAL LOW-FANTASY INTERFACE — A PIECE OF METALWORK, NOT A PICTURE.
 · Hammered and gilded brass-gold, like the fittings on an old leather-bound book or a knight shield: chunky scrolls, round beads, pointed leaves.
+· The attached FINISH references are this game's own painted health-bar frames. These fittings are part of the SAME set of metalwork: the same bevelled gold with a lit face and a hard shadow step, the same engraved grooves, the same cut ruby gems with a white glint. Next to those frames, a plain flat gold shape is the wrong answer: an earlier attempt came back as flat gold shapes with an outline and looked unfinished.
+· Rich, but inside the reference's silhouette and size: the detail is in the bevels, grooves, scrolls and the one gem, never in extra parts that stick out past it.
 · Paint ONLY what the reference shows in that panel, in the same orientation and at the same size. No frame, border, card, button, plate, ground or shadow behind it, no leather, parchment or wood, no scene.
 · The game lays these two pieces INSIDE the borders of its own cards and windows. Each is ONE small, complete, free-standing shape, drawn once, exactly as the reference has it.
 · EACH PIECE LIVES IN ITS OWN PANEL AND NEVER SPANS TWO PANELS. The rule is wholly inside panel 1 (the upper one) and the crest wholly inside panel 2 (the lower one). Panel 2 holds the crest and NOTHING ELSE: no half of the rule, no leaf, bead or scrap of metal from the panel above. Panel 1 holds the rule and nothing else. A piece that is longer than the reference shows it, or that runs off the edge of its panel, is wrong.
@@ -139,8 +143,8 @@ EACH PANEL IS ONE PAINTED GILDED ORNAMENT FOR A MEDIEVAL LOW-FANTASY INTERFACE �
 · Both pieces are exactly left-right symmetric.
 
 WHAT EACH PANEL IS:
-Panel 1 (row 1, column 1): a wide, low, left-right SYMMETRIC gold filigree rule: a lozenge-shaped gem in the middle, a thin tapering leaf-blade of gold running out to each side, and a round gold bead at each far end. Main colour: warm gold (about #ffc526).
-Panel 2 (row 2, column 1): a small left-right SYMMETRIC gold cartouche: a diamond-shaped gem in the middle with a lighter diamond inside it, and a small pointed gold leaf curling out to each side of it. Main colour: warm gold (about #ffc526).
+Panel 1 (row 1, column 1): a wide, low, left-right SYMMETRIC gold filigree divider: in the middle one small cut ruby-red gem in a pointed bevelled gold setting; from it on each side a tapering bevelled gold blade with one small curled leaf scroll halfway along, ending in a round gold bead. Main colour: warm gold (about #ffc526).
+Panel 2 (row 2, column 1): a small left-right SYMMETRIC gold cartouche: one cut ruby-red diamond gem in a pointed, bevelled gold setting, a curled gold acanthus leaf sweeping out to each side of it, and a tiny gold bead above and below. Main colour: warm gold (about #ffc526).
 
 COLOUR — warm gold: a bright lit side (about #ffe978), the base (about #ffc526) and a deeper shade (about #f09410) on the shadow side, with a charcoal-violet outline. Take the HUE, not the flatness. The gold must stay readable on blue, green, red and brown fills.
 

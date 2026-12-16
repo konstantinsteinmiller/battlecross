@@ -15,11 +15,12 @@
  *  +0.4  two heroes, far above this one's level, ride in on the fight: a beast
  *        caller (wolves, a bear, a hawk) and an elementalist. The camera is on
  *        the dragon, which fights back (fire, a stomp) and loses
- *  +8.4  the dragon falls
+ *        (the film's beats are written in the seconds below and played at two thirds of them, `FILM_K`)
+ *  +8.4  the dragon falls                                                     (played at +5.6)
  *  +9.0  they leave, not once looking at the one in the grass; one of the wolves takes him by the coat and
  *        drags him off the picture's right edge after its mistress (he wakes somewhere else: that is why)
- * +10.4  black, and "A few hours later…"
- * +12.0  the game (the opening level: he wakes up in it)
+ * +10.4  black, and "A few hours later…"                                       (played at +6.9)
+ *        the game (the opening level: he wakes up in it)                       (played at +8.4)
  *
  * The hero on the ground is never seen from the front, so the face the player
  * picked is the one that gets up hours later.
@@ -29,13 +30,43 @@
  * longer than `BUILD_CAP_S` (the game just starts).
  */
 
+/**
+ * Before all of it (#281, a playtester: "it starts right in the dragon fight"): on black, the hero says in a sentence how it
+ * began, in the player's own hero voice (the heroine's take for the girl hero). The film's clock waits for it. Its length
+ * is the recording's and a breath (`PRELUDE_TAIL_S`), or `PRELUDE_TEXT_S` read without one; Skip ends only this part.
+ */
+export const PRELUDE_KEY = 'dlg.bark.hero.introPrelude.1'
+export const PRELUDE_TEXT_S = 6.5
+export const PRELUDE_TAIL_S = 0.7
+export const PRELUDE_FADE_S = 0.45
+/** Never longer than this, whatever the recording says (the longest take, the Japanese heroine, is 13.2 s). */
+export const PRELUDE_MAX_S = 15
+/** The prelude's length for a recording of `voiced` seconds (0: none, the text is read). */
+export const preludeLength = (voiced: number): number =>
+  voiced > 0 ? Math.min(PRELUDE_MAX_S, PRELUDE_FADE_S + voiced + PRELUDE_TAIL_S) : PRELUDE_TEXT_S
+/** How visible the prelude's words are at `t` of `len` seconds: in, held, out. */
+export const preludeAt = (t: number, len: number): number =>
+  Math.max(0, Math.min(1, t / PRELUDE_FADE_S, (len - t) / PRELUDE_FADE_S))
+
 /** The part the player plays: the dragon's two fireballs, the second knocking him out; the two heroes come after. */
 export const PRE_S = 3.8
 /** The dragon's fireballs (launch times, seconds), and how long each flies. */
 export const FIREBALLS = [0.8, 1.8] as const
 export const FIREBALL_FLIGHT = 0.85
-/** The whole intro, seconds: the player's fight, then the film (12 s as it was before #217). */
-export const INTRO_LENGTH = PRE_S + 12
+/**
+ * The film after the knock-out runs at two thirds of the length it was written at (owner, 2026-12-16: "shorten the rescue
+ * scene to about 6 seconds"): every beat below is written in its old second and played at `FILM_K` of it, and the fight's cue
+ * plays as much faster (`FILM_RATE`, `startIntroMusic`), so every blow still lands on its drum. The two heroes are on the
+ * field from about 0.3 s to the fade at 6.4 s (it was 9.6 s).
+ */
+export const FILM_K = 2 / 3
+export const FILM_RATE = 1 / FILM_K
+/** A film second as written → as played. */
+const film = (s: number): number => s * FILM_K
+/** "A few hours later…" holds this long on the black before the game (it does not run faster: it is read). */
+const LABEL_HOLD_S = 1.7
+/** The whole intro, seconds: the player's fight, then the film (12 s before 2026-12-16, now 8.4 s). */
+export const INTRO_LENGTH = PRE_S + film(10.1) + LABEL_HOLD_S
 /** The place is on screen from here; the clock holds here until it is built. */
 export const SCENE_AT = 0
 /** Wall seconds the build may take before the intro is dropped. */
@@ -55,8 +86,8 @@ export const INTRO_MAGE = 'sbMasterElementalist'
 export const INTRO_BEAST = 'sbMasterBeastcaller'
 
 /** The heroes' entrance (#188): a leap in from the picture's edge with a forward flip, landing as a hero lands. */
-export const ENTRY_AT = PRE_S + 0.4
-export const ENTRY_S = 1.3
+export const ENTRY_AT = PRE_S + film(0.4)
+export const ENTRY_S = film(1.3)
 
 /** What happens when: who does it and what. The runner plays them in order. */
 export type IntroAct = 'roar' | 'fire' | 'summon' | 'close' | 'slap' | 'counter' | 'stomp' | 'slay' | 'drag' | 'flee' | 'rise' | 'load'
@@ -88,7 +119,7 @@ export const INTRO_ACTS: readonly IntroBeat[] = [
   // What the player plays: the dragon roars, then its two fireballs.
   { at: 0.3, who: 'dragon', act: 'roar' },
   ...FIREBALLS.map((at): IntroBeat => ({ at, who: 'dragon', act: 'fire' })),
-  ...FILM.map(([at, who, act]): IntroBeat => ({ at: PRE_S + at, who, act }))
+  ...FILM.map(([at, who, act]): IntroBeat => ({ at: PRE_S + film(at), who, act }))
 ]
 /**
  * What the two heroes say in the film (a bark: a bubble over the head, with its recording): the hero's two cries, the beast caller's two
@@ -100,14 +131,16 @@ export const INTRO_BARKS: readonly IntroBark[] = [
   { at: 0.4, who: 'hero', key: 'dlg.bark.hero.introLeave.1' },
   { at: FIREBALLS[1] + FIREBALL_FLIGHT - 1, who: 'hero', key: 'dlg.bark.hero.introHit.1' },
   { at: ENTRY_AT + ENTRY_S + 0.2, who: 'beast', key: 'dlg.bark.sbMasterBeastcaller.introHelp.1' },
-  { at: ENTRY_AT + ENTRY_S + 3.3, who: 'beast', key: 'dlg.bark.sbMasterBeastcaller.introSure.1' }
+  // (The shorter film: 2.9 s after the first, which is up to 4 s long in some languages; the bubbles queue, so a long first
+  // line delays the second, and both are said before the fade at 6.4 s.)
+  { at: ENTRY_AT + ENTRY_S + 2.9, who: 'beast', key: 'dlg.bark.sbMasterBeastcaller.introSure.1' }
 ]
 /** The camera: pulled well back (above 1 is farther), so the leaps, the flips and the dragon are all in the picture. */
 export const INTRO_ZOOMS = [{ at: 0, to: 1.3, dur: 0.01, hold: 40 }] as const
 /** "A few hours later…" fades in over the dark from here. */
-export const LABEL_AT = PRE_S + 10.1
+export const LABEL_AT = PRE_S + film(10.1)
 /** The last fade to black (the label rides on it). */
-export const FADE_OUT_AT = PRE_S + 9.6
+export const FADE_OUT_AT = PRE_S + film(9.6)
 
 /** How black the screen is at `t` (0..1): black until the scene is built, the fade in, the fade to black. */
 export const veilAt = (t: number, sceneReady: boolean): number => {
@@ -152,4 +185,4 @@ export const INTRO_LINES = [
 export const INTRO_BEATS = INTRO_LINES.map(l => l.id.split('.')[2]!)
 
 /** From here the film can no longer be skipped: the opening level is building behind it (#189). */
-export const NO_SKIP_AT = PRE_S + 9.6
+export const NO_SKIP_AT = FADE_OUT_AT

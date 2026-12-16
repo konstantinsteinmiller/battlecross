@@ -31,10 +31,15 @@ export const LANE_X = ((ROOMS.cart.i0 + ROOMS.cart.i1 + 1) / 2) * CELL
 export const CART_START_Z = (ROOMS.cart.j1 + 0.5) * CELL
 export const CART_END_Z = (ROOMS.cart.j0 + 0.5) * CELL
 
+export type UnderLampRoom = 'station' | 'stash' | 'warden'
+
 export interface UnderLayout {
   start: { x: number; z: number }
   /** Where the hero first stands the trapdoor's drop. */
   braziers: Array<{ x: number; z: number }>
+  /** The lamp stands of the rooms past the corridor (the same bowl on a post): by the waiting train, in the stash's corners, round
+   *  the arena's walls. Each room's catch as the hero comes into it (`sim/undercroft.ts`): there is no other light down there. */
+  lamps: Array<{ x: number; z: number; room: UnderLampRoom }>
   /** The three stash chests (x, z) and where he stands to open each. */
   chests: Array<{ x: number; z: number; sx: number; sz: number }>
   /** The corridor's small chest (x, z, where he stands to open it) and where the two moles dig out. */
@@ -67,11 +72,22 @@ const layoutOf = (): UnderLayout => {
     const j = ROOMS.corridor.j1 - 3 - k * 8
     braziers.push({ x: mid(k % 2 ? ROOMS.corridor.i1 : ROOMS.corridor.i0), z: mid(j) })
   }
+  // The lamps stand in the rooms' outermost columns, against the walls: out of the rails' way, the chests' and the fight's.
+  const lamp = (i: number, j: number, room: UnderLampRoom): { x: number; z: number; room: UnderLampRoom } => ({ x: mid(i), z: mid(j), room })
+  const lamps = [
+    lamp(ROOMS.cart.i0, ROOMS.cart.j1 - 5, 'station'), lamp(ROOMS.cart.i1, ROOMS.cart.j1 - 5, 'station'),
+    lamp(ROOMS.stash.i0, ROOMS.stash.j1 - 2, 'stash'), lamp(ROOMS.stash.i1, ROOMS.stash.j1 - 2, 'stash'),
+    lamp(ROOMS.stash.i0, ROOMS.stash.j0 + 1, 'stash'), lamp(ROOMS.stash.i1, ROOMS.stash.j0 + 1, 'stash'),
+    lamp(ROOMS.warden.i0, ROOMS.warden.j1 - 3, 'warden'), lamp(ROOMS.warden.i1, ROOMS.warden.j1 - 3, 'warden'),
+    lamp(ROOMS.warden.i0, ROOMS.warden.j0 + 11, 'warden'), lamp(ROOMS.warden.i1, ROOMS.warden.j0 + 11, 'warden'),
+    lamp(ROOMS.warden.i0, ROOMS.warden.j0 + 4, 'warden'), lamp(ROOMS.warden.i1, ROOMS.warden.j0 + 4, 'warden')
+  ]
   const sj = ROOMS.stash.j0 + 4
   const chests = [ROOMS.stash.i0 + 3, ROOMS.stash.i0 + 8, ROOMS.stash.i1 - 2].map(i => ({ x: mid(i), z: mid(sj), sx: mid(i), sz: mid(sj + 2) }))
   return {
     start: { x: mid(11), z: mid(ROOMS.entry.j1 - 2) },
     braziers,
+    lamps,
     chests,
     nook: { x: mid(ROOMS.corridor.i1), z: mid(ROOMS.corridor.j1 - 21), sx: mid(ROOMS.corridor.i1 - 1), sz: mid(ROOMS.corridor.j1 - 21) },
     moles: [{ x: mid(10), z: mid(ROOMS.corridor.j1 - 27) }, { x: mid(12), z: mid(ROOMS.corridor.j1 - 28) }],

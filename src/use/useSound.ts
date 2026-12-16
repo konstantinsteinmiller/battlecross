@@ -83,8 +83,8 @@ export const setMusicTrack = (id: TrackId): void => {
  * music plays: muted, paused or under an ad it only records it, and the gates
  * bring the cue back where the film then is.
  */
-export const startIntroMusic = (clock: () => number): void => {
-  setCueClock(clock)
+export const startIntroMusic = (clock: () => number, rate = 1): void => {
+  setCueClock(clock, rate)
   introCue.value = true
   // (Asked again while it plays, the sequencer leaves it alone.)
   retrackSynth?.()

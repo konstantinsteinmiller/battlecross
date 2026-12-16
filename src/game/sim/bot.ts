@@ -10,7 +10,7 @@ import { zoneOf } from '../data/invasion'
 import { armInvasion } from './invasion'
 import { applyPlan, populateZone } from './director'
 import { ROLL_DIST, castSkill, createHero, orderAttack, orderMove, rollHero, slotState, useManaPotion, usePotion } from './hero'
-import { isSolidAt } from './grid'
+import { findPath, isSolidAt } from './grid'
 import { BOSS_SCRIPTS, type BotGoal } from './bosses'
 import type { Danger } from './types'
 import { chestLock, orderOpen } from './interact'
@@ -169,6 +169,9 @@ export const setupRun = (o: RunOpts): { sim: Sim; plan: ZonePlan } => {
 
 /** One decision of the reference player (call a few times a second).
  *  `explore`: the completionist's route (every branch and chest first). */
+/** Scratch for the bot's reachability checks. */
+const botWay: number[] = []
+
 export const botThink = (sim: Sim, explore = false): void => {
   const h = sim.hero
   const u = h.unit
@@ -202,6 +205,9 @@ export const botThink = (sim: Sim, explore = false): void => {
   }
   const aim = goal?.attack !== undefined ? sim.live(goal.attack) : undefined
   if (aim) { foe = aim; bd = Math.hypot(aim.x - u.x, aim.z - u.z) }
+  // The cart across the long road shuts the way until the hero comes near it: a foe beyond it (the archer at his post behind it,
+  // awake early) cannot be reached yet, and chasing him only presses the hero into the wall. The cart first, as a player does.
+  if (foe && sim.cart && !sim.cart.open && !sim.cart.moving && findPath(sim.grid, u.x, u.z, foe.x, foe.z, botWay) <= 0) foe = undefined
   if (!foe) {
     if (explore && exploreStep(sim)) return
     // The first level's palisade (#194): its key first, then the gate.
@@ -267,13 +273,15 @@ export const inDanger = (d: Danger, px: number, pz: number, pr: number): boolean
   const dx = px - d.x
   const dz = pz - d.z
   if (t.shape === 'circle') return Math.hypot(dx, dz) < t.r + pr
-  const sa = Math.sin(t.a)
-  const ca = Math.cos(t.a)
+  // A wall that rises: on its band it strikes, inside it shuts him in. Either way he wants out.
+  if (t.shape === 'frame') return Math.max(Math.abs(dx), Math.abs(dz)) < t.r + pr
+  const sa = Math.sin(d.a)
+  const ca = Math.cos(d.a)
   const along = dx * sa + dz * ca
   const across = dx * ca - dz * sa
   if (t.shape === 'line') return along > -pr && along < t.r + pr && Math.abs(across) < t.w + pr
   if (Math.hypot(dx, dz) > t.r + pr) return false
-  let da = Math.atan2(dx, dz) - t.a
+  let da = Math.atan2(dx, dz) - d.a
   while (da > Math.PI) da -= Math.PI * 2
   while (da < -Math.PI) da += Math.PI * 2
   return Math.abs(da) < t.w + 0.12
@@ -284,7 +292,7 @@ const wayOut = (d: Danger, px: number, pz: number): [number, number] => {
   const t = d.tele
   const dx = px - d.x
   const dz = pz - d.z
-  if (t.shape === 'circle' || (t.shape === 'cone' && t.w > 0.9)) {
+  if (t.shape === 'circle' || t.shape === 'frame' || (t.shape === 'cone' && t.w > 0.9)) {
     const l = Math.hypot(dx, dz)
     return l > 0.2 ? [dx / l, dz / l] : [Math.cos(t.a), -Math.sin(t.a)]
   }

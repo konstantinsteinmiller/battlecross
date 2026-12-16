@@ -20,6 +20,8 @@ import { stepCampKey, stepRescue } from './rescue'
 import { stepWalk } from './autowalk'
 import { stepGate } from './gate'
 import { stepCorridor } from './corridor'
+import { stepBoat } from './riverBoat'
+import { stepBear } from './bear'
 import { stepGorge } from './gorge'
 import { stepGutted } from './fallen'
 import { stepAssault } from './assault'
@@ -111,11 +113,16 @@ export const stepSim = (sim: Sim, plan: ZonePlan, dt: number): void => {
     sim.hero.stickX = sim.hero.stickZ = 0
     sim.hero.order = { kind: 'none', targetId: 0, x: sim.hero.unit.x, z: sim.hero.unit.z }
   }
+  // The siege's breach and its end (owner, 2026-12-15): he walks into the cave by himself (`assault.ts` gives the order) and then
+  // stands at its mouth; the stick does not count. (Here, before his step: the siege's own step comes after it.)
+  if (sim.assault && (sim.assault.phase === 'breach' || sim.assault.phase === 'done')) sim.hero.stickX = sim.hero.stickZ = 0
   if (!sim.ended || sim.ended === 'victory') stepHero(sim, dt)
   // What the hero walks over is his: herbs (#88), map pieces (#89).
   stepPieceDrop(sim, dt)
   stepPickups(sim)
   if (sim.gate) stepGate(sim, dt)
+  if (sim.boat) stepBoat(sim, dt)
+  if (sim.bear) stepBear(sim, dt)
   if (sim.purses.length || sim.cart) stepCorridor(sim, dt)
   if (sim.grace) stepGrace(sim, dt)
   if (sim.gorge) stepGorge(sim, dt)

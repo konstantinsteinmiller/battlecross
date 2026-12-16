@@ -12,9 +12,11 @@
  * The reward is the smugglers' purse, an epic piece, and the tunnel out: it comes up under Sunford's smithy (the map is skipped).
  */
 
+import { TEACHERS_SOLD } from './quests'
+
 export const UNDER_FLAG = 'undercroftDone'
-/** Offered once: a hero who skipped or finished it is never dropped again. */
-export const underDue = (has: (flag: string) => boolean): boolean => !has(UNDER_FLAG)
+/** Offered once: a hero who skipped or finished it is never dropped again. Nor one who sold the teachers it is the way out for (#286). */
+export const underDue = (has: (flag: string) => boolean): boolean => !has(UNDER_FLAG) && !has(TEACHERS_SOLD)
 
 /** The cart: top speed (m/s), how fast it gets there, what a barrel and a rail gap cost (share of max health), and the slow after one. */
 export const CART_SPEED = 10.5
@@ -35,8 +37,16 @@ export const XOVER_LEN = 6
 /** How many stretches (crossover + clear run + obstacles) the ride has, and the run-up before the first crossover (m). */
 export const SEGMENTS = 6
 export const RUN_UP = 16
-/** Where the obstacles of a stretch stand: metres past the crossover's end. */
-export const OBSTACLE_AT = 6
+/**
+ * Where the obstacles of a stretch stand: metres past the crossover's end. Close behind it (it was 6): the barrel a crossover leads
+ * to is in the picture while the lane is still to be chosen, so choosing well is what clears it (owner, 2026-12-14).
+ */
+export const OBSTACLE_AT = 3
+/**
+ * "Barrel ahead!" (owner, 2026-12-14): the knight calls it when a barrel stands in the lane the train is about to take, while the
+ * crossover before it is this far off or nearer (m), so there is time to lean the other way; once a stretch.
+ */
+export const BARREL_WARN_M = 15
 /** The rail gap's length (m). */
 export const GAP_LEN = 2.6
 /** The cars: the length from one to the next (m), and how many ride behind the hero's. */

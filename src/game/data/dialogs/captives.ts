@@ -53,7 +53,12 @@ const heroThought: ConversationDef = {
     { id: 'follow', lines: [{ id: 'dlg.bark.hero.follow.1', by: 'hero', emotion: 'shout' }] },
     // The intro film: the hero in the snow before the drake, and the cry as its second fireball finds him (`intro/script.ts` INTRO_BARKS).
     { id: 'introLeave', lines: [{ id: 'dlg.bark.hero.introLeave.1', by: 'hero', emotion: 'angry' }] },
-    { id: 'introHit', lines: [{ id: 'dlg.bark.hero.introHit.1', by: 'hero', emotion: 'shout' }] }
+    { id: 'introHit', lines: [{ id: 'dlg.bark.hero.introHit.1', by: 'hero', emotion: 'shout' }] },
+    // #281: before the film, on black, he says how it began (`intro/runner.ts`'s prelude): read in his own voice.
+    { id: 'introPrelude', lines: [{ id: 'dlg.bark.hero.introPrelude.1', by: 'hero', emotion: 'grave' }] },
+    // #284: his cries as a blow lands, never written on screen (`audio/hitCry.ts`): three for an ordinary blow, three for a hard one.
+    { id: 'hurt', lines: [1, 2, 3].map(n => ({ id: `dlg.bark.hero.hurt.${n}`, by: 'hero' as const, emotion: 'afraid' as const })) },
+    { id: 'hurtHard', lines: [1, 2, 3].map(n => ({ id: `dlg.bark.hero.hurtHard.${n}`, by: 'hero' as const, emotion: 'shout' as const })) }
   ],
   nodes: {},
   back: {},
@@ -87,10 +92,12 @@ export const CAPTIVE_BARKS: readonly ConversationDef[] = [
   // the afterplay (#164), he sends the hero to the fort. In the camp he nudges the hero to the free lesson, then on (#257).
   // In the Undercroft's corridor the four read the bandits' chalk by each brazier as it lights (#254): tallies, the trapdoor, the
   // hoard, a thing scratched out, a crown.
-  freed('trainerAegis', 'trainerAegis', 'proud', ['freed', 'road', 'next', 'wanted', 'under', 'won', 'learn', 'leave', 'fear']),
+  freed('trainerAegis', 'trainerAegis', 'proud', ['freed', 'road', 'next', 'wanted', 'under', 'barrel', 'won', 'learn', 'leave', 'fear']),
   freed('sfShadow', 'sfShadow', 'warm', ['road']),
   // The robbed caravan's dying guard by the first chest (#255, `sim/fallen.ts`): his last words, unasked, as the hero comes up.
   freed('caravanGuard', 'caravanGuard', 'weary', ['raiders']),
   // The travelling trader of the wagon chase at the Whispering Woods (#260, `sim/chase.ts`): "hop on!", and his thanks after.
-  freed('woodsTrader', 'woodsTrader', 'warm', ['hopOn', 'thanks'])
+  freed('woodsTrader', 'woodsTrader', 'warm', ['hopOn', 'thanks']),
+  // Doctor Sangrel at the first level's camp, on the deal's path (#286, `sim/chiefDeal.ts`): his offer as he comes up to the hero.
+  freed('trainerBlood', 'trainerBlood', 'cold', ['offer'])
 ]

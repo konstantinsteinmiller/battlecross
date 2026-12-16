@@ -36,7 +36,7 @@ import type { Held, OffHand } from './humanoid'
 
 export type Style =
   | 'sword' | 'dagger' | 'great' | 'heavy' | 'staff' | 'wand' | 'caster' | 'gun' | 'cannon' | 'bow' | 'sling'
-  | 'scythe' | 'flask' | 'unarmed'
+  | 'scythe' | 'flask' | 'unarmed' | 'bearer'
 
 export type CastName =
   | 'slam' | 'dash' | 'throw' | 'throwDown' | 'channel' | 'summon' | 'shout' | 'ward' | 'buff' | 'whirl' | 'beam'
@@ -95,7 +95,11 @@ const STANCE: Record<Style, Spec> = {
   scythe: { ...WIDE, torRy: 0.3, headRy: -0.3, aRx: -0.4, aRz: 0.35, eR: 0.8, wRx: 1.2, aLx: -0.9, aLy: 0.5, aLz: -0.2, eL: 1.0 },
   flask: { ...LEGS, aRx: -0.4, aRz: 0.25, eR: 1.2, aLx: -0.2, aLz: 0.2, eL: 0.5 },
   // A boxer's guard.
-  unarmed: { pitch: 0.05, torRy: 0.25, headRy: -0.25, aRx: -0.6, aRz: 0.25, eR: 1.7, aLx: -0.8, aLz: 0.25, eL: 1.6, lLx: -0.25, kL: 0.3, lRx: 0.15, kR: 0.3, lLz: 0.08, lRz: 0.1 }
+  unarmed: { pitch: 0.05, torRy: 0.25, headRy: -0.25, aRx: -0.6, aRz: 0.25, eR: 1.7, aLx: -0.8, aLz: 0.25, eL: 1.6, lLx: -0.25, kL: 0.3, lRx: 0.15, kR: 0.3, lLz: 0.08, lRz: 0.1 },
+  // At a feast with a shield carried by its strap (the celebration's goblins, `celebrateProps.ts`): standing easy, the shield arm
+  // down with the forearm forward and a little across, so the shield hangs beside the hip with its face out and to the front,
+  // clear of the ground and far under the head; the other hand loose. (They stood in the boxer's guard.)
+  bearer: { lLz: 0.07, lRz: 0.08, aLx: -0.1, aLy: 0.5, aLz: 0.2, eL: 1.0, aRx: -0.1, aRz: 0.2, eR: 0.45 }
 }
 
 /** The shield arm: forearm across the body, the shield's face to the front. */
@@ -377,6 +381,8 @@ const ATTACKS: Record<Style, (st: Pose, dual: boolean) => Clip[]> = {
     }, { trail: [1.15, 1.35] })
   ],
 
+  bearer: (st, dual) => ATTACKS.unarmed(st, dual),
+
   unarmed: st => [
     // A jab off the front hand.
     swing(st, {
@@ -458,12 +464,14 @@ const CASTS: Record<CastName, (st: Pose) => Clip> = {
     over: { torRx: -0.36, pitch: -0.1, headRx: -0.46, torRy: 0, aRx: 0.55, aRz: 1.05, eR: 0.8, aLx: 0.55, aLy: 0, aLz: 1.05, eL: 0.8, lLz: 0.18, lRz: 0.18, kL: 0.2, kR: 0.2, mouth: 1, brow: -1 }
   }, { tense: 0.4, tail: 0.5 }),
 
-  // A cheer with a shield (the celebration's goblins, owner): the shield arm thrust straight up to the sky, the shield in the fist
-  // over the shoulder, the other fist pumping, the chest out and the mouth wide.
+  // A cheer with a shield (the celebration's goblins, owner): the shield arm thrust up and OUT (the V every raised arm on this body
+  // is: a goblin's fist only reaches his ear, and straight up it lies along his head with the shield in it), the shield on that
+  // arm reaching past the fist to the height of his crown with its face turned up, the head tipped away from it, the other fist
+  // pumping, the chest out and the mouth wide. `tests/game/celebrateCrest.test.ts` measures the shield against the head.
   hail: st => held(st, {
-    antic: { ...HALF_SQUAT, torRx: 0.12, headRx: 0.1, aLx: -0.4, aLy: 0, aLz: 0.9, eL: 1.4, aRx: -0.3, aRz: 0.4, eR: 1.6, brow: 0.2 },
-    hit: { torRx: -0.22, pitch: -0.06, headRx: -0.38, aLx: -0.15, aLy: 0, aLz: 2.75, eL: 0.15, aRx: -0.7, aRz: 1.25, eR: 1.75, kL: 0.15, kR: 0.15, mouth: 1, brow: 0.6, hipY: 0.03 },
-    over: { torRx: -0.26, pitch: -0.08, headRx: -0.42, aLx: -0.1, aLy: 0, aLz: 2.85, eL: 0.1, aRx: -0.9, aRz: 1.1, eR: 1.9, kL: 0.15, kR: 0.15, mouth: 0.8, brow: 0.6 }
+    antic: { ...HALF_SQUAT, torRx: 0.12, headRx: 0.1, aLx: 0, aLy: 0, aLz: 0.55, eL: 0.25, aRx: -0.3, aRz: 0.4, eR: 1.6, brow: 0.2 },
+    hit: { torRx: -0.18, torRz: -0.1, pitch: -0.06, headRx: -0.3, headRz: -0.14, aLx: 0.3, aLy: 0.3, aLz: 2.6, eL: 0.05, oRx: 0, oRy: -0.3, oRz: 0.8, aRx: -0.7, aRz: 1.25, eR: 1.75, kL: 0.15, kR: 0.15, mouth: 1, brow: 0.6, hipY: 0.03 },
+    over: { torRx: -0.2, torRz: -0.12, pitch: -0.08, headRx: -0.34, headRz: -0.16, aLx: 0.3, aLy: 0.3, aLz: 2.66, eL: 0.05, oRx: 0, oRy: -0.3, oRz: 0.86, aRx: -0.9, aRz: 1.1, eR: 1.9, kL: 0.15, kR: 0.15, mouth: 0.8, brow: 0.6 }
   }, { tense: 0.3, tail: 0.5 }),
 
   // The shield up, the weapon planted: nothing passes.

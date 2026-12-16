@@ -8,7 +8,7 @@ import sharp from 'sharp'
  * painted bands are where the stylesheet says they are.
  */
 
-const css = readFileSync('src/components/hud/WantedPoster.vue', 'utf8').replace(/\r\n/g, '\n')
+const css = readFileSync('src/components/hud/WantedSheet.vue', 'utf8').replace(/\r\n/g, '\n')
 const rule = (sel: string): Record<string, number> => {
   const m = new RegExp(`\\n\\.${sel}\\n((?:  .*\\n)+)`).exec(css)
   expect(m, sel).toBeTruthy()

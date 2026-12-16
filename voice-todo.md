@@ -16,7 +16,7 @@ rewrites it, and a test fails when it is stale. Do not edit by hand.
 
 | Voice | Lines | EN voiced |
 | --- | --- | --- |
-| hero | 221 | 221 |
+| hero | 231 | 231 |
 | freedPeddler | 9 | 9 |
 | lightDisciple | 14 | 14 |
 | sfShadow | 18 | 18 |
@@ -24,10 +24,10 @@ rewrites it, and a test fails when it is stale. Do not edit by hand.
 | weaponyLandfill | 6 | 6 |
 | sunfordSmith | 28 | 28 |
 | sunfordPeddler | 15 | 15 |
-| trainerAegis | 27 | 27 |
+| trainerAegis | 28 | 28 |
 | trainerPyro | 15 | 15 |
 | sfGeo | 12 | 12 |
-| elderMara | 47 | 47 |
+| elderMara | 49 | 49 |
 | sunfordHealer | 14 | 14 |
 | goblinTrader | 11 | 11 |
 | sunfordGambler | 10 | 10 |
@@ -41,7 +41,7 @@ rewrites it, and a test fails when it is stale. Do not edit by hand.
 | trainerSovereign | 29 | 29 |
 | oakHealer | 11 | 11 |
 | blackMarket | 11 | 11 |
-| trainerBlood | 16 | 16 |
+| trainerBlood | 17 | 17 |
 | syndicateBoss | 17 | 17 |
 | oakGambler | 10 | 10 |
 | frostDisciple | 14 | 14 |
@@ -75,7 +75,7 @@ rewrites it, and a test fails when it is stale. Do not edit by hand.
 | sbMasterWindrunner | 19 | 19 |
 | sbMasterFrostwarden | 18 | 18 |
 | sbMasterLightbringer | 18 | 18 |
-| sbMasterBeastcaller | 25 | 25 |
+| sbMasterBeastcaller | 27 | 27 |
 | sbMasterElementalist | 13 | 13 |
 | sbMasterSoulwarden | 13 | 13 |
 | sbMasterIronmonk | 16 | 16 |
@@ -84,6 +84,7 @@ rewrites it, and a test fails when it is stale. Do not edit by hand.
 | warlord | 5 | 5 |
 | oracle | 7 | 7 |
 | dragon | 6 | 6 |
+| banditChief | 6 | 6 |
 | archDemon | 7 | 7 |
 | scoutWren | 14 | 14 |
 | chronicler | 17 | 17 |
@@ -92,13 +93,12 @@ rewrites it, and a test fails when it is stale. Do not edit by hand.
 | fairBess | 8 | 8 |
 | fairHob | 8 | 8 |
 | mysteriousWanderer | 11 | 11 |
-| smalltalkSunford | 13 | 13 |
-| townsfolk | 32 | 32 |
+| smalltalkSunford | 14 | 14 |
+| townsfolk | 33 | 33 |
 | smalltalkOakhaven | 13 | 13 |
 | smalltalkSilverbridge | 10 | 10 |
 | smalltalkKids | 6 | 6 |
 | kidFriend | 4 | 4 |
-| banditChief | 1 | 1 |
 | frostJarl | 2 | 2 |
 | chimera | 4 | 4 |
 | centaurWarchief | 4 | 4 |
@@ -112,8 +112,8 @@ rewrites it, and a test fails when it is stale. Do not edit by hand.
 | pyroCry | 4 | 4 |
 | caravanGuard | 1 | 1 |
 | woodsTrader | 2 | 2 |
-| heroine | 221 | 221 |
-| **All** | **1658** | **1658** |
+| heroine | 231 | 231 |
+| **All** | **1691** | **1691** |
 
 ## Other languages voiced in full
 
@@ -121,22 +121,22 @@ English and German voice every line. A line with no file there is a silent bubbl
 
 | Language | Voiced | Lines |
 | --- | --- | --- |
-| de | 1658 | 1658 |
+| de | 1691 | 1691 |
 
 ## Other languages: the core lines only
 
-English and German are voiced in full. Every other voiced language ships only the **core**: 411 of 1658 lines (81 of them the girl hero's `__f` twins, limit 411), set in data/voice-core.json by id pattern plus an explicit list. Core: the hero's "Will you teach me?" and goodbye lines, the main quest decisions with their boss monologues (Goblin King, Krag, the Colossus core, the oracle, the dragon, the Arch-Demon's throne), the five endings, the story beats of Elder Mara, Captain Hale, Mayor Brenna, Madam Ash and the exiled Sovereign, the intro, the first visit's road teacher (Nettle) and the camp's thanks, every bark (bosses, the siege, freed captives), the afterplay's story (its beats, Scout Wren, the fort's Hale and Mara, the seal decision and its epilogue) and the Wanderer's greeting. Not core: smalltalk, shops, gamblers, the fair's barkers, trainer and master Q&A, trade and heal chatter. A non-core line is a silent bubble; a test fails when a language folder holds a file outside the core.
+English and German are voiced in full. Every other voiced language ships only the **core**: 438 of 1691 lines (91 of them the girl hero's `__f` twins, limit 438), set in data/voice-core.json by id pattern plus an explicit list. Core: the hero's "Will you teach me?" and goodbye lines, the main quest decisions with their boss monologues (Goblin King, Krag, the Colossus core, the oracle, the dragon, the Arch-Demon's throne), the five endings, the story beats of Elder Mara, Captain Hale, Mayor Brenna, Madam Ash and the exiled Sovereign, the intro, the first visit's road teacher (Nettle) and the camp's thanks, every bark (bosses, the siege, freed captives), the afterplay's story (its beats, Scout Wren, the fort's Hale and Mara, the seal decision and its epilogue) and the Wanderer's greeting. Not core: smalltalk, shops, gamblers, the fair's barkers, trainer and master Q&A, trade and heal chatter. A non-core line is a silent bubble; a test fails when a language folder holds a file outside the core.
 Make them with `voice:gen --engine chatterbox --lang <code>` (then `--retry 2`); `voice:collect` builds jobs for the core lines only.
 Indonesian (id) and Vietnamese (vi) are not voiced: Chatterbox cannot speak them. pt-PT keeps English too.
 
 | Language | Core voiced | Core lines |
 | --- | --- | --- |
-| fr | 411 | 411 |
-| es | 411 | 411 |
-| ru | 411 | 411 |
-| ja | 411 | 411 |
-| pt | 411 | 411 |
-| zh | 411 | 411 |
+| fr | 438 | 438 |
+| es | 438 | 438 |
+| ru | 438 | 438 |
+| ja | 438 | 438 |
+| pt | 438 | 438 |
+| zh | 438 | 438 |
 
 ## Parked takes (decision 2026-10-18)
 
@@ -147,7 +147,7 @@ To widen a language beyond the core, change data/voice-core.json and settle the 
 
 Nothing: every line has its recording.
 
-## Every line (1658)
+## Every line (1691)
 
 | File | Who | Scene | English | EN |
 | --- | --- | --- | --- | --- |
@@ -316,6 +316,8 @@ Nothing: every line has its recording.
 | `dlg.sfGeo.farms.1` | Harrow Flint (sfGeo) | sfGeo | Every spring. The barley grows a hand taller and nobody knows why. Don't tell them. | chatterbox |
 | `dlg.sfGeo.trainBack.1` | Harrow Flint (sfGeo) | sfGeo | Go on. And put that rock back where you found it. | chatterbox |
 | `dlg.sfGeo.bye.1` | Harrow Flint (sfGeo) | sfGeo | Walk softly. The ground remembers. | chatterbox |
+| `dlg.elderMara.helloSold.1` | Elder Mara (elderMara) | elderMara | So the plains road is open again. I hear it was your doing. | chatterbox |
+| `dlg.elderMara.helloSold.2` | Elder Mara (elderMara) | elderMara | And our teachers aren't coming home. I'd like to know why. | chatterbox |
 | `dlg.elderMara.hello.1` | Elder Mara (elderMara) | elderMara | So you're the one from the road. Come here, let me look at you. | chatterbox |
 | `dlg.elderMara.hello.2` | Elder Mara (elderMara) | elderMara | I'm Mara. I've looked after this town for... oh, forty years now. | chatterbox |
 | `dlg.elderMara.slain.1` | Elder Mara (elderMara) | elderMara | The Hollows are quiet. It was a hard thing you did, but we sleep because of it. | chatterbox |
@@ -1108,6 +1110,8 @@ Nothing: every line has its recording.
 | `dlg.sbMasterLightbringer.who.1` | Sister Auriel Dawnmere (sbMasterLightbringer) | sbMasterLightbringer | I sang in a big temple once. But my lamp out here guides the boats home. That's better. | chatterbox |
 | `dlg.sbMasterLightbringer.trainBack.1` | Sister Auriel Dawnmere (sbMasterLightbringer) | sbMasterLightbringer | Lovely. Now go and brighten someone's day. Sister's orders. | chatterbox |
 | `dlg.sbMasterLightbringer.bye.1` | Sister Auriel Dawnmere (sbMasterLightbringer) | sbMasterLightbringer | Off you go, dear. And smile at the dark corners. They hate that. | chatterbox |
+| `dlg.sbMasterBeastcaller.sold.1` | Old Rowan Thistlefoot (sbMasterBeastcaller) | sbMasterBeastcaller | You. I spent a week in the Syndicate's wagon because of you. | chatterbox |
+| `dlg.sbMasterBeastcaller.sold.2` | Old Rowan Thistlefoot (sbMasterBeastcaller) | sbMasterBeastcaller | You want my lessons? Earn them first. I don't trust you. | chatterbox |
 | `dlg.sbMasterBeastcaller.hello.1` | Old Rowan Thistlefoot (sbMasterBeastcaller) | sbMasterBeastcaller | Watch your feet. That's Bramble. She was here first. | chatterbox |
 | `dlg.sbMasterBeastcaller.hello.2` | Old Rowan Thistlefoot (sbMasterBeastcaller) | sbMasterBeastcaller | Rowan Thistlefoot. I like animals. People, I'm still deciding. | chatterbox |
 | `dlg.sbMasterBeastcaller.open.1` | Old Rowan Thistlefoot (sbMasterBeastcaller) | sbMasterBeastcaller | Oh, it's you. Bramble's been waiting. So have I. A bit. | chatterbox |
@@ -1249,6 +1253,14 @@ Nothing: every line has its recording.
 | `dlg.quest.dragon.pact.say` | The hero (hero) | quest.dragon | Then fight with me against the Arch-Demon. | chatterbox |
 | `dlg.quest.dragon.pact.1` | The Void Dragon (dragon) | quest.dragon | Few would dare ask. Very well. We hunt together. | chatterbox |
 | `dlg.quest.dragon.pact.2` | The hero, telling the story (hero) | quest.dragon | When you march on the Dread Fortress, a dragon will fly above you. | chatterbox |
+| `dlg.quest.banditChief.ask.1` | Bandit Chief (banditChief) | quest.banditChief | Wait! Don't open that cage yet. We can come to an agreement. | chatterbox |
+| `dlg.quest.banditChief.ask.2` | Bandit Chief (banditChief) | quest.banditChief | Those four are worth more to the Syndicate than to some little village. | chatterbox |
+| `dlg.quest.banditChief.ask.3` | Bandit Chief (banditChief) | quest.banditChief | Let my men take them, and 750 gold is yours. Nobody needs to know. | chatterbox |
+| `dlg.quest.banditChief.free.say` | The hero (hero) | quest.banditChief | Keep your gold. Hand over the key. | chatterbox |
+| `dlg.quest.banditChief.free.1` | Bandit Chief (banditChief) | quest.banditChief | Fine! Take it, then. But I won't forget your face. | chatterbox |
+| `dlg.quest.banditChief.deal.say` | The hero (hero) | quest.banditChief | Deal. Take them. | chatterbox |
+| `dlg.quest.banditChief.deal.1` | The hero, telling the story (hero) | quest.banditChief | The chief's men drive the cage away, and the Syndicate's gold changes hands. | chatterbox |
+| `dlg.quest.banditChief.deal.2` | Bandit Chief (banditChief) | quest.banditChief | A pleasure. The Syndicate will remember your name. | chatterbox |
 | `dlg.quest.throne.ask.1` | The Arch-Demon (archDemon) | quest.throne | So. It ends. I didn't think it would be you. | chatterbox |
 | `dlg.quest.throne.ask.2` | The Arch-Demon (archDemon) | quest.throne | My throne won't stay empty. Whoever takes it commands the fortress and the rift. | chatterbox |
 | `dlg.quest.throne.ask.3` | The Arch-Demon (archDemon) | quest.throne | Three envoys are already waiting at my door. Choose who comes next. | chatterbox |
@@ -1399,6 +1411,8 @@ Nothing: every line has its recording.
 | `dlg.smalltalkSunford.road.2` | Townsfolk (townsfolk) | smalltalkSunford | Not with bandits on it. Can't blame them. | chatterbox |
 | `dlg.smalltalkSunford.hero.1` | Townsfolk (smalltalkSunford) | smalltalkSunford | Somebody cleared the bandits off the plains road. | chatterbox |
 | `dlg.smalltalkSunford.hero.2` | Townsfolk (townsfolk) | smalltalkSunford | Thank goodness. My sister can visit again. | chatterbox |
+| `dlg.smalltalkSunford.heroSold.1` | Townsfolk (smalltalkSunford) | smalltalkSunford | The road's open. Somebody paid the bandits off, they say. | chatterbox |
+| `dlg.smalltalkSunford.heroSold.2` | Townsfolk (townsfolk) | smalltalkSunford | Open for whom, though? | chatterbox |
 | `dlg.smalltalkOakhaven.prices.1` | Townsfolk (smalltalkOakhaven) | smalltalkOakhaven | Two silver for a cabbage. Two! | chatterbox |
 | `dlg.smalltalkOakhaven.prices.2` | Townsfolk (townsfolk) | smalltalkOakhaven | Nothing gets through the gate cheap these days. | chatterbox |
 | `dlg.smalltalkOakhaven.prices.3` | Townsfolk (smalltalkOakhaven) | smalltalkOakhaven | I'll grow my own, then. On the roof, if I must. | chatterbox |
@@ -1533,7 +1547,14 @@ Nothing: every line has its recording.
 | `dlg.bark.hero.follow.1` | The hero (hero) | bark.hero | Follow me, if you want revenge! | chatterbox |
 | `dlg.bark.hero.introLeave.1` | The hero (hero) | bark.hero | Leave me alone! | chatterbox |
 | `dlg.bark.hero.introHit.1` | The hero (hero) | bark.hero | Aarghh! | chatterbox |
-| `dlg.bark.sbMasterAether.fight.1` | Professor Quint Sprocket (sbMasterAether) | bark.sbMasterAether | Fight me, Nightmare! | chatterbox |
+| `dlg.bark.hero.introPrelude.1` | The hero (hero) | bark.hero | I was a recruit on my first errand, crossing the frozen fields alone… when something huge came at me out of the sky. | chatterbox |
+| `dlg.bark.hero.hurt.1` | The hero (hero) | bark.hero | Ow! | chatterbox |
+| `dlg.bark.hero.hurt.2` | The hero (hero) | bark.hero | Ouch! | chatterbox |
+| `dlg.bark.hero.hurt.3` | The hero (hero) | bark.hero | Oof! | chatterbox |
+| `dlg.bark.hero.hurtHard.1` | The hero (hero) | bark.hero | Aaargh! | chatterbox |
+| `dlg.bark.hero.hurtHard.2` | The hero (hero) | bark.hero | Gaaah! | chatterbox |
+| `dlg.bark.hero.hurtHard.3` | The hero (hero) | bark.hero | Aaaah! | chatterbox |
+| `dlg.bark.sbMasterAether.fight.1` | Professor Quint Sprocket (sbMasterAether) | bark.sbMasterAether | Fight me, Chimera! | chatterbox |
 | `dlg.bark.sbMasterBeastcaller.introHelp.1` | Old Rowan Thistlefoot (sbMasterBeastcaller) | bark.sbMasterBeastcaller | Don't worry, peasant, I will defeat this monster! | chatterbox |
 | `dlg.bark.sbMasterBeastcaller.introSure.1` | Old Rowan Thistlefoot (sbMasterBeastcaller) | bark.sbMasterBeastcaller | Be rest assured! | chatterbox |
 | `dlg.bark.sbMasterBeastcaller.help.1` | Old Rowan Thistlefoot (sbMasterBeastcaller) | bark.sbMasterBeastcaller | We were kidnapped! | chatterbox |
@@ -1556,7 +1577,8 @@ Nothing: every line has its recording.
 | `dlg.bark.trainerAegis.road.1` | Ser Aldric (trainerAegis) | bark.trainerAegis | You found us! The demons caught us on the Sunford road. We will make for Bastion Crossing: find us at the fort. | chatterbox |
 | `dlg.bark.trainerAegis.next.1` | Ser Aldric (trainerAegis) | bark.trainerAegis | Mara in Sunford will reward your kindness in saving us. The Goblin King must be stopped too. The choice is yours. | chatterbox |
 | `dlg.bark.trainerAegis.wanted.1` | Ser Aldric (trainerAegis) | bark.trainerAegis | Look, a bounty on the Goblin King! Whoever brings him down keeps his hoard. | chatterbox |
-| `dlg.bark.trainerAegis.under.1` | Ser Aldric (trainerAegis) | bark.trainerAegis | We can't leave without the lantern-bearer. Come on! | chatterbox |
+| `dlg.bark.trainerAegis.under.1` | Ser Aldric (trainerAegis) | bark.trainerAegis | A sinkhole! I guess we have to find a way out of here somehow. Let's move! | chatterbox |
+| `dlg.bark.trainerAegis.barrel.1` | Ser Aldric (trainerAegis) | bark.trainerAegis | Barrel ahead! | chatterbox |
 | `dlg.bark.trainerAegis.won.1` | Ser Aldric (trainerAegis) | bark.trainerAegis | Sunford is right above us. Well done, hero! | chatterbox |
 | `dlg.bark.trainerAegis.learn.1` | Ser Aldric (trainerAegis) | bark.trainerAegis | Go on, learn your free skill from any of us. Then we can move on. | chatterbox |
 | `dlg.bark.trainerAegis.leave.1` | Ser Aldric (trainerAegis) | bark.trainerAegis | Let's leave this place! | chatterbox |
@@ -1565,6 +1587,7 @@ Nothing: every line has its recording.
 | `dlg.bark.caravanGuard.raiders.1` | Caravan guard (caravanGuard) | bark.caravanGuard | Raiders… north… | chatterbox |
 | `dlg.bark.woodsTrader.hopOn.1` | Travelling trader (woodsTrader) | bark.woodsTrader | Bandits, hop on! | chatterbox |
 | `dlg.bark.woodsTrader.thanks.1` | Travelling trader (woodsTrader) | bark.woodsTrader | You saved my life, my wagon and my mule! Here, it's all I have on me. | chatterbox |
+| `dlg.bark.trainerBlood.offer.1` | Doctor Sangrel (trainerBlood) | bark.trainerBlood | The Syndicate sends its thanks. And me. My first lesson is yours, free of charge. | chatterbox |
 | `dlg.intro.crossing.1` | The Chronicler (chronicler) | intro | Every road in this world meets at a crossing… and every crossing is a battle. | chatterbox |
 | `dlg.intro.hero.1` | The Chronicler (chronicler) | intro | From the quiet fields of Sunford, a young hero set out. | chatterbox |
 | `dlg.intro.fire.1` | The Chronicler (chronicler) | intro | Fire answered the call. Steel learned a new name. | chatterbox |
@@ -1759,6 +1782,9 @@ Nothing: every line has its recording.
 | `dlg.quest.dragon.slay.2__f` | The girl hero, telling the story (heroine) | quest.dragon | The Iron Order sings of the dragonslayer. | chatterbox |
 | `dlg.quest.dragon.pact.say__f` | The girl hero (heroine) | quest.dragon | Then fight with me against the Arch-Demon. | chatterbox |
 | `dlg.quest.dragon.pact.2__f` | The girl hero, telling the story (heroine) | quest.dragon | When you march on the Dread Fortress, a dragon will fly above you. | chatterbox |
+| `dlg.quest.banditChief.free.say__f` | The girl hero (heroine) | quest.banditChief | Keep your gold. Hand over the key. | chatterbox |
+| `dlg.quest.banditChief.deal.say__f` | The girl hero (heroine) | quest.banditChief | Deal. Take them. | chatterbox |
+| `dlg.quest.banditChief.deal.1__f` | The girl hero, telling the story (heroine) | quest.banditChief | The chief's men drive the cage away, and the Syndicate's gold changes hands. | chatterbox |
 | `dlg.quest.throne.order.say__f` | The girl hero (heroine) | quest.throne | The Iron Order will hold it. | chatterbox |
 | `dlg.quest.throne.order.1__f` | The girl hero, telling the story (heroine) | quest.throne | The Order garrisons the fortress and seals what it can. | chatterbox |
 | `dlg.quest.throne.order.2__f` | The girl hero, telling the story (heroine) | quest.throne | The realm will be safe, and it will be told what to do. | chatterbox |
@@ -1791,6 +1817,13 @@ Nothing: every line has its recording.
 | `dlg.bark.hero.follow.1__f` | The girl hero (heroine) | bark.hero | Follow me, if you want revenge! | chatterbox |
 | `dlg.bark.hero.introLeave.1__f` | The girl hero (heroine) | bark.hero | Leave me alone! | chatterbox |
 | `dlg.bark.hero.introHit.1__f` | The girl hero (heroine) | bark.hero | Aarghh! | chatterbox |
+| `dlg.bark.hero.introPrelude.1__f` | The girl hero (heroine) | bark.hero | I was a recruit on my first errand, crossing the frozen fields alone… when something huge came at me out of the sky. | chatterbox |
+| `dlg.bark.hero.hurt.1__f` | The girl hero (heroine) | bark.hero | Ow! | chatterbox |
+| `dlg.bark.hero.hurt.2__f` | The girl hero (heroine) | bark.hero | Ouch! | chatterbox |
+| `dlg.bark.hero.hurt.3__f` | The girl hero (heroine) | bark.hero | Oof! | chatterbox |
+| `dlg.bark.hero.hurtHard.1__f` | The girl hero (heroine) | bark.hero | Aaargh! | chatterbox |
+| `dlg.bark.hero.hurtHard.2__f` | The girl hero (heroine) | bark.hero | Gaaah! | chatterbox |
+| `dlg.bark.hero.hurtHard.3__f` | The girl hero (heroine) | bark.hero | Aaaah! | chatterbox |
 | `ending.order.text__f` | The girl hero, telling the story (heroine) | ending | Banners of the Iron Order fly over the Dread Fortress. The roads are safe, the laws are many, and your name is carved above the gate. | chatterbox |
 | `ending.syndicate.text__f` | The girl hero, telling the story (heroine) | ending | The Syndicate rules from the shadows of the fortress. Nothing in the realm is forbidden any more. It is only expensive. | chatterbox |
 | `ending.circle.text__f` | The girl hero, telling the story (heroine) | ending | The Circle lights the fortress with captured void-fire. Wonders pour out of its gates, and no one asks what they cost. | chatterbox |

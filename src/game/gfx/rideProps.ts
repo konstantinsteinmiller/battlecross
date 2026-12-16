@@ -7,7 +7,7 @@ import type { Sim } from '../sim/world'
 import { BatFlights } from './batFlight'
 import { celVC, outlineMat } from './cel'
 import { groundAt } from './ground'
-import { merge, rbox, rcyl, stripUv } from './kit'
+import { board, merge, rbox, rcyl, stripUv } from './kit'
 import { carGeo, P, wheelGeo } from './undercroftProps'
 import type { Vfx } from './vfx'
 
@@ -43,7 +43,7 @@ const BURN_S = 14
 /** A small crate of dynamite: a planked box with iron corners, a bundle of red sticks lashed on its lid, a fuse curling up from them. */
 const crateGeo = (): BufferGeometry => {
   const parts: BufferGeometry[] = [
-    P(rbox(0.72, 0.46, 0.56, 0.12, 4, 3), '#8a6338', [0, 0.23, 0]),
+    P(board(0.72, 0.46, 0.56), '#8a6338', [0, 0.23, 0]),
     // Planks: darker seams across the front and back, and the lid's edge.
     ...[-0.1, 0.1].flatMap(y => [P(stripUv(new BoxGeometry(0.73, 0.018, 0.57)), '#5a3e22', [0, 0.23 + y, 0])]),
     P(stripUv(new BoxGeometry(0.76, 0.05, 0.6)), '#6e4c2a', [0, 0.47, 0]),

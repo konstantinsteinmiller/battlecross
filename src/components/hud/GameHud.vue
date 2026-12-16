@@ -1,5 +1,5 @@
 <template lang="pug">
-  div.hud(:class="[`hud--${hud.device}`, `hud--${flow.screen}`, { 'hud--talk': flow.talk, 'hud--film': celebrateHud.active || chaseFilm || hud.film, 'hud--aboard': chaseAboard, 'hud--chase': chaseHud.active }]")
+  div.hud(:class="[`hud--${hud.device}`, `hud--${flow.screen}`, { 'hud--talk': flow.talk, 'hud--film': celebrateHud.active || chaseFilm || hud.film, 'hud--aboard': chaseAboard, 'hud--chase': chaseHud.active, 'hud--train': underTrain }]")
     FloatLayer
     //- The townspeople's markers, and the "Talk" prompt on the one in reach.
     NpcPins(v-if="flow.screen === 'town' || flow.screen === 'zone'")
@@ -7,7 +7,7 @@
     OverheardLayer(v-if="flow.screen === 'town'")
     //- What a boss shouts at the big beats of its fight.
     BossBarkLayer(v-if="flow.screen === 'zone'")
-    CoachLayer(v-if="(flow.screen === 'zone' || flow.screen === 'town') && !flow.modal && !flow.talk && !isAnyModalOpen && !celebrateHud.active && !chaseHud.active && !hud.film")
+    CoachLayer(v-if="(flow.screen === 'zone' || flow.screen === 'town') && !flow.modal && !flow.talk && !isAnyModalOpen && !celebrateHud.active && !chaseHud.active && !hud.film && !underTrain && !walkIn")
     //- The colosseum's announcement: the wave, the next prize, a milestone (#117).
     ArenaBanner(v-if="flow.screen === 'zone' && flow.node === 'arena' && !flow.modal")
     //- The Goblin King's wanted poster, pinned up in the teachers' camp (#EXT-8).
@@ -40,7 +40,8 @@
         TownMapFull(v-if="flow.screen === 'town' && townMap.open")
       TopStatus.hud__tc
       div.hud__tr
-        HudMenu(pause help @pause="pause" @help="help")
+        //- On the Undercroft's train only the pause stays (owner, 2026-12-15: nothing in the way of the rails ahead).
+        HudMenu(pause :help="!underTrain" :mute="!underTrain" @pause="pause" @help="help")
         //- After the finale falls: how the hero goes home, under the pause row on the right
         //- (roadmap #80: out of the field he still explores and fights in).
         LeaveButton(v-if="flow.screen === 'zone'")
@@ -112,6 +113,10 @@ defineEmits<{ (e: 'options'): void }>()
 /** The wagon chase's opening and ending are film; between them, aboard, only the bow is in play (on foot the HUD is back). */
 const chaseFilm = computed(() => chaseHud.active && chaseHud.phase !== 'play')
 const chaseAboard = computed(() => chaseHud.active && chaseHud.phase === 'play' && !chaseHud.foot)
+/** In the Undercroft's cart, from the climb in to the stop: the skills, the roll and the flasks step aside (the hop has its own button). */
+const underTrain = computed(() => flow.screen === 'zone' && underHud.active && underHud.aboard)
+/** The siege won: he walks into the cave by himself (owner, 2026-12-15), so the coach's "move" and "click" have nothing to teach. */
+const walkIn = computed(() => flow.screen === 'zone' && assaultHud.active && assaultHud.phase === 'breach')
 const pause = (): void => { if (!flow.modal && !flow.loading) flow.modal = 'pause' }
 /** "?": the lessons of where the player is come back (a fight's controls; a
  *  town's talking, trading and learning), and the controls page opens. */
@@ -185,6 +190,14 @@ const help = (): void => {
 // stick and the goal step aside, and the place's camp count means nothing in it.
 .hud--aboard
   .hud__bl, .hud__br
+    opacity: 0
+    visibility: hidden
+    :deep(*)
+      pointer-events: none !important
+// The Undercroft's train (owner, 2026-12-15): the skills, the roll and the flasks are no use in the cart and stood over the rails;
+// the stick stays (it leans the cart on a touch screen), and so does the hop's own button (`UndercroftHud.vue`).
+.hud--train
+  .hud__br
     opacity: 0
     visibility: hidden
     :deep(*)

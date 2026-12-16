@@ -1,4 +1,4 @@
-import { Group, Mesh, Vector3, type BufferGeometry, type Scene } from 'three'
+import { Group, Mesh, Quaternion, Vector3, type BufferGeometry, type Object3D, type Scene } from 'three'
 import type { Rig } from './kit'
 import { sfx } from '../audio/sfx'
 import { sceneQuality } from '../engine/quality'
@@ -56,11 +56,41 @@ const crest = (r: number): BufferGeometry[] => [
   P(rbox(r * 1.5, r * 0.15, 0.04, 0.4, 6, 3), RED, [0, 0, 0.14], [0, 0, Math.PI / 4]),
   P(rbox(r * 1.5, r * 0.15, 0.04, 0.4, 6, 3), RED, [0, 0, 0.19], [0, 0, -Math.PI / 4])
 ]
-/** The crest held overhead, with the arm's stub under it. */
-const CREST_R = 0.34
-/** Scratch: a bearer's left fist (world). */
-const _hand = new Vector3()
-const heldCrest = (): PartyPieceGeo => ({ lit: [...crest(CREST_R), P(sph(0.1, 8, 6), '#4f8f3a', [0, -CREST_R * 0.9, 0.02])], glow: [] })
+/**
+ * The crest a goblin carries: a round shield on his own left arm (owner, 2026-12-14: the shields floated beside the goblins, on
+ * whichever side the fist's shadow fell, and cut into their heads at the top of a cheer). It is a child of the rig's `offhand`
+ * bone, so it is in his hand through every frame of every clip and from every side, as the rig's own shields are (strapped to the
+ * outside of the hand, its face −X). Its middle lies past the fist (`CREST_MOUNT.p`, down the arm): a goblin's raised fist only
+ * reaches his ear, and a shield centred on it would stand in his head; this far out its rim clears the head at the top of the
+ * cheer (`hail`, `rigs/clips.ts`) and the ground at rest. The size is the rig's (the goblins stand at 0.85).
+ */
+export const CREST_R = 0.28
+export const CREST_MOUNT = { p: [-0.075, -0.22, 0.02] as const, ry: -Math.PI / 2 } as const
+/** Up the screen, in the world (the camera looks down from the south at about 52 degrees): the crown points this way. */
+const SCREEN_UP = new Vector3(0, 0.62, -0.79).normalize()
+const _q = new Quaternion()
+const _up = new Vector3()
+/** Hang a crest (or any group) on a bearer's shield hand. False: this rig has no such bone. */
+export const mountCrest = (rig: Rig, g: Object3D): boolean => {
+  const hand = rig.bones.offhand ?? rig.bones.handL
+  if (!hand) return false
+  hand.add(g)
+  g.position.set(CREST_MOUNT.p[0], CREST_MOUNT.p[1], CREST_MOUNT.p[2])
+  g.rotation.set(0, CREST_MOUNT.ry, 0)
+  g.scale.setScalar(1)
+  return true
+}
+/**
+ * The emblem's turn in the shield's own plane, so the crown stands upright on the screen however the arm holds it (a raised arm
+ * would turn it on its head). `was`: the last turn, kept while the shield is seen edge-on from below (no upright to find).
+ */
+export const crestRoll = (g: Object3D, was = 0): number => {
+  g.updateWorldMatrix(true, false)
+  g.getWorldQuaternion(_q)
+  _up.copy(SCREEN_UP).applyQuaternion(_q.invert())
+  return Math.hypot(_up.x, _up.y) < 0.12 ? was : Math.atan2(-_up.x, _up.y)
+}
+const heldCrest = (): PartyPieceGeo => ({ lit: crest(CREST_R), glow: [] })
 /** The goblin's raised arm: a unit-long stem (along Y), stretched between shoulder and grip each frame. */
 const armStem = (): BufferGeometry[] => [P(rcyl(0.075, 1, 0.03, 8, 1), '#4f8f3a')]
 
@@ -75,6 +105,24 @@ const mug = (): PartyPieceGeo => ({
   ],
   glow: []
 })
+
+/** The mug's handle, from its foot (the mug's own space): where the fist closes. */
+export const MUG_GRIP = { x: 0.14, y: 0.1 } as const
+/** The mug stands in front of the fist and a little out to his left (rad off the way he faces): clear of his head when the arm is up. */
+export const MUG_OUT = 0.6
+const _fist = new Vector3()
+/**
+ * Where a dwarf's mug stands so that its handle is in his own left fist (the right holds his hammer): the mug upright, in front
+ * of the fist and a little out (`MUG_OUT`). `out`: the mug's foot (world). False: this rig has no such hand. (The mugs floated in front of the
+ * chest and rose and sank on a beat of their own while the arms hung, owner 2026-12-14: "animation consistency".)
+ */
+export const mugAt = (rig: Rig, facing: number, out: Vector3): boolean => {
+  const hand = rig.bones.offhand ?? rig.bones.handL
+  if (!hand) return false
+  hand.getWorldPosition(_fist)
+  out.set(_fist.x + Math.sin(facing - MUG_OUT) * MUG_GRIP.x, _fist.y - MUG_GRIP.y, _fist.z + Math.cos(facing - MUG_OUT) * MUG_GRIP.x)
+  return true
+}
 
 /** A beer barrel: staves, two iron bands, a lid and a tap. */
 const barrel = (): PartyPieceGeo => ({
@@ -169,12 +217,14 @@ export class CelebrateProps {
   private geos: BufferGeometry[] = []
   private low = sceneQuality() === 'low'
   private crests = new Map<number, Group>()
+  /** Each crest's emblem turn, last frame (`crestRoll`). */
+  private rolls = new Map<number, number>()
   private mugs = new Map<number, Group>()
   private banners: Group[] = []
   private cheerT = 0
   private confetti = 0
 
-  /** `rigOf`: a unit's rig, so a crest rides in its bearer's own left hand (owner: the shield hung behind the goblin). */
+  /** `rigOf`: a unit's rig, so a crest is mounted on its bearer's own shield arm (`mountCrest`). */
   constructor(private sim: Sim, private vfx: Vfx, private rigOf: (id: number) => Rig | null = () => null) {}
 
   private piece(p: PartyPieceGeo, at: [number, number, number], ry = 0, add = true): Group {
@@ -224,8 +274,8 @@ export class CelebrateProps {
       this.geos.push(crestGeo, mugGeo, armGeo)
       for (const p of c.celebrants) {
         if (p.role === 'crest') {
-          // g: at the goblin's feet. children[0] the shield (held out to one side, clear of the head),
-          // children[1] the raised arm from the shoulder to the grip.
+          // g: on the goblin's shield hand once his rig is there (`mountCrest`). children[0] the shield, children[1] a stub arm for
+          // a bearer without a rig (the old stand-in: the shield beside the head on its own arm).
           const g = new Group()
           const sg = new Group()
           const m = new Mesh(crestGeo, celVC())
@@ -269,23 +319,16 @@ export class CelebrateProps {
       const lift = u.stunt?.lift ?? 0
       const gy = groundAt(u.x, u.z)
       const cg = this.crests.get(p.unit)
-      const hand = cg ? this.rigOf(p.unit)?.bones.handL : undefined
-      if (cg && hand) {
-        // In the goblin's own left fist (owner: "animate him like a real humanoid would raise his shield"): the rig's cheer
-        // (`hail`) thrusts that arm to the sky, so the shield goes up with it; at rest it hangs at his side. A little out from
-        // the body (never inside the arm or the head), its face turned to the camera, swaying with the beat. No stub arm: his own.
+      const rig = cg ? this.rigOf(p.unit) : null
+      if (cg && rig && (cg.parent === (rig.bones.offhand ?? rig.bones.handL) || mountCrest(rig, cg))) {
+        // On his own shield arm (`mountCrest`): the rig's cheer (`hail`) thrusts that arm up and out, and the shield goes with it;
+        // at rest it hangs at his side. Only the emblem is turned here: upright on the screen, swaying a little with the beat.
         cg.visible = true
-        hand.getWorldPosition(_hand)
-        // On the fist's side of him as the camera sees it (left or right on the screen) and at the fist's height, never toward or away
-        // from the camera with it: a fist thrust up in front of him would read as a shield held over his belly. A little to the
-        // camera's side of him, so his body never hides it. Held up by its grip at the cheer: a goblin's big head reaches past his
-        // raised fist, so the shield rides above the fist by as much as the cheer is up, its rim clear over the head at the top.
-        const side = _hand.x - u.x < 0 ? -1 : 1
-        const sway = Math.sin(time * 3.2 + p.off * 4) * 0.08
-        cg.position.set(u.x + side * (0.42 + p.up * 0.06), _hand.y + 0.08 + p.up * 0.4, u.z + 0.14)
         const sg = cg.children[0]!
+        const roll = crestRoll(cg, this.rolls.get(p.unit) ?? 0)
+        this.rolls.set(p.unit, roll)
         sg.position.set(0, 0, 0)
-        sg.rotation.set(-0.35, 0, sway)
+        sg.rotation.set(0, 0, roll + Math.sin(time * 3.2 + p.off * 4) * 0.08)
         cg.children[1]!.visible = false
       } else if (cg) {
         // Held in one raised fist out to the side of the head (never over it, so it cannot sink into it from
@@ -313,11 +356,16 @@ export class CelebrateProps {
         ag.scale.set(1, len, 1)
       }
       const mg = this.mugs.get(p.unit)
-      if (mg) {
-        // In front of the chest, lifted toward the mouth, and up high at a toast.
+      const mrig = mg ? this.rigOf(p.unit) : null
+      if (mg && mrig && mugAt(mrig, u.facing, mg.position)) {
+        // By its handle in his own left fist (`mugAt`): it goes up when his arms do (the cheer), upright, tipped a little at the top.
+        mg.visible = true
+        mg.rotation.set(0, u.facing - MUG_OUT + Math.PI / 2, -p.up * 0.22)
+      } else if (mg) {
+        // A drinker without a rig: in front of the chest, up high at a toast.
         mg.visible = true
         mg.position.set(u.x + Math.sin(u.facing + 0.5) * 0.42, gy + lift + 0.7 + p.up * 0.55, u.z + Math.cos(u.facing + 0.5) * 0.42)
-        mg.rotation.z = -p.up * 0.5
+        mg.rotation.set(0, 0, -p.up * 0.5)
       }
     }
     // The banners stir.
@@ -344,9 +392,12 @@ export class CelebrateProps {
 
   dispose(): void {
     this.root.parent?.remove(this.root)
+    // The crests hang on the rigs' bones, not under this root: take them off.
+    for (const g of this.crests.values()) g.parent?.remove(g)
     for (const g of this.geos) g.dispose()
     this.geos.length = 0
     this.crests.clear()
+    this.rolls.clear()
     this.mugs.clear()
   }
 }

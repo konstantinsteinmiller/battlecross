@@ -6,11 +6,11 @@ import { stepSim } from '@/game/sim/step'
 import { noGear } from '@/game/data/items'
 import { startAttrs } from '@/game/data/attributes'
 import { ASSAULT_LAYOUT, generateAssault, PAL_J } from '@/game/sim/assaultMap'
-import { armAssault, assaultHint, skipAssault, skipPanorama } from '@/game/sim/assault'
+import { armAssault, assaultHint, atMouth, skipAssault, skipPanorama } from '@/game/sim/assault'
 import { isSolidCell } from '@/game/sim/grid'
 import { CELL } from '@/game/sim/grid'
 import {
-  ASSAULT_FLAG, BREACH_S, CATAPULT_FLIGHT, CATAPULT_WIND, CRIES, CRIER, PANORAMA_S, RAM_BLOWS, RAM_HALF_X, RAM_HALF_Z, RAM_RIDE_Z, assaultDue, cryKey, cryPeriod
+  ASSAULT_FLAG, BREACH_MIN_S, BREACH_S, CATAPULT_FLIGHT, CATAPULT_WIND, CRIES, CRIER, PANORAMA_S, RAM_BLOWS, RAM_HALF_X, RAM_HALF_Z, RAM_RIDE_Z, RAM_TURN, assaultDue, cryKey, cryPeriod
 } from '@/game/data/assault'
 
 /**
@@ -99,6 +99,64 @@ describe('the besieged gate', () => {
     expect(sim.assault!.outcome).toBe('won')
   })
 
+  it('after the towers the hero walks to the cave by himself, whatever the stick says, and the siege ends when he touches its mouth (owner, 2026-12-15)', () => {
+    const { sim, plan } = scene()
+    play(sim, plan)
+    for (const c of ASSAULT_LAYOUT.catapults) {
+      goto(sim, c.lever.x, c.lever.z)
+      run(sim, plan, 0.5)
+    }
+    run(sim, plan, CATAPULT_WIND + CATAPULT_FLIGHT + 2.5)
+    const a = sim.assault!
+    expect(a.phase).toBe('breach')
+    const u = sim.hero.unit
+    const m = ASSAULT_LAYOUT.mouth
+    const far = Math.hypot(m.x - u.x, m.z - u.z)
+    expect(far).toBeGreaterThan(10)
+    expect(atMouth(u)).toBe(false)
+    // The player pulls the other way: it does not count. (The wall has been falling for a moment already: `a.t`.)
+    let t = a.t
+    let seenWalk = false
+    for (; t < BREACH_S && a.phase === 'breach'; t += STEP) {
+      setStick(sim, 0, 1)
+      stepSim(sim, plan, STEP)
+      if (a.phase === 'breach') {
+        expect(u.noFight).toBe(true)
+        if (u.anim === 'walk') seenWalk = true
+      }
+    }
+    expect(seenWalk).toBe(true)
+    // It was the touch that ended it, not the clock: he stands at the entrance, well inside the longest wait.
+    expect(a.phase).toBe('done')
+    expect(a.outcome).toBe('won')
+    expect(atMouth(u)).toBe(true)
+    expect(t).toBeGreaterThanOrEqual(BREACH_MIN_S)
+    expect(t).toBeLessThan(BREACH_S - 2)
+    // A walk, not a jump: no faster than his legs carry him.
+    expect(far / t).toBeLessThan(u.s.moveSpeed * 1.2 + 0.5)
+  })
+
+  it('a hero who cannot reach the mouth is never left standing: the Hollows load after the longest wait', () => {
+    const { sim, plan } = scene()
+    play(sim, plan)
+    for (const c of ASSAULT_LAYOUT.catapults) {
+      goto(sim, c.lever.x, c.lever.z)
+      run(sim, plan, 0.5)
+    }
+    run(sim, plan, CATAPULT_WIND + CATAPULT_FLIGHT + 2.5)
+    const a = sim.assault!
+    expect(a.phase).toBe('breach')
+    // Held where he stands (as a body in his way would hold him).
+    const u = sim.hero.unit
+    const x = u.x
+    const z = u.z
+    while (a.t < BREACH_S - 1) { goto(sim, x, z); stepSim(sim, plan, STEP) }
+    expect(a.phase).toBe('breach')
+    for (let t = 0; t < 2; t += STEP) { goto(sim, x, z); stepSim(sim, plan, STEP) }
+    expect(a.phase).toBe('done')
+    expect(a.outcome).toBe('won')
+  })
+
   it('a catapult whose tower is down throws at the other; with none left it stays ready', () => {
     const { sim, plan } = scene()
     play(sim, plan)
@@ -125,10 +183,12 @@ describe('the besieged gate', () => {
     run(sim, plan, 2)
     const creep = z0 - r.z
     expect(creep).toBeGreaterThan(1)
-    // The hero is under it.
-    expect(Math.hypot(sim.hero.unit.x - r.x, sim.hero.unit.z - (r.z + RAM_RIDE_Z))).toBeLessThan(0.1)
+    // The hero is under it: at its handles, behind it whichever way it has turned.
+    const back = { x: -Math.sin(r.yaw), z: -Math.cos(r.yaw) }
+    expect(Math.hypot(sim.hero.unit.x - (r.x + back.x * RAM_RIDE_Z), sim.hero.unit.z - (r.z + back.z * RAM_RIDE_Z))).toBeLessThan(0.1)
+    expect(sim.hero.unit.facing).toBeCloseTo(r.yaw, 5)
     // Behind the push-bar, never inside the frame.
-    expect(sim.hero.unit.z - r.z).toBeGreaterThan(RAM_HALF_Z)
+    expect((sim.hero.unit.x - r.x) * back.x + (sim.hero.unit.z - r.z) * back.z).toBeGreaterThan(RAM_HALF_Z)
     // Pushing speeds it up.
     const z1 = r.z
     setStick(sim, 0, -1)
@@ -149,6 +209,44 @@ describe('the besieged gate', () => {
     run(sim, plan, 0.5)
     expect(r.mode).toBe('spent')
     expect(r.riding).toBe(false)
+  })
+
+  it('the ram rolls the way it faces: it turns toward the line of its tower, never slides sideways, and strikes facing north (owner, 2026-12-14)', () => {
+    const { sim, plan } = scene()
+    play(sim, plan)
+    const r = sim.assault!.ram
+    const f = ASSAULT_LAYOUT.towers[r.target]!.foot
+    // It has ground to make up sideways, or there is nothing to steer.
+    expect(Math.abs(r.x - f.x)).toBeGreaterThan(0.5)
+    expect(r.yaw).toBeCloseTo(Math.PI, 5)
+    goto(sim, r.x, r.z + 1.1)
+    run(sim, plan, 0.2)
+    let turned = 0
+    for (let i = 0; i < 900 && r.mode === 'roll'; i++) {
+      const x0 = r.x, z0 = r.z, yaw0 = r.yaw
+      setStick(sim, 0, -1)
+      run(sim, plan, STEP)
+      const dx = r.x - x0, dz = r.z - z0
+      const d = Math.hypot(dx, dz)
+      // Each step is at most `RAM_TURN` of a turn, and a step that moves it goes within a quarter turn of where it points (the last
+      // snap onto its line is centimetres).
+      let dy = r.yaw - yaw0
+      while (dy > Math.PI) dy -= Math.PI * 2
+      while (dy < -Math.PI) dy += Math.PI * 2
+      expect(Math.abs(dy)).toBeLessThanOrEqual(RAM_TURN * STEP + 1e-6)
+      if (d > 0.02) {
+        const along = (dx * Math.sin(r.yaw) + dz * Math.cos(r.yaw)) / d
+        expect(along).toBeGreaterThan(0.15)
+        turned = Math.max(turned, Math.abs(Math.atan2(Math.sin(r.yaw - Math.PI), Math.cos(r.yaw - Math.PI))))
+      }
+    }
+    // It did turn off north to get there, by more than a nod.
+    expect(turned).toBeGreaterThan(0.25)
+    expect(r.mode).toBe('blow')
+    expect(r.x).toBeCloseTo(f.x, 5)
+    // And it strikes square on.
+    run(sim, plan, 1.2)
+    expect(Math.abs(Math.atan2(Math.sin(r.yaw - Math.PI), Math.cos(r.yaw - Math.PI)))).toBeLessThan(0.05)
   })
 
   it('the ram is solid: a goblin or the hero standing in it is pushed out, and nobody runs through it', () => {

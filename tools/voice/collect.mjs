@@ -10,7 +10,7 @@
 // Writes vo-src/jobs/<live|samples>.json (what `voice:gen` reads) and a
 // readable .md beside it. Run `pnpm voice:manifest` first when lines changed.
 
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { CARDS, LANGS, ROOT, SAMPLE_KEYS, VOICE_LINES, VO_SRC, VOICE_OUT, args, fileName, hashFor, maxFor, textOf } from './lib.mjs'
 import { isVoicedIn } from './core.mjs'
@@ -20,8 +20,24 @@ import { normalize } from './normalize.mjs'
  * Respellings for a word the model keeps getting wrong in one line (by job
  * id, `en/<id>`): the model reads `say`, QA still checks the take against the
  * real text. Add from real failures only.
+ *
+ * AN OVERRIDE DOES NOT FOLLOW ITS LINE. When a line's text changes, its override here still says the old words, and QA lets a
+ * short line pass with one word wrong (2026-12-14: "Fight me, Chimera!" was voiced "Nightmare" in French and shipped). So the
+ * collector lists, as its last output, every line that is to be voiced from an override: read the list after a text change.
  */
 const SAY = {
+  // #286: the voice read 檻 as "らん", 成立 as "なりた", 運び去り as "うんびさり", and お前の名 as "いのち"; kana.
+  // #286: the heroine's voice swallowed the first sound ("Юди") in every take; a lead-in pause.
+  'ru/dlg.quest.banditChief.deal.1__f': '… Люди главаря увозят клетку, и золото Синдиката переходит из рук в руки.',
+  'ja/dlg.quest.banditChief.ask.1': 'まて！その、おりは、まだ、あけるな。とりひき、しようじゃないか。',
+  'ja/dlg.quest.banditChief.deal.say': 'とりひき、せいりつだ。つれていけ。',
+  'ja/dlg.quest.banditChief.deal.say__f': 'とりひき、せいりつだ。つれていけ。',
+  'ja/dlg.quest.banditChief.deal.1': 'かしらの、てしたたちが、おりをはこびさり、シンジケートのかねが、てから、てへと、わたる。',
+  'ja/dlg.quest.banditChief.deal.1__f': 'かしらの、手下たちが、おりをはこびさり、シンジケートのかねが、てから、てへと、わたる。',
+  'ja/dlg.quest.banditChief.deal.2': 'まいどあり。シンジケートは、おまえのなまえを、おぼえておくだろう。',
+  // #281: the voice read 任務 as "ひとむ", 凍った野原 as "こごったの腹", 空から as "あから" (both takes, both voices); kana.
+  'ja/dlg.bark.hero.introPrelude.1': 'まだ、かけだしの新兵だった。はじめての、にんむで、こおった、のはらを、ひとりで、わたっていた…そのとき、そらから、なにか、きょだいなものが、おそいかかってきた。',
+  'ja/dlg.bark.hero.introPrelude.1__f': 'まだ、かけだしの新兵だった。はじめての、にんむで、こおった、のはらを、ひとりで、わたっていた…そのとき、そらから、なにか、きょだいなものが、おそいかかってきた。',
   // The dying caravan guard (#255): Eleven v3's breath tags (not spoken; QA checks the take against the line's own text).
   'en/dlg.bark.caravanGuard.raiders.1': '[gasping, weak] Raiders… [coughs] [whispers] north…',
   'de/dlg.bark.caravanGuard.raiders.1': '[gasping, weak] Räuber… [coughs] [whispers] Norden…',
@@ -91,13 +107,16 @@ const SAY = {
   // …and his line by the scratched-out chalk (#254): 引っかいて消され and 奴ら came out as other words; in kana, with breaths.
   'ja/dlg.bark.trainerAegis.fear.1': 'これは、ひっかいて、けされている。なんであれ、やつらは、それを、おそれている。',
   // The hunter's shout on the plains (#210): with a plain comma the model ran "Fight me" into the name (0.00–0.09 s of
-  // silence); a dash gives it the short beat that makes the name land as a name (`pause` in LINE_DELIVERY, measured).
-  'en/dlg.bark.sbMasterAether.fight.1': 'Fight me — Nightmare!',
-  'de/dlg.bark.sbMasterAether.fight.1': 'Kämpf gegen mich — Albtraum!',
-  'fr/dlg.bark.sbMasterAether.fight.1': 'Affronte-moi ! Cauchemar !',
-  'ru/dlg.bark.sbMasterAether.fight.1': 'Сразись со мной — Кошмар!',
-  // 魇 is rare: read back as 梦口. 演 has its reading (yǎn), so the model says 梦魇 right.
-  'zh/dlg.bark.sbMasterAether.fight.1': '来战吧，梦演！'
+  // silence); a dash gives it the short beat that makes the beast's name land (`pause` in LINE_DELIVERY, measured).
+  // "Chimera" since 2026-12-14 (it was "Nightmare", his own name for the beast).
+  'en/dlg.bark.sbMasterAether.fight.1': 'Fight me — Chimera!',
+  // German: "mich" ends on the sound "Chimäre" begins with, and the two ran into one with a dash and with "!" alike (0.00 s in
+  // twelve takes). ElevenLabs' own break tag puts the silence in (German is voiced by ElevenLabs only; no other engine knows it).
+  'de/dlg.bark.sbMasterAether.fight.1': 'Kämpf gegen mich! <break time="0.15s" /> Chimäre!',
+  'fr/dlg.bark.sbMasterAether.fight.1': 'Affronte-moi ! Chimère !',
+  'ru/dlg.bark.sbMasterAether.fight.1': 'Сразись со мной — Химера!',
+  // With its comma the Chinese line left 0.06–0.08 s before the name in every take; a full stop of its own gives the beat.
+  'zh/dlg.bark.sbMasterAether.fight.1': '来战吧！奇美拉！'
 }
 
 /** Lines that are a sound more than words (a gasp, a laugh): QA only fails added speech. */
@@ -174,3 +193,14 @@ writeFileSync(join(dir, `${mode}.md`), `${md.join('\n')}\n`)
 
 const per = langs.map(l => `${l} ${jobs.filter(j => j.lang === l).length}`).join(', ')
 console.log(`vo-src/jobs/${mode}.json: ${jobs.length} jobs (${per}), ${speakers.length} voices`)
+
+// Lines about to be voiced (new, or their text changed) that the model reads from an override: the override may be the old text's.
+if (mode === 'live') {
+  const bookFile = join(VO_SRC, 'shipped.json')
+  const book = existsSync(bookFile) ? JSON.parse(readFileSync(bookFile, 'utf8')) : {}
+  const check = jobs.filter(j => j.say && book[j.id]?.hash !== j.hash)
+  if (check.length) {
+    console.log(`\nCHECK ${check.length} SPOKEN OVERRIDE(S) (SAY in tools/voice/collect.mjs): these lines are to be voiced from an override, not from their text.`)
+    for (const j of check) console.log(`  ${j.id}\n    text: ${j.shown}\n    says: ${j.say}`)
+  }
+}

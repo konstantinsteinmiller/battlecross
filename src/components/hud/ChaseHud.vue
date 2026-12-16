@@ -16,7 +16,11 @@
     template(v-if="v.phase === 'play'")
       //- A paper badge like the zone's: each bandit's painted head in a gold-rimmed slot (the Chief's the big one, last), greyed and
       //- struck through once he is down; then the mule's head and its strength.
+      //- It opens like every objective badge (`GoalTracker.vue`; owner, 2026-12-14): the gold disc with the goal's icon, then the words.
       div.chase__goal(role="status" data-chase-goal)
+        span.chase__goal-icon(aria-hidden="true")
+          GameIcon(:name="v.foot ? 'sword' : 'range'")
+        span.chase__goal-text {{ t('chase.goal') }}
         span.chase__pips(:aria-label="t('chase.foes', { n: downCount, total: v.down.length })")
           span.chase__pip(v-for="(d, q) in v.down" :key="q" :class="{ 'is-down': d, 'is-leader': q === v.down.length - 1 }")
             img.chase__head(v-if="headOf(q === v.down.length - 1)" :src="headOf(q === v.down.length - 1)" alt="" draggable="false")
@@ -196,6 +200,26 @@ const headOf = (leader: boolean): string => (leader ? chiefHead || banditHead : 
 .chase.is-aboard .chase__hint
   top: auto
   bottom: calc(env(safe-area-inset-bottom, 0px) + var(--pad, 0.5rem) + max(4.2rem, calc(3.6rem * var(--hud-s, 1))))
+// The objective badge's gold disc and its words.
+.chase__goal-icon
+  flex: 0 0 auto
+  display: grid
+  place-items: center
+  width: max(20px, calc(clamp(1.7rem, 6.6vmin, 2.05rem) * var(--hud-s, 1)))
+  height: max(20px, calc(clamp(1.7rem, 6.6vmin, 2.05rem) * var(--hud-s, 1)))
+  border: var(--bc-ol-thin) solid var(--bc-ink)
+  border-radius: 50%
+  background: linear-gradient(180deg, var(--bc-gold-hi) 0, var(--bc-gold-hi) 46%, var(--bc-gold) 46%, var(--bc-gold) 100%)
+  color: var(--bc-ink)
+  > :deep(svg), > :deep(img)
+    width: 66%
+    height: 66%
+.chase__goal-text
+  font-weight: 400
+  margin-inline: -0.35em 0
+  // A narrow phone has room for the heads and the mule only: the disc's icon says it there.
+  @media (max-width: 560px)
+    display: none
 .chase__pips
   display: flex
   align-items: center

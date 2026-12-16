@@ -4,7 +4,7 @@ A report, not a contract: it is a picture of `art-sheets/painted/` and the
 slicer's receipt at the moment it was written. Re-run `pnpm art:prompts`
 after painting or slicing anything.
 
-**171 sliced · 0 need a repaint · 3 painted, unreceipted · 0 outstanding**
+**175 sliced · 2 need a repaint · 0 painted, unreceipted · 0 outstanding**
 
 | | Sheet | Prompt block in | Reference | State |
 | --- | --- | --- | --- | --- |
@@ -17,7 +17,7 @@ after painting or slicing anything.
 | ✓ | **Item icons: the Charisma set** | `PROMPTS-ITEMS.md` | `sheet-items-charisma.png` (rev `2564781e45f5`) | sliced 2026-10-18 |
 | ✓ | **Item icons: the Dexterity set, weapons and off-hands** | `PROMPTS-ITEMS.md` | `sheet-items-dexterity-arms.png` (rev `fd1dea5e4196`) | sliced 2026-10-18 |
 | ✓ | **Item icons: the Dexterity set, head, body and hands** | `PROMPTS-ITEMS.md` | `sheet-items-dexterity-armor.png` (rev `66d609952455`) | sliced 2026-10-18 |
-| ✓ | **Item icons: the Dexterity set, boots and trinkets** | `PROMPTS-ITEMS.md` | `sheet-items-dexterity-boots.png` (rev `fc767665b6d2`) | sliced 2026-10-18 |
+| ✓ | **Item icons: the Dexterity set, boots and trinkets** | `PROMPTS-ITEMS.md` | `sheet-items-dexterity-boots.png` (rev `fc767665b6d2`) | sliced 2026-12-16 |
 | ✓ | **Item icons: the gap-fill set, 1 of 9** | `PROMPTS-ITEMS.md` | `sheet-items-fill-1.png` (rev `1c188b74b605`) | sliced 2026-10-18 |
 | ✓ | **Item icons: the gap-fill set, 2 of 9** | `PROMPTS-ITEMS.md` | `sheet-items-fill-2.png` (rev `d9e8f444cf29`) | sliced 2026-10-18 |
 | ✓ | **Item icons: the gap-fill set, 3 of 9** | `PROMPTS-ITEMS.md` | `sheet-items-fill-3.png` (rev `ba4059f4c742`) | sliced 2026-10-18 |
@@ -32,24 +32,25 @@ after painting or slicing anything.
 | ✓ | **Item icons: the afterplay bosses and the siege, 2 of 2** | `PROMPTS-ITEMS.md` | `sheet-items-after-2.png` (rev `79d7d9b3c1ea`) | sliced 2026-11-03 |
 | ✓ | **Item icons: the Oracle hourglass** | `PROMPTS-ITEMS.md` | `sheet-items-oracle.png` (rev `ae1b4bcc5323`) | sliced 2026-11-19 |
 | ✓ | **Item icons: the first level's gifts** | `PROMPTS-ITEMS.md` | `sheet-items-gift.png` (rev `b0c4b85f80bb`) | sliced 2026-12-12 |
+| ✓ | **Item icons: the first level's bear's ring** | `PROMPTS-ITEMS.md` | `sheet-items-gift-bear.png` (rev `b0a1d5c0e980`) | sliced 2026-12-16 |
 | ✓ | **Item icons: the Infernal twins, 1 of 6** | `PROMPTS-ITEMS.md` | `sheet-items-infernal-1.png` (rev `45add20224b2`) | sliced 2026-11-19 |
 | ✓ | **Item icons: the Infernal twins, 2 of 6** | `PROMPTS-ITEMS.md` | `sheet-items-infernal-2.png` (rev `a37ea2015bf2`) | sliced 2026-11-19 |
 | ✓ | **Item icons: the Infernal twins, 3 of 6** | `PROMPTS-ITEMS.md` | `sheet-items-infernal-3.png` (rev `5995051a30a2`) | sliced 2026-11-19 |
 | ✓ | **Item icons: the Infernal twins, 4 of 6** | `PROMPTS-ITEMS.md` | `sheet-items-infernal-4.png` (rev `f917a76fd971`) | sliced 2026-11-19 |
 | ✓ | **Item icons: the Infernal twins, 5 of 6** | `PROMPTS-ITEMS.md` | `sheet-items-infernal-5.png` (rev `a4b21361a62b`) | sliced 2026-11-19 |
 | ✓ | **Item icons: the Infernal twins, 6 of 6** | `PROMPTS-ITEMS.md` | `sheet-items-infernal-6.png` (rev `83e8c5ac9233`) | sliced 2026-11-19 |
-| ✓ | **Item icons: smithed iron** | `PROMPTS-ITEMS.md` | `sheet-items-smith-iron.png` (rev `ce537d394bfe`) | sliced 2026-10-18 |
-| ✓ | **Item icons: smithed silver** | `PROMPTS-ITEMS.md` | `sheet-items-smith-silver.png` (rev `516da39d0173`) | sliced 2026-10-18 |
-| ✓ | **Item icons: smithed gold** | `PROMPTS-ITEMS.md` | `sheet-items-smith-gold.png` (rev `60c4f9d0be35`) | sliced 2026-10-18 |
-| ✓ | **Item icons: smithed mithril** | `PROMPTS-ITEMS.md` | `sheet-items-smith-mithril.png` (rev `c19068d1e7ae`) | sliced 2026-10-18 |
-| ✓ | **Item icons: smithed adamant** | `PROMPTS-ITEMS.md` | `sheet-items-smith-adamant.png` (rev `1895d71911bc`) | sliced 2026-10-18 |
-| ✓ | **Item icons: smithed aetherite** | `PROMPTS-ITEMS.md` | `sheet-items-smith-aetherite.png` (rev `0b03c0bec245`) | sliced 2026-10-18 |
+| ✓ | **Item icons: smithed iron** | `PROMPTS-ITEMS.md` | `sheet-items-smith-iron.png` (rev `ce537d394bfe`) | sliced 2026-12-15 |
+| ✓ | **Item icons: smithed silver** | `PROMPTS-ITEMS.md` | `sheet-items-smith-silver.png` (rev `516da39d0173`) | sliced 2026-12-15 |
+| ✓ | **Item icons: smithed gold** | `PROMPTS-ITEMS.md` | `sheet-items-smith-gold.png` (rev `60c4f9d0be35`) | sliced 2026-12-15 |
+| ✓ | **Item icons: smithed mithril** | `PROMPTS-ITEMS.md` | `sheet-items-smith-mithril.png` (rev `c19068d1e7ae`) | sliced 2026-12-15 |
+| ✓ | **Item icons: smithed adamant** | `PROMPTS-ITEMS.md` | `sheet-items-smith-adamant.png` (rev `1895d71911bc`) | sliced 2026-12-15 |
+| ✓ | **Item icons: smithed aetherite** | `PROMPTS-ITEMS.md` | `sheet-items-smith-aetherite.png` (rev `0b03c0bec245`) | sliced 2026-12-15 |
 | ✓ | **Item icons: smithed iron, dex build** | `PROMPTS-ITEMS.md` | `sheet-items-smith-dex-iron.png` (rev `63fdff464b89`) | sliced 2026-10-18 |
-| ✓ | **Item icons: smithed silver, dex build** | `PROMPTS-ITEMS.md` | `sheet-items-smith-dex-silver.png` (rev `196d1e792ffa`) | sliced 2026-10-18 |
+| ✓ | **Item icons: smithed silver, dex build** | `PROMPTS-ITEMS.md` | `sheet-items-smith-dex-silver.png` (rev `196d1e792ffa`) | sliced 2026-12-15 |
 | ✓ | **Item icons: smithed gold, dex build** | `PROMPTS-ITEMS.md` | `sheet-items-smith-dex-gold.png` (rev `0db3f879f29d`) | sliced 2026-10-18 |
-| ✓ | **Item icons: smithed mithril, dex build** | `PROMPTS-ITEMS.md` | `sheet-items-smith-dex-mithril.png` (rev `2d91eb7781e9`) | sliced 2026-10-18 |
-| ✓ | **Item icons: smithed adamant, dex build** | `PROMPTS-ITEMS.md` | `sheet-items-smith-dex-adamant.png` (rev `ce9f5575c5db`) | sliced 2026-10-18 |
-| ✓ | **Item icons: smithed aetherite, dex build** | `PROMPTS-ITEMS.md` | `sheet-items-smith-dex-aetherite.png` (rev `77c7d2a984fa`) | sliced 2026-10-18 |
+| ✓ | **Item icons: smithed mithril, dex build** | `PROMPTS-ITEMS.md` | `sheet-items-smith-dex-mithril.png` (rev `2d91eb7781e9`) | sliced 2026-12-15 |
+| ✓ | **Item icons: smithed adamant, dex build** | `PROMPTS-ITEMS.md` | `sheet-items-smith-dex-adamant.png` (rev `ce9f5575c5db`) | sliced 2026-12-16 |
+| ✓ | **Item icons: smithed aetherite, dex build** | `PROMPTS-ITEMS.md` | `sheet-items-smith-dex-aetherite.png` (rev `77c7d2a984fa`) | sliced 2026-12-16 |
 | ✓ | **Item icons: smithed iron, int build** | `PROMPTS-ITEMS.md` | `sheet-items-smith-int-iron.png` (rev `f0e8092400d0`) | sliced 2026-10-18 |
 | ✓ | **Item icons: smithed silver, int build** | `PROMPTS-ITEMS.md` | `sheet-items-smith-int-silver.png` (rev `4d6be43ccbaa`) | sliced 2026-10-18 |
 | ✓ | **Item icons: smithed gold, int build** | `PROMPTS-ITEMS.md` | `sheet-items-smith-int-gold.png` (rev `ad4afe0598c4`) | sliced 2026-10-18 |
@@ -69,11 +70,11 @@ after painting or slicing anything.
 | ✓ | **Item icons: smithed adamant, cha build** | `PROMPTS-ITEMS.md` | `sheet-items-smith-cha-adamant.png` (rev `3928bc53cada`) | sliced 2026-10-18 |
 | ✓ | **Item icons: smithed aetherite, cha build** | `PROMPTS-ITEMS.md` | `sheet-items-smith-cha-aetherite.png` (rev `0e7c795ceb50`) | sliced 2026-10-18 |
 | ✓ | **Item icons: smithed iron, end build** | `PROMPTS-ITEMS.md` | `sheet-items-smith-end-iron.png` (rev `60657a7e8197`) | sliced 2026-10-18 |
-| ✓ | **Item icons: smithed silver, end build** | `PROMPTS-ITEMS.md` | `sheet-items-smith-end-silver.png` (rev `639a2bf1024d`) | sliced 2026-10-18 |
+| ✓ | **Item icons: smithed silver, end build** | `PROMPTS-ITEMS.md` | `sheet-items-smith-end-silver.png` (rev `639a2bf1024d`) | sliced 2026-12-15 |
 | ✓ | **Item icons: smithed gold, end build** | `PROMPTS-ITEMS.md` | `sheet-items-smith-end-gold.png` (rev `8663a5c80a60`) | sliced 2026-10-18 |
-| ✓ | **Item icons: smithed mithril, end build** | `PROMPTS-ITEMS.md` | `sheet-items-smith-end-mithril.png` (rev `f0a13c2e49fc`) | sliced 2026-10-18 |
-| ✓ | **Item icons: smithed adamant, end build** | `PROMPTS-ITEMS.md` | `sheet-items-smith-end-adamant.png` (rev `c4ce3e93105b`) | sliced 2026-10-18 |
-| ✓ | **Item icons: smithed aetherite, end build** | `PROMPTS-ITEMS.md` | `sheet-items-smith-end-aetherite.png` (rev `0f763790a75d`) | sliced 2026-10-18 |
+| ✓ | **Item icons: smithed mithril, end build** | `PROMPTS-ITEMS.md` | `sheet-items-smith-end-mithril.png` (rev `f0a13c2e49fc`) | sliced 2026-12-15 |
+| ✓ | **Item icons: smithed adamant, end build** | `PROMPTS-ITEMS.md` | `sheet-items-smith-end-adamant.png` (rev `c4ce3e93105b`) | sliced 2026-12-15 |
+| ✓ | **Item icons: smithed aetherite, end build** | `PROMPTS-ITEMS.md` | `sheet-items-smith-end-aetherite.png` (rev `0f763790a75d`) | sliced 2026-12-15 |
 | ✓ | **Skill icons: Aegis Knight (1 of 3)** | `PROMPTS-SKILLS.md` | `sheet-skills-aegis.png` (rev `0ba6202c756b`) | sliced 2026-10-18 |
 | ✓ | **Skill icons: Aegis Knight (2 of 3)** | `PROMPTS-SKILLS.md` | `sheet-skills2-aegis.png` (rev `58e4d7a026f6`) | sliced 2026-10-18 |
 | ✓ | **Skill icons: Aegis Knight (3 of 3)** | `PROMPTS-SKILLS.md` | `sheet-skills3-aegis.png` (rev `5334c148b32f`) | sliced 2026-11-01 |
@@ -135,11 +136,11 @@ after painting or slicing anything.
 | ✓ | **Portraits: the smiths, healers and shops of Oakhaven and Ironhold** | `PROMPTS-PORTRAITS.md` | `sheet-portraits-people-5.png` (rev `9a3ad4d9b625`) | sliced 2026-11-02 |
 | ✓ | **Portraits: the hero, per outfit** | `PROMPTS-PORTRAITS.md` | `sheet-portraits-hero.png` (rev `75c7036e6e95`) | sliced 2026-10-18 |
 | ✓ | **Portraits: the girl hero, per outfit** | `PROMPTS-PORTRAITS.md` | `sheet-portraits-girl.png` (rev `7e58d5984004`) | sliced 2026-10-18 |
-| ✓ | **UI: the border-inset ornaments (windows, cards, buttons)** | `PROMPTS-UI.md` | `sheet-ui-ornaments.png` (rev `518a67362d95`) | sliced 2026-10-18 |
-| ✓ | **UI: the border-inset ornaments, the rule and the crest** | `PROMPTS-UI.md` | `sheet-ui-rule-crest.png` (rev `76e27259c0f8`) | sliced 2026-10-18 |
-| ✓ | **UI: the elite bar frame** | `PROMPTS-UI.md` | `sheet-ui-bar-frame-elite.png` (rev `024403873ab6`) | sliced 2026-10-18 |
-| ? | **UI: the champion bar frame** | `PROMPTS-UI.md` | `sheet-ui-bar-frame-champion.png` (rev `aaac7de4d733`) | painted; no receipt yet — `pnpm art:slice --dry` to check it |
-| ✓ | **UI: the boss bar frame** | `PROMPTS-UI.md` | `sheet-ui-bar-frame-boss.png` (rev `6361dfa2ee46`) | sliced 2026-10-18 |
+| ✓ | **UI: the border-inset ornaments (windows, cards, buttons)** | `PROMPTS-UI.md` | `sheet-ui-ornaments.png` (rev `518a67362d95`) | sliced 2026-12-15 |
+| ✓ | **UI: the border-inset ornaments, the rule and the crest** | `PROMPTS-UI.md` | `sheet-ui-rule-crest.png` (rev `76e27259c0f8`) | sliced 2026-12-16 |
+| ✓ | **UI: the elite bar frame** | `PROMPTS-UI.md` | `sheet-ui-bar-frame-elite.png` (rev `024403873ab6`) | sliced 2026-12-15 |
+| ✓ | **UI: the champion bar frame** | `PROMPTS-UI.md` | `sheet-ui-bar-frame-champion.png` (rev `aaac7de4d733`) | sliced 2026-12-15 |
+| ✓ | **UI: the boss bar frame** | `PROMPTS-UI.md` | `sheet-ui-bar-frame-boss.png` (rev `6361dfa2ee46`) | sliced 2026-12-15 |
 | ✓ | **Icons: class emblems (1 of 2)** | `PROMPTS-ICONS.md` | `sheet-icons-classes.png` (rev `5b8dd08575e3`) | sliced 2026-10-18 |
 | ✓ | **Icons: class emblems (2 of 2)** | `PROMPTS-ICONS.md` | `sheet-icons-crests.png` (rev `ff0751a16f37`) | sliced 2026-10-18 |
 | ✓ | **Icons: prestige class emblems** | `PROMPTS-ICONS.md` | `sheet-icons-prestige.png` (rev `ff66a2fd64e1`) | sliced 2026-10-20 |
@@ -152,6 +153,8 @@ after painting or slicing anything.
 | ✓ | **Icons: badges, pins and help** | `PROMPTS-ICONS.md` | `sheet-icons-ui-3.png` (rev `85181b617148`) | sliced 2026-10-18 |
 | ✓ | **Icons: equipment slots and marks** | `PROMPTS-ICONS.md` | `sheet-icons-misc.png` (rev `66898855e876`) | sliced 2026-10-18 |
 | ✓ | **Icons: equipment slots and marks (2)** | `PROMPTS-ICONS.md` | `sheet-icons-misc-2.png` (rev `9c2e63335786`) | sliced 2026-11-09 |
+| ✓ | **Icons: herbs** | `PROMPTS-ICONS.md` | `sheet-icons-herbs.png` (rev `6ef6727ecb0b`) | sliced 2026-12-14 |
+| ✓ | **Icons: ores and materials** | `PROMPTS-ICONS.md` | `sheet-icons-ores.png` (rev `214420cb781b`) | sliced 2026-12-15 |
 | ✓ | **Icons: the bosses' heads (1 of 2)** | `PROMPTS-ICONS.md` | `sheet-icons-boss-1.png` (rev `9105de9cf627`) | sliced 2026-12-02 |
 | ✓ | **Icons: the bosses' heads (2 of 2)** | `PROMPTS-ICONS.md` | `sheet-icons-boss-2.png` (rev `4db89b6f26e5`) | sliced 2026-12-02 |
 | ✓ | **Icons: the wagon chase's heads** | `PROMPTS-ICONS.md` | `sheet-icons-heads-chase.png` (rev `80ca4e9f8b07`) | sliced 2026-12-03 |
@@ -162,7 +165,7 @@ after painting or slicing anything.
 | ✓ | **UI: the gold coin** | `PROMPTS-UI.md` | `single-ui-coin.png` (rev `f360573d2c98`) | sliced 2026-10-18 |
 | ✓ | **UI: the wooden cup** | `PROMPTS-UI.md` | `single-ui-cup.png` (rev `39883c69d4e5`) | sliced 2026-10-18 |
 | ✓ | **UI: the lesson arrow** | `PROMPTS-UI.md` | `single-ui-lesson-arrow.png` (rev `c5c40cc469a2`) | sliced 2026-12-02 |
-| ✓ | **UI: the Goblin King wanted poster** | `PROMPTS-UI.md` | `single-ui-wanted.png` (rev `527ae12ab72c`) | sliced 2026-11-19 |
+| ✓ | **UI: the Goblin King wanted poster** | `PROMPTS-UI.md` | `single-ui-wanted.png` (rev `527ae12ab72c`) | sliced 2026-12-15 |
 | ✓ | **Logo: the badge (swords behind a shield)** | `PROMPTS-UI.md` | `single-logo-emblem.png` (rev `36585e1bbec8`) | sliced 2026-10-18 |
 | ✓ | **Logo: the mascot (the hero)** | `PROMPTS-UI.md` | `single-logo-mascot.png` (rev `4924603fb50a`) | sliced 2026-10-18 |
 | ✓ | **Logo: the wordmark (the pick)** | `PROMPTS-UI.md` | `single-logo-wordmark.png` (rev `3c04e7ce9c37`) | sliced 2026-10-18 |
@@ -171,10 +174,10 @@ after painting or slicing anything.
 | ✓ | **UI: the world map, top right quarter** | `PROMPTS-UI.md` | `bg-ui-terrain-ne.png` (rev `fa56cf61a9cd`) | sliced 2026-10-18 |
 | ✓ | **UI: the world map, bottom left quarter** | `PROMPTS-UI.md` | `bg-ui-terrain-sw.png` (rev `7648db88377e`) | sliced 2026-10-18 |
 | ✓ | **UI: the world map, bottom right quarter** | `PROMPTS-UI.md` | `bg-ui-terrain-se.png` (rev `f3db401f0561`) | sliced 2026-10-18 |
-| ? | **UI: the world map, top right quarter, its top left piece** | `PROMPTS-UI.md` | `bg-ui-terrain-piece-ne-nw.png` (rev `cc120b16b8f2`) | painted; no receipt yet — `pnpm art:slice --dry` to check it |
+| ! | **UI: the world map, top right quarter, its top left piece** | `PROMPTS-UI.md` | `bg-ui-terrain-piece-ne-nw.png` (rev `cc120b16b8f2`) | REPAINT — the reference changed (024403873ab6 → cc120b16b8f2) |
 | ✓ | **UI: the world map, top right quarter, its top right piece** | `PROMPTS-UI.md` | `bg-ui-terrain-piece-ne-ne.png` (rev `e771105734b7`) | sliced 2026-10-18 |
 | ✓ | **UI: the world map, top right quarter, its bottom left piece** | `PROMPTS-UI.md` | `bg-ui-terrain-piece-ne-sw.png` (rev `3bfe7f866c3b`) | sliced 2026-10-18 |
-| ? | **UI: the world map, top right quarter, its bottom right piece** | `PROMPTS-UI.md` | `bg-ui-terrain-piece-ne-se.png` (rev `8d61862da58d`) | painted; no receipt yet — `pnpm art:slice --dry` to check it |
+| ! | **UI: the world map, top right quarter, its bottom right piece** | `PROMPTS-UI.md` | `bg-ui-terrain-piece-ne-se.png` (rev `8d61862da58d`) | REPAINT — the reference changed (024403873ab6 → 8d61862da58d) |
 | ✓ | **UI: the trade table backdrop** | `PROMPTS-UI.md` | `bg-ui-trade.png` (rev `748f6cfd871f`) | sliced 2026-10-18 |
 | ✓ | **UI: the equipment backdrop** | `PROMPTS-UI.md` | `bg-ui-inventory.png` (rev `f58e29283d5b`) | sliced 2026-10-18 |
 | ✓ | **UI: the skills backdrop** | `PROMPTS-UI.md` | `bg-ui-skills.png` (rev `c1d39c64381c`) | sliced 2026-10-18 |

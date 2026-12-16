@@ -23,6 +23,7 @@ import { setCelViewLight, updateCelFrame } from '@/game/gfx/cel'
 import { makeBlobShadow } from '@/game/gfx/markers'
 import { disposeRigView, makeRigView, type RigView } from '@/game/gfx/rigs'
 import { animate, squash } from '@/game/gfx/rigs/anim'
+import { groundAt } from '@/game/gfx/ground'
 import { heroLook, lookKey } from '@/game/gfx/rigs/looks'
 import type { Unit } from '@/game/sim/types'
 import { profile } from '@/game/state/profile'
@@ -102,6 +103,17 @@ const verify = (): boolean => {
   return true
 }
 
+/**
+ * One step of his standing. The game's `animate` puts a body on the ground of the place that is loaded (`groundAt`), and the
+ * figure here stands at the world's (0, 0): on a level whose ground is high there he floated above his plinth, and where it is
+ * low he sank out of his frame, "hidden behind" the numbers under it (owner, 2026-12-15; the first level's hand-laid ground is
+ * 0.8 m up at that corner). The turntable has a floor of its own, at zero: the place's height is taken out again.
+ */
+const pose = (v: RigView, u: Unit, t: number, dt: number): void => {
+  animate(v, u, 0, 0, t, dt)
+  v.rig.root.position.y -= groundAt(0, 0)
+}
+
 const measure = (v: RigView): void => {
   v.rig.root.updateMatrixWorld(true)
   box.setFromObject(v.rig.root)
@@ -119,7 +131,7 @@ const build = (): void => {
   view.yaw = yaw
   scene.add(view.rig.root)
   // A breath of standing first, so the springs are settled when he appears.
-  for (let i = 0; i < 20; i++) animate(view, unit, 0, 0, i / 60, 1 / 60)
+  for (let i = 0; i < 20; i++) pose(view, unit, i / 60, 1 / 60)
   measure(view)
 }
 
@@ -167,7 +179,7 @@ const tick = (now: number): void => {
   unit.facing = yaw
   // A cast the window asked for (`cast`): the sim does not step here, so its clock is kept by hand.
   if (unit.action) unit.action.t += dt
-  animate(view, unit, 0, 0, time, dt)
+  pose(view, unit, time, dt)
   draw()
 }
 

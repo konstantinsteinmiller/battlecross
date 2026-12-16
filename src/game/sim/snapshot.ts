@@ -14,6 +14,9 @@ import type { GateState } from './gate'
 import type { CampState } from './camp'
 import type { TrickState } from './tricks'
 import type { CartState, PurseState } from './corridor'
+import type { BoatState } from './riverBoat'
+import type { BearState } from './bear'
+import type { BookState } from './herbs'
 import type { FallenState } from './fallen'
 import type { DogState } from './dog'
 import type { DigState } from './digging'
@@ -101,6 +104,14 @@ export interface SimSnapshot {
   /** The stretched first level's road: the purse (taken or not) and the cart (shut, sliding, aside). */
   purses?: PurseState[]
   cart?: CartState | null
+  /** The first level's river boat (`riverBoat.ts`). */
+  boat?: BoatState | null
+  /** The first level's optional bear (`bear.ts`). */
+  bear?: BearState | null
+  /** The first level's skill book (`herbs.ts`). */
+  books?: BookState[]
+  /** Before the second book (2026-12-16): the one book, or none. */
+  book?: BookState | null
   /** The robbed caravan's dying guard (#255): waiting, his last words, or fallen back. */
   fallen?: FallenState | null
   /** The first level's stray dog (`dog.ts`). */
@@ -202,6 +213,9 @@ export const snapshotSim = (sim: Sim, base: SimBaseline): SimSnapshot => {
     camp: plain(sim.camp),
     purses: plain(sim.purses),
     cart: plain(sim.cart),
+    boat: plain(sim.boat),
+    bear: plain(sim.bear),
+    books: plain(sim.books),
     fallen: plain(sim.fallen),
     dog: plain(sim.dog),
     dig: plain(sim.dig),
@@ -270,6 +284,14 @@ export const restoreSim = (sim: Sim, base: SimBaseline, s: SimSnapshot): boolean
   if (s.camp !== undefined) sim.camp = plain(s.camp)
   if (s.purses) sim.purses = plain(s.purses)
   if (s.cart !== undefined) sim.cart = plain(s.cart)
+  if (s.boat !== undefined) sim.boat = plain(s.boat)
+  if (s.bear !== undefined) sim.bear = plain(s.bear)
+  if (s.books !== undefined) sim.books = plain(s.books)
+  else if (s.book !== undefined) {
+    // A save from before the second book: the ledge's as it was, the boss floor's as the plan laid it.
+    const old = s.book ? plain(s.book) : null
+    sim.books = sim.books.map(b => (old && b.skill === old.skill ? old : b))
+  }
   if (s.fallen !== undefined) sim.fallen = plain(s.fallen)
   if (s.dog !== undefined) sim.dog = plain(s.dog)
   if (s.dig !== undefined) sim.dig = plain(s.dig)

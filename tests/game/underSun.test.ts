@@ -27,12 +27,12 @@ describe('the Undercroft daylight pool', () => {
     expect(far(UNDER_LAYOUT.peek.trail)).toBeGreaterThan(UNDER_SUN.r * 2)
   })
 
-  it('the dark does not wait for the mole: the veil is keyed on the corridor alone', async () => {
+  it('the dark does not wait for the mole, and lasts to the way out: the veil is keyed on the phase alone (owner, 2026-12-14: no lit cart-track hall)', async () => {
     const { readFileSync } = await import('node:fs')
     const { resolve } = await import('node:path')
     const src = readFileSync(resolve(__dirname, '../../src/game/modes/zoneMode.ts'), 'utf8')
     const line = src.split('\n').find(l => l.includes('v.dark ='))!
-    expect(line).toContain("u.phase === 'corridor'")
+    expect(line).toContain("u.phase !== 'done'")
     expect(line).not.toContain('peek')
     // And it is dark before the first picture.
     expect(src).toMatch(/underHud\.dark = true/)

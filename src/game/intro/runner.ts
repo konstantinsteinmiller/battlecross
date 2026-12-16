@@ -15,6 +15,7 @@ import { ZONES } from '../data/zones'
 import { CELL } from '../sim/grid'
 import { K_BLOCK, K_GROUND } from '../sim/zoneFeatures'
 import type { ZonePlan } from '../sim/zoneGen'
+import { DRESS_FOOT, type DressKind } from '../sim/dressing'
 import { heroLook, LOOKS } from '../gfx/rigs/looks'
 import { prewarmKinds } from '../gfx/rigs'
 import { createSlicer } from '../engine/slicer'
@@ -32,7 +33,7 @@ import { buildFirstLevel, enterFirstLevel, startFirstLevel } from '../flow'
 import { noteStep } from '../playStats'
 import {
   BUILD_CAP_S, INTRO_ACTS, INTRO_BEAST, INTRO_DRAGON, INTRO_FOE_LEVEL, INTRO_LENGTH, INTRO_MAGE, INTRO_PACK, INTRO_SEED, INTRO_ZONE,
-  ENTRY_AT, ENTRY_S, FIREBALLS, FIREBALL_FLIGHT, INTRO_BARKS, INTRO_ZOOMS, LABEL_AT, NO_SKIP_AT, PRE_S, SCENE_AT, createIntroClock, labelAt, veilAt, type IntroAct
+  ENTRY_AT, ENTRY_S, FILM_K, FILM_RATE, FIREBALLS, FIREBALL_FLIGHT, INTRO_BARKS, INTRO_ZOOMS, LABEL_AT, NO_SKIP_AT, PRE_S, PRELUDE_TEXT_S, SCENE_AT, createIntroClock, preludeAt, preludeLength, labelAt, veilAt, type IntroAct
 } from './script'
 
 /**
@@ -64,13 +65,26 @@ export const introView = shallowReactive({
   /** 0..1: how visible "A few hours later…" is. */
   label: 0,
   /** The skip button is up (until the label and the load). */
-  canSkip: true
+  canSkip: true,
+  /** #281: the hero's words on black before the film are up (the film's clock waits). */
+  preluding: false,
+  /** 0..1: how visible those words are. */
+  prelude: 0
 })
+
+/** How long the prelude lasts (`preludeLength`): `IntroLayer.vue` speaks the line and says how long its recording is. */
+let preludeLen = PRELUDE_TEXT_S
+let preludeEnd: (() => void) | null = null
+export const voicePrelude = (seconds: number): void => { preludeLen = preludeLength(seconds) }
 
 let end: (() => void) | null = null
 
 /** Skip: the film is over now (the button, or Space). */
-export const skipIntro = (): void => { if (introView.t < NO_SKIP_AT) end?.() }
+export const skipIntro = (): void => {
+  // In the prelude Skip skips the prelude: the player's fight with the dragon is no film, it is the game's first seconds.
+  if (introView.preluding) { preludeEnd?.(); return }
+  if (introView.t < NO_SKIP_AT) end?.()
+}
 /** End the intro now (it is over, or it could not play). */
 export const endIntro = (): void => end?.()
 
@@ -88,8 +102,66 @@ export const settleAfterIntro = (mode: GameMode | null): void => {
   if (mode instanceof ZoneMode) setMusicTrack(trackForTheme(mode.setup.theme))
 }
 
+/**
+ * The road camp round the stage (owner, 2026-12-15), in metres from the pack's middle (north is -Z; the dragon stands 3.4 north of
+ * it, the hero 2.6 south). North of the dragon: a gold chest to its north-west, so the first picture already promises loot, and what
+ * is left of a supply train, a broken-down wagon and two stacks of crates with arrows in them. South of the hero: his fire and his
+ * tent, he was resting when it came. Nothing stands on the ways the two heroes land and leave by, nor where the wolf drags him.
+ */
+export const INTRO_CAMP: ReadonlyArray<{ kind: DressKind; dx: number; dz: number; a: number }> = [
+  { kind: 'shotWagon', dx: 3.2, dz: -7.8, a: 0.3 },
+  { kind: 'shotCrates', dx: 6.0, dz: -5.6, a: 0.4 },
+  { kind: 'shotCrates', dx: -0.4, dz: -8.8, a: -0.5 },
+  // (Close behind him: a desktop's frame ends some two metres south of where he stands. West of him: the wolf drags him east.)
+  { kind: 'fire', dx: -0.9, dz: 3.8, a: 0 },
+  // Three-quarters on to the camera, its door to the fire: the triangle of its front is what says "tent".
+  { kind: 'campTent', dx: -3.1, dz: 4.2, a: Math.PI / 4 }
+]
+/** The gold chest's spot, north-west of the dragon. */
+export const INTRO_CHEST = { dx: -3.8, dz: -7.4 }
+
+/** Lay the camp into the plan: each piece's cells blocked and the ground round it cleared of rock, water and the place's own pieces. */
+const layCamp = (plan: ZonePlan, px: number, pz: number): void => {
+  const w = plan.w
+  const taken = new Set<number>()
+  const ours = new Set<object>()
+  const open = (i: number, j: number): void => {
+    if (i < 1 || j < 1 || i >= w - 1 || j >= plan.h - 1) return
+    const k = j * w + i
+    if (taken.has(k)) return
+    plan.solid[k] = 0
+    plan.sealed[k] = 0
+    plan.kind[k] = K_GROUND
+  }
+  const claim = (cells: number[]): void => {
+    for (const k of cells) { const i = k % w; const j = (k - i) / w; for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) open(i + di, j + dj) }
+    for (const k of cells) { taken.add(k); plan.solid[k] = 0; plan.kind[k] = K_BLOCK }
+    // The place's own pieces and chests on or by these cells give way.
+    plan.dressing = (plan.dressing ?? []).filter(d => ours.has(d) || !d.cells.some(k => taken.has(k)) && !cells.some(k => Math.hypot(((k % w) + 0.5) * CELL - d.x, (Math.floor(k / w) + 0.5) * CELL - d.z) < 1.6))
+  }
+  for (const c of INTRO_CAMP) {
+    const turned = Math.abs(Math.sin(c.a)) > 0.5
+    const [fa, fb] = DRESS_FOOT[c.kind]
+    const fw = turned ? fb : fa
+    const fd = turned ? fa : fb
+    const i0 = Math.round((px + c.dx) / CELL - fw / 2)
+    const j0 = Math.round((pz + c.dz) / CELL - fd / 2)
+    const cells: number[] = []
+    for (let j = j0; j < j0 + fd; j++) for (let i = i0; i < i0 + fw; i++) cells.push(j * w + i)
+    claim(cells)
+    const piece = { kind: c.kind, x: (i0 + fw / 2) * CELL, z: (j0 + fd / 2) * CELL, a: c.a, cells }
+    ours.add(piece)
+    plan.dressing!.push(piece)
+  }
+  const ci = Math.floor((px + INTRO_CHEST.dx) / CELL)
+  const cj = Math.floor((pz + INTRO_CHEST.dz) / CELL)
+  claim([cj * w + ci])
+  open(ci, cj + 1)
+  plan.chests.push({ id: plan.chests.length, x: (ci + 0.5) * CELL, z: (cj + 0.5) * CELL, tier: 'gold', role: 'teaser', sx: (ci + 0.5) * CELL, sz: (cj + 1.5) * CELL, door: -1, guard: -1 })
+}
+
 /** The stage cut clear: no tree or stone where the heroes land, fight and walk off (the way each leaves, `flee`). */
-const carveStage = (plan: ZonePlan): void => {
+export const carveStage = (plan: ZonePlan): void => {
   const packs = plan.packs.filter(p => !p.finale)
   const p = packs[Math.min(INTRO_PACK, packs.length - 1)] ?? plan.packs[0]
   if (!p) return
@@ -115,6 +187,7 @@ const carveStage = (plan: ZonePlan): void => {
       }
     }
   }
+  layCamp(plan, p.x, p.z)
 }
 
 const setup = (): ZoneSetup => ({
@@ -182,9 +255,9 @@ interface Cast {
  * The drag (m, m/s): the wolf's run to him, how far its middle stands from his feet (he lies a body's length toward it, so
  * its jaws are at his collar), and its backward pace with him: he is off the picture's right edge before the black.
  */
-const DRAG_RUN = 10
+const DRAG_RUN = 10 * FILM_RATE
 const DRAG_GAP = 2.0
-const DRAG_PACE = 6
+const DRAG_PACE = 6 * FILM_RATE
 /** Which way the wolf drags him: the right edge of the picture, a little toward the camera, as its mistress walks off. */
 const DRAG_DIR = { x: 0.96, z: 0.28 }
 
@@ -319,6 +392,9 @@ const FIRE = '#ff7a1a'
 /** Where the dragon's fireball leaves it: its jaws, a stride in front of it. */
 const jaws = (d: Unit): { x: number; z: number } => ({ x: d.x + Math.sin(d.facing) * 1.9, z: d.z + Math.cos(d.facing) * 1.9 })
 
+/** How near the dragon's answering fireball (m) a wolf of the pack is caught in it, and heard. */
+export const WOLF_BURN_M = 3.6
+
 /** A fireball lands: the ground burns, the picture shakes. `hero`: it is the player's hero it strikes. */
 const burn = (m: ZoneMode, x: number, z: number, trauma: number): void => {
   m.sim.emit({ t: 'fx', id: 'impact:fireball', x, z, color: FIRE })
@@ -342,6 +418,12 @@ const strike = (m: ZoneMode, c: Cast, x: number, z: number, last: boolean): void
   h.hasGoal = false
   sim.hero.order = { kind: 'none', targetId: 0, x: h.x, z: h.z }
   sim.emit({ t: 'hit', src: d.id, tgt: h.id, x: h.x, z: h.z, h: h.h, amount: last ? 480 : 260, crit: false, type: 'fire', heavy: true, toHero: true, killed: false, dot: false })
+  // Two hits and he is down, whatever he does (owner, 2026-12-16: "the player should go down after 2 hits"): a dodge roll's
+  // untouchable moment turned the knock-down aside, and a hero who rolled stood on through the whole film. The fireball ends the
+  // roll and its moment, and nothing he wears shortens the fall.
+  if (h.action?.id === 'roll') h.action = null
+  h.statuses = h.statuses.filter(s => s.id !== 'invulnerable')
+  h.s.stunResist = 0
   if (!last) { applyStatus(sim, h, 'knockdown', 0.9, 1, null, { quiet: true }); return }
   // Out cold: lying down turns the body about its feet; lifted a little, it lies on the snow and not half in it.
   applyStatus(sim, h, 'knockdown', 1e9, 1, null, { quiet: true })
@@ -353,8 +435,11 @@ const FROST = '#a8d8ff'
 const BOLT = '#ffe14a'
 const HOLY = '#fff0a0'
 
-/** The view's middle: halfway between the hero and the dragon (a little toward the dragon, which is the taller), so both are in the frame. */
-const frameBoth = (hero: Unit, dragon: Unit): { x: number; z: number } => ({ x: (hero.x + dragon.x) / 2, z: (hero.z + dragon.z) / 2 - 0.4 })
+/**
+ * The view's middle: halfway between the hero and the dragon, so both are in the frame, and a little south of it (owner, 2026-12-15):
+ * a desktop's wide, short frame ended a metre and a half below the hero, and his camp behind him (`INTRO_CAMP`) was not in it.
+ */
+const frameBoth = (hero: Unit, dragon: Unit): { x: number; z: number } => ({ x: (hero.x + dragon.x) / 2, z: (hero.z + dragon.z) / 2 + 0.6 })
 
 /** The opening level, once the film asks for it (it builds while the two walk away). */
 let building: ReturnType<typeof buildFirstLevel> | null = null
@@ -392,10 +477,21 @@ const play = (m: ZoneMode, c: Cast, t: number, act: IntroAct, who: 'beast' | 'ma
       const z0 = u.z
       pose(d, 'slam', u)
       const from = jaws(d)
-      sim.emit({ t: 'fx', id: 'lob:fireball', x: from.x, z: from.z, x2: x0, z2: z0, dur: 0.6, color: FIRE, sfx: 'skyBreath' })
+      sim.emit({ t: 'fx', id: 'lob:fireball', x: from.x, z: from.z, x2: x0, z2: z0, dur: 0.6 * FILM_K, color: FIRE, sfx: 'skyBreath' })
       shake(0.2)
-      leap(c, u, x0 + (who === 'beast' ? 3 : -3), z0 + 1.4, t, 0.55, 2.4, 1, false)
-      sim.after(0.6, () => burn(m, x0, z0, 0.5))
+      leap(c, u, x0 + (who === 'beast' ? 3 : -3), z0 + 1.4, t, 0.55 * FILM_K, 2.4, 1, false)
+      sim.after(0.6 * FILM_K, () => {
+        burn(m, x0, z0, 0.5)
+        // The pack's wolves the fire lands among cry out as wolves dying do (owner, 2026-12-15), one after another.
+        let n = 0
+        for (const mn of c.pack) {
+          if (!mn.alive || mn.kind !== 'packWolf' || CRIED.has(mn) || Math.hypot(mn.x - x0, mn.z - z0) > WOLF_BURN_M) continue
+          // A wolf's death cry is its one: a second fireball over it says nothing more.
+          CRIED.add(mn)
+          const at = n++ * WOLF_CRY_GAP_S
+          sim.after(at, () => sim.emit({ t: 'fx', id: 'wolfDie', x: mn.x, z: mn.z }))
+        }
+      })
       break
     }
     case 'stomp':
@@ -427,8 +523,8 @@ const play = (m: ZoneMode, c: Cast, t: number, act: IntroAct, who: 'beast' | 'ma
     }
     case 'close':
       // The two walk up to the drake, one at either flank: they do not hurry.
-      walk(c, c.mage, d.x - 2.6, d.z + 2.4, t, 1.3)
-      walk(c, c.beast, d.x + 2.6, d.z + 2.4, t, 1.3)
+      walk(c, c.mage, d.x - 2.6, d.z + 2.4, t, 1.3 * FILM_K)
+      walk(c, c.beast, d.x + 2.6, d.z + 2.4, t, 1.3 * FILM_K)
       break
     case 'slap': {
       if (who === 'mage') {
@@ -436,8 +532,8 @@ const play = (m: ZoneMode, c: Cast, t: number, act: IntroAct, who: 'beast' | 'ma
         const spells: Array<[string, string, string]> = [['fireball', FIRE, 'burst:bolt'], ['frostLance', FROST, 'burst:icicle'], ['chainSpark', BOLT, 'burst:bolt']]
         const [skill, color, burst] = spells[c.casts++ % spells.length]!
         pose(c.mage, skill, d)
-        sim.emit({ t: 'fx', id: 'lob:holy', x: c.mage.x, z: c.mage.z, x2: d.x, z2: d.z, dur: 0.4, color })
-        sim.after(0.4, () => {
+        sim.emit({ t: 'fx', id: 'lob:holy', x: c.mage.x, z: c.mage.z, x2: d.x, z2: d.z, dur: 0.4 * FILM_K, color })
+        sim.after(0.4 * FILM_K, () => {
           sim.emit({ t: 'fx', id: burst, x: d.x, z: d.z, r: 2.6, color })
           hit(sim, c, 40, skill === 'fireball' ? 'fire' : skill === 'frostLance' ? 'frost' : 'holy', c.mage, false)
           shake(0.15)
@@ -471,8 +567,8 @@ const play = (m: ZoneMode, c: Cast, t: number, act: IntroAct, who: 'beast' | 'ma
     case 'flee':
       // They walk off calmly, one each way, the pack at the beast caller's heels, not one look at the hero in the snow.
       c.fled = true
-      walk(c, c.mage, c.land.mage.x - FLEE_X, c.land.mage.z + FLEE_Z, t, 5.6)
-      walk(c, c.beast, c.land.beast.x + FLEE_X, c.land.beast.z + FLEE_Z, t, 5.6)
+      walk(c, c.mage, c.land.mage.x - FLEE_X, c.land.mage.z + FLEE_Z, t, 5.6 * FILM_K)
+      walk(c, c.beast, c.land.beast.x + FLEE_X, c.land.beast.z + FLEE_Z, t, 5.6 * FILM_K)
       c.fleeT = t
       c.packOff = c.pack.map(mn => ({ x: mn.x - c.beast.x, z: mn.z - c.beast.z }))
       { const bx = c.land.beast.x + FLEE_X - c.beast.x; const bz = c.land.beast.z + FLEE_Z - c.beast.z; const l = Math.hypot(bx, bz) || 1; c.beastDir = { x: bx / l, z: bz / l } }
@@ -537,7 +633,7 @@ const stepPack = (m: ZoneMode, c: Cast, t: number, dt: number): void => {
       // from where it stood into its place behind her, all facing the way she walks (never at the one in the snow).
       const b = c.beast
       const dir = c.fled ? c.beastDir : { x: 0, z: 1 }
-      const k = c.fled ? Math.min(1, Math.max(0, (t - c.fleeT) / 2.2)) : 0
+      const k = c.fled ? Math.min(1, Math.max(0, (t - c.fleeT) / (2.2 * FILM_K))) : 0
       const off = c.packOff[i] ?? { x: mn.x - b.x, z: mn.z - b.z }
       const back = 1.6 + 0.9 * (i % 3) + Math.floor(i / 3) * 0.8
       const side = ((i % 3) - 1) * 0.95 + (i > 2 ? 0.45 : 0)
@@ -549,7 +645,7 @@ const stepPack = (m: ZoneMode, c: Cast, t: number, dt: number): void => {
       const dz = tz - mn.z
       const dist = Math.hypot(dx, dz)
       // They travel at her pace, and a little more to close a gap.
-      const sp = c.fled ? Math.min(3.3 + dist * 2.5, 6) : 0
+      const sp = c.fled ? Math.min(3.3 + dist * 2.5, 6) * FILM_RATE : 0
       let want = mn.facing
       if (c.fled) {
         mn.x = mn.px = mn.x + (dx / (dist || 1)) * Math.min(sp * dt, dist)
@@ -577,7 +673,7 @@ const stepPack = (m: ZoneMode, c: Cast, t: number, dt: number): void => {
     if (dist > 0.9) { mn.anim = 'walk'; return }
     // A bite: the animal lunges in and back, the drake is struck (flinch, impact, step back).
     const gap = t - (c.bite[i] ?? 0)
-    if (gap > 1.05 + (i % 3) * 0.15) {
+    if (gap > (1.05 + (i % 3) * 0.15) * FILM_K) {
       c.bite[i] = t
       mn.anim = 'attack'
       mn.animT = 0
@@ -649,7 +745,11 @@ export const prepareIntro = async (onProgress: (p01: number) => void = () => {})
   return m
 }
 
-const FILM_SOUNDS: ReadonlySet<string> = new Set(['roar', 'summon', 'hit', 'hitHeavy', 'hitBlunt', 'deathBig', 'chapter'])
+const FILM_SOUNDS: ReadonlySet<string> = new Set(['roar', 'summon', 'hit', 'hitHeavy', 'hitBlunt', 'deathBig', 'chapter', 'wolfDie'])
+/** The burned wolves' cries one after another: further apart than the gate lets one sound repeat (350 ms). */
+export const WOLF_CRY_GAP_S = 0.4
+/** The wolves that have cried out already (each one once). */
+const CRIED = new WeakSet<object>()
 
 /** At most a few sounds at once, and one of a kind at a time: a film of spells is not a wall of noise. */
 const soundGate = (): ((name: string) => boolean) => {
@@ -707,11 +807,27 @@ export const runIntro = (next: GameMode | null = null): Promise<void> => new Pro
   let zoom = 0
   let started = false
 
-  Object.assign(introView, { t: 0, ready: false, veil: 1, label: 0, canSkip: true })
+  Object.assign(introView, { t: 0, ready: false, veil: 1, label: 0, canSkip: true, preluding: true, prelude: 0 })
+  preludeLen = PRELUDE_TEXT_S
+  let preT = 0
+  /** The prelude is over: the place comes up and the film's clock starts (#281). */
+  const afterPrelude = (): void => {
+    if (!introView.preluding) return
+    introView.preluding = false
+    introView.prelude = 0
+    preludeEnd = null
+    stopSpeech()
+    noteStep(preT >= preludeLen ? 'prelude' : 'prelude-skipped', 'intro')
+    if (pre && !over) { startGameMusic(); app.setWanted(true); introView.ready = true; introPlayable.value = true }
+  }
+  preludeEnd = afterPrelude
 
   const finish = (): void => {
     if (over) return
     over = true
+    introView.preluding = false
+    introView.prelude = 0
+    preludeEnd = null
     // The play stats' beat (#Event-Analysis): the film watched to its end, or skipped.
     noteStep(clock.done ? 'done' : 'skipped', 'intro')
     introOver.value = true
@@ -764,10 +880,11 @@ export const runIntro = (next: GameMode | null = null): Promise<void> => new Pro
   end = finish
 
   /** Where the picture is in the fight's cue (seconds; its first 16th is a little after the film's start). */
-  const cueTime = (): number => clock.t - PRE_S - INTRO_FIGHT_AT
+  const cueTime = (): number => (clock.t - PRE_S) * FILM_RATE - INTRO_FIGHT_AT
   let cueOn = false
   let chimed = false
-  if (pre) { startGameMusic(); app.setWanted(true); introView.ready = true; introPlayable.value = true }
+  // The prepared scene waits under the black, its loop stopped, while the hero says his sentence (`afterPrelude` starts it).
+  if (pre) app.setWanted(false)
   else {
     build().then((m) => {
       if (over) { m.dispose(); return }
@@ -794,6 +911,13 @@ export const runIntro = (next: GameMode | null = null): Promise<void> => new Pro
     last = now
     // An ad, a portal pause, a hidden tab: the intro stands still with the game.
     const dt = isGamePaused.value ? 0 : real
+    if (introView.preluding) {
+      preT += dt
+      introView.prelude = preludeAt(preT, preludeLen)
+      if (preT >= preludeLen) afterPrelude()
+      // (The scene still builds meanwhile, when it was not prepared: it is shown when the prelude is over.)
+      return
+    }
     wall += dt
     const m = mode
     if (!shown && m && clock.t >= SCENE_AT) { show(m); noteStep(wall < 3 ? 'shown' : wall < 6 ? 'shown-late' : 'shown-slow', 'intro') }
@@ -828,7 +952,7 @@ export const runIntro = (next: GameMode | null = null): Promise<void> => new Pro
         leap(cast, cast.beast, cast.land.beast.x, cast.land.beast.z, ENTRY_AT, ENTRY_S, ENTRY_HIGH, 1)
       }
       // The fight's cue belongs to the film, which starts when the player's part is over.
-      if (!cueOn && t >= PRE_S) { cueOn = true; startIntroMusic(cueTime) }
+      if (!cueOn && t >= PRE_S) { cueOn = true; startIntroMusic(cueTime, FILM_RATE) }
       // "Prologue" comes up on the black with the chapters' chime (`ChapterCard.vue` plays the same one for the others).
       if (!chimed && t >= LABEL_AT) { chimed = true; sfx('chapter') }
       // The player's part is over: the stick goes with it (#playtest-weakspots #3: never drawn over a film it cannot steer).

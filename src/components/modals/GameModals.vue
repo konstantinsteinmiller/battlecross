@@ -26,6 +26,7 @@
   ArenaStartModal(v-else-if="flow.modal === 'arenaStart'")
   ExitPortalModal(v-else-if="flow.modal === 'exitPortal'")
   KingCallModal(v-else-if="flow.modal === 'kingCall'")
+  KingCallModal(v-else-if="flow.modal === 'woodsCall'" woods)
   MentorCard(v-else-if="flow.modal === 'mentorCard'")
   CheatModal(v-else-if="flow.modal === 'cheat'")
 </template>

@@ -18,6 +18,8 @@ import { SIDE_GROUP, type GroupState, type Sim } from './world'
 import { ambushHolds, stepAmbush } from './ambush'
 import { armShaman, shamanHolds, stepShaman } from './shaman'
 import { cartOf } from './corridor'
+import { boatOf } from './riverBoat'
+import { populateBear } from './bear'
 import { gorgeOf } from './gorge'
 import { populateHerbs } from './herbs'
 import { populateOres } from './ores'
@@ -138,6 +140,10 @@ export const populateZone = (sim: Sim, plan: ZonePlan, zone: ZoneId, owned: Iter
   // The stretched first level's long road: its purse and its cart.
   sim.purses = (plan.purses ?? []).map(p => ({ ...p, taken: false }))
   sim.cart = cartOf(plan.cart)
+  sim.boat = boatOf(plan.boat)
+  sim.books = (plan.books ?? []).map(b => ({ ...b, taken: false, asked: false }))
+  // The optional bear asleep in her den, and the dead at her corridor's mouth (after the side packs, which hold her).
+  populateBear(sim, plan.bear)
   sim.gorge = gorgeOf(plan.gorge, sim.sideGroups.find(q => q.gorge)?.id ?? -1)
   // The robbed caravan's guards on that road (#255): two dead, one dying by the first chest.
   populateFallen(sim, plan.fallen)

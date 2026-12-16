@@ -6,6 +6,7 @@ import { nearestOpen } from './grid'
 import { CELL } from './grid'
 import { applyStatus } from './combat'
 import { fallenSpeaking } from './fallen'
+import { gorgeWon } from './gorge'
 import { ENEMY_BY_ID } from '../data/enemies'
 import { mulberry32 } from './rng'
 import { plainStats } from './stats'
@@ -13,6 +14,7 @@ import { K_BLOCK, K_GROUND, type ChestPlan } from './zoneFeatures'
 import type { Dresser } from './dressing'
 import type { Unit } from './types'
 import type { Sim } from './world'
+import { stepBloodTeacher, type BloodWalk, type ChiefOffer } from './chiefDeal'
 
 /**
  * ─── The rescued teachers' camp (roadmap #156, moved by #182) ────────────────
@@ -294,7 +296,13 @@ export interface CampState {
   /** Seconds into her walk. */
   t: number
   /** The cage's cries for help (#187): armed by the first chest the hero opens, over when the cage is. */
-  help?: { armed: boolean; t: number; n: number; x0?: number; z0?: number; calm?: number }
+  help?: {
+    armed: boolean; t: number; n: number; x0?: number; z0?: number; calm?: number
+    /** The one cry after the bridge: seconds of quiet since its archers fell with the hero over the river (-1: made, or passed over). */
+    bridge?: number
+    /** The one cry at the closed palisade has been made. */
+    gate?: boolean
+  }
   /** The hero has come within sight of the cage (`CAGE_SEEN_M`): the goal says "Rescue the prisoners", no longer "Find…". */
   seen?: boolean
   /** The goal's "Free the caged teachers" was tapped: the hero walks to the key, then to the cage (`rescue.ts`). */
@@ -303,15 +311,24 @@ export interface CampState {
   keyT?: number
   /** A teacher's lesson window has been opened and closed (#268): the free lesson no longer holds the way out (it stays free here). */
   lessonSeen?: boolean
+  /** The Bandit Chief's offer (#286, `chiefDeal.ts`): on the table (the key stays on him), refused, or taken (the teachers sold). */
+  offer?: ChiefOffer
+  /** The blood doctor's walk down to the hero, on the deal's path (`chiefDeal.ts`). */
+  blood?: BloodWalk
 }
 
 // ─── The cries for help (#187) ───────────────────────────────────────────────
 /**
  * Once the hero has taken his first steps in the first visit (or opened a chest) he says, to himself, "Is there somebody screaming for
  * help?", and the cage begins to call: each of three teachers in turn ("Help, anybody!", "We were kidnapped!", "Monsters,
- * help!"), a bubble over the one who calls with its recording, every 5 seconds until all three have been heard, then every
- * 13 seconds until all three have been heard again, then every 20-25 for the rest of the level, so it never grates. It
- * stops when the cage opens. It is a pull toward the camp, not a fight timer: nothing here moves a unit.
+ * help!"), a bubble over the one who calls with its recording, `HELP_ROUND_S` apart until all three have been heard.
+ *
+ * After that round the cage is silent but for two moments (owner, 2026-12-14: cries every 13 to 25 seconds across the whole map
+ * confused the players, who are nowhere near the cage for most of the level): ONE cry once the bridge is behind the hero and its
+ * two archers are down (`gorgeWon`, after `HELP_BRIDGE_S` of quiet), and ONE as he walks in on the pack before the closed
+ * palisade (`atPalisade`), where the cage is near enough to be heard. A hero who reaches the palisade without the first of the
+ * two hears only the second. It stops when the cage opens. It is a pull toward the camp, not a fight timer: nothing here moves a
+ * unit.
  */
 export const HELP_MONOLOG = 'dlg.bark.hero.cage.1'
 export const HELP_CALLS: ReadonlyArray<{ npc: string; key: string }> = [
@@ -319,12 +336,12 @@ export const HELP_CALLS: ReadonlyArray<{ npc: string; key: string }> = [
   { npc: 'sbMasterBeastcaller', key: 'dlg.bark.sbMasterBeastcaller.help.1' },
   { npc: 'sbMasterIronmonk', key: 'dlg.bark.sbMasterIronmonk.help.1' }
 ]
-/**
- * Seconds between two calls, by how many have been made: 5 for the first three, 13 for the next three, then a different
- * wait of 20 to 25 s each time (#193: it grated; spread out another 40 % after a playtest still found it too many). The third tier's wait is a fixed hash of the count, not a dice roll,
- * so a visit replays the same.
- */
-export const helpPeriod = (made: number): number => (made < 3 ? 5 : made < 6 ? 13 : 20 + (((made * 2654435761) >>> 0) % 5001) / 1000)
+/** Seconds between two calls of the first round (one from each teacher). */
+export const HELP_ROUND_S = 5
+/** The cry after the bridge comes this long (s) after its archers are down, the hero over the river and no fight on him. */
+export const HELP_BRIDGE_S = 1.5
+/** The cry at the closed palisade: the pack before it has seen the hero, or he stands this near its middle (m; its room is ~8 across). */
+export const HELP_GATE_M = 8
 /** From the monologue to the first call. */
 export const HELP_FIRST_S = 2.2
 /** How far the hero walks from where the level began before the cage first calls (#223). */
@@ -412,6 +429,18 @@ export const pastSign = (sim: Sim, x0: number, z0: number): boolean => {
  * had them begin in the trapdoor's clearing; 0.14.1 to 0.14.3 opened the level on the cage instead.)
  */
 export const cageCallAtTrapdoor = (sim: Sim): boolean => sim.groups.some(g => !!g.ambush)
+
+/**
+ * The trapdoor's raiders are behind the hero (owner, 2026-12-15: three Poki players quit on the cut to the cage when it came after the
+ * first room; it waits for this now): the hatch sprung and every raider of it down, or, for a hero who never sprang it, the cart
+ * past it giving way. A level without the trapdoor has nothing to wait for.
+ */
+export const trapdoorBehind = (sim: Sim): boolean => {
+  const g = sim.groups.find(q => !!q.ambush)
+  if (!g) return true
+  if (g.ambush!.sprung) return g.members.every(id => !sim.get(id)?.alive)
+  return !!sim.cart && (sim.cart.open || sim.cart.moving)
+}
 /** Metres from the trapdoor at which its clearing counts as walked into: the hero then stands a few steps short of the hatch. */
 export const TRAPDOOR_CUT_M = 6.5
 /** The cries begin now: the hero's "is somebody screaming for help?", the first cry a moment later. The cage counts as seen. */
@@ -438,7 +467,7 @@ export const stepHelp = (sim: Sim, dt: number): void => {
   const h = sim.hero
   if (!c || !h) return
   const cage = sim.chests.find(q => q.role === 'cage')
-  if (!cage || cage.state === 'open' || !h.unit.alive) return
+  if (!cage || cage.state === 'open' || c.offer === 'sold' || !h.unit.alive) return
   const s = (c.help ??= { armed: false, t: 0, n: 0 })
   if (!c.seen && Math.hypot(h.unit.x - cage.x, h.unit.z - cage.z) < CAGE_SEEN_M) c.seen = true
   // The robbed caravan's dying guard says his last words (#255): the cage waits, its clock held.
@@ -464,13 +493,39 @@ export const stepHelp = (sim: Sim, dt: number): void => {
     sim.emit({ t: 'bark', unit: h.unit.id, key: HELP_MONOLOG })
     return
   }
-  s.t += dt
-  if (s.t < (s.n === 0 ? HELP_FIRST_S : helpPeriod(s.n))) return
-  const call = HELP_CALLS[s.n % HELP_CALLS.length]!
-  const who = sim.captives.find(p => p.npc === call.npc && p.phase === 'caged')
-  s.t = 0
-  s.n++
-  if (who) sim.emit({ t: 'bark', unit: who.unit, key: call.key })
+  const cry = (): void => {
+    const call = HELP_CALLS[s.n % HELP_CALLS.length]!
+    const who = sim.captives.find(p => p.npc === call.npc && p.phase === 'caged')
+    s.t = 0
+    s.n++
+    if (who) sim.emit({ t: 'bark', unit: who.unit, key: call.key })
+  }
+  // The first round: each teacher once.
+  if (s.n < HELP_CALLS.length) {
+    s.t += dt
+    if (s.t >= (s.n === 0 ? HELP_FIRST_S : HELP_ROUND_S)) cry()
+    return
+  }
+  // After it, two moments only. The palisade's: the cage is just behind it.
+  if (s.gate) return
+  if (atPalisade(sim)) { s.gate = true; s.bridge = -1; cry(); return }
+  // The bridge's: its archers down, the river behind him, and a breath of quiet.
+  if ((s.bridge ?? 0) < 0 || !gorgeWon(sim)) return
+  if (heroInTrouble(sim)) { s.bridge = 0; return }
+  s.bridge = (s.bridge ?? 0) + dt
+  if (s.bridge < HELP_BRIDGE_S) return
+  s.bridge = -1
+  cry()
+}
+
+/** The hero has walked in on the pack before the palisade, which is still shut: it has seen him, or he stands in its room. */
+export const atPalisade = (sim: Sim): boolean => {
+  const g = sim.gate
+  const h = sim.hero?.unit
+  if (!g || g.opened || !h || !h.alive) return false
+  const pack = sim.groups[g.group]
+  if (!pack || pack.cleared) return false
+  return pack.awake || Math.hypot(h.x - pack.x, h.z - pack.z) < HELP_GATE_M
 }
 
 /** The cage's first cry, the one the view cuts to, is still to come and nothing keeps it back but the quiet it waits for (the
@@ -480,7 +535,7 @@ export const cageCryDue = (sim: Sim): boolean => {
   const c = sim.camp
   if (!c) return false
   const cage = sim.chests.find(q => q.role === 'cage')
-  if (!cage || cage.state === 'open') return false
+  if (!cage || cage.state === 'open' || c.offer === 'sold') return false
   const s = c.help
   if (s && s.n > 0) return false
   if (s?.armed) return true
@@ -551,7 +606,7 @@ const nettleOf = (sim: Sim): Unit | null => {
 }
 
 /** The teachers are still caged: the visit is not over (the Leave button waits, the way points to the cage). */
-export const campPending = (sim: Sim): boolean => !!sim.camp && sim.chests.some(c => c.role === 'cage' && c.state !== 'open')
+export const campPending = (sim: Sim): boolean => !!sim.camp && sim.camp.offer !== 'sold' && sim.chests.some(c => c.role === 'cage' && c.state !== 'open')
 
 /** Where the way to the teachers leads: the key while it lies, then the cage's door. */
 export const campTarget = (sim: Sim): { id: number; x: number; z: number } | null => {
@@ -569,6 +624,8 @@ const dropKey = (sim: Sim, dt: number): void => {
   const k = sim.cageKey
   if (!k || k.taken || k.drop === undefined) return
   if (k.drop < 0) {
+    // The chief's offer is still on the table (#286): the key is on him.
+    if (sim.camp?.offer === 'ask') return
     // Where the boss lay: the dead leader of the finale's pack, else the planned place.
     const g = sim.groups.find(q => q.boss)
     const boss = g ? sim.units.find(u => u.group === g.id && !u.alive && u.kind === g.boss) : undefined
@@ -590,6 +647,8 @@ export const stepCamp = (sim: Sim, dt: number): void => {
   const c = sim.camp
   if (!c || sim.ended !== 'victory') return
   dropKey(sim, dt)
+  // The blood doctor's walk down from the exit gate, on the deal's path (#286).
+  stepBloodTeacher(sim, dt)
   const hero = sim.hero?.unit
   let u = nettleOf(sim)
   if (c.nettle === 'idle') {

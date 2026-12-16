@@ -301,6 +301,10 @@ export const FIRST_LEVEL_BEATS: Readonly<Record<string, string>> = {
   hat: '14-hat',
   key: '15-gate',
   chief: '16-chief',
+  // #286: the Bandit Chief's offer, answered (one of the two), and on the deal the blood doctor's card in place of the camp's.
+  'chief-free': '16b-free',
+  'chief-deal': '16b-deal',
+  blood: '19b-blood',
   cage: '17-cage',
   won: '18-victory',
   learn: '19-learn',

@@ -3,6 +3,9 @@
     //- What the heroes say: the same bubble over the head as a boss's shout, with its recording.
     BossBarkLayer
     div.intro__veil(:style="{ opacity: introView.veil }" aria-hidden="true")
+    //- #281: before the film, on the black, the hero's sentence of how it began (in his or her own voice).
+    div.intro__prelude(v-if="introView.preluding" :style="{ opacity: introView.prelude }" aria-live="polite" data-intro-prelude)
+      p.intro__prelude-line {{ t(PRELUDE_KEY) }}
     //- "Prologue" (the chapter card's gold title, its chime from the runner) over "A few hours later…", on the last fade to black.
     div.intro__card(:style="{ opacity: introView.label }" aria-live="polite")
       ChapterTitle.intro__chapter(v-if="introView.label > 0.05" :text="t('chapter.prologue')" data-intro-chapter)
@@ -24,6 +27,8 @@
         SpeechBubble.intro-warm__bubble.is-own(:text="t('intro.later')" tone="npc" tail :style="{ '--paper': '#f3e2c4', '--paper-lo': '#d9bf94' }")
         div.intro__stick(v-if="touch")
           TouchStick
+        div.intro__prelude
+          p.intro__prelude-line {{ t(PRELUDE_KEY) }}
         div.intro__card
           ChapterTitle.intro__chapter(:text="t('chapter.prologue')")
           p.intro__later {{ t('intro.later') }}
@@ -41,7 +46,9 @@
 import { nextTick, onMounted, onUnmounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import SkipButton from '@/components/atoms/SkipButton.vue'
-import { introView, skipIntro } from '@/game/intro/runner'
+import { introView, skipIntro, voicePrelude } from '@/game/intro/runner'
+import { INTRO_BARKS, PRELUDE_KEY } from '@/game/intro/script'
+import { pinVoices, speakLine } from '@/game/audio/speech'
 import { introBoot, introOver, introPlayable, introWarm, introWarmSettled } from '@/game/intro/state'
 import SpeechBubble from '@/components/dialog/SpeechBubble.vue'
 import TouchStick from '@/components/hud/TouchStick.vue'
@@ -49,7 +56,7 @@ import BossBarkLayer from '@/components/hud/BossBarkLayer.vue'
 import ChapterTitle from '@/components/atoms/ChapterTitle.vue'
 import { touchFirst } from '@/game/engine/input'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const touch = touchFirst()
 
 const onDown = (e: KeyboardEvent): void => {
@@ -60,6 +67,16 @@ const onDown = (e: KeyboardEvent): void => {
 }
 
 onMounted(() => window.addEventListener('keydown', onDown, true))
+
+// The prelude's words, spoken: the recording's length decides how long they stay up (none: they are read, `PRELUDE_TEXT_S`).
+// The film's lines (the hero's cries, the heroine's takes for the girl hero, and the beast caller's two) are fetched while the prelude
+// speaks (owner, 2026-12-16: the heroine's "Leave me alone!" went unheard): fetched only when due, on a portal's CDN a recording
+// came after its bubble or behind the next line. `voiceUrl` picks the hero's own form, set by the pick that started the film.
+watch(() => introView.preluding, (on) => {
+  if (!on) return
+  void speakLine(PRELUDE_KEY, locale.value).then((s) => { if (introView.preluding) voicePrelude(s) })
+  pinVoices(INTRO_BARKS.map(b => b.key), locale.value, 'high')
+}, { immediate: true })
 
 /**
  * The warm copies are up (#272): once the browser has drawn them and frames come steadily again (three in a row under 50 ms,
@@ -123,6 +140,25 @@ onUnmounted(() => window.removeEventListener('keydown', onDown, true))
   align-items: center
   gap: clamp(0.4rem, 2.5vmin, 1.2rem)
   pointer-events: none
+.intro__prelude
+  position: absolute
+  inset: 0
+  display: flex
+  align-items: center
+  justify-content: center
+  padding: 0 clamp(1.2rem, 8vw, 6rem)
+  background: #07050c
+  pointer-events: none
+.intro__prelude-line
+  margin: 0
+  max-width: 40rem
+  color: #f3e6cc
+  font-size: clamp(1.15rem, 4.2vmin, 1.9rem)
+  line-height: 1.45
+  font-style: italic
+  text-align: center
+  text-wrap: balance
+  text-shadow: 0 0.06em 0 #000
 .intro__later
   margin: 0
   color: var(--bc-gold-hi, #ffe9a8)

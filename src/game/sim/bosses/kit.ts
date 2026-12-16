@@ -54,6 +54,8 @@ export const warn = (sim: Sim, u: Unit, t: Omit<Telegraph, 'team' | 'src'> & { t
  */
 export const move = (sim: Sim, u: Unit, id: string, windup: number, recover: number, tgt: Unit | null, x = tgt?.x ?? u.x, z = tgt?.z ?? u.z, style = 1, sfx?: string): Action => {
   stop(u)
+  // It faces whom it strikes from the first moment of the wind-up (its body is seen coming round: `bossTurn`, `rigs/anim.ts`).
+  // A move that names a place and no one is struck from where it stands (the Elder Dragon's tail sweeps behind it).
   if (tgt) face(u, tgt.x, tgt.z)
   const act = newAction(u, id, windup, windup + recover, tgt?.id ?? 0, x, z, SCRIPTED)
   u.action = act

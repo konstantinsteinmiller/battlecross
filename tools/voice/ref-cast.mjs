@@ -42,7 +42,7 @@ export const REF_CAST = {
   man: ['trainerAegis', 'weaponyLandfill', 'banditChief', 'sbMasterAether', 'caravanGuard', 'centaurWarchief', 'frostDisciple', 'freedFarmers'],
   gruff: ['captainHale', 'smalltalkIronhold', 'forgemaster', 'frostJarl', 'warlord', 'cyclops'],
   oldMan: ['chronicler', 'trainerSovereign', 'sunkenPriest', 'mysteriousWanderer', 'sbMasterBeastcaller', 'sbMasterIronmonk', 'freedPeddler', 'woodsTrader'],
-  deep: ['dragon', 'archDemon', 'leviathan', 'elderDragon'],
+  deep: ['dragon', 'archDemon', 'leviathan', 'elderDragon', 'trainerBlood'],
   goblin: ['goblinKing', 'rebelGoblin', 'rebelGnome']
 }
 

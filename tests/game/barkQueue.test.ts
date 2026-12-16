@@ -28,6 +28,25 @@ describe('the bark queue', () => {
     spy.mockRestore()
   })
 
+  it('a warning has a short shelf life: "Barrel ahead!" is not said once the barrel is under the wheels', () => {
+    clearBarks()
+    const now = performance.now()
+    const spy = vi.spyOn(performance, 'now').mockReturnValue(now)
+    sayBark(1, 'warning', 1800)
+    sayBark(1, 'line')
+    spy.mockReturnValue(now + 1700)
+    expect(takeBark()?.key).toBe('warning')
+    clearBarks()
+    spy.mockReturnValue(now)
+    sayBark(1, 'warning', 1800)
+    sayBark(1, 'line')
+    spy.mockReturnValue(now + 1900)
+    expect(takeBark()?.key).toBe('line')
+    spy.mockRestore()
+    const zone = readFileSync('src/game/modes/zoneMode.ts', 'utf8')
+    expect(zone).toContain('sayBark(e.unit, e.key, e.key === UNDER_LINES.barrel.key ? BARREL_SHOUT_MS : undefined)')
+  })
+
   it('the layer takes the next line only when none is up, and holds one while its recording plays', () => {
     const src = readFileSync('src/components/hud/BossBarkLayer.vue', 'utf8')
     expect(src).toContain('const next = line.value ? null : takeBark()')

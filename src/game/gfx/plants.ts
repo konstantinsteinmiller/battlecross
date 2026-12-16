@@ -1,6 +1,6 @@
 import type { BufferGeometry } from 'three'
 import { PLANT_BY_ID, type PlantId } from '../data/plants'
-import { cap, dome, ell, gradY, lathe, limb, merge, paint, rock, rod, sph, spike, tone, xform } from './kit'
+import { cap, dome, ell, gradY, lathe, limb, merge, paint, rbox, rock, rod, sph, spike, tone, xform } from './kit'
 
 /**
  * ─── The eight herbs, as they grow (roadmap #87, #88) ────────────────────────
@@ -187,6 +187,27 @@ export const plantGeometry = (id: PlantId): PlantGeo => {
  * rolled scrap of old paper tied with a red ribbon, a gold wax seal glowing on
  * it. Closed, rounded parts only, like the herbs.
  */
+/**
+ * A skill book (the first level's, owner 2026-12-15), lying shut on the grass: a violet cover over a block of pages, a rounded
+ * spine, and a gold seal glowing on its face. Closed parts that cross each other, never two faces in one plane.
+ */
+let bookGeo: PlantGeo | null = null
+export const skillBookGeometry = (): PlantGeo => {
+  if (bookGeo) return bookGeo
+  const lit = [
+    // The two boards (the lower one wider than the pages, the upper one too), the pages between them standing proud at the edge.
+    P(rbox(0.46, 0.035, 0.33, 0.3, 8, 4), '#5b347f', [0, 0.018, 0]),
+    P(rbox(0.43, 0.075, 0.3, 0.2, 8, 4), '#f1e4c2', [0.012, 0.07, 0]),
+    P(rbox(0.46, 0.035, 0.33, 0.3, 8, 4), '#6a3d93', [0, 0.122, 0]),
+    // The spine, rounded over the left edge.
+    P(rod(0.072, 0.34, 10), '#4c2a6b', [-0.215, 0.07, 0], [Math.PI / 2, 0, 0]),
+    // A gold band across the face, standing proud of the board.
+    P(rbox(0.05, 0.02, 0.34, 0.3, 6, 3), '#d9a63a', [-0.12, 0.13, 0])
+  ]
+  bookGeo = { lit: merge(lit), glow: P(ell(0.07, 0.022, 0.07, 12, 6), '#ffd24a', [0.06, 0.142, 0]) }
+  return bookGeo
+}
+
 let pieceGeo: PlantGeo | null = null
 export const mapPieceGeometry = (): PlantGeo => {
   if (pieceGeo) return pieceGeo

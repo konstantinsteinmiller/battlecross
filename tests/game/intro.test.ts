@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
-  BUILD_CAP_S, FADE_IN_S, FADE_OUT_AT, FIREBALLS, FIREBALL_FLIGHT, INTRO_ACTS, INTRO_BEAST, INTRO_DRAGON, INTRO_LENGTH, INTRO_MAGE, LABEL_AT, PRE_S, SCENE_AT,
+  BUILD_CAP_S, ENTRY_AT, FADE_IN_S, FADE_OUT_AT, FIREBALLS, FIREBALL_FLIGHT, INTRO_ACTS, INTRO_BEAST, INTRO_DRAGON, INTRO_LENGTH, INTRO_MAGE, LABEL_AT, PRE_S, SCENE_AT,
   INTRO_ZOOMS, createIntroClock, labelAt, veilAt
 } from '@/game/intro/script'
 import { ENEMY_BY_ID, MINIONS } from '@/game/data/enemies'
@@ -146,9 +146,10 @@ describe('the music: the fight\'s own cue (#209)', () => {
 
   it('starts with the film on both paths (the boot\'s scene, a replay\'s), cut to the film\'s clock', () => {
     // …which starts when the player's part is over (#217): the place's own music until then.
-    expect(runner).toMatch(/const cueTime = \(\): number => clock\.t - PRE_S - INTRO_FIGHT_AT/)
-    expect(runner).toMatch(/if \(pre\) \{ startGameMusic\(\)/)
-    expect(runner).toMatch(/if \(!cueOn && t >= PRE_S\) \{ cueOn = true; startIntroMusic\(cueTime\) \}/)
+    expect(runner).toMatch(/const cueTime = \(\): number => \(clock\.t - PRE_S\) \* FILM_RATE - INTRO_FIGHT_AT/)
+    // (#281: after the hero's sentence on black, when the boot's scene was prepared.)
+    expect(runner).toMatch(/if \(pre && !over\) \{ startGameMusic\(\)/)
+    expect(runner).toMatch(/if \(!cueOn && t >= PRE_S\) \{ cueOn = true; startIntroMusic\(cueTime, FILM_RATE\) \}/)
   })
 
   it('stops when the film ends or is skipped, and the place\'s music is named only once it is over', () => {
@@ -161,9 +162,12 @@ describe('the music: the fight\'s own cue (#209)', () => {
 })
 
 describe('the script', () => {
-  it('is the players fight and then a film of at most 12 seconds', () => {
-    expect(INTRO_LENGTH - PRE_S).toBeLessThanOrEqual(12)
-    expect(INTRO_LENGTH - PRE_S).toBeGreaterThanOrEqual(10)
+  it('is the players fight and then a film of under 9 seconds, the rescue about 6 (owner, 2026-12-16)', () => {
+    expect(INTRO_LENGTH - PRE_S).toBeLessThanOrEqual(9)
+    expect(INTRO_LENGTH - PRE_S).toBeGreaterThanOrEqual(7.5)
+    // The two heroes on the field: from their leap to the fade to black.
+    expect(FADE_OUT_AT - ENTRY_AT).toBeGreaterThan(5.5)
+    expect(FADE_OUT_AT - ENTRY_AT).toBeLessThan(6.5)
     expect(PRE_S).toBeLessThanOrEqual(8)
   })
 
@@ -290,7 +294,8 @@ describe('skipping', () => {
     expect(layer).toContain('introBoot && introView.canSkip')
     expect(layer).toContain("addEventListener('keydown', onDown, true)")
     const runner = read('game/intro/runner.ts')
-    expect(runner).toMatch(/export const skipIntro = \(\): void => \{ if \(introView\.t < NO_SKIP_AT\) end\?\.\(\) \}/)
+    // (#281: during the hero's sentence on black, Skip ends only the sentence.)
+    expect(runner).toMatch(/export const skipIntro = \(\): void => \{[^}]*if \(introView\.preluding\) \{ preludeEnd\?\.\(\); return \}\s*if \(introView\.t < NO_SKIP_AT\) end\?\.\(\)/)
   })
 
   it('writes the one flag when it ends or is skipped, and nothing else of the profile', () => {

@@ -2,6 +2,7 @@ import { ZONE_BRANCHES, ZONE_FEATURES, ZONE_RELIEF, type BranchStyle, type Liqui
 import { ENEMY_BY_ID } from '../data/enemies'
 import type { ChestTier } from '../data/loot'
 import { CELL } from './grid'
+import { ALT_DEN_PACK_UP, ALT_STASH } from '../data/altTutorial'
 import { mulberry32, type Rng } from './rng'
 
 /**
@@ -49,7 +50,7 @@ export const KING_APART = 12
 
 export const hintCells = (k: number): number[] => [k - 1, k, k + 1]
 
-export type ChestRole = 'finale' | 'secret' | 'puzzle' | 'champion' | 'guard' | 'cave' | 'lagoon' | 'nook' | 'tutorial' | 'ledge' | 'den'
+export type ChestRole = 'finale' | 'secret' | 'puzzle' | 'champion' | 'guard' | 'cave' | 'lagoon' | 'nook' | 'tutorial' | 'ledge' | 'den' | 'stash' | 'bear'
   /** At the far end of a loop way, guarded by its pack (roadmap #70). */
   | 'bypass'
   /** Behind a branch boss, at the dead end of its way (roadmap #70). */
@@ -60,6 +61,8 @@ export type ChestRole = 'finale' | 'secret' | 'puzzle' | 'champion' | 'guard' | 
   | 'cage'
   /** The Goblin King's prisoners' cage in his hall, opened by the key he drops (roadmap #269, `kingCage.ts`). */
   | 'kingCage'
+  /** A chest that is only shown (the intro film's gold chest behind the dragon, owner 2026-12-15): it glints, and never opens. */
+  | 'teaser'
 
 export interface ChestPlan {
   id: number
@@ -123,6 +126,10 @@ export interface OptionalPackPlan {
   post?: boolean
   /** The two archers on the ledge over the first level's bridge (#279): `gorge.ts` holds them and looses their volleys. */
   gorge?: boolean
+  /** It looks up only for a hero who can walk to it within this far (m): the first level's bear, seen across the river. */
+  walkWake?: number
+  /** The first level's sleeping bear and her cub (`bear.ts`). */
+  bear?: boolean
 }
 
 export interface CavePlan {
@@ -933,6 +940,11 @@ export const addFeatures = (c: FeatureCtx): Features => {
       if (den) {
         for (const [di, dj] of [[2, -3], [-2, -3], [3, -2], [-3, -2], [1, -3], [-1, -3], [3, -1], [-3, -1], [2, -2], [-2, -2]] as const) {
           if (attempt(() => addChest(den.i + di, den.j + dj, 'gold', 'den', den.i, den.j))) break
+        }
+        // And a silver one east of where the pack lies (owner, 2026-12-16): a common piece in it.
+        const pj = Math.round(den.j - ALT_DEN_PACK_UP)
+        for (const [di, dj] of ALT_STASH) {
+          if (attempt(() => addChest(Math.round(den.i) + di, pj + dj, 'iron', 'stash', den.i, pj))) break
         }
       }
       if (out.firstDummy) return out

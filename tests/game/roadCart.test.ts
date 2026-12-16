@@ -48,7 +48,9 @@ describe('the long road after the ambush', () => {
       const b = plan.clearings[ALT_AMBUSH_SECTION + 1]!
       expect(Math.round((a.z - b.z) / CELL), `seed ${seed}`).toBeGreaterThanOrEqual(ALT_GAP)
       expect(plan.cart, `seed ${seed}`).toBeTruthy()
-      expect(plan.purses, `seed ${seed}`).toEqual([expect.objectContaining({ gold: PURSE_GOLD })])
+      // (The boat's supplies by the bridge are a purse too, laid after this one: `firstLevelGuide.test.ts`.)
+      expect(plan.purses!.filter(p => !p.wreck), `seed ${seed}`).toEqual([expect.objectContaining({ gold: PURSE_GOLD })])
+      expect(plan.purses![0]!.wreck).toBeUndefined()
       // The cart lies across the road: three cells wide, two deep; the niche is as wide as the cart slides.
       const doors = plan.doors
       expect(doors.find(d => d.id === plan.cart!.door)!.cells, `seed ${seed}`).toHaveLength(6)

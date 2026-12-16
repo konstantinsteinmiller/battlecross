@@ -269,7 +269,7 @@ export default {
     potion: 'Ramuan nyawa (sisa {n})',
     manaPotion: 'Ramuan mana (sisa {n})',
     potionStop: 'Minum ramuan kesehatan untuk lanjut',
-    rollStop: 'Berguling keluar dari zona bahaya!',
+    rollStop: 'Berguling keluar dari zona bahaya!', noFoes: 'Tidak ada musuh di dekat sini!',
     rollStopKey: 'Spasi',
     bagHintFirst: "Buka tas dan perlengkapanmu dari potretmu!",
     bagHint: 'Buka tas dan perlengkapanmu dari potretmu, sama seperti di kota!',
@@ -320,6 +320,7 @@ export default {
     exitLead: "Cahaya itu membawamu keluar dari sini.",
     exitCage: "Para guru masih terkurung di dalam kerangkeng. Tetap pergi?",
     exitLesson: "Pelajaran gratismu masih menunggu. Tetap pergi?",
+    'dealCard': "Gerobak Sindikat menjauh membawa kandang itu.",
     mentorLead: "{name} mengajarimu {skill}",
     mentorTake: "Ambil",
     mentorTakeSkill: "Ambil {skill}",
@@ -331,6 +332,11 @@ export default {
     potion: '+1 ramuan',
     manaPotion: '+1 ramuan mana',
     leave: 'Pergi',
+    leaveTeachers: 'Antar para guru',
+    leaveTown: 'Ke kota',
+    bookLead: 'Buku keterampilan dari aliran {school}! Buku ini mengajarkan {skill}.',
+    bookLearn: 'Pelajari {skill}',
+    bookDecline: 'Tidak perlu',
     chestsLeft: 'Masih ada {n} peti tertutup di sini'
   },
   status: {
@@ -485,7 +491,9 @@ export default {
         pyro: 'Bakar semua yang terjangkau',
         beastcaller: 'Bertarung bersama hewan buasmu',
         ironmonk: 'Serang dengan tangan kosong'
-      }
+      },
+      'grows': "Berkembang menjadi",
+      'becomes': { 'aegis': "Kelak: dinding cahaya suci yang membalas serangan.", 'pyro': "Kelak: badai api yang membakar seluruh gerombolan.", 'beastcaller': "Kelak: sekawanan serigala, seekor elang, dan seekor beruang.", 'ironmonk': "Kelak: tinju yang menghantam seratus kali." }
     }
   },
   celebrate: {
@@ -501,10 +509,10 @@ export default {
   wanted: { title: "Dicari" },
   tricks: { pot: "Panci sang juru masak menyembuhkan gerombolan. Bungkam dulu juru masaknya!", lever: "Tuas! Tarik agar batu-batu besar menggelinding ke gerombolan.", gallery: "Penembak ketapel di perancah, di luar jangkauan! Putuskan tiang talinya agar mereka jatuh." },
   under: {
-    'here': "Dia di sini!", place: "Ruang Bawah Tanah", hop: "Lompat", hopStop: "Ada tong di depan! Lompati!", jump: "Lompat", dynamite: "Dinamit di rel! Lompat!", goal: { corridor: "Ikuti terowongan dan nyalakan tungku api.", ride: "Naiki gerbong terdepan dan tekan Naik!", cart: "Pegangan! Condongkan badan ke kiri atau kanan untuk memilih jalur di wesel berikutnya, dan lompati tong serta celah.", stash: "Buka peti-peti para penyelundup ({n}/3).", stashDone: "Gudang itu milikmu. Ikuti terowongan lebih dalam.", thieves: "Pencuri! Mereka ingin persembunyiannya kembali. Usir mereka!", warden: "Tikus Tanah Bor! Hindari bor-bornya, jangan terkurung dalam sangkar batu, dan serang saat ia muncul.", done: "Jalan keluar terbuka." }, ride: "Naik", toast: { drop: "Lantai sangkar runtuh: pintu jebakan kedua!", purse: "Kantong para penyelundup: +{gold} emas", out: "Terowongan keluar di bawah pandai besi Sunford." } },
+    'here': "Dia di sini!", place: "Ruang Bawah Tanah", hop: "Lompat", hopStop: "Ada tong di depan! Lompati!", jump: "Lompat", dynamite: "Dinamit di rel! Lompat!", goal: { corridor: "Ikuti terowongan dan nyalakan tungku api.", ride: "Naiki gerbong terdepan dan tekan Naik!", cart: "Pegangan! Condongkan badan ke kiri atau kanan untuk memilih jalur di wesel berikutnya, dan lompati tong serta celah.", stash: "Buka peti-peti para penyelundup.", rails: "Ikuti rel lebih dalam.", stashDone: "Gudang itu milikmu. Ikuti terowongan lebih dalam.", thieves: "Pencuri! Mereka ingin persembunyiannya kembali. Usir mereka!", warden: "Tikus Tanah Bor! Hindari bor-bornya, jangan terkurung dalam sangkar batu, dan serang saat ia muncul.", done: "Jalan keluar terbuka." }, ride: "Naik", toast: { drop: "Lantai sangkar runtuh: pintu jebakan kedua!", purse: "Kantong para penyelundup: +{gold} emas", out: "Terowongan keluar di bawah pandai besi Sunford." } },
   tusker: { hint: "Pancing serudukan Tusker ke tiang yang lapuk!", crash: "Atap runtuh menimpa Sang Raja!", throne: "Takhta Raja Goblin: kursi gerobak curian di atas tumpukan emas curian, dimahkotai tengkorak nenek Tusker.", throneRuin: "Serpihan kayu dan koin: hanya itu sisa takhta Raja Goblin." },
   chase: {
-    title: "Bandit di jalan!",
+    title: "Bandit di jalan!", goal: "Halau para bandit!",
     later: "…kemudian",
     mule: "Bagal",
     foes: "{n} dari {total} bandit tumbang",
@@ -515,7 +523,7 @@ export default {
     title: 'Pengepungan gerbang Gua',
     skipCut: 'Lewati adegan',
     skip: 'Lewati pengepungan',
-    goal: 'Hancurkan gerbang: robohkan kedua menara',
+    goal: 'Hancurkan gerbang: robohkan kedua menara', ready: 'Siap mengalahkan Raja Goblin?',
     sally: "Tahan barisan! Penjaga tersisa: {n}",
     breach: 'Gerbang terbuka!',
     towers: '{n} dari {total} menara runtuh',
@@ -545,7 +553,7 @@ export default {
   'kingCall': {
     'lead': "Para perampoknya terus menyerang kota. Maukah kamu menghadapinya?",
     'gift': "Hadiah dari {who} jika kamu pergi sekarang:",
-    'stay': "Tetap di Kota"
+    'stay': "Tetap di Kota", 'woods': "Berangkat ke Hutan Berbisik sekarang?"
   },
   arenaUnlock: {
     'onTitle': "Jalan terbuka!",
@@ -553,7 +561,7 @@ export default {
     title: "Dua jalan terbuka!",
     body: "Ikuti cerita ke dalam hutan, atau uji kemampuanmu melawan gerombolan monster di arena.",
     go: 'Ke Colosseum',
-    woods: 'Ke Hutan Berbisik'
+    woods: 'Ke Hutan Berbisik', why: 'Mara mungkin akan mengirimku ke Hutan Berbisik selanjutnya.', mara: 'Kembali ke Mara di Sunford'
   },
 
   goal: {
@@ -3261,6 +3269,7 @@ export default {
       name: 'Pedang Pendek Berkarat'
     },
     hedgeMagesHat: { name: "Topi Penyihir Pagar" },
+    denMothersRing: { name: "Cincin Induk Sarang" },
     sunfordBlade: {
       name: "Pedang Sunford"
     },
@@ -4226,6 +4235,7 @@ export default {
     }
   },
   quest: {
+    'banditChief': { 'title': "Tawaran Kepala Bandit", 'free': { 'label': "Bebaskan para guru." }, 'deal': { 'label': "Jual mereka ke Sindikat seharga 750 emas." } },
     final: 'Pilihan ini permanen.',
     needsRep: 'Reputasi {faction} {n}',
     gold: '+{n} emas',
@@ -4808,6 +4818,7 @@ export default {
       }
     },
     smalltalkSunford: {
+      'heroSold': { '1': "Jalan di dataran terbuka lagi. Katanya ada yang membayar para bandit.", '2': "Tapi terbuka untuk siapa?" },
       weather: {
         '1': 'Malam ini hujan. Lututku sakit seharian.',
         '2': 'Lututmu bilang begitu juga minggu lalu.',
@@ -5194,6 +5205,7 @@ export default {
       }
     },
     elderMara: {
+      'helloSold': { '1': "Jadi jalan di dataran sudah terbuka lagi. Katanya itu ulahmu.", '2': "Dan guru-guru kami tak pulang. Aku ingin tahu kenapa." },
       hello: {
         '1': 'Jadi kamu yang datang dari jalan itu. Kemarilah, biar kulihat.',
         '2': 'Aku Mara. Sudah menjaga kota ini selama... ah, empat puluh tahun.'
@@ -6244,6 +6256,11 @@ export default {
       }
     },
     quest: {
+      'banditChief': {
+        'ask': { '1': "Tunggu! Jangan buka kandang itu dulu. Kita bisa membuat kesepakatan.", '2': "Empat orang itu lebih berharga bagi Sindikat daripada bagi desa kecil mana pun.", '3': "Biarkan anak buahku membawa mereka, dan 750 emas jadi milikmu. Tak ada yang perlu tahu." },
+        'free': { 'say': "Simpan saja emasmu. Serahkan kuncinya.", '1': "Baik! Ambillah. Tapi aku tak akan melupakan wajahmu." },
+        'deal': { 'say': "Sepakat. Bawa mereka.", '1': "Anak buah sang kepala membawa kandang itu pergi, dan emas Sindikat berpindah tangan.", '2': "Senang berbisnis denganmu. Sindikat akan mengingat namamu." }
+      },
       seal: {
         ask: { '1': "Naga Purba telah mati, dan celah terbuka di hadapanmu.", '2': "Kau bisa menyegelnya sekarang, selamanya. Para binatang akan tidur lagi.", '3': "Atau kau bisa membiarkannya sedikit terbuka, agar yang paling berani menguji diri melawan apa pun yang muncul." },
         seal: { say: "Segel. Selamanya.", '1': "Celah menutup seperti luka yang sembuh, dan langit menjadi hening." },
@@ -6385,10 +6402,11 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Perampok… ke utara…" } },
       woodsTrader: { hopOn: { 1: "Bandit, naik!" }, thanks: { 1: "Kau menyelamatkan nyawaku, keretaku, dan bagalku! Ini, cuma ini yang kubawa." } },
-      hero: { follow: { 1: "Ikuti aku, kalau kalian ingin balas dendam!" }, bags: { 1: "Aku harus memeriksa tasku. Mungkin ada yang lebih bagus untuk dipakai." }, cage: { 1: 'Ada yang berteriak minta tolong?' }, dog: { 1: "Kamu datang dari mana?" }, herb: { 1: "Aku bisa meracik ramuan dari ini, kalau menemukan guru!" }, hunt: { 1: 'Ada orang lain yang memburu binatang buas itu.' }, levelUp: { 1: 'Aku jadi lebih kuat!' }, king: { 1: "Raja Goblin pasti bersembunyi di sekitar sini!" }, gnomes: { 1: "Gnome dirantai? Mungkin aku bisa membebaskan beberapa." }, introLeave: { 1: "Jangan ganggu aku!" }, introHit: { 1: "Aaargh!" } },
+      'trainerBlood': { 'offer': { '1': "Sindikat mengucapkan terima kasih. Dan mengirimku. Pelajaran pertamaku untukmu, gratis." } },
+      hero: { follow: { 1: "Ikuti aku, kalau kalian ingin balas dendam!" }, bags: { 1: "Aku harus memeriksa tasku. Mungkin ada yang lebih bagus untuk dipakai." }, cage: { 1: 'Ada yang berteriak minta tolong?' }, dog: { 1: "Kamu datang dari mana?" }, herb: { 1: "Aku bisa meracik ramuan dari ini, kalau menemukan guru!" }, hunt: { 1: 'Ada orang lain yang memburu binatang buas itu.' }, levelUp: { 1: 'Aku jadi lebih kuat!' }, king: { 1: "Raja Goblin pasti bersembunyi di sekitar sini!" }, gnomes: { 1: "Gnome dirantai? Mungkin aku bisa membebaskan beberapa." }, introLeave: { 1: "Jangan ganggu aku!" }, introHit: { 1: "Aaargh!" }, hurt: { 1: "Aduh!", 2: "Aw!", 3: "Agh!" }, hurtHard: { 1: "Aaargh!", 2: "Gaaah!", 3: "Aduuuh!" }, introPrelude: { 1: "Aku hanyalah seorang rekrut dalam tugas pertamaku, menyeberangi padang beku seorang diri… ketika sesuatu yang sangat besar menukik ke arahku dari langit." } },
       trainerPyro: { help: { 1: 'Tolong, siapa saja!' }, clean: { 1: "Tak tergores sedikit pun! Sombong." }, tally: { 1: "Tanda turus. Mereka menghitung karavan." }, crown: { 1: "Mahkota! Jadi para bandit tunduk pada Raja Goblin." } },
       sbMasterIronmonk: { help: { 1: 'Monster! Tolong!' }, cart: { 1: "Pegangan yang erat!" }, hoard: { 1: "Semua yang mereka curi berakhir di bawah sini." } },
-      sbMasterAether: { fight: { 1: 'Lawan aku, Mimpi Buruk!' } },
+      sbMasterAether: { fight: { 1: 'Lawan aku, Chimera!' } },
       sbMasterBeastcaller: { introHelp: { 1: "Jangan khawatir, orang desa, aku akan mengalahkan monster ini!" }, introSure: { 1: "Tenang saja!" }, help: { 1: 'Kami diculik!' }, hit: { 1: "Aduh! Awas tong-tongnya!" }, trapdoor: { 1: "Pintu jebakan di bawah gerobak. Jadi begitu cara mereka menangkap kita." } },
       sphinx: {
         intro: { '1': "Jawab aku, kecil, atau terkuburlah dalam pasirku." },
@@ -6464,7 +6482,7 @@ export default {
         },
         road: { '1': 'Kau menemukan kami! Para iblis menangkap kami di jalan ke Sunford. Kami akan pergi ke Penyeberangan Benteng: temui kami di benteng.' },
         next: { '1': 'Mara di Sunford akan memberimu hadiah karena menyelamatkan kami. Raja Goblin juga harus dihentikan. Pilihan ada di tanganmu.' },
-        wanted: { 1: "Lihat, ada sayembara untuk Raja Goblin! Siapa yang menjatuhkannya, menyimpan hartanya." }, under: { 1: "Kami tak pergi tanpa si pembawa lentera. Ayo!" }, fear: { 1: "Yang itu mereka gores habis. Apa pun itu, mereka takut padanya." }, won: { 1: "Sunford tepat di atas kita. Kerja bagus, pahlawan!" },
+        wanted: { 1: "Lihat, ada sayembara untuk Raja Goblin! Siapa yang menjatuhkannya, menyimpan hartanya." }, under: { 1: "Lubang runtuhan! Sepertinya kita harus mencari jalan keluar dari sini. Ayo jalan!" }, barrel: { 1: "Tong di depan!" }, fear: { 1: "Yang itu mereka gores habis. Apa pun itu, mereka takut padanya." }, won: { 1: "Sunford tepat di atas kita. Kerja bagus, pahlawan!" },
         learn: { 1: "Ayo, pelajari skill gratismu dari salah satu dari kami. Setelah itu kita bisa lanjut." }, leave: { 1: "Ayo tinggalkan tempat ini!" }
       },
       sfShadow: {
@@ -7496,6 +7514,7 @@ export default {
       }
     },
     sbMasterBeastcaller: {
+      'sold': { '1': "Kau. Gara-gara kau aku seminggu di gerobak Sindikat.", '2': "Mau pelajaranku? Buktikan dulu dirimu pantas. Aku tak percaya padamu." },
       hello: {
         '1': 'Awas kakimu. Itu Bramble. Dia di sini lebih dulu.',
         '2': 'Rowan Thistlefoot. Aku suka binatang. Kalau manusia, masih kupikirkan.'
@@ -7733,6 +7752,9 @@ export default {
     shieldBrute: "Brutal Berperisai",
     boreMole: "Tikus Tanah Bor",
     cragMole: "Tikus Tanah Karang",
+    strayRat: "Tikus liar",
+    denBear: "Induk Beruang",
+    bearCub: "Anak Beruang",
     mimic: "Mimik",
     bandit: 'Bandit',
     banditArcher: 'Bandit Pemanah',

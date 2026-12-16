@@ -19,6 +19,8 @@ describe('the playtest GPUs are weak devices (#Perf1-#Perf3)', () => {
   it.each([
     'ANGLE (Imagination Technologies, PowerVR Rogue GE8320, OpenGL ES 3.2)',
     'ANGLE (Imagination Technologies, PowerVR Rogue GE8322, OpenGL ES 3.2)',
+    'PowerVR Rogue GE8320',
+    'Rogue GE8320',
     'ANGLE (ARM, Mali-G57 MC2, OpenGL ES 3.2)',
     'ANGLE (Intel, Intel(R) HD Graphics 4600 (0x00000416) Direct3D11 vs_5_0 ps_5_0, D3D11)'
   ])('%s → weak', async (s) => {

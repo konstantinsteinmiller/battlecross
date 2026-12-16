@@ -1,5 +1,5 @@
 import { face, setGoal, stop, walk } from './actors'
-import { armCageCall, heroInTrouble } from './camp'
+import { armCageCall, heroInTrouble, trapdoorBehind } from './camp'
 import { fallenSpeaking } from './fallen'
 import { CELL, findPath, isSolidAt, nearestOpen } from './grid'
 import { mulberry32 } from './rng'
@@ -65,6 +65,27 @@ export const DOG_FIRE_M = 2.2
 export const DOG_CAMP_AFTER_S = 0.9
 /** Down on its haunches, and up again (s). */
 export const DOG_SIT_S = 0.35
+/**
+ * The guide (owner, 2026-12-15; from the first moment since 2026-12-16: "so the player has something to chase"): met, it sits a
+ * second in front of the hero (`DOG_GREET_S`), then runs on ahead of him along the way to where the road goes on, waits there
+ * looking back, and runs on again as he comes up: to the bridge, to the cart while it is shut (the way is blocked until he is there),
+ * then to the palisade, and through it to the cage. It goes `DOG_LEAD_M` ahead along the way, but never further from him than the
+ * picture shows on a phone held upright (`DOG_LEAD_SIDE_M` to either side, `DOG_LEAD_UP_M` up the screen, `DOG_LEAD_DOWN_M`
+ * down it), and runs on once he is `DOG_LEAD_FOLLOW_M` from it. With a fight on or near, or no way to its goal, it is at heel.
+ */
+export const DOG_LEAD_M = 4.4
+export const DOG_LEAD_SIDE_M = 3.8
+export const DOG_LEAD_UP_M = 4.8
+export const DOG_LEAD_DOWN_M = 3.2
+export const DOG_LEAD_FOLLOW_M = 2.4
+/** The hero this near the bridge (m), or past it, and the bridge is behind them: it leads on to the cart. */
+export const DOG_LEAD_BRIDGE_M = 5
+/** Met, it sits this long in front of him before it leads (s). */
+export const DOG_GREET_S = 1
+/** At the cart it waits this far on the hero's side of its middle (m, down the screen: the road comes up from the south). */
+export const DOG_CART_WAIT_M = 3
+/** Through the open palisade it leads to this far past it (m). */
+export const DOG_GATE_PAST_M = 1.8
 
 const SALT = 0x0d06f00d
 
@@ -89,6 +110,12 @@ export interface DogState {
   /** The next room's pack is held asleep until the cut to the cage is over: the sight it had (`GroupState.wakeR`; -1: none set),
    *  and how long it has been held (s). */
   hold?: { r: number; t: number }
+  /** Leading the way (see `DOG_LEAD_M`): the spot it runs to and waits at (m; none: it is choosing). */
+  lead?: { x?: number; z?: number }
+  /** Seconds it still sits in front of the hero after they met (see `DOG_GREET_S`). */
+  greet?: number
+  /** The hero has come to the bridge: it leads on to the cart. */
+  bridged?: boolean
 }
 
 const out: [number, number] = [0, 0]
@@ -228,6 +255,68 @@ const firePlace = (sim: Sim, u: Unit): { x: number; z: number } => {
   return nearestOpen(sim.grid, f.x, f.z + DOG_FIRE_M, out, 4) ? { x: out[0], z: out[1] } : { x: u.x, z: u.z }
 }
 
+/** Is the hero through the palisade (a metre past it, on the side away from where it is opened)? */
+export const dogThrough = (sim: Sim): boolean => {
+  const g = sim.gate
+  const h = sim.hero.unit
+  if (!g) return false
+  const gl = Math.hypot(g.x - g.fx, g.z - g.fz) || 1
+  return ((h.x - g.x) * (g.x - g.fx) + (h.z - g.z) * (g.z - g.fz)) / gl > 1
+}
+
+/** Where it leads to now: the cart's near side while the cart is shut; then the palisade's front, and once it stands open (its packs
+ *  down) a step through it, until the hero is through; null when it has nowhere to lead (the run to the cage takes over). */
+export const dogGoal = (sim: Sim): { x: number; z: number } | null => {
+  // First the bridge, until the hero has come to it.
+  const b = sim.gorge?.plan.bridge
+  if (b && sim.dog && !sim.dog.bridged) return { x: b.x, z: b.z }
+  const c = sim.cart
+  if (c && !c.open && !c.moving) return { x: c.x, z: c.z + DOG_CART_WAIT_M }
+  const g = sim.gate
+  if (!g) return null
+  if (!g.opened) return { x: g.fx, z: g.fz }
+  if (dogThrough(sim)) return null
+  const gl = Math.hypot(g.x - g.fx, g.z - g.fz) || 1
+  return { x: g.x + ((g.x - g.fx) / gl) * DOG_GATE_PAST_M, z: g.z + ((g.z - g.fz) / gl) * DOG_GATE_PAST_M }
+}
+
+/** Its next spot ahead of the hero on the way to `goal`, kept inside the picture round him; null where there is no way. */
+const leadSpot = (sim: Sim, goal: { x: number; z: number }): { x: number; z: number } | null => {
+  const h = sim.hero.unit
+  if (findPath(sim.grid, h.x, h.z, goal.x, goal.z, way) <= 0) return null
+  let px = h.x
+  let pz = h.z
+  let left = DOG_LEAD_M
+  let at: { x: number; z: number } | null = null
+  for (let k = 0; k + 1 < way.length; k += 2) {
+    const d = Math.hypot(way[k]! - px, way[k + 1]! - pz)
+    if (d >= left) { at = { x: px + ((way[k]! - px) / d) * left, z: pz + ((way[k + 1]! - pz) / d) * left }; break }
+    left -= d
+    px = way[k]!
+    pz = way[k + 1]!
+  }
+  if (!at) at = { x: goal.x, z: goal.z }
+  // In the picture: shrink the step from him until it is within the frame's reach on every side.
+  const dx = at.x - h.x
+  const dz = at.z - h.z
+  let k = 1
+  if (Math.abs(dx) > DOG_LEAD_SIDE_M) k = Math.min(k, DOG_LEAD_SIDE_M / Math.abs(dx))
+  if (dz < -DOG_LEAD_UP_M) k = Math.min(k, DOG_LEAD_UP_M / -dz)
+  if (dz > DOG_LEAD_DOWN_M) k = Math.min(k, DOG_LEAD_DOWN_M / dz)
+  const x = h.x + dx * k
+  const z = h.z + dz * k
+  if (isSolidAt(sim.grid, x, z)) return nearestOpen(sim.grid, x, z, out, 3) ? { x: out[0], z: out[1] } : null
+  return { x, z }
+}
+
+/** Is the spot still in the picture round the hero (the same reach as `leadSpot`, and a little slack)? */
+const inView = (sim: Sim, x: number, z: number): boolean => {
+  const h = sim.hero.unit
+  const dx = x - h.x
+  const dz = z - h.z
+  return Math.abs(dx) <= DOG_LEAD_SIDE_M + 0.6 && dz >= -DOG_LEAD_UP_M - 0.6 && dz <= DOG_LEAD_DOWN_M + 0.6
+}
+
 /** Every step (the scene's, after the sim's own). Returns the phase when it changes this step, else null. */
 export const stepDog = (sim: Sim, dt: number): DogState['phase'] | null => {
   const d = sim.dog
@@ -247,7 +336,7 @@ export const stepDog = (sim: Sim, dt: number): DogState['phase'] | null => {
   if (!u) return null
   u.passable = true
   // On its haunches while it waits by the cage and by the fire; up at once for anything else.
-  const sits = d.phase === 'sit' || d.phase === 'fire'
+  const sits = d.phase === 'sit' || d.phase === 'fire' || (d.greet ?? 0) > 0
   u.sit = Math.max(0, Math.min(1, (u.sit ?? 0) + (sits ? dt : -dt * 2) / DOG_SIT_S))
   if (!u.sit) delete u.sit
 
@@ -266,14 +355,14 @@ export const stepDog = (sim: Sim, dt: number): DogState['phase'] | null => {
     }
   }
 
-  // The cries for help: the dog met, the hero in the corridor north for two seconds, or all but upon the held goblins.
+  // The cries for help: the dog met, the trapdoor's raiders down (`trapdoorBehind`, owner 2026-12-15: the cut to the cage after the
+  // first room lost players), then two quiet seconds.
   const g0 = sim.groups[0]
   if (d.said && d.call >= 0) {
     if (sim.camp?.help?.armed) d.call = -1
-    else if (h.alive && dogWalkedOn(d, h.x, h.z) && !heroInTrouble(sim) && !fallenSpeaking(sim)) {
+    else if (h.alive && dogWalkedOn(d, h.x, h.z) && trapdoorBehind(sim) && !heroInTrouble(sim) && !fallenSpeaking(sim)) {
       d.call += dt
-      const upon = !!d.hold && !!g0 && g0.members.some(id => { const m = sim.get(id); return !!m?.alive && Math.hypot(m.x - h.x, m.z - h.z) < DOG_CALL_NEAR_M })
-      if (d.call >= DOG_CAGE_AFTER_S || upon) { armCageCall(sim); d.call = -1 }
+      if (d.call >= DOG_CAGE_AFTER_S) { armCageCall(sim); d.call = -1 }
     }
   }
   // The held goblins: let go once the first cry is made and the view is back, when one is hit or walked right up to, or in time.
@@ -342,14 +431,45 @@ export const stepDog = (sim: Sim, dt: number): DogState['phase'] | null => {
 
   // Through the palisade: it leaves his heel for the cage.
   const g = sim.gate
-  // (Through: a metre past it, on the side away from where it is opened.)
-  const gl = g ? Math.hypot(g.x - g.fx, g.z - g.fz) || 1 : 1
-  const through = !!g && ((h.x - g.x) * (g.x - g.fx) + (h.z - g.z) * (g.z - g.fz)) / gl > 1
+  const through = dogThrough(sim)
   if (d.phase === 'heel' && g && g.opened && h.alive && through && sim.chests.some(c => c.role === 'cage' && c.state !== 'open')) {
     d.phase = 'cage'
     d.stuck = 0
     sim.emit({ t: 'dog', id: 'lead', unit: u.id, x: u.x, z: u.z })
     return d.phase
+  }
+
+  // Met: it sits in front of him a moment, looking up at him, before it leads.
+  if (d.greet !== undefined) {
+    d.greet -= dt
+    if (d.greet > 0 && h.alive) { rest(u, h.x, h.z); return null }
+    delete d.greet
+  }
+  // The bridge reached (or crossed: the hero north of it), it leads on to the cart.
+  const br = sim.gorge?.plan.bridge
+  if (d.lead && !d.bridged && br && h.alive && (Math.hypot(br.x - h.x, br.z - h.z) < DOG_LEAD_BRIDGE_M || h.z < br.z)) { d.bridged = true; delete d.lead.x; delete d.lead.z }
+  const goal = d.phase === 'heel' && d.lead && h.alive && !heroInTrouble(sim) && !sim.cutAway && !fallenSpeaking(sim) ? dogGoal(sim) : null
+  if (goal && d.lead) {
+    const L = d.lead
+    // Left far behind (a cut, a step through the shadows): at his heel first, and on from there.
+    if (Math.hypot(h.x - u.x, h.z - u.z) > DOG_LOST_M) { toHeel(sim, u); delete L.x; delete L.z }
+    // A new spot when it has none, when he has come up to it, or when it has fallen out of the picture round him.
+    const there = L.x !== undefined && L.z !== undefined
+    const caught = there && Math.hypot(L.x! - h.x, L.z! - h.z) < DOG_LEAD_FOLLOW_M
+    const atGoal = there && Math.hypot(L.x! - goal.x, L.z! - goal.z) < 0.8
+    if (!there || (caught && !atGoal) || !inView(sim, L.x!, L.z!)) {
+      const at = leadSpot(sim, goal)
+      if (at) { L.x = at.x; L.z = at.z } else { delete L.x; delete L.z }
+    }
+    if (L.x !== undefined && L.z !== undefined) {
+      const near = Math.hypot(L.x - u.x, L.z - u.z) < 0.6
+      const going = !near && trot(sim, u, L.x, L.z, dt)
+      d.stuck = going || near ? 0 : d.stuck + dt
+      // Waiting: it looks back at him.
+      if (near) rest(u, h.x, h.z)
+      else if (d.stuck > DOG_STUCK_S) { u.x = u.px = L.x; u.z = u.pz = L.z; d.stuck = 0 }
+      return null
+    }
   }
 
   // On its way to him, or at his heel: a point just behind him.
@@ -376,6 +496,11 @@ export const stepDog = (sim: Sim, dt: number): DogState['phase'] | null => {
     }
     sim.emit({ t: 'bark', unit: h.id, key: DOG_LINE })
     sim.emit({ t: 'dog', id: 'met', unit: u.id, x: u.x, z: u.z })
+    // It sits a second in front of him, then leads from here on (owner, 2026-12-16).
+    d.greet = DOG_GREET_S
+    d.lead = {}
+    rest(u, h.x, h.z)
+    sim.emit({ t: 'dog', id: 'guide', unit: u.id, x: u.x, z: u.z })
     return d.phase
   }
   return null

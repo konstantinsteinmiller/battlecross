@@ -269,7 +269,7 @@ export default {
     potion: 'Livseliksir ({n} igjen)',
     manaPotion: 'Manaeliksir ({n} igjen)',
     potionStop: 'Drikk en helsedrikk for å fortsette',
-    rollStop: 'Rull ut av faresonen!',
+    rollStop: 'Rull ut av faresonen!', noFoes: 'Ingen fiender i nærheten!',
     rollStopKey: 'Mellomrom',
     bagHintFirst: "Åpne sekken og utstyret fra portrettet ditt!",
     bagHint: 'Åpne sekken og utstyret fra portrettet ditt, akkurat som i byen!',
@@ -320,6 +320,7 @@ export default {
     exitLead: "Lyset tar deg bort herfra.",
     exitCage: "Lærerne er fortsatt innelåst i buret. Vil du dra likevel?",
     exitLesson: "Gratistimen din venter fortsatt. Vil du dra likevel?",
+    'dealCard': "Syndikatets vogn ruller bort med buret.",
     mentorLead: "{name} lærer deg {skill}",
     mentorTake: "Ta den",
     mentorTakeSkill: "Ta {skill}",
@@ -331,6 +332,11 @@ export default {
     potion: '+1 eliksir',
     manaPotion: '+1 manaeliksir',
     leave: 'Forlat',
+    leaveTeachers: 'Følg lærerne',
+    leaveTown: 'Til byen',
+    bookLead: 'En ferdighetsbok fra {school}-skolen! Den lærer deg {skill}.',
+    bookLearn: 'Lær {skill}',
+    bookDecline: 'Trenger den ikke',
     chestsLeft: '{n} kister er fortsatt lukket her'
   },
   status: {
@@ -485,7 +491,9 @@ export default {
         pyro: 'Brenn alt innen rekkevidde',
         beastcaller: 'Kjemp sammen med dyrene dine',
         ironmonk: 'Slå med bare never'
-      }
+      },
+      'grows': "Blir til",
+      'becomes': { 'aegis': "Med tiden: en mur av hellig lys som slår tilbake.", 'pyro': "Med tiden: en ildstorm som brenner hele horder.", 'beastcaller': "Med tiden: en flokk ulver, en hauk og en bjørn.", 'ironmonk': "Med tiden: never som slår hundre ganger." }
     }
   },
   celebrate: {
@@ -501,10 +509,10 @@ export default {
   wanted: { title: "Etterlyst" },
   tricks: { pot: "Kokkens gryte leger flokken. Ta kokken først!", lever: "En spak! Trekk i den, så ruller steinblokkene ned på flokken.", gallery: "Slyngekastere på stillaset, utenfor rekkevidde! Kutt tauet ved stolpen, så faller de ned." },
   under: {
-    'here': "Den er her!", place: "Underhvelvet", hop: "Hopp", hopStop: "En tønne foran! Hopp over den!", jump: "Hopp", dynamite: "Dynamitt på skinnene! Hopp!", goal: { corridor: "Følg tunnelen og tenn kullbekkene.", ride: "Klatre opp i den fremste vognen og trykk Kjør!", cart: "Hold deg fast! Len deg til venstre eller høyre for å velge spor ved neste sporveksel, og hopp over tønner og hull.", stash: "Åpne smuglernes kister ({n}/3).", stashDone: "Gjemmestedet er ditt. Følg tunnelen lenger inn.", thieves: "Tyver! De vil ha gjemmestedet sitt tilbake. Slå dem tilbake!", warden: "Borremulvarpen! Unngå borene, hold deg unna steinburet og slå når den kommer opp.", done: "Veien ut er åpen." }, ride: "Kjør", toast: { drop: "Burets gulv gir etter: en andre fallem!", purse: "Smuglernes pung: +{gold} gull", out: "Tunnelen kommer opp under smia i Sunford." } },
+    'here': "Den er her!", place: "Underhvelvet", hop: "Hopp", hopStop: "En tønne foran! Hopp over den!", jump: "Hopp", dynamite: "Dynamitt på skinnene! Hopp!", goal: { corridor: "Følg tunnelen og tenn kullbekkene.", ride: "Klatre opp i den fremste vognen og trykk Kjør!", cart: "Hold deg fast! Len deg til venstre eller høyre for å velge spor ved neste sporveksel, og hopp over tønner og hull.", stash: "Åpne smuglernes kister.", rails: "Følg skinnene lenger inn.", stashDone: "Gjemmestedet er ditt. Følg tunnelen lenger inn.", thieves: "Tyver! De vil ha gjemmestedet sitt tilbake. Slå dem tilbake!", warden: "Borremulvarpen! Unngå borene, hold deg unna steinburet og slå når den kommer opp.", done: "Veien ut er åpen." }, ride: "Kjør", toast: { drop: "Burets gulv gir etter: en andre fallem!", purse: "Smuglernes pung: +{gold} gull", out: "Tunnelen kommer opp under smia i Sunford." } },
   tusker: { hint: "Lokk Tuskers anløp inn i en råtten påle!", crash: "Taket styrter ned over Kongen!", throne: "Goblinkongens trone: et stjålet vognsete på en haug stjålet gull, kronet med hodeskallen til Tuskers bestemor.", throneRuin: "Fliser og mynter: alt som er igjen av Goblinkongens trone." },
   chase: {
-    title: "Banditter på veien!",
+    title: "Banditter på veien!", goal: "Slå tilbake bandittene!",
     later: "…senere",
     mule: "Muldyr",
     foes: "{n} av {total} banditter nedkjempet",
@@ -515,7 +523,7 @@ export default {
     title: 'Beleiringen av Hulenes port',
     skipCut: 'Hopp over scenen',
     skip: 'Hopp over beleiringen',
-    goal: 'Bryt porten: velt begge tårnene',
+    goal: 'Bryt porten: velt begge tårnene', ready: 'Klar til å beseire Goblinkongen?',
     sally: "Hold linjen! Vakter igjen: {n}",
     breach: 'Porten er åpen!',
     towers: '{n} av {total} tårn har falt',
@@ -545,7 +553,7 @@ export default {
   'kingCall': {
     'lead': "Plyndrerne hans angriper byen igjen og igjen. Vil du møte ham?",
     'gift': "Gaver fra {who} hvis du drar nå:",
-    'stay': "Bli i byen"
+    'stay': "Bli i byen", 'woods': "Vil du dra til Den hviskende skogen nå?"
   },
   arenaUnlock: {
     'onTitle': "Veien ligger åpen!",
@@ -553,7 +561,7 @@ export default {
     title: "To veier ligger åpne!",
     body: "Følg historien inn i skogen, eller test ferdighetene dine mot horder av monstre på arenaen.",
     go: 'Til Kolosseum',
-    woods: 'Inn i Den hviskende skogen'
+    woods: 'Inn i Den hviskende skogen', why: 'Mara sender meg nok til Den hviskende skogen nå.', mara: 'Dra tilbake til Mara i Sunford'
   },
 
   goal: {
@@ -3261,6 +3269,7 @@ export default {
       name: 'Rustent kortsverd'
     },
     hedgeMagesHat: { name: "Hekktryllerens hatt" },
+    denMothersRing: { name: "Hiemorens ring" },
     sunfordBlade: {
       name: "Sunford-klingen"
     },
@@ -4226,6 +4235,7 @@ export default {
     }
   },
   quest: {
+    'banditChief': { 'title': "Banditthøvdingens tilbud", 'free': { 'label': "Sett lærerne fri." }, 'deal': { 'label': "Selg dem til Syndikatet for 750 gull." } },
     final: 'Dette valget kan ikke gjøres om.',
     needsRep: '{faction}: anseelse {n}',
     gold: '+{n} gull',
@@ -4808,6 +4818,7 @@ export default {
       }
     },
     smalltalkSunford: {
+      'heroSold': { '1': "Veien over sletten er åpen igjen. De sier noen betalte bandittene.", '2': "Åpen for hvem, da?" },
       weather: {
         '1': 'Det blir regn i kveld. Kneet mitt har verket hele dagen.',
         '2': 'Det sa kneet ditt forrige uke også.',
@@ -5194,6 +5205,7 @@ export default {
       }
     },
     elderMara: {
+      'helloSold': { '1': "Så veien over sletten er åpen igjen. Det sies at det var ditt verk.", '2': "Og lærerne våre kommer ikke hjem. Jeg skulle gjerne visst hvorfor." },
       hello: {
         '1': 'Så det er deg som kom fra veien. Kom hit, la meg se på deg.',
         '2': 'Jeg heter Mara. Jeg har passet på denne byen i... ja, førti år nå.'
@@ -6244,6 +6256,11 @@ export default {
       }
     },
     quest: {
+      'banditChief': {
+        'ask': { '1': "Vent! Ikke åpne buret ennå. Vi kan bli enige.", '2': "De fire er verdt mer for Syndikatet enn for en liten landsby.", '3': "La mennene mine ta dem, så er 750 gull ditt. Ingen trenger å vite det." },
+        'free': { 'say': "Behold gullet ditt. Gi meg nøkkelen.", '1': "Greit! Ta den, da. Men ansiktet ditt glemmer jeg ikke." },
+        'deal': { 'say': "Avtale. Ta dem.", '1': "Høvdingens menn kjører buret bort, og Syndikatets gull skifter hender.", '2': "En fornøyelse. Syndikatet vil huske navnet ditt." }
+      },
       seal: {
         ask: { '1': "Urdragen er død, og riften ligger åpen foran deg.", '2': "Du kan forsegle den nå, for alltid. Beistene ville sovne igjen.", '3': "Eller du kan la den stå på gløtt, og la de modigste prøve seg mot det som kommer gjennom." },
         seal: { say: "Forsegl den. For alltid.", '1': "Riften lukker seg som et sår som gror, og himmelen blir stille." },
@@ -6385,10 +6402,11 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Røvere… nordover…" } },
       woodsTrader: { hopOn: { 1: "Banditter, hopp på!" }, thanks: { 1: "Du reddet livet mitt, vogna mi og muldyret mitt! Her, det er alt jeg har på meg." } },
-      hero: { follow: { 1: "Følg meg, hvis dere vil ha hevn!" }, bags: { 1: "Jeg burde sjekke sekkene mine. Kanskje det er noe bedre å utruste meg med." }, cage: { 1: 'Er det noen som roper om hjelp?' }, dog: { 1: "Hvor kommer du fra?" }, herb: { 1: "Av denne kunne jeg brygge eliksirer, hvis jeg finner en lærer!" }, hunt: { 1: 'Noen andre jakter også på det udyret.' }, levelUp: { 1: 'Jeg ble sterkere!' }, king: { 1: "Goblinkongen må gjemme seg her et sted!" }, gnomes: { 1: "Gnomer i lenker? Kanskje jeg kan sette noen av dem fri." }, introLeave: { 1: "La meg være i fred!" }, introHit: { 1: "Aaargh!" } },
+      'trainerBlood': { 'offer': { '1': "Syndikatet takker. Og sender meg. Min første leksjon er din, gratis." } },
+      hero: { follow: { 1: "Følg meg, hvis dere vil ha hevn!" }, bags: { 1: "Jeg burde sjekke sekkene mine. Kanskje det er noe bedre å utruste meg med." }, cage: { 1: 'Er det noen som roper om hjelp?' }, dog: { 1: "Hvor kommer du fra?" }, herb: { 1: "Av denne kunne jeg brygge eliksirer, hvis jeg finner en lærer!" }, hunt: { 1: 'Noen andre jakter også på det udyret.' }, levelUp: { 1: 'Jeg ble sterkere!' }, king: { 1: "Goblinkongen må gjemme seg her et sted!" }, gnomes: { 1: "Gnomer i lenker? Kanskje jeg kan sette noen av dem fri." }, introLeave: { 1: "La meg være i fred!" }, introHit: { 1: "Aaargh!" }, hurt: { 1: "Au!", 2: "Aiai!", 3: "Agh!" }, hurtHard: { 1: "Aaargh!", 2: "Gaaah!", 3: "Uaaa!" }, introPrelude: { 1: "Jeg var bare en rekrutt på mitt første oppdrag og gikk alene over de frosne markene… da noe enormt kastet seg over meg fra himmelen." } },
       trainerPyro: { help: { 1: 'Hjelp, noen!' }, clean: { 1: "Ikke en skramme! Skrytepave." }, tally: { 1: "Tellestreker. De har talt karavaner." }, crown: { 1: "En krone! Så bandittene adlyder Goblinkongen." } },
       sbMasterIronmonk: { help: { 1: 'Monstre! Hjelp!' }, cart: { 1: "Hold deg fast!" }, hoard: { 1: "Alt de stjeler, havner her nede." } },
-      sbMasterAether: { fight: { 1: 'Kjemp mot meg, Mareritt!' } },
+      sbMasterAether: { fight: { 1: 'Kjemp mot meg, Kimære!' } },
       sbMasterBeastcaller: { introHelp: { 1: "Ikke vær redd, bonde, jeg skal beseire dette monsteret!" }, introSure: { 1: "Vær helt trygg!" }, help: { 1: 'Vi ble kidnappet!' }, hit: { 1: "Au! Pass på tønnene!" }, trapdoor: { 1: "En fallem under en vogn. Så det var sånn de fanget oss." } },
       sphinx: {
         intro: { '1': "Svar meg, lille venn, eller bli begravd i sanden min." },
@@ -6464,7 +6482,7 @@ export default {
         },
         road: { '1': 'Du fant oss! Demonene fanget oss på veien til Sunford. Vi drar til Bastionsvadet: finn oss i fortet.' },
         next: { '1': 'Mara i Sunford belønner deg for at du reddet oss. Goblinkongen må også stoppes. Valget er ditt.' },
-        wanted: { 1: "Se, en dusør på Goblinkongen! Den som feller ham, beholder skatten hans." }, under: { 1: "Vi går ikke uten lykteberen. Kom!" }, fear: { 1: "Den har de skrapt ut. Hva det enn er, så frykter de det." }, won: { 1: "Sunford er rett over oss. Godt jobbet, helt!" },
+        wanted: { 1: "Se, en dusør på Goblinkongen! Den som feller ham, beholder skatten hans." }, under: { 1: "Et synkehull! Vi må visst finne en vei ut herfra på et vis. Kom igjen!" }, barrel: { 1: "Tønne forut!" }, fear: { 1: "Den har de skrapt ut. Hva det enn er, så frykter de det." }, won: { 1: "Sunford er rett over oss. Godt jobbet, helt!" },
         learn: { 1: "Kom igjen, lær deg din gratis ferdighet hos en av oss. Så kan vi dra videre." }, leave: { 1: "La oss forlate dette stedet!" }
       },
       sfShadow: {
@@ -7496,6 +7514,7 @@ export default {
       }
     },
     sbMasterBeastcaller: {
+      'sold': { '1': "Du. På grunn av deg satt jeg en uke i Syndikatets vogn.", '2': "Vil du ha leksjonene mine? Gjør deg fortjent til dem først. Jeg stoler ikke på deg." },
       hello: {
         '1': 'Se deg for. Det er Bramble. Hun var her først.',
         '2': 'Rowan Tistelfot. Jeg liker dyr. Folk har jeg ikke bestemt meg for ennå.'
@@ -7733,6 +7752,9 @@ export default {
     shieldBrute: "Skjoldbrute",
     boreMole: "Borremulvarp",
     cragMole: "Bergmolle",
+    strayRat: "Streifrotte",
+    denBear: "Bjørnemor",
+    bearCub: "Bjørnunge",
     mimic: "Mimic",
     bandit: 'Banditt',
     banditArcher: 'Bandittbueskytter',

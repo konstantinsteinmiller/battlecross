@@ -2,6 +2,7 @@ import { registerOneShotSource } from '@/use/useAssets'
 import { audio, canPlay, noise, pulse, midiHz, duckMusic } from './engine'
 import { setSfxPlayer, type SfxName } from './sfx'
 import { BOSS_SFX_FILES, SFX_FILES } from '../assets/overrides'
+import { BOSS_SFX_TRIM } from './bossSounds'
 
 /**
  * ─── Synthesized SFX ─────────────────────────────────────────────────────────
@@ -363,7 +364,9 @@ const NEVER_DROP: ReadonlySet<SfxName> = new Set<SfxName>([
   // The mimic's reveal is the beat of the fight (#225).
   'mimicBurst',
   // The wolves' snarl is the scare's only warning.
-  'wolfSnarl'
+  'wolfSnarl',
+  // The intro's wolves in the dragon's fire: every one of them is heard.
+  'wolfDie'
 ])
 
 /** Open (a muffle of 0 has no filter at all) and fully muffled cutoffs (Hz). */
@@ -498,6 +501,23 @@ const RECIPES: Record<SfxName, (pan: number, g: number) => void> = {
     growl(150, 210, 0.55, 0.16 * g, p, 0.08, 34)
     growl(260, 330, 0.4, 0.06 * g, p, 0.14, 46)
     burst({ dur: 0.06, vol: 0.06 * g, type: 'highpass', f0: 3200, f1: 4200, attack: 0.005, at: 0.62, pan: p })
+  },
+  // A wolf dying (the recording in `public/audio/sfx/wolfDie.ogg` stands in for this): a yelp, then a whine falling away.
+  wolfDie: (p, g) => {
+    space(0.25)
+    growl(720, 980, 0.1, 0.1 * g, p, 0, 60)
+    growl(900, 380, 0.75, 0.08 * g, p, 0.1, 40)
+    burst({ dur: 0.08, vol: 0.04 * g, type: 'lowpass', f0: 260, f1: 120, attack: 0.005, at: 0.82, pan: p })
+  },
+  // The river boat breaking on the bridge: a sharp crack of planks, a splintering rattle, and the splash under it.
+  boatWreck: (p, g) => {
+    space(0.3)
+    crack(0.34 * g, p, 0, 2400, 0.03)
+    boom(150, 60, 0.2, 0.18 * g, p)
+    crack(0.18 * g, p, 0.09, 3200, 0.02)
+    crack(0.14 * g, p, 0.17, 2800, 0.02)
+    burst({ dur: 0.55, vol: 0.12 * g, type: 'lowpass', f0: 2600, f1: 500, attack: 0.02, at: 0.05, pan: p })
+    burst({ dur: 0.35, vol: 0.05 * g, type: 'bandpass', f0: 1400, f1: 700, q: 0.8, attack: 0.01, at: 0.25, pan: p })
   },
   // The stray dog: two short barks, the second a little higher (a friend's, not a wolf's).
   dogBark: (p, g) => {
@@ -1700,7 +1720,7 @@ export const playBossSfx = (id: string, pan = 0, gain = 1): boolean => {
   lastAtBoss.set(key, now)
   try {
     pitch = 0.97 + Math.random() * 0.06
-    playFile(buf, pan, Math.max(0.05, Math.min(1.4, gain)))
+    playFile(buf, pan, Math.max(0.05, Math.min(1.4, gain)) * (BOSS_SFX_TRIM[id] ?? 1))
   } catch { /* a voice failed to start — never fatal */ } finally { pitch = 1 }
   return true
 }

@@ -1,6 +1,7 @@
 import { ORNAMENT_REFS } from './ornamentRefs'
 import { BAR_FRAME_REFS } from './barFrameRefs'
 import { BOSS_HEADS, CHASE_HEADS, LESSON_ARROW_SVG, bustSvg } from './bossHeadArt'
+import { POUCH_REFS } from './pouchRefs'
 
 /**
  * ─── The brand's reference drawings ──────────────────────────────────────────
@@ -162,7 +163,7 @@ export const WANTED_SVG = [
 ].join('')
 
 /** By the id the manifest names in a panel's `glyph`. */
-export const BRAND_REFS: Readonly<Record<string, string>> = { emblem: EMBLEM_SVG, mascot: MASCOT_POSE_SVG, 'logo-d': LOGO_D_SVG, cup: CUP_SVG, wanted: WANTED_SVG, ...ORNAMENT_REFS, ...BAR_FRAME_REFS,
+export const BRAND_REFS: Readonly<Record<string, string>> = { ...POUCH_REFS, emblem: EMBLEM_SVG, mascot: MASCOT_POSE_SVG, 'logo-d': LOGO_D_SVG, cup: CUP_SVG, wanted: WANTED_SVG, ...ORNAMENT_REFS, ...BAR_FRAME_REFS,
   // The bosses' heads (#playtest-weakspots #2): a plain bust per boss, and the bag lesson's arrow.
   ...Object.fromEntries(BOSS_HEADS.map(b => [`boss-${b.kind}`, bustSvg(b)])),
   ...Object.fromEntries(CHASE_HEADS.map(b => [`head-${b.kind}`, bustSvg(b)])), 'lesson-arrow': LESSON_ARROW_SVG }

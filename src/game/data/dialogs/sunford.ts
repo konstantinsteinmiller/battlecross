@@ -145,6 +145,8 @@ const sfGeo = conversation('sfGeo', {
 const elderMara = conversation('elderMara', {
   name: 'npc.elderMara.name', look: 'elder', mood: 'warm',
   greet: [
+    // The teachers sold to the Syndicate on the first level (#286): she knows, and says so first.
+    { id: 'helloSold', when: { met: false, flags: ['teachersSold'] }, lines: 'nn', mood: 'grave' },
     { id: 'hello', when: { met: false }, lines: 'nn' },
     news('slain', { quest: { goblinKing: 'slay' } }),
     news('pact', { quest: { goblinKing: 'pact' } }, { mood: 'amused' }),
@@ -158,7 +160,8 @@ const elderMara = conversation('elderMara', {
     // The treasure map (#89): she knows whose it was, and where it leads.
     { id: 'map', lines: 'nn', when: { errand: { treasureMap: ['active', 'ready'] } }, icon: 'quest', mood: 'amused' },
     // The town's thanks for the plains road.
-    { id: 'reward', lines: 'nn', when: { cleared: ['plains'] }, icon: 'gift', fx: [{ t: 'gold', n: 60 }] },
+    // (Nothing for a hero the Syndicate paid for the road, #286.)
+    { id: 'reward', lines: 'nn', when: { cleared: ['plains'], not: ['teachersSold'] }, icon: 'gift', fx: [{ t: 'gold', n: 60 }] },
     // The Goblin King, told as an exchange; decided in the Hollows.
     { id: 'quest', lines: 'nhnn', when: { quest: { goblinKing: false } }, once: false, icon: 'quest', fx: [{ t: 'hint', quest: 'goblinKing' }], mood: 'grave' },
     {

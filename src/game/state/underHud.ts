@@ -11,8 +11,16 @@ export const underHud = reactive({
   phase: 'corridor' as 'corridor' | 'cart' | 'stash' | 'warden' | 'done',
   /** The share of the picture the lantern lights (0.2 a dark corridor .. 1 all lit). */
   lit: 0.25,
-  /** The dark veil is on (the corridor only). */
+  /** The dark veil is on: the whole visit (owner, 2026-12-14: the rails' room and all past it stood fully lit with no light in them). */
   dark: true,
+  /** Where the hero is in the picture (fractions of its width and height): the middle of his lantern's circle. */
+  heroX: 0.5,
+  heroY: 0.56,
+  /** The fires burning in the picture (`UNDER_LIGHTS` at most, the nearest to him): where each is (fractions) and how wide its
+   *  fully lit circle is (CSS px; 0: none). A lit brazier or lamp stand lights the ground round itself, wherever he stands. */
+  lights: Array.from({ length: 6 }, () => ({ x: 0.5, y: 0.5, r: 0 })),
+  /** He has walked on down the rails past the waiting train (the goal line no longer asks him to climb in). */
+  afoot: false,
   /** The shaft of daylight through the hole they fell in by (owner, 2026-12-07): where it is in the picture (fractions of its
    *  width and height) and how wide its fully lit pool is (CSS px); `sun` false while it is off the picture. */
   sun: false,
@@ -31,6 +39,8 @@ export const underHud = reactive({
   canRide: false,
   /** The train is rolling: the lane it is on, the lane the lean asks for, and whether the hop is ready. */
   riding: false,
+  /** He is in the cart, from the climb in to the stop: the HUD keeps only what the ride needs (owner, 2026-12-15). */
+  aboard: false,
   lane: 1,
   want: 1,
   hopReady: false,

@@ -61,6 +61,12 @@ export type DressKind =
   | 'roadSign' | 'warnPost' | 'pennant' | 'guardCloak' | 'trophyHelm' | 'trophyPennant'
   // The broken shield beside the guard with the sword in him (owner, 2026-12-13): split boards on the grass, walked over.
   | 'brokenShield'
+  // The intro film's road camp (owner, 2026-12-15): the recruit's A-frame tent by his fire, south of where he stands, and north of the
+  // dragon a broken-down supply wagon and a stack of crates with the arrows of a fight still stuck in them.
+  | 'campTent' | 'shotWagon' | 'shotCrates'
+  // The first level's river (owner, 2026-12-15): a small boat drifting down to the bridge, its wreck against the planks and the
+  // supplies off it on the bank (`sim/riverBoat.ts` moves the boat; `gfx/roadProps.ts` draws all three; nothing blocks).
+  | 'rowBoat' | 'boatWreck' | 'wreckSupplies'
 
 export interface DressPlan {
   kind: DressKind
@@ -86,7 +92,9 @@ export const DRESS_FOOT: Readonly<Record<DressKind, readonly [number, number]>> 
   wagon: [2, 3], wheel: [0, 0], spikes: [0, 0], wheelHeap: [1, 1],
   grainSack: [0, 0], coal: [0, 0], tallGrass: [0, 0],
   digMound: [0, 0], digBurst: [0, 0],
-  roadSign: [1, 1], warnPost: [1, 1], pennant: [0, 0], guardCloak: [0, 0], trophyHelm: [0, 0], trophyPennant: [0, 0], brokenShield: [0, 0]
+  roadSign: [1, 1], warnPost: [1, 1], pennant: [0, 0], guardCloak: [0, 0], trophyHelm: [0, 0], trophyPennant: [0, 0], brokenShield: [0, 0],
+  campTent: [2, 2], shotWagon: [2, 3], shotCrates: [1, 1],
+  rowBoat: [0, 0], boatWreck: [0, 0], wreckSupplies: [0, 0]
 }
 
 /**
@@ -108,7 +116,9 @@ export const DRESS_ROLE: Readonly<Record<DressKind, 'solid' | 'walk'>> = {
   wagon: 'solid', wheel: 'walk', spikes: 'walk', wheelHeap: 'solid',
   grainSack: 'walk', coal: 'walk', tallGrass: 'walk',
   digMound: 'walk', digBurst: 'walk',
-  roadSign: 'solid', warnPost: 'solid', pennant: 'walk', guardCloak: 'walk', trophyHelm: 'walk', trophyPennant: 'walk', brokenShield: 'walk'
+  roadSign: 'solid', warnPost: 'solid', pennant: 'walk', guardCloak: 'walk', trophyHelm: 'walk', trophyPennant: 'walk', brokenShield: 'walk',
+  campTent: 'solid', shotWagon: 'solid', shotCrates: 'solid',
+  rowBoat: 'walk', boatWreck: 'walk', wreckSupplies: 'walk'
 }
 
 /** Tall pieces: never just in front of (down-screen of) a chest or a side place. */

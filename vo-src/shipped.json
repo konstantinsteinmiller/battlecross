@@ -361,8 +361,8 @@
   },
   "de/dlg.bark.sbMasterAether.fight.1": {
     "engine": "elevenlabs",
-    "at": "2026-11-16",
-    "hash": "9a07d502a2"
+    "at": "2026-12-14",
+    "hash": "6c136a1e9b"
   },
   "de/dlg.bark.sbMasterBeastcaller.help.1": {
     "engine": "elevenlabs",
@@ -479,6 +479,11 @@
     "at": "2026-11-16",
     "hash": "c7b3d0a6f8"
   },
+  "de/dlg.bark.trainerAegis.barrel.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-14",
+    "hash": "52577b40c2"
+  },
   "de/dlg.bark.trainerAegis.fear.1": {
     "engine": "elevenlabs",
     "at": "2026-12-02",
@@ -511,8 +516,8 @@
   },
   "de/dlg.bark.trainerAegis.under.1": {
     "engine": "elevenlabs",
-    "at": "2026-12-02",
-    "hash": "c1647d385a"
+    "at": "2026-12-14",
+    "hash": "6f80ecf79e"
   },
   "de/dlg.bark.trainerAegis.wanted.1": {
     "engine": "elevenlabs",
@@ -523,6 +528,11 @@
     "engine": "elevenlabs",
     "at": "2026-12-02",
     "hash": "73503df640"
+  },
+  "de/dlg.bark.trainerBlood.offer.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-15",
+    "hash": "c61d9090ed"
   },
   "de/dlg.bark.trainerPyro.clean.1": {
     "engine": "elevenlabs",
@@ -793,6 +803,16 @@
     "engine": "elevenlabs",
     "at": "2026-11-16",
     "hash": "7a84006546"
+  },
+  "de/dlg.elderMara.helloSold.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-15",
+    "hash": "1f50237077"
+  },
+  "de/dlg.elderMara.helloSold.2": {
+    "engine": "elevenlabs",
+    "at": "2026-12-15",
+    "hash": "8759397b2c"
   },
   "de/dlg.elderMara.king.pact.1": {
     "engine": "elevenlabs",
@@ -3064,6 +3084,61 @@
     "at": "2026-11-16",
     "hash": "1f7c534d4f"
   },
+  "de/dlg.quest.banditChief.ask.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-15",
+    "hash": "97b5eb5164"
+  },
+  "de/dlg.quest.banditChief.ask.2": {
+    "engine": "elevenlabs",
+    "at": "2026-12-15",
+    "hash": "6937268559"
+  },
+  "de/dlg.quest.banditChief.ask.3": {
+    "engine": "elevenlabs",
+    "at": "2026-12-15",
+    "hash": "4ca360121e"
+  },
+  "de/dlg.quest.banditChief.deal.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-15",
+    "hash": "1b78d053e8"
+  },
+  "de/dlg.quest.banditChief.deal.1__f": {
+    "engine": "elevenlabs",
+    "at": "2026-12-15",
+    "hash": "1b78d053e8"
+  },
+  "de/dlg.quest.banditChief.deal.2": {
+    "engine": "elevenlabs",
+    "at": "2026-12-15",
+    "hash": "80c5f2a783"
+  },
+  "de/dlg.quest.banditChief.deal.say": {
+    "engine": "elevenlabs",
+    "at": "2026-12-15",
+    "hash": "7d379b9449"
+  },
+  "de/dlg.quest.banditChief.deal.say__f": {
+    "engine": "elevenlabs",
+    "at": "2026-12-15",
+    "hash": "7d379b9449"
+  },
+  "de/dlg.quest.banditChief.free.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-15",
+    "hash": "5eb94a7d04"
+  },
+  "de/dlg.quest.banditChief.free.say": {
+    "engine": "elevenlabs",
+    "at": "2026-12-15",
+    "hash": "dbad9c92aa"
+  },
+  "de/dlg.quest.banditChief.free.say__f": {
+    "engine": "elevenlabs",
+    "at": "2026-12-15",
+    "hash": "dbad9c92aa"
+  },
   "de/dlg.quest.core.ask.1": {
     "engine": "elevenlabs",
     "at": "2026-11-16",
@@ -4613,6 +4688,16 @@
     "engine": "elevenlabs",
     "at": "2026-11-16",
     "hash": "4b4dfd488a"
+  },
+  "de/dlg.sbMasterBeastcaller.sold.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-15",
+    "hash": "0f4bf87b1d"
+  },
+  "de/dlg.sbMasterBeastcaller.sold.2": {
+    "engine": "elevenlabs",
+    "at": "2026-12-15",
+    "hash": "f8d65ff9da"
   },
   "de/dlg.sbMasterBeastcaller.train.1": {
     "engine": "elevenlabs",
@@ -6458,6 +6543,16 @@
     "engine": "elevenlabs",
     "at": "2026-11-16",
     "hash": "9a0da53217"
+  },
+  "de/dlg.smalltalkSunford.heroSold.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-15",
+    "hash": "a9c8eeeb80"
+  },
+  "de/dlg.smalltalkSunford.heroSold.2": {
+    "engine": "elevenlabs",
+    "at": "2026-12-15",
+    "hash": "4d8ff4563d"
   },
   "de/dlg.smalltalkSunford.kingGone.1": {
     "engine": "elevenlabs",
@@ -8534,6 +8629,66 @@
     "at": "2026-11-11",
     "hash": "24e8a8d86b"
   },
+  "en/dlg.bark.hero.hurt.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "8ea6475944"
+  },
+  "en/dlg.bark.hero.hurt.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "8ea6475944"
+  },
+  "en/dlg.bark.hero.hurt.2": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "2f282e1a70"
+  },
+  "en/dlg.bark.hero.hurt.2__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "2f282e1a70"
+  },
+  "en/dlg.bark.hero.hurt.3": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "e78426b7b2"
+  },
+  "en/dlg.bark.hero.hurt.3__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "e78426b7b2"
+  },
+  "en/dlg.bark.hero.hurtHard.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "a3b774f1dc"
+  },
+  "en/dlg.bark.hero.hurtHard.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "a3b774f1dc"
+  },
+  "en/dlg.bark.hero.hurtHard.2": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "6d1ba31883"
+  },
+  "en/dlg.bark.hero.hurtHard.2__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "6d1ba31883"
+  },
+  "en/dlg.bark.hero.hurtHard.3": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "c1da450c39"
+  },
+  "en/dlg.bark.hero.hurtHard.3__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "c1da450c39"
+  },
   "en/dlg.bark.hero.introHit.1": {
     "engine": "chatterbox",
     "at": "2026-11-24",
@@ -8553,6 +8708,16 @@
     "engine": "chatterbox",
     "at": "2026-11-24",
     "hash": "f9646bd34a"
+  },
+  "en/dlg.bark.hero.introPrelude.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "7a96b2b1a6"
+  },
+  "en/dlg.bark.hero.introPrelude.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "7a96b2b1a6"
   },
   "en/dlg.bark.hero.king.1": {
     "engine": "chatterbox",
@@ -8651,8 +8816,8 @@
   },
   "en/dlg.bark.sbMasterAether.fight.1": {
     "engine": "chatterbox",
-    "at": "2026-11-13",
-    "hash": "90be7031a7"
+    "at": "2026-12-14",
+    "hash": "a6edba98ab"
   },
   "en/dlg.bark.sbMasterBeastcaller.help.1": {
     "engine": "chatterbox",
@@ -8769,6 +8934,11 @@
     "at": "2026-10-20",
     "hash": "2bd32f43d3"
   },
+  "en/dlg.bark.trainerAegis.barrel.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-14",
+    "hash": "33ead8cd39"
+  },
   "en/dlg.bark.trainerAegis.fear.1": {
     "engine": "chatterbox",
     "at": "2026-12-05",
@@ -8801,8 +8971,8 @@
   },
   "en/dlg.bark.trainerAegis.under.1": {
     "engine": "chatterbox",
-    "at": "2026-12-05",
-    "hash": "899e636aef"
+    "at": "2026-12-14",
+    "hash": "324e801692"
   },
   "en/dlg.bark.trainerAegis.wanted.1": {
     "engine": "chatterbox",
@@ -8813,6 +8983,11 @@
     "engine": "chatterbox",
     "at": "2026-12-05",
     "hash": "eed743a80e"
+  },
+  "en/dlg.bark.trainerBlood.offer.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "5fcb254084"
   },
   "en/dlg.bark.trainerPyro.clean.1": {
     "engine": "chatterbox",
@@ -9083,6 +9258,16 @@
     "engine": "chatterbox",
     "at": "2026-10-04",
     "hash": "6e607b98ff"
+  },
+  "en/dlg.elderMara.helloSold.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "514aee4e7f"
+  },
+  "en/dlg.elderMara.helloSold.2": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "f7c265ee49"
   },
   "en/dlg.elderMara.king.pact.1": {
     "engine": "chatterbox",
@@ -11354,6 +11539,61 @@
     "at": "2026-11-04",
     "hash": "6a73471f60"
   },
+  "en/dlg.quest.banditChief.ask.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "58b33a3b69"
+  },
+  "en/dlg.quest.banditChief.ask.2": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "1de2fb3bf8"
+  },
+  "en/dlg.quest.banditChief.ask.3": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "a4458b79fb"
+  },
+  "en/dlg.quest.banditChief.deal.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "3752ab3d7c"
+  },
+  "en/dlg.quest.banditChief.deal.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "3752ab3d7c"
+  },
+  "en/dlg.quest.banditChief.deal.2": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "c827c5ceda"
+  },
+  "en/dlg.quest.banditChief.deal.say": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "95d94c19bc"
+  },
+  "en/dlg.quest.banditChief.deal.say__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "95d94c19bc"
+  },
+  "en/dlg.quest.banditChief.free.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "45fcb37467"
+  },
+  "en/dlg.quest.banditChief.free.say": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "67f707b395"
+  },
+  "en/dlg.quest.banditChief.free.say__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "67f707b395"
+  },
   "en/dlg.quest.core.ask.1": {
     "engine": "chatterbox",
     "at": "2026-10-04",
@@ -12903,6 +13143,16 @@
     "engine": "chatterbox",
     "at": "2026-10-07",
     "hash": "d416f923e8"
+  },
+  "en/dlg.sbMasterBeastcaller.sold.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "2df234eea2"
+  },
+  "en/dlg.sbMasterBeastcaller.sold.2": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "63171bf6b7"
   },
   "en/dlg.sbMasterBeastcaller.train.1": {
     "engine": "chatterbox",
@@ -14748,6 +14998,16 @@
     "engine": "chatterbox",
     "at": "2026-10-04",
     "hash": "9dc303ec53"
+  },
+  "en/dlg.smalltalkSunford.heroSold.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "3efac3f179"
+  },
+  "en/dlg.smalltalkSunford.heroSold.2": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "5b949a335b"
   },
   "en/dlg.smalltalkSunford.kingGone.1": {
     "engine": "chatterbox",
@@ -16824,6 +17084,66 @@
     "at": "2026-12-05",
     "hash": "3dfbf55e63"
   },
+  "es/dlg.bark.hero.hurt.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "7b23ab6e18"
+  },
+  "es/dlg.bark.hero.hurt.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "7b23ab6e18"
+  },
+  "es/dlg.bark.hero.hurt.2": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "191ae3f4f4"
+  },
+  "es/dlg.bark.hero.hurt.2__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "191ae3f4f4"
+  },
+  "es/dlg.bark.hero.hurt.3": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "4bbce31438"
+  },
+  "es/dlg.bark.hero.hurt.3__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "4bbce31438"
+  },
+  "es/dlg.bark.hero.hurtHard.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "4b1f4ca4e0"
+  },
+  "es/dlg.bark.hero.hurtHard.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "4b1f4ca4e0"
+  },
+  "es/dlg.bark.hero.hurtHard.2": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "f4791bce35"
+  },
+  "es/dlg.bark.hero.hurtHard.2__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "f4791bce35"
+  },
+  "es/dlg.bark.hero.hurtHard.3": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "d68bdc5275"
+  },
+  "es/dlg.bark.hero.hurtHard.3__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "d68bdc5275"
+  },
   "es/dlg.bark.hero.introHit.1": {
     "engine": "chatterbox",
     "at": "2026-12-05",
@@ -16843,6 +17163,16 @@
     "engine": "chatterbox",
     "at": "2026-12-05",
     "hash": "6a7f77a774"
+  },
+  "es/dlg.bark.hero.introPrelude.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "6fc64079c9"
+  },
+  "es/dlg.bark.hero.introPrelude.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "50c833f48d"
   },
   "es/dlg.bark.hero.king.1": {
     "engine": "chatterbox",
@@ -16941,8 +17271,8 @@
   },
   "es/dlg.bark.sbMasterAether.fight.1": {
     "engine": "chatterbox",
-    "at": "2026-12-05",
-    "hash": "7423c25ee8"
+    "at": "2026-12-14",
+    "hash": "6ab64c1e13"
   },
   "es/dlg.bark.sbMasterBeastcaller.help.1": {
     "engine": "chatterbox",
@@ -17059,6 +17389,11 @@
     "at": "2026-12-05",
     "hash": "ced917c5ea"
   },
+  "es/dlg.bark.trainerAegis.barrel.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-14",
+    "hash": "b06bb054c2"
+  },
   "es/dlg.bark.trainerAegis.fear.1": {
     "engine": "chatterbox",
     "at": "2026-12-05",
@@ -17091,8 +17426,8 @@
   },
   "es/dlg.bark.trainerAegis.under.1": {
     "engine": "chatterbox",
-    "at": "2026-12-05",
-    "hash": "e68069b9f0"
+    "at": "2026-12-14",
+    "hash": "f39883d9f1"
   },
   "es/dlg.bark.trainerAegis.wanted.1": {
     "engine": "chatterbox",
@@ -17103,6 +17438,11 @@
     "engine": "chatterbox",
     "at": "2026-12-05",
     "hash": "2c4a69a527"
+  },
+  "es/dlg.bark.trainerBlood.offer.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "532a90c227"
   },
   "es/dlg.bark.trainerPyro.clean.1": {
     "engine": "chatterbox",
@@ -17698,6 +18038,61 @@
     "engine": "chatterbox",
     "at": "2026-12-05",
     "hash": "f471296955"
+  },
+  "es/dlg.quest.banditChief.ask.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "c00fbf6a0c"
+  },
+  "es/dlg.quest.banditChief.ask.2": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "43d50f392e"
+  },
+  "es/dlg.quest.banditChief.ask.3": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "a769f209a9"
+  },
+  "es/dlg.quest.banditChief.deal.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "dca318ab1e"
+  },
+  "es/dlg.quest.banditChief.deal.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "dca318ab1e"
+  },
+  "es/dlg.quest.banditChief.deal.2": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "5ec8474cce"
+  },
+  "es/dlg.quest.banditChief.deal.say": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "f8a0789547"
+  },
+  "es/dlg.quest.banditChief.deal.say__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "f8a0789547"
+  },
+  "es/dlg.quest.banditChief.free.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "411c21fafe"
+  },
+  "es/dlg.quest.banditChief.free.say": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "899919788f"
+  },
+  "es/dlg.quest.banditChief.free.say__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "899919788f"
   },
   "es/dlg.quest.core.ask.1": {
     "engine": "chatterbox",
@@ -18879,6 +19274,66 @@
     "at": "2026-12-05",
     "hash": "9163c89ec7"
   },
+  "fr/dlg.bark.hero.hurt.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "ebfabbe6cd"
+  },
+  "fr/dlg.bark.hero.hurt.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "ebfabbe6cd"
+  },
+  "fr/dlg.bark.hero.hurt.2": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "77a2b21c5d"
+  },
+  "fr/dlg.bark.hero.hurt.2__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "77a2b21c5d"
+  },
+  "fr/dlg.bark.hero.hurt.3": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "4e07ddbd46"
+  },
+  "fr/dlg.bark.hero.hurt.3__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "4e07ddbd46"
+  },
+  "fr/dlg.bark.hero.hurtHard.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "7e075c8275"
+  },
+  "fr/dlg.bark.hero.hurtHard.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "7e075c8275"
+  },
+  "fr/dlg.bark.hero.hurtHard.2": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "49f79ae8f8"
+  },
+  "fr/dlg.bark.hero.hurtHard.2__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "49f79ae8f8"
+  },
+  "fr/dlg.bark.hero.hurtHard.3": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "96e3cb481a"
+  },
+  "fr/dlg.bark.hero.hurtHard.3__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "96e3cb481a"
+  },
   "fr/dlg.bark.hero.introHit.1": {
     "engine": "chatterbox",
     "at": "2026-12-05",
@@ -18898,6 +19353,16 @@
     "engine": "chatterbox",
     "at": "2026-12-05",
     "hash": "4d87d29ed5"
+  },
+  "fr/dlg.bark.hero.introPrelude.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "5e4d43c08a"
+  },
+  "fr/dlg.bark.hero.introPrelude.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "97d06314de"
   },
   "fr/dlg.bark.hero.king.1": {
     "engine": "chatterbox",
@@ -18996,8 +19461,8 @@
   },
   "fr/dlg.bark.sbMasterAether.fight.1": {
     "engine": "chatterbox",
-    "at": "2026-12-05",
-    "hash": "1294e3d0b6"
+    "at": "2026-12-14",
+    "hash": "9225c67ee2"
   },
   "fr/dlg.bark.sbMasterBeastcaller.help.1": {
     "engine": "chatterbox",
@@ -19114,6 +19579,11 @@
     "at": "2026-12-05",
     "hash": "5705cf952a"
   },
+  "fr/dlg.bark.trainerAegis.barrel.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-14",
+    "hash": "832a3e96f0"
+  },
   "fr/dlg.bark.trainerAegis.fear.1": {
     "engine": "chatterbox",
     "at": "2026-12-05",
@@ -19146,8 +19616,8 @@
   },
   "fr/dlg.bark.trainerAegis.under.1": {
     "engine": "chatterbox",
-    "at": "2026-12-05",
-    "hash": "c002fe0225"
+    "at": "2026-12-14",
+    "hash": "0f66d6557b"
   },
   "fr/dlg.bark.trainerAegis.wanted.1": {
     "engine": "chatterbox",
@@ -19158,6 +19628,11 @@
     "engine": "chatterbox",
     "at": "2026-12-05",
     "hash": "06c06eee2a"
+  },
+  "fr/dlg.bark.trainerBlood.offer.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "9fe01e6329"
   },
   "fr/dlg.bark.trainerPyro.clean.1": {
     "engine": "chatterbox",
@@ -20968,6 +21443,61 @@
     "engine": "chatterbox",
     "at": "2026-12-05",
     "hash": "091901e8c3"
+  },
+  "fr/dlg.quest.banditChief.ask.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "b95dfcce41"
+  },
+  "fr/dlg.quest.banditChief.ask.2": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "3aa5a36d85"
+  },
+  "fr/dlg.quest.banditChief.ask.3": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "3abf243097"
+  },
+  "fr/dlg.quest.banditChief.deal.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "5cfefae79b"
+  },
+  "fr/dlg.quest.banditChief.deal.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "5cfefae79b"
+  },
+  "fr/dlg.quest.banditChief.deal.2": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "f62183d715"
+  },
+  "fr/dlg.quest.banditChief.deal.say": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "cd590cd4e1"
+  },
+  "fr/dlg.quest.banditChief.deal.say__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "cd590cd4e1"
+  },
+  "fr/dlg.quest.banditChief.free.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "2bc53c9545"
+  },
+  "fr/dlg.quest.banditChief.free.say": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "b31406dd66"
+  },
+  "fr/dlg.quest.banditChief.free.say__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "b31406dd66"
   },
   "fr/dlg.quest.core.ask.1": {
     "engine": "chatterbox",
@@ -25169,6 +25699,66 @@
     "at": "2026-11-11",
     "hash": "efd43c649e"
   },
+  "ja/dlg.bark.hero.hurt.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "925960a35f"
+  },
+  "ja/dlg.bark.hero.hurt.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "925960a35f"
+  },
+  "ja/dlg.bark.hero.hurt.2": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "0624bb281a"
+  },
+  "ja/dlg.bark.hero.hurt.2__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "0624bb281a"
+  },
+  "ja/dlg.bark.hero.hurt.3": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "ed314767cf"
+  },
+  "ja/dlg.bark.hero.hurt.3__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "ed314767cf"
+  },
+  "ja/dlg.bark.hero.hurtHard.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "5d26c870e0"
+  },
+  "ja/dlg.bark.hero.hurtHard.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "5d26c870e0"
+  },
+  "ja/dlg.bark.hero.hurtHard.2": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "af35a3acbc"
+  },
+  "ja/dlg.bark.hero.hurtHard.2__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "af35a3acbc"
+  },
+  "ja/dlg.bark.hero.hurtHard.3": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "6300bf6d9a"
+  },
+  "ja/dlg.bark.hero.hurtHard.3__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "6300bf6d9a"
+  },
   "ja/dlg.bark.hero.introHit.1": {
     "engine": "chatterbox",
     "at": "2026-11-24",
@@ -25188,6 +25778,16 @@
     "engine": "chatterbox",
     "at": "2026-11-24",
     "hash": "a4ba1b47c9"
+  },
+  "ja/dlg.bark.hero.introPrelude.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "1bda6cb009"
+  },
+  "ja/dlg.bark.hero.introPrelude.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "1bda6cb009"
   },
   "ja/dlg.bark.hero.king.1": {
     "engine": "chatterbox",
@@ -25286,8 +25886,8 @@
   },
   "ja/dlg.bark.sbMasterAether.fight.1": {
     "engine": "chatterbox",
-    "at": "2026-11-13",
-    "hash": "88cfa9090d"
+    "at": "2026-12-14",
+    "hash": "f66191bc96"
   },
   "ja/dlg.bark.sbMasterBeastcaller.help.1": {
     "engine": "chatterbox",
@@ -25404,6 +26004,11 @@
     "at": "2026-10-20",
     "hash": "4128ec5ea0"
   },
+  "ja/dlg.bark.trainerAegis.barrel.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-14",
+    "hash": "7797e5e99e"
+  },
   "ja/dlg.bark.trainerAegis.fear.1": {
     "engine": "chatterbox",
     "at": "2026-12-05",
@@ -25436,8 +26041,8 @@
   },
   "ja/dlg.bark.trainerAegis.under.1": {
     "engine": "chatterbox",
-    "at": "2026-12-05",
-    "hash": "366d50c32b"
+    "at": "2026-12-14",
+    "hash": "ffa13621e8"
   },
   "ja/dlg.bark.trainerAegis.wanted.1": {
     "engine": "chatterbox",
@@ -25448,6 +26053,11 @@
     "engine": "chatterbox",
     "at": "2026-12-05",
     "hash": "99ca8c0d39"
+  },
+  "ja/dlg.bark.trainerBlood.offer.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "5802295468"
   },
   "ja/dlg.bark.trainerPyro.clean.1": {
     "engine": "chatterbox",
@@ -26058,6 +26668,61 @@
     "engine": "chatterbox",
     "at": "2026-11-04",
     "hash": "ce90a85e11"
+  },
+  "ja/dlg.quest.banditChief.ask.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "eb944e7368"
+  },
+  "ja/dlg.quest.banditChief.ask.2": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "48e90f50a8"
+  },
+  "ja/dlg.quest.banditChief.ask.3": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "620c3cba8b"
+  },
+  "ja/dlg.quest.banditChief.deal.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "22b33fe6ad"
+  },
+  "ja/dlg.quest.banditChief.deal.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "22b33fe6ad"
+  },
+  "ja/dlg.quest.banditChief.deal.2": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "adccb868cb"
+  },
+  "ja/dlg.quest.banditChief.deal.say": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "79c4a0df19"
+  },
+  "ja/dlg.quest.banditChief.deal.say__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "79c4a0df19"
+  },
+  "ja/dlg.quest.banditChief.free.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "0b0a4ee015"
+  },
+  "ja/dlg.quest.banditChief.free.say": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "b8242c5ae4"
+  },
+  "ja/dlg.quest.banditChief.free.say__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "b8242c5ae4"
   },
   "ja/dlg.quest.core.ask.1": {
     "engine": "chatterbox",
@@ -27239,6 +27904,66 @@
     "at": "2026-11-11",
     "hash": "4e4ef52239"
   },
+  "pt/dlg.bark.hero.hurt.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "7826ce3a09"
+  },
+  "pt/dlg.bark.hero.hurt.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "7826ce3a09"
+  },
+  "pt/dlg.bark.hero.hurt.2": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "d3996a9fd0"
+  },
+  "pt/dlg.bark.hero.hurt.2__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "d3996a9fd0"
+  },
+  "pt/dlg.bark.hero.hurt.3": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "9768be25e6"
+  },
+  "pt/dlg.bark.hero.hurt.3__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "9768be25e6"
+  },
+  "pt/dlg.bark.hero.hurtHard.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "a3b774f1dc"
+  },
+  "pt/dlg.bark.hero.hurtHard.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "a3b774f1dc"
+  },
+  "pt/dlg.bark.hero.hurtHard.2": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "6d1ba31883"
+  },
+  "pt/dlg.bark.hero.hurtHard.2__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "6d1ba31883"
+  },
+  "pt/dlg.bark.hero.hurtHard.3": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "9ef937ffcc"
+  },
+  "pt/dlg.bark.hero.hurtHard.3__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "9ef937ffcc"
+  },
   "pt/dlg.bark.hero.introHit.1": {
     "engine": "chatterbox",
     "at": "2026-11-24",
@@ -27258,6 +27983,16 @@
     "engine": "chatterbox",
     "at": "2026-11-24",
     "hash": "c106758a79"
+  },
+  "pt/dlg.bark.hero.introPrelude.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "2a086f3005"
+  },
+  "pt/dlg.bark.hero.introPrelude.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "ea26d0aa9d"
   },
   "pt/dlg.bark.hero.king.1": {
     "engine": "chatterbox",
@@ -27356,8 +28091,8 @@
   },
   "pt/dlg.bark.sbMasterAether.fight.1": {
     "engine": "chatterbox",
-    "at": "2026-11-13",
-    "hash": "5ec675c56d"
+    "at": "2026-12-14",
+    "hash": "974141b8df"
   },
   "pt/dlg.bark.sbMasterBeastcaller.help.1": {
     "engine": "chatterbox",
@@ -27474,6 +28209,11 @@
     "at": "2026-10-20",
     "hash": "15aa4f244b"
   },
+  "pt/dlg.bark.trainerAegis.barrel.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-14",
+    "hash": "7ee983495c"
+  },
   "pt/dlg.bark.trainerAegis.fear.1": {
     "engine": "chatterbox",
     "at": "2026-12-05",
@@ -27506,8 +28246,8 @@
   },
   "pt/dlg.bark.trainerAegis.under.1": {
     "engine": "chatterbox",
-    "at": "2026-12-05",
-    "hash": "e44a0a1f5d"
+    "at": "2026-12-14",
+    "hash": "56692f49ad"
   },
   "pt/dlg.bark.trainerAegis.wanted.1": {
     "engine": "chatterbox",
@@ -27518,6 +28258,11 @@
     "engine": "chatterbox",
     "at": "2026-12-05",
     "hash": "760d653060"
+  },
+  "pt/dlg.bark.trainerBlood.offer.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "158488fee7"
   },
   "pt/dlg.bark.trainerPyro.clean.1": {
     "engine": "chatterbox",
@@ -28113,6 +28858,61 @@
     "engine": "chatterbox",
     "at": "2026-11-04",
     "hash": "1f4244b468"
+  },
+  "pt/dlg.quest.banditChief.ask.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "97c2450e87"
+  },
+  "pt/dlg.quest.banditChief.ask.2": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "df0ff8423d"
+  },
+  "pt/dlg.quest.banditChief.ask.3": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "03c83c7840"
+  },
+  "pt/dlg.quest.banditChief.deal.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "6a83b367e1"
+  },
+  "pt/dlg.quest.banditChief.deal.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "6a83b367e1"
+  },
+  "pt/dlg.quest.banditChief.deal.2": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "6036406690"
+  },
+  "pt/dlg.quest.banditChief.deal.say": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "9aa7a60c81"
+  },
+  "pt/dlg.quest.banditChief.deal.say__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "9aa7a60c81"
+  },
+  "pt/dlg.quest.banditChief.free.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "bf4568b76a"
+  },
+  "pt/dlg.quest.banditChief.free.say": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "7e50e656d2"
+  },
+  "pt/dlg.quest.banditChief.free.say__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "7e50e656d2"
   },
   "pt/dlg.quest.core.ask.1": {
     "engine": "chatterbox",
@@ -29294,6 +30094,66 @@
     "at": "2026-11-11",
     "hash": "b32eb90ef4"
   },
+  "ru/dlg.bark.hero.hurt.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "c21cbc52cf"
+  },
+  "ru/dlg.bark.hero.hurt.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "c21cbc52cf"
+  },
+  "ru/dlg.bark.hero.hurt.2": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "6639fbe24b"
+  },
+  "ru/dlg.bark.hero.hurt.2__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "6639fbe24b"
+  },
+  "ru/dlg.bark.hero.hurt.3": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "9ec1a566fa"
+  },
+  "ru/dlg.bark.hero.hurt.3__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "9ec1a566fa"
+  },
+  "ru/dlg.bark.hero.hurtHard.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "cc511744e5"
+  },
+  "ru/dlg.bark.hero.hurtHard.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "cc511744e5"
+  },
+  "ru/dlg.bark.hero.hurtHard.2": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "e670d6775a"
+  },
+  "ru/dlg.bark.hero.hurtHard.2__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "e670d6775a"
+  },
+  "ru/dlg.bark.hero.hurtHard.3": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "90798dd273"
+  },
+  "ru/dlg.bark.hero.hurtHard.3__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "90798dd273"
+  },
   "ru/dlg.bark.hero.introHit.1": {
     "engine": "chatterbox",
     "at": "2026-11-24",
@@ -29313,6 +30173,16 @@
     "engine": "chatterbox",
     "at": "2026-11-24",
     "hash": "9e9cd5470d"
+  },
+  "ru/dlg.bark.hero.introPrelude.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "e59fad25af"
+  },
+  "ru/dlg.bark.hero.introPrelude.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "1dd8ff7536"
   },
   "ru/dlg.bark.hero.king.1": {
     "engine": "chatterbox",
@@ -29411,8 +30281,8 @@
   },
   "ru/dlg.bark.sbMasterAether.fight.1": {
     "engine": "chatterbox",
-    "at": "2026-11-13",
-    "hash": "fffe4eee0f"
+    "at": "2026-12-14",
+    "hash": "c60193ddb4"
   },
   "ru/dlg.bark.sbMasterBeastcaller.help.1": {
     "engine": "chatterbox",
@@ -29529,6 +30399,11 @@
     "at": "2026-10-20",
     "hash": "2da6ebc6e2"
   },
+  "ru/dlg.bark.trainerAegis.barrel.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-14",
+    "hash": "546d0926b7"
+  },
   "ru/dlg.bark.trainerAegis.fear.1": {
     "engine": "chatterbox",
     "at": "2026-12-05",
@@ -29561,8 +30436,8 @@
   },
   "ru/dlg.bark.trainerAegis.under.1": {
     "engine": "chatterbox",
-    "at": "2026-12-05",
-    "hash": "a02ea7daa1"
+    "at": "2026-12-14",
+    "hash": "505390cd83"
   },
   "ru/dlg.bark.trainerAegis.wanted.1": {
     "engine": "chatterbox",
@@ -29573,6 +30448,11 @@
     "engine": "chatterbox",
     "at": "2026-12-05",
     "hash": "05b195eff4"
+  },
+  "ru/dlg.bark.trainerBlood.offer.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "3c227dae5f"
   },
   "ru/dlg.bark.trainerPyro.clean.1": {
     "engine": "chatterbox",
@@ -30168,6 +31048,61 @@
     "engine": "chatterbox",
     "at": "2026-11-04",
     "hash": "1bda32de9e"
+  },
+  "ru/dlg.quest.banditChief.ask.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "0a16918cd0"
+  },
+  "ru/dlg.quest.banditChief.ask.2": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "c3eeea141c"
+  },
+  "ru/dlg.quest.banditChief.ask.3": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "294b9336b1"
+  },
+  "ru/dlg.quest.banditChief.deal.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "0165e9d2f7"
+  },
+  "ru/dlg.quest.banditChief.deal.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "0165e9d2f7"
+  },
+  "ru/dlg.quest.banditChief.deal.2": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "f22e93619b"
+  },
+  "ru/dlg.quest.banditChief.deal.say": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "7f307cbee8"
+  },
+  "ru/dlg.quest.banditChief.deal.say__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "7f307cbee8"
+  },
+  "ru/dlg.quest.banditChief.free.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "24267eff9e"
+  },
+  "ru/dlg.quest.banditChief.free.say": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "a124238b74"
+  },
+  "ru/dlg.quest.banditChief.free.say__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "a124238b74"
   },
   "ru/dlg.quest.core.ask.1": {
     "engine": "chatterbox",
@@ -31349,6 +32284,66 @@
     "at": "2026-11-11",
     "hash": "816f7f5d28"
   },
+  "zh/dlg.bark.hero.hurt.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "68a4cabd3f"
+  },
+  "zh/dlg.bark.hero.hurt.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "68a4cabd3f"
+  },
+  "zh/dlg.bark.hero.hurt.2": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "4188dc2b4e"
+  },
+  "zh/dlg.bark.hero.hurt.2__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "4188dc2b4e"
+  },
+  "zh/dlg.bark.hero.hurt.3": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "f56d177106"
+  },
+  "zh/dlg.bark.hero.hurt.3__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "f56d177106"
+  },
+  "zh/dlg.bark.hero.hurtHard.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "191304c079"
+  },
+  "zh/dlg.bark.hero.hurtHard.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "191304c079"
+  },
+  "zh/dlg.bark.hero.hurtHard.2": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "b77d970998"
+  },
+  "zh/dlg.bark.hero.hurtHard.2__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "b77d970998"
+  },
+  "zh/dlg.bark.hero.hurtHard.3": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "7d14c69893"
+  },
+  "zh/dlg.bark.hero.hurtHard.3__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "7d14c69893"
+  },
   "zh/dlg.bark.hero.introHit.1": {
     "engine": "chatterbox",
     "at": "2026-11-24",
@@ -31368,6 +32363,16 @@
     "engine": "chatterbox",
     "at": "2026-11-24",
     "hash": "f66248bb2c"
+  },
+  "zh/dlg.bark.hero.introPrelude.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "7e589f4f8b"
+  },
+  "zh/dlg.bark.hero.introPrelude.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "7e589f4f8b"
   },
   "zh/dlg.bark.hero.king.1": {
     "engine": "chatterbox",
@@ -31466,8 +32471,8 @@
   },
   "zh/dlg.bark.sbMasterAether.fight.1": {
     "engine": "chatterbox",
-    "at": "2026-11-13",
-    "hash": "1902de62b5"
+    "at": "2026-12-14",
+    "hash": "b9a81768c9"
   },
   "zh/dlg.bark.sbMasterBeastcaller.help.1": {
     "engine": "chatterbox",
@@ -31584,6 +32589,11 @@
     "at": "2026-10-20",
     "hash": "abf30ec33b"
   },
+  "zh/dlg.bark.trainerAegis.barrel.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-14",
+    "hash": "6a16a167e5"
+  },
   "zh/dlg.bark.trainerAegis.fear.1": {
     "engine": "chatterbox",
     "at": "2026-12-05",
@@ -31616,8 +32626,8 @@
   },
   "zh/dlg.bark.trainerAegis.under.1": {
     "engine": "chatterbox",
-    "at": "2026-12-05",
-    "hash": "f7a1b76417"
+    "at": "2026-12-14",
+    "hash": "b34fa3bae1"
   },
   "zh/dlg.bark.trainerAegis.wanted.1": {
     "engine": "chatterbox",
@@ -31628,6 +32638,11 @@
     "engine": "chatterbox",
     "at": "2026-12-05",
     "hash": "cd80f0d46d"
+  },
+  "zh/dlg.bark.trainerBlood.offer.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "2c89c888bb"
   },
   "zh/dlg.bark.trainerPyro.clean.1": {
     "engine": "chatterbox",
@@ -32238,6 +33253,61 @@
     "engine": "chatterbox",
     "at": "2026-11-04",
     "hash": "55627bd946"
+  },
+  "zh/dlg.quest.banditChief.ask.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "42d1216e93"
+  },
+  "zh/dlg.quest.banditChief.ask.2": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "d74ad4479c"
+  },
+  "zh/dlg.quest.banditChief.ask.3": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "a18cd487be"
+  },
+  "zh/dlg.quest.banditChief.deal.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "2b9d96e50a"
+  },
+  "zh/dlg.quest.banditChief.deal.1__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "2b9d96e50a"
+  },
+  "zh/dlg.quest.banditChief.deal.2": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "bd6ac0e48b"
+  },
+  "zh/dlg.quest.banditChief.deal.say": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "c5d856a2d6"
+  },
+  "zh/dlg.quest.banditChief.deal.say__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "c5d856a2d6"
+  },
+  "zh/dlg.quest.banditChief.free.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "c0ec0fe967"
+  },
+  "zh/dlg.quest.banditChief.free.say": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "90ceffc9a6"
+  },
+  "zh/dlg.quest.banditChief.free.say__f": {
+    "engine": "chatterbox",
+    "at": "2026-12-15",
+    "hash": "90ceffc9a6"
   },
   "zh/dlg.quest.core.ask.1": {
     "engine": "chatterbox",

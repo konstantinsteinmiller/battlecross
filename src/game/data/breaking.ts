@@ -1,5 +1,5 @@
 import type { ZoneId } from './items'
-import type { QuestDef } from './quests'
+import { CHIEF_DEAL_QUEST, type QuestDef } from './quests'
 
 /**
  * ─── The Breaking: the afterplay's story, beats B0–B10 (docs/gdd-afterplay.md §1, §7) ──
@@ -88,7 +88,7 @@ export const SEAL_QUEST: QuestDef = {
     { id: 'ajar', flags: [RIFT_AJAR], tone: 'cunning' }
   ]
 }
-export const STORY_QUESTS: Readonly<Record<string, QuestDef>> = { seal: SEAL_QUEST }
+export const STORY_QUESTS: Readonly<Record<string, QuestDef>> = { seal: SEAL_QUEST, [CHIEF_DEAL_QUEST.id]: CHIEF_DEAL_QUEST }
 
 /** The fort's town id (and its map node). */
 export const FORT = 'bastion' as const

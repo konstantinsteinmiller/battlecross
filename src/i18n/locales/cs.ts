@@ -269,7 +269,7 @@ export default {
     potion: 'Lektvar zdraví (zbývá {n})',
     manaPotion: 'Lektvar many (zbývá {n})',
     potionStop: 'Vypij lektvar zdraví a pokračuj',
-    rollStop: 'Uhni se z nebezpečné zóny!',
+    rollStop: 'Uhni se z nebezpečné zóny!', noFoes: 'Nablízku nejsou nepřátelé!',
     rollStopKey: 'Mezerník',
     bagHintFirst: "Otevři batoh a výbavu z portrétu!",
     bagHint: 'Otevři batoh a výbavu z portrétu, stejně jako ve městě!',
@@ -320,6 +320,7 @@ export default {
     exitLead: "Světlo tě odsud odnese.",
     exitCage: "Učitelé jsou pořád zavření v kleci. Přesto odejít?",
     exitLesson: "Tvoje lekce zdarma na tebe pořád čeká. Přesto odejít?",
+    'dealCard': "Vůz Syndikátu odjíždí i s klecí.",
     mentorLead: "{name} tě učí {skill}",
     mentorTake: "Vezmi si to",
     mentorTakeSkill: "Vezmi si {skill}",
@@ -331,6 +332,11 @@ export default {
     potion: '+1 lektvar',
     manaPotion: '+1 lektvar many',
     leave: 'Odejít',
+    leaveTeachers: 'Doprovodit učitele',
+    leaveTown: 'Do města',
+    bookLead: 'Kniha dovedností školy {school}! Naučí tě: {skill}.',
+    bookLearn: 'Naučit se: {skill}',
+    bookDecline: 'Nepotřebuji',
     chestsLeft: 'Ještě {n} zavřených truhel'
   },
   status: {
@@ -488,7 +494,9 @@ export default {
         pyro: 'Spálit vše v dosahu',
         beastcaller: 'Bojovat po boku svých šelem',
         ironmonk: 'Udeř holýma rukama'
-      }
+      },
+      'grows': "Vyroste v",
+      'becomes': { 'aegis': "Časem: zeď svatého světla, která vrací údery.", 'pyro': "Časem: ohnivá bouře, která spálí celé hordy.", 'beastcaller': "Časem: smečka vlků, jestřáb a medvěd.", 'ironmonk': "Časem: pěsti, které udeří stokrát." }
     }
   },
   celebrate: {
@@ -504,10 +512,10 @@ export default {
   wanted: { title: "Hledá se" },
   tricks: { pot: "Kuchařův hrnec léčí smečku. Nejdřív umlč kuchaře!", lever: "Páka! Zatáhni a valouny se skutálejí na smečku.", gallery: "Prakovníci na lešení, mimo dosah! Přeřízni lano u sloupku a srazíš je dolů." },
   under: {
-    'here': "Je tady!", place: "Podzemí", hop: "Skok", hopStop: "Před tebou sud! Přeskoč ho!", jump: "Skok", dynamite: "Dynamit na kolejích! Skoč!", goal: { corridor: "Následuj tunel a zapal ohniště.", ride: "Nastup do předního vozíku a stiskni Jet!", cart: "Drž se! Nakloň se doleva nebo doprava a vyber si kolej na další výhybce, barely a mezery přeskoč.", stash: "Otevři pašerácké truhly ({n}/3).", stashDone: "Skrýš je tvoje. Pokračuj tunelem hlouběji.", thieves: "Zloději! Chtějí zpět svou skrýš. Odrazte je!", warden: "Vrtný krtek! Uhýbej jeho vrtákům, nenech se zavřít do kamenné klece a udeř, když vyskočí.", done: "Cesta ven je volná." }, ride: "Jet", toast: { drop: "Podlaha klece se propadá: druhý padací poklop!", purse: "Pašerácká měna: +{gold} zlata", out: "Tunel ústí pod kovárnou v Sunfordu." } },
+    'here': "Je tady!", place: "Podzemí", hop: "Skok", hopStop: "Před tebou sud! Přeskoč ho!", jump: "Skok", dynamite: "Dynamit na kolejích! Skoč!", goal: { corridor: "Následuj tunel a zapal ohniště.", ride: "Nastup do předního vozíku a stiskni Jet!", cart: "Drž se! Nakloň se doleva nebo doprava a vyber si kolej na další výhybce, barely a mezery přeskoč.", stash: "Otevři pašerácké truhly.", rails: "Jdi po kolejích hlouběji.", stashDone: "Skrýš je tvoje. Pokračuj tunelem hlouběji.", thieves: "Zloději! Chtějí zpět svou skrýš. Odrazte je!", warden: "Vrtný krtek! Uhýbej jeho vrtákům, nenech se zavřít do kamenné klece a udeř, když vyskočí.", done: "Cesta ven je volná." }, ride: "Jet", toast: { drop: "Podlaha klece se propadá: druhý padací poklop!", purse: "Pašerácká měna: +{gold} zlata", out: "Tunel ústí pod kovárnou v Sunfordu." } },
   tusker: { hint: "Nalákej Tuskerův nájezd do shnilého sloupu!", crash: "Strop se zřítil na Krále!", throne: "Trůn Skřetího krále: ukradené sedátko z vozu na hromadě ukradeného zlata, korunované lebkou Tuskerovy babičky.", throneRuin: "Třísky a mince: vše, co zbylo z trůnu Skřetího krále." },
   chase: {
-    title: "Bandité na cestě!",
+    title: "Bandité na cestě!", goal: "Odraz bandity!",
     later: "…později",
     mule: "Mezek",
     foes: "Poraženo banditů: {n} z {total}",
@@ -518,7 +526,7 @@ export default {
     title: 'Obléhání brány Jeskyní',
     skipCut: 'Přeskočit scénu',
     skip: 'Přeskočit obléhání',
-    goal: 'Prorazte bránu: zbořte obě věže',
+    goal: 'Prorazte bránu: zbořte obě věže', ready: 'Je čas porazit krále goblinů?',
     sally: "Držte linii! Zbývající stráže: {n}",
     breach: 'Brána je otevřená!',
     towers: '{n} z {total} věží padlo',
@@ -548,7 +556,7 @@ export default {
   'kingCall': {
     'lead': "Jeho nájezdníci stále napadají město. Postavíš se mu?",
     'gift': "Dary, které ti {who} dá, když vyrazíš hned:",
-    'stay': "Zůstat ve městě"
+    'stay': "Zůstat ve městě", 'woods': "Vyrazíš teď do Šeptajícího hvozdu?"
   },
   arenaUnlock: {
     'onTitle': "Cesta je volná!",
@@ -556,7 +564,7 @@ export default {
     title: "Otevřely se dvě cesty!",
     body: "Následuj příběh do lesa, nebo vyzkoušej své schopnosti proti hordám příšer v aréně.",
     go: 'Do Kolosea',
-    woods: 'Do Šeptajícího hvozdu'
+    woods: 'Do Šeptajícího hvozdu', why: 'Mara mě teď nejspíš pošle do Šeptajícího hvozdu.', mara: 'Vrátit se za Marou do Sunfordu'
   },
 
   goal: {
@@ -3264,6 +3272,7 @@ export default {
       name: 'Rezavý krátký meč'
     },
     hedgeMagesHat: { name: "Klobouk křovinářského kouzelníka" },
+    denMothersRing: { name: "Prsten matky doupěte" },
     sunfordBlade: {
       name: "Sunfordská čepel"
     },
@@ -4230,6 +4239,7 @@ export default {
     }
   },
   quest: {
+    'banditChief': { 'title': "Nabídka náčelníka banditů", 'free': { 'label': "Osvoboď učitele." }, 'deal': { 'label': "Prodej je Syndikátu za 750 zlatých." } },
     final: 'Tato volba je trvalá.',
     needsRep: '{faction}: pověst {n}',
     gold: '+{n} zl.',
@@ -4826,6 +4836,7 @@ export default {
       }
     },
     smalltalkSunford: {
+      'heroSold': { '1': "Cesta přes pláně je zase volná. Říká se, že někdo banditům zaplatil.", '2': "Jenže volná pro koho?" },
       weather: {
         '1': 'Dnes v noci bude pršet. Koleno mě bolí celý den.',
         '2': 'Tvoje koleno říkalo to samé i minulý týden.',
@@ -5227,6 +5238,7 @@ export default {
       }
     },
     elderMara: {
+      'helloSold': { '1': "Takže cesta přes pláně je zase volná. Prý je to tvoje zásluha.", '2': "A naši učitelé se domů nevrátí. Ráda bych věděla proč." },
       hello: {
         '1': 'Takže ty jsi ten od cesty. Pojď sem, ať se na tebe podívám.',
         '1__f': 'Takže ty jsi ta od cesty. Pojď sem, ať se na tebe podívám.',
@@ -6340,6 +6352,11 @@ export default {
       }
     },
     quest: {
+      'banditChief': {
+        'ask': { '1': "Počkej! Tu klec ještě neotvírej. Můžeme se dohodnout.", '2': "Ti čtyři mají pro Syndikát větší cenu než pro nějakou vesničku.", '3': "Nech mé muže, ať je odvezou, a 750 zlatých je tvých. Nikdo se to nemusí dozvědět." },
+        'free': { 'say': "Nech si své zlato. Dej sem klíč.", '1': "Dobře! Tak si ho vezmi. Ale tvůj obličej si zapamatuju." },
+        'deal': { 'say': "Platí. Odvezte je.", '1': "Náčelníkovi muži odvážejí klec a zlato Syndikátu mění majitele.", '2': "Bylo mi potěšením. Syndikát si tvé jméno zapamatuje." }
+      },
       seal: {
         ask: { '1': "Prastarý drak je mrtvý a trhlina se před tebou otevírá.", '2': "Mohl bys ji teď zapečetit, navždy. Bestie by znovu usnuly.", '3': "Nebo ji můžeš nechat pootevřenou a nechat ty nejstatečnější změřit síly s tím, co projde." },
         seal: { say: "Zapečetit ji. Navždy.", '1': "Trhlina se zavírá jako hojící se rána a nebe utichá." },
@@ -6484,10 +6501,11 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Lupiči… na sever…" } },
       woodsTrader: { hopOn: { 1: "Bandité, naskoč!" }, thanks: { 1: "Zachránil jsi mi život, vůz i mezka! Tady, víc u sebe nemám." } },
-      hero: { follow: { 1: "Pojďte za mnou, jestli chcete pomstu!" }, bags: { 1: "Mrknu do zavazadel. Možná tam najdu něco lepšího na sebe." }, cage: { 1: 'Volá tam někdo o pomoc?' }, dog: { 1: "Odkud ses tu vzal?" }, herb: { 1: "Z toho by šly vařit lektvary, jestli najdu učitele!" }, hunt: { 1: 'Tu bestii loví ještě někdo jiný.' }, levelUp: { 1: 'Zesílil jsem!' }, king: { 1: "Goblinský král se tu musí někde skrývat!" }, gnomes: { 1: "Skřítci v řetězech? Možná některé z nich dokážu osvobodit." }, introLeave: { 1: "Nech mě být!" }, introHit: { 1: "Aaargh!" } },
+      'trainerBlood': { 'offer': { '1': "Syndikát ti posílá díky. A posílá mě. Moje první lekce je tvoje, zdarma." } },
+      hero: { follow: { 1: "Pojďte za mnou, jestli chcete pomstu!" }, bags: { 1: "Mrknu do zavazadel. Možná tam najdu něco lepšího na sebe." }, cage: { 1: 'Volá tam někdo o pomoc?' }, dog: { 1: "Odkud ses tu vzal?" }, herb: { 1: "Z toho by šly vařit lektvary, jestli najdu učitele!" }, hunt: { 1: 'Tu bestii loví ještě někdo jiný.' }, levelUp: { 1: 'Zesílil jsem!' }, king: { 1: "Goblinský král se tu musí někde skrývat!" }, gnomes: { 1: "Skřítci v řetězech? Možná některé z nich dokážu osvobodit." }, introLeave: { 1: "Nech mě být!" }, introHit: { 1: "Aaargh!" }, hurt: { 1: "Au!", 2: "Auvajs!", 3: "Agh!" }, hurtHard: { 1: "Aaargh!", 2: "Gaaah!", 3: "Uaaa!" }, introPrelude: { 1: "Byl jsem jen nováček na prvním úkolu a šel jsem sám přes zamrzlá pole… když se na mě z nebe vrhlo něco obrovského.", '1__f': "Byla jsem jen nováček na prvním úkolu a šla jsem sama přes zamrzlá pole… když se na mě z nebe vrhlo něco obrovského." } },
       trainerPyro: { help: { 1: 'Pomoc, je tu někdo!' }, clean: { 1: "Ani škrábnutí! Chvástal." }, tally: { 1: "Čárky. Počítali karavany." }, crown: { 1: "Koruna! Takže bandité poslouchají goblinského krále." } },
       sbMasterIronmonk: { help: { 1: 'Příšery! Pomoc!' }, cart: { 1: "Drž se pevně!" }, hoard: { 1: "Všechno, co ukradnou, skončí tady dole." } },
-      sbMasterAether: { fight: { 1: 'Bojuj se mnou, Noční můro!' } },
+      sbMasterAether: { fight: { 1: 'Bojuj se mnou, Chiméro!' } },
       sbMasterBeastcaller: { introHelp: { 1: "Neboj se, sedláku, tohle monstrum porazím!" }, introSure: { 1: "Buď si jistý!" }, help: { 1: 'Byli jsme unesení!' }, hit: { 1: "Au! Pozor na sudy!" }, trapdoor: { 1: "Padací dveře pod vozem. Tak takhle nás chytili." } },
       sphinx: {
         intro: { '1': "Odpověz mi, maličký, nebo tě pohřbí můj písek." },
@@ -6563,7 +6581,7 @@ export default {
         },
         road: { '1': 'Našel jsi nás! Démoni nás chytili na cestě do Sunfordu. Míříme do Baštového brodu: najdi nás v pevnosti.' },
         next: { '1': 'Mara v Sunfordu tě odmění za naši záchranu. Krále goblinů je také třeba zastavit. Volba je na tobě.' },
-        wanted: { 1: "Podívej, odměna za hlavu Goblinského krále! Kdo ho porazí, získá jeho poklad." }, under: { 1: "Bez nositele lucerny neodejdeme. Pojď!" }, fear: { 1: "Tohle vyškrábali. Ať je to cokoli, bojí se toho." }, won: { 1: "Sunford je přímo nad námi. Dobrá práce, hrdino!" },
+        wanted: { 1: "Podívej, odměna za hlavu Goblinského krále! Kdo ho porazí, získá jeho poklad." }, under: { 1: "Propad! Asi si odsud budeme muset nějak najít cestu ven. Jdeme!" }, barrel: { 1: "Sud před námi!" }, fear: { 1: "Tohle vyškrábali. Ať je to cokoli, bojí se toho." }, won: { 1: "Sunford je přímo nad námi. Dobrá práce, hrdino!" },
         learn: { 1: "No tak, nauč se svou dovednost zdarma od kohokoli z nás. Pak můžeme jít dál." }, leave: { 1: "Opusťme tohle místo!" }
       },
       sfShadow: {
@@ -7597,6 +7615,7 @@ export default {
       }
     },
     sbMasterBeastcaller: {
+      'sold': { '1': "Ty. Kvůli tobě jsem strávil týden ve voze Syndikátu.", '2': "Chceš moje lekce? Nejdřív si je zasluž. Nevěřím ti." },
       hello: {
         '1': 'Dívej se pod nohy. To je Ostružina. Byla tu první.',
         '2': 'Rowan Bodlákonohý. Mám rád zvířata. Lidi... o těch ještě rozhoduju.'
@@ -7834,6 +7853,9 @@ export default {
     shieldBrute: "Štítový surovec",
     boreMole: "Vrtný krtek",
     cragMole: "Skalní krtek",
+    strayRat: "Toulavá krysa",
+    denBear: "Medvědice",
+    bearCub: "Medvídě",
     mimic: "Mimik",
     bandit: 'Bandita',
     banditArcher: 'Bandita lučištník',

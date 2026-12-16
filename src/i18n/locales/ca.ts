@@ -269,7 +269,7 @@ export default {
     potion: 'Poció de salut (en queden {n})',
     manaPotion: 'Poció de manà (en queden {n})',
     potionStop: 'Beu una poció de salut per continuar',
-    rollStop: 'Esquiva fora de la zona de perill!',
+    rollStop: 'Esquiva fora de la zona de perill!', noFoes: 'No hi ha enemics a prop!',
     rollStopKey: 'Espai',
     bagHintFirst: "Obre la bossa i l'equipament des del teu retrat!",
     bagHint: "Obre la bossa i l'equipament des del teu retrat, com a la ciutat!",
@@ -320,6 +320,7 @@ export default {
     exitLead: "La llum t’emporta fora d’aquí.",
     exitCage: "Els mestres encara són tancats a la gàbia. Vols marxar igualment?",
     exitLesson: "La teva lliçó gratuïta encara t’espera. Vols marxar igualment?",
+    'dealCard': "El carro del Sindicat s'allunya amb la gàbia.",
     mentorLead: "{name} t'ensenya {skill}",
     mentorTake: "Agafa-ho",
     mentorTakeSkill: "Agafa {skill}",
@@ -331,6 +332,11 @@ export default {
     potion: '+1 poció',
     manaPotion: '+1 poció de manà',
     leave: 'Marxa',
+    leaveTeachers: 'Acompanyar els mestres',
+    leaveTown: 'Cap a la ciutat',
+    bookLead: 'Un llibre d’habilitats de l’escola {school}! Ensenya {skill}.',
+    bookLearn: 'Aprèn {skill}',
+    bookDecline: 'No ho necessito',
     chestsLeft: 'Encara hi ha {n} cofres tancats aquí'
   },
   status: {
@@ -486,7 +492,9 @@ export default {
         pyro: 'Cremar tot el que tinguis a l’abast',
         beastcaller: 'Lluitar al costat de les teves bèsties',
         ironmonk: 'Colpeja amb les mans nues'
-      }
+      },
+      'grows': "Es converteix en",
+      'becomes': { 'aegis': "Amb el temps: un mur de llum sagrada que torna els cops.", 'pyro': "Amb el temps: una tempesta de foc que crema multituds senceres.", 'beastcaller': "Amb el temps: una llopada, un falcó i un ós.", 'ironmonk': "Amb el temps: punys que colpegen cent vegades." }
     }
   },
   celebrate: {
@@ -502,10 +510,10 @@ export default {
   wanted: { title: "Es busca" },
   tricks: { pot: "L’olla del cuiner cura la colla. Fes callar primer el cuiner!", lever: "Una palanca! Tira-hi per fer rodar els pedrusquets sobre la colla.", gallery: "Fonyadors a la bastida, fora d’abast! Talla la corda del pal per fer-los caure." },
   under: {
-    'here': "És aquí!", place: "La Cripta", hop: "Salta", hopStop: "Un barril al davant! Salta per sobre!", jump: "Salta", dynamite: "Dinamita a les vies! Salta!", goal: { corridor: "Segueix el túnel i encén els braser.", ride: "Puja al vagó del davant i prem «Pujar»!", cart: "Agafa’t fort! Inclina’t a l’esquerra o a la dreta per triar via a la propera agulla, i salta barrils i buits.", stash: "Obre els cofres dels contrabandistes ({n}/3).", stashDone: "L'amagatall és teu. Segueix el túnel endins.", thieves: "Lladres! Volen recuperar el seu amagatall. Rebutja’ls!", warden: "El talp perforador! Esquiva els seus trepants, evita la gàbia de pedra i colpeja quan surti.", done: "La sortida és oberta." }, ride: "Pujar", toast: { drop: "El terra de la gàbia cedeix: una segona trapa!", purse: "La bossa dels contrabandistes: +{gold} d'or", out: "El túnel surt sota la farreria de Sunford." } },
+    'here': "És aquí!", place: "La Cripta", hop: "Salta", hopStop: "Un barril al davant! Salta per sobre!", jump: "Salta", dynamite: "Dinamita a les vies! Salta!", goal: { corridor: "Segueix el túnel i encén els braser.", ride: "Puja al vagó del davant i prem «Pujar»!", cart: "Agafa’t fort! Inclina’t a l’esquerra o a la dreta per triar via a la propera agulla, i salta barrils i buits.", stash: "Obre els cofres dels contrabandistes.", rails: "Segueix els rails endins.", stashDone: "L'amagatall és teu. Segueix el túnel endins.", thieves: "Lladres! Volen recuperar el seu amagatall. Rebutja’ls!", warden: "El talp perforador! Esquiva els seus trepants, evita la gàbia de pedra i colpeja quan surti.", done: "La sortida és oberta." }, ride: "Pujar", toast: { drop: "El terra de la gàbia cedeix: una segona trapa!", purse: "La bossa dels contrabandistes: +{gold} d'or", out: "El túnel surt sota la farreria de Sunford." } },
   tusker: { hint: "Atrau la càrrega de Tusker cap a un pilar podrit!", crash: "El sostre s’enfonsa sobre el Rei!", throne: "El tron del Rei Goblin: un seient de carro robat sobre un munt d’or robat, coronat amb la calavera de l’àvia d’en Tusker.", throneRuin: "Estelles i monedes: tot el que queda del tron del Rei Goblin." },
   chase: {
-    title: "Bandits al camí!",
+    title: "Bandits al camí!", goal: "Fes fora els bandits!",
     later: "…més tard",
     mule: "Mula",
     foes: "{n} de {total} bandits abatuts",
@@ -516,7 +524,7 @@ export default {
     title: 'Setge de la porta dels Caus',
     skipCut: 'Salta l\'escena',
     skip: 'Salta el setge',
-    goal: 'Trenca la porta: tomba les dues torres',
+    goal: 'Trenca la porta: tomba les dues torres', ready: 'A punt per derrotar el Rei Gòblin?',
     sally: "Manteniu la línia! Guàrdies que queden: {n}",
     breach: 'La porta és oberta!',
     towers: '{n} de {total} torres caigudes',
@@ -546,7 +554,7 @@ export default {
   'kingCall': {
     'lead': "Els seus saquejadors no paren d’atacar el poble. T’hi enfrontaràs?",
     'gift': "Regals de {who} si hi vas ara:",
-    'stay': "Queda’t al poble"
+    'stay': "Queda’t al poble", 'woods': "Surts ara cap al Bosc dels Murmuris?"
   },
   arenaUnlock: {
     'onTitle': "El camí és obert!",
@@ -554,7 +562,7 @@ export default {
     title: "Dos camins oberts!",
     body: "Segueix la història cap al bosc, o posa a prova la teva destresa contra hordes de monstres a l'arena.",
     go: 'Al Coliseu',
-    woods: 'Al Bosc dels Murmuris'
+    woods: 'Al Bosc dels Murmuris', why: 'Segur que ara la Mara m’enviarà al Bosc dels Murmuris.', mara: 'Torna amb la Mara a Sunford'
   },
 
   goal: {
@@ -3262,6 +3270,7 @@ export default {
       name: 'Espasa Curta Rovellada'
     },
     hedgeMagesHat: { name: "Barret del bruixot de bardissa" },
+    denMothersRing: { name: "Anell de la mare del cau" },
     sunfordBlade: {
       name: "Fulla de Sunford"
     },
@@ -4227,6 +4236,7 @@ export default {
     }
   },
   quest: {
+    'banditChief': { 'title': "L'oferta del cap dels bandits", 'free': { 'label': "Allibera els mestres." }, 'deal': { 'label': "Ven-los al Sindicat per 750 d’or." } },
     final: 'Aquesta decisió és permanent.',
     needsRep: '{faction}: reputació {n}',
     gold: '+{n} d’or',
@@ -4823,6 +4833,7 @@ export default {
       }
     },
     smalltalkSunford: {
+      'heroSold': { '1': "El camí de la plana torna a estar obert. Diuen que algú ha pagat els bandits.", '2': "Obert per a qui, però?" },
       weather: {
         '1': 'Aquesta nit plourà. El genoll em fa mal des d’aquest matí.',
         '2': 'El genoll també ho va dir la setmana passada.',
@@ -5213,6 +5224,7 @@ export default {
       }
     },
     elderMara: {
+      'helloSold': { '1': "Així que el camí de la plana torna a estar obert. Diuen que ha estat obra teva.", '2': "I els nostres mestres no tornen a casa. M’agradaria saber per què." },
       hello: {
         '1': 'Així que ets el del camí. Vine, deixa que et miri.',
         '1__f': 'Així que ets la del camí. Vine, deixa que et miri.',
@@ -6287,6 +6299,11 @@ export default {
       }
     },
     quest: {
+      'banditChief': {
+        'ask': { '1': "Espera! No obris encara aquesta gàbia. Podem arribar a un acord.", '2': "Aquests quatre valen més per al Sindicat que per a un poblet qualsevol.", '3': "Deixa que els meus homes se'ls emportin, i 750 d'or són teus. Ningú no ho ha de saber." },
+        'free': { 'say': "Queda't el teu or. Dona'm la clau.", '1': "D'acord! Agafa-la. Però no oblidaré la teva cara." },
+        'deal': { 'say': "Tracte fet. Emporteu-vos-els.", '1': "Els homes del cap s'enduen la gàbia, i l'or del Sindicat canvia de mans.", '2': "Un plaer. El Sindicat recordarà el teu nom." }
+      },
       seal: {
         ask: { '1': "El Drac Ancestral és mort, i l'escletxa s'obre davant teu.", '2': "Podries segellar-la ara, per sempre. Les bèsties tornarien a dormir.", '3': "O podries deixar-la entreoberta, i que els més valents es mesurin amb el que en surti." },
         seal: { say: "Segella-la. Per sempre.", '1': "L'escletxa es tanca com una ferida que guareix, i el cel calla." },
@@ -6432,10 +6449,11 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Saquejadors… al nord…" } },
       woodsTrader: { hopOn: { 1: "Bandits, puja!" }, thanks: { 1: "M'has salvat la vida, el carro i la mula! Té, és tot el que porto a sobre." } },
-      hero: { follow: { 1: "Seguiu-me, si voleu venjança!" }, bags: { 1: "Hauria de mirar les bosses. Potser hi ha alguna cosa millor per equipar." }, cage: { 1: 'Algú crida demanant ajuda?' }, dog: { 1: "I tu, d’on véns?" }, herb: { 1: "En podria fer pocions, si trobo un mestre!" }, hunt: { 1: 'Algú altre també caça aquesta bèstia.' }, levelUp: { 1: "M'he fet més fort!" }, king: { 1: "El Rei Goblin deu estar amagat per aquí!" }, gnomes: { 1: "Gnoms encadenats? Potser puc alliberar-ne uns quants." }, introLeave: { 1: "Deixa'm en pau!" }, introHit: { 1: "Aaargh!" } },
+      'trainerBlood': { 'offer': { '1': "El Sindicat t'envia les gràcies. I m'envia a mi. La meva primera lliçó és teva, de franc." } },
+      hero: { follow: { 1: "Seguiu-me, si voleu venjança!" }, bags: { 1: "Hauria de mirar les bosses. Potser hi ha alguna cosa millor per equipar." }, cage: { 1: 'Algú crida demanant ajuda?' }, dog: { 1: "I tu, d’on véns?" }, herb: { 1: "En podria fer pocions, si trobo un mestre!" }, hunt: { 1: 'Algú altre també caça aquesta bèstia.' }, levelUp: { 1: "M'he fet més fort!" }, king: { 1: "El Rei Goblin deu estar amagat per aquí!" }, gnomes: { 1: "Gnoms encadenats? Potser puc alliberar-ne uns quants." }, introLeave: { 1: "Deixa'm en pau!" }, introHit: { 1: "Aaargh!" }, hurt: { 1: "Ai!", 2: "Uix!", 3: "Agh!" }, hurtHard: { 1: "Aaargh!", 2: "Gaaah!", 3: "Aiii!" }, introPrelude: { 1: "Només era un recluta en la meva primera missió, travessant sol els camps glaçats… quan una cosa enorme se'm va llançar a sobre des del cel.", '1__f': "Només era una recluta en la meva primera missió, travessant sola els camps glaçats… quan una cosa enorme se'm va llançar a sobre des del cel." } },
       trainerPyro: { help: { 1: 'Ajuda, algú!' }, clean: { 1: "Ni una rascada! Presumit." }, tally: { 1: "Marques de recompte. Han estat comptant caravanes." }, crown: { 1: "Una corona! Així que els bandits obeeixen el Rei Gòblin." } },
       sbMasterIronmonk: { help: { 1: 'Monstres! Ajuda!' }, cart: { 1: "Agafa't fort!" }, hoard: { 1: "Tot el que roben acaba aquí baix." } },
-      sbMasterAether: { fight: { 1: 'Lluita amb mi, Malson!' } },
+      sbMasterAether: { fight: { 1: 'Lluita amb mi, Quimera!' } },
       sbMasterBeastcaller: { introHelp: { 1: "No et preocupis, pagès, derrotaré aquest monstre!" }, introSure: { 1: "Pots estar-ne segur!" }, help: { 1: 'Ens han segrestat!' }, hit: { 1: "Ai! Compte amb els barrils!" }, trapdoor: { 1: "Una trapa sota un carro. Així és com ens van atrapar." } },
       sphinx: {
         intro: { '1': "Respon-me, petit, o la meva sorra t'enterrarà." },
@@ -6511,7 +6529,7 @@ export default {
         },
         road: { '1': 'Ens has trobat! Els dimonis ens van atrapar al camí de Sunford. Anirem al Gual del Bastió: busca’ns al fort.' },
         next: { '1': 'La Mara, a Sunford, et recompensarà per salvar-nos. Cal aturar també el Rei Gòblin. Tu tries.' },
-        wanted: { 1: "Mira, una recompensa pel Rei Goblin! Qui l'abati es queda el seu tresor." }, under: { 1: "No podem marxar sense el portador del fanal. Vinga!" }, fear: { 1: "Aquesta l'han ratllada. Sigui el que sigui, li tenen por." }, won: { 1: "Sunford és just a sobre nostre. Ben fet, heroi!" },
+        wanted: { 1: "Mira, una recompensa pel Rei Goblin! Qui l'abati es queda el seu tresor." }, under: { 1: "Un esvoranc! Suposo que haurem de trobar la manera de sortir d'aquí. Som-hi!" }, barrel: { 1: "Barril al davant!" }, fear: { 1: "Aquesta l'han ratllada. Sigui el que sigui, li tenen por." }, won: { 1: "Sunford és just a sobre nostre. Ben fet, heroi!" },
         learn: { 1: "Au, aprèn la teva habilitat gratuïta amb qualsevol de nosaltres. Després podrem continuar." }, leave: { 1: "Marxem d'aquest lloc!" }
       },
       sfShadow: {
@@ -7545,6 +7563,7 @@ export default {
       }
     },
     sbMasterBeastcaller: {
+      'sold': { '1': "Tu. Per culpa teva vaig passar una setmana al carro del Sindicat.", '2': "Vols les meves lliçons? Guanya-te-les primer. No em refio de tu." },
       hello: {
         '1': 'Compte on trepitges. Aquesta és la Bramble. Ella hi era primer.',
         '2': 'Rowan Peu de Card. M’agraden els animals. La gent, encara m’ho estic pensant.'
@@ -7782,6 +7801,9 @@ export default {
     shieldBrute: "Bruta escut",
     boreMole: "Talp perforador",
     cragMole: "Talp de roca",
+    strayRat: "Rata de carrer",
+    denBear: "Mare óssa",
+    bearCub: "Cadell d'ós",
     mimic: "Mímic",
     bandit: 'Bandit',
     banditArcher: 'Bandit Arquer',

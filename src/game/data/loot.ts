@@ -125,6 +125,28 @@ const lootOf = (zone: ZoneId): ZoneLoot => {
 export const ZONE_LOOT: Readonly<Record<ZoneId, ZoneLoot>> =
   Object.fromEntries(ZONE_IDS.map(z => [z, lootOf(z)])) as Record<ZoneId, ZoneLoot>
 
+/**
+ * The tier a place's finds usually have: the commonest tier on its list (the lower of two equally common ones). The Sunford Plains
+ * pay common things; a find above that there is news.
+ */
+export const usualTier = (zone: ZoneId): number => {
+  const n = new Map<number, number>()
+  for (const id of ZONE_LOOT[zone]?.items ?? []) {
+    const t = ITEMS.find(i => i.id === id)?.tier ?? 1
+    n.set(t, (n.get(t) ?? 0) + 1)
+  }
+  let best = 1
+  let most = 0
+  for (const [t, k] of [...n].sort((a, b) => a[0] - b[0])) if (k > most) { most = k; best = t }
+  return best
+}
+
+/** A find better than the place usually pays (owner, 2026-12-14: an uncommon thing where common ones lie gets a fanfare of its own). */
+export const betterFind = (zone: string, item: string): boolean => {
+  const it = ITEMS.find(i => i.id === item)
+  return !!it && zone in ZONE_LOOT && it.tier > usualTier(zone as ZoneId)
+}
+
 /** What the Dread Fortress's secret chest pays beside its ring. */
 export const secretGold = (level: number): number => 150 + level * 40
 

@@ -445,8 +445,10 @@ export const TOWNS: Readonly<Record<TownId, TownDef>> = {
       { id: 'lightDisciple', role: 'trainer', look: 'lightDisciple', at: [0.86, 0.62], place: 'street', job: 'healer', cls: 'lightbringer', needs: ['freedLightDisciple'] },
       { id: 'sunfordSmith', role: 'shop', look: 'smith', at: [0.2, 0.48], place: 'porch', house: 'workshop', job: 'smith', stock: { slots: ['main', 'off', 'head', 'body', 'hands', 'feet'], tiers: [1] } },
       // The knight drills in his yard; the pyromancer keeps to her books.
-      { id: 'trainerAegis', role: 'trainer', look: 'trainerAegis', at: [0.2, 0.15], place: 'yard', house: 'hall', cls: 'aegis' },
-      { id: 'trainerPyro', role: 'trainer', look: 'trainerPyro', at: [0.8, 0.15], place: 'inside', house: 'hall', cls: 'pyro' },
+      // Sold to the Syndicate on the first level (#286, `sim/chiefDeal.ts`): the four from the cage never teach in Sunford again (their
+      // classes are taught in Silverbridge too).
+      { id: 'trainerAegis', role: 'trainer', look: 'trainerAegis', at: [0.2, 0.15], place: 'yard', house: 'hall', cls: 'aegis', not: ['teachersSold'] },
+      { id: 'trainerPyro', role: 'trainer', look: 'trainerPyro', at: [0.8, 0.15], place: 'inside', house: 'hall', cls: 'pyro', not: ['teachersSold'] },
       // Two more teachers for the first town (#106): a different main attribute
       // each (Strength, Intelligence, Dexterity, Strength + Intelligence).
       { id: 'sfShadow', role: 'trainer', look: 'sfShadow', at: [0.66, 0.48], place: 'inside', house: 'townhouse', cls: 'shadow' },
@@ -458,8 +460,8 @@ export const TOWNS: Readonly<Record<TownId, TownDef>> = {
       // And the beast caller (owner, 2026-12-12): he is the one freed from the first level's cage, so he is found here too, out on the
       // street by the Soul Warden's hall (she keeps her house; nobody's place changed for him). Opening that cage finds his
       // class (`sim/camp.ts` CAMP_CAGE_FLAGS); a hero who left him in it has his test to pass first, as in Silverbridge.
-      { id: 'sbMasterBeastcaller', role: 'trainer', look: 'sbMasterBeastcaller', at: [0.62, 0.66], place: 'street', job: 'farmer', cls: 'beastcaller', secret: 'foundBeastcaller' },
-      { id: 'sbMasterIronmonk', role: 'trainer', look: 'sbMasterIronmonk', at: [0.8, 0.82], place: 'inside', house: 'hall', job: 'knight', cls: 'ironmonk' },
+      { id: 'sbMasterBeastcaller', role: 'trainer', look: 'sbMasterBeastcaller', at: [0.62, 0.66], place: 'street', job: 'farmer', cls: 'beastcaller', secret: 'foundBeastcaller', not: ['teachersSold'] },
+      { id: 'sbMasterIronmonk', role: 'trainer', look: 'sbMasterIronmonk', at: [0.8, 0.82], place: 'inside', house: 'hall', job: 'knight', cls: 'ironmonk', not: ['teachersSold'] },
       { id: 'elderMara', role: 'quest', look: 'elder', at: [0.42, 0.36], place: 'street', job: 'elder', quest: 'goblinKing' }
     ],
     houses: [{ kind: 'tavern', at: [0.5, 0.15], inside: true }],

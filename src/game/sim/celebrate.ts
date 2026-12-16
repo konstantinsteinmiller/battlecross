@@ -27,7 +27,7 @@ export interface Celebrant {
   r: number
   a: number
   off: number
-  /** 0..1: how high the crest or the mug is held right now (the view reads it). */
+  /** 0..1: how high the crest or the mug is held right now: the cheer's own rise and fall (the view reads it). */
   up: number
 }
 
@@ -120,7 +120,8 @@ export const stepCelebration = (sim: Sim, dt: number): void => {
       u.stunt = { lift: 0.12 + Math.abs(Math.sin(c.t * 5 + p.off * 3)) * 0.22, flip: 0 }
       continue
     }
-    p.up = p.role === 'crest' ? cheer : 0.5 + 0.5 * Math.sin((c.t + p.off) * 1.9)
+    // The crest and the mug go up with the arm that holds them: at the cheer, and only then.
+    p.up = cheer
     // A cheer: the arms up in a shout, a little hop.
     // A crest-bearer thrusts his shield to the sky (owner: "like a real humanoid would raise his shield for cheering").
     if (cheer > 0.02 && !u.action) u.action = newAction(u, p.role === 'crest' ? 'partyHail' : 'tauntingCry', CHEER_S * 0.4, CHEER_S, 0, F.x, F.z)

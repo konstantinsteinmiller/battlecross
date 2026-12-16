@@ -1,6 +1,6 @@
 import { decision } from '../../dialog/build'
 import type { ConversationDef } from '../../dialog/types'
-import { QUEST_BY_ID } from '../quests'
+import { CHIEF_DEAL_QUEST, QUEST_BY_ID } from '../quests'
 
 /**
  * The six decisions (GDD §3.2), each put by whoever the fight left standing.
@@ -32,6 +32,12 @@ export const DECISION_TALK: ConversationDef[] = [
   decision(QUEST_BY_ID.dragon!, {
     name: 'enemy.voidDragon', mood: 'proud', ask: 'nnn',
     results: { slay: 'xx', pact: 'nx' }
+  }),
+  // The Bandit Chief on the first level (#286): beaten by the cage, he offers to buy the four teachers off the hero. Freed, he runs;
+  // sold, the storyteller says the wagon rolls, and the chief has the last word.
+  decision(CHIEF_DEAL_QUEST, {
+    name: 'enemy.banditChief', mood: 'sly', ask: 'nnn',
+    results: { free: 'n', deal: 'xn' }
   }),
   // The Arch-Demon's last words.
   decision(QUEST_BY_ID.throne!, {

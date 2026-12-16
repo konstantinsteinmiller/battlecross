@@ -17,8 +17,11 @@ import { placeKingCage } from './kingCage'
 import { placeRebels, type RebelSite } from './rebelSite'
 import { CAMP_ROOM, dressCamp, placeCamp, type CampPlan } from './camp'
 import { placeGate, type GatePlan } from './gate'
-import { ALT_AMBUSH_KINDS, ALT_AMBUSH_SECTION, ALT_DEN_SECTION, ALT_DOOMED, ALT_H, ALT_KEY_WALK_M, ALT_LEDGE, ALT_PACKS, ALT_PONDS, ALT_RIVER, ALT_ROOMS, ALT_SECTIONS, ALT_SHAMAN_SECTION, ALT_VISTAS, ALT_W, CART_NOOK_CELLS, PURSE_GOLD } from '../data/altTutorial'
+import { ALT_BEAR, ALT_BOAT, ALT_BOOK, ALT_CAMP, ALT_CAMP_BOOK, ALT_DEN_PACK_UP, ALT_RAT, altRiverBanks, ALT_AMBUSH_KINDS, ALT_AMBUSH_SECTION, ALT_DEN_SECTION, ALT_DOOMED, ALT_H, ALT_KEY_WALK_M, ALT_LEDGE, ALT_PACKS, ALT_PONDS, ALT_RIVER, ALT_ROOMS, ALT_SECTIONS, ALT_SHAMAN_SECTION, ALT_VISTAS, ALT_W, CART_NOOK_CELLS, PURSE_GOLD } from '../data/altTutorial'
 import type { CartPlan, PursePlan } from './corridor'
+import type { BoatPlan } from './riverBoat'
+import type { BearPlan } from './bear'
+import type { BookPlan } from './herbs'
 import { buildWall } from './ambush'
 import { CART_ARCHER } from '../data/altTutorial'
 import { EXIT_GATE_STYLE, planExitGate, type ExitGatePlan } from './exitGate'
@@ -182,6 +185,12 @@ export interface ZonePlan {
   /** The stretched first level's road after the ambush: the purse lying on it and the cart across it (`corridor.ts`). */
   purses?: PursePlan[]
   cart?: CartPlan
+  /** The boat on the first level's river (`riverBoat.ts`). */
+  boat?: BoatPlan
+  /** Skill books lying in the place (the first level's two, `herbs.ts`). */
+  books?: BookPlan[]
+  /** The first level's optional bear: her den and the dead at its corridor's mouth (`bear.ts`). */
+  bear?: BearPlan
   /** The robbed caravan's guards along that road (#255, `fallen.ts`): two dead, one dying by the first chest. */
   fallen?: FallenPlan
   /** Something digging under that road (#254, `digging.ts`): a line of mounds toward the camp, and where the ground gives. */
@@ -251,6 +260,8 @@ export const BRANCH_MARGIN = 10
 export const HOLLOWS_HALL_ROWS = 9
 export const HOLLOWS_HALL_R = 5
 const HALL_SALT = 0x4a11c0de
+/** The first level's bear's den (`ALT_BEAR`): its rock's own stream. */
+const BEAR_SALT = 0x6be42d0d
 
 /**
  * The training dummy's spot: in the opening clearing, off to one side of the
@@ -487,6 +498,15 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
     // The river's south bank, from the landing to the goblins' room: one open field along the water.
     carveRect(solid, Wd, h, ALT_RIVER.bank.i0, ALT_RIVER.bank.j0, ALT_RIVER.bank.i1, ALT_RIVER.bank.j1)
     for (let k = 3; k <= n; k++) way(k - 1, k)
+    // The bear's den (owner, 2026-12-16): a corridor south out of the four-with-the-key's room, and the den at its end on the river's
+    // north bank, its floor running down to the water (on a stream of its own, and off the road: no trail).
+    const B = ALT_BEAR
+    const offRoad = new Uint8Array(Wd * h)
+    for (let s = 1; s < B.way.length; s++) carveLine(solid, offRoad, Wd, h, B.way[s - 1]![0], B.way[s - 1]![1], B.way[s]![0], B.way[s]![1], B.half)
+    const last = B.way[B.way.length - 1]!
+    carveLine(solid, offRoad, Wd, h, last[0], last[1], B.den.i, B.den.j, B.half)
+    carveDisc(solid, Wd, h, B.den.i, B.den.j, B.den.r, mulberry32((seed ^ BEAR_SALT) >>> 0))
+    carveRect(solid, Wd, h, B.floor.i0, B.floor.j0, B.floor.i1, B.floor.j1)
   } else if (LAID_SHAPES.has(shape)) {
     laid = layOut({ shape, rng, lrng, n, boss, stretch: shapeStretch(shape, stretch), W, M, w: Wd, h, solid, trail })
     cs = laid.cs
@@ -729,7 +749,10 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
       continue
     }
     if (o.alt && o.tutorial && ALT_PACKS[k]) {
-      packs.push({ x: c.x, z: c.z, r: c.r, kinds: [...ALT_PACKS[k]!], finale: false, boss: '', ...(ALT_DOOMED[k] ? { doomed: ALT_DOOMED[k] } : {}) })
+      // The wolves lie at the den's far (north) end (owner, 2026-12-16): out of sight of the cart's archer, so the drake's strafe
+      // and their charge come after that fight, not into it.
+      const up = k === ALT_DEN_SECTION ? ALT_DEN_PACK_UP * CELL : 0
+      packs.push({ x: c.x, z: c.z - up, r: c.r, kinds: [...ALT_PACKS[k]!], finale: false, boss: '', ...(ALT_DOOMED[k] ? { doomed: ALT_DOOMED[k] } : {}) })
       continue
     }
     if (hasMini && k === n - 1) {
@@ -862,12 +885,21 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
   let altRiver: RiverPlan | null = null
   let altBridge: CrossingPlan | null = null
   let altLedge: LedgePlan | null = null
+  let altBear: BearPlan | null = null
   if (altFirst) {
     const R = ALT_RIVER
     const L = ALT_LEDGE
     const wet = (i: number, j: number): void => { const k = j * Wd + i; solid[k] = 0; trail[k] = 0; kind[k] = K_WATER }
     for (let i = 2; i < Wd - 2; i++) {
-      for (let dj = -R.half; dj <= R.half; dj++) wet(i, R.j + dj)
+      // Its banks wander (owner, 2026-12-15: the river was "insanely perfectly laid out"): `altRiverBanks` gives each column's south
+      // edge (a spit of land into it, or a bay into the bank) and, west of the road, its north edge. Straight where the bridge, the
+      // way under the ledge and the ledge's own cliff need it.
+      const { north, south } = altRiverBanks(i)
+      for (let dj = -R.half - north; dj <= R.half + Math.max(0, south); dj++) {
+        // A spit: the bank's own ground runs out into the water there.
+        if (south < 0 && dj === R.half) { const k = (R.j + dj) * Wd + i; solid[k] = 0; trail[k] = 0; kind[k] = K_GROUND; continue }
+        wet(i, R.j + dj)
+      }
       if (i >= L.cliff.i) wet(i, R.j - R.half - 1)
     }
     const cells: number[] = []
@@ -900,6 +932,23 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
     features.ledges.push(altLedge)
     // The two archers on the ledge: a side pack at its post, held and loosed by the bridge's own scene (`gorge.ts`).
     features.optionalPacks.push({ x: ALT_LEDGE.archers[0] * CELL, z: ALT_LEDGE.archers[1] * CELL, r: 2, kinds: [CART_ARCHER.kind, CART_ARCHER.kind], levelOffset: 0, champion: false, post: true, gorge: true })
+    // The stray rat on the road west (owner, 2026-12-15): a side pack of one, never a camp of the level's count.
+    features.optionalPacks.push({ x: ALT_RAT.i * CELL, z: ALT_RAT.j * CELL, r: 0.5, kinds: ['strayRat'], levelOffset: 0, champion: false })
+    // The sleeping bear and her cub in their den across the river (owner, 2026-12-16): a side pack that looks up only for a hero
+    // who can walk to it; her golden chest behind her (`ALT_BEAR`).
+    const B = ALT_BEAR
+    features.optionalPacks.push({ x: B.bear.i * CELL, z: B.bear.j * CELL, r: 2, kinds: ['denBear', 'bearCub'], levelOffset: B.level, champion: false, walkWake: B.walkWake, bear: true })
+    for (const [di, dj] of B.chest) {
+      const ci = B.den.i + di
+      const cj = B.den.j + dj
+      const k = cj * Wd + ci
+      const fk = k + Wd
+      if (solid[k] || kind[k] !== K_GROUND || solid[fk] || kind[fk] !== K_GROUND) continue
+      kind[k] = K_BLOCK
+      features.chests.push({ id: features.chests.length, x: (ci + 0.5) * CELL, z: (cj + 0.5) * CELL, tier: 'gold', role: 'bear', sx: (ci + 0.5) * CELL, sz: (cj + 1.5) * CELL, door: -1, guard: -1 })
+      break
+    }
+    altBear = { corpses: B.corpses.map(q => ({ kind: q.kind, x: q.i * CELL, z: q.j * CELL, a: q.a })), x: B.den.i * CELL, z: B.den.j * CELL, r: B.den.r * CELL, way: { x: B.way[1]![0] * CELL, z: B.way[1]![1] * CELL } }
   }
   // The stretches' small packs (#playtest-weakspots): side packs, so they never count toward the win.
   if (sites.length) features.optionalPacks.push(...appetizerPacks(def, sites, { w: Wd, solid, kind, sealed }, [...features.optionalPacks, ...features.plates, ...features.chests], mulberry32((seed ^ STRETCH_SALT) >>> 0)))
@@ -975,6 +1024,14 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
   const altCrates: Array<{ x: number; z: number }> = []
   // (Stood by hand: they stand IN the way, which is four cells wide there, where the dresser stands nothing.)
   if (altFirst) {
+    // The camp by the landing (owner, 2026-12-15): ground opened south of it (counted with the crates, below), then the tent and the
+    // fire stood there.
+    for (let j = startCell.j + 1; j <= Math.min(h - 4, startCell.j + 4); j++) {
+      for (let i = startCell.i - 3; i <= startCell.i + 5; i++) {
+        const k = j * Wd + i
+        if (solid[k]) { solid[k] = 0; kind[k] = K_GROUND }
+      }
+    }
     for (const [ci, cj] of ALT_LEDGE.crates) {
       const k = cj * Wd + ci
       if (solid[k] || kind[k] !== K_GROUND) continue
@@ -984,6 +1041,9 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
       altCrates.push(at)
     }
     dresser.settle()
+    for (const p of ALT_CAMP) {
+      for (const [di, dj] of p.at) if (dresser.stand(p.kind, startCell.i + di, startCell.j + dj, p.a, { clear: 0 })) break
+    }
   }
   // (Before the camp: its room reshapes the ground the dresser has counted.)
   // (The stretched first level's ambush has its wall of wagons across the clearing after the ways are widened: see below.)
@@ -993,6 +1053,11 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
     ? { i: cs[ALT_AMBUSH_SECTION]!.i, top: Math.ceil(cs[ALT_AMBUSH_SECTION + 1]!.j + cs[ALT_AMBUSH_SECTION + 1]!.r), bottom: Math.floor(cs[ALT_AMBUSH_SECTION]!.j - cs[ALT_AMBUSH_SECTION]!.r) }
     : null
   const altPurses: PursePlan[] = []
+  // The boat on the river (owner, 2026-12-15): in from past the east edge on the river's middle line, its bow to the bridge's east
+  // side; what it carried on the bank east of the bridge's south end, picked up once it has broken there.
+  const altBoat: BoatPlan | null = altFirst
+    ? { x0: (Wd + 1) * CELL, z: (ALT_RIVER.j + 0.5) * CELL, x1: (ALT_RIVER.bridge + 2) * CELL + ALT_BOAT.half }
+    : null
   const NOOK_BUFFER = 2
   if (altRoad) {
     const rb = altRoad.top + 2
@@ -1248,6 +1313,26 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
     if (wp2) p.ambush.smash2 = { x: wp2.x, z: wp2.z, a: wp2.a, cells: [...wp2.cells] }
   }
   const dummy = o.tutorial ? features.firstDummy ?? placeDummy(solid, h, cs, features.chests, packs[0]!) : undefined
+  // The second skill book (owner, 2026-12-16): hidden north-west of the broken-down caravan on the Chief's floor (`ALT_CAMP_BOOK`).
+  let campBook: { x: number; z: number } | null = null
+  if (altFirst && camp && !o.bare) {
+    const near = (q: { x: number; z: number }): number => Math.hypot(q.x - camp.x, q.z - camp.z)
+    const wagon = dresser.pieces.filter(q => q.kind === 'wagon').sort((a, b) => near(a) - near(b))[0]
+    if (wagon) {
+      const taken = new Set(dresser.pieces.flatMap(q => q.cells ?? []))
+      const things = [...herbs, ...pieces, ...ores, ...features.chests]
+      for (const [di, dj] of ALT_CAMP_BOOK.at) {
+        const i = Math.floor(wagon.x / CELL + di)
+        const j = Math.floor(wagon.z / CELL + dj)
+        const k = j * Wd + i
+        if (i < 3 || j < 3 || i >= Wd - 3 || j >= h - 3 || solid[k] || kind[k] !== K_GROUND || sealed[k] || taken.has(k)) continue
+        const at = { x: (i + 0.5) * CELL, z: (j + 0.5) * CELL }
+        if (things.some(q => Math.hypot(q.x - at.x, q.z - at.z) < 1.6)) continue
+        campBook = at
+        break
+      }
+    }
+  }
   // The stretched first level's story (#255): the robbed caravan's guards, and what fell off its wagons along the road. Last of all
   // and on a stream of its own: nothing above moves for it, and nothing it lays blocks a cell.
   let fallen: FallenPlan | undefined
@@ -1267,6 +1352,12 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
       ...(features.puzzle ? [{ x: features.puzzle.hint.x, z: features.puzzle.hint.z, r: 2.6 }] : []),
       ...features.chests.filter(q => q !== tut).flatMap(q => [{ x: q.x, z: q.z, r: 1.4 }, { x: q.sx, z: q.sz, r: 1.0 }]),
       ...altPurses.map(q => ({ x: q.x, z: q.z, r: 1.0 })),
+      // The boat's supplies by the bridge, and the skill book on the ledge.
+      ...(altBoat ? [{ x: ALT_BOAT.loot.i * CELL, z: ALT_BOAT.loot.j * CELL, r: 1.4 }] : []),
+      ...(altFirst ? [{ x: ALT_BOOK.i * CELL, z: ALT_BOOK.j * CELL, r: 1.0 }] : []),
+      ...(campBook ? [{ ...campBook, r: 1.0 }] : []),
+      // The bear's den and the dead at its corridor's mouth.
+      ...(altBear ? [{ x: altBear.x, z: altBear.z, r: altBear.r + 1.5 }, ...altBear.corpses.map(q => ({ x: q.x, z: q.z, r: 1.3 }))] : []),
       ...(cart ? [{ x: cart.x, z: cart.z, r: 2.9 }, { x: cart.tx, z: cart.z, r: 2.4 }] : []),
       ...(gate ? [{ x: gate.x, z: gate.z, r: 2.2 }] : []),
       ...herbs.map(q => ({ x: q.x, z: q.z, r: 0.9 })),
@@ -1325,7 +1416,11 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
     ...(gate ? { gate } : {}),
     ...(exitGate ? { exitGate } : {}),
     ...(cart ? { cart } : {}),
-    ...(altPurses.length ? { purses: altPurses } : {}),
+    // The road's purse first, the wreck's supplies after it.
+    ...(altPurses.length || altBoat ? { purses: [...altPurses, ...(altBoat ? [{ x: ALT_BOAT.loot.i * CELL, z: ALT_BOAT.loot.j * CELL, gold: ALT_BOAT.gold, potions: ALT_BOAT.potions, wreck: true }] : [])] } : {}),
+    ...(altBoat ? { boat: altBoat } : {}),
+    ...(altBear ? { bear: altBear } : {}),
+    ...(altFirst ? { books: [{ x: ALT_BOOK.i * CELL, z: ALT_BOOK.j * CELL, skill: ALT_BOOK.skill }, ...(campBook ? [{ ...campBook, skill: ALT_CAMP_BOOK.skill }] : [])] } : {}),
     ...(fallen ? { fallen } : {}),
     ...(story ? { story } : {}),
     ...(altFirst && altBridge ? { gorge: planGorge(altBridge, altCrates), vistas: ALT_VISTAS.map(v => ({ x: v.i * CELL, z: v.j * CELL, r: v.r * CELL, dx: v.dx, dz: v.dz, zoom: v.zoom })) } : {}),

@@ -17,7 +17,11 @@ import { townNpcs } from '@/game/data/zones'
 
 describe('the first level\'s numbered step rows', () => {
   it('run 01 … 20 without a gap or a repeat, the dummy first and the way out last', () => {
-    const rows = Object.values(FIRST_LEVEL_BEATS)
+    // A branch's rows (#286: the Bandit Chief's offer, "16b-free" or "16b-deal", and the blood doctor's card "19b-blood") sort beside
+    // the beat they follow and are not part of the 01 … 20 run every player walks.
+    const branch = Object.values(FIRST_LEVEL_BEATS).filter(r => /^\d\db-/.test(r))
+    expect(branch.sort()).toEqual(['16b-deal', '16b-free', '19b-blood'])
+    const rows = Object.values(FIRST_LEVEL_BEATS).filter(r => !branch.includes(r))
     const nums = rows.map(r => Number(r.slice(0, 2))).sort((a, b) => a - b)
     expect(nums).toEqual(Array.from({ length: rows.length }, (_, i) => i + 1))
     expect(new Set(rows).size).toBe(rows.length)

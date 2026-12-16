@@ -148,6 +148,31 @@ export const CLASS_EMBLEM_BLURBS: Readonly<Record<ClassId, string>> = {
 }
 
 /** The empty-slot markers of the equipment doll: a slot's shape, in pale stone. */
+/** The herbs of the pouch (roadmap #88), as the bag, the toast and the alchemist show them: one picked sprig each. */
+export const HERB_BLURBS: Readonly<Record<string, string>> = {
+  sunpetal: 'a healing herb, freshly picked: one flower with eight plump golden-yellow petals round an orange-brown centre, on a short green stem with two pointed green leaves',
+  glowcap: 'a cave mushroom that glows: three mushrooms of different heights growing together on pale cream stems, their domed caps bright cyan with a few pale glowing spots',
+  swiftfern: 'a sprig of fern: five slim fronds fanning up and out from one point at the bottom, alternating bright lime green and deeper green',
+  ironmoss: 'a clump of grey-green moss growing over a rounded grey stone, with two small pale sage-green buds on top of it',
+  emberbloom: 'a fire flower: one closed bloom shaped like a candle flame, orange-red outside with a glowing yellow heart, on a short dark red-brown stem',
+  frostmint: 'a sprig of frosted mint: two broad cool-blue leaves below and one pale ice-blue leaf standing upright between them, with a small white frost sparkle at its tip',
+  moonbell: 'a night flower: a slim stem bowed over like a shepherd\'s crook, with two pale violet bell-shaped blossoms hanging from it',
+  shadowthorn: 'a dark thorn sprig: five sharp near-black purple thorns standing up like a crown, with one closed deep-purple bud in their middle'
+}
+
+/** The nuggets of the pouch (#99) and the afterplay's two materials: one raw lump each, told apart by the metal's colour and its cut. */
+export const ORE_BLURBS: Readonly<Record<string, string>> = {
+  // Each ore is its OWN SHAPE, as drawn (owner 2026-12-15): never one stone in eight colours.
+  iron: 'raw iron ore: a rough, angular chunk of dull grey-brown rock with rusty orange-brown specks and one pale chipped facet; the only ore that is plain rock',
+  silver: 'raw silver: two smooth, rounded pebbles of pale silver-white metal, a small one behind a big one, soft bright highlights; round, no facets',
+  gold: 'a gold nugget: one soft, blobby, lumpy nugget of rich yellow gold with little dimples and a curved shine; rounded like poured metal, no facets',
+  mithril: 'mithril: one upright six-sided prism of bright cyan-teal metal with a pointed cap, standing tall, a cool pale shine down one face',
+  adamant: 'adamant: one hard cut gem of deep crimson-pink metal, an octahedron (two pyramids base to base), wide at the middle, sharp at top and bottom',
+  aetherite: 'aetherite: a cluster of three violet crystal spikes rising from one base, the middle one tallest, a faint lilac glow around them',
+  demonglass: 'demonglass: one jagged splinter of dark crimson glass, tall and broken-edged, its top edge glowing orange-red like an ember',
+  ichor: 'mythic ichor: one teardrop of amber-gold resin that glows from inside, a small bubble caught in it'
+}
+
 export const SLOT_BLURBS: Readonly<Record<string, string>> = {
   main: 'an empty-slot marker: a sword shape carved in pale grey stone',
   off: 'an empty-slot marker: a shield shape carved in pale grey stone',

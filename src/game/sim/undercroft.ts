@@ -1,5 +1,5 @@
 import {
-  ALIGHT_S, BARREL_HIT, FREE_HITS, HOP_LESSON_AHEAD, BOARD_S, BRAZIER_R, CARS_BEHIND, CART_ACCEL, CART_GRACE, CART_SPEED, CART_STUMBLE, GAP_HIT, GAP_LEN, HOP_GAP, HOP_S, LANE_OFFS, MOLE, RIDE_R, SEGMENTS, STRETCHES, bayGold, stashGold
+  ALIGHT_S, BARREL_HIT, BARREL_WARN_M, FREE_HITS, HOP_LESSON_AHEAD, BOARD_S, BRAZIER_R, CARS_BEHIND, CART_ACCEL, CART_GRACE, CART_SPEED, CART_STUMBLE, GAP_HIT, GAP_LEN, HOP_GAP, HOP_S, LANE_OFFS, MOLE, RIDE_R, SEGMENTS, STRETCHES, bayGold, stashGold
 } from '../data/undercroft'
 import { face, inAttackRange, startAttack, stop } from './actors'
 import { followStep, resetFollower } from './party'
@@ -7,9 +7,9 @@ import { dealDamage } from './combat'
 import { plainStats } from './stats'
 import { despawn } from './bosses/kit'
 import { spawnEnemy } from './spawn'
-import { LANE_X, ROOMS, UNDER_LAYOUT } from './undercroftMap'
+import { LANE_X, ROOMS, UNDER_LAYOUT, type UnderLampRoom } from './undercroftMap'
 import { BAY_LEN, BRAKE_Z, LOOT_BAYS, bayPurse, STOP_Z, TRAIN_Z, carPose, railAt, stretchZ, xoverStart } from './mineTrack'
-import { CELL, SOLID_LOW, SOLID_ROUND, nearestOpen, setCellBit } from './grid'
+import { CELL, SOLID_LOW, SOLID_ROUND, nearestOpen, setBlocks, setCellBit, type Block } from './grid'
 import type { TrapState } from './tricks'
 import type { Unit } from './types'
 import { outOfReach, type Sim } from './world'
@@ -50,6 +50,8 @@ export interface CartState {
   route: number[]
   want: number
   leanLatch: boolean
+  /** The knight has called the barrel of this stretch. */
+  warned: boolean[]
   /** Seconds left in the air, and until the next hop may start. */
   air: number
   hopCd: number
@@ -62,7 +64,12 @@ export interface CartState {
 export interface UnderState {
   phase: UnderPhase
   t: number
-  braziers: Array<{ x: number; z: number; lit: boolean }>
+  /** `at`: the visit's second it caught (the view's light grows from it). */
+  braziers: Array<{ x: number; z: number; lit: boolean; at?: number }>
+  /** The lamp stands of the rooms past the corridor: each room's catch, one after the other, as the hero comes into it. */
+  lamps: Array<{ x: number; z: number; room: UnderLampRoom; lit: boolean; at?: number }>
+  /** When the last lamp caught (the next one waits `LAMP_GAP_S`). */
+  lampAt?: number
   cart: CartState
   /** Chests opened in the stash, and the thieves (unit ids) who came for their purse once all three were plundered. */
   stash: { opened: number; thieves: number[] }
@@ -88,11 +95,18 @@ export interface UnderState {
   peek: { id: number; t: number; done: boolean; mound: number; /** The hole it went in by has been opened. */ hole: boolean }
 }
 
+/** Every fire down there, lit or not: the corridor's braziers, then the rooms' lamp stands (the view's flames go by this order). */
+export const underFires = (u: UnderState): ReadonlyArray<{ x: number; z: number; lit: boolean; at?: number }> => [...u.braziers, ...u.lamps]
+/** Seconds between two lamps of a room catching. */
+export const LAMP_GAP_S = 0.16
+
 /** The teachers' comments (#EXT-12): who says it (index in `teachers`), the key of the line, and the seconds before it may be said again (0: once). */
 export const UNDER_LINES = {
   arrive: { who: 0, key: 'dlg.bark.trainerAegis.under.1', gap: 0 },
   cart: { who: 3, key: 'dlg.bark.sbMasterIronmonk.cart.1', gap: 0 },
   hit: { who: 2, key: 'dlg.bark.sbMasterBeastcaller.hit.1', gap: 9 },
+  // "Barrel ahead!": the knight, before each crossover that leads the train at a barrel as things stand.
+  barrel: { who: 0, key: 'dlg.bark.trainerAegis.barrel.1', gap: 1.2 },
   clean: { who: 1, key: 'dlg.bark.trainerPyro.clean.1', gap: 0 },
   won: { who: 0, key: 'dlg.bark.trainerAegis.won.1', gap: 0 },
   // The gang's chalk pictures by the braziers (#254, suggestion 4): a teacher reads each one as its brazier catches.
@@ -227,6 +241,7 @@ export const armUndercroft = (sim: Sim): void => {
   sim.tricks = { pots: [], lanes: [], galleries: [], traps: [trap] }
   // A brazier is a thing one walks round, not through.
   for (const b of L.braziers) setCellBit(sim.grid, Math.floor(b.x / CELL), Math.floor(b.z / CELL), SOLID_LOW | SOLID_ROUND, true)
+  for (const b of L.lamps) setCellBit(sim.grid, Math.floor(b.x / CELL), Math.floor(b.z / CELL), SOLID_LOW | SOLID_ROUND, true)
   // The card table and the stash's branded crates (#254) are walked round.
   setCellBit(sim.grid, Math.floor(L.game.x / CELL), Math.floor(L.game.z / CELL), SOLID_LOW | SOLID_ROUND, true)
   for (const c of L.crates) setCellBit(sim.grid, Math.floor(c.x / CELL), Math.floor(c.z / CELL), SOLID_LOW, true)
@@ -253,14 +268,39 @@ export const armUndercroft = (sim: Sim): void => {
     teachers, tFrom: teachers.map(() => ({ x: 0, z: 0 })), arrive: 0, said: {}, bats: L.bats.map(() => false), thumps: THUMPS.map(() => false), bays: LOOT_BAYS.map(() => 0), peek: { id: -1, t: 0, done: false, mound: 0, hole: false },
     phase: 'corridor', t: 0,
     braziers: L.braziers.map(b => ({ ...b, lit: false })),
+    lamps: L.lamps.map(b => ({ ...b, lit: false })),
     cart: {
       stage: 'wait', on: false, done: false, ready: false, station: false, speed: 0, grace: 0, hits: 0, falls: 0, obstacles: laneObstacles(), z: TRAIN_Z, t: 0,
-      route: Array.from({ length: SEGMENTS }, () => -1), want: 1, leanLatch: false, air: 0, hopCd: 0, lift: 0, lean: 0, from: { x: 0, z: 0 }
+      route: Array.from({ length: SEGMENTS }, () => -1), warned: Array.from({ length: SEGMENTS }, () => false), want: 1, leanLatch: false, air: 0, hopCd: 0, lift: 0, lean: 0, from: { x: 0, z: 0 }
     },
     stash: { opened: 0, thieves: [] }, warden: -1, won: -1, outcome: ''
   }
   // The waiting train is a thing to walk round.
   parkTrain(sim, TRAIN_Z, true)
+  layBlocks(sim)
+}
+
+/** Half the width and half the length (m) a car keeps a body's middle out of, and the same for a barrel on the lanes. */
+export const CAR_BLOCK = { w: 1.0, l: 1.42 } as const
+export const BARREL_BLOCK = 0.7
+/**
+ * What stops a body exactly where it stands (`Grid.blocks`, the hero's and the teachers'): the standing train's cars and the barrels
+ * on the lanes. The cars' cells alone (`parkTrain`) let a hero who came at them between two cell middles walk into a car, and the
+ * barrels stopped nobody on foot (owner, 2026-12-14). While the train carries him there are none: it runs through its own barrels.
+ */
+const layBlocks = (sim: Sim): void => {
+  const c = sim.under!.cart
+  const blocks: Block[] = []
+  if (!c.on) {
+    for (let j = 0; j <= CARS_BEHIND; j++) {
+      const q = carPose(c.route, c.z, j, 0)
+      blocks.push({ x0: q.x - CAR_BLOCK.w, x1: q.x + CAR_BLOCK.w, z0: q.z - CAR_BLOCK.l, z1: q.z + CAR_BLOCK.l })
+    }
+    for (const o of c.obstacles) {
+      if (o.kind === 'barrel' && !o.hit) blocks.push({ x0: o.x - BARREL_BLOCK, x1: o.x + BARREL_BLOCK, z0: o.z - BARREL_BLOCK, z1: o.z + BARREL_BLOCK })
+    }
+  }
+  setBlocks(sim.grid, blocks)
 }
 
 /** The stash's chests, and the thieves that answer the plundering of all of them (a pair of knife-men and an archer). */
@@ -427,6 +467,7 @@ export const boardCart = (sim: Sim): boolean => {
   c.on = true
   c.ready = false
   c.from = { x: h.x, z: h.z }
+  layBlocks(sim)
   u.phase = 'cart'
   h.hasGoal = false
   stop(h)
@@ -612,6 +653,7 @@ const stepCart = (sim: Sim, dt: number): void => {
       c.on = false
       c.done = true
       parkTrain(sim, c.z, true)
+      layBlocks(sim)
       hu.noFight = false
       hu.stunt = undefined
       u.phase = 'stash'
@@ -644,6 +686,17 @@ const stepCart = (sim: Sim, dt: number): void => {
     const to = from + Math.sign(c.want - from)
     c.route[k] = to
     if (to !== from) sim.emit({ t: 'under', id: 'switch', n: to, x: LANE_X + LANE_OFFS[to]!, z: c.z })
+  }
+  // "Barrel ahead!": the next crossover still to be thrown would lead the train (by the lean asked for now) into a lane with a
+  // barrel in it. Called once a stretch, as soon as that crossover is `BARREL_WARN_M` off.
+  for (let k = 0; k < SEGMENTS; k++) {
+    if (c.route[k]! >= 0) continue
+    if (!c.warned[k] && c.z - xoverStart(k) <= BARREL_WARN_M) {
+      const from = k === 0 ? 1 : c.route[k - 1]!
+      const to = from + Math.sign(c.want - from)
+      if (STRETCHES[k]!.some(o => o.lane === to) && say(sim, 'barrel')) c.warned[k] = true
+    }
+    break
   }
   seatHero(sim)
   if (hu.anim !== 'cast') hu.anim = 'idle'
@@ -703,6 +756,7 @@ export const stepUndercroft = (sim: Sim, dt: number): void => {
   for (const b of u.braziers) {
     if (!b.lit && Math.hypot(b.x - h.x, b.z - h.z) < BRAZIER_R) {
       b.lit = true
+      b.at = u.t
       const q = u.braziers.indexOf(b)
       sim.emit({ t: 'under', id: 'brazier', n: q, x: b.x, z: b.z })
       // Its chalk picture fades up in the light; a teacher reads it (a later brazier's picture takes the place of one not yet read).
@@ -710,7 +764,7 @@ export const stepUndercroft = (sim: Sim, dt: number): void => {
     }
   }
   stepChalk(sim, u)
-  if (!c.on && (u.phase === 'cart' || u.phase === 'stash')) grabPurses(sim, false)
+  if (!c.on) grabPurses(sim, false)
   // The bats stir as he walks by: a flight each, from behind him, across the picture and away.
   if (u.phase === 'corridor') {
     L.bats.forEach((z, i) => {
@@ -732,6 +786,20 @@ export const stepUndercroft = (sim: Sim, dt: number): void => {
     c.station = h.z < TRAIN_Z + 14
     c.ready = c.stage === 'wait' && h.alive && Math.hypot(h.x - carPose(c.route, TRAIN_Z, 0, 0).x, h.z - TRAIN_Z) < RIDE_R
   } else c.ready = false
+  // On foot down the rails (he never took the train; owner, 2026-12-14: the goal never moved on): the stash is the stash however
+  // he came to it. The train stays at its station.
+  if (u.phase === 'corridor' && !c.on && h.alive && h.z < (ROOMS.stash.j1 + 1) * CELL) u.phase = 'stash'
+  // The rooms' lamps: there is no light down there but fire, so each room he comes into has its stands catch, one after the other.
+  const reached = (room: UnderLampRoom): boolean => (room === 'station' ? c.station || u.phase !== 'corridor' : room === 'stash' ? u.phase === 'stash' || u.phase === 'warden' : u.phase === 'warden')
+  if (u.t - (u.lampAt ?? -Infinity) >= LAMP_GAP_S) {
+    const k = u.lamps.findIndex(b => !b.lit && reached(b.room))
+    if (k >= 0) {
+      const b = u.lamps[k]!
+      b.lit = true
+      b.at = u.lampAt = u.t
+      sim.emit({ t: 'under', id: 'brazier', n: u.braziers.length + k, x: b.x, z: b.z })
+    }
+  }
   // The train first, then the teachers in it: they stand where the cars are this very step.
   if (c.on) stepCart(sim, dt)
   stepTeachers(sim, dt)

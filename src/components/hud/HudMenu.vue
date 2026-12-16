@@ -2,7 +2,7 @@
   div.hud-menu
     FHudButton(v-if="pause" tone="slate" icon="pause" :aria-label="t('ui.pause')" @click="emit('pause')")
     FHudButton(v-else tone="slate" icon="settings" :aria-label="t('options.title')" @click="emit('options')")
-    FMuteButton
+    FMuteButton(v-if="mute")
     FHudButton(v-if="help" tone="slate" icon="help" :aria-label="t('ui.help')" @click="emit('help')")
 </template>
 
@@ -13,7 +13,7 @@ import { useI18n } from 'vue-i18n'
 import FHudButton from '@/components/atoms/FHudButton.vue'
 import FMuteButton from '@/components/atoms/FMuteButton.vue'
 
-withDefaults(defineProps<{ pause?: boolean; help?: boolean }>(), { pause: false, help: false })
+withDefaults(defineProps<{ pause?: boolean; help?: boolean; mute?: boolean }>(), { pause: false, help: false, mute: true })
 const emit = defineEmits<{ (e: 'pause'): void; (e: 'options'): void; (e: 'help'): void }>()
 const { t } = useI18n()
 </script>

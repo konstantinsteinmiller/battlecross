@@ -269,7 +269,7 @@ export default {
     potion: 'Sanpocio (restas {n})',
     manaPotion: 'Manaopocio (restas {n})',
     potionStop: 'Trinku sanigan eliksiron por daŭrigi',
-    rollStop: 'Ruliĝu el la danĝera zono!',
+    rollStop: 'Ruliĝu el la danĝera zono!', noFoes: 'Neniu malamiko proksime!',
     rollStopKey: 'Spaco',
     bagHintFirst: "Malfermu vian sakon kaj ekipaĵon per via portreto!",
     bagHint: 'Malfermu vian sakon kaj ekipaĵon per via portreto, same kiel en la urbo!',
@@ -320,6 +320,7 @@ export default {
     exitLead: "La lumo forportas vin de ĉi tie.",
     exitCage: "La instruistoj ankoraŭ estas ŝlositaj en la kaĝo. Ĉu tamen foriri?",
     exitLesson: "Via senpaga leciono ankoraŭ atendas. Ĉu tamen foriri?",
+    'dealCard': "La ĉaro de la Sindikato forruliĝas kun la kaĝo.",
     mentorLead: "{name} instruas al vi {skill}",
     mentorTake: "Prenu ĝin",
     mentorTakeSkill: "Prenu {skill}",
@@ -331,6 +332,11 @@ export default {
     potion: '+1 pocio',
     manaPotion: '+1 manaopocio',
     leave: 'Foriri',
+    leaveTeachers: 'Akompani la instruistojn',
+    leaveTown: 'Al la urbo',
+    bookLead: 'Lertolibro de la skolo {school}! Ĝi instruas {skill}.',
+    bookLearn: 'Lerni {skill}',
+    bookDecline: 'Mi ne bezonas tion',
     chestsLeft: 'Ankoraŭ {n} fermitaj kestoj ĉi tie'
   },
   status: {
@@ -485,7 +491,9 @@ export default {
         pyro: 'Bruligi ĉion en atingo',
         beastcaller: 'Batali apud viaj bestoj',
         ironmonk: 'Frapu per nudaj manoj'
-      }
+      },
+      'grows': "Kreskas al",
+      'becomes': { 'aegis': "Kun la tempo: muro el sankta lumo, kiu rebatas.", 'pyro': "Kun la tempo: fajroŝtormo, kiu bruligas tutajn hordojn.", 'beastcaller': "Kun la tempo: lupa grego, akcipitro kaj urso.", 'ironmonk': "Kun la tempo: pugnoj, kiuj frapas centfoje." }
     }
   },
   celebrate: {
@@ -501,10 +509,10 @@ export default {
   wanted: { title: "Serĉata" },
   tricks: { pot: "La poto de la kuiristo resanigas la bandon. Unue silentigu la kuiriston!", lever: "Levilo! Tiru ĝin por ruli la rokojn sur la bandon.", gallery: "Ĵetistoj sur la fasto, ekster atingo! Distranĉu la ŝnurpoŝton por faligi ilin." },
   under: {
-    'here': "Ĝi estas ĉi tie!", place: "La Subvolbo", hop: "Saltu", hopStop: "Barelo antaŭe! Saltu super ĝin!", jump: "Saltu", dynamite: "Dinamito sur la reloj! Saltu!", goal: { corridor: "Sekvu la tunelon kaj ŝaltu la fajrujojn.", ride: "Supreniru en la antaŭan vagonon kaj premu «Veturi»!", cart: "Tenu vin! Klinu maldekstren aŭ dekstren por elekti reton ĉe la sekva ŝanĝilo, kaj saltu super bareloj kaj truoj.", stash: "Malfermu la kestojn de la kontrabandistoj ({n}/3).", stashDone: "La kaŝejo estas via. Sekvu la tunelon pli profunden.", thieves: "Ŝtelistoj! Ili volas rehavi sian kaŝejon. Forpelu ilin!", warden: "La bortalpo! Evitu ĝiajn borilojn, ne enfalu en la ŝtonan kaĝon kaj frapu kiam ĝi eliras.", done: "La elirejo estas libera." }, ride: "Veturi", toast: { drop: "La planko de la kaĝo cedas: dua klapo!", purse: "La monujo de la kontrabandistoj: +{gold} oro", out: "La tunelo eliras sub la forĝejo en Sunford." } },
+    'here': "Ĝi estas ĉi tie!", place: "La Subvolbo", hop: "Saltu", hopStop: "Barelo antaŭe! Saltu super ĝin!", jump: "Saltu", dynamite: "Dinamito sur la reloj! Saltu!", goal: { corridor: "Sekvu la tunelon kaj ŝaltu la fajrujojn.", ride: "Supreniru en la antaŭan vagonon kaj premu «Veturi»!", cart: "Tenu vin! Klinu maldekstren aŭ dekstren por elekti reton ĉe la sekva ŝanĝilo, kaj saltu super bareloj kaj truoj.", stash: "Malfermu la kestojn de la kontrabandistoj.", rails: "Sekvu la relojn pli profunden.", stashDone: "La kaŝejo estas via. Sekvu la tunelon pli profunden.", thieves: "Ŝtelistoj! Ili volas rehavi sian kaŝejon. Forpelu ilin!", warden: "La bortalpo! Evitu ĝiajn borilojn, ne enfalu en la ŝtonan kaĝon kaj frapu kiam ĝi eliras.", done: "La elirejo estas libera." }, ride: "Veturi", toast: { drop: "La planko de la kaĝo cedas: dua klapo!", purse: "La monujo de la kontrabandistoj: +{gold} oro", out: "La tunelo eliras sub la forĝejo en Sunford." } },
   tusker: { hint: "Logu la ŝargon de Tusker en putran kolonon!", crash: "La plafono falas sur la Reĝon!", throne: "La trono de la Goblena Reĝo: ŝtelita ĉarseĝo sur amaso da ŝtelita oro, kronita per la kranio de la avino de Tusker.", throneRuin: "Splitoj kaj moneroj: jen ĉio, kio restas de la trono de la Goblena Reĝo." },
   chase: {
-    title: "Banditoj sur la vojo!",
+    title: "Banditoj sur la vojo!", goal: "Forpelu la banditojn!",
     later: "…poste",
     mule: "Mulo",
     foes: "{n} el {total} banditoj faligitaj",
@@ -515,7 +523,7 @@ export default {
     title: 'Sieĝo de la pordego de la Kavernoj',
     skipCut: 'Preterlasi scenon',
     skip: 'Preterlasi sieĝon',
-    goal: 'Rompu la pordegon: faligu ambaŭ turojn',
+    goal: 'Rompu la pordegon: faligu ambaŭ turojn', ready: 'Ĉu preta venki la Koboldan Reĝon?',
     sally: "Tenu la linion! Restantaj gardistoj: {n}",
     breach: 'La pordego estas malfermita!',
     towers: '{n} el {total} turoj falis',
@@ -545,7 +553,7 @@ export default {
   'kingCall': {
     'lead': "Liaj rabistoj senĉese atakas la urbon. Ĉu vi alfrontos lin?",
     'gift': "Donacoj de {who}, se vi iras nun:",
-    'stay': "Resti en la urbo"
+    'stay': "Resti en la urbo", 'woods': "Ĉu vi ekiras nun al la Flustranta Arbaro?"
   },
   arenaUnlock: {
     'onTitle': "La vojo estas malfermita!",
@@ -553,7 +561,7 @@ export default {
     title: "Du vojoj malfermiĝas!",
     body: "Sekvu la rakonton en la arbaron, aŭ provu vian lertecon kontraŭ hordoj de monstroj en la areno.",
     go: 'Al la Koloseo',
-    woods: 'En la Flustrantan Arbaron'
+    woods: 'En la Flustrantan Arbaron', why: 'Mara verŝajne sendos min poste al la Flustranta Arbaro.', mara: 'Reiri al Mara en Sunford'
   },
 
   goal: {
@@ -3261,6 +3269,7 @@ export default {
       name: 'Rusta Mallonga Glavo'
     },
     hedgeMagesHat: { name: "Ĉapelo de la heĝa sorĉisto" },
+    denMothersRing: { name: "Ringo de la Kavernpatrino" },
     sunfordBlade: {
       name: "Klingo de Sunford"
     },
@@ -4226,6 +4235,7 @@ export default {
     }
   },
   quest: {
+    'banditChief': { 'title': "La propono de la banditestro", 'free': { 'label': "Liberigi la instruistojn." }, 'deal': { 'label': "Vendi ilin al la Sindikato por 750 oraj moneroj." } },
     final: 'Ĉi tiu elekto estas neŝanĝebla.',
     needsRep: '{faction}: reputacio {n}',
     gold: '+{n} da oro',
@@ -4808,6 +4818,7 @@ export default {
       }
     },
     smalltalkSunford: {
+      'heroSold': { '1': "La vojo trans la ebenaĵo denove estas malfermita. Oni diras, ke iu pagis la banditojn.", '2': "Malfermita por kiu, tamen?" },
       weather: {
         '1': 'Ŝajne pluvos ĉi-nokte. Mia genuo doloras ekde la mateno.',
         '2': 'Via genuo diris same ankaŭ la pasintan semajnon.',
@@ -5194,6 +5205,7 @@ export default {
       }
     },
     elderMara: {
+      'helloSold': { '1': "Do la vojo trans la ebenaĵo denove estas malfermita. Oni diras, ke tio estas via faro.", '2': "Kaj niaj instruistoj ne revenas hejmen. Mi ŝatus scii kial." },
       hello: {
         '1': 'Do vi estas tiu de la vojo. Venu ĉi tien, lasu min rigardi vin.',
         '2': 'Mi estas Mara. Mi prizorgas ĉi tiun urbon jam... ho, kvardek jarojn.'
@@ -6244,6 +6256,11 @@ export default {
       }
     },
     quest: {
+      'banditChief': {
+        'ask': { '1': "Atendu! Ankoraŭ ne malfermu tiun kaĝon. Ni povas interkonsenti.", '2': "Tiuj kvar valoras pli por la Sindikato ol por iu vilaĝeto.", '3': "Lasu miajn virojn forpreni ilin, kaj 750 oraj moneroj estas viaj. Neniu bezonas scii." },
+        'free': { 'say': "Gardu vian oron. Donu la ŝlosilon.", '1': "Bone! Prenu ĝin. Sed vian vizaĝon mi ne forgesos." },
+        'deal': { 'say': "Interkonsentite. Forprenu ilin.", '1': "La viroj de la estro forveturigas la kaĝon, kaj la oro de la Sindikato ŝanĝas posedanton.", '2': "Plezuro. La Sindikato memoros vian nomon." }
+      },
       seal: {
         ask: { '1': "La Praa Drako mortis, kaj la fendo staras malfermita antaŭ vi.", '2': "Vi povus sigeli ĝin nun, por ĉiam. La bestoj denove dormus.", '3': "Aŭ vi povus lasi ĝin duonmalfermita, kaj lasi la plej kuraĝajn provi sin kontraŭ tio, kio venas tra ĝi." },
         seal: { say: "Sigelu ĝin. Por ĉiam.", '1': "La fendo fermiĝas kiel resaniĝanta vundo, kaj la ĉielo silentiĝas." },
@@ -6385,10 +6402,11 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Rabistoj… norden…" } },
       woodsTrader: { hopOn: { 1: "Banditoj, saltu sur!" }, thanks: { 1: "Vi savis mian vivon, mian ĉaron kaj mian mulon! Jen, tio estas ĉio, kion mi havas ĉe mi." } },
-      hero: { follow: { 1: "Sekvu min, se vi volas venĝon!" }, bags: { 1: "Mi kontrolu miajn sakojn. Eble estas io pli bona por ekipi." }, cage: { 1: 'Ĉu iu krias pri helpo?' }, dog: { 1: "De kie vi venas?" }, herb: { 1: "Mi povus fari trinkaĵojn el ĝi, se mi trovos instruiston!" }, hunt: { 1: 'Iu alia ankaŭ ĉasas tiun beston.' }, levelUp: { 1: 'Mi plifortiĝis!' }, king: { 1: "La Koboldreĝo certe kaŝas sin ie ĉi tie!" }, gnomes: { 1: "Gnomoj en ĉenoj? Eble mi povas liberigi kelkajn el ili." }, introLeave: { 1: "Lasu min trankvila!" }, introHit: { 1: "Aaargh!" } },
+      'trainerBlood': { 'offer': { '1': "La Sindikato dankas vin. Kaj sendas min. Mia unua leciono estas via, senpage." } },
+      hero: { follow: { 1: "Sekvu min, se vi volas venĝon!" }, bags: { 1: "Mi kontrolu miajn sakojn. Eble estas io pli bona por ekipi." }, cage: { 1: 'Ĉu iu krias pri helpo?' }, dog: { 1: "De kie vi venas?" }, herb: { 1: "Mi povus fari trinkaĵojn el ĝi, se mi trovos instruiston!" }, hunt: { 1: 'Iu alia ankaŭ ĉasas tiun beston.' }, levelUp: { 1: 'Mi plifortiĝis!' }, king: { 1: "La Koboldreĝo certe kaŝas sin ie ĉi tie!" }, gnomes: { 1: "Gnomoj en ĉenoj? Eble mi povas liberigi kelkajn el ili." }, introLeave: { 1: "Lasu min trankvila!" }, introHit: { 1: "Aaargh!" }, hurt: { 1: "Aj!", 2: "Ve!", 3: "Agh!" }, hurtHard: { 1: "Aaargh!", 2: "Gaaah!", 3: "Uaaa!" }, introPrelude: { 1: "Mi estis nur rekruto dum mia unua tasko, irante sola trans la frostiĝintajn kampojn… kiam io grandega falis sur min el la ĉielo." } },
       trainerPyro: { help: { 1: 'Helpon, ĉu iu!' }, clean: { 1: "Eĉ ne grataĵo! Fanfaronulo." }, tally: { 1: "Kalkulaj strekoj. Ili kalkulis karavanojn." }, crown: { 1: "Krono! Do la banditoj obeas la Koboldan Reĝon." } },
       sbMasterIronmonk: { help: { 1: 'Monstroj! Helpon!' }, cart: { 1: "Tenu vin forte!" }, hoard: { 1: "Ĉio, kion ili ŝtelas, finiĝas ĉi tie malsupre." } },
-      sbMasterAether: { fight: { 1: 'Batalu kontraŭ mi, Koŝmaro!' } },
+      sbMasterAether: { fight: { 1: 'Batalu kontraŭ mi, Ĥimero!' } },
       sbMasterBeastcaller: { introHelp: { 1: "Ne maltrankviliĝu, kamparano, mi venkos ĉi tiun monstron!" }, introSure: { 1: "Estu certa!" }, help: { 1: 'Ni estis kidnapitaj!' }, hit: { 1: "Aj! Atentu la barelojn!" }, trapdoor: { 1: "Klappordo sub ĉaro. Do tiel ili kaptis nin." } },
       sphinx: {
         intro: { '1': "Respondu al mi, etulo, aŭ mia sablo entombigos vin." },
@@ -6464,7 +6482,7 @@ export default {
         },
         road: { '1': 'Vi trovis nin! La demonoj kaptis nin sur la vojo al Sunford. Ni iros al Bastiona Transirejo: trovu nin en la fortikaĵo.' },
         next: { '1': 'Mara en Sunford rekompencos vin pro nia savo. Ankaŭ la Kobolda Reĝo devas esti haltigita. La elekto estas via.' },
-        wanted: { 1: "Rigardu, premio por la Koboldreĝo! Kiu faligas lin, tiu konservas lian trezoron." }, under: { 1: "Ni ne povas foriri sen la lanternportanto. Venu!" }, fear: { 1: "Tiun ili forskrapis. Kio ajn ĝi estas, ili timas ĝin." }, won: { 1: "Sunford estas tuj super ni. Bone farite, heroo!" },
+        wanted: { 1: "Rigardu, premio por la Koboldreĝo! Kiu faligas lin, tiu konservas lian trezoron." }, under: { 1: "Terfalo! Ŝajne ni devas iel trovi elirejon de ĉi tie. Ni iru!" }, barrel: { 1: "Barelo antaŭe!" }, fear: { 1: "Tiun ili forskrapis. Kio ajn ĝi estas, ili timas ĝin." }, won: { 1: "Sunford estas tuj super ni. Bone farite, heroo!" },
         learn: { 1: "Nu, lernu vian senpagan kapablon de iu ajn el ni. Poste ni povos daŭrigi." }, leave: { 1: "Ni forlasu ĉi tiun lokon!" }
       },
       sfShadow: {
@@ -7496,6 +7514,7 @@ export default {
       }
     },
     sbMasterBeastcaller: {
+      'sold': { '1': "Vi. Pro vi mi pasigis semajnon en la ĉaro de la Sindikato.", '2': "Ĉu vi volas miajn lecionojn? Unue meritu ilin. Mi ne fidas vin." },
       hello: {
         '1': 'Atentu viajn piedojn. Tio estas Rubuso. Ŝi estis ĉi tie unue.',
         '2': 'Rowan Kardopiedo. Mi ŝatas bestojn. Pri homoj mi ankoraŭ decidas.'
@@ -7733,6 +7752,9 @@ export default {
     shieldBrute: "Ŝilda brutulo",
     boreMole: "Bortalpo",
     cragMole: "Rokotalpo",
+    strayRat: "Vaganta rato",
+    denBear: "Patrino-ursino",
+    bearCub: "Urseto",
     mimic: "Mimiko",
     bandit: 'Bandito',
     banditArcher: 'Bandita Pafarkisto',

@@ -117,9 +117,9 @@ const THIGH = 0.165
 const SHIN = 0.15
 const WAIST_Y = 0.05
 const NECK_Y = 0.385
-const HEAD_R = 0.31
+export const HEAD_R = 0.31
 /** Head centre above the head bone. */
-const CY = 0.27
+export const CY = 0.27
 const SHOULDER_X = 0.225
 const SHOULDER_Y = 0.325
 const UPPER = 0.135
@@ -152,7 +152,7 @@ const OFF_REST: Record<OffHand, V3> = {
 /** The skull: a sphere with a jaw that narrows and cheeks that do not. Keeps
  *  the sphere's own normals (the change is too small for the ramp to see, and
  *  recomputing them would split the seam the hull is pushed along). */
-const headGeo = (ws: number, hs: number): BufferGeometry => {
+export const headGeo = (ws: number, hs: number): BufferGeometry => {
   const g = new SphereGeometry(HEAD_R, ws, hs)
   const pos = g.attributes.position!
   for (let i = 0; i < pos.count; i++) {
@@ -344,18 +344,58 @@ const GEAR_SWINGS: ReadonlySet<HeadGear> = new Set<HeadGear>(['hood', 'helm', 'g
  * cannot poke through the gear. `swing` false pins the back hair to the head
  * (the gear above it owns the swinging bone).
  */
+/** How far back of the head's middle the hair dome is centred (a fuller crown behind than over the brow). */
+export const HAIR_DOME_Z = -0.018
+/**
+ * The hair dome's radius at its vertices, for faces that stand at `face`: a faceted dome's flat faces sag inside its
+ * vertices (by the half-angle of a segment around it and of a ring down it). Built at `face` itself the low tiers' 9
+ * segments sagged 2 cm, and over the brow, where the dome is set back and the gap to the skin is a centimetre, the face
+ * showed through the hair in tan wedges (the owner, 2026-12-15); the cutscenes' close-ups, at full detail, hid it.
+ */
+export const hairDomeR = (face: number, theta: number, seg: number, rings: number): number =>
+  face / (Math.cos(Math.PI / seg) * Math.cos(theta / rings / 2))
+
+/** How far a bare head's fringe lock's middle stands out of the hair dome, in rig metres. */
+export const LOCK_PROUD = 0.012
+/** A bare head's fringe lock's half-thickness, along the dome's radius. */
+const LOCK_THICK = 0.035
+
 const hairParts = (b: RigBuilder, style: HairStyle, c: string, q: Detail, under: boolean, swing: boolean, ribbon = RIBBON): void => {
   const lo = tone(c, 0.8)
   const hi = tone(c, 1.12)
   const cy = CY
   const seg = q === 2 ? 13 : q === 1 ? 11 : 9
+  // The dome's radius, for the locks that lie on it (set by `cap`).
+  let domeR = HEAD_R * 1.065
   const cap = (theta: number, tilt: number, grow = 1.065): void => {
+    domeR = HEAD_R * grow
     if (under) return
-    b.painted('head', gradY(dome(HEAD_R * grow, theta, seg, q === 2 ? 6 : 5), lo, hi), { p: [0, cy + 0.008, -0.018], r: [tilt, 0, 0] })
+    const rings = q === 2 ? 6 : 5
+    b.painted('head', gradY(dome(hairDomeR(HEAD_R * grow, theta, seg, rings), theta, seg, rings), lo, hi), { p: [0, cy + 0.008, HAIR_DOME_Z], r: [tilt, 0, 0] })
   }
-  /** A clump of fringe over the brow (lower and flatter under a brim). */
+  /**
+   * A clump of fringe over the brow (lower and flatter under a brim). Bare-headed it lies ON the dome: set out along the
+   * dome's radius so a clear clump of it stands proud, with no ink of its own (the owner, 2026-12-15: "brownish outlines in
+   * his hair" on the first level). Half buried, as it was, it met the dome at a glancing angle, and from the play camera,
+   * where the screen-wide outline is thickest in metres, it showed as broken slivers ringed in ink; from a cutscene's close
+   * camera it read as a fringe.
+   */
   const lock = (x: number, y: number, z: number, rz: number, sx = 0.11, sy = 0.075): void => {
-    b.part('head', ell(sx, under ? sy * 0.8 : sy, under ? 0.045 : 0.06, 6, 3), hi, { p: [x, cy + (under ? y - 0.045 : y), under ? z + 0.012 : z], r: [0.25, 0, rz] })
+    if (under) {
+      b.part('head', ell(sx, sy * 0.8, 0.045, 6, 3), hi, { p: [x, cy + y - 0.045, z + 0.012], r: [0.25, 0, rz] })
+      return
+    }
+    const dx = x
+    const dy = y - 0.008
+    const dz = z - HAIR_DOME_Z
+    const d = Math.hypot(dx, dy, dz)
+    const k = (domeR + LOCK_PROUD) / d
+    // Laid flat on the dome (its thin axis along the radius), turned in that plane by `rz`: a broad highlight from above
+    // and from the front alike, never a plate seen edge-on.
+    const ux = dx / d
+    const uy = dy / d
+    const uz = dz / d
+    b.part('head', ell(sx, sy, LOCK_THICK, 6, 3), hi, { p: [dx * k, cy + 0.008 + dy * k, HAIR_DOME_Z + dz * k], r: [Math.atan2(-uy, uz), Math.asin(ux), rz], outline: false })
   }
   /** Back hair: on the swinging bone, or pinned at the same place. */
   const pivot: V3 = style === 'long' || style === 'ponytail' ? HAIR_B[style]! : style === 'bun' && !under ? HAIR_B.bun! : NAPE

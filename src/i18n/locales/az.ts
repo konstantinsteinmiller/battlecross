@@ -269,7 +269,7 @@ export default {
     potion: 'Can iksiri ({n} qalıb)',
     manaPotion: 'Mana iksiri ({n} qalıb)',
     potionStop: 'Davam etmək üçün sağlamlıq iksiri iç',
-    rollStop: 'Təhlükə zonasından yayın!',
+    rollStop: 'Təhlükə zonasından yayın!', noFoes: 'Yaxınlıqda düşmən yoxdur!',
     rollStopKey: 'Boşluq',
     bagHintFirst: "Çantanı və təchizatını portretindən aç!",
     bagHint: 'Çantanı və təchizatını portretindən aç, necə ki şəhərdə!',
@@ -320,6 +320,7 @@ export default {
     exitLead: "İşıq səni buradan aparacaq.",
     exitCage: "Müəllimlər hələ də qəfəsdə kilidlidir. Yenə də gedirsən?",
     exitLesson: "Pulsuz dərsin hələ səni gözləyir. Yenə də gedirsən?",
+    'dealCard': "Sindikatın arabası qəfəslə birlikdə uzaqlaşır.",
     mentorLead: "{name} sənə {skill} öyrədir",
     mentorTake: "Götür",
     mentorTakeSkill: "{skill} al",
@@ -331,6 +332,11 @@ export default {
     potion: '+1 iksir',
     manaPotion: '+1 mana iksiri',
     leave: 'Çıx',
+    leaveTeachers: 'Müəllimləri müşayiət et',
+    leaveTown: 'Şəhərə',
+    bookLead: '{school} məktəbinin bacarıq kitabı! O, {skill} öyrədir.',
+    bookLearn: '{skill} öyrən',
+    bookDecline: 'Lazım deyil',
     chestsLeft: 'Burada hələ {n} sandıq bağlıdır'
   },
   status: {
@@ -485,7 +491,9 @@ export default {
         pyro: 'Əlçatan hər şeyi yandır',
         beastcaller: 'Heyvanlarınla birgə döyüş',
         ironmonk: 'Çılpaq əllərlə vur'
-      }
+      },
+      'grows': "Çevrilir",
+      'becomes': { 'aegis': "Zamanla: qarşılıq verən müqəddəs işıq divarı.", 'pyro': "Zamanla: bütöv ordaları yandıran od fırtınası.", 'beastcaller': "Zamanla: canavar sürüsü, şahin və ayı.", 'ironmonk': "Zamanla: yüz dəfə vuran yumruqlar." }
     }
   },
   celebrate: {
@@ -501,10 +509,10 @@ export default {
   wanted: { title: "Axtarılır" },
   tricks: { pot: "Aşpazın qazanı dəstəni sağaldır. Əvvəlcə aşpazı susdur!", lever: "Qol! Onu çək, qayalar dəstənin üstünə yuvarlansın.", gallery: "Sapançılar iskelədə, əlçatmazdır! Onları endirmək üçün ip dirəyini kəs." },
   under: {
-    'here': "Buradadır!", place: "Yeraltı zal", hop: "Atıl", hopStop: "Qarşıda çəllək var! Üstündən atıl!", jump: "Tullan", dynamite: "Relslərdə dinamit var! Tullan!", goal: { corridor: "Tuneli izlə və manqalları yandır.", ride: "Ön vaqona min və «Min» düyməsini bas!", cart: "Möhkəm tut! Növbəti strelkada yolu seçmək üçün sola və ya sağa əyil, çəlləklərin və boşluqların üstündən tullan.", stash: "Qaçaqmalçıların sandıqlarını aç ({n}/3).", stashDone: "Xəzinə sənindir. Tunellə daha dərinə get.", thieves: "Oğrular! Gizlətdikləri yeri geri istəyirlər. Onları qov!", warden: "Qazıcı Köstəbək! Buruqlardan yayın, daş qəfəsə düşmə və yerdən çıxanda vur.", done: "Çıxış açıqdır." }, ride: "Min", toast: { drop: "Qəfəsin döşəməsi çökür: ikinci lyuk!", purse: "Qaçaqmalçıların kisəsi: +{gold} qızıl", out: "Tunel Sanfordun dəmirçixanasının altından çıxır." } },
+    'here': "Buradadır!", place: "Yeraltı zal", hop: "Atıl", hopStop: "Qarşıda çəllək var! Üstündən atıl!", jump: "Tullan", dynamite: "Relslərdə dinamit var! Tullan!", goal: { corridor: "Tuneli izlə və manqalları yandır.", ride: "Ön vaqona min və «Min» düyməsini bas!", cart: "Möhkəm tut! Növbəti strelkada yolu seçmək üçün sola və ya sağa əyil, çəlləklərin və boşluqların üstündən tullan.", stash: "Qaçaqmalçıların sandıqlarını aç.", rails: "Relslərlə daha dərinə get.", stashDone: "Xəzinə sənindir. Tunellə daha dərinə get.", thieves: "Oğrular! Gizlətdikləri yeri geri istəyirlər. Onları qov!", warden: "Qazıcı Köstəbək! Buruqlardan yayın, daş qəfəsə düşmə və yerdən çıxanda vur.", done: "Çıxış açıqdır." }, ride: "Min", toast: { drop: "Qəfəsin döşəməsi çökür: ikinci lyuk!", purse: "Qaçaqmalçıların kisəsi: +{gold} qızıl", out: "Tunel Sanfordun dəmirçixanasının altından çıxır." } },
   tusker: { hint: "Tuskerin hücumunu çürük sütuna yönəlt!", crash: "Tavan Kralın üstünə çökür!", throne: "Qoblin Kralının taxtı: oğurlanmış qızıl yığınının üstündə oğurlanmış araba oturacağı, başında Taskerin nənəsinin kəlləsi.", throneRuin: "Qırıntılar və sikkələr: Qoblin Kralının taxtından qalan budur." },
   chase: {
-    title: "Yolda quldurlar!",
+    title: "Yolda quldurlar!", goal: "Quldurları dəf et!",
     later: "…sonra",
     mule: "Qatır",
     foes: "{total} quldurdan {n} yerə sərildi",
@@ -515,7 +523,7 @@ export default {
     title: 'Mağaralar qapısının mühasirəsi',
     skipCut: 'Kəsmə səhnəni keç',
     skip: 'Mühasirəni keç',
-    goal: 'Qapını sındır: hər iki qülləni yıx',
+    goal: 'Qapını sındır: hər iki qülləni yıx', ready: 'Qoblin Kralını məğlub etməyə hazırsan?',
     sally: "Xətti saxla! Qalan keşikçilər: {n}",
     breach: 'Qapı açıqdır!',
     towers: '{total} qüllədən {n} dənəsi yıxıldı',
@@ -545,7 +553,7 @@ export default {
   'kingCall': {
     'lead': "Onun quldurları şəhərə hücum etməkdən əl çəkmir. Onunla üz-üzə gələcəksənmi?",
     'gift': "İndi getsən, {who} sənə hədiyyə verir:",
-    'stay': "Şəhərdə qal"
+    'stay': "Şəhərdə qal", 'woods': "İndi Pıçıldayan Meşəyə yola düşürsən?"
   },
   arenaUnlock: {
     'onTitle': "Yol açıqdır!",
@@ -553,7 +561,7 @@ export default {
     title: "İki yol açıqdır!",
     body: "Hekayənin ardınca meşəyə get, ya da arenada canavar dəstələrinə qarşı bacarığını yoxla.",
     go: 'Koliseyə',
-    woods: 'Pıçıldayan Meşəyə'
+    woods: 'Pıçıldayan Meşəyə', why: 'Mara yəqin ki, indi məni Pıçıldayan Meşəyə göndərəcək.', mara: 'Sunforda, Maranın yanına qayıt'
   },
 
   goal: {
@@ -3261,6 +3269,7 @@ export default {
       name: 'Paslı Qısa Qılınc'
     },
     hedgeMagesHat: { name: "Çəpər Sehrbazının Papağı" },
+    denMothersRing: { name: "Yuva anasının üzüyü" },
     sunfordBlade: {
       name: "Sanford qılıncı"
     },
@@ -4226,6 +4235,7 @@ export default {
     }
   },
   quest: {
+    'banditChief': { 'title': "Quldurbaşının təklifi", 'free': { 'label': "Müəllimləri azad et." }, 'deal': { 'label': "Onları 750 qızıla Sindikata sat." } },
     final: 'Bu seçim həmişəlikdir.',
     needsRep: '{faction} nüfuzu {n}',
     gold: '+{n} qızıl',
@@ -4808,6 +4818,7 @@ export default {
       }
     },
     smalltalkSunford: {
+      'heroSold': { '1': "Düzənlik yolu yenə açıqdır. Deyirlər, kimsə quldurlara pul verib.", '2': "Bəs kimin üçün açıqdır?" },
       weather: {
         '1': 'Bu gecə yağış var. Dizim bütün gün ağrıyır.',
         '2': 'Dizin keçən həftə də eyni şeyi demişdi.',
@@ -5194,6 +5205,7 @@ export default {
       }
     },
     elderMara: {
+      'helloSold': { '1': "Deməli, düzənlik yolu yenə açıqdır. Deyirlər, bu sənin işindir.", '2': "Amma müəllimlərimiz evə qayıtmır. Səbəbini bilmək istərdim." },
       hello: {
         '1': 'Deməli, yoldan gələn sənsən. Gəl, sənə bir baxım.',
         '2': 'Mən Maraym. Bu şəhərə... ah, qırx ildir baxıram.'
@@ -6244,6 +6256,11 @@ export default {
       }
     },
     quest: {
+      'banditChief': {
+        'ask': { '1': "Dayan! O qəfəsi hələ açma. Razılaşa bilərik.", '2': "O dördü Sindikat üçün hansısa kənddən daha dəyərlidir.", '3': "Adamlarım onları aparsın, 750 qızıl sənindir. Heç kimin bilməsinə ehtiyac yoxdur." },
+        'free': { 'say': "Qızılın səndə qalsın. Açarı ver.", '1': "Yaxşı! Al. Amma sənin üzünü unutmayacağam." },
+        'deal': { 'say': "Razılaşdıq. Aparın onları.", '1': "Başçının adamları qəfəsi aparır, Sindikatın qızılı isə əldən-ələ keçir.", '2': "Xoş oldu. Sindikat adını yadda saxlayacaq." }
+      },
       seal: {
         ask: { '1': "Qədim Əjdaha öldü və yarıq qarşında açıqdır.", '2': "Onu indi əbədi möhürləyə bilərsən. Heyvanlar yenidən yuxuya gedər.", '3': "Ya da aralı saxlaya bilərsən ki, ən cəsurlar oradan gələnlə özünü sınasın." },
         seal: { say: "Möhürlə onu. Əbədi.", '1': "Yarıq sağalan yara kimi bağlanır və göy susur." },
@@ -6385,10 +6402,11 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Quldurlar… şimala…" } },
       woodsTrader: { hopOn: { 1: "Quldurlar, min!" }, thanks: { 1: "Həyatımı, arabamı və qatırımı xilas etdin! Al, üstümdə olan hamısı budur." } },
-      hero: { follow: { 1: "İntiqam istəyirsinizsə, arxamca gəlin!" }, bags: { 1: "Çantalarıma baxmalıyam. Bəlkə geyinmək üçün daha yaxşı bir şey var." }, cage: { 1: 'Kimsə kömək üçün qışqırır?' }, dog: { 1: "Sən haradan gəlmisən?" }, herb: { 1: "Bundan iksir hazırlaya bilərəm, bir müəllim tapsam!" }, hunt: { 1: 'O vəhşini başqa biri də ovlayır.' }, levelUp: { 1: 'Güclənmişəm!' }, king: { 1: "Goblin Kralı burada hardasa gizlənməlidir!" }, gnomes: { 1: "Zəncirli gnomlar? Bəlkə onlardan bəzilərini azad edə bilərəm." }, introLeave: { 1: "Məni rahat burax!" }, introHit: { 1: "Aaargh!" } },
+      'trainerBlood': { 'offer': { '1': "Sindikat təşəkkür edir. Və məni göndərir. İlk dərsim sənindir, pulsuz." } },
+      hero: { follow: { 1: "İntiqam istəyirsinizsə, arxamca gəlin!" }, bags: { 1: "Çantalarıma baxmalıyam. Bəlkə geyinmək üçün daha yaxşı bir şey var." }, cage: { 1: 'Kimsə kömək üçün qışqırır?' }, dog: { 1: "Sən haradan gəlmisən?" }, herb: { 1: "Bundan iksir hazırlaya bilərəm, bir müəllim tapsam!" }, hunt: { 1: 'O vəhşini başqa biri də ovlayır.' }, levelUp: { 1: 'Güclənmişəm!' }, king: { 1: "Goblin Kralı burada hardasa gizlənməlidir!" }, gnomes: { 1: "Zəncirli gnomlar? Bəlkə onlardan bəzilərini azad edə bilərəm." }, introLeave: { 1: "Məni rahat burax!" }, introHit: { 1: "Aaargh!" }, hurt: { 1: "Ay!", 2: "Uf!", 3: "Ağh!" }, hurtHard: { 1: "Aaargh!", 2: "Gaaah!", 3: "Uaaah!" }, introPrelude: { 1: "İlk tapşırığımda sadəcə bir təzə əsgər idim, donmuş tarlaları tək keçirdim… birdən göydən nəhəng bir şey üstümə şığıdı." } },
       trainerPyro: { help: { 1: 'Kömək, kimsə!' }, clean: { 1: "Cızıq belə yoxdur! Öyünən." }, tally: { 1: "Sayma cizgiləri. Karvanları sayırmışlar." }, crown: { 1: "Tac! Deməli, quldurlar Qoblin Kralına tabedir." } },
       sbMasterIronmonk: { help: { 1: 'Canavarlar! Kömək!' }, cart: { 1: "Bərk yapış!" }, hoard: { 1: "Oğurladıqları hər şey bura, aşağı düşür." } },
-      sbMasterAether: { fight: { 1: 'Mənimlə döyüş, Kabus!' } },
+      sbMasterAether: { fight: { 1: 'Mənimlə döyüş, Ximera!' } },
       sbMasterBeastcaller: { introHelp: { 1: "Narahat olma, kəndli, mən bu canavarı məğlub edəcəyəm!" }, introSure: { 1: "Arxayın ol!" }, help: { 1: 'Bizi qaçırdılar!' }, hit: { 1: "Ay! Çəlləklərə diqqət!" }, trapdoor: { 1: "Arabanın altında gizli qapı. Deməli, bizi belə tutublar." } },
       sphinx: {
         intro: { '1': "Cavab ver mənə, balaca, yoxsa qumum səni basdıracaq." },
@@ -6464,7 +6482,7 @@ export default {
         },
         road: { '1': 'Bizi tapdın! İblislər bizi Sanford yolunda tutdular. Qala Keçidinə gedirik: bizi qalada axtar.' },
         next: { '1': 'Sunforddakı Mara bizi xilas etdiyinə görə səni mükafatlandıracaq. Qoblin Kralı da dayandırılmalıdır. Seçim səninkidir.' },
-        wanted: { 1: "Bax, Goblin Kralının başına mükafat qoyulub! Onu yıxan xəzinəsini götürür." }, under: { 1: "Fənərdarsız çıxa bilmərik. Gəl!" }, fear: { 1: "Bunu cızıb pozublar. Nə olursa olsun, ondan qorxurlar." }, won: { 1: "Sanford düz üstümüzdədir. Afərin, qəhrəman!" },
+        wanted: { 1: "Bax, Goblin Kralının başına mükafat qoyulub! Onu yıxan xəzinəsini götürür." }, under: { 1: "Yer çöküb! Deyəsən, buradan birtəhər çıxış yolu tapmalıyıq. Getdik!" }, barrel: { 1: "Qabaqda çəllək!" }, fear: { 1: "Bunu cızıb pozublar. Nə olursa olsun, ondan qorxurlar." }, won: { 1: "Sanford düz üstümüzdədir. Afərin, qəhrəman!" },
         learn: { 1: "Haydı, pulsuz bacarığını istənilən birimizdən öyrən. Sonra yola davam edə bilərik." }, leave: { 1: "Gəl bu yeri tərk edək!" }
       },
       sfShadow: {
@@ -7496,6 +7514,7 @@ export default {
       }
     },
     sbMasterBeastcaller: {
+      'sold': { '1': "Sən. Sənin ucbatından bir həftə Sindikatın arabasında qaldım.", '2': "Dərslərimi istəyirsən? Əvvəlcə onlara layiq ol. Sənə etibar etmirəm." },
       hello: {
         '1': 'Ayağının altına bax. O, Böyürtkəndir. Buraya səndən əvvəl gəlib.',
         '2': 'Rowan Thistlefoot. Heyvanları sevirəm. İnsanlar barədə hələ qərar verməmişəm.'
@@ -7733,6 +7752,9 @@ export default {
     shieldBrute: "Qalxanlı Cəllad",
     boreMole: "Qazıcı Köstəbək",
     cragMole: "Qaya köstəbəyi",
+    strayRat: "Avara siçovul",
+    denBear: "Ana ayı",
+    bearCub: "Ayı balası",
     mimic: "Mimik",
     bandit: 'Quldur',
     banditArcher: 'Oxatan Quldur',

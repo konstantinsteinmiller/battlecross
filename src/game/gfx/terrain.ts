@@ -171,21 +171,166 @@ const wheatClump = () => ({
 })
 const shroom = (hex: string) => () => ({ lit: [P(rcyl(0.035, 0.16, 0.012, 6, 1), '#e8e2d0', [0, 0.08, 0])], glow: [P(dome(0.12, 1.5, 8, 4), hex, [0, 0.14, 0])] })
 
+// ── More of each (a playtester, 2026-12-14: "the environment looks like a build-up of 3-4 assets"; a place's edge is 10 to 15
+// shapes now). Every piece is a round body sunk into its neighbour or standing clear of it: no two faces in one plane. ──
+const MOSS = '#5d8f4a'
+const MOSS2 = '#7fae5a'
+/** A boulder with moss grown over its crown and its small stone: low green caps, well proud of the rock under them. */
+const mossBoulder = (hex: string, hex2: string, moss = MOSS, moss2 = MOSS2) => () => ({
+  lit: [
+    P(rock(0.62, 3), hex, [0, 0.4, 0]), P(rock(0.36, 9), hex2, [0.46, 0.24, 0.2]),
+    P(ell(0.5, 0.24, 0.46, 9, 5), moss, [-0.03, 0.78, 0.02]), P(ell(0.26, 0.13, 0.22, 8, 4), moss2, [-0.22, 0.9, 0.14]),
+    P(ell(0.27, 0.14, 0.25, 8, 4), moss, [0.47, 0.47, 0.2])
+  ]
+})
+/** A slab: a wide flat stone tipped up on a smaller one, a third at its foot. */
+const slab = (hex: string, hex2: string) => () => ({
+  lit: [
+    P(rock(0.7, 11), hex, [0, 0.42, 0], [0.32, 0.4, 0.12], [1.15, 0.5, 0.9]),
+    P(rock(0.38, 6), hex2, [-0.36, 0.2, -0.3]), P(rock(0.24, 15), hex2, [0.52, 0.13, 0.36])
+  ]
+})
+/** Rubble: four stones of three sizes heaped together, the top one a different tone. */
+const rubble = (hex: string, hex2: string) => () => ({
+  lit: [
+    P(rock(0.44, 2), hex, [-0.26, 0.28, 0.1]), P(rock(0.4, 8), hex2, [0.3, 0.24, -0.16]), P(rock(0.3, 12), hex, [0.12, 0.2, 0.42]),
+    P(rock(0.28, 19), hex2, [0.02, 0.62, 0.02])
+  ]
+})
+/** Two stalagmites grown together, a third leaning out of their foot. */
+const twinSpire = (hex: string, hex2: string) => () => ({
+  lit: [
+    P(rcone(0.42, 0.05, 2.5, 0.04, 8), hex, [-0.14, 1.25, 0.04], [0, 0, 0.05]), P(rcone(0.36, 0.05, 1.7, 0.04, 8), hex2, [0.3, 0.85, -0.1], [0, 0, -0.12]),
+    P(rcone(0.22, 0.03, 0.9, 0.03, 7), hex, [-0.42, 0.42, 0.3], [0.2, 0, 0.3]), P(rock(0.34, 4), hex2, [0.1, 0.16, 0.36])
+  ]
+})
+/** A stalagmite broken off: its stump, and the fallen top lying beside it. */
+const spireStump = (hex: string, hex2: string) => () => ({
+  lit: [
+    P(rcone(0.52, 0.3, 0.8, 0.07, 8), hex, [0, 0.4, 0]), P(rock(0.3, 14), hex2, [0.02, 0.84, -0.02], undefined, [1, 0.55, 1]),
+    P(rcone(0.26, 0.04, 1.2, 0.03, 7), hex2, [0.62, 0.2, 0.3], [0, 0.6, 1.42]), P(rock(0.22, 7), hex, [-0.44, 0.13, 0.34])
+  ]
+})
+/** A mushroom's cap that glows or not, like `mushroom`. */
+const capped = (lit: BufferGeometry[], caps: BufferGeometry[], glows: boolean): { lit: BufferGeometry[]; glow?: BufferGeometry[] } => (glows ? { lit, glow: caps } : { lit: [...lit, ...caps] })
+/** A tall thin one: a long bent stem, a small bell of a cap, a young one at its foot. */
+const tallShroom = (stem: string, capHex: string, glows: boolean) => () => capped(
+  [P(rcyl(0.07, 0.95, 0.03, 7, 2), stem, [0.03, 0.47, 0], [0, 0, -0.07]), P(rcyl(0.045, 0.34, 0.02, 6, 1), stem, [-0.3, 0.17, 0.16])],
+  [P(dome(0.27, 1.25, 9, 5), capHex, [0.07, 0.88, 0], undefined, [1, 1.5, 1]), P(dome(0.15, 1.3, 8, 4), capHex, [-0.3, 0.31, 0.16], undefined, [1, 1.35, 1])],
+  glows
+)
+/** A cluster: three of three heights in two colours, grown from one spot. */
+const shroomCluster = (stem: string, capHex: string, cap2: string, glows: boolean) => () => capped(
+  [
+    P(rcyl(0.1, 0.62, 0.035, 8, 2), stem, [0, 0.31, 0]), P(rcyl(0.075, 0.4, 0.03, 7, 2), stem, [0.36, 0.2, 0.14], [0, 0, -0.16]),
+    P(rcyl(0.06, 0.26, 0.02, 6, 1), stem, [-0.3, 0.13, -0.2], [0, 0, 0.2])
+  ],
+  [P(dome(0.38, 1.5, 10, 5), capHex, [0, 0.56, 0]), P(dome(0.26, 1.5, 9, 4), cap2, [0.4, 0.36, 0.14]), P(dome(0.19, 1.5, 8, 4), capHex, [-0.34, 0.24, -0.2])],
+  glows
+)
+/** A wide flat one: a short thick stem under a broad shallow plate of a cap, spots on it. */
+const plateShroom = (stem: string, capHex: string, spot: string, glows: boolean) => () => capped(
+  [P(rcyl(0.14, 0.34, 0.05, 8, 2), stem, [0, 0.17, 0])],
+  [
+    P(dome(0.6, 1.5, 12, 5), capHex, [0, 0.3, 0], undefined, [1, 0.5, 1]),
+    P(sph(0.09, 6, 4), spot, [0.22, 0.53, 0.1]), P(sph(0.07, 6, 4), spot, [-0.2, 0.54, -0.14]), P(sph(0.06, 6, 4), spot, [-0.04, 0.58, 0.24])
+  ],
+  glows
+)
+/** Shelf fungus: a rock with three brackets grown out of its side, one over the other. */
+const shelfShroom = (hex: string, capHex: string, cap2: string, glows: boolean) => () => capped(
+  [P(rock(0.6, 16), hex, [0, 0.46, 0], undefined, [0.9, 1.25, 0.9])],
+  [
+    P(ell(0.3, 0.06, 0.22, 9, 4), capHex, [0.44, 0.34, 0.2], [0, 0.4, -0.12]), P(ell(0.26, 0.055, 0.2, 9, 4), cap2, [0.46, 0.62, 0.06], [0, 0.1, -0.1]),
+    P(ell(0.2, 0.05, 0.16, 8, 4), capHex, [0.34, 0.88, 0.2], [0, 0.5, -0.08])
+  ],
+  glows
+)
+/** Decor: three small ones together, and a patch of moss with a stone in it. */
+const shroomTrio = (hex: string, hex2: string) => () => ({
+  lit: [P(rcyl(0.03, 0.2, 0.01, 6, 1), '#e8e2d0', [0, 0.1, 0]), P(rcyl(0.026, 0.13, 0.01, 6, 1), '#e8e2d0', [0.16, 0.065, 0.07]), P(rcyl(0.024, 0.1, 0.01, 6, 1), '#e8e2d0', [-0.12, 0.05, 0.12])],
+  glow: [P(dome(0.11, 1.5, 8, 4), hex, [0, 0.18, 0]), P(dome(0.085, 1.5, 7, 4), hex2, [0.16, 0.115, 0.07]), P(dome(0.07, 1.5, 7, 4), hex, [-0.12, 0.09, 0.12])]
+})
+const mossPatch = (moss = MOSS, moss2 = MOSS2, stone = '#857468') => () => ({
+  lit: [P(ell(0.34, 0.05, 0.26, 9, 4), moss, [0, 0.03, 0]), P(ell(0.18, 0.05, 0.16, 8, 4), moss2, [0.24, 0.035, 0.16]), P(rock(0.1, 23, 7, 5), stone, [-0.16, 0.06, -0.1])]
+})
+/** Decor: a finger of stone no higher than a shin. */
+const nub = (hex: string) => () => ({ lit: [P(rcone(0.11, 0.02, 0.36, 0.02, 6), hex, [0, 0.18, 0]), P(rcone(0.07, 0.015, 0.2, 0.015, 6), hex, [0.14, 0.1, 0.06], [0, 0, -0.3])] })
+/** A broad old tree: a thick trunk, a crown of five round masses. */
+const oak = (leaf: string, leaf2: string, trunk = '#6a4c32') => () => ({
+  lit: [
+    P(rcyl(0.22, 1, 0.06, 8, 2), trunk, [0, 0.5, 0]),
+    P(sph(0.8, 10, 7), leaf, [0, 1.5, 0]), P(sph(0.56, 9, 6), leaf2, [0.56, 1.42, 0.16]), P(sph(0.54, 9, 6), leaf, [-0.54, 1.36, -0.12]),
+    P(sph(0.5, 9, 6), leaf2, [0.06, 2.02, 0.1]), P(sph(0.42, 8, 6), leaf, [-0.1, 1.3, 0.56])
+  ]
+})
+/** A bush in bloom: the bush, with blossoms on it. */
+const bloomBush = (leaf: string, leaf2: string, petal: string) => () => ({
+  lit: [
+    P(sph(0.5, 9, 6), leaf, [0, 0.36, 0]), P(sph(0.36, 8, 6), leaf2, [0.3, 0.5, 0.12]), P(sph(0.32, 8, 6), leaf2, [-0.32, 0.44, -0.1]),
+    P(sph(0.09, 6, 4), petal, [0.1, 0.84, 0.16]), P(sph(0.08, 6, 4), petal, [0.5, 0.74, 0.3]), P(sph(0.08, 6, 4), petal, [-0.4, 0.7, 0.14]), P(sph(0.07, 6, 4), petal, [-0.12, 0.6, 0.44])
+  ]
+})
+/** A fallen trunk with moss along its back, a mushroom or two on it, and its stump. */
+const fallenLog = (trunk: string, capHex: string, moss = MOSS) => () => ({
+  lit: [
+    P(rcyl(0.22, 1.5, 0.05, 9, 2), trunk, [0.1, 0.24, 0], [0, 0.3, Math.PI / 2]),
+    P(ell(0.4, 0.09, 0.2, 8, 4), moss, [0.05, 0.44, 0.02], [0, 0.3, 0]),
+    P(rcyl(0.26, 0.34, 0.06, 9, 2), trunk, [-0.86, 0.17, 0.5]),
+    P(rcyl(0.035, 0.16, 0.012, 6, 1), '#e8e2d0', [0.52, 0.5, -0.14]), P(dome(0.11, 1.5, 8, 4), capHex, [0.52, 0.56, -0.14])
+  ]
+})
+/** A fern: a rosette of arched fronds. */
+const fern = (leaf: string, leaf2: string) => () => ({
+  lit: [0, 1, 2, 3, 4].map(k => P(ell(0.07, 0.03, 0.4, 5, 4), k % 2 ? leaf2 : leaf, [Math.sin(k * 1.257) * 0.3, 0.26 + (k % 2) * 0.03, Math.cos(k * 1.257) * 0.3], [-0.55, k * 1.257, 0]))
+})
+
 export const THEMES: Readonly<Record<ThemeId, Theme>> = {
   plains: {
     ground: ['#7fc65a', '#6ab04a'], trail: '#c9b07a', rim: '#3f7a3a', sky: '#8fd0ff', ambient: '#ffffff', shadow: '#d6ccff', mote: '#fff6b8',
-    border: [{ kind: 'tree', build: tree('#4fa84a', '#7fd060'), w: 5, s: [0.9, 1.4] }, { kind: 'bush', build: bush('#58b04a', '#8fd864'), w: 3, s: [0.9, 1.5] }, { kind: 'boulder', build: boulder('#9aa4a8', '#b8c0c4'), w: 1, s: [0.8, 1.3] }],
-    decor: [{ kind: 'tuft', build: tuft('#5fae4a'), w: 6, s: [0.8, 1.4] }, { kind: 'flower', build: flower('#ffd84a'), w: 2, s: [0.8, 1.2] }, { kind: 'flower', build: flower('#ff8ab0'), w: 2, s: [0.8, 1.2] }, { kind: 'pebble', build: pebble('#b8c0c4'), w: 1, s: [0.7, 1.3] }]
+    border: [
+      { kind: 'tree', build: tree('#4fa84a', '#7fd060'), w: 4, s: [0.9, 1.4] }, { kind: 'bush', build: bush('#58b04a', '#8fd864'), w: 2, s: [0.9, 1.5] }, { kind: 'boulder', build: boulder('#9aa4a8', '#b8c0c4'), w: 1, s: [0.8, 1.3] },
+      { kind: 'tree', build: oak('#479a44', '#6cc257'), w: 2, s: [0.95, 1.35] }, { kind: 'tree', build: tree('#6fb84a', '#a4dc6a', '#8a6a44'), w: 1.5, s: [0.8, 1.15] },
+      { kind: 'bush', build: bloomBush('#58b04a', '#8fd864', '#fff0f6'), w: 1, s: [0.9, 1.4] }, { kind: 'bush', build: bloomBush('#4fa84a', '#7fd060', '#ffd84a'), w: 0.7, s: [0.9, 1.3] },
+      { kind: 'boulder', build: mossBoulder('#9aa4a8', '#b8c0c4'), w: 1, s: [0.8, 1.35] }, { kind: 'boulder', build: rubble('#9aa4a8', '#b8c0c4'), w: 0.6, s: [0.8, 1.2] },
+      { kind: 'boulder', build: fallenLog('#7a5a3a', '#e0484a'), w: 0.7, s: [0.9, 1.25] }
+    ],
+    decor: [
+      { kind: 'tuft', build: tuft('#5fae4a'), w: 6, s: [0.8, 1.4] }, { kind: 'flower', build: flower('#ffd84a'), w: 2, s: [0.8, 1.2] }, { kind: 'flower', build: flower('#ff8ab0'), w: 2, s: [0.8, 1.2] }, { kind: 'pebble', build: pebble('#b8c0c4'), w: 1, s: [0.7, 1.3] },
+      { kind: 'flower', build: flower('#f4f8ff'), w: 1, s: [0.8, 1.15] }, { kind: 'flower', build: flower('#8ab8ff'), w: 1, s: [0.8, 1.15] }, { kind: 'tuft', build: fern('#4fa84a', '#7fd060'), w: 1, s: [0.8, 1.2] },
+      { kind: 'tuft', build: mossPatch(MOSS, MOSS2, '#b8c0c4'), w: 0.8, s: [0.9, 1.4] }
+    ]
   },
   cave: {
     ground: ['#7a6a5a', '#6a5a4c'], trail: '#9a8a74', rim: '#3a3038', sky: '#1c1826', ambient: '#e8dcd0', shadow: '#b8a8e8', mote: '#7dffd0',
-    border: [{ kind: 'spire', build: spire('#6a5c54', '#857468'), w: 4, s: [0.9, 1.5] }, { kind: 'boulder', build: boulder('#6a5c54', '#857468'), w: 4, s: [1, 1.6] }, { kind: 'mushroom', build: mushroom('#e8e2d0', '#5fffd0', true), w: 2, s: [0.9, 1.6] }],
-    decor: [{ kind: 'pebble', build: pebble('#857468'), w: 4, s: [0.8, 1.6] }, { kind: 'shroom', build: shroom('#5fffd0'), w: 3, s: [0.8, 1.4] }, { kind: 'bones', build: bones, w: 1, s: [0.9, 1.2] }]
+    border: [
+      { kind: 'spire', build: spire('#6a5c54', '#857468'), w: 2.4, s: [0.9, 1.5] }, { kind: 'boulder', build: boulder('#6a5c54', '#857468'), w: 1.8, s: [1, 1.6] }, { kind: 'mushroom', build: mushroom('#e8e2d0', '#5fffd0', true), w: 0.8, s: [0.9, 1.6] },
+      { kind: 'spire', build: twinSpire('#64564e', '#7e6e62'), w: 1.4, s: [0.85, 1.3] }, { kind: 'spire', build: spireStump('#6f6058', '#8a796c'), w: 1.1, s: [0.9, 1.4] },
+      { kind: 'boulder', build: mossBoulder('#6a5c54', '#857468', '#4f7d52', '#6a9a62'), w: 1.5, s: [1, 1.6] }, { kind: 'boulder', build: slab('#72645a', '#8c7c6e'), w: 1.1, s: [0.95, 1.5] },
+      { kind: 'boulder', build: rubble('#64564e', '#857468'), w: 1.1, s: [0.95, 1.45] },
+      { kind: 'mushroom', build: tallShroom('#e8e2d0', '#b98cff', true), w: 0.6, s: [0.95, 1.6] }, { kind: 'mushroom', build: shroomCluster('#e8e2d0', '#ffc24a', '#5fffd0', true), w: 0.6, s: [0.9, 1.5] },
+      { kind: 'mushroom', build: plateShroom('#d8cfe4', '#ff8ad0', '#fff0fa', true), w: 0.5, s: [0.9, 1.4] }, { kind: 'mushroom', build: shelfShroom('#6a5c54', '#6ab8ff', '#b98cff', true), w: 0.6, s: [0.95, 1.5] }
+    ],
+    decor: [
+      { kind: 'pebble', build: pebble('#857468'), w: 3, s: [0.8, 1.6] }, { kind: 'shroom', build: shroom('#5fffd0'), w: 1.6, s: [0.8, 1.4] }, { kind: 'bones', build: bones, w: 1, s: [0.9, 1.2] },
+      { kind: 'shroom', build: shroom('#b98cff'), w: 0.9, s: [0.8, 1.4] }, { kind: 'shroom', build: shroomTrio('#ffc24a', '#5fffd0'), w: 0.9, s: [0.9, 1.4] }, { kind: 'shroom', build: shroomTrio('#ff8ad0', '#b98cff'), w: 0.6, s: [0.9, 1.3] },
+      { kind: 'tuft', build: mossPatch('#4f7d52', '#6a9a62'), w: 1.2, s: [0.9, 1.6] }, { kind: 'pebble', build: nub('#857468'), w: 1.2, s: [0.9, 1.5] }
+    ]
   },
   forest: {
     ground: ['#4f9a4a', '#3f8440'], trail: '#8a7a54', rim: '#234a2c', sky: '#2f5a4a', ambient: '#e4f4dc', shadow: '#b8c8ff', mote: '#c8ff9a',
-    border: [{ kind: 'pine', build: pine('#2f7a44', '#4fa85a'), w: 5, s: [1, 1.6] }, { kind: 'tree', build: tree('#3f8f44', '#5fb85a', '#5a4430'), w: 3, s: [1.1, 1.7] }, { kind: 'mushroom', build: mushroom('#e8e2d0', '#e0484a', false), w: 1, s: [0.9, 1.4] }],
-    decor: [{ kind: 'tuft', build: tuft('#3f8f44'), w: 5, s: [0.9, 1.5] }, { kind: 'shroom', build: shroom('#ffd24a'), w: 2, s: [0.8, 1.3] }, { kind: 'flower', build: flower('#c8a8ff'), w: 2, s: [0.8, 1.2] }]
+    border: [
+      { kind: 'pine', build: pine('#2f7a44', '#4fa85a'), w: 4, s: [1, 1.6] }, { kind: 'tree', build: tree('#3f8f44', '#5fb85a', '#5a4430'), w: 2.2, s: [1.1, 1.7] }, { kind: 'mushroom', build: mushroom('#e8e2d0', '#e0484a', false), w: 0.6, s: [0.9, 1.4] },
+      { kind: 'pine', build: pine('#27683c', '#3f9450', '#5a3e2c'), w: 1.6, s: [1.25, 1.9] }, { kind: 'tree', build: oak('#37803e', '#56a852', '#523c28'), w: 1.4, s: [1, 1.5] },
+      { kind: 'boulder', build: mossBoulder('#7a8a80', '#96a69a', '#4a8246', '#69a85c'), w: 1, s: [0.9, 1.4] }, { kind: 'boulder', build: fallenLog('#5a4430', '#ffd24a', '#4a8246'), w: 0.9, s: [0.95, 1.35] },
+      { kind: 'mushroom', build: shroomCluster('#e8e2d0', '#e0484a', '#f0a03a', false), w: 0.5, s: [0.9, 1.4] }, { kind: 'mushroom', build: plateShroom('#e8e2d0', '#b86a3a', '#f4e6c8', false), w: 0.4, s: [0.9, 1.3] },
+      { kind: 'mushroom', build: tallShroom('#e8e2d0', '#8a5ad0', false), w: 0.4, s: [0.9, 1.4] }
+    ],
+    decor: [
+      { kind: 'tuft', build: tuft('#3f8f44'), w: 5, s: [0.9, 1.5] }, { kind: 'shroom', build: shroom('#ffd24a'), w: 1.4, s: [0.8, 1.3] }, { kind: 'flower', build: flower('#c8a8ff'), w: 2, s: [0.8, 1.2] },
+      { kind: 'tuft', build: fern('#3f8f44', '#5fb85a'), w: 2, s: [0.9, 1.5] }, { kind: 'shroom', build: shroomTrio('#ff6a5a', '#ffd24a'), w: 0.9, s: [0.9, 1.4] }, { kind: 'tuft', build: mossPatch('#4a8246', '#69a85c', '#96a69a'), w: 1, s: [0.9, 1.5] },
+      { kind: 'flower', build: flower('#fff0f6'), w: 0.8, s: [0.8, 1.15] }
+    ]
   },
   farm: {
     ground: ['#b8c85a', '#a4b44a'], trail: '#c9a86a', rim: '#6a7a34', sky: '#ffd8a0', ambient: '#fff0d8', shadow: '#d0c0f0', mote: '#fff0a0',
@@ -333,9 +478,21 @@ const caveGlow = (stone: string, glowHex: string) => () => ({
  * nothing low grows.
  */
 const LOW_PROPS: Readonly<Record<ThemeId, PropShape[]>> = {
-  plains: [{ kind: 'bush', build: bush('#58b04a', '#8fd864'), w: 4, s: [0.7, 1.15] }, { kind: 'boulder', build: boulder('#9aa4a8', '#b8c0c4'), w: 2, s: [0.6, 1] }],
-  cave: [{ kind: 'boulder', build: boulder('#6a5c54', '#857468'), w: 4, s: [0.7, 1.15] }, { kind: 'mushroom', build: mushroom('#e8e2d0', '#5fffd0', true), w: 1, s: [0.6, 0.9] }],
-  forest: [{ kind: 'bush', build: bush('#3f8f44', '#5fb85a'), w: 5, s: [0.7, 1.2] }, { kind: 'mushroom', build: mushroom('#e8e2d0', '#e0484a', false), w: 1, s: [0.6, 1] }, { kind: 'boulder', build: boulder('#7a8a80', '#96a69a'), w: 2, s: [0.6, 1] }],
+  plains: [
+    { kind: 'bush', build: bush('#58b04a', '#8fd864'), w: 3, s: [0.7, 1.15] }, { kind: 'boulder', build: boulder('#9aa4a8', '#b8c0c4'), w: 1.4, s: [0.6, 1] },
+    { kind: 'bush', build: bloomBush('#58b04a', '#8fd864', '#fff0f6'), w: 1.2, s: [0.7, 1.1] }, { kind: 'boulder', build: mossBoulder('#9aa4a8', '#b8c0c4'), w: 1, s: [0.6, 1] }, { kind: 'boulder', build: rubble('#9aa4a8', '#b8c0c4'), w: 0.6, s: [0.6, 0.95] }
+  ],
+  cave: [
+    { kind: 'boulder', build: boulder('#6a5c54', '#857468'), w: 2.2, s: [0.7, 1.15] }, { kind: 'mushroom', build: mushroom('#e8e2d0', '#5fffd0', true), w: 0.6, s: [0.6, 0.9] },
+    { kind: 'boulder', build: mossBoulder('#6a5c54', '#857468', '#4f7d52', '#6a9a62'), w: 1.4, s: [0.7, 1.15] }, { kind: 'boulder', build: rubble('#64564e', '#857468'), w: 1.2, s: [0.7, 1.1] },
+    { kind: 'spire', build: spireStump('#6f6058', '#8a796c'), w: 0.9, s: [0.7, 1] }, { kind: 'mushroom', build: shroomCluster('#e8e2d0', '#ffc24a', '#5fffd0', true), w: 0.5, s: [0.6, 0.9] },
+    { kind: 'mushroom', build: plateShroom('#d8cfe4', '#ff8ad0', '#fff0fa', true), w: 0.4, s: [0.6, 0.9] }
+  ],
+  forest: [
+    { kind: 'bush', build: bush('#3f8f44', '#5fb85a'), w: 4, s: [0.7, 1.2] }, { kind: 'mushroom', build: mushroom('#e8e2d0', '#e0484a', false), w: 0.7, s: [0.6, 1] }, { kind: 'boulder', build: boulder('#7a8a80', '#96a69a'), w: 1.4, s: [0.6, 1] },
+    { kind: 'boulder', build: mossBoulder('#7a8a80', '#96a69a', '#4a8246', '#69a85c'), w: 1.2, s: [0.6, 1] }, { kind: 'boulder', build: fallenLog('#5a4430', '#ffd24a', '#4a8246'), w: 0.9, s: [0.7, 1] },
+    { kind: 'mushroom', build: shroomCluster('#e8e2d0', '#e0484a', '#f0a03a', false), w: 0.5, s: [0.6, 0.95] }
+  ],
   farm: [{ kind: 'bush', build: bush('#8ab04a', '#b0d060'), w: 4, s: [0.7, 1.15] }, { kind: 'boulder', build: boulder('#c8b89a', '#dccdb0'), w: 2, s: [0.6, 1] }],
   ash: [{ kind: 'boulder', build: boulder('#3a2e30', '#56444a'), w: 4, s: [0.7, 1.2] }, { kind: 'emberRock', build: ember('#ff8a3a'), w: 1, s: [1.4, 2.2] }],
   mine: [{ kind: 'boulder', build: boulder('#565060', '#6e6878'), w: 4, s: [0.7, 1.2] }, { kind: 'emberRock', build: ember('#5fd8ff'), w: 1, s: [1.4, 2.2] }],

@@ -946,10 +946,10 @@ export const LINE_DELIVERY: Readonly<Record<string, { direction: string; situati
   },
   // The cameo on the plains (#210): the aether master, out hunting, squares up to the chimera he has chased for years.
   'dlg.bark.sbMasterAether.fight.1': {
-    direction: 'Shouted across a field, bitter and hard. "Fight me", then the shortest breath, then "Nightmare!" spat out as a name, with loathing and disgust. Not playful, not theatrical: a man who has hunted this beast for years.',
-    situation: 'Professor Quint Sprocket, out hunting on the plains, lands in front of the chimera he has chased for years and shouts at it; Nightmare is his name for the beast.',
+    direction: 'Shouted across a field, bitter and hard. "Fight me", then the shortest breath, then "Chimera!" spat out like a curse, with loathing and disgust. Not playful, not theatrical: a man who has hunted this beast for years.',
+    situation: 'Professor Quint Sprocket, out hunting on the plains, lands in front of the chimera he has chased for years and shouts at it, calling the beast by what it is.',
     tone: 'shout',
-    // The silence between "Fight me" and the name (s), measured on every take (`tools/voice/pause.mjs`): QA fails the rest.
+    // The silence between "Fight me" and "Chimera" (s), measured on every take (`tools/voice/pause.mjs`): QA fails the rest.
     pause: [0.12, 0.25]
   },
   // The bandits' chalk by the Undercroft's braziers (#254): the freed teachers read each picture as its brazier lights.
@@ -967,6 +967,17 @@ export const LINE_DELIVERY: Readonly<Record<string, { direction: string; situati
     situation: 'Master Oru, freed from the bandits, looks at a chalk drawing of wagons and coins flowing down a tunnel to a stash.',
     tone: 'calm'
   },
+  // The drop into the Undercroft: the cage's floor has given way under the hero and the four teachers.
+  'dlg.bark.trainerAegis.under.1': {
+    direction: 'Startled for the first two words, looking up at the hole they fell through; then steady and practical, a knight taking charge, and a brisk call to get going at the end.',
+    situation: 'Ser Aldric, a knight just freed from a bandit cage, has fallen with the hero and three other teachers through the ground into a dark tunnel; he gets up, looks at the hole above and tells them to move on.'
+  },
+  // On the Undercroft's train: a barrel stands on the rails in the lane it is about to take.
+  'dlg.bark.trainerAegis.barrel.1': {
+    direction: 'A sharp, loud warning shout over the rattle of a mine cart, two words barked like an order, urgent but in control; no fear in it.',
+    situation: 'Ser Aldric rides a runaway mine cart through a tunnel behind the hero and sees a barrel standing on the rails ahead; he shouts so the hero switches tracks in time.',
+    tone: 'shout'
+  },
   'dlg.bark.trainerAegis.fear.1': {
     direction: 'Low and wary, slower than his usual command voice, a veteran knight uneasy at something he cannot name.',
     situation: 'Ser Aldric looks at a chalk drawing of some clawed thing on the tunnel wall that the bandits scratched out in red.',
@@ -975,7 +986,27 @@ export const LINE_DELIVERY: Readonly<Record<string, { direction: string; situati
   'dlg.bark.trainerPyro.crown.1': {
     direction: 'A sharp gasp of realisation on "A crown!", then fast and certain: she has worked out who the bandits serve.',
     situation: 'Ember Wren looks at a chalk drawing of a crown over coins with an arrow pointing west, and understands who the bandits answer to.'
-  }
+  },
+  // #281: on black before the intro film, the hero tells how it began: the start of a story, remembered.
+  'dlg.bark.hero.introPrelude.1': {
+    direction: 'Quiet and a little rueful, remembering, as the first words of a story told to someone: steady on the walk across the fields, a short pause at the dots, then lower and tense on the thing that came out of the sky.',
+    situation: 'A black screen before the game begins: the young hero, a recruit, remembers the day a dragon came down on him as he crossed frozen fields alone.',
+    tone: 'calm',
+    max: 11
+  },
+  // #284: his cries as blows land in a fight, heard and never shown; short, and never a word said slowly.
+  ...Object.fromEntries([1, 2, 3].map(n => [`dlg.bark.hero.hurt.${n}`, {
+    direction: 'A short, sharp grunt of pain through the teeth as a blow lands, a fighter who keeps fighting: quick, close, not frightened, not drawn out.',
+    situation: 'In the middle of a fight the young hero is hit by a sword or a claw; a reflex sound, half a second long.',
+    tone: 'pained' as Tone,
+    max: 0.9
+  }])),
+  ...Object.fromEntries([1, 2, 3].map(n => [`dlg.bark.hero.hurtHard.${n}`, {
+    direction: 'A loud, raw cry of pain as a crushing blow throws the hero back, forced out of the chest, rising then cut off: hurt badly, still fighting.',
+    situation: 'A boss in a fight hits the young hero with a huge blow that takes a big part of the hero\'s health at once.',
+    tone: 'pained' as Tone,
+    max: 1.6
+  }]))
 }
 
 /** A line's tone: its own when set, else its emotion's. */

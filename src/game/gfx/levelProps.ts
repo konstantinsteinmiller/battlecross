@@ -4,6 +4,7 @@ import {
 } from 'three'
 import type { LiquidId } from '../data/zones'
 import type { ChestTier } from '../data/loot'
+import { OPEN_TIME } from '../sim/interact'
 import { sfx } from '../audio/sfx'
 import { sceneQuality } from '../engine/quality'
 import { CELL, colliderDist, createGrid, type Grid } from '../sim/grid'
@@ -26,9 +27,14 @@ import { HedgeProps } from './hedgeProp'
 import { ExitGateProp } from './exitGateProp'
 import { RoadProps } from './roadProps'
 import { SCAR_R } from '../sim/invasion'
-import { mapPieceGeometry, plantGeometry } from './plants'
+import { mapPieceGeometry, plantGeometry, skillBookGeometry } from './plants'
 import { PLANT_BY_ID, herbBeckons, isPlant, type PlantId } from '../data/plants'
-import { BECKON_MOTE_S, BECKON_RING_S, makeBeckon, showBeckon, stepBeckon, type Beckon } from './herbBeckon'
+import { BECKON_LIFT, BECKON_MOTE_S, BECKON_RING_S, BECKON_SHAFT_BACK, makeBeckon, showBeckon, stepBeckon, type Beckon } from './herbBeckon'
+
+/** The treasure map's scraps call in the gold of their seal (`makeBeckon` warms it toward sunlight). */
+const MAP_PIECE_LIGHT = '#ffc83a'
+/** The skill book's view among the herbs (no map piece is ever called this). */
+const BOOK_VIEW = '#book'
 import { ORE_LOOK, isOre } from '../data/ores'
 import { cageOf } from '../data/cages'
 import { markStill, splitByTile } from './cull'
@@ -239,8 +245,10 @@ const HERB_POP = 0.38
 const HERB_GLINT = 2.6
 /** How high a carried chest rides (its bottom over the thief's head, m). */
 const CARRY_LIFT = 0.92
-/** An opened chest's inner light holds this long, then sinks away over GLOW_FADE (s). */
-export const GLOW_HOLD = 0.9
+/** How high over a chest its reward badges stand (m). */
+export const CHEST_BADGE_Y = 1.75
+/** An opened chest's inner light holds this long (its finds come out in it), then sinks away over GLOW_FADE (s). */
+export const GLOW_HOLD = 1.9
 export const GLOW_FADE = 0.8
 
 interface ChestGeo { base: BufferGeometry; lid: BufferGeometry; glow: BufferGeometry }
@@ -1792,6 +1800,14 @@ export class LevelProps {
       id: c.id, tier: c.tier, root, lid, glow, open: open ? 1 : 0, aim: open ? 1 : 0, liftT: 0, popT: -1,
       show: 1, glint: 1 + Math.random() * 3, x: c.x, z: c.z, cage: true
     })
+    // A cage the Syndicate's wagon took (#286) is not there on a resumed level either.
+    root.visible = c.state !== 'hidden'
+  }
+
+  /** The camp's cage gone with the Syndicate's wagon (#286), behind the black card. */
+  dropCage(id: number): void {
+    const v = this.chests.find(q => q.id === id && q.cage)
+    if (v) v.root.visible = false
   }
 
   private buildHerbs(): void {
@@ -1811,7 +1827,33 @@ export class LevelProps {
       // A boss's scrap is nowhere until he lets it fall (#203).
       root.visible = !p.taken && !(p.drop !== undefined && p.drop < 0)
       this.root.add(root)
-      this.herbs.push({ id: -1 - i, kind: 'piece', piece: p.id, root, x: p.x, z: p.z, popT: -1, glint: 0.3 + i * 0.5, phase: i * 2.1 })
+      // It calls to be picked as the first level's flowers do (owner, 2026-12-15): a pool of light, a shaft, motes and a ring.
+      const beckon = makeBeckon(MAP_PIECE_LIGHT, p.x, groundAt(p.x, p.z), p.z, i * 2.1)
+      showBeckon(beckon, root.visible)
+      this.root.add(beckon.halo, beckon.shaft)
+      this.mats.push(beckon.haloMat, beckon.shaftMat)
+      this.herbs.push({ id: -1 - i, kind: 'piece', piece: p.id, root, x: p.x, z: p.z, popT: -1, glint: 0.3 + i * 0.5, phase: i * 2.1, beckon })
+    })
+    // The first level's skill book (owner, 2026-12-15): it lies and calls like a piece of the map, in the same golden light.
+    this.sim.books.forEach((bk, n) => {
+      if (bk.taken) return
+      const g = skillBookGeometry()
+      const root = new Group()
+      root.name = 'herb'
+      root.position.set(bk.x, groundAt(bk.x, bk.z), bk.z)
+      root.rotation.y = 0.5
+      root.scale.setScalar(HERB_SCALE)
+      const body = new Mesh(g.lit, celVC())
+      const line = new Mesh(g.lit, outlineMat())
+      line.renderOrder = -1
+      root.add(body, line)
+      if (g.glow) root.add(new Mesh(g.glow, glowVC()))
+      this.root.add(root)
+      const beckon = makeBeckon(MAP_PIECE_LIGHT, bk.x, groundAt(bk.x, bk.z), bk.z, 1.3)
+      showBeckon(beckon, true)
+      this.root.add(beckon.halo, beckon.shaft)
+      this.mats.push(beckon.haloMat, beckon.shaftMat)
+      this.herbs.push({ id: -100 - n, kind: 'piece', piece: BOOK_VIEW + n, root, x: bk.x, z: bk.z, popT: -1, glint: 0.8, phase: 1.3 + n, beckon })
     })
     const beckons = herbBeckons(this.sim.zone)
     for (const h of this.sim.herbs) {
@@ -2026,10 +2068,23 @@ export class LevelProps {
         break
       }
       case 'piece': this.onPiece(e); break
+      case 'book': {
+        // The skill book picked up: it hops and goes, its light with it; the card says the rest.
+        const v = this.herbs.find(x => x.piece?.startsWith(BOOK_VIEW) && Math.hypot(x.x - e.x, x.z - e.z) < 0.5)
+        if (v) v.popT = 0
+        this.vfx.ring(e.x, e.z, 0.2, 1.8, '#ffd24a', 0.55)
+        this.vfx.particles.riseRing(e.x, 0.3, e.z, '#ffd24a', 0.6, this.low ? 8 : 16)
+        sfx('uiEquip', this.pan(e.x))
+        break
+      }
       case 'pieceDrop': {
         // The boss lets the scrap fall: it arcs down from above, glints, and lands with a ring.
         const v = this.herbs.find(x => x.piece === e.id)
-        if (v) { v.x = e.x; v.z = e.z; v.dropT = 0; v.root.visible = true }
+        if (v) {
+          v.x = e.x; v.z = e.z; v.dropT = 0; v.root.visible = true
+          // Its light where it lands, lit once it is down.
+          if (v.beckon) { v.beckon.halo.position.set(e.x, v.beckon.halo.position.y, e.z); v.beckon.shaft.position.set(e.x, v.beckon.shaft.position.y, e.z - BECKON_SHAFT_BACK) }
+        }
         this.vfx.ring(e.x, e.z, 0.2, 1.2, '#ffd24a', 0.4)
         sfx('uiEquip', this.pan(e.x))
         break
@@ -2041,7 +2096,9 @@ export class LevelProps {
         this.vfx.orb(e.x, 0.9, e.z, this.heroX, 1.0, this.heroZ, 0.2, color, color, 0.45, 1.6)
         this.vfx.ring(this.heroX, this.heroZ, 0.3, 1.5, color, 0.5)
         if (what !== 'heal') {
-          pushHud({ t: 'word', x: this.heroX, y: 2.2, z: this.heroZ, key: what === 'mana' ? 'level.manaPotion' : 'level.potion', kind: what === 'mana' ? 'mana' : 'heal' })
+          // Out of a chest: on its reward badge, the flask beside the words; anywhere else the word over the hero, as before.
+          if (e.slot !== undefined) pushHud({ t: 'reward', x: e.x, y: CHEST_BADGE_Y, z: e.z, icon: what, key: what === 'mana' ? 'level.manaPotion' : 'level.potion', slot: e.slot })
+          else pushHud({ t: 'word', x: this.heroX, y: 2.2, z: this.heroZ, key: what === 'mana' ? 'level.manaPotion' : 'level.potion', kind: what === 'mana' ? 'mana' : 'heal' })
           sfx('uiEquip')
         } else sfx('heal')
         break
@@ -2201,12 +2258,16 @@ export class LevelProps {
         this.vfx.particles.riseRing(e.x, 0.2, e.z, '#ffe9a8', 0.7, this.low ? 8 : 16)
         break
       case 'opening':
+        // The lid starts to lift, and takes its time (`OPEN_TIME`): a ring of the chest's colour draws in to it, the light under
+        // the lid grows and motes rise out of the crack (`update`), until it is thrown back.
         v.aim = 0.16
         v.liftT = 0
+        this.vfx.ring(e.x, e.z, v.tier === 'wood' ? 2.2 : 2.9, 0.5, CHEST_RING[v.tier], OPEN_TIME * 0.9)
         sfx('uiOpen', p)
         break
       case 'closed':
         v.aim = 0
+        v.glow.visible = false
         break
       case 'open': {
         v.aim = 1
@@ -2314,6 +2375,7 @@ export class LevelProps {
         if (u >= 1) {
           v.dropT = -1
           this.vfx.ring(v.x, v.z, 0.2, 1.6, '#fff2a0', 0.4)
+          if (v.beckon) { v.beckon.halo.position.y = groundAt(v.x, v.z) + BECKON_LIFT; showBeckon(v.beckon, true) }
         }
         continue
       }
@@ -2438,9 +2500,21 @@ export class LevelProps {
         if (left <= 0) v.glow.visible = false
         else v.glow.scale.set(1 + Math.sin(this.time * 7) * 0.05, left, 1 + Math.sin(this.time * 7) * 0.05)
       } else if (v.aim > 0) {
-        // Something stirs inside: the lid rattles as it starts to lift.
+        // Something stirs inside: the lid rattles as it starts to lift, harder as it goes; it creeps up, the light of what is inside
+        // shows under it and grows, and motes rise out of the crack.
         v.liftT += dt
-        angle += Math.sin(v.liftT * 42) * 0.035
+        const k = Math.min(1, v.liftT / OPEN_TIME)
+        v.aim = 0.16 + k * 0.14
+        angle += Math.sin(v.liftT * 42) * (0.03 + k * 0.05)
+        squash = 1 + Math.sin(v.liftT * 21) * 0.02 * k
+        v.glow.visible = true
+        v.glow.scale.set(0.7 + k * 0.3, 0.12 + k * 0.5, 0.7 + k * 0.3)
+        v.glint -= dt
+        if (v.glint <= 0) {
+          v.glint = this.low ? 0.14 : 0.07
+          const a = Math.random() * Math.PI * 2
+          this.vfx.particles.emit({ x: v.x + Math.cos(a) * 0.34, y: 0.62, z: v.z + Math.sin(a) * 0.22, vx: Math.cos(a) * 0.3, vy: 1.1 + k * 1.6 + Math.random() * 0.6, vz: Math.sin(a) * 0.3, color: Math.random() < 0.3 ? '#ffffff' : CHEST_RING[v.tier], size: 0.16 + k * 0.1, sizeEnd: 0.02, life: 0.45 + Math.random() * 0.25 })
+        }
       } else {
         // The mimic's tell (#playtest-weakspots #7): the chest that would bite breathes, and its lid twitches open a crack, once he is near.
         const sc = this.sim.chests[v.id]

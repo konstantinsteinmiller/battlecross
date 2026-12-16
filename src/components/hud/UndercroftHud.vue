@@ -1,13 +1,11 @@
 <template lang="pug">
   div.under(aria-live="polite")
-    //- The dark corridor: only a lit radius shows, the braziers widen it. Where they fell in, daylight through the hole lights a wide
-    //- pool, and it is dark round it from the first picture on (owner, 2026-12-13: the hall no longer stands lit for the fall and
-    //- the mole and then goes dark; the pool holds both).
+    //- Dark, the whole visit: what shows is what a light reaches. His lantern's circle (the braziers he has lit widen it), a circle
+    //- round every fire that burns, and where they fell in the daylight through the hole (owner, 2026-12-13: dark from the first
+    //- picture; 2026-12-14: dark to the way out, and a lit brazier lights the ground round itself).
     div.under__sun(v-if="underHud.phase === 'corridor' && underHud.sun" :style="veilStyle" aria-hidden="true")
     div.under__veil(:class="{ 'is-on': underHud.dark }" :style="veilStyle" aria-hidden="true")
-    //- (Not in the fight: the boss's plate and chip are the goal then, and the telegraphs say the rest.)
-    //- On the cart the line sits low, under the train: the rails ahead (up the picture) stay clear (#playtest-weakspots #6).
-    div.under__goal(v-if="underHud.phase !== 'warden' && !underHud.hopStop" :key="goalKey" :class="{ 'is-low': underHud.riding }") {{ t(`under.goal.${goalKey}`, { n: Math.min(underHud.chests, STASH_CHESTS) }) }}
+    //- (What to do is on the objective badge at the top, like everywhere: `GoalTracker.vue`. Owner, 2026-12-14.)
     //- The waiting train: the Ride button shows when he stands by the front cart.
     //- The standard button: the wheel glyph, the word, and on a keyboard the key that does the same.
     div.under__ride(v-if="underHud.canRide")
@@ -31,26 +29,28 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { underActions, underHud } from '@/game/state/underHud'
 import { hud } from '@/game/state/hud'
-import { STASH_CHESTS } from '@/game/sim/undercroft'
 import { DEFAULT_BINDINGS } from '@/game/engine/keyBindings'
 import FButton from '@/components/atoms/FButton.vue'
 import KeyCap from '@/components/glyphs/KeyCap.vue'
 
-/** The Smugglers' Undercroft's overlay (#EXT-1): the dark veil, one line saying what to do, the Ride button and the lane marks. There is no skip: the fight and the loot are the point (#251). */
+/** The Smugglers' Undercroft's overlay (#EXT-1): the dark veil, the Ride button, the hop and the lane marks (what to do is on the objective badge, `GoalTracker.vue`). There is no skip: the fight and the loot are the point (#251). */
 const { t } = useI18n()
 const interactCode = DEFAULT_BINDINGS.interact[0]!
 const rollCode = DEFAULT_BINDINGS.roll[0]!
-/** The line's key: a new line is a new element, so its fade starts again. */
-/** Where the lantern's and the daylight's pools are, for the veil's mask. */
+/** Where the lantern's, the fires' and the daylight's pools are, for the veil's mask. */
 const veilStyle = computed(() => ({
   '--lit': underHud.lit,
+  '--hero-x': `${(underHud.heroX * 100).toFixed(2)}%`,
+  '--hero-y': `${(underHud.heroY * 100).toFixed(2)}%`,
+  ...Object.fromEntries(underHud.lights.flatMap((l, k) => [
+    [`--f${k}-x`, `${(l.x * 100).toFixed(2)}%`],
+    [`--f${k}-y`, `${(l.y * 100).toFixed(2)}%`],
+    [`--f${k}-r`, `${Math.round(l.r)}px`]
+  ])),
   '--sun-x': `${(underHud.sunX * 100).toFixed(2)}%`,
   '--sun-y': `${(underHud.sunY * 100).toFixed(2)}%`,
   '--sun-r': `${underHud.sun ? Math.round(underHud.sunR) : 0}px`
 }))
-// The stash says what to do there: open its chests (counted), then, plundered and its thieves beaten, on down the tunnel (it used to
-// name the place and nothing else, "The smugglers' stash.", owner 2026-12-10).
-const goalKey = computed(() => (underHud.thieves ? 'thieves' : underHud.station && !underHud.riding ? 'ride' : underHud.phase === 'stash' && underHud.chests >= STASH_CHESTS ? 'stashDone' : underHud.phase))
 </script>
 
 <style scoped lang="scss">
@@ -59,18 +59,23 @@ const goalKey = computed(() => (underHud.thieves ? 'thieves' : underHud.station 
   inset: 0;
   pointer-events: none;
 }
-/* A hole of light round the hero (the camera keeps him near the middle); the braziers grow it. A second hole is the daylight's pool
-   under the hole they fell through. The two masks intersect, so the dark is only where neither light reaches. It fades in and out. */
+/* A hole of light round the hero; the braziers he has lit grow it. More holes: the daylight's pool under the hole they fell through,
+   and one round each fire in the picture. The masks intersect, so the dark is only where no light reaches. It fades in and out.
+   The hero's circle is 30 % wider than it was (owner, 2026-12-14), now that the dark is the whole visit's. */
+@function fire($k) {
+  @return radial-gradient(circle at var(--f#{$k}-x, 50%) var(--f#{$k}-y, 50%), transparent var(--f#{$k}-r, 0px), rgba(0, 0, 0, 0.7) calc(var(--f#{$k}-r, 0px) * 1.35), rgb(0, 0, 0) calc(var(--f#{$k}-r, 0px) * 1.8));
+}
 .under__veil {
   position: absolute;
   inset: 0;
   background: rgb(2, 1, 4);
   opacity: 0;
   transition: opacity 1.4s ease;
-  $hero: radial-gradient(circle at 50% 56%, transparent calc(8% + var(--lit, 0.25) * 22%), rgba(0, 0, 0, 0.78) calc(18% + var(--lit, 0.25) * 30%), rgb(0, 0, 0) 80%);
+  $hero: radial-gradient(circle farthest-corner at var(--hero-x, 50%) var(--hero-y, 56%), transparent calc(10.4% + var(--lit, 0.25) * 28.6%), rgba(0, 0, 0, 0.78) calc(23.4% + var(--lit, 0.25) * 39%), rgb(0, 0, 0) 104%);
   $sun: radial-gradient(circle at var(--sun-x, 50%) var(--sun-y, 50%), transparent var(--sun-r, 0px), rgb(0, 0, 0) calc(var(--sun-r, 0px) * 1.9));
-  -webkit-mask-image: $hero, $sun;
-  mask-image: $hero, $sun;
+  $holes: $hero, $sun, fire(0), fire(1), fire(2), fire(3), fire(4), fire(5);
+  -webkit-mask-image: $holes;
+  mask-image: $holes;
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
   &.is-on { opacity: 0.9; }
@@ -81,25 +86,6 @@ const goalKey = computed(() => (underHud.thieves ? 'thieves' : underHud.station 
   inset: 0;
   background: radial-gradient(circle at var(--sun-x, 50%) var(--sun-y, 50%), rgba(255, 232, 170, 0.3), rgba(255, 214, 140, 0.14) var(--sun-r, 0px), transparent calc(var(--sun-r, 0px) * 1.7));
   mix-blend-mode: screen;
-}
-.under__goal {
-  animation: under-step-back 0.6s ease 2s forwards;
-  position: absolute;
-  top: 14%;
-  left: 50%;
-  transform: translateX(-50%);
-  max-width: 80%;
-  padding: 8px 18px;
-  border-radius: 14px;
-  background: rgba(30, 22, 14, 0.82);
-  color: var(--bc-stitch);
-  font-weight: 700;
-  text-align: center;
-  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.5);
-}
-/* Aboard: high, under the lane marks, never under the skill bar (#playtest-weakspots round 2 #8). */
-.under__goal.is-low {
-  top: calc(24% + 54px);
 }
 /* The hop: low on the right, where a thumb rests; at the lesson's stop, in the middle under the train, with its line above it. */
 .under__hop {
@@ -112,14 +98,15 @@ const goalKey = computed(() => (underHud.thieves ? 'thieves' : underHud.station 
   gap: 10px;
   pointer-events: auto;
 }
+/*
+ * The hop lesson's stop: the button grows where it always is, with its line over it. (It stood in the middle of the picture, on the
+ * hero's cart and the barrel he was to hop: owner, 2026-12-15, "the player doesn't see the cart and the hero anymore".)
+ */
 .under__hop.is-stop {
-  right: auto;
-  left: 50%;
-  bottom: 16%;
-  transform: translateX(-50%);
+  align-items: flex-end;
 }
 .under__hop-say {
-  max-width: min(80vw, 30rem);
+  max-width: min(36vw, 20rem);
   padding: 8px 18px;
   border-radius: 14px;
   background: rgba(30, 22, 14, 0.88);
@@ -127,6 +114,11 @@ const goalKey = computed(() => (underHud.thieves ? 'thieves' : underHud.station 
   font-weight: 800;
   text-align: center;
   box-shadow: 0 2px 0 rgba(0, 0, 0, 0.5);
+}
+@media (orientation: portrait) {
+  .under__hop-say {
+    max-width: 44vw;
+  }
 }
 .under__ride {
   position: absolute;
@@ -167,8 +159,4 @@ const goalKey = computed(() => (underHud.thieves ? 'thieves' : underHud.station 
   background: var(--bc-gold);
 }
 /* A set piece's line steps back after two seconds (#playtest-weakspots #5). */
-/* Said, then gone (#playtest-weakspots round 2 #8: at 0.4 the line stayed over the play for the whole stretch). */
-@keyframes under-step-back {
-  to { opacity: 0; visibility: hidden; }
-}
 </style>

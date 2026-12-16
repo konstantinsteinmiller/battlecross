@@ -70,6 +70,8 @@ const maxOf = (text) => Math.round((text.split(/\s+/).filter(Boolean).length / 2
  * a shipped file recorded under another hash is stale and is voiced again.
  */
 export const VOICE_LINES = MANIFEST.lines.map(l => {
+  // The girl hero's take of a line (`<id>__f`) is delivered as the line is (#281/#284: it had the emotion's plain direction).
+  const own = LINE_DELIVERY[l.id] ?? (l.variantOf ? LINE_DELIVERY[l.variantOf] : undefined)
   const line = {
     key: l.id,
     speaker: voiceOf(l),
@@ -79,12 +81,12 @@ export const VOICE_LINES = MANIFEST.lines.map(l => {
     who: l.who,
     emotion: l.emotion,
     // A line with a delivery of its own (`LINE_DELIVERY` in the cards) says how and where; the rest, their emotion's.
-    when: [LINE_DELIVERY[l.id]?.situation ?? whenOf(l)],
-    direction: [LINE_DELIVERY[l.id]?.direction ?? directionOf(l)],
-    ...(LINE_DELIVERY[l.id]?.tone ? { tone: LINE_DELIVERY[l.id].tone } : {}),
-    ...(LINE_DELIVERY[l.id]?.pause ? { pause: LINE_DELIVERY[l.id].pause } : {}),
+    when: [own?.situation ?? whenOf(l)],
+    direction: [own?.direction ?? directionOf(l)],
+    ...(own?.tone ? { tone: own.tone } : {}),
+    ...(own?.pause ? { pause: own.pause } : {}),
     // A line whose delivery takes longer than its words (gasps, a dying breath) carries its own length, in every language.
-    ...(LINE_DELIVERY[l.id]?.max ? { max: LINE_DELIVERY[l.id].max, fixedMax: true } : { max: maxOf(l.text) }),
+    ...(own?.max ? { max: own.max, fixedMax: true } : { max: maxOf(l.text) }),
     text: l.text,
     hash: textHashOf(l),
     ...(l.variantOf ? { variantOf: l.variantOf } : {})

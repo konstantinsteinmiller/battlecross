@@ -634,6 +634,10 @@ function pageCut(plan, o) {
     // a slight squash). A box that is not close to the strip's proportions is
     // reported: the painter re-composed the frame, and the well will not line up.
     if (p.strip) {
+      // The WHOLE paint, the panel's edge band included (#287): a strip is alone on its sheet, so nothing in the band is a
+      // neighbour's, and the frames' wing tips reach into it. Left out, the box stopped short of them and the trim cut the
+      // wings off at both ends of every frame (the window still landed right: the box was a few pixels short each side).
+      if (banded) { x0 = Math.min(x0, banded.x0); y0 = Math.min(y0, banded.y0); x1 = Math.max(x1, banded.x1); y1 = Math.max(y1, banded.y1) }
       const bw = x1 - x0 + 1
       const bh = y1 - y0 + 1
       const [dst, dc] = mk(p.strip.outW, p.strip.outH)

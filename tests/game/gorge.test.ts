@@ -304,13 +304,14 @@ describe('the trapdoor pays the roll (#Event-Analysis round 5 C)', () => {
 })
 
 describe('what is seen on the way (owner, 2026-12-13: "the player only sees the current room")', () => {
-  it('the road runs along an open bank to the river, and the view leans toward what is to come at five places', async () => {
+  it('the road runs along an open bank to the river, and the view leans toward what is to come at six places', async () => {
     const { ALT_RIVER, ALT_VISTAS, ALT_PONDS } = await import('@/game/data/altTutorial')
     for (const seed of SEEDS) {
       const l = firstLevel(seed)
       const { plan, sim } = l
       expect(plan.vistas?.length, `#${seed}`).toBe(ALT_VISTAS.length)
-      expect(ALT_VISTAS.length).toBe(5)
+      // (The sixth: the bear's den over the water, owner 2026-12-16.)
+      expect(ALT_VISTAS.length).toBe(6)
       // No rock between the road and the water: from the goblins' room to the landing, the bank's rows are ground.
       const g0 = sim.groups[0]!
       let rock = 0
@@ -324,12 +325,13 @@ describe('what is seen on the way (owner, 2026-12-13: "the player only sees the 
       expect(cells, `#${seed}`).toBeGreaterThan(40)
       expect(rock, `#${seed} rock on the bank`).toBe(0)
       // Each vista's place can be stood on, or lies within a step of ground that can.
-      for (const v of plan.vistas!) {
+      for (const [n, v] of plan.vistas!.entries()) {
         let open = false
         for (let dz = -3; dz <= 3 && !open; dz++) for (let dx = -3; dx <= 3 && !open; dx++) if (!isSolidAt(sim.grid, v.x + dx * CELL, v.z + dz * CELL)) open = true
         expect(open, `#${seed} a vista over ground`).toBe(true)
         expect(v.zoom).toBeGreaterThan(1)
-        expect(v.zoom).toBeLessThanOrEqual(1.2)
+        // A little further back; the bear's den over the wide water (the last) further still, to hold the river's width.
+        expect(v.zoom).toBeLessThanOrEqual(n === plan.vistas!.length - 1 ? 1.5 : 1.2)
       }
       // The two ponds lie where the table has them: water, seen over, never walked.
       expect(ALT_PONDS.length).toBe(2)

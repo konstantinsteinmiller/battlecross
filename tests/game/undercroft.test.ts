@@ -1,17 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import { Sim } from '@/game/sim/world'
 import { applyPlan } from '@/game/sim/director'
-import { createHero } from '@/game/sim/hero'
+import { createHero, setStick } from '@/game/sim/hero'
 import { stepSim } from '@/game/sim/step'
 import { spawnEnemy } from '@/game/sim/spawn'
 import { startAttrs } from '@/game/data/attributes'
 import { noGear } from '@/game/data/items'
 import { generateUndercroft, UNDER_LAYOUT, CART_END_Z, CART_START_Z, LANE_X, ROOMS } from '@/game/sim/undercroftMap'
-import { armUndercroft, boardCart, canRide, cartHop, hopLessonDue, laneObstacles } from '@/game/sim/undercroft'
-import { FREE_HITS, HOP_LESSON_AHEAD, HOP_S, CART_SPEED } from '@/game/data/undercroft'
+import { BARREL_BLOCK, LAMP_GAP_S, armUndercroft, boardCart, canRide, cartHop, hopLessonDue, laneObstacles, underFires } from '@/game/sim/undercroft'
+import { BARREL_WARN_M, FREE_HITS, HOP_LESSON_AHEAD, HOP_S, OBSTACLE_AT } from '@/game/data/undercroft'
 import { TRAIN_Z, carPose, railAt, stretchZ, xoverEnd, xoverStart } from '@/game/sim/mineTrack'
 import { CART_SPEED, LANE_OFFS, SEGMENTS, STRETCHES } from '@/game/data/undercroft'
-import { isSolidAt } from '@/game/sim/grid'
+import { CELL, isSolidAt } from '@/game/sim/grid'
 
 /** #EXT-1: the Undercroft's four beats. */
 
@@ -329,5 +329,116 @@ describe('the rails never share a plane', () => {
     expect(new Set(ys).size).toBe(3)
     expect(Math.min(Math.abs(ys[0]! - ys[1]!), Math.abs(ys[1]! - ys[2]!), Math.abs(ys[0]! - ys[2]!))).toBeGreaterThanOrEqual(0.03)
     expect(stretchZ(0)).toBeLessThan(xoverEnd(0))
+  })
+})
+
+describe('the Undercroft after the owner\'s notes of 2026-12-14', () => {
+  const barks = (sim: Sim, into: string[]): void => { for (const e of sim.events) if (e.t === 'bark') into.push(e.key) }
+  const inBlock = (sim: Sim, x: number, z: number): boolean => (sim.grid.blocks ?? []).some(b => x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1)
+
+  it('every room has lamps that catch as he comes into it, one after the other: the station\'s first, never the stash\'s from the station', () => {
+    const { sim, plan } = atStation()
+    const u = sim.under!
+    expect(UNDER_LAYOUT.lamps.length).toBeGreaterThanOrEqual(10)
+    expect(underFires(u)).toHaveLength(u.braziers.length + u.lamps.length)
+    run(sim, plan, 2)
+    const lit = (room: string): number => u.lamps.filter(b => b.room === room && b.lit).length
+    expect(lit('station')).toBe(u.lamps.filter(b => b.room === 'station').length)
+    expect(lit('stash')).toBe(0)
+    expect(lit('arena')).toBe(0)
+    // One after the other: no two caught in the same instant.
+    const at = u.lamps.filter(b => b.lit).map(b => b.at!).sort((a, b) => a - b)
+    for (let k = 1; k < at.length; k++) expect(at[k]! - at[k - 1]!).toBeGreaterThanOrEqual(LAMP_GAP_S - 1e-6)
+  })
+
+  it('walking down the rails without the train is still the way: past the stash\'s door the chests are the goal, and its lamps catch', () => {
+    const { sim, plan } = atStation()
+    const u = sim.under!
+    const h = sim.hero.unit
+    expect(u.phase).toBe('corridor')
+    expect(u.cart.on).toBe(false)
+    h.x = h.px = UNDER_LAYOUT.chests[0]!.x
+    h.z = h.pz = (ROOMS.stash.j1 + 0.5) * CELL
+    run(sim, plan, 1.5)
+    expect(u.phase).toBe('stash')
+    expect(u.cart.stage).toBe('wait')
+    expect(u.lamps.filter(b => b.room === 'stash').every(b => b.lit)).toBe(true)
+  })
+
+  it('a barrel on the rails and the standing cars stop a hero on foot; the train itself runs through its own barrels\' blocks', () => {
+    const { sim, plan } = atStation()
+    const u = sim.under!
+    const h = sim.hero.unit
+    const barrels = u.cart.obstacles.filter(o => o.kind === 'barrel')
+    // A block for every barrel and every car of the standing train.
+    expect((sim.grid.blocks ?? []).length).toBeGreaterThanOrEqual(barrels.length + 1)
+    // Straight at the first barrel up its lane, the stick held north: he never gets into it.
+    const o = barrels[0]!
+    h.x = h.px = o.x
+    h.z = h.pz = o.z + 2.5
+    // (He may slide round it; through it, never: level with it he is a barrel's half width to its side.)
+    run(sim, plan, 2.5, () => {
+      setStick(sim, 0, -1)
+      expect(inBlock(sim, h.x, h.z)).toBe(false)
+      if (Math.abs(h.z - o.z) < BARREL_BLOCK - 0.02) expect(Math.abs(h.x - o.x)).toBeGreaterThanOrEqual(BARREL_BLOCK - 0.02)
+    })
+    // Straight at the front car from its side: he stays out of it too.
+    h.x = h.px = LANE_X + 2.6
+    h.z = h.pz = TRAIN_Z
+    run(sim, plan, 2, () => { setStick(sim, -1, 0); expect(inBlock(sim, h.x, h.z)).toBe(false) })
+    // Aboard, nothing blocks: the ride is the rails' own.
+    setStick(sim, 0, 0)
+    h.x = h.px = LANE_X
+    h.z = h.pz = TRAIN_Z + 2
+    run(sim, plan, 0.3)
+    expect(boardCart(sim)).toBe(true)
+    run(sim, plan, 2)
+    expect(u.cart.stage).toBe('ride')
+    expect((sim.grid.blocks ?? []).length).toBe(0)
+  })
+
+  it('the barrels stand close behind the crossovers, and the knight shouts "Barrel ahead!" before a crossover that leads into one', () => {
+    expect(OBSTACLE_AT).toBeLessThanOrEqual(3)
+    // The warning comes with time to throw the points: more than a second of rolling before the crossover.
+    expect(BARREL_WARN_M / CART_SPEED).toBeGreaterThan(1)
+    const { sim, plan } = atStation()
+    const u = sim.under!
+    expect(boardCart(sim)).toBe(true)
+    const keys: string[] = []
+    let saidAt = -1
+    // Ridden straight on: the middle lane, whose first stretch has a barrel.
+    for (let t = 0; t < 6 && u.cart.route[0]! < 0; t += DT) {
+      stepSim(sim, plan, DT)
+      barks(sim, keys)
+      sim.events.length = 0
+      if (saidAt < 0 && keys.includes('dlg.bark.trainerAegis.barrel.1')) saidAt = u.cart.z - xoverStart(0)
+    }
+    // Said while the first crossover was still ahead.
+    expect(saidAt).toBeGreaterThan(0)
+    expect(saidAt).toBeLessThanOrEqual(BARREL_WARN_M + 0.5)
+  })
+
+  it('a rider who always leans to a free lane is never shouted at, and never hits a barrel', () => {
+    const { sim, plan } = atStation()
+    const u = sim.under!
+    const c = u.cart
+    expect(boardCart(sim)).toBe(true)
+    const keys: string[] = []
+    for (let t = 0; t < 60 && c.stage !== 'done'; t += DT) {
+      // The next crossover still open: lean to a lane next to (or in) his own that has no barrel behind it.
+      const k = c.route.findIndex(r => r < 0)
+      if (k >= 0) {
+        const from = k === 0 ? 1 : c.route[k - 1]!
+        const free = [from, from - 1, from + 1].find(l => l >= 0 && l <= 2 && !STRETCHES[k]!.some(o => o.lane === l))
+        if (free !== undefined) c.want = free
+      }
+      stepSim(sim, plan, DT)
+      barks(sim, keys)
+      sim.events.length = 0
+    }
+    expect(c.stage).toBe('done')
+    expect(c.hits + c.falls).toBe(0)
+    expect(keys).not.toContain('dlg.bark.trainerAegis.barrel.1')
+    expect(keys).toContain('dlg.bark.trainerPyro.clean.1')
   })
 })

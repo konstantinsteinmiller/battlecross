@@ -56,7 +56,7 @@ export const learnFromCard = (id: string): boolean => {
 
 /** The teachers are out and the free lesson is not taken yet. */
 export const campLessonPending = (sim: Sim): boolean =>
-  !!sim.camp && !campPending(sim) && !profile.tips[CAMP_GIFT_TIP] && !sim.camp.lessonSeen && campHasLesson()
+  !!sim.camp && sim.camp.offer !== 'sold' && !campPending(sim) && !profile.tips[CAMP_GIFT_TIP] && !sim.camp.lessonSeen && campHasLesson()
 
 /**
  * ─── The knight's nudge to the free lesson, and his word to go (#257) ────────

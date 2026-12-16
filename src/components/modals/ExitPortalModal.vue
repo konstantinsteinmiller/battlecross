@@ -5,7 +5,7 @@
       p.exit__left(v-if="hud.chestsLeft > 0") {{ t('level.chestsLeft', { n: hud.chestsLeft }) }}
     template(#footer)
       div.exit__ways
-        FButton(:label="t('level.leave')" type="warning" size="md" icon="forward" attention data-exit-go @click="go")
+        FButton(:label="t(hud.leaveKey)" type="warning" size="md" icon="forward" attention data-exit-go @click="go")
         FButton(:label="t('level.stay')" type="secondary" size="md" data-exit-stay @click="stay")
 </template>
 

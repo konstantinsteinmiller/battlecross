@@ -41,7 +41,9 @@ export const SMALLTALK: readonly ConversationDef[] = [
     ['bram', 'ab'],
     ['pie', 'aba'],
     ['road', 'ab', { uncleared: ['plains'] }],
-    ['hero', 'ab', { cleared: ['plains'] }]
+    ['hero', 'ab', { cleared: ['plains'], not: ['teachersSold'] }],
+    // The teachers sold to the Syndicate on the first level (#286): the road is open, and the town knows how.
+    ['heroSold', 'ab', { cleared: ['plains'], flags: ['teachersSold'] }]
   ]),
   town('smalltalkOakhaven', 'merchantF', [
     ['prices', 'aba', { not: ['oakhavenFallen'] }],

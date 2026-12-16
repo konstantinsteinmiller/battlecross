@@ -100,6 +100,7 @@ export const ITEM_PALETTE: Readonly<Record<string, readonly [string, string]>> =
   heartOfTheMountain: ['#f7895f', '#db6554'],
   hearthstoneCharm: ['#8f7058', '#f2662c'],
   hedgeMagesHat: ['#629154', '#355c33'],
+  denMothersRing: ['#8a5a34', '#c9a24a'],
   hedgewizardsWand: ['#966e4a', '#4e342b'],
   helmOfTheSunderedThrone: ['#e3a834', '#9da5ae'],
   heraldsCap: ['#5e2029', '#c5383c'],

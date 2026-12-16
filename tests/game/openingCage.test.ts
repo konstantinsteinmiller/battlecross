@@ -5,12 +5,12 @@ import { generateZone } from '@/game/sim/zoneGen'
 import { applyPlan, populateZone } from '@/game/sim/director'
 import { referenceBuild } from '@/game/sim/bot'
 import { OPENING, ZONES } from '@/game/data/zones'
-import { HELP_CALLS, HELP_CUT_LEAD, HELP_MONOLOG, armCageCall, cageCallAtTrapdoor, helpPeriod, stepHelp } from '@/game/sim/camp'
+import { HELP_CALLS, HELP_CUT_LEAD, HELP_MONOLOG, HELP_ROUND_S, armCageCall, cageCallAtTrapdoor, stepHelp } from '@/game/sim/camp'
 
 /**
  * The cage's cries on the stretched first level (owner, 2026-12-12): they no longer open the level. They wait until they are
  * called (the stray dog, `sim/dog.ts`): the hero's "Is there somebody screaming for help?", the first cry a moment later (the
- * view cuts to the cage on it), and the calls go on from there at their pace.
+ * view cuts to the cage on it), and the first round's calls go on from there at their pace (`helpCries.test.ts`: what follows it).
  */
 
 const DT = 1 / 60
@@ -47,9 +47,9 @@ describe('the cage\'s cries wait for their call', () => {
       expect(cries.length).toBeGreaterThanOrEqual(2)
       expect(cries[0]!).toBeGreaterThan(HELP_CUT_LEAD - 0.2)
       expect(cries[0]!).toBeLessThan(HELP_CUT_LEAD + 1.3)
-      // The next comes `helpPeriod(1)` after it (the hero far from the cage, nothing else in the way).
-      expect(cries[1]! - cries[0]!).toBeGreaterThan(helpPeriod(1) - 0.2)
-      expect(cries[1]! - cries[0]!).toBeLessThan(helpPeriod(1) + 0.2)
+      // The next comes `HELP_ROUND_S` after it (the hero far from the cage, nothing else in the way).
+      expect(cries[1]! - cries[0]!).toBeGreaterThan(HELP_ROUND_S - 0.2)
+      expect(cries[1]! - cries[0]!).toBeLessThan(HELP_ROUND_S + 0.2)
     })
   }
 })

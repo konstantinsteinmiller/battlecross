@@ -2,7 +2,8 @@
   div.skill-bar(:class="{ 'is-mouse': hud.device === 'mouse', 'is-lite': lite, 'is-wide': wide }")
     //- Why the skills are padlocked (#playtest-weakspots round 2 #3: a knock-down locked them with no word): its icon and name.
     div.skill-bar__cc(v-if="ccId" :key="ccId" role="status" data-skill-cc)
-      ArtIcon.skill-bar__cc-icon(:glyph="`status.${ccId}`" :tint="statusTint(ccId)" :src="ICON_ART.get(`status-${ccId}`)" frame="round")
+      span.skill-bar__cc-disc
+        ArtIcon.skill-bar__cc-icon(:glyph="`status.${ccId}`" :tint="statusTint(ccId)" :src="ICON_ART.get(`status-${ccId}`)" frame="round")
       span.skill-bar__cc-word {{ t(`status.${ccId}`) }}
     //- The dodge roll (every class): beside the bar, nearest the thumb's sweep.
     button.roll(
@@ -34,7 +35,7 @@
       :key="s.slot"
       type="button"
       :data-skill-slot="s.slot"
-      :class="{ 'is-ready': s.v.ready, 'is-nomana': s.v.noMana && !s.v.locked, 'is-locked': s.v.locked, 'is-aiming': aiming === s.slot, 'is-denied': shaking === s.slot }"
+      :class="{ 'is-ready': s.v.ready, 'is-nomana': s.v.noMana && !s.v.locked, 'is-locked': s.v.locked, 'is-aiming': aiming === s.slot, 'is-denied': shaking === s.slot, 'is-nudge': hud.skillNudge === s.slot && shaking !== s.slot && aiming !== s.slot }"
       :style="{ '--tint': s.def.color, '--i': s.slot }"
       :aria-label="t(`skill.${s.v.id}.name`)"
       @pointerdown.prevent="onDown($event, s.slot)"
@@ -685,28 +686,42 @@ onUnmounted(() => window.clearTimeout(shakeTimer))
   .slot__cost
     +cel.tone('red')
     animation: slot-short 0.9s ease-in-out infinite alternate
-// The hard control's word over the bar: above its top row, centred, in the status's own colour.
+// The hard control's word over the bar: above its top row, centred. The game's one badge (the objective badge, `GoalTracker.vue`):
+// the paper pill, ink outline and drop, its icon in a red disc as a foe's goal has it (owner, 2026-12-16: the dark slip with gold
+// words was not the Battlecross badge).
 .skill-bar__cc
   position: absolute
   left: 50%
   bottom: calc(100% + 0.35rem)
   translate: -50% 0
-  display: flex
+  display: inline-flex
   align-items: center
-  gap: 0.35rem
-  padding: 0.15rem 0.7rem 0.15rem 0.2rem
-  border-radius: 999px
+  gap: 0.4em
+  min-height: max(28px, calc(clamp(2.2rem, 8.6vmin, 2.6rem) * var(--hud-s, 1)))
+  padding: 0.15em 0.75em 0.15em 0.25em
   border: var(--bc-ol-thin) solid var(--bc-ink)
-  background: rgba(20, 12, 8, 0.82)
-  color: var(--bc-gold-hi)
-  +cel.label
-  font-size: max(10px, calc(clamp(0.72rem, 2.6vmin, 0.95rem) * var(--hud-s, 1)))
+  border-radius: var(--bc-r-pill)
+  background: linear-gradient(180deg, var(--bc-paper-hi) 0, var(--bc-paper-hi) 46%, var(--bc-paper) 46%, var(--bc-paper) 100%)
+  box-shadow: var(--bc-drop)
+  color: var(--bc-paper-ink)
+  font-family: var(--font-ui)
+  font-size: max(10px, calc(clamp(0.68rem, 2.9vmin, 0.98rem) * var(--hud-s, 1)))
+  line-height: 1.1
   white-space: nowrap
   pointer-events: none
   animation: skill-cc-in 0.22s ease-out
+.skill-bar__cc-disc
+  flex: 0 0 auto
+  display: grid
+  place-items: center
+  width: max(20px, calc(clamp(1.7rem, 6.6vmin, 2.05rem) * var(--hud-s, 1)))
+  height: max(20px, calc(clamp(1.7rem, 6.6vmin, 2.05rem) * var(--hud-s, 1)))
+  border: var(--bc-ol-thin) solid var(--bc-ink)
+  border-radius: 50%
+  background: linear-gradient(180deg, var(--bc-red-hi) 0, var(--bc-red-hi) 46%, var(--bc-red) 46%, var(--bc-red) 100%)
 .skill-bar__cc-icon
-  width: 1.9em
-  height: 1.9em
+  width: 78%
+  height: 78%
   animation: skill-cc-spin 1.4s linear infinite
 @keyframes skill-cc-in
   from
@@ -717,6 +732,27 @@ onUnmounted(() => window.clearTimeout(shakeTimer))
     rotate: -12deg
   50%
     rotate: 12deg
+// A skill that was never used, with a foe near (`coach/skillNudge.ts`): its button hops, twice every three seconds, and its
+// socket is lit in its own colour, until it is pressed.
+.is-nudge
+  animation: slot-nudge 3s var(--bc-ease-bounce) infinite
+  filter: drop-shadow(0 0 0.45em var(--tint)) drop-shadow(0 0 0.1em var(--bc-white))
+@keyframes slot-nudge
+  0%, 30%, 100%
+    translate: 0 0
+    scale: 1
+  6%
+    translate: 0 -22%
+    scale: 1.1
+  12%
+    translate: 0 0
+    scale: 0.96
+  18%
+    translate: 0 -12%
+    scale: 1.05
+  24%
+    translate: 0 0
+    scale: 1
 // A refused press: a short shake.
 .is-denied
   animation: slot-deny 0.34s ease-out
@@ -959,7 +995,7 @@ onUnmounted(() => window.clearTimeout(shakeTimer))
     opacity: 1
     transform: scale(1.1)
 @media (prefers-reduced-motion: reduce)
-  .is-ready .slot__shine, .is-nomana .slot__cost, .is-aiming .slot__aim, .reveal-enter-active, .slot--mana.is-glow::before, .is-denied, .skill-bar__cc, .skill-bar__cc-icon
+  .is-ready .slot__shine, .is-nomana .slot__cost, .is-aiming .slot__aim, .reveal-enter-active, .slot--mana.is-glow::before, .is-denied, .is-nudge, .skill-bar__cc, .skill-bar__cc-icon
     animation: none
   .slot
     transition: none

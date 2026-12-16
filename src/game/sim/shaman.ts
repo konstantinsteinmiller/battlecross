@@ -12,7 +12,7 @@ import type { GroupState, Sim } from './world'
  * The room before the trapdoor looks like nothing: tall grass, the road through it. A goblin shaman crouches in one of the
  * patches, unseen. The moment the hero comes close to that patch, or has all but crossed the room toward the way on, it jumps
  * out of the grass in an arc, thorn hedges shoot up across the way in and the way on, and the first mini-boss fight begins:
- * fireballs from a distance, and two gnomes called to its side that fall to one blow each. Six blows fell the shaman (`blows`,
+ * fireballs from a distance, and two gnomes called to its side that fall to one blow each. Eight blows fell the shaman (`blows`,
  * `data/enemies.ts`); its gnomes go with it, and the hedges wither.
  *
  * Like the ambush after it, nobody exists before the jump: the group is empty and uncleared, so the road does not count it done.

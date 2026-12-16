@@ -108,12 +108,14 @@ describe('still bake', () => {
 
       // From the game's camera, summed over the spots: no more triangles than
       // the builders' own tiles drew, and at most 70 % of their draws. Per
-      // spot: at most 15 % more triangles (a tile in view whose pieces were not). (70 % in whole draws: rounded up.)
+      // spot: at most 20 % more triangles (a tile in view whose pieces were not; 15 % until 2026-12-14, when a place's edge went
+      // from three or four kinds of scenery to ten or more: each kind is culled on its own before the bake, so fewer of a tile's
+      // pieces were in view to begin with. The sum over the spots still may not grow). (70 % in whole draws: rounded up.)
       const drawnAfter = await drawnAt(scene, spots)
       const sum = (l: Array<{ tris: number; calls: number }>, k: 'tris' | 'calls'): number => l.reduce((a, b) => a + b[k], 0)
       if (sum(drawnAfter, 'tris') > sum(drawnBefore, 'tris')) bad.push(`${z}: ${sum(drawnBefore, 'tris')} → ${sum(drawnAfter, 'tris')} triangles drawn`)
       if (sum(drawnAfter, 'calls') > Math.ceil(sum(drawnBefore, 'calls') * 0.7)) bad.push(`${z}: ${sum(drawnBefore, 'calls')} → ${sum(drawnAfter, 'calls')} still draws`)
-      drawnAfter.forEach((n, i) => { if (n.tris > drawnBefore[i]!.tris * 1.15) bad.push(`${z} spot ${i}: ${drawnBefore[i]!.tris} → ${n.tris} triangles drawn`) })
+      drawnAfter.forEach((n, i) => { if (n.tris > drawnBefore[i]!.tris * 1.2) bad.push(`${z} spot ${i}: ${drawnBefore[i]!.tris} → ${n.tris} triangles drawn`) })
 
       const kinds = new Set<Material>()
       const perTile = new Map<string, number>()

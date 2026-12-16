@@ -171,6 +171,14 @@ export const rbox = (w: number, h: number, d: number, round = 0.35, ws = 16, hs 
 }
 
 /**
+ * A board: a plank, a floor, a wagon's side. `rbox` with eight segments round and hardly any rounding, so it IS a box seen from
+ * any side. (`rbox` is a sphere pushed square: with four segments round its corners lie on the axes and it is a DIAMOND from
+ * above, with three a wedge. The mine cars' floors and the wagons' sides were built that way and read as a diamond in a frame;
+ * owner, 2026-12-14. Anything flat and wide wants this, not `rbox(…, 4, 3)`.)
+ */
+export const board = (w: number, h: number, d: number): BufferGeometry => rbox(w, h, d, 0.12, 8, 4)
+
+/**
  * `rbox` cut along one of its latitude rings into two pieces: rows 0..k (the
  * top cap) and rows k..hs (the rest). A superellipsoid ring is flat, so the
  * cut is a clean plane, and both pieces take their positions AND normals from

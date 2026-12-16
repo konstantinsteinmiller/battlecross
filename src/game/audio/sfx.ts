@@ -48,6 +48,10 @@ export type SfxName =
   | 'wolfSnarl'
   // The first level's stray dog (`sim/dog.ts`): two short, friendly barks
   | 'dogBark'
+  // A wolf dying (the intro film's pack, caught in the dragon's fire, owner 2026-12-15): a weak whine tapering off
+  | 'wolfDie'
+  // The first level's river boat breaking on the bridge (owner, 2026-12-15): a crack of planks and a splash
+  | 'boatWreck'
   // The sword in the guard by the bridge (owner, 2026-12-13): it tips out of him onto the ground, and hops
   | 'swordFall' | 'swordBounce'
   // A chapter's title card on the black ("Prologue", "Chapter 1" …): one clean, short chime
@@ -72,6 +76,8 @@ export const SFX_NAMES: readonly SfxName[] = [
   'muleBray',
   'wolfSnarl',
   'dogBark',
+  'wolfDie',
+  'boatWreck',
   'swordFall', 'swordBounce',
   'chapter'
 ]

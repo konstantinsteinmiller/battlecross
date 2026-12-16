@@ -10,12 +10,13 @@ import { CAR_PITCH, CARS_BEHIND, CART_SPEED, HOP_S, LANE_OFFS, SEGMENTS, XOVER_L
 import { CART_END_Z, CART_START_Z, LANE_X, ROOMS, UNDER_LAYOUT, UNDER_SUN } from '../sim/undercroftMap'
 import { BAY_LEN, LOOT_BAYS, carPose, xoverEnd, xoverStart, type LootKind } from '../sim/mineTrack'
 import { CELL } from '../sim/grid'
+import { underFires } from '../sim/undercroft'
 import { setPiece } from './setPieces'
 import type { SimEvent } from '../sim/types'
 import type { Sim } from '../sim/world'
 import { celVC, glowVC, outlineMat } from './cel'
 import { groundAt } from './ground'
-import { ell, gradY, lathe, merge, paint, rbox, rcyl, sph, stripUv, torus, xform } from './kit'
+import { board, ell, gradY, lathe, merge, paint, rbox, rcyl, sph, stripUv, torus, xform } from './kit'
 import { SHAPE } from './particles'
 import { beamTexture, glowTexture } from './textures'
 import { bayBoardsGeo, chalkGeo, chalkSpot, gameGeo, gameGlowGeo, purseCoinGeo, purseGeo, purseSpots, smithGeo } from './undercroftStory'
@@ -156,7 +157,7 @@ const lootBaysGeo = (many: boolean): BufferGeometry => {
         // What is left of a wagon: a broken wheel on a few of its planks, a second wheel leant against the wall.
         put(b, 0.8, -0.4, piece('wheelHeap', 1 + k), 0.4)
         put(b, 0.3, L - 0.4, piece('wheel', 2 + k), Math.PI / 2)
-        if (many) put(b, 1.0, 0.9, [P(rbox(1.3, 0.08, 0.3, 0.3, 6, 3), OAK, [0, 0.03, 0], [0, 0.3, 0]), P(rbox(1.1, 0.08, 0.28, 0.3, 6, 3), OAK2, [0.05, 0.12, 0.25], [0, -0.2, 0])])
+        if (many) put(b, 1.0, 0.9, [P(board(1.3, 0.08, 0.3), OAK, [0, 0.03, 0], [0, 0.3, 0]), P(board(1.1, 0.08, 0.28), OAK2, [0.05, 0.12, 0.25], [0, -0.2, 0])])
         break
       case 'grain':
         // Grain sacks, stacked two high against the wall, and a split one.
@@ -216,27 +217,36 @@ const tongueGeo = (w: number, h: number, base: string, tip: string): BufferGeome
   return gradY(lathe(pts, 8), base, tip)
 }
 
-/** A mine car: an open iron box, wider at the rim, a wooden rim, a coupling hook at each end; the wheels are their own meshes. */
+/**
+ * A mine car: a tub of thick boards on an iron frame. A solid floor of five planks from wall to wall (the frame closes it from
+ * below), a wall of two boards on each side and at each end, the upper board leaning out a little, an iron post at each corner and
+ * an iron band round the body; a coupling at each end. The wheels are their own meshes. (It was an open iron box whose floor and
+ * walls were `rbox`es of three and four segments: a diamond in a frame, seen from above. See `kit.ts` `board`.)
+ */
 export const carGeo = (): BufferGeometry => {
+  const PLANK = ['#6b4a2c', '#5d3e24', '#74512f', '#5d3e24', '#6b4a2c']
   const parts: BufferGeometry[] = [
-    P(rbox(1.34, 0.08, 1.9, 0.3, 4, 3), IRON2, [0, 0.46, 0]),
-    // The walls, leaning out a little toward the rim.
-    P(rbox(0.1, 0.5, 1.9, 0.25, 3, 3), IRON, [-0.7, 0.72, 0], [0, 0, 0.1]),
-    P(rbox(0.1, 0.5, 1.9, 0.25, 3, 3), IRON, [0.7, 0.72, 0], [0, 0, -0.1]),
-    P(rbox(1.34, 0.46, 0.1, 0.25, 3, 3), IRON, [0, 0.70, -0.95], [-0.1, 0, 0]),
-    P(rbox(1.34, 0.46, 0.1, 0.25, 3, 3), IRON, [0, 0.70, 0.95], [0.1, 0, 0]),
-    // The rim, and the rivets along it.
-    P(rbox(0.16, 0.1, 2.0, 0.4, 3, 3), OAK, [-0.77, 0.99, 0]),
-    P(rbox(0.16, 0.1, 2.0, 0.4, 3, 3), OAK, [0.77, 0.99, 0]),
-    P(rbox(1.5, 0.1, 0.16, 0.4, 3, 3), OAK, [0, 0.94, -1.0]),
-    P(rbox(1.5, 0.1, 0.16, 0.4, 3, 3), OAK, [0, 0.94, 1.0]),
-    // Straps round the body, an axle box over each wheel.
-    P(rbox(1.58, 0.07, 0.08, 0.4, 3, 2), '#8a7a60', [0, 0.72, -0.3]),
-    P(rbox(1.58, 0.07, 0.08, 0.4, 3, 2), '#8a7a60', [0, 0.72, 0.3]),
-    ...[-1, 1].flatMap(sx => [-1, 1].map(sz => P(rbox(0.14, 0.16, 0.2, 0.4, 3, 2), IRON2, [sx * 0.72, 0.34, sz * 0.62]))),
-    // The coupling: a draw bar with a ring, front and back.
-    P(rbox(0.1, 0.1, 0.5, 0.4, 3, 2), IRON2, [0, 0.38, -1.12]),
-    P(rbox(0.1, 0.1, 0.5, 0.4, 3, 2), IRON2, [0, 0.38, 1.12])
+    // The frame under the floor, and the floor's planks on it (their seams are the gaps between them, the frame dark below).
+    P(board(1.3, 0.07, 1.84), IRON2, [0, 0.4, 0]),
+    ...PLANK.map((hex, k) => P(board(0.255, 0.1, 1.9), hex, [-0.53 + k * 0.265, 0.47, 0])),
+    // The sides: a lower board upright, an upper one leaning out toward the rim.
+    ...[-1, 1].flatMap(s => [
+      P(board(0.09, 0.25, 1.96), OAK2, [s * 0.69, 0.64, 0]),
+      P(board(0.09, 0.25, 2.0), OAK, [s * 0.725, 0.87, 0], [0, 0, -s * 0.1])
+    ]),
+    // The ends, the same.
+    ...[-1, 1].flatMap(s => [
+      P(board(1.3, 0.25, 0.09), OAK2, [0, 0.64, s * 0.95]),
+      P(board(1.38, 0.25, 0.09), OAK, [0, 0.87, s * 0.985], [s * 0.1, 0, 0])
+    ]),
+    // An iron post at each corner, a band round the body at each third.
+    ...[-1, 1].flatMap(sx => [-1, 1].map(sz => P(board(0.12, 0.58, 0.12), IRON, [sx * 0.72, 0.75, sz * 0.975]))),
+    ...[-1, 1].flatMap(sx => [-0.34, 0.34].map(z => P(board(0.035, 0.5, 0.09), IRON2, [sx * 0.775, 0.76, z], [0, 0, -sx * 0.06]))),
+    // An axle box over each wheel.
+    ...[-1, 1].flatMap(sx => [-1, 1].map(sz => P(board(0.14, 0.16, 0.2), IRON2, [sx * 0.72, 0.34, sz * 0.62]))),
+    // The coupling: a draw bar, front and back.
+    P(board(0.1, 0.1, 0.5), IRON2, [0, 0.38, -1.12]),
+    P(board(0.1, 0.1, 0.5), IRON2, [0, 0.38, 1.12])
   ]
   const g = merge(parts)
   for (const p of parts) p.dispose()
@@ -391,7 +401,11 @@ export class UndercroftProps {
       }
     }
     // Buffers at the very end of each lane.
-    for (const off of LANE_OFFS) parts.push(P(rbox(1.5, 0.5, 0.3, 0.3, 3, 2), OAK, [LANE_X + off, 0.3, CART_END_Z + 0.4]))
+    // A beam across the rails on two posts set behind it (it was one three-sided `rbox`: a brown diamond lying on the track).
+    for (const off of LANE_OFFS) {
+      parts.push(P(board(1.5, 0.4, 0.28), OAK, [LANE_X + off, 0.44, CART_END_Z + 0.4]))
+      for (const s of [-1, 1]) parts.push(P(board(0.22, 0.74, 0.22), OAK2, [LANE_X + off + s * 0.5, 0.37, CART_END_Z + 0.2]))
+    }
     const g = merge(parts)
     for (const p of parts) p.dispose()
     return g
@@ -488,7 +502,8 @@ export class UndercroftProps {
     this.geos.push(brg, ...tg, cg, pg)
     const poolTex = poolTexture()
     this.mats.push(poolTex)
-    for (const b of UNDER_LAYOUT.braziers) {
+    // (The corridor's braziers, then the rooms' lamp stands: `underFires`'s order.)
+    for (const b of [...UNDER_LAYOUT.braziers, ...UNDER_LAYOUT.lamps]) {
       const g = this.mesh(brg)
       g.position.set(b.x, groundAt(b.x, b.z), b.z)
       this.root.add(g)
@@ -748,7 +763,7 @@ export class UndercroftProps {
     const duck = 1 - 0.5 * this.dip * this.dip
     const hero = this.sim.hero.unit
     // The flames.
-    u.braziers.forEach((b, q) => {
+    underFires(u).forEach((b, q) => {
       const f = this.flames[q]
       if (!f) return
       f.k = b.lit ? Math.min(1, f.k + dt * 2.6) : 0

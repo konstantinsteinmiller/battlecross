@@ -269,7 +269,7 @@ export default {
     potion: 'Bình máu (còn {n})',
     manaPotion: 'Bình mana (còn {n})',
     potionStop: 'Uống bình máu để tiếp tục',
-    rollStop: 'Lăn ra khỏi vùng nguy hiểm!',
+    rollStop: 'Lăn ra khỏi vùng nguy hiểm!', noFoes: 'Không có kẻ địch nào ở gần!',
     rollStopKey: 'Phím cách',
     bagHintFirst: "Mở túi và trang bị từ chân dung của bạn!",
     bagHint: 'Mở túi và trang bị từ chân dung của bạn, giống như trong thị trấn!',
@@ -320,6 +320,7 @@ export default {
     exitLead: "Ánh sáng sẽ đưa bạn rời khỏi đây.",
     exitCage: "Các thầy vẫn còn bị nhốt trong lồng. Vẫn rời đi chứ?",
     exitLesson: "Bài học miễn phí của bạn vẫn đang chờ. Vẫn rời đi chứ?",
+    'dealCard': "Chiếc xe của Băng Tro Tàn lăn bánh đi cùng cái lồng.",
     mentorLead: "{name} dạy bạn {skill}",
     mentorTake: "Nhận lấy",
     mentorTakeSkill: "Nhận {skill}",
@@ -331,6 +332,11 @@ export default {
     potion: '+1 bình thuốc',
     manaPotion: '+1 bình mana',
     leave: 'Rời đi',
+    leaveTeachers: 'Hộ tống các thầy',
+    leaveTown: 'Về thị trấn',
+    bookLead: 'Một cuốn sách kỹ năng của trường phái {school}! Nó dạy {skill}.',
+    bookLearn: 'Học {skill}',
+    bookDecline: 'Không cần',
     chestsLeft: 'Còn {n} rương chưa mở ở đây'
   },
   status: {
@@ -485,7 +491,9 @@ export default {
         pyro: 'Thiêu rụi mọi thứ trong tầm tay',
         beastcaller: 'Chiến đấu bên bầy thú của bạn',
         ironmonk: 'Ra đòn bằng tay không'
-      }
+      },
+      'grows': "Phát triển thành",
+      'becomes': { 'aegis': "Về sau: một bức tường ánh sáng thánh phản đòn.", 'pyro': "Về sau: một cơn bão lửa thiêu rụi cả đám đông.", 'beastcaller': "Về sau: một bầy sói, một chim ưng và một con gấu.", 'ironmonk': "Về sau: những nắm đấm đánh trăm lần." }
     }
   },
   celebrate: {
@@ -501,10 +509,10 @@ export default {
   wanted: { title: "Truy nã" },
   tricks: { pot: "Nồi của đầu bếp chữa lành cả bầy. Hãy hạ đầu bếp trước!", lever: "Một cần gạt! Kéo nó để lăn những tảng đá vào bầy.", gallery: "Xạ thủ ná cao su trên giàn giáo, ngoài tầm với! Cắt dây ở cột để hạ họ xuống." },
   under: {
-    'here': "Nó ở đây!", place: "Hầm Mộ", hop: "Nhảy", hopStop: "Có thùng phía trước! Nhảy qua đi!", jump: "Nhảy", dynamite: "Thuốc nổ trên đường ray! Nhảy!", goal: { corridor: "Đi theo đường hầm và thắp các chậu lửa.", ride: "Leo lên toa xe đầu và nhấn Lên xe!", cart: "Bám chắc! Nghiêng trái hoặc phải để chọn đường ray ở ghi tiếp theo, và nhảy qua thùng và chỗ hở.", stash: "Mở các rương của bọn buôn lậu ({n}/3).", stashDone: "Kho giấu là của bạn. Đi theo đường hầm sâu hơn nữa.", thieves: "Trộm! Chúng muốn lấy lại chỗ cất giấu. Đánh lui chúng!", warden: "Chuột chũi khoan! Né mũi khoan của nó, đừng để bị nhốt trong lồng đá và ra đòn khi nó trồi lên.", done: "Lối ra đã mở." }, ride: "Lên xe", toast: { drop: "Sàn lồng sập xuống: cửa sập thứ hai!", purse: "Túi tiền của bọn buôn lậu: +{gold} vàng", out: "Đường hầm thông ra dưới lò rèn ở Sunford." } },
+    'here': "Nó ở đây!", place: "Hầm Mộ", hop: "Nhảy", hopStop: "Có thùng phía trước! Nhảy qua đi!", jump: "Nhảy", dynamite: "Thuốc nổ trên đường ray! Nhảy!", goal: { corridor: "Đi theo đường hầm và thắp các chậu lửa.", ride: "Leo lên toa xe đầu và nhấn Lên xe!", cart: "Bám chắc! Nghiêng trái hoặc phải để chọn đường ray ở ghi tiếp theo, và nhảy qua thùng và chỗ hở.", stash: "Mở các rương của bọn buôn lậu.", rails: "Đi theo đường ray sâu hơn nữa.", stashDone: "Kho giấu là của bạn. Đi theo đường hầm sâu hơn nữa.", thieves: "Trộm! Chúng muốn lấy lại chỗ cất giấu. Đánh lui chúng!", warden: "Chuột chũi khoan! Né mũi khoan của nó, đừng để bị nhốt trong lồng đá và ra đòn khi nó trồi lên.", done: "Lối ra đã mở." }, ride: "Lên xe", toast: { drop: "Sàn lồng sập xuống: cửa sập thứ hai!", purse: "Túi tiền của bọn buôn lậu: +{gold} vàng", out: "Đường hầm thông ra dưới lò rèn ở Sunford." } },
   tusker: { hint: "Dụ cú húc của Tusker vào một cột mục!", crash: "Mái nhà sập xuống đầu Nhà Vua!", throne: "Ngai vàng của Vua Yêu Tinh: một chiếc ghế xe ngựa ăn trộm đặt trên đống vàng ăn trộm, trên đỉnh là chiếc sọ của bà nội Tusker.", throneRuin: "Mảnh gỗ vụn và đồng xu: tất cả những gì còn lại của ngai vàng Vua Yêu Tinh." },
   chase: {
-    title: "Cướp trên đường!",
+    title: "Cướp trên đường!", goal: "Đẩy lùi bọn cướp!",
     later: "…một lúc sau",
     mule: "Con la",
     foes: "Đã hạ {n}/{total} tên cướp",
@@ -515,7 +523,7 @@ export default {
     title: 'Vây hãm cổng Hang động',
     skipCut: 'Bỏ qua cảnh',
     skip: 'Bỏ qua cuộc vây hãm',
-    goal: 'Phá cổng: hạ cả hai tháp',
+    goal: 'Phá cổng: hạ cả hai tháp', ready: 'Sẵn sàng đánh bại Vua Goblin chưa?',
     sally: "Giữ vững phòng tuyến! Lính canh còn lại: {n}",
     breach: 'Cổng đã mở!',
     towers: 'Đã đổ {n}/{total} tháp',
@@ -545,7 +553,7 @@ export default {
   'kingCall': {
     'lead': "Bọn cướp của hắn liên tục tấn công thị trấn. Bạn sẽ đối đầu với hắn chứ?",
     'gift': "Quà từ {who} nếu bạn đi ngay:",
-    'stay': "Ở lại thị trấn"
+    'stay': "Ở lại thị trấn", 'woods': "Lên đường đến Rừng Thì Thầm ngay chứ?"
   },
   arenaUnlock: {
     'onTitle': "Con đường đã mở!",
@@ -553,7 +561,7 @@ export default {
     title: "Hai con đường đã mở!",
     body: "Theo câu chuyện vào rừng, hoặc thử tài với những đàn quái vật trong đấu trường.",
     go: 'Đến Đấu trường',
-    woods: 'Vào Rừng Thì Thầm'
+    woods: 'Vào Rừng Thì Thầm', why: 'Chắc Mara sẽ cử mình đến Rừng Thì Thầm tiếp theo.', mara: 'Quay về gặp Mara ở Sunford'
   },
 
   goal: {
@@ -3261,6 +3269,7 @@ export default {
       name: 'Đoản Kiếm Gỉ'
     },
     hedgeMagesHat: { name: "Mũ Của Phù Thủy Hàng Rào" },
+    denMothersRing: { name: "Nhẫn của Gấu Mẹ Hang Ổ" },
     sunfordBlade: {
       name: "Lưỡi kiếm Sunford"
     },
@@ -4226,6 +4235,7 @@ export default {
     }
   },
   quest: {
+    'banditChief': { 'title': "Lời đề nghị của trùm thổ phỉ", 'free': { 'label': "Thả các thầy ra." }, 'deal': { 'label': "Bán họ cho Băng Tro Tàn lấy 750 vàng." } },
     final: 'Lựa chọn này là vĩnh viễn.',
     needsRep: 'Uy tín {faction} {n}',
     gold: '+{n} vàng',
@@ -4808,6 +4818,7 @@ export default {
       }
     },
     smalltalkSunford: {
+      'heroSold': { '1': "Đường qua đồng bằng lại thông rồi. Nghe nói có ai đó đã trả tiền cho bọn cướp.", '2': "Thông cho ai cơ chứ?" },
       weather: {
         '1': 'Tối nay trời sẽ mưa. Cái đầu gối tôi đau suốt cả ngày.',
         '2': 'Tuần trước đầu gối bà cũng nói y như thế.',
@@ -5194,6 +5205,7 @@ export default {
       }
     },
     elderMara: {
+      'helloSold': { '1': "Vậy là con đường qua đồng bằng lại thông rồi. Nghe nói là nhờ con.", '2': "Còn các thầy của chúng ta thì không về nhà. Ta muốn biết vì sao." },
       hello: {
         '1': 'Ra cháu là người đến từ con đường. Lại đây, để bà nhìn cháu cho kỹ.',
         '2': 'Bà là Mara. Bà trông nom thị trấn này... ôi, bốn mươi năm rồi.'
@@ -6244,6 +6256,11 @@ export default {
       }
     },
     quest: {
+      'banditChief': {
+        'ask': { '1': "Khoan! Đừng mở cái lồng đó vội. Ta có thể thỏa thuận.", '2': "Bốn người đó đáng giá với Băng hơn là với một ngôi làng nhỏ nào đó.", '3': "Để người của ta đưa họ đi, và 750 vàng là của ngươi. Không ai cần biết cả." },
+        'free': { 'say': "Giữ lấy vàng của ngươi. Đưa chìa khóa đây.", '1': "Được thôi! Cầm lấy. Nhưng ta sẽ không quên mặt ngươi đâu." },
+        'deal': { 'say': "Thỏa thuận. Đưa họ đi.", '1': "Người của tên trùm chở cái lồng đi, và vàng của Băng đổi chủ.", '2': "Rất hân hạnh. Băng Tro Tàn sẽ nhớ tên ngươi." }
+      },
       seal: {
         ask: { '1': "Cổ Long đã chết, và khe nứt đang mở ra trước mặt bạn.", '2': "Bạn có thể phong ấn nó ngay bây giờ, mãi mãi. Lũ quái thú sẽ ngủ lại.", '3': "Hoặc bạn có thể để nó hé mở, để những người dũng cảm nhất thử sức với những gì đi qua." },
         seal: { say: "Phong ấn nó. Mãi mãi.", '1': "Khe nứt khép lại như vết thương lành, và bầu trời lặng im." },
@@ -6385,10 +6402,11 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Bọn cướp… phía bắc…" } },
       woodsTrader: { hopOn: { 1: "Cướp kìa, nhảy lên!" }, thanks: { 1: "Cậu đã cứu mạng tôi, cỗ xe và con la của tôi! Đây, tôi chỉ có bấy nhiêu thôi." } },
-      hero: { follow: { 1: "Theo ta nếu các ngươi muốn báo thù!" }, bags: { 1: "Mình nên xem lại túi đồ. Biết đâu có thứ gì tốt hơn để trang bị." }, cage: { 1: 'Có ai đang kêu cứu không?' }, dog: { 1: "Cậu từ đâu tới vậy?" }, herb: { 1: "Mình có thể pha chế thuốc từ thứ này, nếu tìm được thầy dạy!" }, hunt: { 1: 'Còn có người khác đang săn con quái thú đó.' }, levelUp: { 1: 'Mình mạnh hơn rồi!' }, king: { 1: "Vua Goblin hẳn đang trốn ở đâu đó quanh đây!" }, gnomes: { 1: "Gnome bị xích à? Có lẽ mình giải thoát được vài người." }, introLeave: { 1: "Để tôi yên!" }, introHit: { 1: "Áaaa!" } },
+      'trainerBlood': { 'offer': { '1': "Băng Tro Tàn gửi lời cảm ơn. Và gửi cả ta. Bài học đầu tiên của ta là của ngươi, miễn phí." } },
+      hero: { follow: { 1: "Theo ta nếu các ngươi muốn báo thù!" }, bags: { 1: "Mình nên xem lại túi đồ. Biết đâu có thứ gì tốt hơn để trang bị." }, cage: { 1: 'Có ai đang kêu cứu không?' }, dog: { 1: "Cậu từ đâu tới vậy?" }, herb: { 1: "Mình có thể pha chế thuốc từ thứ này, nếu tìm được thầy dạy!" }, hunt: { 1: 'Còn có người khác đang săn con quái thú đó.' }, levelUp: { 1: 'Mình mạnh hơn rồi!' }, king: { 1: "Vua Goblin hẳn đang trốn ở đâu đó quanh đây!" }, gnomes: { 1: "Gnome bị xích à? Có lẽ mình giải thoát được vài người." }, introLeave: { 1: "Để tôi yên!" }, introHit: { 1: "Áaaa!" }, hurt: { 1: "Ui!", 2: "Á!", 3: "Ối!" }, hurtHard: { 1: "Aaaa!", 2: "Áaaa!", 3: "Ối giời ơi!" }, introPrelude: { 1: "Tôi chỉ là một tân binh trong chuyến công tác đầu tiên, một mình băng qua những cánh đồng băng giá… thì có thứ gì đó khổng lồ từ trên trời lao xuống tôi." } },
       trainerPyro: { help: { 1: 'Cứu với, có ai không!' }, clean: { 1: "Không một vết xước! Khoe mẽ." }, tally: { 1: "Vạch đếm. Chúng đã đếm các đoàn xe." }, crown: { 1: "Một vương miện! Vậy là bọn cướp phục tùng Vua Goblin." } },
       sbMasterIronmonk: { help: { 1: 'Quái vật! Cứu với!' }, cart: { 1: "Bám chắc vào!" }, hoard: { 1: "Mọi thứ chúng cướp được đều đổ về dưới này." } },
-      sbMasterAether: { fight: { 1: 'Đấu với ta đi, Ác Mộng!' } },
+      sbMasterAether: { fight: { 1: 'Đấu với ta đi, Chimera!' } },
       sbMasterBeastcaller: { introHelp: { 1: "Đừng lo, anh nông dân, ta sẽ đánh bại con quái vật này!" }, introSure: { 1: "Cứ yên tâm!" }, help: { 1: 'Chúng tôi bị bắt cóc!' }, hit: { 1: "Ối! Coi chừng mấy cái thùng!" }, trapdoor: { 1: "Một cửa sập dưới xe ngựa. Thì ra đó là cách chúng bắt chúng ta." } },
       sphinx: {
         intro: { '1': "Trả lời ta đi, nhóc con, nếu không cát của ta sẽ chôn vùi ngươi." },
@@ -6464,7 +6482,7 @@ export default {
         },
         road: { '1': 'Ngươi tìm thấy chúng ta rồi! Lũ quỷ bắt chúng ta trên đường tới Sunford. Chúng ta sẽ tới Ải Thành Lũy: hãy tìm chúng ta ở pháo đài.' },
         next: { '1': 'Mara ở Sunford sẽ thưởng cho bạn vì đã cứu chúng tôi. Vua Goblin cũng phải bị ngăn chặn. Lựa chọn là của bạn.' },
-        wanted: { 1: "Nhìn kìa, có tiền thưởng cho Vua Goblin! Ai hạ được hắn sẽ giữ kho báu của hắn." }, under: { 1: "Không có người cầm đèn thì chúng ta không đi. Nào!" }, fear: { 1: "Cái này bị cào xóa đi. Dù nó là gì, chúng cũng sợ nó." }, won: { 1: "Sunford ngay phía trên chúng ta. Làm tốt lắm, anh hùng!" },
+        wanted: { 1: "Nhìn kìa, có tiền thưởng cho Vua Goblin! Ai hạ được hắn sẽ giữ kho báu của hắn." }, under: { 1: "Hố sụt! Chắc là ta phải tìm đường thoát khỏi đây thôi. Đi nào!" }, barrel: { 1: "Thùng phía trước!" }, fear: { 1: "Cái này bị cào xóa đi. Dù nó là gì, chúng cũng sợ nó." }, won: { 1: "Sunford ngay phía trên chúng ta. Làm tốt lắm, anh hùng!" },
         learn: { 1: "Nào, hãy học kỹ năng miễn phí từ bất kỳ ai trong chúng tôi. Rồi chúng ta có thể đi tiếp." }, leave: { 1: "Hãy rời khỏi nơi này!" }
       },
       sfShadow: {
@@ -7496,6 +7514,7 @@ export default {
       }
     },
     sbMasterBeastcaller: {
+      'sold': { '1': "Ngươi. Vì ngươi mà ta phải ngồi một tuần trong xe của Băng Tro Tàn.", '2': "Muốn học ta à? Hãy chứng tỏ mình xứng đáng trước. Ta không tin ngươi." },
       hello: {
         '1': 'Coi chừng chân. Đó là Bramble. Cô nàng ở đây trước.',
         '2': 'Rowan Thistlefoot. Ta thích động vật. Còn con người thì ta vẫn đang cân nhắc.'
@@ -7733,6 +7752,9 @@ export default {
     shieldBrute: "Lực sĩ khiên",
     boreMole: "Chuột chũi khoan",
     cragMole: "Chuột chũi đá",
+    strayRat: "Chuột hoang",
+    denBear: "Gấu mẹ",
+    bearCub: "Gấu con",
     mimic: "Mimic",
     bandit: 'Thổ Phỉ',
     banditArcher: 'Cung Thủ Thổ Phỉ',

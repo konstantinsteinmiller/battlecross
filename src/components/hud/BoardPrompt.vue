@@ -73,7 +73,7 @@ const read = (): void => { input.interactQueued = true }
   padding: 0
   border: 0
   background: none
-  color: var(--bc-ink)
+  color: var(--bc-text)
   font: inherit
   font-size: clamp(0.86rem, 3.6vmin, 1.1rem)
   line-height: 1.1
@@ -93,7 +93,8 @@ const read = (): void => { input.interactQueued = true }
   padding: 0.2em 0.85em 0.26em 0.6em
   border: var(--bc-ol) solid var(--bc-ink)
   border-radius: var(--bc-r-pill)
-  background: linear-gradient(180deg, var(--bc-paper-hi) 0, var(--bc-paper-hi) 46%, var(--bc-paper) 46%, var(--bc-paper) 86%, var(--bc-paper-lo) 86%)
+  // The "Talk" prompt's plate (`NpcPins.vue`, owner 2026-12-15: the paper one read low-contrast and odd beside it).
+  background: linear-gradient(180deg, var(--bc-blue-hi) 0, var(--bc-blue-hi) 46%, var(--bc-blue) 46%, var(--bc-blue) 86%, var(--bc-blue-lo) 86%)
   box-shadow: 0 var(--bc-press-sm) 0 var(--bc-ink)
   transition: transform var(--bc-t-release) var(--bc-ease-bounce)
 .board-prompt__btn:active .board-prompt__row
@@ -101,8 +102,11 @@ const read = (): void => { input.interactQueued = true }
   transform: translateY(var(--bc-press-sm)) scale(1.02, 0.95)
   box-shadow: 0 0 0 var(--bc-ink)
 .board-prompt__glyph
-  width: 1.3em
-  height: 1.3em
+  width: 1.25em
+  height: 1.25em
+  filter: drop-shadow(0 1px 0 var(--bc-ink))
+.board-prompt__label
+  text-shadow: var(--bc-text-outline)
 .board-prompt__key
   font-size: 0.95em
   color: var(--bc-ink)

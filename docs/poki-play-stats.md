@@ -78,9 +78,12 @@ In the first level the main beats carry a number, so the rows sort in the order 
 | `plains:14-hat` | The golden chest of the wolves' den opened: the Hedge Mage's Hat, put on at once. |
 | `plains:15-gate` | The four before the palisade beaten (it lowers by itself). |
 | `plains:16-chief` | The bandit chief beaten (level 3 with the last of his crew, for a hero who beat everyone on the way). |
+| `plains:16b-free` | The Bandit Chief's offer (#286) answered "Free the teachers". |
+| `plains:16b-deal` | The offer answered "Sell them to the Syndicate": 750 gold, the cage's people gone, no Undercroft. With `16b-free`, the split of the first choice. |
 | `plains:17-cage` | The cage opened (its key flies from the Chief's drop into the lock). |
 | `plains:18-victory` | The level won. |
 | `plains:19-learn` | A skill learned from the camp's three cards. |
+| `plains:19b-blood` | On the deal only: Doctor Sangrel's first lesson taken from his card (he walks in from the exit gate). |
 | `plains:20-out` | The way out taken (the gate in the north rim, the light, "Leave"). |
 
 Renumbered on 2026-12-12 for the first level after the owner's notes on 0.14.x (the old first rooms, the dog, the shaman, the archer, the den's hat; the opening on the cage, the goblin rush and the chest thief are gone): rows of 0.14.1 to 0.14.3 read `01-opening` … `16-out`. Renumbered again on 2026-12-08 (#Event-Analysis round 3: the opening on the cage, the chest thief; the cut to the cage from the trapdoor is gone): rows of 0.14.0 and earlier read `01-pack1` … `15-out`. Renumbered on 2026-12-05 for the new first level (the rush at the landing, the chest and the dummy after it, the drake's strafe, the palisade without a key, the cards in the camp): rows of 0.13.2 and earlier read `01-dummy` … `11-victory` in the old order and do not line up with these.
@@ -90,6 +93,14 @@ Unnumbered rows of the same level say what the player saw, not what they did: `p
 The bridge under the archers' ledge (#279, between `06-pack1` and `07-nettle`; rows since the build after 0.14.5), each sent once: `plains:gorge` (the hero stepped onto the bridge and the archers began), `plains:lesson-gorge` (the first volley's slow motion with the dodge button lit was shown: only to a player who has not learned the dodge), then one of `plains:gorge-roll` (he rolled as the first volley flew), `plains:gorge-hit` (it struck him: 8 % of his health) or `plains:gorge-clear` (it missed him without a roll: he stood behind the crates or had walked out of its line). How the archers were met: `plains:gorge-step` (he stood on the ledge without walking up the ramp: Shadowstep), `plains:gorge-climb` (he walked up the ramp); a blow from below that lets them go sends no row of its own; `plains:gorge-out` (both archers are down). `gorge` without `gorge-out` and with `07-nettle` after it is a player who walked on past them.
 
 `plains:raider-pit`: the trapdoor took the first raider with it (the hero had rolled off the hatch in time, so he fights two, not three; #Event-Analysis round 5, C). `plains:down-<where>`: the hero fell on the first level, and where: `<where>` is the fight nearest him as it happened (`pack1`, `shaman`, `raiders`, `wolves`, `key`, `chief`, `gorge` for the ledge's archers, `archer` for the one behind the cart, `side` for another pack off the road, `road` when no foe was awake). It comes with `plains:lost`.
+
+The owner's notes of 2026-12-16 (rows since the build after 0.16.0), each sent once: the optional bear across the river, south out of the
+room of the four with the key: `plains:bear-seen` (the hero stood on the river's south bank under her den, where the view leans
+over the water to her and her cub asleep), `plains:bear-way` (he walked into the corridor to her den, past the dead goblins and the
+wolf at its mouth), `plains:bear-fight` (she woke: he came into her den), `plains:bear-cub` (the cub was killed while she lived: her
+12 s rage), `plains:bear-down` (she was beaten) and `plains:bear-ring` (her golden chest opened: the Den Mother's Ring).
+`bear-way` / `bear-seen` is how many who saw her went; `bear-down` / `bear-fight` how many who fought her won.
+`plains:stash`: the silver chest east of the wolves' den opened (a common piece; the den's pack now lies at the den's north end).
 
 The Goblin Hollows (rows since the same build): `hollows:hollows-soft` (the hero fell under 70 % of his health: the three soft minutes began, enemy blows 30 % lighter and nothing that hardens foes in force; a visit without the row was never that hard on him), `hollows:hollows-soft-end` (they ran out with the visit still on) and `hollows:hollows-windrunner` (the hero took Gale Arrow from Sefa Galewing in the entrance hall).
 

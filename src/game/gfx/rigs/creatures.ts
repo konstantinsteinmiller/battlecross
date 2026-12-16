@@ -1,6 +1,6 @@
 import { Euler, ExtrudeGeometry, Quaternion, Shape, Vector3, type BufferGeometry } from 'three'
 import {
-  RigBuilder, cap, ell, gradY, lathe, lens, limb, mixHex, paintBy, rbox, rcone, rcyl, rock, rod, sph, spike, stripUv, tone, torus, tube,
+  RigBuilder, board, cap, ell, gradY, lathe, lens, limb, mixHex, paintBy, rbox, rcone, rcyl, rock, rod, sph, spike, stripUv, tone, torus, tube,
   type Rig, type V3
 } from '../kit'
 
@@ -94,10 +94,12 @@ const glare = (b: RigBuilder, bone: string, x: number, y: number, z: number, r: 
 
 // ─── Four legs: wolf, void stalker, frost howler ─────────────────────────────
 
-type BeastVariant = 'mole' | 'boreMole' | 'wolf' | 'wolfSire' | 'pup' | 'dog' | 'stalker' | 'howler' | 'spiritWolf' | 'spiritBear' | 'hellhound' | 'frostHound' | 'acolyte' | 'chimera' | 'centaur' | 'sphinx'
+type BeastVariant = 'rat' | 'mole' | 'boreMole' | 'wolf' | 'wolfSire' | 'pup' | 'dog' | 'stalker' | 'howler' | 'spiritWolf' | 'spiritBear' | 'brownBear' | 'bearCub' | 'hellhound' | 'frostHound' | 'acolyte' | 'chimera' | 'centaur' | 'sphinx'
 
 const BEAST: Record<BeastVariant, { fur: string; back: string; belly: string; eye: string; accent: string; nose: string }> = {
   // The Undercroft's moles: velvet grey-brown, a rosy nose, eyes like pinheads (`buildMole`).
+  // The first level's stray rat draws from its own palette (`RAT`, `buildRat`).
+  rat: { fur: '#7c6e62', back: '#564a40', belly: '#b8aa98', eye: '#e8303a', accent: '#e8a4a8', nose: '#f08a98' },
   mole: { fur: '#7a6a5e', back: '#4e433b', belly: '#a89a8a', eye: '#1b1626', accent: '#e8a0a8', nose: '#f0a0aa' },
   // The Undercroft's Bore Mole (#251): a steel-grey, scarred hide, a pale belly, eyes like coals (`buildBoreMole`).
   boreMole: { fur: '#6a6470', back: '#3e3a46', belly: '#9a8f98', eye: '#ff8a2a', accent: '#d8dce8', nose: '#f0a0aa' },
@@ -112,6 +114,10 @@ const BEAST: Record<BeastVariant, { fur: string; back: string; belly: string; ey
   // The Beastcaller's companions (#86): a leaf-green wolf, a honey-brown bear (its own body, `buildBear`).
   spiritWolf: { fur: '#6fbf7a', back: '#3f7a4a', belly: '#e8f4d8', eye: '#ffe07a', accent: '#b8f0a0', nose: '#24301f' },
   spiritBear: { fur: '#a8784a', back: '#6a4a2a', belly: '#e8d0a8', eye: '#ffe07a', accent: '#d8a860', nose: '#2a1c14' },
+  // The first level's she-bear in her den (owner, 2026-12-16): a wild brown bear, darker than the Beastcaller's, small dark eyes;
+  // her cub a lighter, softer brown.
+  brownBear: { fur: '#6e4628', back: '#43291a', belly: '#a88462', eye: '#2a1408', accent: '#8a6040', nose: '#1c120c' },
+  bearCub: { fur: '#94643c', back: '#6a4428', belly: '#d2b08a', eye: '#2a1408', accent: '#b0845a', nose: '#241810' },
   // The Breaking's hounds (afterplay §6), placeholder looks: a wolf in coal and ember with a burning mane, one in
   // blue-black with an icy one; the sphinx's acolyte a sand-gold cat of a beast.
   hellhound: { fur: '#3a1a16', back: '#1e0c0a', belly: '#8a3a1c', eye: '#ffd24a', accent: '#ff7a1a', nose: '#140808' },
@@ -195,7 +201,8 @@ const serpentTail = (b: RigBuilder): void => {
 }
 
 export const buildBeast = (variant: BeastVariant): Rig => {
-  if (variant === 'spiritBear') return buildBear()
+  if (variant === 'rat') return buildRat()
+  if (variant === 'spiritBear' || variant === 'brownBear' || variant === 'bearCub') return buildBear(variant)
   if (variant === 'sphinx') return buildSphinx()
   if (variant === 'mole') return buildMole()
   if (variant === 'boreMole') return buildBoreMole()
@@ -323,6 +330,45 @@ const buildMole = (): Rig => {
   b.mirror((s) => { b.part('head', spike(0.014, 0.05, 4), BONE_WHITE, { p: [s * 0.03, -0.07, 0.42], r: [Math.PI, 0, 0], outline: false }) })
   b.painted('tail', shade(rcone(0.05, 0.025, 0.2, 0.012, 6), '#c89a98'), { p: [0, 0.03, -0.14], r: [-1.2, 0, 0] })
   return b.build({ height: 0.6 })
+}
+
+/**
+ * The first level's stray rat (owner, 2026-12-15: "players get bored after the dummy, nothing on the way"): a big grey-brown rat
+ * on the road between the dummy and the two goblins, two blows of the first sword. A long body low to the ground, a pointed snout
+ * with a pink tip, round pink-lined ears, beady red eyes, two yellow front teeth and a long bare tail in segments.
+ */
+const RAT = { fur: '#7c6e62', back: '#564a40', belly: '#b8aa98', ear: '#e8a4a8', eye: '#e8303a', tail: '#d89a98' }
+const buildRat = (): Rig => {
+  const P = RAT
+  const b = new RigBuilder()
+  b.bone('root', null, [0, 0, 0])
+  b.bone('body', 'root', [0, 0.24, 0])
+  b.bone('head', 'body', [0, 0.05, 0.3])
+  b.bone('tail', 'body', [0, 0.02, -0.3])
+  b.painted('body', coat(ell(0.2, 0.18, 0.34, 12, 8), P.belly, P.fur, P.back), { p: [0, 0.01, -0.02] })
+  b.painted('body', coat(ell(0.15, 0.14, 0.16, 10, 7), P.belly, P.fur, P.back), { p: [0, 0.02, 0.2] })
+  // Four short legs with pink paws.
+  for (const [n, x, z] of [['legFL', -0.12, 0.2], ['legFR', 0.12, 0.2], ['legBL', -0.14, -0.2], ['legBR', 0.14, -0.2]] as const) {
+    b.bone(n, 'body', [x, -0.08, z])
+    b.painted(n, shade(limb(0.05, 0.04, 0.12, 6, 2), P.fur, 0.75, 1), { p: [0, -0.04, 0] })
+    b.part(n, ell(0.045, 0.025, 0.06, 6, 4), P.ear, { p: [0, -0.15, 0.03] })
+  }
+  // The head: a skull running out into a pointed snout, the pink nose on its tip; whiskers; teeth.
+  b.painted('head', coat(sph(0.13, 10, 8), P.belly, P.fur, P.back), { p: [0, 0.02, 0.02] })
+  b.painted('head', coat(rcone(0.1, 0.035, 0.2, 0.02, 8), P.belly, P.fur, P.back), { p: [0, -0.005, 0.2], r: [Math.PI / 2, 0, 0] })
+  b.part('head', sph(0.035, 8, 6), '#f08a98', { p: [0, 0.0, 0.31] })
+  b.mirror((s) => {
+    b.part('head', sph(0.024, 6, 5), P.eye, { p: [s * 0.075, 0.07, 0.1], glow: true, outline: false })
+    b.part('head', ell(0.075, 0.08, 0.025, 8, 6), P.fur, { p: [s * 0.1, 0.14, -0.02], r: [-0.2, s * 0.35, 0] })
+    b.part('head', ell(0.05, 0.055, 0.012, 8, 6), P.ear, { p: [s * 0.104, 0.142, 0.006], r: [-0.2, s * 0.35, 0], outline: false })
+    for (let k = 0; k < 3; k++) b.part('head', spike(0.005, 0.12, 3), '#e8dccc', { p: [s * 0.04, -0.005 - k * 0.012, 0.27], r: [1.5, 0, s * (1.3 + k * 0.18)], outline: false })
+    b.part('head', rbox(0.018, 0.04, 0.012, 0.3, 3, 2), '#f4d870', { p: [s * 0.011, -0.055, 0.27], outline: false })
+  })
+  // The bare tail: three cones in a line, curving down and back.
+  b.painted('tail', shade(rcone(0.035, 0.024, 0.22, 0.008, 6), P.tail), { p: [0, -0.02, -0.1], r: [-1.75, 0, 0] })
+  b.painted('tail', shade(rcone(0.024, 0.014, 0.22, 0.006, 6), P.tail), { p: [0, -0.06, -0.31], r: [-1.85, 0, 0] })
+  b.painted('tail', shade(rcone(0.014, 0.004, 0.2, 0.003, 5), P.tail), { p: [0, -0.1, -0.51], r: [-1.95, 0, 0] })
+  return b.build({ height: 0.45 })
 }
 
 // ─── The Bore Mole (#251) ────────────────────────────────────────────────────
@@ -491,8 +537,8 @@ const buildSphinx = (): Rig => {
  * claws, a round head with a short muzzle and small round ears, a stub of a
  * tail. Bone names are the wolf's, so the beast's gait and bite drive it.
  */
-const buildBear = (): Rig => {
-  const P = BEAST.spiritBear
+const buildBear = (variant: 'spiritBear' | 'brownBear' | 'bearCub' = 'spiritBear'): Rig => {
+  const P = BEAST[variant]
   const b = new RigBuilder()
   b.bone('root', null, [0, 0, 0])
   b.bone('body', 'root', [0, 0.5, 0])
@@ -1255,8 +1301,12 @@ export const buildCart = (mule = false): Rig => {
   }
   b.part('body', ell(0.06, 0.06, 0.2, 8, 5), '#5a3e28', { p: [0, 0.18, -0.02] })
   b.part('body', limb(0.03, 0.02, 0.32, 6, 2), '#5a3e28', { p: [0, 0.05, -0.5], r: [-0.5, 0, 0] })
-  // The cart: a bed of planks, its goods, a canvas over hoops.
-  b.part('root', rbox(1.12, 0.32, 1.25, 0.25, 12, 8), wood, { p: [0, 0.72, -0.82] })
+  // The cart: a bed of planks with a board along each side and at each end, its goods, a canvas over hoops.
+  b.part('root', rbox(1.12, 0.32, 1.25, 0.25, 10, 6), wood, { p: [0, 0.72, -0.82] })
+  b.mirror((s) => {
+    b.part('root', board(0.07, 0.24, 1.3), '#7a5230', { p: [s * 0.575, 0.93, -0.82] })
+  })
+  for (const z of [-1.455, -0.185]) b.part('root', board(1.16, 0.24, 0.07), '#7a5230', { p: [0, 0.93, z] })
   b.part('root', rbox(0.42, 0.34, 0.4, 0.3, 10, 8), '#c9a26a', { p: [-0.26, 1.02, -1.08] })
   b.part('root', rcyl(0.2, 0.42, 0.06, 12, 2), '#7a4a2a', { p: [0.24, 1.06, -0.62] })
   b.painted('root', shade(ell(0.6, 0.5, 0.7, 16, 10), canvas, 0.8, 1.08), { p: [0, 1.06, -0.9], s: [1, 0.85, 1] })
@@ -1322,17 +1372,21 @@ export const buildWagon = (): Rig => {
   })
   b.part('body', limb(0.03, 0.02, 0.32, 5, 2), '#5a3e28', { p: [0, 0.05, -0.5], r: [-0.5, 0, 0] })
   // The bed: a floor of planks, low sides, a tailboard; open at the back, where he stands.
-  b.part('root', rbox(1.3, 0.14, 2.3, 0.15, 4, 3), wood, { p: [0, 0.7, -0.4] })
+  // (Boards, `kit.ts` `board`: the floor was a diamond from above and the sides were wedges.) The floor is solid from side to
+  // side; a board runs along each side, two high, on three posts; the tailboard is low, for him to step over.
+  b.part('root', board(1.3, 0.14, 2.3), wood, { p: [0, 0.7, -0.4] })
   b.mirror((s) => {
-    b.part('root', rbox(0.08, 0.3, 2.26, 0.3, 3, 3), dark, { p: [s * 0.66, 0.92, -0.4] })
+    b.part('root', board(0.08, 0.17, 2.26), dark, { p: [s * 0.66, 0.85, -0.4] })
+    b.part('root', board(0.08, 0.17, 2.3), '#7a5634', { p: [s * 0.675, 1.02, -0.4] })
+    for (const z of [-1.45, -0.4, 0.65]) b.part('root', board(0.1, 0.42, 0.1), '#5a3e26', { p: [s * 0.7, 0.93, z] })
   })
-  b.part('root', rbox(1.22, 0.16, 0.07, 0.3, 3, 3), dark, { p: [0, 0.86, -1.53] })
+  b.part('root', board(1.22, 0.16, 0.07), dark, { p: [0, 0.86, -1.53] })
   // The bench, its back, and the trader's goods stacked behind it.
-  b.part('root', rbox(1.18, 0.1, 0.34, 0.25, 3, 3), dark, { p: [0, 1.02, 0.66] })
-  b.part('root', rbox(1.18, 0.28, 0.06, 0.3, 3, 3), wood, { p: [0, 1.2, 0.47] })
-  b.part('root', rbox(0.42, 0.36, 0.4, 0.2, 3, 3), '#c9a26a', { p: [-0.3, 0.97, 0.16], r: [0, 0.12, 0] })
-  b.part('root', rbox(0.38, 0.3, 0.36, 0.2, 3, 3), '#b48a52', { p: [0.31, 0.94, 0.12], r: [0, -0.2, 0] })
-  b.part('root', rbox(0.3, 0.24, 0.3, 0.2, 3, 3), '#d8b57a', { p: [-0.26, 1.27, 0.12], r: [0, 0.4, 0] })
+  b.part('root', board(1.18, 0.1, 0.34), dark, { p: [0, 1.02, 0.66] })
+  b.part('root', board(1.18, 0.28, 0.06), wood, { p: [0, 1.2, 0.47] })
+  b.part('root', board(0.42, 0.36, 0.4), '#c9a26a', { p: [-0.3, 0.97, 0.16], r: [0, 0.12, 0] })
+  b.part('root', board(0.38, 0.3, 0.36), '#b48a52', { p: [0.31, 0.94, 0.12], r: [0, -0.2, 0] })
+  b.part('root', board(0.3, 0.24, 0.3), '#d8b57a', { p: [-0.26, 1.27, 0.12], r: [0, 0.4, 0] })
   b.part('root', rcyl(0.19, 0.42, 0.05, 10, 2), '#7a4a2a', { p: [0.34, 0.99, -0.32] })
   b.part('root', ell(0.24, 0.18, 0.2, 8, 5), '#d8c08a', { p: [-0.32, 0.9, -0.34] })
   b.part('root', ell(0.08, 0.06, 0.08, 6, 4), '#3e8a4a', { p: [0.36, 1.24, -0.32] })
@@ -1346,12 +1400,56 @@ export const buildWagon = (): Rig => {
 }
 
 /**
+ * The first level's stray dog (owner, 2026-12-15: players took the wolf-built dog for a wolf): Sunford's dog (`townAnimals.ts`,
+ * `animalKits('dog')` in its first coat) as a rig, so the beast's own walk and sit (`anim.ts`) move it. Round where a wolf is lean:
+ * a body of three balls, a pale chest, posts for legs with round paws, a ball of a head with a square muzzle, floppy ears and a
+ * pink tongue, a tail that stands up. Its bones are the beast's (`legFL`… hang from `body`). Sizes are the town dog's times
+ * `PET_K`: drawn at the stray's own scale, it stands as big on screen as the dog in the square.
+ */
+const PET_K = 1.55
+const PET_COAT = { fur: '#c8884a', belly: '#f4e4cc', ear: '#8a5428', eye: '#2a1a14', nose: '#1b1626', tongue: '#e86a7a' }
+export const buildPetDog = (): Rig => {
+  const K = PET_K
+  const C = PET_COAT
+  const b = new RigBuilder()
+  b.bone('root', null, [0, 0, 0])
+  b.bone('body', 'root', [0, 0.32 * K, 0])
+  b.bone('head', 'body', [0, 0.21 * K, 0.27 * K])
+  b.bone('tail', 'body', [0, 0.12 * K, -0.26 * K])
+  // The body: three balls along it (each a little smaller toward the rump), the pale chest under the front one.
+  b.part('body', sph(0.15 * K, 12, 9), C.fur, { p: [0, 0.06 * K, 0.13 * K] })
+  b.part('body', sph(0.148 * K, 12, 9), C.fur, { p: [0, 0.06 * K, 0] })
+  b.part('body', sph(0.144 * K, 12, 9), C.fur, { p: [0, 0.06 * K, -0.13 * K] })
+  b.part('body', sph(0.1 * K, 10, 7), C.belly, { p: [0, 0.01 * K, 0.17 * K] })
+  // Four posts with a round paw each.
+  for (const [n, sx, sz] of [['legFL', -1, 1], ['legFR', 1, 1], ['legBL', -1, -1], ['legBR', 1, -1]] as const) {
+    b.bone(n, 'body', [sx * 0.085 * K, 0, sz * 0.15 * K])
+    b.part(n, rcyl(0.043 * K, 0.3 * K, 0.01, 8, 1), C.fur, { p: [0, -0.15 * K, 0] })
+    b.part(n, sph(0.046 * K, 8, 6), C.belly, { p: [0, -0.3 * K, 0.012 * K], s: [1, 0.75, 1] })
+  }
+  // The head: a ball, the square muzzle and its nose, floppy ears down the sides, eyes, and the tongue out.
+  b.part('head', sph(0.12 * K, 12, 9), C.fur)
+  b.part('head', rbox(0.11 * K, 0.07 * K, 0.15 * K, 0.35, 6, 4), C.belly, { p: [0, -0.035 * K, 0.125 * K] })
+  b.part('head', sph(0.03 * K, 8, 6), C.nose, { p: [0, -0.008 * K, 0.205 * K] })
+  b.mirror((s) => {
+    b.part('head', ell(0.028 * K, 0.09 * K, 0.06 * K, 8, 6), C.ear, { p: [s * 0.125 * K, -0.03 * K, -0.005 * K], r: [0, 0, s * 0.25] })
+    b.part('head', sph(0.021 * K, 8, 6), C.eye, { p: [s * 0.045 * K, 0.035 * K, 0.105 * K], outline: false })
+  })
+  b.part('head', rbox(0.044 * K, 0.012 * K, 0.04 * K, 0.4, 4, 3), C.tongue, { p: [0, -0.084 * K, 0.165 * K], r: [0.25, 0, 0], outline: false })
+  // The tail, up and back.
+  b.part('tail', rcone(0.05 * K, 0.03 * K, 0.27 * K, 0.01, 8), C.fur, { p: [0, 0.09 * K, -0.1 * K], r: [-0.84, 0, 0] })
+  return b.build({ height: (0.32 + 0.21 + 0.12) * K })
+}
+
+/**
  * Every creature rig the game can build, by a short name: what the tests
  * (coplanar faces, triangle budgets) and the benches walk, so a variant added
  * here is checked without anyone adding it to a list.
  */
 export const CREATURE_BUILDS: Record<string, () => Rig> = {
   wolf: () => buildBeast('wolf'),
+  petDog: buildPetDog,
+  rat: buildRat,
   stalker: () => buildBeast('stalker'),
   howler: () => buildBeast('howler'),
   hellhound: () => buildBeast('hellhound'),
@@ -1362,6 +1460,8 @@ export const CREATURE_BUILDS: Record<string, () => Rig> = {
   sphinx: () => buildBeast('sphinx'),
   spiritWolf: () => buildBeast('spiritWolf'),
   spiritBear: () => buildBeast('spiritBear'),
+  brownBear: () => buildBeast('brownBear'),
+  bearCub: () => buildBeast('bearCub'),
   boar: buildBoar,
   cart: () => buildCart(),
   mule: () => buildCart(true),

@@ -223,11 +223,11 @@ export default {
     'potion': 'Health potion ({n} left)',
     'manaPotion': 'Mana potion ({n} left)',
     'potionStop': 'Drink a health potion to go on',
-    'rollStop': 'Dodge out of the danger zone!',
+    'rollStop': 'Dodge out of the danger zone!', 'noFoes': 'No enemies nearby!',
     'rollStopKey': 'Space',
     'bagHintFirst': "Open your bag and loadout from your portrait!",
     'bagHint': 'Open your bag and loadout from your portrait, just like in town!',
-    'bashStop': 'Stun the attack with {skill}!',
+    'bashStop': 'Stun the attacker with {skill}!',
     'kingPrep': "The Goblin King is near! Spend your stat points and put on your best gear.",
     'tapContinue': "Tap to continue",
     'clickContinue': "Click to continue",
@@ -279,6 +279,7 @@ export default {
     'exitLead': "The light takes you out of here.",
     'exitCage': "The teachers are still locked in their cage. Leave anyway?",
     'exitLesson': "Your free lesson is still waiting. Leave anyway?",
+    'dealCard': "The Syndicate's wagon rolls away with the cage.",
     'mentorLead': "{name} teaches you {skill}",
     'mentorTake': "Take it",
     'mentorTakeSkill': "Take {skill}",
@@ -291,6 +292,11 @@ export default {
     'potion': '+1 potion',
     'manaPotion': '+1 mana potion',
     'leave': 'Leave',
+    'leaveTeachers': 'Accompany teachers',
+    'leaveTown': 'To Town',
+    'bookLead': 'A skill book of the {school} school! It teaches {skill}.',
+    'bookLearn': 'Learn {skill}',
+    'bookDecline': 'Don\'t need that',
     'chestsLeft': '{n} chests still closed here'
   },
   'status': {
@@ -451,7 +457,9 @@ export default {
         'pyro': 'Burn everything in reach',
         'beastcaller': 'Fight beside your beasts',
         'ironmonk': 'Strike with bare hands'
-      }
+      },
+      'grows': "Grows into",
+      'becomes': { 'aegis': "In time: a wall of holy light that strikes back.", 'pyro': "In time: a storm of fire that burns whole crowds.", 'beastcaller': "In time: a pack of wolves, a hawk and a bear.", 'ironmonk': "In time: fists that strike a hundred times." }
     }
   },
   'celebrate': {
@@ -467,10 +475,10 @@ export default {
   'wanted': { 'title': "Wanted" },
   'tricks': { 'pot': "The cook's stew pot mends the pack. Silence the cook first!", 'lever': "A lever! Pull it to roll the boulders onto the pack.", 'gallery': "Slingers on the scaffold, out of reach! Cut its rope post to bring them down." },
   'under': {
-    'here': "It's here!", 'place': "The Undercroft", 'hop': "Hop", 'hopStop': "A barrel ahead! Hop over it!", 'jump': "Jump", 'dynamite': "Dynamite on the rails! Jump!", 'goal': { 'corridor': "Follow the tunnel and light the braziers.", 'ride': "Climb into the front cart and press Ride!", 'cart': "Hold on! Lean left or right to pick a track at the next switch, and hop over barrels and gaps.", 'stash': "Open the smugglers' chests ({n}/3).", 'stashDone': "The stash is yours. Follow the tunnel deeper in.", 'thieves': "Thieves! They want their stash back. Fight them off!", 'warden': "The Bore Mole! Dodge its drills, stay out of the stone cage, and strike when it comes up.", 'done': "The way out is open." }, 'ride': "Ride", 'toast': { 'drop': "The cage's floor gives way: a second trapdoor!", 'purse': "The smugglers' purse: +{gold} gold", 'out': "The tunnel comes out under the smithy in Sunford." } },
+    'here': "It's here!", 'place': "The Undercroft", 'hop': "Hop", 'hopStop': "A barrel ahead! Hop over it!", 'jump': "Jump", 'dynamite': "Dynamite on the rails! Jump!", 'goal': { 'corridor': "Follow the tunnel and light the braziers.", 'ride': "Climb into the front cart and press Ride!", 'cart': "Hold on! Lean left or right to pick a track at the next switch, and hop over barrels and gaps.", 'stash': "Open the smugglers' chests.", 'rails': "Follow the rails deeper in.", 'stashDone': "The stash is yours. Follow the tunnel deeper in.", 'thieves': "Thieves! They want their stash back. Fight them off!", 'warden': "The Bore Mole! Dodge its drills, stay out of the stone cage, and strike when it comes up.", 'done': "The way out is open." }, 'ride': "Ride", 'toast': { 'drop': "The cage's floor gives way: a second trapdoor!", 'purse': "The smugglers' purse: +{gold} gold", 'out': "The tunnel comes out under the smithy in Sunford." } },
   'tusker': { 'hint': "Lure Tusker's charge into a rotten pillar!", 'crash': "The roof falls on the King!", 'throne': "The Goblin King's throne: a stolen wagon seat on a heap of stolen gold, crowned with the skull of Tusker's grandmother.", 'throneRuin': "Splinters and coins: all that is left of the Goblin King's throne." },
   'chase': {
-    'title': "Bandits on the Road!",
+    'title': "Bandits on the Road!", 'goal': "Fend off the bandits!",
     'later': "…later",
     'mule': "Mule",
     'foes': "{n} of {total} bandits down",
@@ -481,7 +489,7 @@ export default {
     'title': 'Siege of the Hollows\' Gate',
     'skipCut': 'Skip cutscene',
     'skip': 'Skip Siege',
-    'goal': 'Break the gate: topple both towers',
+    'goal': 'Break the gate: topple both towers', 'ready': 'Ready to defeat the Goblin King?',
     'sally': "Hold the line! Guards left: {n}",
     'breach': 'The gate is open!',
     'towers': '{n} of {total} towers down',
@@ -511,7 +519,7 @@ export default {
   'kingCall': {
     'lead': "His raiders keep attacking the town. Will you face him?",
     'gift': "Gifts from {who} if you go now:",
-    'stay': "Stay in Town"
+    'stay': "Stay in Town", 'woods': "Set out for the Whispering Woods now?"
   },
   'arenaUnlock': {
     'onTitle': "The road lies open!",
@@ -519,7 +527,7 @@ export default {
     'title': "Two roads lie open!",
     'body': "Follow the story into the woods, or test your skill against hordes of monsters in the arena.",
     'go': 'To Colosseum',
-    'woods': 'Into the Whispering Woods'
+    'woods': 'Into the Whispering Woods', 'why': 'Mara will probably send me to the Whispering Woods next.', 'mara': 'Return to Mara in Sunford'
   },
 
   'goal': {
@@ -1678,6 +1686,7 @@ export default {
     'smithMasterAetheriteGreaves': { 'name': 'Masterwork Aetherite Greaves' },
     'rustedShortsword': { 'name': 'Rusted Shortsword' },
     'hedgeMagesHat': { 'name': "Hedge Mage's Hat" },
+    denMothersRing: { name: "Den Mother's Ring" },
     'sunfordBlade': { 'name': "Sunford Blade" },
     'apprenticeStaff': { 'name': 'Apprentice Staff' },
     'scoutsHandgun': { 'name': 'Scout\'s Handgun' },
@@ -2225,6 +2234,7 @@ export default {
   // Each is made once and is permanent. `title` and the choices' `label`s are
   // what the map shows; the conversation itself is `dlg.quest.<id>`.
   'quest': {
+    'banditChief': { 'title': "The Bandit Chief's Offer", 'free': { 'label': "Free the teachers." }, 'deal': { 'label': "Sell them to the Syndicate for 750 gold." } },
     'final': 'This choice is permanent.',
     'needsRep': '{faction} standing {n}',
     'gold': '+{n} gold',
@@ -2645,6 +2655,7 @@ export default {
       'bye': { '1': 'Off you go, dear. And smile at the dark corners. They hate that.' }
     },
     'sbMasterBeastcaller': {
+      'sold': { '1': "You. I spent a week in the Syndicate's wagon because of you.", '2': "You want my lessons? Earn them first. I don't trust you." },
       'hello': { '1': 'Watch your feet. That\'s Bramble. She was here first.', '2': 'Rowan Thistlefoot. I like animals. People, I\'m still deciding.' },
       'open': { '1': 'Oh, it\'s you. Bramble\'s been waiting. So have I. A bit.' },
       'again': { '1': 'You again. Bramble likes you. I\'m still thinking about it.' },
@@ -3084,6 +3095,7 @@ export default {
       'bye': { '1': 'Look after yourself. Drink water. Eat something green.' }
     },
     'smalltalkSunford': {
+      'heroSold': { '1': "The road's open. Somebody paid the bandits off, they say.", '2': "Open for whom, though?" },
       'weather': { '1': 'Rain tonight. My knee\'s been aching all day.', '2': 'Your knee said that last week too.', '3': 'And it rained, didn\'t it? Just not here.' },
       'harvest': { '1': 'The barley\'s come up well this year.', '2': 'Let\'s hope we get to keep it.' },
       'goblins': { '1': 'Goblins took three hens off the Miller farm.', '2': 'Again? That\'s the second time this month.', '3': 'Somebody ought to do something about those caves.' },
@@ -3342,6 +3354,7 @@ export default {
       'bye': { '1': 'Walk softly. The ground remembers.' }
     },
     'elderMara': {
+      'helloSold': { '1': "So the plains road is open again. I hear it was your doing.", '2': "And our teachers aren't coming home. I'd like to know why." },
       'map': {
         'say': 'I found a piece of an old map.',
         '1': 'Captain Rook\'s map! He tore it up and hid the pieces before the goblins caught him.',
@@ -3836,6 +3849,11 @@ export default {
     // `ask` is put by whoever the fight left standing; `say` is the hero's
     // answer (the choice); the numbered lines after it tell what follows.
     'quest': {
+      'banditChief': {
+        'ask': { '1': "Wait! Don't open that cage yet. We can come to an agreement.", '2': "Those four are worth more to the Syndicate than to some little village.", '3': "Let my men take them, and 750 gold is yours. Nobody needs to know." },
+        'free': { 'say': "Keep your gold. Hand over the key.", '1': "Fine! Take it, then. But I won't forget your face." },
+        'deal': { 'say': "Deal. Take them.", '1': "The chief's men drive the cage away, and the Syndicate's gold changes hands.", '2': "A pleasure. The Syndicate will remember your name." }
+      },
       seal: {
         ask: { '1': "The Elder Dragon is dead, and the rift lies open before you.", '2': "You could seal it now, forever. The beasts would sleep again.", '3': "Or you could leave it ajar, and let the bravest test themselves against what comes through." },
         seal: { say: "Seal it. Forever.", '1': "The rift closes like a healing wound, and the sky goes quiet." },
@@ -3953,10 +3971,11 @@ export default {
     'bark': {
       'caravanGuard': { 'raiders': { '1': "Raiders… north…" } },
       'woodsTrader': { 'hopOn': { '1': "Bandits, hop on!" }, 'thanks': { '1': "You saved my life, my wagon and my mule! Here, it's all I have on me." } },
-      'hero': { 'follow': { '1': "Follow me, if you want revenge!" }, 'bags': { '1': "I should check my bags. Maybe there is something better to equip." }, 'cage': { '1': 'Is there somebody screaming for help?' }, 'dog': { '1': "Where do you come from?" }, 'herb': { '1': "I could make potions from it, if I find a teacher!" }, 'hunt': { '1': 'Someone else is hunting that beast.' }, 'levelUp': { '1': 'I got stronger!' }, 'king': { '1': "The Goblin King must be hiding here somewhere!" }, 'gnomes': { '1': "Gnomes in chains? Maybe I can set some of them free." }, 'introLeave': { '1': "Leave me alone!" }, 'introHit': { '1': "Aarghh!" } },
+      'trainerBlood': { 'offer': { '1': "The Syndicate sends its thanks. And me. My first lesson is yours, free of charge." } },
+      'hero': { 'follow': { '1': "Follow me, if you want revenge!" }, 'bags': { '1': "I should check my bags. Maybe there is something better to equip." }, 'cage': { '1': 'Is there somebody screaming for help?' }, 'dog': { '1': "Where do you come from?" }, 'herb': { '1': "I could make potions from it, if I find a teacher!" }, 'hunt': { '1': 'Someone else is hunting that beast.' }, 'levelUp': { '1': 'I got stronger!' }, 'king': { '1': "The Goblin King must be hiding here somewhere!" }, 'gnomes': { '1': "Gnomes in chains? Maybe I can set some of them free." }, 'introLeave': { '1': "Leave me alone!" }, 'introHit': { '1': "Aarghh!" }, 'hurt': { '1': "Ow!", '2': "Ouch!", '3': "Oof!" }, 'hurtHard': { '1': "Aaargh!", '2': "Gaaah!", '3': "Aaaah!" }, 'introPrelude': { '1': "I was a recruit on my first errand, crossing the frozen fields alone… when something huge came at me out of the sky." } },
       'trainerPyro': { 'help': { '1': 'Help! Anybody!' }, 'clean': { '1': "Not a scratch! Show-off." }, 'tally': { '1': "Tally marks. They've been counting caravans." }, 'crown': { '1': "A crown! So the bandits answer to the Goblin King." } },
       'sbMasterIronmonk': { 'help': { '1': 'Monsters! Help!' }, 'cart': { '1': "Hold on tight!" }, 'hoard': { '1': "Everything they steal ends up down here." } },
-      'sbMasterAether': { 'fight': { '1': 'Fight me, Nightmare!' } },
+      'sbMasterAether': { 'fight': { '1': 'Fight me, Chimera!' } },
       'sbMasterBeastcaller': { 'introHelp': { '1': "Don't worry, peasant, I will defeat this monster!" }, 'introSure': { '1': "Be rest assured!" }, 'help': { '1': 'We were kidnapped!' }, 'hit': { '1': "Ouch! Watch the barrels!" }, 'trapdoor': { '1': "A trapdoor under a wagon. So that's how they caught us." } },
       sphinx: {
         intro: { '1': "Answer me, little one, or be buried in my sand." },
@@ -4156,7 +4175,7 @@ export default {
         },
         'road': { '1': 'You found us! The demons caught us on the Sunford road. We will make for Bastion Crossing: find us at the fort.' },
         'next': { '1': 'Mara in Sunford will reward your kindness in saving us. The Goblin King must be stopped too. The choice is yours.' },
-        'wanted': { '1': "Look, a bounty on the Goblin King! Whoever brings him down keeps his hoard." }, 'under': { '1': "We can't leave without the lantern-bearer. Come on!" }, 'fear': { '1': "They scratched that one out. Whatever it is, they fear it." }, 'won': { '1': "Sunford is right above us. Well done, hero!" },
+        'wanted': { '1': "Look, a bounty on the Goblin King! Whoever brings him down keeps his hoard." }, 'under': { '1': "A sinkhole! I guess we have to find a way out of here somehow. Let's move!" }, 'barrel': { '1': "Barrel ahead!" }, 'fear': { '1': "They scratched that one out. Whatever it is, they fear it." }, 'won': { '1': "Sunford is right above us. Well done, hero!" },
         'learn': { '1': "Go on, learn your free skill from any of us. Then we can move on." }, 'leave': { '1': "Let's leave this place!" }
       },
       'sfShadow': {
@@ -4190,6 +4209,9 @@ export default {
     'shieldBrute': "Shield Brute",
     'boreMole': "Bore Mole",
     'cragMole': "Crag Mole",
+    'strayRat': "Stray Rat",
+    denBear: "Mother Bear",
+    bearCub: "Bear Cub",
     'mimic': "Mimic",
     'bandit': 'Bandit',
     'banditArcher': 'Bandit Archer',

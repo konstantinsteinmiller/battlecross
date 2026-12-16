@@ -9,6 +9,7 @@ import { celVC, outlineMat } from './cel'
 import { groundAt } from './ground'
 import { ell, merge, paint, rcyl, sph, torus, xform } from './kit'
 import { piecePalette, setPiece, wagonBase } from './setPieces'
+import { WATER_Y } from './terrain'
 import type { Vfx } from './vfx'
 
 /**
@@ -55,6 +56,8 @@ export class RoadProps {
   private block: { g: Group; y: number; dust: number } | null = null
   private purses: Array<{ g: Group; x: number; z: number; y: number }> = []
   private bait: { g: Group; coins: Group[]; x: number; z: number; y: number } | null = null
+  /** The river boat (`sim/riverBoat.ts`), its wreck on the water by the bridge, and the supplies off it on the bank. */
+  private boat: { g: Group; wreck: Group; heap: Group | null } | null = null
   private time = 0
 
   constructor(private sim: Sim, private vfx: Vfx) {}
@@ -75,9 +78,9 @@ export class RoadProps {
       this.block = { g, y, dust: 0 }
       this.place()
     }
-    // The purse(s): where they lie, a hand above the ground, turning a little.
+    // The purse(s): where they lie, a hand above the ground, turning a little (the river boat's supplies are drawn with the boat).
     for (const [i, p] of (plan.purses ?? []).entries()) {
-      if (this.sim.purses[i]?.taken) continue
+      if (this.sim.purses[i]?.taken || p.wreck) continue
       const geo = purseGeo()
       this.owned.push(geo)
       const g = mesh(geo)
@@ -86,6 +89,34 @@ export class RoadProps {
       g.userData.i = i
       this.root.add(g)
       this.purses.push({ g, x: p.x, z: p.z, y })
+    }
+    // The river boat: afloat where the sim has it; its wreck and its supplies hidden until it breaks on the bridge.
+    const bs = this.sim.boat
+    if (plan.boat && bs) {
+      const piece = (kind: 'rowBoat' | 'boatWreck' | 'wreckSupplies'): Group => {
+        const geo = merge(setPiece(kind, piecePalette('#8a5a30', '#5a3a1e'), plan.seed).lit)
+        this.owned.push(geo)
+        return mesh(geo)
+      }
+      const g = piece('rowBoat')
+      g.position.set(bs.x, WATER_Y, bs.z)
+      // Bow first down the river (west): its length along -X.
+      g.rotation.y = Math.PI / 2
+      g.visible = bs.phase === 'drift'
+      const wreck = piece('boatWreck')
+      wreck.position.set(plan.boat.x1 - 0.4, WATER_Y, plan.boat.z)
+      wreck.visible = bs.phase === 'wreck'
+      this.root.add(g, wreck)
+      const wi = (plan.purses ?? []).findIndex(p => p.wreck)
+      let heap: Group | null = null
+      if (wi >= 0 && !this.sim.purses[wi]?.taken) {
+        const p = plan.purses![wi]!
+        heap = piece('wreckSupplies')
+        heap.position.set(p.x, groundAt(p.x, p.z), p.z)
+        heap.visible = bs.phase === 'wreck'
+        this.root.add(heap)
+      }
+      this.boat = { g, wreck, heap }
     }
     // The bait on the trapdoor: three coins hanging over it, turning. Not when it has already given way.
     const a = plan.packs.find(q => q.ambush)?.ambush
@@ -135,6 +166,22 @@ export class RoadProps {
       p.g.position.y = p.y + 0.03 * Math.sin(this.time * 2.4 + p.x)
       p.g.rotation.y += dt * 0.5
     }
+    const bt = this.boat
+    const bs = this.sim.boat
+    if (bt && bs) {
+      // Afloat: it bobs and rocks a little as it drifts.
+      bt.g.visible = bs.phase === 'drift'
+      if (bt.g.visible) {
+        bt.g.position.x = bs.x
+        bt.g.position.y = WATER_Y + 0.03 * Math.sin(this.time * 1.9)
+        bt.g.rotation.z = 0.05 * Math.sin(this.time * 1.3)
+        bt.g.rotation.x = 0.03 * Math.sin(this.time * 1.7 + 1)
+      }
+      if (bt.wreck.visible) {
+        bt.wreck.position.y = WATER_Y + 0.02 * Math.sin(this.time * 1.6)
+        bt.wreck.rotation.y = 0.04 * Math.sin(this.time * 0.5)
+      }
+    }
     const b = this.bait
     if (b && b.g.visible) {
       b.coins.forEach((m, i) => {
@@ -145,7 +192,27 @@ export class RoadProps {
   }
 
   onEvent(e: SimEvent): void {
+    if (e.t === 'boat' && e.id === 'wreck' && this.boat) {
+      // It breaks on the bridge: a crack and a splash, the planks on the water, what it carried on the bank.
+      const bt = this.boat
+      bt.g.visible = false
+      bt.wreck.visible = true
+      this.vfx.ring(e.x, e.z, 0.3, 2.4, '#e8f6ff', 0.6, WATER_Y + 0.08)
+      this.vfx.particles.riseRing(e.x, WATER_Y + 0.1, e.z, '#dff2ff', 1.2, 16)
+      this.vfx.particles.riseRing(e.x, WATER_Y + 0.2, e.z, '#8a5a30', 0.9, 8)
+      sfx('boatWreck', 0)
+      if (bt.heap) {
+        bt.heap.visible = true
+        this.vfx.ring(bt.heap.position.x, bt.heap.position.z, 0.2, 1.6, '#ffd84a', 0.8)
+      }
+      return
+    }
     if (e.t === 'purse') {
+      const bt = this.boat
+      if (bt?.heap && Math.hypot(bt.heap.position.x - e.x, bt.heap.position.z - e.z) < 0.5) {
+        this.root.remove(bt.heap)
+        bt.heap = null
+      }
       const k = this.purses.findIndex(p => Math.hypot(p.x - e.x, p.z - e.z) < 0.5)
       if (k >= 0) {
         this.root.remove(this.purses[k]!.g)
@@ -174,5 +241,6 @@ export class RoadProps {
     this.purses = []
     this.block = null
     this.bait = null
+    this.boat = null
   }
 }

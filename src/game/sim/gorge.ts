@@ -293,4 +293,8 @@ export const gorgeTaught = (sim: Sim): boolean => {
 }
 
 /** Is the scene shooting (a draw under way or arrows in the air)? */
+/** Both archers are down and the hero stands north of the river: the bridge is behind him (the cage's one cry after it, `camp.ts`). */
+export const gorgeWon = (sim: Sim): boolean =>
+  !!sim.gorge && sim.gorge.phase === 'over' && sim.hero.unit.alive && sim.hero.unit.z < (ALT_RIVER.j - ALT_RIVER.half) * CELL
+
 export const gorgeBusy = (sim: Sim): boolean => !!sim.gorge && (!!sim.gorge.aim || sim.gorge.arrows.length > 0)

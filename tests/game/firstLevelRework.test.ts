@@ -17,7 +17,7 @@ import { armMentor, mentorBeat, mentorPost, mentorUnit, stepMentor, MENTOR_GORGE
 import { GORGE, gorgeBusy } from '@/game/sim/gorge'
 import { openChest } from '@/game/sim/interact'
 import { stepCorridor } from '@/game/sim/corridor'
-import { HELP_MONOLOG } from '@/game/sim/camp'
+import { HELP_MONOLOG, trapdoorBehind } from '@/game/sim/camp'
 import type { SimEvent, Unit } from '@/game/sim/types'
 
 /**
@@ -199,7 +199,7 @@ describe('the first level, reworked (owner 2026-12-12)', () => {
     }
   })
 
-  it('the shaman hides until the hero is close, shuts both ways with hedges, falls to six blows and takes its gnomes and the hedges with it', () => {
+  it('the shaman hides until the hero is close, shuts both ways with hedges, falls to eight blows and takes its gnomes and the hedges with it', () => {
     const l = firstLevel(FIRST_SEED)
     const { sim } = l
     const g = sim.groups.find(q => !!q.shaman)!
@@ -229,14 +229,14 @@ describe('the first level, reworked (owner 2026-12-12)', () => {
     expect(gnomes.length, 'two gnomes at its call').toBe(2)
     dealDamage(sim, sim.hero.unit, gnomes[0]!, 1, { type: 'physical', canCrit: false, attack: true })
     expect(gnomes[0]!.alive, 'one blow fells a gnome').toBe(false)
-    // Six blows, whatever they deal (the hero may have landed some of his own while its gnomes came: counted from full health).
+    // Eight blows, whatever they deal (the hero may have landed some of his own while its gnomes came: counted from full health).
     u.hp = u.s.maxHp
-    for (let n = 1; n <= 5; n++) {
+    for (let n = 1; n <= 7; n++) {
       dealDamage(sim, sim.hero.unit, u, n % 2 ? 1 : 1e6, { type: 'physical', canCrit: false, attack: true })
       expect(u.alive, `still standing after ${n}`).toBe(true)
     }
     dealDamage(sim, sim.hero.unit, u, 1, { type: 'physical', canCrit: false, attack: true })
-    expect(u.alive, 'the sixth fells it').toBe(false)
+    expect(u.alive, 'the eighth fells it').toBe(false)
     run(l, 0.2)
     expect(s.phase).toBe('done')
     expect(gnomes[1]!.alive, 'the other gnome goes with it').toBe(false)
@@ -418,19 +418,29 @@ describe('the first level, reworked (owner 2026-12-12)', () => {
     const g0 = sim.groups[0]!
     expect(dog.hold, 'the goblins are held').toBeTruthy()
     expect(g0.wakeR).toBe(0)
-    // Into the corridor north: two seconds later the cage is called.
+    // Into the corridor north: no cries yet (owner, 2026-12-15: players quit on the cut to the cage here). They wait for the
+    // trapdoor's raiders.
     put(l, dog.on.x + dog.on.ux * 0.3, dog.on.z + dog.on.uz * 0.3)
     for (const m of foesOf(sim, 0)) expect(Math.hypot(m.x - sim.hero.unit.x, m.z - sim.hero.unit.z), 'not yet upon them').toBeGreaterThan(DOG_CALL_NEAR_M)
+    run(l, DOG_CAGE_AFTER_S + 1, both)
+    expect(sim.camp!.help?.armed ?? false, 'not after the first room').toBe(false)
+    // The goblins of the first room down: they are let go.
+    for (const m of foesOf(sim, 0)) { m.hp = 0; m.alive = false }
+    g0.cleared = true
+    run(l, 1, both)
+    expect(dog.hold, 'let go').toBeUndefined()
+    expect(g0.wakeR).toBeUndefined()
+    expect(sim.camp!.help?.armed ?? false, 'nor before the trapdoor').toBe(false)
+    // The hatch sprung and its raiders down: two seconds later the cage is called.
+    const trap = sim.groups.find(g => !!g.ambush)!
+    trap.ambush!.sprung = true
+    for (const m of foesOf(sim, trap.id)) { m.hp = 0; m.alive = false }
+    trap.cleared = true
     run(l, DOG_CAGE_AFTER_S - 0.3, both)
     expect(sim.camp!.help?.armed ?? false).toBe(false)
     run(l, 0.6, both)
     expect(sim.camp!.help?.armed).toBe(true)
     expect(l.events.some(e => e.t === 'bark' && e.key === HELP_MONOLOG)).toBe(true)
-    expect(g0.awake, 'they slept through it').toBeFalsy()
-    // The first cry made (and no cut on in a headless run): they are let go, with the sight they had.
-    run(l, 3, both)
-    expect(dog.hold, 'let go').toBeUndefined()
-    expect(g0.wakeR).toBeUndefined()
     // It follows, and is never hit.
     run(l, 2, both)
     expect(Math.hypot(u.x - sim.hero.unit.x, u.z - sim.hero.unit.z)).toBeLessThan(4)
@@ -472,7 +482,7 @@ describe('the first level, reworked (owner 2026-12-12)', () => {
     expect(phases).toEqual(['come', 'heel', 'cage', 'sit', 'camp', 'fire'])
   })
 
-  it('a hero who runs on from the dog hears the cries before two seconds are up: just short of the held goblins', () => {
+  it('a hero who runs on from the dog hears no cries at the held goblins: the cage waits for the trapdoor\'s raiders (owner, 2026-12-15)', () => {
     const l = firstLevel(FIRST_SEED)
     const { sim } = l
     armDog(sim)
@@ -485,9 +495,15 @@ describe('the first level, reworked (owner 2026-12-12)', () => {
     const near = foesOf(sim, 0).sort((a, b) => b.z - a.z)[0]!
     put(l, near.x, near.z + DOG_CALL_NEAR_M - 0.6)
     expect(dogWalkedOn(sim.dog!, sim.hero.unit.x, sim.hero.unit.z), 'in the corridor').toBe(true)
-    run(l, DT * 2, both)
-    expect(sim.camp!.help?.armed, 'at once').toBe(true)
-    expect(sim.groups[0]!.awake, 'and the goblins have not seen him').toBeFalsy()
+    run(l, DOG_CAGE_AFTER_S * 2, both)
+    expect(sim.camp!.help?.armed ?? false, 'no cut to the cage here').toBe(false)
+    // A hero who never sprang the hatch: the cart past it giving way is the moment.
+    for (const g of sim.groups) if (!g.finale && !g.ambush) { for (const m of foesOf(sim, g.id)) { m.hp = 0; m.alive = false } g.cleared = true }
+    expect(trapdoorBehind(sim), 'the hatch not sprung, the cart still shut').toBe(false)
+    sim.cart!.moving = true
+    expect(trapdoorBehind(sim)).toBe(true)
+    run(l, DOG_CAGE_AFTER_S + 0.3, both)
+    expect(sim.camp!.help?.armed).toBe(true)
   })
 
   it('Nettle waits behind the crates past the bridge until the archers have had their say or the hero walks up to her', () => {

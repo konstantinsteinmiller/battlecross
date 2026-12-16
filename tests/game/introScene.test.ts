@@ -25,6 +25,28 @@ describe('the intro only asks the effects for what they know', () => {
   })
 })
 
+describe('two of the dragon\'s fireballs and he is down, whatever he does', () => {
+  it('a dodge roll\'s untouchable moment would turn the knock-down aside: the fireball ends the roll and the moment first', async () => {
+    const { readFileSync } = await import('node:fs')
+    const { applyStatus } = await import('@/game/sim/combat')
+    // Why: an untouchable hero takes no knock-down at all.
+    const sim = new Sim({ seed: 1, w: 20, h: 20, level: 1, difficulty: 1, mode: 'zone', zone: 'plains' })
+    const ref = referenceBuild({ cls: 'aegis', level: 1 })
+    createHero(sim, { build: ref.build, skills: ref.skills, x: 10, z: 10, xpInto: 0, potions: 0 })
+    const h = sim.hero.unit
+    applyStatus(sim, h, 'invulnerable', 0.4, 1, h, { quiet: true })
+    expect(applyStatus(sim, h, 'knockdown', 1e9, 1, null, { quiet: true })).toBeNull()
+    // So the strike clears both before it knocks him down.
+    const src = readFileSync('src/game/intro/runner.ts', 'utf8')
+    const strike = src.slice(src.indexOf('const strike = '), src.indexOf('const FROST'))
+    const knock = strike.indexOf("applyStatus(sim, h, 'knockdown'")
+    for (const clear of ["h.action?.id === 'roll'", "s.id !== 'invulnerable'", 'h.s.stunResist = 0']) {
+      expect(strike.indexOf(clear), clear).toBeGreaterThan(0)
+      expect(strike.indexOf(clear), clear).toBeLessThan(knock)
+    }
+  })
+})
+
 describe('a staged pack is not walked to the hero', () => {
   it('a minion with a stage flag keeps its place and its facing while the hero stands elsewhere', async () => {
     const { spawnMinion } = await import('@/game/sim/spawn')
@@ -79,13 +101,4 @@ describe('the intro scene stays a scene', () => {
   })
 })
 
-describe('the cage cries are spread out (#193)', () => {
-  it('5 s for the first three, 13 s for the next three, then 20-25 s and not always the same', async () => {
-    const { helpPeriod } = await import('@/game/sim/camp')
-    expect([0, 1, 2].map(helpPeriod)).toEqual([5, 5, 5])
-    expect([3, 4, 5].map(helpPeriod)).toEqual([13, 13, 13])
-    const later = Array.from({ length: 40 }, (_, i) => helpPeriod(6 + i))
-    for (const p of later) { expect(p).toBeGreaterThanOrEqual(20); expect(p).toBeLessThanOrEqual(25) }
-    expect(new Set(later.map(p => p.toFixed(2))).size).toBeGreaterThan(5)
-  })
-})
+// The cage's cries (#193, then the owner's two moments of 2026-12-14): `helpCries.test.ts`.

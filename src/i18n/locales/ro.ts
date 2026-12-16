@@ -269,7 +269,7 @@ export default {
     potion: 'Poțiune de viață (rămase: {n})',
     manaPotion: 'Poțiune de mană (rămase: {n})',
     potionStop: 'Bea o poțiune de viață ca să continui',
-    rollStop: 'Ferește-te din zona de pericol!',
+    rollStop: 'Ferește-te din zona de pericol!', noFoes: 'Niciun inamic în apropiere!',
     rollStopKey: 'Spațiu',
     bagHintFirst: "Deschide rucsacul și echipamentul din portretul tău!",
     bagHint: 'Deschide rucsacul și echipamentul din portretul tău, ca în oraș!',
@@ -320,6 +320,7 @@ export default {
     exitLead: "Lumina te duce departe de aici.",
     exitCage: "Învățătorii sunt încă închiși în cușcă. Pleci oricum?",
     exitLesson: "Lecția ta gratuită încă te așteaptă. Pleci oricum?",
+    'dealCard': "Căruța Sindicatului se îndepărtează cu cușca.",
     mentorLead: "{name} te învață {skill}",
     mentorTake: "Ia-o",
     mentorTakeSkill: "Ia {skill}",
@@ -331,6 +332,11 @@ export default {
     potion: '+1 poțiune',
     manaPotion: '+1 poțiune de mană',
     leave: 'Pleacă',
+    leaveTeachers: 'Însoțește profesorii',
+    leaveTown: 'Spre oraș',
+    bookLead: 'O carte de abilități a școlii {school}! Te învață {skill}.',
+    bookLearn: 'Învață {skill}',
+    bookDecline: 'Nu am nevoie',
     chestsLeft: 'Mai sunt {n} cufere închise aici'
   },
   status: {
@@ -485,7 +491,9 @@ export default {
         pyro: 'Arde tot ce ajungi',
         beastcaller: 'Luptă alături de fiarele tale',
         ironmonk: 'Lovește cu mâinile goale'
-      }
+      },
+      'grows': "Devine",
+      'becomes': { 'aegis': "Cu timpul: un zid de lumină sfântă care lovește înapoi.", 'pyro': "Cu timpul: o furtună de foc care arde mulțimi întregi.", 'beastcaller': "Cu timpul: o haită de lupi, un șoim și un urs.", 'ironmonk': "Cu timpul: pumni care lovesc de o sută de ori." }
     }
   },
   celebrate: {
@@ -501,10 +509,10 @@ export default {
   wanted: { title: "Căutat" },
   tricks: { pot: "Oala bucătarului vindecă ceata. Redu mai întâi bucătarul la tăcere!", lever: "O pârghie! Trage-o ca să rostogolești bolovanii peste ceată.", gallery: "Praștieri pe schelă, la distanță! Taie coarda stâlpului ca să cadă." },
   under: {
-    'here': "E aici!", place: "Cripta", hop: "Sari", hopStop: "Un butoi în față! Sari peste el!", jump: "Sari", dynamite: "Dinamită pe șine! Sari!", goal: { corridor: "Urmează tunelul și aprinde jarurile.", ride: "Urcă în vagonetul din față și apasă Urcă!", cart: "Ține-te bine! Înclină-te la stânga sau la dreapta ca să alegi linia la următoarea macaz și sari peste butoaie și goluri.", stash: "Deschide cuferele contrabandiștilor ({n}/3).", stashDone: "Ascunzătoarea e a ta. Mergi mai adânc pe tunel.", thieves: "Hoți! Vor să-și recapete ascunzătoarea. Respinge-i!", warden: "Cârtița burghiu! Ferește-te de burghiele ei, evită cușca de piatră și lovește când iese la suprafață.", done: "Calea afară este deschisă." }, ride: "Urcă", toast: { drop: "Podeaua cuștii cedează: a doua trapă!", purse: "Punga contrabandiștilor: +{gold} aur", out: "Tunelul iese sub fierăria din Sunford." } },
+    'here': "E aici!", place: "Cripta", hop: "Sari", hopStop: "Un butoi în față! Sari peste el!", jump: "Sari", dynamite: "Dinamită pe șine! Sari!", goal: { corridor: "Urmează tunelul și aprinde jarurile.", ride: "Urcă în vagonetul din față și apasă Urcă!", cart: "Ține-te bine! Înclină-te la stânga sau la dreapta ca să alegi linia la următoarea macaz și sari peste butoaie și goluri.", stash: "Deschide cuferele contrabandiștilor.", rails: "Urmează șinele mai adânc.", stashDone: "Ascunzătoarea e a ta. Mergi mai adânc pe tunel.", thieves: "Hoți! Vor să-și recapete ascunzătoarea. Respinge-i!", warden: "Cârtița burghiu! Ferește-te de burghiele ei, evită cușca de piatră și lovește când iese la suprafață.", done: "Calea afară este deschisă." }, ride: "Urcă", toast: { drop: "Podeaua cuștii cedează: a doua trapă!", purse: "Punga contrabandiștilor: +{gold} aur", out: "Tunelul iese sub fierăria din Sunford." } },
   tusker: { hint: "Atrage atacul lui Tusker într-un stâlp putred!", crash: "Tavanul se prăbușește peste Rege!", throne: "Tronul Regelui Goblin: un scaun de căruță furat pe o grămadă de aur furat, încoronat cu craniul bunicii lui Tusker.", throneRuin: "Așchii și monede: tot ce a rămas din tronul Regelui Goblin." },
   chase: {
-    title: "Bandiți pe drum!",
+    title: "Bandiți pe drum!", goal: "Respinge bandiții!",
     later: "…mai târziu",
     mule: "Catâr",
     foes: "{n} din {total} bandiți doborâți",
@@ -515,7 +523,7 @@ export default {
     title: 'Asediul porții Peșterilor',
     skipCut: 'Sari peste scenă',
     skip: 'Sari peste asediu',
-    goal: 'Sparge poarta: dărâmă ambele turnuri',
+    goal: 'Sparge poarta: dărâmă ambele turnuri', ready: 'Ești gata să-l învingi pe Regele Goblin?',
     sally: "Țineți linia! Gărzi rămase: {n}",
     breach: 'Poarta e deschisă!',
     towers: '{n} din {total} turnuri au căzut',
@@ -545,7 +553,7 @@ export default {
   'kingCall': {
     'lead': "Jefuitorii lui atacă orașul întruna. Îl vei înfrunta?",
     'gift': "Daruri de la {who} dacă pleci acum:",
-    'stay': "Rămâi în oraș"
+    'stay': "Rămâi în oraș", 'woods': "Pornești acum spre Pădurea Șoaptelor?"
   },
   arenaUnlock: {
     'onTitle': "Drumul e deschis!",
@@ -553,7 +561,7 @@ export default {
     title: "Două drumuri sunt deschise!",
     body: "Urmează povestea în pădure sau pune-ți abilitatea la încercare împotriva hoardelor de monștri în arenă.",
     go: 'Către Colosseum',
-    woods: 'În Pădurea Șoaptelor'
+    woods: 'În Pădurea Șoaptelor', why: 'Mara probabil mă va trimite acum în Pădurea Șoaptelor.', mara: 'Întoarce-te la Mara în Sunford'
   },
 
   goal: {
@@ -3261,6 +3269,7 @@ export default {
       name: 'Sabie Scurtă Ruginită'
     },
     hedgeMagesHat: { name: "Pălăria vrăjitorului de gard viu" },
+    denMothersRing: { name: "Inelul mamei bârlogului" },
     sunfordBlade: {
       name: "Lama din Sunford"
     },
@@ -4226,6 +4235,7 @@ export default {
     }
   },
   quest: {
+    'banditChief': { 'title': "Oferta Șefului Bandiților", 'free': { 'label': "Eliberează-i pe maeștri." }, 'deal': { 'label': "Vinde-i Sindicatului pentru 750 de galbeni." } },
     final: 'Această alegere este definitivă.',
     needsRep: '{faction}: reputație {n}',
     gold: '+{n} aur',
@@ -4814,6 +4824,7 @@ export default {
       }
     },
     smalltalkSunford: {
+      'heroSold': { '1': "Drumul de pe câmpie e iar deschis. Se zice că cineva i-a plătit pe bandiți.", '2': "Deschis pentru cine, totuși?" },
       weather: {
         '1': 'Plouă diseară. Mă doare genunchiul toată ziua.',
         '2': 'Și săptămâna trecută a zis genunchiul tău la fel.',
@@ -5203,6 +5214,7 @@ export default {
       }
     },
     elderMara: {
+      'helloSold': { '1': "Deci drumul de pe câmpie e iar deschis. Se spune că e meritul tău.", '2': "Iar maeștrii noștri nu se mai întorc acasă. Aș vrea să știu de ce." },
       hello: {
         '1': 'Deci tu ești cel de pe drum. Vino aici, lasă-mă să te privesc.',
         '1__f': 'Deci tu ești cea de pe drum. Vino aici, lasă-mă să te privesc.',
@@ -6282,6 +6294,11 @@ export default {
       }
     },
     quest: {
+      'banditChief': {
+        'ask': { '1': "Stai! Nu deschide încă cușca aia. Putem ajunge la o înțelegere.", '2': "Cei patru valorează mai mult pentru Sindicat decât pentru un sătuc oarecare.", '3': "Lasă-i pe oamenii mei să-i ia, și 750 de galbeni sunt ai tăi. Nu trebuie să afle nimeni." },
+        'free': { 'say': "Păstrează-ți aurul. Dă-mi cheia.", '1': "Bine! Ia-o. Dar fața ta n-o s-o uit." },
+        'deal': { 'say': "S-a făcut. Luați-i.", '1': "Oamenii șefului duc cușca departe, iar aurul Sindicatului schimbă stăpânul.", '2': "Plăcerea a fost de partea mea. Sindicatul îți va ține minte numele." }
+      },
       seal: {
         ask: { '1': "Dragonul Străvechi a murit, iar ruptura stă deschisă în fața ta.", '2': "Ai putea s-o pecetluiești acum, pentru totdeauna. Fiarele ar dormi din nou.", '3': "Sau ai putea s-o lași întredeschisă, ca cei mai curajoși să se încerce cu ce trece prin ea." },
         seal: { say: "Pecetluiește-o. Pentru totdeauna.", '1': "Ruptura se închide ca o rană care se vindecă, iar cerul tace." },
@@ -6427,10 +6444,11 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Jefuitori… spre nord…" } },
       woodsTrader: { hopOn: { 1: "Bandiți, sari sus!" }, thanks: { 1: "Mi-ai salvat viața, căruța și catârul! Poftim, e tot ce am la mine." } },
-      hero: { follow: { 1: "Urmați-mă, dacă vreți răzbunare!" }, bags: { 1: "Ar trebui să mă uit în genți. Poate am ceva mai bun de echipat." }, cage: { 1: 'Strigă cineva după ajutor?' }, dog: { 1: "Tu de unde ai apărut?" }, herb: { 1: "Aș putea face poțiuni din asta, dacă găsesc un maestru!" }, hunt: { 1: 'Mai vânează cineva fiara aceea.' }, levelUp: { 1: 'M-am întărit!' }, king: { 1: "Regele Goblinilor trebuie să se ascundă pe aici pe undeva!" }, gnomes: { 1: "Gnomi în lanțuri? Poate reușesc să eliberez câțiva." }, introLeave: { 1: "Lasă-mă în pace!" }, introHit: { 1: "Aaargh!" } },
+      'trainerBlood': { 'offer': { '1': "Sindicatul îți mulțumește. Și mă trimite pe mine. Prima mea lecție e a ta, gratis." } },
+      hero: { follow: { 1: "Urmați-mă, dacă vreți răzbunare!" }, bags: { 1: "Ar trebui să mă uit în genți. Poate am ceva mai bun de echipat." }, cage: { 1: 'Strigă cineva după ajutor?' }, dog: { 1: "Tu de unde ai apărut?" }, herb: { 1: "Aș putea face poțiuni din asta, dacă găsesc un maestru!" }, hunt: { 1: 'Mai vânează cineva fiara aceea.' }, levelUp: { 1: 'M-am întărit!' }, king: { 1: "Regele Goblinilor trebuie să se ascundă pe aici pe undeva!" }, gnomes: { 1: "Gnomi în lanțuri? Poate reușesc să eliberez câțiva." }, introLeave: { 1: "Lasă-mă în pace!" }, introHit: { 1: "Aaargh!" }, hurt: { 1: "Au!", 2: "Aoleu!", 3: "Agh!" }, hurtHard: { 1: "Aaargh!", 2: "Gaaah!", 3: "Uaaa!" }, introPrelude: { 1: "Eram doar un recrut la prima misiune, traversând singur câmpiile înghețate… când ceva uriaș s-a năpustit asupra mea din cer.", '1__f': "Eram doar o recrută la prima misiune, traversând singură câmpiile înghețate… când ceva uriaș s-a năpustit asupra mea din cer." } },
       trainerPyro: { help: { 1: 'Ajutor, cineva!' }, clean: { 1: "Nici o zgârietură! Fălosule." }, tally: { 1: "Linii de numărat. Au numărat caravane." }, crown: { 1: "O coroană! Deci bandiții ascultă de Regele Goblin." } },
       sbMasterIronmonk: { help: { 1: 'Monștri! Ajutor!' }, cart: { 1: "Ține-te bine!" }, hoard: { 1: "Tot ce fură ajunge aici, jos." } },
-      sbMasterAether: { fight: { 1: 'Luptă-te cu mine, Coșmarule!' } },
+      sbMasterAether: { fight: { 1: 'Luptă-te cu mine, Himeră!' } },
       sbMasterBeastcaller: { introHelp: { 1: "Nu-ți face griji, țărane, voi învinge monstrul acesta!" }, introSure: { 1: "Fii pe pace!" }, help: { 1: 'Am fost răpiți!' }, hit: { 1: "Au! Ai grijă la butoaie!" }, trapdoor: { 1: "O trapă sub o căruță. Deci așa ne-au prins." } },
       sphinx: {
         intro: { '1': "Răspunde-mi, micuțule, sau fii îngropat în nisipul meu." },
@@ -6506,7 +6524,7 @@ export default {
         },
         road: { '1': 'Ne-ai găsit! Demonii ne-au prins pe drumul spre Sunford. Mergem la Vadul Bastionului: caută-ne în fort.' },
         next: { '1': 'Mara din Sunford te va răsplăti pentru salvarea noastră. Și Regele Goblin trebuie oprit. Alegerea e a ta.' },
-        wanted: { 1: "Uite, o recompensă pe capul Regelui Goblin! Cine îl doboară își păstrează comoara." }, under: { 1: "Nu plecăm fără purtătorul de felinar. Haide!" }, fear: { 1: "Pe aceea au zgâriat-o. Orice ar fi, se tem de ea." }, won: { 1: "Sunford e chiar deasupra noastră. Bravo, eroule!" },
+        wanted: { 1: "Uite, o recompensă pe capul Regelui Goblin! Cine îl doboară își păstrează comoara." }, under: { 1: "O surpare! Se pare că trebuie să găsim cumva o cale de ieșire de aici. Să mergem!" }, barrel: { 1: "Butoi în față!" }, fear: { 1: "Pe aceea au zgâriat-o. Orice ar fi, se tem de ea." }, won: { 1: "Sunford e chiar deasupra noastră. Bravo, eroule!" },
         learn: { 1: "Haide, învață-ți abilitatea gratuită de la oricare dintre noi. Apoi putem merge mai departe." }, leave: { 1: "Să părăsim locul acesta!" }
       },
       sfShadow: {
@@ -7540,6 +7558,7 @@ export default {
       }
     },
     sbMasterBeastcaller: {
+      'sold': { '1': "Tu. Din cauza ta am stat o săptămână în căruța Sindicatului.", '2': "Vrei lecțiile mele? Câștigă-le întâi. Nu am încredere în tine." },
       hello: {
         '1': 'Ai grijă pe unde calci. Aia e Mura. Ea a fost aici prima.',
         '2': 'Rowan Picior-de-Scai. Îmi plac animalele. Despre oameni, încă mă gândesc.'
@@ -7777,6 +7796,9 @@ export default {
     shieldBrute: "Brutul cu scut",
     boreMole: "Cârtiță burghiu",
     cragMole: "Cârtița de stâncă",
+    strayRat: "Șobolan vagabond",
+    denBear: "Ursoaica",
+    bearCub: "Pui de urs",
     mimic: "Mimic",
     bandit: 'Bandit',
     banditArcher: 'Bandit Arcaș',

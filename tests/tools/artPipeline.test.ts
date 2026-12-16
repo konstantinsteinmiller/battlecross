@@ -36,7 +36,7 @@ import { OVERRUN_ROADS } from '@/game/data/breaking'
 import { paintedLandmark } from '@/components/screens/map/landmarks'
 import { HERO_OUTFITS, heroGenderOfId, heroOutfit, heroOutfitOf, heroOutfitOfId, heroPortraitId, heroSampleEquipped } from '@/game/art/heroPortrait'
 import {
-  ART_CATALOGUE, BACKGROUND, BOSS_HEAD_SETS, CELL, CHASE_HEAD_SETS, COVERS, FINISH, GLOW, ICON_FILL, ICON_SETS, LANDMARK_FINISH, LANDMARK_FINISH_REFS, LANDMARK_SETS, NOTATION, READABLE, READABLE_SMALL, RUINED_TOWNS, SCENERY, SKILL_FINISH_REFS, SEE_THROUGH, SETS, SINGLES, STYLE_BACKDROP, STYLE_GREY, STYLE_LANDMARK, STYLE_PART, TALL,
+  ART_CATALOGUE, BACKGROUND, ITEM_REPAINT, BOSS_HEAD_SETS, CELL, CHASE_HEAD_SETS, COVERS, FINISH, GLOW, ICON_FILL, ICON_SETS, LANDMARK_FINISH, LANDMARK_FINISH_REFS, LANDMARK_SETS, NOTATION, READABLE, READABLE_SMALL, RUINED_TOWNS, SCENERY, SKILL_FINISH_REFS, SEE_THROUGH, SETS, SINGLES, STYLE_BACKDROP, STYLE_GREY, STYLE_LANDMARK, STYLE_PART, TALL,
   allStems, artTarget, fitsOfIndex, manifestTargets, MAP_PARTS, MAP_PART_SPAN, mapPartTarget, mapSubTarget, mapTileRect, panelHeight, panelWidth, promptBlocks, promptDocs, sheetIndex, sheetSize, type Fits
 } from '@/game/art/artSheet'
 
@@ -63,9 +63,11 @@ describe('the manifest covers the game', () => {
     const TABLED = ITEMS.filter(i => !CHARISMA_ITEMS.has(i.id) && !DEXTERITY_ITEMS.has(i.id) && !GAPFILL_ITEMS.has(i.id) && i.drop.src !== 'gift')
     const main = TABLED.filter(i => i.slot === 'main').map(i => i.id)
     const bySlot = (slot: string): string[] => TABLED.filter(i => i.slot === slot).map(i => i.id)
-    expect(ITEMS).toHaveLength(212)
+    expect(ITEMS).toHaveLength(213)
     // The first chest's blade (#277) and the wolves' den's hat (owner, 2026-12-12): a sheet of their own, so the slot sheets did not shift.
     expect(idsOf('sheet-items-gift')).toEqual(['sunfordBlade', 'hedgeMagesHat'])
+    // The sleeping bear's ring (owner, 2026-12-16): one more sheet, so the painted gift sheet did not change.
+    expect(idsOf('sheet-items-gift-bear')).toEqual(['denMothersRing'])
     // The gap-fill set (items-gap-audit.md): nine sheets, 105 panels in the audit's order, three blank.
     const fill = ITEMS.filter(i => GAPFILL_ITEMS.has(i.id)).map(i => i.id)
     expect(fill).toHaveLength(105)
@@ -93,7 +95,7 @@ describe('the manifest covers the game', () => {
       'sheet-items-dexterity-arms', 'sheet-items-dexterity-armor', 'sheet-items-dexterity-boots',
       ...Array.from({ length: 9 }, (_, n) => `sheet-items-fill-${n + 1}`), 'sheet-items-mythic',
       // The afterplay's pieces: the demon king's drops, the Oracle's Lens, and the Infernal smith's six sheets.
-      'sheet-items-after-1', 'sheet-items-after-2', 'sheet-items-oracle', 'sheet-items-gift', ...Array.from({ length: 6 }, (_, n) => `sheet-items-infernal-${n + 1}`),
+      'sheet-items-after-1', 'sheet-items-after-2', 'sheet-items-oracle', 'sheet-items-gift', 'sheet-items-gift-bear', ...Array.from({ length: 6 }, (_, n) => `sheet-items-infernal-${n + 1}`),
       'sheet-items-smith-iron', 'sheet-items-smith-silver', 'sheet-items-smith-gold', 'sheet-items-smith-mithril', 'sheet-items-smith-adamant', 'sheet-items-smith-aetherite',
       ...['dex', 'int', 'skl', 'cha', 'end'].flatMap(l => ['iron', 'silver', 'gold', 'mithril', 'adamant', 'aetherite'].map(m => `sheet-items-smith-${l}-${m}`))])
     // The colosseum's six prizes on one sheet; each ore's twelve forge pieces on its own.
@@ -272,7 +274,7 @@ describe('the manifest covers the game', () => {
         if (!c) continue
         expect(c.target, c.id).toMatch(new RegExp(`^images/(${folders.join('|')})/${c.id}\\.webp$`))
         // An icon's file name says what it replaces: `<family>-<id>`.
-        if (c.target.startsWith('images/icons/')) expect(c.id, c.target).toMatch(/^(ui|status|class|slot|mark|boss|head)-[A-Za-z0-9-]+$/)
+        if (c.target.startsWith('images/icons/')) expect(c.id, c.target).toMatch(/^(ui|status|class|slot|mark|boss|head|herb|ore)-[A-Za-z0-9-]+$/)
         expect(seen.has(c.target), `duplicate target ${c.target}`).toBe(false)
         seen.add(c.target)
       }
@@ -295,7 +297,7 @@ describe('the manifest covers the game', () => {
     // ... and the bosses' heads and the bag lesson's arrow (#playtest-weakspots: `BOSS_HEAD_SETS`, the last +1), and the wagon
     // chase's bandit and mule (#261: `CHASE_HEAD_SETS`).
     const heads = [...BOSS_HEAD_SETS, ...CHASE_HEAD_SETS].reduce((n, s) => n + s.cells.filter(c => c).length, 0)
-    expect(seen.size).toBe(heads + 1 + 212 + SMITHED.length + 6 + AFTER_ITEMS.length + INFERNALS.length + SKILLS.length + ENDGAME_SKILLS.length + ART_CATALOGUE.portraits.length + 1 + 2 + 6 + ORNAMENTS.length + Object.keys(BAR_FRAME_REFS).length + icons + 2 + 1 + 1 + 1 + MAP.length + RUINED_TOWNS.length)
+    expect(seen.size).toBe(heads + 1 + 213 + SMITHED.length + 6 + AFTER_ITEMS.length + INFERNALS.length + SKILLS.length + ENDGAME_SKILLS.length + ART_CATALOGUE.portraits.length + 1 + 2 + 6 + ORNAMENTS.length + Object.keys(BAR_FRAME_REFS).length + icons + 2 + 1 + 1 + 1 + MAP.length + RUINED_TOWNS.length)
     // The catalogue `pnpm art:status` reports on is exactly what the sheets write.
     const catalogue = Object.entries(ART_CATALOGUE).flatMap(([kind, ids]) => ids.map(id => artTarget(kind as keyof typeof ART_CATALOGUE, id)))
     expect([...catalogue].sort()).toEqual([...seen].sort())
@@ -368,15 +370,16 @@ describe('the manifest covers the game', () => {
       }
       // Icons are drawn small (24 to 64 px): emblems and slots 128, the rest 96.
       // (The bosses' heads, #playtest-weakspots #2, are faces on a button: 128 too.)
-      const icon = s.id === 'sheet-icons-classes' || s.id === 'sheet-icons-crests' || s.id === 'sheet-icons-prestige' || s.id.startsWith('sheet-icons-misc') || s.id.startsWith('sheet-icons-boss-') || s.id.startsWith('sheet-icons-heads-') ? 128 : s.id.startsWith('sheet-icons-') ? 96 : null
+      const icon = s.id === 'sheet-icons-classes' || s.id === 'sheet-icons-crests' || s.id === 'sheet-icons-prestige' || s.id.startsWith('sheet-icons-misc') || s.id === 'sheet-icons-herbs' || s.id === 'sheet-icons-ores' || s.id.startsWith('sheet-icons-boss-') || s.id.startsWith('sheet-icons-heads-') ? 128 : s.id.startsWith('sheet-icons-') ? 96 : null
       // The logo's badge and mascot are written at 512 whatever the default (`exact`), the painted titles at 1024 (#76).
       const brand = s.id.startsWith('single-logo-title-') || s.id === 'single-logo-wordmark' ? 1024 : s.id.startsWith('single-logo-') ? 512 : null
       // The rank frames of the bars (#137) are 4:1 strips, written at 1024 x 256 (`exact`).
       const bars = s.id.startsWith('sheet-ui-bar-frame-') ? 1024 : null
       // The map's landmarks are shown over 1.25 x a 120-unit box, up to ~190 css px: 384 (`exact`), still a downsample of a 4:3 return.
       const landmark = s.id.startsWith('sheet-landmarks-') ? 384 : null
-      expect(s.maxEdge, s.id).toBe(landmark ?? brand ?? bars ?? icon ?? (s.id.startsWith('sheet-portraits') ? 256 : s.id === 'single-ui-coin' ? 64 : s.id === 'single-ui-cup' || s.id === 'single-ui-lesson-arrow' ? 256 : s.id === 'single-ui-wanted' ? 384 : 192))
-      expect(!!s.exact, s.id).toBe(brand !== null || bars !== null || landmark !== null)
+      expect(s.maxEdge, s.id).toBe(landmark ?? brand ?? bars ?? icon ?? (s.id.startsWith('sheet-portraits') ? 256 : s.id === 'single-ui-coin' ? 64 : s.id === 'single-ui-cup' || s.id === 'single-ui-lesson-arrow' ? 256 : s.id === 'single-ui-wanted' ? 512 : 192))
+      // The wanted poster too: the black card before the Hollows shows it large (owner, 2026-12-15).
+      expect(!!s.exact, s.id).toBe(brand !== null || bars !== null || landmark !== null || s.id === 'single-ui-wanted')
     }
   })
 
@@ -653,7 +656,8 @@ describe('what a prompt says', () => {
       const effect = s.kind === 'skills' || s.kind === 'icons' || ornament
       // The logo's badge and mascot carry the volume block but not the effects' notation clauses (their own test).
       if (s.kind === 'logo') { expect(text, s.stem).toContain(FINISH); continue }
-      for (const clause of [NOTATION, FINISH, SEE_THROUGH]) expect(text.includes(clause), `${s.stem}: ${clause.slice(0, 24)}`).toBe(effect)
+      // (An item sheet painted again because it came back flat, #287, carries FINISH as well.)
+      for (const clause of [NOTATION, FINISH, SEE_THROUGH]) expect(text.includes(clause), `${s.stem}: ${clause.slice(0, 24)}`).toBe(effect || (clause === FINISH && ITEM_REPAINT.has(s.stem)))
       // Icons are seen at 40 px, and say so; a bust is shown larger.
       // (The icon sheets carry the 24 px version of it instead: their own test.)
       // (A landmark is shown 50 to 150 px wide on the map, and says that instead.)
@@ -722,7 +726,7 @@ describe('what a prompt says', () => {
     for (const f of SKILL_FINISH_REFS) expect(manifestTargets().has(f.replace(/^public\//, '')), f).toBe(true)
     // Nothing else is sent with more than its own reference.
     // (The icon sheets borrow the same finish references; see their own test.)
-    for (const b of blocks) if (!b.stem.startsWith('sheet-skills-') && !b.stem.startsWith('sheet-skills2-') && !b.stem.startsWith('sheet-skills3-') && !b.stem.startsWith('sheet-icons-') && b.stem !== 'sheet-ui-ornaments' && b.stem !== 'sheet-ui-rule-crest' && !b.stem.startsWith('sheet-ui-bar-frame-') && b.stem !== 'single-logo-mascot' && !b.stem.startsWith('single-logo-title-') && b.stem !== 'single-logo-wordmark' && b.stem !== 'sheet-portraits-girl' && !b.stem.startsWith('sheet-landmarks-') && !b.stem.startsWith('sheet-portraits-people-') && !b.stem.startsWith('sheet-portraits-masters-') && !b.stem.startsWith('cover-') && !b.stem.startsWith('bg-ui-terrain-') && b.stem !== 'bg-ui-map') expect(b.styleRefs, b.stem).toBeUndefined()
+    for (const b of blocks) if (!b.stem.startsWith('sheet-skills-') && !b.stem.startsWith('sheet-skills2-') && !b.stem.startsWith('sheet-skills3-') && !b.stem.startsWith('sheet-icons-') && b.stem !== 'sheet-ui-ornaments' && b.stem !== 'sheet-ui-rule-crest' && !b.stem.startsWith('sheet-ui-bar-frame-') && b.stem !== 'single-logo-mascot' && !b.stem.startsWith('single-logo-title-') && b.stem !== 'single-logo-wordmark' && b.stem !== 'sheet-portraits-girl' && !b.stem.startsWith('sheet-landmarks-') && !b.stem.startsWith('sheet-portraits-people-') && !b.stem.startsWith('sheet-portraits-masters-') && !b.stem.startsWith('cover-') && !b.stem.startsWith('bg-ui-terrain-') && b.stem !== 'bg-ui-map' && !ITEM_REPAINT.has(b.stem)) expect(b.styleRefs, b.stem).toBeUndefined()
   })
 
   it('a sheet says its own grid, its blanks and its measured size', () => {
@@ -887,7 +891,8 @@ describe('the slicer knows a painting by its name, and only by its name', () => 
     // are 768x576: shape says nothing.
     // (+1: the first sheet of the bosses' heads, #playtest-weakspots #2.)
     // (+1: the first chest's blade, #277.)
-    expect(targets.filter(t => t.width === 1024 && t.height === 768)).toHaveLength(77)
+    // (+1: the bear's ring on the first level, owner 2026-12-16.)
+    expect(targets.filter(t => t.width === 1024 && t.height === 768)).toHaveLength(78)
     // (Two skill sheets for every class, the portraits, and the ornaments.)
     // (and a third for each class with its endgame six, #168)
     expect(targets.filter(t => t.width === 768 && t.height === 576 && t.kind === 'cells')).toHaveLength(CLASS_IDS.length * 2 + CLASS_IDS.filter(c => endgameOf(c).length).length + 5)

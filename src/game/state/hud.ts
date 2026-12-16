@@ -74,6 +74,9 @@ export const hud = shallowReactive({
   /** A skill press refused (no target, cooling down, no mana): its slot, and a count that ticks so its button shakes again. */
   deniedSlot: -1,
   deniedN: 0,
+  /** A slotted skill that was never cast, two minutes into the fighting with a foe near (`coach/skillNudge.ts`): its slot's button
+   *  bounces until it is pressed (-1: none). */
+  skillNudge: -1,
   /** The bag lesson (#221): a lightbox on the portrait says it opens the bag and the loadout, here too. */
   bagHint: false,
   /**
@@ -143,6 +146,8 @@ export const hud = shallowReactive({
   interactBoard: false,
   /** A won zone: the Leave button is up; the finale's chest is open; chests still closed here. */
   canLeave: false,
+  /** What the way out says (owner, 2026-12-15): on the first level after the Chief's offer, where it leads; elsewhere "Leave". */
+  leaveKey: 'level.leave',
   finaleOpen: false,
   chestsLeft: 0,
   /** The hand in use: keycaps show on prompts only for mouse + keys. */
@@ -196,15 +201,23 @@ export type TextKind = 'normal' | 'crit' | 'heal' | 'mana' | 'status' | 'hurt' |
 export type HudEvent =
   /** A number over a unit (surface px are resolved at draw time from x/y/z). */
   | { t: 'num'; x: number; y: number; z: number; amount: number; kind: TextKind }
-  /** A word over a unit (an i18n key: "Stunned", "Dodge", "Blocked"). */
-  | { t: 'word'; x: number; y: number; z: number; key: string; kind: TextKind }
+  /** A word over a unit (an i18n key: "Stunned", "Dodge", "Blocked"). `to: 'right'`: it flies up and to the right every time
+   *  (a notice such as "No enemies nearby!", which is longer than a number and would lie over the hero if it rose straight). */
+  | { t: 'word'; x: number; y: number; z: number; key: string; kind: TextKind; to?: 'right' }
   /** `icon`: an item id (its icon, its tier-coloured name, the "better" arrow);
    *  `at`: where it dropped — its icon flies from there to the bag. */
   | { t: 'toast'; key: string; params?: Record<string, string | number>; icon?: string; at?: { x: number; y: number; z: number } }
+  /**
+   * What came out of a chest, on a small parchment badge over it (owner, 2026-12-14: "+283" and "1 potion" were gone before they
+   * were read): the words and what was gained beside them ("+283" and a coin, "+1 potion" and a flask). `slot`: which of the
+   * chest's finds it is, so the badges stand one over the other. It stays `REWARD_MS`.
+   */
+  | { t: 'reward'; x: number; y: number; z: number; icon: 'coin' | 'potion' | 'mana' | 'heal'; amount?: number; key?: string; slot?: number }
   /** Coins picked up in the world: they pop out where they lay and fly to the coins badge (`FloatLayer`). */
   | { t: 'coins'; x: number; y: number; z: number; n: number }
   | { t: 'flash'; color: string; strength: number }
-  | { t: 'hurt'; strength: number }
+  /** A blow on the hero: `strength` for the red edge; `cry` (#284): he cries out, a hard cry for a `hard` blow (`audio/hitCry.ts`). */
+  | { t: 'hurt'; strength: number; cry?: boolean; hard?: boolean }
 
 export const hudEvents: HudEvent[] = []
 
@@ -214,20 +227,21 @@ export const hudEvents: HudEvent[] = []
  * been said to its end, recording included, so no line is cut off mid-sentence. The same line twice in the queue is said once;
  * one that has waited longer than `BARK_STALE_MS` is no longer about what is happening and is dropped.
  */
-export interface Bark { unit: number; key: string; at: number }
+export interface Bark { unit: number; key: string; at: number; ttl?: number }
 export const BARK_QUEUE_MAX = 6
 export const BARK_STALE_MS = 15000
 const barks: Bark[] = []
 const nowMs = (): number => (typeof performance !== 'undefined' ? performance.now() : Date.now())
-export const sayBark = (unit: number, key: string): void => {
+/** `ttl`: a line that is only worth saying at once (a warning of what is about to happen) is dropped after this many ms of waiting. */
+export const sayBark = (unit: number, key: string, ttl?: number): void => {
   if (barks.some(b => b.key === key)) return
   if (barks.length >= BARK_QUEUE_MAX) barks.shift()
-  barks.push({ unit, key, at: nowMs() })
+  barks.push({ unit, key, at: nowMs(), ttl })
 }
 /** The next line to say (null: none waiting). Stale ones are dropped on the way. */
 export const takeBark = (): Bark | null => {
   const now = nowMs()
-  while (barks.length && now - barks[0]!.at > BARK_STALE_MS) barks.shift()
+  while (barks.length && now - barks[0]!.at > (barks[0]!.ttl ?? BARK_STALE_MS)) barks.shift()
   return barks.shift() ?? null
 }
 /** Lines waiting (tests, and a scene left: `clearBarks`). */

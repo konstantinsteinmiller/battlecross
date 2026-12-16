@@ -86,3 +86,65 @@ describe('Elder Mara tells of the Woods (#201)', () => {
     expect(g.maraPending()).toBe(true)
   })
 })
+
+describe('back to Mara after the Goblin King (owner, 2026-12-15)', () => {
+  const king = (): void => {
+    for (const n of ['plains', 'sunford']) p.clearNode(n as 'plains')
+    p.markTip('hollowsParty')
+    p.decideQuest('goblinKing', 'slay')
+  }
+  /** Hear the conversation out; the lines as they came. */
+  const hear = (): string[] => {
+    const said: string[] = []
+    for (let i = 0; i < 60 && k.talk.on; i++) {
+      if (k.talk.line && said[said.length - 1] !== k.talk.line.id) said.push(k.talk.line.id)
+      if (k.talk.phase !== 'line') break
+      k.talkNext()
+    }
+    return said
+  }
+
+  it('her thanks: what she thinks of his answer to the King, then the road on by itself, then the window with the Woods', async () => {
+    const g = await import('@/game/coach/goal')
+    king()
+    expect(g.maraPending()).toBe(true)
+    expect(await f.maraThanks()).toBe(true)
+    expect(f.flow.talk).toBe('npc')
+    const said = hear()
+    // Her news of the King, never the first meeting's greeting (he has not spoken to her on this save).
+    expect(said[0]).toBe('dlg.elderMara.slain.1')
+    expect(said.some(id => id.startsWith('dlg.elderMara.hello'))).toBe(false)
+    // "Where should I go next?" is asked for him, and she names the Woods.
+    expect(said).toContain('dlg.elderMara.next.say')
+    expect(said[said.length - 1]).toBe('dlg.elderMara.next.woods.1')
+    // No list of topics: the conversation is over, and the window is up.
+    expect(k.talk.on).toBe(false)
+    expect(f.flow.talk).toBe('')
+    expect(f.flow.modal).toBe('woodsCall')
+    // Her word on the road is given: the goal that led to her is done.
+    expect(p.profile.world.flags).toContain(g.MARA_TOLD_FLAG)
+    expect(g.maraPending()).toBe(false)
+  })
+
+  it('"Stay in Town" closes the window and gives nothing; the gifts of the first call are not handed out again', async () => {
+    king()
+    const bag = JSON.stringify(p.profile.inv)
+    const gold = p.profile.gold
+    await f.maraThanks()
+    hear()
+    expect(f.flow.modal).toBe('woodsCall')
+    f.answerWoodsCall(false)
+    expect(f.flow.modal).toBe('')
+    expect(JSON.stringify(p.profile.inv)).toBe(bag)
+    expect(p.profile.gold).toBe(gold)
+  })
+
+  it('an ordinary talk with her is untouched: the list of topics comes as before', () => {
+    king()
+    f.talkTo('elderMara')
+    for (let i = 0; i < 40 && k.talk.on && k.talk.phase === 'line'; i++) k.talkNext()
+    expect(k.talk.on).toBe(true)
+    expect(k.talk.phase).toBe('choices')
+    expect(f.flow.modal).toBe('')
+  })
+})

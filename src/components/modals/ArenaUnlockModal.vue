@@ -4,19 +4,25 @@
       span.arena__icon(aria-hidden="true")
         GameIcon(name="map")
       p.arena__text {{ t('arenaUnlock.onBody') }}
+    //- Why the Woods (owner, 2026-12-15): the hero's own thought, over the two ways.
+    p.arena__why(data-arena-why) {{ t('arenaUnlock.why') }}
     template(#footer)
-      //- One way on (owner's batch of 2026-12-05: the Colosseum is not offered here; it stays open on the map).
+      //- Two ways on: back to Mara, who gave the quest (the first), or straight into the Woods. (The Colosseum is not offered
+      //- here, owner's batch of 2026-12-05: it stays open on the map.)
       div.arena__ways
-        FButton(:label="t('arenaUnlock.woods')" type="success" size="md" icon="forward" attention data-arena-woods @click="closeArenaUnlock('woods')")
+        FButton(:label="t('arenaUnlock.mara')" type="success" size="md" icon="forward" attention data-arena-mara @click="closeArenaUnlock('mara')")
+        FButton(:label="t('arenaUnlock.woods')" type="primary" size="md" data-arena-woods @click="closeArenaUnlock('woods')")
 </template>
 
 <script setup lang="ts">
 /**
  * After the Goblin King (roadmap #201): shown once, right after his decision
- * (`flow.afterVisit`), with the world map's icon, one short line and the way
- * on, straight into the Whispering Woods (which also counts as Mara's word on
- * the road, so her goal is done). The colosseum is no longer offered here
- * (owner's batch of 2026-12-05): it is open on the map.
+ * (`flow.afterVisit`), with the world map's icon, one short line, the hero's
+ * thought on why the Woods are next (owner, 2026-12-15), and two ways on: back
+ * to Mara in Sunford, who gave the quest (she walks up, thanks him and names
+ * the road, `data/kingCall.ts`), or straight into the Whispering Woods (which
+ * also counts as Mara's word on the road, so her goal is done). The colosseum
+ * is no longer offered here (owner's batch of 2026-12-05): it is open on the map.
  */
 import { useI18n } from 'vue-i18n'
 import FModal from '@/components/molecules/FModal.vue'
@@ -50,6 +56,15 @@ const { t } = useI18n()
   font-size: clamp(0.95rem, 4vmin, 1.2rem)
   line-height: 1.3
   font-weight: 700
+.arena__why
+  margin: clamp(0.45rem, 2vmin, 0.8rem) 0 0
+  max-width: 27rem
+  font-size: clamp(0.85rem, 3.4vmin, 1.05rem)
+  line-height: 1.3
+  font-style: italic
+  font-weight: 600
+  color: var(--bc-on)
+  opacity: 0.86
 .arena__ways
   display: flex
   flex-direction: column

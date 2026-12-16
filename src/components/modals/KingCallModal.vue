@@ -1,8 +1,19 @@
 <template lang="pug">
-  FModal(:model-value="true" :title="t('quest.goblinKing.title')" :is-closable="false" surface="parchment" tone="gold")
+  //- After her thanks for the Goblin King (`woods`): the same window, her own face, the road on, no gifts.
+  FModal(v-if="woods" :model-value="true" :title="t('node.woods.name')" :is-closable="false" surface="parchment" tone="gold")
+    div.call(data-woods-call)
+      span.call__face(aria-hidden="true")
+        Portrait(look="elder" ring="var(--bc-gold)")
+      p.call__text {{ t('kingCall.woods') }}
+    template(#footer)
+      div.call__ways
+        FButton(:label="t('arenaUnlock.woods')" type="success" size="md" icon="forward" attention data-woods-go @click="answerWoodsCall(true)")
+        FButton(:label="t('kingCall.stay')" type="primary" size="md" data-woods-stay @click="answerWoodsCall(false)")
+  FModal(v-else :model-value="true" :title="t('quest.goblinKing.title')" :is-closable="false" surface="parchment" tone="gold")
     div.call(data-king-call)
-      span.call__icon(aria-hidden="true")
-        GameIcon(name="crown")
+      //- The Goblin King's own face (the icon set has no crown: it showed the fallback question mark).
+      span.call__face(aria-hidden="true" data-king-face)
+        Portrait(look="goblinKing" ring="var(--bc-gold)")
       p.call__text {{ t('kingCall.lead') }}
     //- Her gifts for going now (`data/kingCall.ts`): put on the moment "Defeat the Goblin King" is tapped.
     div.gift(v-if="gifts.length" data-king-gift)
@@ -26,18 +37,22 @@
  * Mara's call on the first day in Sunford (owner's batch of 2026-12-05, `data/kingCall.ts`): after her Goblin King lines, in place
  * of her conversation's list, two ways: on to the Goblin King (the Hollows, their siege first; the goal chip's own tap) with her
  * gifts on (#Event-Analysis round 3, A), or a stay in town (the chip keeps the King as the goal; no gifts).
+ *
+ * `woods`: the same window after her thanks for the Goblin King (owner, 2026-12-15, `data/kingCall.ts`): into the Whispering
+ * Woods at once, or a stay in town. No gifts.
  */
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import FModal from '@/components/molecules/FModal.vue'
 import FButton from '@/components/atoms/FButton.vue'
-import GameIcon from '@/components/icons/GameIcon.vue'
+import Portrait from '@/components/art/Portrait.vue'
 import ItemIcon from '@/components/art/ItemIcon.vue'
-import { answerKingCall } from '@/game/flow'
+import { answerKingCall, answerWoodsCall } from '@/game/flow'
 import { KING_CALL_GIFT, KING_GIFT_TIP } from '@/game/data/kingCall'
 import { ITEM_BY_ID } from '@/game/data/items'
 import { profile } from '@/game/state/profile'
 
+defineProps<{ woods?: boolean }>()
 const { t } = useI18n()
 const gifts = computed(() => (profile.tips[KING_GIFT_TIP] === true ? [] : KING_CALL_GIFT.map(id => ({ id, dex: ITEM_BY_ID[id]?.mods.dex ?? 0 }))))
 </script>
@@ -48,17 +63,10 @@ const gifts = computed(() => (profile.tips[KING_GIFT_TIP] === true ? [] : KING_C
   align-items: center
   gap: 1rem
   color: var(--bc-on)
-.call__icon
+.call__face
   flex: none
-  display: grid
-  place-items: center
   width: clamp(3.4rem, 14vmin, 5rem)
-  height: clamp(3.4rem, 14vmin, 5rem)
-  border-radius: 0.9rem
-  background: rgba(0, 0, 0, 0.12)
-  :deep(svg), :deep(img)
-    width: 70%
-    height: 70%
+  font-size: clamp(1rem, 4vmin, 1.4rem)
 .call__text
   margin: 0
   max-width: 22rem

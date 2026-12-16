@@ -4,8 +4,8 @@ import { SPIRIT_COLOR } from '../../sim/spawn'
 import { setCelRim, setCelTint } from '../cel'
 import { INFERNAL_RIM, INFERNAL_TINT } from '../corruption'
 import { cloneRig, type Rig } from '../kit'
-import { buildBeast, buildBoar, buildCart, buildWagon, buildDragon, buildElemental, buildGolem, buildMimic, buildNaga, MIMIC_TIERS, buildSpider, buildTreant, buildTurret, buildWyvern } from './creatures'
-import { clipSet, styleOf, type ClipSet } from './clips'
+import { buildBeast, buildBoar, buildPetDog, buildCart, buildWagon, buildDragon, buildElemental, buildGolem, buildMimic, buildNaga, MIMIC_TIERS, buildSpider, buildTreant, buildTurret, buildWyvern } from './creatures'
+import { clipSet, styleOf, type ClipSet, type Style } from './clips'
 import { buildHumanoid, WEAPON_EDGE, WEAPON_REACH, type Held, type Look, type OffHand } from './humanoid'
 import { LOOKS, lookKey } from './looks'
 import { N, type Clip, type Pose } from './pose'
@@ -87,6 +87,8 @@ export interface RigView {
   combo: number
   /** 0 standing … 1 walking. */
   walkK: number
+  /** How far the next blow throws the upper body (1 = as ever; the hero's is set per blow by how hard it was, #284). */
+  kick: number
   /** Stride length (robes shorten it). */
   stride: number
   /** Springs: cape, hem, hair, sway, the recoil of a hit, the tail. */
@@ -182,8 +184,10 @@ const specFor = (rig: string, look: string, foe = false): Spec => {
   switch (rig) {
     case 'beast': {
       if (look === 'boar') return { key: 'beast:boar', family: 'beast', build: buildBoar, float: 0, held: 'none', ghost: false }
+      // The first level's stray: Sunford's dog, not a wolf in a dog's colours (owner, 2026-12-15).
+      if (look === 'dog') return { key: 'beast:petDog', family: 'beast', build: buildPetDog, float: 0, held: 'none', ghost: false }
       // The Beastcaller's companions (#86) have looks of their own: a green spirit wolf, a bear.
-      const v = look === 'stalker' || look === 'mole' || look === 'boreMole' || look === 'wolfSire' || look === 'pup' || look === 'dog' || look === 'howler' || look === 'spiritWolf' || look === 'spiritBear' ||
+      const v = look === 'rat' || look === 'stalker' || look === 'mole' || look === 'boreMole' || look === 'wolfSire' || look === 'pup' || look === 'dog' || look === 'howler' || look === 'spiritWolf' || look === 'spiritBear' || look === 'brownBear' || look === 'bearCub' ||
         look === 'hellhound' || look === 'frostHound' || look === 'acolyte' || look === 'chimera' || look === 'centaur' || look === 'sphinx' ? look : 'wolf'
       return { key: 'beast:' + v, family: 'beast', build: () => buildBeast(v), float: 0, held: 'none', ghost: false }
     }
@@ -305,7 +309,7 @@ export const makeRigView = (u: Unit, heroLook?: Look): RigView => {
     if (u.rank !== 'boss') setCelRim(rig.material, INFERNAL_RIM, u.rank === 'elite' ? 0.4 : 0.28)
   }
   const off = spec.off ?? 'none'
-  const set = clipSet(styleOf(spec.held, off, u.s.atkStyle), off === 'shield', u.s.dual > 0 || off === 'dagger' || off === 'gun')
+  const set = clipSet(NPC_STYLE[u.kind] ?? styleOf(spec.held, off, u.s.atkStyle), off === 'shield', u.s.dual > 0 || off === 'dagger' || off === 'gun')
   const posed = spec.family === 'humanoid' || spec.family === 'naga'
   const rest = rig.rest
   const pose = new Float32Array(N)
@@ -356,6 +360,7 @@ export const makeRigView = (u: Unit, heroLook?: Look): RigView => {
     clipFollow: 0.3,
     combo: (u.id * 7) % 3,
     walkK: 0,
+    kick: 1,
     stride: spec.robe ? 0.7 : 1,
     sec: new Float32Array(12),
     lastFlinch: 0,
@@ -406,6 +411,8 @@ export const makeRigView = (u: Unit, heroLook?: Look): RigView => {
 
 /** Small folk that are scene pieces (npc rank, drawn at their own size): the celebration's goblins (#206); the chain gang's gnomes (#205) take the minion table's. */
 const NPC_SCALE: Readonly<Record<string, number>> = { celebGoblin: 0.85 }
+/** Scene pieces that stand their own way, whatever they hold: the celebration's goblins carry a crest on the shield arm (`celebrateProps.ts`). */
+const NPC_STYLE: Readonly<Record<string, Style>> = { celebGoblin: 'bearer' }
 /** A boss beast seen as a scene piece (#210's chimera) is drawn a little under its fight size: a glimpse, not the stage. */
 const NPC_BEAST_SCALE = 0.8
 

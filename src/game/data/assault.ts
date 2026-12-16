@@ -23,8 +23,15 @@ export const assaultDue = (has: (flag: string) => boolean): boolean => !has(ASSA
 
 /** Seconds of the panorama before the hero may move. */
 export const PANORAMA_S = 8.5
-/** Seconds the party cheers and pours into the cave after the second tower falls, before the Hollows load. */
-export const BREACH_S = 5
+/**
+ * After the second tower falls the hero walks to the cave by himself, behind the party, and the Hollows load when he touches its
+ * mouth (owner, 2026-12-15: the scene used to change by itself after five seconds). `BREACH_S`: the longest that walk may take (a
+ * hero who cannot reach the mouth is never left standing); `BREACH_MIN_S`: the least time the falling wall is watched, however near
+ * he stood; `MOUTH_TOUCH_M`: how near the mouth's middle counts as touching the entrance.
+ */
+export const BREACH_S = 16
+export const BREACH_MIN_S = 1.6
+export const MOUTH_TOUCH_M = 2.6
 /** How near (m) the hero stands to a catapult's lever to pull it, and to the ram to take its handles. */
 export const LEVER_REACH = 2.1
 export const RAM_REACH = 2.6
@@ -51,6 +58,13 @@ export const RAM_HALF_Z = 1.5
 export const RAM_RIDE_Z = 1.95
 /** The ram stops this far (m) in front of a tower's foot. */
 export const RAM_STOP = 0.4
+/**
+ * A ram rolls where its wheels point (owner, 2026-12-14: it slid north-west across the yard facing north, "as if the wheels are
+ * pushed through the ground"): it turns into its way at `RAM_TURN` rad/s (slower while it turns), rolls to a spot `RAM_LINE_UP`
+ * metres south of where it will stand, and from there straight in at its tower.
+ */
+export const RAM_LINE_UP = 4
+export const RAM_TURN = 2.2
 
 /** The seconds without anything done before the hint pulses, and before it names what to do. */
 export const HINT_IDLE_S = 6

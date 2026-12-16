@@ -50,7 +50,9 @@ export type DeviceClass = 'weak' | 'normal'
  *   · Adreno 3xx–6xx — the same silicon under Qualcomm's own driver. 7xx and
  *     8xx are not listed: they are current flagship parts.
  *   · Mali-T and Mali-G3x/G5x — ARM's budget line. G7x and up are not listed.
- *   · PowerVR and VideoCore — entry-level phones and the Raspberry Pi.
+ *   · PowerVR and VideoCore — entry-level phones and the Raspberry Pi. Some
+ *     drivers name a PowerVR only by its series (`Rogue GE8320`): "Rogue" alone
+ *     counts (owner, 2026-12-15: the GE8320 is a weak device).
  *   · Intel HD/UHD 5xx/6xx — the integrated part in a decade of cheap laptops.
  *   · llvmpipe / SwiftShader / "Software" — no GPU at all. Nothing that lands
  *     here can afford full resolution, by definition.
@@ -62,6 +64,7 @@ const WEAK_GPU = new RegExp([
   'mali-t\\d',
   'mali-g[35]\\d',
   'powervr',
+  '\\brogue\\b',
   'videocore',
   'llvmpipe',
   'swiftshader',

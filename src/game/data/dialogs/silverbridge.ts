@@ -403,6 +403,9 @@ const sbMasterBeastcaller = conversation('sbMasterBeastcaller', {
   name: 'npc.sbMasterBeastcaller.name', look: 'sbMasterBeastcaller', mood: 'gruff',
   greet: [
     // (Freed from the first level's cage, he knows the hero: `sim/camp.ts` CAMP_CAGE_FLAGS.)
+    // Sold to the Syndicate by the hero on the first level (#286): he got away, and he will not teach the man who sold him without
+    // the test first.
+    { id: 'sold', when: { met: false, flags: ['teachersSold'], not: ['foundBeastcaller'] }, lines: 'nn', mood: 'angry' },
     { id: 'hello', when: { met: false, not: ['foundBeastcaller'] }, lines: 'nn' },
     { id: 'open', when: { flags: ['foundBeastcaller'] }, mood: 'warm' },
     { id: 'again' }

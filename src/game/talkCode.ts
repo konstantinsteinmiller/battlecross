@@ -132,8 +132,17 @@ const sync = (): void => {
   talk.choices = v.choices
   talk.final = v.final
   talk.leaving = v.leaving
-  if (v.phase === 'ended' || (opts?.only && v.phase === 'choices')) finish()
+  if (v.phase === 'ended' || (opts?.only && v.phase === 'choices')) { finish(); return }
+  // The greeting is over: the one topic is raised by itself; when its answer is over (or it cannot be raised), that is all.
+  if (opts?.then && v.phase === 'choices') {
+    const raise = !thenAsked
+    thenAsked = true
+    if (raise && runner.pick(opts.then)) sync()
+    else finish()
+  }
 }
+/** Has `then`'s topic been raised in this conversation? */
+let thenAsked = false
 
 const finish = (): void => {
   const o = opts
@@ -155,6 +164,9 @@ export const beginTalk = (conv: ConversationDef, o: TalkOptions): boolean => {
   if (runner) return false
   // A word with this person may be a step of an errand (#86).
   errandTalk(conv.id)
+  // Two who know each other (`then`): the first meeting's greeting is not what is said.
+  if (o.then) host.remember(conv.id)
+  thenAsked = false
   runner = new DialogRunner(conv, host)
   opts = o
   talk.on = true

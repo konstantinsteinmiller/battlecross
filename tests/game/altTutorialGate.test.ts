@@ -33,4 +33,5 @@ it('the gate is a way through to the boss on every seed, and walls it off while 
     if (reach(shut, c(plan.start), c(fin))) bad.push(-seed)
   }
   expect(bad).toEqual([])
-})
+  // (120 levels generated: about 30 s on an idle machine.)
+}, 90_000)

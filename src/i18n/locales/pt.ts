@@ -269,7 +269,7 @@ export default {
     potion: 'Poção de vida (restam {n})',
     manaPotion: 'Poção de mana (restam {n})',
     potionStop: 'Beba uma poção de vida para continuar',
-    rollStop: 'Role para fora da zona de perigo!',
+    rollStop: 'Role para fora da zona de perigo!', noFoes: 'Nenhum inimigo por perto!',
     rollStopKey: 'Espaço',
     bagHintFirst: "Abra sua mochila e seu equipamento pelo retrato!",
     bagHint: 'Abra sua mochila e seu equipamento pelo retrato, como na cidade!',
@@ -320,6 +320,7 @@ export default {
     exitLead: "A luz leva você para fora daqui.",
     exitCage: "Os mestres ainda estão presos na jaula. Sair mesmo assim?",
     exitLesson: "Sua lição gratuita ainda está esperando. Sair mesmo assim?",
+    'dealCard': "A carroça do Sindicato se afasta com a jaula.",
     mentorLead: "{name} te ensina {skill}",
     mentorTake: "Aceitar",
     mentorTakeSkill: "Pegue {skill}",
@@ -331,6 +332,11 @@ export default {
     potion: '+1 poção',
     manaPotion: '+1 poção de mana',
     leave: 'Sair',
+    leaveTeachers: 'Acompanhar os mestres',
+    leaveTown: 'Para a cidade',
+    bookLead: 'Um livro de habilidades da escola {school}! Ele ensina {skill}.',
+    bookLearn: 'Aprender {skill}',
+    bookDecline: 'Não preciso disso',
     chestsLeft: 'Ainda há {n} baús fechados aqui'
   },
   status: {
@@ -486,7 +492,9 @@ export default {
         pyro: 'Queimar tudo ao alcance',
         beastcaller: 'Lutar ao lado das suas feras',
         ironmonk: 'Atacar com as mãos nuas'
-      }
+      },
+      'grows': "Evolui para",
+      'becomes': { 'aegis': "Com o tempo: uma muralha de luz sagrada que revida.", 'pyro': "Com o tempo: uma tempestade de fogo que queima multidões inteiras.", 'beastcaller': "Com o tempo: uma matilha de lobos, um falcão e um urso.", 'ironmonk': "Com o tempo: punhos que golpeiam cem vezes." }
     }
   },
   celebrate: {
@@ -502,10 +510,10 @@ export default {
   wanted: { title: "Procurado" },
   tricks: { pot: "A panela do cozinheiro cura o bando. Cale primeiro o cozinheiro!", lever: "Uma alavanca! Puxe-a para rolar os rochedos sobre o bando.", gallery: "Fundeiros no andaime, fora de alcance! Corte a corda do poste para derrubá-los." },
   under: {
-    'here': "Está aqui!", place: "A Cripta", hop: "Pular", hopStop: "Um barril à frente! Pule por cima!", jump: "Pular", dynamite: "Dinamite nos trilhos! Pule!", goal: { corridor: "Siga o túnel e acenda os braseiros.", ride: "Suba no vagão da frente e aperte Subir!", cart: "Segure firme! Incline para a esquerda ou direita para escolher o trilho no próximo desvio e pule barris e buracos.", stash: "Abra os baús dos contrabandistas ({n}/3).", stashDone: "O esconderijo é seu. Siga o túnel mais para dentro.", thieves: "Ladrões! Eles querem o esconderijo de volta. Afaste-os!", warden: "A Toupeira Perfuradora! Desvie das brocas, fuja da jaula de pedra e ataque quando ela emergir.", done: "A saída está aberta." }, ride: "Subir", toast: { drop: "O chão da jaula cede: um segundo alçapão!", purse: "A bolsa dos contrabandistas: +{gold} de ouro", out: "O túnel sai debaixo da forja de Sunford." } },
+    'here': "Está aqui!", place: "A Cripta", hop: "Pular", hopStop: "Um barril à frente! Pule por cima!", jump: "Pular", dynamite: "Dinamite nos trilhos! Pule!", goal: { corridor: "Siga o túnel e acenda os braseiros.", ride: "Suba no vagão da frente e aperte Subir!", cart: "Segure firme! Incline para a esquerda ou direita para escolher o trilho no próximo desvio e pule barris e buracos.", stash: "Abra os baús dos contrabandistas.", rails: "Siga os trilhos mais para dentro.", stashDone: "O esconderijo é seu. Siga o túnel mais para dentro.", thieves: "Ladrões! Eles querem o esconderijo de volta. Afaste-os!", warden: "A Toupeira Perfuradora! Desvie das brocas, fuja da jaula de pedra e ataque quando ela emergir.", done: "A saída está aberta." }, ride: "Subir", toast: { drop: "O chão da jaula cede: um segundo alçapão!", purse: "A bolsa dos contrabandistas: +{gold} de ouro", out: "O túnel sai debaixo da forja de Sunford." } },
   tusker: { hint: "Atraia a investida de Tusker para um pilar podre!", crash: "O teto desaba sobre o Rei!", throne: "O trono do Rei Goblin: um assento de carroça roubado sobre um monte de ouro roubado, coroado com o crânio da avó do Tusker.", throneRuin: "Lascas e moedas: é tudo o que restou do trono do Rei Goblin." },
   chase: {
-    title: "Bandidos na estrada!",
+    title: "Bandidos na estrada!", goal: "Repila os bandidos!",
     later: "…mais tarde",
     mule: "Mula",
     foes: "{n} de {total} bandidos derrubados",
@@ -516,7 +524,7 @@ export default {
     title: 'Cerco ao portão das Cavernas',
     skipCut: 'Pular cena',
     skip: 'Pular cerco',
-    goal: 'Arrebente o portão: derrube as duas torres',
+    goal: 'Arrebente o portão: derrube as duas torres', ready: 'Tudo pronto para derrotar o Rei Goblin?',
     sally: "Segurem a linha! Guardas restantes: {n}",
     breach: 'O portão está aberto!',
     towers: '{n} de {total} torres caíram',
@@ -546,7 +554,7 @@ export default {
   'kingCall': {
     'lead': "Os saqueadores dele não param de atacar a cidade. Você vai enfrentá-lo?",
     'gift': "Presentes de {who} se você for agora:",
-    'stay': "Ficar na cidade"
+    'stay': "Ficar na cidade", 'woods': "Partir agora para o Bosque Sussurrante?"
   },
   arenaUnlock: {
     'onTitle': "O caminho está aberto!",
@@ -554,7 +562,7 @@ export default {
     title: "Dois caminhos se abrem!",
     body: "Siga a história até a floresta ou teste sua habilidade contra hordas de monstros na arena.",
     go: 'Ao Coliseu',
-    woods: 'Ao Bosque Sussurrante'
+    woods: 'Ao Bosque Sussurrante', why: 'Mara provavelmente vai me mandar para o Bosque Sussurrante agora.', mara: 'Voltar para Mara em Sunford'
   },
 
   goal: {
@@ -3262,6 +3270,7 @@ export default {
       name: 'Espada curta enferrujada'
     },
     hedgeMagesHat: { name: "Chapéu do feiticeiro de sebe" },
+    denMothersRing: { name: "Anel da Mãe da Toca" },
     sunfordBlade: {
       name: "Lâmina de Sunford"
     },
@@ -4227,6 +4236,7 @@ export default {
     }
   },
   quest: {
+    'banditChief': { 'title': "A oferta do chefe dos bandidos", 'free': { 'label': "Libertar os mestres." }, 'deal': { 'label': "Vendê-los ao Sindicato por 750 de ouro." } },
     final: 'Esta escolha é permanente.',
     needsRep: 'Reputação {n} necessária: {faction}',
     gold: '+{n} de ouro',
@@ -4826,6 +4836,7 @@ export default {
       }
     },
     smalltalkSunford: {
+      'heroSold': { '1': "A estrada da planície está aberta de novo. Dizem que alguém pagou os bandidos.", '2': "Aberta para quem, hein?" },
       weather: {
         '1': 'Vai chover hoje à noite. Meu joelho dói o dia inteiro.',
         '2': 'Seu joelho disse isso semana passada também.',
@@ -5218,6 +5229,7 @@ export default {
       }
     },
     elderMara: {
+      'helloSold': { '1': "Então a estrada da planície está aberta de novo. Dizem que foi obra sua.", '2': "E nossos mestres não vão voltar para casa. Eu gostaria de saber por quê." },
       hello: {
         '1': 'Então é você o da estrada. Venha cá, deixe eu olhar.',
         '1__f': 'Então é você a da estrada. Venha cá, deixe eu olhar.',
@@ -6296,6 +6308,11 @@ export default {
       }
     },
     quest: {
+      'banditChief': {
+        'ask': { '1': "Espere! Não abra essa jaula ainda. Podemos fazer um acordo.", '2': "Esses quatro valem mais para o Sindicato do que para uma vilinha qualquer.", '3': "Deixe meus homens levarem eles, e 750 de ouro são seus. Ninguém precisa saber." },
+        'free': { 'say': "Fique com seu ouro. Me dê a chave.", '1': "Tudo bem! Pegue. Mas não vou esquecer o seu rosto." },
+        'deal': { 'say': "Fechado. Podem levar.", '1': "Os homens do chefe levam a jaula embora, e o ouro do Sindicato troca de mãos.", '2': "Um prazer. O Sindicato vai lembrar do seu nome." }
+      },
       seal: {
         ask: { '1': "O Dragão Ancestral está morto, e a fenda se abre diante de você.", '2': "Você pode selá-la agora, para sempre. As feras voltariam a dormir.", '3': "Ou pode deixá-la entreaberta, e deixar os mais bravos se testarem contra o que passar por ela." },
         seal: { say: "Sele isso. Para sempre.", '1': "A fenda se fecha como uma ferida que cicatriza, e o céu silencia." },
@@ -6440,10 +6457,11 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Saqueadores… ao norte…" } },
       woodsTrader: { hopOn: { 1: "Bandidos, sobe!" }, thanks: { 1: "Você salvou minha vida, minha carroça e minha mula! Tome, é tudo o que tenho comigo." } },
-      hero: { follow: { 1: "Me sigam, se quiserem vingança!" }, bags: { 1: "Eu deveria olhar minhas bolsas. Talvez tenha algo melhor para equipar." }, cage: { 1: 'Alguém está gritando por ajuda?' }, dog: { 1: "E você, de onde veio?" }, herb: { 1: "Eu poderia fazer poções com isto, se encontrar um mestre!" }, hunt: { 1: 'Mais alguém está caçando aquela fera.' }, levelUp: { 1: 'Fiquei mais forte!' }, king: { 1: "O Rei Goblin deve estar escondido por aqui!" }, gnomes: { 1: "Gnomos acorrentados? Talvez eu consiga libertar alguns." }, introLeave: { 1: "Me deixe em paz!" }, introHit: { 1: "Aaargh!" } },
+      'trainerBlood': { 'offer': { '1': "O Sindicato agradece. E manda a mim. Minha primeira lição é sua, de graça." } },
+      hero: { follow: { 1: "Me sigam, se quiserem vingança!" }, bags: { 1: "Eu deveria olhar minhas bolsas. Talvez tenha algo melhor para equipar." }, cage: { 1: 'Alguém está gritando por ajuda?' }, dog: { 1: "E você, de onde veio?" }, herb: { 1: "Eu poderia fazer poções com isto, se encontrar um mestre!" }, hunt: { 1: 'Mais alguém está caçando aquela fera.' }, levelUp: { 1: 'Fiquei mais forte!' }, king: { 1: "O Rei Goblin deve estar escondido por aqui!" }, gnomes: { 1: "Gnomos acorrentados? Talvez eu consiga libertar alguns." }, introLeave: { 1: "Me deixe em paz!" }, introHit: { 1: "Aaargh!" }, hurt: { 1: "Ai!", 2: "Ui!", 3: "Agh!" }, hurtHard: { 1: "Aaargh!", 2: "Gaaah!", 3: "Aiii!" }, introPrelude: { 1: "Eu era só um recruta na minha primeira missão, atravessando sozinho os campos congelados… quando algo enorme desceu do céu em cima de mim.", '1__f': "Eu era só uma recruta na minha primeira missão, atravessando sozinha os campos congelados… quando algo enorme desceu do céu em cima de mim." } },
       trainerPyro: { help: { 1: 'Socorro, alguém!' }, clean: { 1: "Nem um arranhão! Exibido." }, tally: { 1: "Marcas de contagem. Eles estavam contando caravanas." }, crown: { 1: "Uma coroa! Então os bandidos obedecem ao Rei Goblin." } },
       sbMasterIronmonk: { help: { 1: 'Monstros! Socorro!' }, cart: { 1: "Segure firme!" }, hoard: { 1: "Tudo o que eles roubam acaba aqui embaixo." } },
-      sbMasterAether: { fight: { 1: 'Lute comigo, Pesadelo!' } },
+      sbMasterAether: { fight: { 1: 'Lute comigo, Quimera!' } },
       sbMasterBeastcaller: { introHelp: { 1: "Não se preocupe, camponês, eu vou derrotar este monstro!" }, introSure: { 1: "Pode ter certeza!" }, help: { 1: 'Fomos sequestrados!' }, hit: { 1: "Ai! Cuidado com os barris!" }, trapdoor: { 1: "Um alçapão embaixo de uma carroça. Então foi assim que nos pegaram." } },
       sphinx: {
         intro: { '1': "Responda-me, pequenino, ou seja enterrado na minha areia." },
@@ -6519,7 +6537,7 @@ export default {
         },
         road: { '1': 'Você nos encontrou! Os demônios nos pegaram na estrada de Sunford. Vamos para o Passo do Bastião: procure-nos no forte.' },
         next: { '1': 'A Mara, em Sunford, vai te recompensar por nos salvar. O Rei Goblin também precisa ser detido. A escolha é sua.' },
-        wanted: { 1: "Olha, uma recompensa pelo Rei Goblin! Quem derrubá-lo fica com o tesouro dele." }, under: { 1: "Não vamos sem o portador da lanterna. Vamos!" }, fear: { 1: "Esse eles riscaram. Seja o que for, eles têm medo disso." }, won: { 1: "Sunford fica logo acima. Muito bem, herói!" },
+        wanted: { 1: "Olha, uma recompensa pelo Rei Goblin! Quem derrubá-lo fica com o tesouro dele." }, under: { 1: "Um sumidouro! Parece que temos que achar um jeito de sair daqui. Vamos!" }, barrel: { 1: "Barril à frente!" }, fear: { 1: "Esse eles riscaram. Seja o que for, eles têm medo disso." }, won: { 1: "Sunford fica logo acima. Muito bem, herói!" },
         learn: { 1: "Vamos, aprenda sua habilidade grátis com qualquer um de nós. Depois podemos seguir em frente." }, leave: { 1: "Vamos sair deste lugar!" }
       },
       sfShadow: {
@@ -7553,6 +7571,7 @@ export default {
       }
     },
     sbMasterBeastcaller: {
+      'sold': { '1': "Você. Passei uma semana na carroça do Sindicato por sua causa.", '2': "Quer minhas lições? Conquiste-as primeiro. Não confio em você." },
       hello: {
         '1': 'Cuidado onde pisa. Essa é a Amora. Ela chegou primeiro.',
         '2': 'Rowan Thistlefoot. Gosto de animais. Gente, ainda estou decidindo.'
@@ -7790,6 +7809,9 @@ export default {
     shieldBrute: "Bruto do escudo",
     boreMole: "Toupeira Perfuradora",
     cragMole: "Toupeira das rochas",
+    strayRat: "Rato de rua",
+    denBear: "Mamãe ursa",
+    bearCub: "Filhote de urso",
     mimic: "Mímico",
     bandit: 'Bandido',
     banditArcher: 'Arqueiro bandido',

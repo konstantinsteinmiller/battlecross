@@ -269,7 +269,7 @@ export default {
     potion: 'Veselības dzira (atlikušas: {n})',
     manaPotion: 'Manas dzira (atlikušas: {n})',
     potionStop: 'Izdzer veselības dziru, lai turpinātu',
-    rollStop: 'Izvairies no bīstamās zonas!',
+    rollStop: 'Izvairies no bīstamās zonas!', noFoes: 'Tuvumā nav ienaidnieku!',
     rollStopKey: 'Atstarpe',
     bagHintFirst: "Atver somu un ekipējumu no sava portreta!",
     bagHint: 'Atver somu un ekipējumu no sava portreta, tāpat kā pilsētā!',
@@ -320,6 +320,7 @@ export default {
     exitLead: "Gaisma tevi aiznesīs prom no šejienes.",
     exitCage: "Skolotāji joprojām ir ieslēgti būrī. Vai tomēr doties prom?",
     exitLesson: "Tava bezmaksas nodarbība joprojām gaida. Vai tomēr doties prom?",
+    'dealCard': "Sindikāta rati aizripo kopā ar būri.",
     mentorLead: "{name} tev māca {skill}",
     mentorTake: "Ņem",
     mentorTakeSkill: "Ņem {skill}",
@@ -331,6 +332,11 @@ export default {
     potion: '+1 dzira',
     manaPotion: '+1 manas dzira',
     leave: 'Doties prom',
+    leaveTeachers: 'Pavadīt skolotājus',
+    leaveTown: 'Uz pilsētu',
+    bookLead: '{school} skolas prasmju grāmata! Tā māca: {skill}.',
+    bookLearn: 'Apgūt: {skill}',
+    bookDecline: 'Man to nevajag',
     chestsLeft: 'Šeit vēl ir {n} aizvērtas lādes'
   },
   status: {
@@ -485,7 +491,9 @@ export default {
         pyro: 'Sadedzināt visu aizsniedzamo',
         beastcaller: 'Cīnīties kopā ar saviem zvēriem',
         ironmonk: 'Sit ar kailām rokām'
-      }
+      },
+      'grows': "Izaug par",
+      'becomes': { 'aegis': "Ar laiku: svētas gaismas siena, kas sit pretī.", 'pyro': "Ar laiku: uguns vētra, kas sadedzina veselas ordas.", 'beastcaller': "Ar laiku: vilku bars, vanags un lācis.", 'ironmonk': "Ar laiku: dūres, kas sit simts reižu." }
     }
   },
   celebrate: {
@@ -501,10 +509,10 @@ export default {
   wanted: { title: "Meklēts" },
   tricks: { pot: "Pavāra katls dziedē bariņu. Vispirms apklusini pavāru!", lever: "Svira! Pavelc to, lai laukakmeņi ripo bariņam virsū.", gallery: "Katapultētāji uz sastatnēm, nesasniedzami! Pārgriez virves stabu, lai viņi nokristu." },
   under: {
-    'here': "Tas ir te!", place: "Pazemes velves", hop: "Lēkt", hopStop: "Priekšā muca! Pārlec tai pāri!", jump: "Lēciens", dynamite: "Dinamīts uz sliedēm! Lec!", goal: { corridor: "Seko tunelim un aizdedzini ugunskurus.", ride: "Kāp priekšējā vagonetē un spied «Braukt»!", cart: "Turies! Sasveries pa kreisi vai pa labi, lai nākamajā pārmijā izvēlētos sliedi, un pārlec mucām un spraugām.", stash: "Atver kontrabandistu lādes ({n}/3).", stashDone: "Slēptuve ir tava. Turpini pa tuneli dziļāk.", thieves: "Zagļi! Viņi grib atgūt savu slēptuvi. Atvaldi tos!", warden: "Urbjkurmis! Izvairies no tā urbjiem, netiec akmens būrī un sit, kad tas uznirst.", done: "Izeja ir vaļā." }, ride: "Braukt", toast: { drop: "Būra grīda iebrūk: otrs lūkas!", purse: "Kontrabandistu maks: +{gold} zelta", out: "Tunelis iznāk zem Sanfordas kalēja darbnīcas." } },
+    'here': "Tas ir te!", place: "Pazemes velves", hop: "Lēkt", hopStop: "Priekšā muca! Pārlec tai pāri!", jump: "Lēciens", dynamite: "Dinamīts uz sliedēm! Lec!", goal: { corridor: "Seko tunelim un aizdedzini ugunskurus.", ride: "Kāp priekšējā vagonetē un spied «Braukt»!", cart: "Turies! Sasveries pa kreisi vai pa labi, lai nākamajā pārmijā izvēlētos sliedi, un pārlec mucām un spraugām.", stash: "Atver kontrabandistu lādes.", rails: "Seko sliedēm dziļāk.", stashDone: "Slēptuve ir tava. Turpini pa tuneli dziļāk.", thieves: "Zagļi! Viņi grib atgūt savu slēptuvi. Atvaldi tos!", warden: "Urbjkurmis! Izvairies no tā urbjiem, netiec akmens būrī un sit, kad tas uznirst.", done: "Izeja ir vaļā." }, ride: "Braukt", toast: { drop: "Būra grīda iebrūk: otrs lūkas!", purse: "Kontrabandistu maks: +{gold} zelta", out: "Tunelis iznāk zem Sanfordas kalēja darbnīcas." } },
   tusker: { hint: "Ievilini Taskera triecienu satrunējušā stabā!", crash: "Griesti sabrūk uz Karali!", throne: "Goblinu karaļa tronis: zagts vezuma sēdeklis uz zagta zelta kaudzes, vainagots ar Taskera vecmāmiņas galvaskausu.", throneRuin: "Šķembas un monētas: tas ir viss, kas palicis no Goblinu karaļa troņa." },
   chase: {
-    title: "Laupītāji uz ceļa!",
+    title: "Laupītāji uz ceļa!", goal: "Atvairi laupītājus!",
     later: "…vēlāk",
     mule: "Mūlis",
     foes: "Pieveikti laupītāji: {n} no {total}",
@@ -515,7 +523,7 @@ export default {
     title: 'Alu vārtu aplenkums',
     skipCut: 'Izlaist ainu',
     skip: 'Izlaist aplenkumu',
-    goal: 'Salauz vārtus: nogāz abus torņus',
+    goal: 'Salauz vārtus: nogāz abus torņus', ready: 'Laiks uzvarēt goblinu karali?',
     sally: "Turiet līniju! Atlikušie sargi: {n}",
     breach: 'Vārti ir vaļā!',
     towers: 'Nogāzti {n} no {total} torņiem',
@@ -545,7 +553,7 @@ export default {
   'kingCall': {
     'lead': "Viņa laupītāji nemitīgi uzbrūk pilsētai. Vai stāsies viņam pretī?",
     'gift': "Dāvanas, ko {who} dos, ja dodies tūlīt:",
-    'stay': "Palikt pilsētā"
+    'stay': "Palikt pilsētā", 'woods': "Vai dosies tagad uz Čukstošo mežu?"
   },
   arenaUnlock: {
     'onTitle': "Ceļš ir brīvs!",
@@ -553,7 +561,7 @@ export default {
     title: "Atvērti divi ceļi!",
     body: "Seko stāstam mežā vai pārbaudi savas prasmes pret briesmoņu bariem arēnā.",
     go: 'Uz Kolizeju',
-    woods: 'Čukstošajā mežā'
+    woods: 'Čukstošajā mežā', why: 'Mara mani tagad droši vien sūtīs uz Čukstošo mežu.', mara: 'Atgriezties pie Maras Sanfordā'
   },
 
   goal: {
@@ -3261,6 +3269,7 @@ export default {
       name: 'Sarūsējis īsais zobens'
     },
     hedgeMagesHat: { name: "Dzīvžoga burvja cepure" },
+    denMothersRing: { name: "Midzeņa mātes gredzens" },
     sunfordBlade: {
       name: "Sanfordas asmens"
     },
@@ -4226,6 +4235,7 @@ export default {
     }
   },
   quest: {
+    'banditChief': { 'title': "Laupītāju vadoņa piedāvājums", 'free': { 'label': "Atbrīvot skolotājus." }, 'deal': { 'label': "Pārdot viņus Sindikātam par 750 zelta." } },
     final: 'Šī izvēle ir neatgriezeniska.',
     needsRep: '{faction}: reputācija {n}',
     gold: '+{n} zelta',
@@ -4819,6 +4829,7 @@ export default {
       }
     },
     smalltalkSunford: {
+      'heroSold': { '1': "Ceļš pāri līdzenumam atkal ir vaļā. Runā, ka kāds samaksājis laupītājiem.", '2': "Tikai vaļā kam?" },
       weather: {
         '1': 'Šovakar līs. Celis sāp visu dienu.',
         '2': 'To pašu tavs celis teica arī pagājušajā nedēļā.',
@@ -5216,6 +5227,7 @@ export default {
       }
     },
     elderMara: {
+      'helloSold': { '1': "Tātad ceļš pāri līdzenumam atkal ir vaļā. Saka, ka tas ir tavs darbs.", '2': "Un mūsu skolotāji mājās neatgriežas. Gribētu zināt, kāpēc." },
       hello: {
         '1': 'Tātad tu esi tas no ceļa. Nāc šurp, ļauj tevi apskatīt.',
         '1__f': 'Tātad tu esi tā no ceļa. Nāc šurp, ļauj tevi apskatīt.',
@@ -6313,6 +6325,11 @@ export default {
       }
     },
     quest: {
+      'banditChief': {
+        'ask': { '1': "Pagaidi! Neatver vēl to būri. Mēs varam vienoties.", '2': "Tie četri Sindikātam ir vērtīgāki nekā kādam ciematiņam.", '3': "Ļauj maniem vīriem viņus aizvest, un 750 zelta ir tavi. Nevienam nav jāzina." },
+        'free': { 'say': "Patur savu zeltu. Dod šurp atslēgu.", '1': "Labi! Ņem. Bet tavu seju es neaizmirsīšu." },
+        'deal': { 'say': "Sarunāts. Vediet viņus prom.", '1': "Vadoņa vīri aizved būri, un Sindikāta zelts maina īpašnieku.", '2': "Prieks. Sindikāts atcerēsies tavu vārdu." }
+      },
       seal: {
         ask: { '1': "Senais pūķis ir miris, un plaisa ir atvērta tavā priekšā.", '2': "Tu varētu to aizzīmogot tagad, uz visiem laikiem. Zvēri atkal aizmigtu.", '3': "Vai arī atstāt to pavērtu, lai drosmīgākie mērotos ar to, kas nāk cauri." },
         seal: { say: "Aizzīmogo to. Uz visiem laikiem.", '1': "Plaisa aizveras kā dzīstoša brūce, un debesis apklust." },
@@ -6457,10 +6474,11 @@ export default {
     bark: {
       caravanGuard: { raiders: { 1: "Laupītāji… uz ziemeļiem…" } },
       woodsTrader: { hopOn: { 1: "Laupītāji, lec augšā!" }, thanks: { 1: "Tu izglābi manu dzīvību, ratus un mūli! Še, tas ir viss, kas man ir līdzi." } },
-      hero: { follow: { 1: "Sekojiet man, ja gribat atriebties!" }, bags: { 1: "Man vajadzētu apskatīt somas. Varbūt tur ir kaut kas labāks, ko uzvilkt." }, cage: { 1: 'Vai kāds sauc palīgā?' }, dog: { 1: "No kurienes tu uzradies?" }, herb: { 1: "No tā varētu vārīt dzērienus, ja atradīšu skolotāju!" }, hunt: { 1: 'Vēl kāds medī to zvēru.' }, levelUp: { 1: 'Es kļuvu stiprāks!' }, king: { 1: "Goblinu karalim jābūt paslēpušamies kaut kur šeit!" }, gnomes: { 1: "Rūķi važās? Varbūt dažus no viņiem varu atbrīvot." }, introLeave: { 1: "Liec mani mierā!" }, introHit: { 1: "Aaargh!" } },
+      'trainerBlood': { 'offer': { '1': "Sindikāts sūta pateicību. Un mani. Mana pirmā nodarbība ir tava, par brīvu." } },
+      hero: { follow: { 1: "Sekojiet man, ja gribat atriebties!" }, bags: { 1: "Man vajadzētu apskatīt somas. Varbūt tur ir kaut kas labāks, ko uzvilkt." }, cage: { 1: 'Vai kāds sauc palīgā?' }, dog: { 1: "No kurienes tu uzradies?" }, herb: { 1: "No tā varētu vārīt dzērienus, ja atradīšu skolotāju!" }, hunt: { 1: 'Vēl kāds medī to zvēru.' }, levelUp: { 1: 'Es kļuvu stiprāks!' }, king: { 1: "Goblinu karalim jābūt paslēpušamies kaut kur šeit!" }, gnomes: { 1: "Rūķi važās? Varbūt dažus no viņiem varu atbrīvot." }, introLeave: { 1: "Liec mani mierā!" }, introHit: { 1: "Aaargh!" }, hurt: { 1: "Au!", 2: "Ai!", 3: "Agh!" }, hurtHard: { 1: "Aaargh!", 2: "Gaaah!", 3: "Uaaa!" }, introPrelude: { 1: "Biju tikai jauniesauktais savā pirmajā uzdevumā un viens gāju pāri sasalušajiem laukiem… kad no debesīm man virsū gāzās kaut kas milzīgs.", '1__f': "Biju tikai jauniesauktā savā pirmajā uzdevumā un viena gāju pāri sasalušajiem laukiem… kad no debesīm man virsū gāzās kaut kas milzīgs." } },
       trainerPyro: { help: { 1: 'Palīgā, vai kāds ir!' }, clean: { 1: "Ne skrāpējuma! Plātīgais." }, tally: { 1: "Skaitīšanas svītras. Viņi skaitīja karavānas." }, crown: { 1: "Kronis! Tātad laupītāji klausa Goblinu karalim." } },
       sbMasterIronmonk: { help: { 1: 'Briesmoņi! Palīgā!' }, cart: { 1: "Turies cieši!" }, hoard: { 1: "Viss, ko viņi nozog, nonāk šeit lejā." } },
-      sbMasterAether: { fight: { 1: 'Cīnies ar mani, Murg!' } },
+      sbMasterAether: { fight: { 1: 'Cīnies ar mani, Himēra!' } },
       sbMasterBeastcaller: { introHelp: { 1: "Neuztraucies, zemniek, es uzvarēšu šo briesmoni!" }, introSure: { 1: "Esi drošs!" }, help: { 1: 'Mūs nolaupīja!' }, hit: { 1: "Au! Uzmanies no mucām!" }, trapdoor: { 1: "Lūka zem ratiem. Tātad tā viņi mūs noķēra." } },
       sphinx: {
         intro: { '1': "Atbildi man, mazulīt, vai tevi apraks manas smiltis." },
@@ -6536,7 +6554,7 @@ export default {
         },
         road: { '1': 'Tu mūs atradi! Dēmoni mūs noķēra ceļā uz Sanfordu. Dodamies uz Bastiona braslu: meklē mūs cietoksnī.' },
         next: { '1': 'Mara Sanfordā tevi apbalvos par mūsu glābšanu. Goblinu karali arī jāapturē. Izvēle ir tava.' },
-        wanted: { 1: "Paskaties, par Goblinu karali izsludināta balva! Kas viņu notriektu, paturēs viņa krājumu." }, under: { 1: "Bez laternas nesēja neiesim. Nāc!" }, fear: { 1: "To viņi ir izskrāpējuši. Lai kas tas būtu, viņi no tā baidās." }, won: { 1: "Sanforda ir tieši virs mums. Labi darīts, varoni!" },
+        wanted: { 1: "Paskaties, par Goblinu karali izsludināta balva! Kas viņu notriektu, paturēs viņa krājumu." }, under: { 1: "Iegruvums! Laikam mums kaut kā jāatrod ceļš ārā no šejienes. Ejam!" }, barrel: { 1: "Priekšā muca!" }, fear: { 1: "To viņi ir izskrāpējuši. Lai kas tas būtu, viņi no tā baidās." }, won: { 1: "Sanforda ir tieši virs mums. Labi darīts, varoni!" },
         learn: { 1: "Nu, iemācies savu bezmaksas prasmi no jebkura no mums. Tad varēsim doties tālāk." }, leave: { 1: "Pametīsim šo vietu!" }
       },
       sfShadow: {
@@ -7571,6 +7589,7 @@ export default {
       }
     },
     sbMasterBeastcaller: {
+      'sold': { '1': "Tu. Tevis dēļ es nedēļu pavadīju Sindikāta ratos.", '2': "Gribi manas nodarbības? Vispirms nopelni tās. Es tev neuzticos." },
       hello: {
         '1': 'Skaties zem kājām. Tā ir Ērkšķīte. Viņa te bija pirmā.',
         '2': 'Rovans Dadžkājis. Man patīk dzīvnieki. Par cilvēkiem vēl domāju.'
@@ -7808,6 +7827,9 @@ export default {
     shieldBrute: "Vairoga brutālis",
     boreMole: "Urbjkurmis",
     cragMole: "Klinšu kurmis",
+    strayRat: "Klaiņojoša žurka",
+    denBear: "Lāču māte",
+    bearCub: "Lācēns",
     mimic: "Mimiks",
     bandit: 'Laupītājs',
     banditArcher: 'Laupītājs loka šāvējs',

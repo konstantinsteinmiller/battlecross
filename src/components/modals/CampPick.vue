@@ -29,9 +29,27 @@
               PriceTag.pick__price(:n="costOf(o.skill.id)" :base="fullOf(o.skill.id)" :bad="blockOf(o.skill.id) === 'gold'" plain)
               FButton(:label="t('trainer.learn')" type="success" size="sm" :is-disabled="blockOf(o.skill.id) !== ''" @click="learn(o.skill.id)")
             span.pick__known(v-else-if="learned.includes(o.skill.id)") {{ t('trainer.known') }}
-      //- The skill in hand, as the teachers' own card shows it.
-      div.pick__card-in-hand(v-if="seen")
-        SkillCard(:id="seen")
+      //- Where the chosen school leads (#289, idea 6): three of its later skills, the last its level-20 signature. A tap has the
+      //- hero cast one and the card below say what it does and when it is taught.
+      div.pick__path(v-if="seenCls && pathOf(seenCls).length" :style="{ '--tint': colorOf(seenCls) }" data-path)
+        span.pick__class {{ t('camp.pick.grows') }}
+        p.pick__becomes(v-if="te(`camp.pick.becomes.${seenCls}`)") {{ t(`camp.pick.becomes.${seenCls}`) }}
+        ul.pick__steps
+          li(v-for="id in pathOf(seenCls)" :key="id")
+            button.pick__card.pick__step(
+              type="button"
+              :class="{ 'is-sel': peek === id }"
+              :data-path-skill="id"
+              :aria-pressed="peek === id"
+              :aria-label="t(`skill.${id}.name`)"
+              @click="peekAt(id)"
+            )
+              span.pick__icon
+                SkillIcon(:id="id")
+              span.pick__lvl {{ t('hud.level', { n: levelOf(id) }) }}
+      //- The skill in hand, as the teachers' own card shows it (or the later skill looked at).
+      div.pick__card-in-hand(v-if="peek || seen")
+        SkillCard(:id="peek || seen")
     template(#footer v-if="learned.length")
       FButton(:label="t('continue')" type="primary" @click="close")
 </template>
@@ -49,7 +67,7 @@
  * Opened by itself once the knight has said his thanks, and by talking to any of the camp's teachers while no lesson is taken yet;
  * the usual trainer window follows once one is. Closed with none learned, the way out opens all the same.
  */
-import { onUnmounted, ref } from 'vue'
+import { computed, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { flow } from '@/game/flow'
 import { campCards, learnFromCard } from '@/game/coach/campLesson'
@@ -57,6 +75,8 @@ import { learnBlock, lesson, profile, skillCost, skillFullCost } from '@/game/st
 import { currentZone } from '@/game/boot'
 import { sfx } from '@/game/audio/sfx'
 import { FIRST_LEVEL_BEATS, noteStep } from '@/game/playStats'
+import { schoolPath } from '@/game/data/schoolPath'
+import { CLASSES, SKILL_BY_ID, type ClassId } from '@/game/data/skills'
 import FModal from '@/components/molecules/FModal.vue'
 import FButton from '@/components/atoms/FButton.vue'
 import SkillIcon from '@/components/art/SkillIcon.vue'
@@ -65,7 +85,7 @@ import PriceTag from '@/components/game/PriceTag.vue'
 import GameIcon from '@/components/icons/GameIcon.vue'
 import HeroTurntable from '@/components/screens/hero/HeroTurntable.vue'
 
-const { t } = useI18n()
+const { t, te } = useI18n()
 // The camp's lesson window: the first lesson learned here is free, as the knight says (`skillCost`'s camp gift; owner, 2026-12-05:
 // "the knight says the first lecture is free, but all three cost 62 gold"). Cleared as the window goes.
 lesson.camp = true
@@ -83,15 +103,29 @@ const blockOf = (id: string): string => { void profile.gold; void profile.hero.l
 
 const choose = (id: string): void => {
   sfx('uiClick')
+  peek.value = ''
   turn.value?.cast(id)
   seen.value = id
 }
 const seen = ref('')
+/** A later skill of the chosen school being looked at ('' = the card's own). */
+const peek = ref('')
+/** The chosen card's school. */
+const seenCls = computed(() => (seen.value ? SKILL_BY_ID[seen.value]?.cls ?? '' : ''))
+const pathOf = (cls: string): string[] => schoolPath(cls)
+const colorOf = (cls: string): string => CLASSES[cls as ClassId]?.color ?? 'transparent'
+const levelOf = (id: string): number => SKILL_BY_ID[id]?.level ?? 1
+const peekAt = (id: string): void => {
+  sfx('uiClick')
+  peek.value = peek.value === id ? '' : id
+  turn.value?.cast(peek.value || seen.value)
+}
 const learn = (id: string): void => {
   if (!learnFromCard(id)) { sfx('denied'); return }
   sfx('uiLearn')
   if (!learned.value.length) noteStep(FIRST_LEVEL_BEATS.learn!)
   learned.value = [...learned.value, id]
+  peek.value = ''
   options.value = options.value.map(o => (o.skill.id === id ? { ...o, can: false } : o))
   turn.value?.cast(id)
   seen.value = id
@@ -195,6 +229,33 @@ onUnmounted(() => { lesson.camp = false })
 .pick__style
   font-size: 0.82rem
   color: var(--bc-text-dim, #5a4a38)
+// The chosen school's path: the cards' own look, small and in a row.
+.pick__path
+  display: flex
+  flex-direction: column
+  gap: 0.2rem
+.pick__becomes
+  margin: 0
+  font-size: 0.82rem
+  color: var(--bc-text-dim, #5a4a38)
+.pick__steps
+  list-style: none
+  margin: 0
+  padding: 0
+  display: grid
+  grid-template-columns: repeat(3, minmax(0, 1fr))
+  gap: 0.4rem
+.pick__step
+  justify-content: center
+  gap: 0.4rem
+  padding: 0.3rem 0.4rem
+  .pick__icon
+    width: 2.2rem
+    height: 2.2rem
+.pick__lvl
+  font-size: 0.78rem
+  font-weight: 700
+  white-space: nowrap
 .pick__card-in-hand
   max-height: 11rem
   overflow: auto
