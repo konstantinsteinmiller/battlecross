@@ -1,4 +1,4 @@
-import { bindInput, monsterAt, pickHero, type HeroKind, type MonsterKind } from './logic'
+import { bindInput, monsterAt, type MonsterKind } from './logic'
 
 /**
  * The loading-screen clicker: a hero cuts down monsters, one tap / click / key one slash.
@@ -46,12 +46,11 @@ const tone = (hex: string, f: number): string => {
 let live: { stop: () => void, retarget: (c: HTMLCanvasElement) => void } | null = null
 export const isRunning = (): boolean => !!live
 
-export const mountClicker = (canvas: HTMLCanvasElement, opts: { firstLoad: boolean, start?: number, hero?: HeroKind }): (() => void) => {
+export const mountClicker = (canvas: HTMLCanvasElement, opts: { firstLoad: boolean, start?: number }): (() => void) => {
   if (live) { live.retarget(canvas); return live.stop }
   let ctx = canvas.getContext('2d')!
   if (!ctx) return () => {}
   const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
-  const hero: HeroKind = opts.hero ?? pickHero(opts.firstLoad)
 
   let n = opts.start ?? 0
   let mon = monsterAt(n)
@@ -527,8 +526,7 @@ export const mountClicker = (canvas: HTMLCanvasElement, opts: { firstLoad: boole
   }
   const drawHero = (): void => {
     const sw = slash > 0 ? 1 - slash / 0.24 : 0
-    const f = hero === 'female'
-    const hair = f ? '#d2762c' : '#8a5230'
+    const hair = '#8a5230'
     const wv = (k: number): number => Math.sin(t * 3 + k)
     ctx.save()
     ctx.translate(HERO_X + (slash > 0 ? Math.sin(sw * 3.14) * 9 : 0), GROUND)
@@ -538,12 +536,10 @@ export const mountClicker = (canvas: HTMLCanvasElement, opts: { firstLoad: boole
     L([-8, -26, -12 + wv(1), -12], 0.9, '#9a2424', false)
     R(-6.5, -13, 5.5, 13, '#4a4458'); R(1.5, -13, 5.5, 13, '#4a4458'); R(-7.5, -5, 7.5, 5, '#5a3a22'); R(1, -5, 7.5, 5, '#5a3a22')
     L([-7, -3.5, -1, -3.5], 0.7, '#8a6a4a', false)
-    if (f) S([-9, -17, 9, -17, 14, -6, 0, -4, -14, -6], '#3f7fd6', 1.8)
     S([-9, -14, -10, -26, -4, -30, 5, -30, 10, -26, 9, -14, 0, -12], '#3f7fd6', 2)
     R(-9, -18, 18, 3.4, '#5a3a22', 1.3); R(-1.8, -18.2, 3.6, 3.8, '#ffd24a', 1)
     P([-4, -30, 0, -26, 4, -30], '#eef2fa', 1)
     // head
-    if (f) { S([-8, -42, -17 + wv(2) * 2, -40, -20 + wv(3) * 2.5, -30, -14, -27, -11 + wv(1), -34], hair, 1.8); P([-14, -42, -19, -46, -16, -38], '#d03a3a', 1.1); P([-14, -42, -9, -47, -12, -38], '#d03a3a', 1.1) }
     E(0, -38, 9.5, 9, '#f2c8a0', 2)
     E(-8.6, -37, 2.2, 2.6, '#e8b890', 1.2)
     S([-10.5, -37, -9, -46, 0, -49.5, 9, -46, 10.5, -39, 6, -43, 0, -41.5, -6, -43], hair, 2)

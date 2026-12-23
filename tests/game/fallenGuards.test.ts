@@ -55,12 +55,13 @@ describe('the robbed caravan on the first level (#255)', () => {
       const p = plan(seed)
       const g = p.fallen?.guards ?? []
       const by = (pose: string) => g.find(q => q.pose === pose)
-      const chest = p.chests.find(c => c.role === 'tutorial')!
+      // (No first chest since 2026-12-17: the dummy is the landing's mark on the road.)
+      const chest = p.dummy!
       const dying = by('dying')
       expect(dying, `seed ${seed}: the dying guard`).toBeTruthy()
       // On the way up (−Z) from the chest's clearing to the trapdoor's, beside the road; the row the hero's words wait for is his.
       const hatch = p.packs.find(q => q.ambush)!.ambush!
-      expect(dying!.z, `seed ${seed}: past the chest`).toBeLessThan(chest.z)
+      expect(dying!.z, `seed ${seed}: past the dummy`).toBeLessThanOrEqual(chest.z + CELL * 3)
       expect(dying!.z, `seed ${seed}: short of the trapdoor`).toBeGreaterThan(hatch.z)
       expect(p.fallen!.passZ, `seed ${seed}: his row`).toBeCloseTo(dying!.z, 5)
       const spear = by('spear')

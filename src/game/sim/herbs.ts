@@ -46,6 +46,8 @@ export interface PiecePlan {
   id: string
   x: number
   z: number
+  /** The first level's gnomes leave it where their overseer stood, once he is down (#294, `gnomeMine.ts`). */
+  gnomes?: boolean
 }
 export interface PieceState extends PiecePlan {
   /** A boss's scrap (#203): -1 waits for the finale's boss to fall, then 0..KEY_DROP_T while it arcs down;
@@ -212,7 +214,8 @@ export const stepPieceDrop = (sim: Sim, dt: number): void => {
   for (const p of sim.pieces) {
     if (p.taken || p.drop === undefined) continue
     if (p.drop < 0) {
-      if (sim.ended !== 'victory') continue
+      // The gnomes' (#294) falls when they are free (`gnomeMine.ts`), not at the victory.
+      if (p.gnomes || sim.ended !== 'victory') continue
       const g = sim.groups.find(q => q.boss)
       let boss: Unit | undefined
       for (const u of sim.units) {

@@ -11,9 +11,12 @@ import { CELL } from '@/game/sim/grid'
 import { K_BLOCK, K_BRIDGE, K_WATER } from '@/game/sim/zoneFeatures'
 import { findPath, isSolidAt } from '@/game/sim/grid'
 import { stepSim } from '@/game/sim/step'
-import { stepFallen } from '@/game/sim/fallen'
+import { fallenSpeaking, stepFallen } from '@/game/sim/fallen'
 import { openDoor } from '@/game/sim/interact'
-import { DOG_CART_WAIT_M, DOG_LEAD_DOWN_M, DOG_LEAD_SIDE_M, DOG_LEAD_UP_M, armDog, dogUnit, stepDog } from '@/game/sim/dog'
+import { DOG_CART_WAIT_M, DOG_LEAD_DOWN_M, DOG_LEAD_SIDE_M, DOG_LEAD_UP_M, DOG_WAIT_M, armDog, dogGoal, dogUnit, stepDog } from '@/game/sim/dog'
+import { moveSpeedOf } from '@/game/sim/combat'
+import { heroInTrouble } from '@/game/sim/camp'
+
 
 /**
  * The first level after the owner's notes of 2026-12-15: a stray rat on the road between the dummy and the two goblins (two blows
@@ -38,7 +41,9 @@ describe('the stray rat on the road west', () => {
   for (const seed of SEEDS) {
     it(`seed ${seed}: one rat, where it is laid, two blows of the first sword`, () => {
       const { sim } = firstLevel(seed)
-      const rats = sim.units.filter(u => u.alive && u.kind === 'strayRat')
+      // The road west's one (the three at the dead on the way down to the bear are `firstLevelBear.test.ts`'s).
+      const gnawers = new Set((sim.bear?.rats ?? []).map(r => r.id))
+      const rats = sim.units.filter(u => u.alive && u.kind === 'strayRat' && !gnawers.has(u.id))
       expect(rats.length).toBe(1)
       const rat = rats[0]!
       expect(Math.hypot(rat.x - ALT_RAT.i * CELL, rat.z - ALT_RAT.j * CELL)).toBeLessThan(2)
@@ -181,6 +186,107 @@ describe('the stray dog leads the way', () => {
     put(sim, b.x, b.z + 3)
     stepAll(sim, plan, 0.5)
     expect(dog.bridged).toBe(true)
+  })
+
+  // Owner, 2026-12-16: "it should lead the way with at least 5 meters ahead to the next objective … right now it sits around the
+  // player a lot" (it was 2-2.5 m from a hero walking the road the whole way).
+  for (const quick of [1, 1.6]) {
+    it(`walking the road from the guard to the palisade${quick > 1 ? ' (a quick hero)' : ''}, it keeps at least 5 m ahead of him`, () => {
+      const { sim, plan } = firstLevel(1753042044)
+      const h = sim.hero.unit
+      h.s.maxHp = h.hp = 1e7
+      h.s.moveSpeed *= quick
+      armDog(sim)
+      const dying = sim.get(sim.fallen!.dying)!
+      const spot = [[0, 1.4], [1.4, 0.6], [-1.4, 0.6], [1.4, 0], [-1.4, 0]].map(([dx, dz]) => ({ x: dying.x + dx!, z: dying.z + dz! })).find(p => !isSolidAt(sim.grid, p.x, p.z))!
+      put(sim, spot.x, spot.z)
+      stepAll(sim, plan, 12)
+      expect(sim.dog!.lead).toBeTruthy()
+      // Nothing to fight: the road is his and the dog's.
+      for (const u of sim.units) if (u.alive && u.team === 1 && !u.npc) { u.hp = 0; u.alive = false }
+      for (const g of sim.groups) g.cleared = true
+      const way: number[] = []
+      let leading = 0
+      let short = 0
+      let behind = 0
+      let turned = 0
+      // How long it has been leading without a break, toward the same goal (a scene or a word on the way puts it at heel, and at a
+      // goal it waits for him: it has CATCH_UP s to get ahead again).
+      let on = 0
+      let was = ''
+      const CATCH_UP = 1.5
+      for (let i = 0; i < Math.round(60 / DT); i++) {
+        const goal = dogGoal(sim)
+        if (!goal) break
+        // Foes that come later (the trapdoor's raiders) are down at once too.
+        for (const u of sim.units) if (u.alive && u.team === 1 && !u.npc) { u.hp = 0; u.alive = false }
+        const cart = sim.cart!
+        // He pushes the cart aside when he is at it.
+        if (!cart.open && Math.hypot(cart.x - h.x, cart.z + DOG_CART_WAIT_M - h.z) < 2.5) { cart.open = true; openDoor(sim, cart.door) }
+        // He walks the way to the dog's goal at his own pace.
+        const hx = h.x
+        const hz = h.z
+        if (findPath(sim.grid, h.x, h.z, goal.x, goal.z, way) > 0) {
+          let left = moveSpeedOf(h) * DT
+          for (let k = 0; left > 0 && k + 1 < way.length;) {
+            const dx = way[k]! - h.x
+            const dz = way[k + 1]! - h.z
+            const d = Math.hypot(dx, dz)
+            if (d <= left) { h.x = way[k]!; h.z = way[k + 1]!; left -= d; k += 2 } else { h.x += (dx / d) * left; h.z += (dz / d) * left; left = 0 }
+          }
+          h.px = h.x
+          h.pz = h.z
+        }
+        stepAll(sim, plan, DT)
+        // A scene (the cart rolling aside, the ledge's lesson) or a word on the way puts it at heel for its length.
+        const now = `${goal.x.toFixed(1)},${goal.z.toFixed(1)}`
+        on = sim.dog!.lead?.x !== undefined && !sim.cutAway && !fallenSpeaking(sim) && !heroInTrouble(sim) && now === was ? on + DT : 0
+        was = now
+        // Counted while he walks and it leads (past its catch-up), where it has room to: more than 9 m of way left to the goal.
+        if (on < CATCH_UP || Math.hypot(h.x - hx, h.z - hz) < 0.01 || walkTo(sim, h.x, h.z, goal.x, goal.z) <= 9) continue
+        const u = dogUnit(sim)!
+        leading++
+        if (Math.hypot(u.x - h.x, u.z - h.z) < 5) short++
+        // Owner, 2026-12-16: it does not keep turning round to him while it runs ahead; it looks back only for a hero over 6 m off
+        // (counted with him well inside that: just after it looked back, he may step in before it is off again).
+        const toH = Math.hypot(h.x - u.x, h.z - u.z)
+        if (toH < DOG_WAIT_M - 0.5 && (Math.sin(u.facing) * (h.x - u.x) + Math.cos(u.facing) * (h.z - u.z)) / toH > 0.5) turned++
+        if (walkTo(sim, u.x, u.z, goal.x, goal.z) > walkTo(sim, h.x, h.z, goal.x, goal.z) - 3) behind++
+      }
+      expect(sim.dog!.bridged, 'past the bridge').toBe(true)
+      expect(sim.cart!.open, 'past the cart').toBe(true)
+      expect(leading, 'a long walk').toBeGreaterThan(Math.round(7 / DT))
+      expect(short / leading, 'nearer him than 5 m').toBeLessThan(0.05)
+      expect(behind / leading, 'not ahead of him on the way').toBeLessThan(0.05)
+      // (0.04 since 2026-12-17: the spot only ever moves on, and catching up round a corner he cut faces it his way a little more.)
+      expect(turned / leading, 'turned round to him, him near').toBeLessThan(0.04)
+    })
+  }
+
+  it('waits at its spot when he walks back, and leads on once he comes on again (owner, 2026-12-17)', () => {
+    const { sim, plan } = firstLevel(1753042044)
+    const h = sim.hero.unit
+    h.s.maxHp = h.hp = 1e7
+    armDog(sim)
+    const dying = sim.get(sim.fallen!.dying)!
+    const spot = [[0, 1.4], [1.4, 0.6], [-1.4, 0.6], [1.4, 0], [-1.4, 0]].map(([dx, dz]) => ({ x: dying.x + dx!, z: dying.z + dz! })).find(p => !isSolidAt(sim.grid, p.x, p.z))!
+    put(sim, spot.x, spot.z)
+    stepAll(sim, plan, 12)
+    for (const u of sim.units) if (u.alive && u.team === 1 && !u.npc) { u.hp = 0; u.alive = false }
+    for (const g of sim.groups) g.cleared = true
+    stepAll(sim, plan, 4)
+    const u = dogUnit(sim)!
+    const at = { x: u.x, z: u.z }
+    // He walks back east along the bank, 9 m: it stays where it was.
+    const back = [[9, 0], [8, 0], [7, 0], [9, 1.5], [9, -1.5]].map(([dx, dz]) => ({ x: h.x + dx!, z: h.z + dz! })).find(p => !isSolidAt(sim.grid, p.x, p.z))!
+    put(sim, back.x, back.z)
+    stepAll(sim, plan, 4)
+    expect(Math.hypot(u.x - at.x, u.z - at.z), 'it waits at its spot').toBeLessThan(1)
+    // He comes back past it toward the goal: it leads on.
+    const goal = dogGoal(sim)!
+    put(sim, at.x + (goal.x - at.x) * 0.15, at.z + (goal.z - at.z) * 0.15)
+    stepAll(sim, plan, 4)
+    expect(Math.hypot(u.x - at.x, u.z - at.z), 'on ahead again').toBeGreaterThan(2)
   })
 
   it('with a foe awake beside him it keeps to his heel', () => {

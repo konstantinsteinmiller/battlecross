@@ -1,7 +1,7 @@
 import { ICON_ART, ITEM_ART, LANDMARK_ART, PORTRAIT_ART, SKILL_ART, UI_ART } from './overrides'
 import { profile, isFreshProfile, needsHeroChoice, learnBlock } from '../state/profile'
 import { CAMP_LESSONS } from '../sim/camp'
-import { HERO_GENDERS, heroOutfit, heroPortraitId } from '../art/heroPortrait'
+import { heroOutfit, heroPortraitId } from '../art/heroPortrait'
 import { TOWNS, type TownId } from '../data/zones'
 import { CLASS_IDS, skillsOf, type ClassId } from '../data/skills'
 import { idleTask, rerankIdle } from '@/utils/idleQueue'
@@ -82,7 +82,6 @@ export const criticalImages = (node?: string): string[] => {
     heroPortrait(),
     ...skillArt(profile.hero.active.filter(Boolean))
   ]
-  if (needsHeroChoice()) for (const g of HERO_GENDERS) out.push(PORTRAIT_ART.get(heroPortraitId('tunic', g)))
   return [...new Set(out.filter((u): u is string => !!u))]
 }
 
@@ -193,7 +192,6 @@ export const earlyImages = (): string[] => {
     UI_ART.get('bg-inventory'),
     ...byPrefix(ICON_ART, 'slot-'),
     heroPortrait(),
-    ...HERO_GENDERS.map(g => PORTRAIT_ART.get(heroPortraitId(heroOutfit(profile.inv.equipped), g))),
     ...bag,
     UI_ART.get('bg-skills'),
     ...skillArt(skillsOf(bookClass()).map(sk => sk.id)),

@@ -400,6 +400,7 @@ export default {
     pressureUp: '敌人变得更凶猛了 {skulls}',
     pressureDown: '敌人的攻势缓和了 {skulls}',
     item: '获得：{item}',
+    oreFound: '获得：{n} × {ore}',
     levelUp: '升到 {level} 级！属性点 +3',
     boss: '{boss}出现了',
     wave: '第 {n} 波',
@@ -810,6 +811,8 @@ export default {
     next: '下一点：'
   },
   heroChoice: {
+    clickToStart: '点击开始',
+    tapToStart: '轻触开始',
     title: '选择你的英雄',
     boy: '扮演男孩',
     girl: '扮演女孩',
@@ -6521,7 +6524,8 @@ export default {
       rebelGnome: {
         down: { '1': '打倒国王!' },
         nomore: { '1': '不要国王!' },
-        free: { '1': '为了自由!' }
+        free: { '1': '为了自由!' },
+        thanks: { '1': '谢谢你，我们自由了!' }
       },
       goblinKing: {
         intro: {
@@ -7745,6 +7749,7 @@ export default {
     trainingDummy: '训练木桩',
     goblin: '哥布林',
     goblinOverseer: '哥布林监工',
+    gnomeOverseer: '哥布林监工',
     goblinSlinger: '哥布林投石手',
     goblinShaman: "哥布林萨满",
     grassShaman: "哥布林萨满",

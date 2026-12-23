@@ -13,6 +13,9 @@ rewrites it, and a test fails when it is stale. Do not edit by hand.
   voice:collect`, then `node --experimental-strip-types --no-warnings
   tools/voice/generate.mjs --engine chatterbox` (it voices only what is
   missing or stale), then `--retry 2` for the ones that fail QA.
+- **The girl hero's takes** (`<id>__f`, 231 lines) are retired: the hero
+  is always the boy (2026-12-23). Her recordings are kept in
+  `src/assets/VOs/<lang>/`, out of the build; no tool voices them again.
 
 | Voice | Lines | EN voiced |
 | --- | --- | --- |
@@ -108,12 +111,11 @@ rewrites it, and a test fails when it is stale. Do not edit by hand.
 | hydra | 4 | 4 |
 | elderDragon | 4 | 4 |
 | rebelGoblin | 3 | 3 |
-| rebelGnome | 3 | 3 |
+| rebelGnome | 4 | 4 |
 | pyroCry | 4 | 4 |
 | caravanGuard | 1 | 1 |
 | woodsTrader | 2 | 2 |
-| heroine | 231 | 231 |
-| **All** | **1691** | **1691** |
+| **All** | **1461** | **1461** |
 
 ## Other languages voiced in full
 
@@ -121,22 +123,22 @@ English and German voice every line. A line with no file there is a silent bubbl
 
 | Language | Voiced | Lines |
 | --- | --- | --- |
-| de | 1691 | 1691 |
+| de | 1461 | 1461 |
 
 ## Other languages: the core lines only
 
-English and German are voiced in full. Every other voiced language ships only the **core**: 438 of 1691 lines (91 of them the girl hero's `__f` twins, limit 438), set in data/voice-core.json by id pattern plus an explicit list. Core: the hero's "Will you teach me?" and goodbye lines, the main quest decisions with their boss monologues (Goblin King, Krag, the Colossus core, the oracle, the dragon, the Arch-Demon's throne), the five endings, the story beats of Elder Mara, Captain Hale, Mayor Brenna, Madam Ash and the exiled Sovereign, the intro, the first visit's road teacher (Nettle) and the camp's thanks, every bark (bosses, the siege, freed captives), the afterplay's story (its beats, Scout Wren, the fort's Hale and Mara, the seal decision and its epilogue) and the Wanderer's greeting. Not core: smalltalk, shops, gamblers, the fair's barkers, trainer and master Q&A, trade and heal chatter. A non-core line is a silent bubble; a test fails when a language folder holds a file outside the core.
+English and German are voiced in full. Every other voiced language ships only the **core**: 348 of 1461 lines (girl hero twins left out, limit 439), set in data/voice-core.json by id pattern plus an explicit list. Core: the hero's "Will you teach me?" and goodbye lines, the main quest decisions with their boss monologues (Goblin King, Krag, the Colossus core, the oracle, the dragon, the Arch-Demon's throne), the five endings, the story beats of Elder Mara, Captain Hale, Mayor Brenna, Madam Ash and the exiled Sovereign, the intro, the first visit's road teacher (Nettle) and the camp's thanks, every bark (bosses, the siege, freed captives), the afterplay's story (its beats, Scout Wren, the fort's Hale and Mara, the seal decision and its epilogue) and the Wanderer's greeting. Not core: smalltalk, shops, gamblers, the fair's barkers, trainer and master Q&A, trade and heal chatter. A non-core line is a silent bubble; a test fails when a language folder holds a file outside the core.
 Make them with `voice:gen --engine chatterbox --lang <code>` (then `--retry 2`); `voice:collect` builds jobs for the core lines only.
 Indonesian (id) and Vietnamese (vi) are not voiced: Chatterbox cannot speak them. pt-PT keeps English too.
 
 | Language | Core voiced | Core lines |
 | --- | --- | --- |
-| fr | 438 | 438 |
-| es | 438 | 438 |
-| ru | 438 | 438 |
-| ja | 438 | 438 |
-| pt | 438 | 438 |
-| zh | 438 | 438 |
+| fr | 348 | 348 |
+| es | 348 | 348 |
+| ru | 348 | 348 |
+| ja | 348 | 348 |
+| pt | 348 | 348 |
+| zh | 348 | 348 |
 
 ## Parked takes (decision 2026-10-18)
 
@@ -147,7 +149,7 @@ To widen a language beyond the core, change data/voice-core.json and settle the 
 
 Nothing: every line has its recording.
 
-## Every line (1691)
+## Every line (1461)
 
 | File | Who | Scene | English | EN |
 | --- | --- | --- | --- | --- |
@@ -1536,6 +1538,7 @@ Nothing: every line has its recording.
 | `dlg.bark.rebelGnome.down.1` | Gnome (rebelGnome) | bark.rebelGnome | Down with the king! | chatterbox |
 | `dlg.bark.rebelGnome.nomore.1` | Gnome (rebelGnome) | bark.rebelGnome | No king! | chatterbox |
 | `dlg.bark.rebelGnome.free.1` | Gnome (rebelGnome) | bark.rebelGnome | For freedom! | chatterbox |
+| `dlg.bark.rebelGnome.thanks.1` | Gnome (rebelGnome) | bark.rebelGnome | Thank you, we're free! | chatterbox |
 | `dlg.bark.hero.cage.1` | The hero (hero) | bark.hero | Is there somebody screaming for help? | chatterbox |
 | `dlg.bark.hero.dog.1` | The hero (hero) | bark.hero | Where do you come from? | chatterbox |
 | `dlg.bark.hero.herb.1` | The hero (hero) | bark.hero | I could make potions from it, if I find a teacher! | chatterbox |
@@ -1611,234 +1614,3 @@ Nothing: every line has its recording.
 | `ending.note.dragonPact` | The hero, telling the story (hero) | ending | A dragon nests on the fortress roof, and answers to one name only. | chatterbox |
 | `ending.note.dragonSlain` | The hero, telling the story (hero) | ending | A dragon's skull hangs in the Order's great hall. | chatterbox |
 | `ending.more` | The hero, telling the story (hero) | ending | The Arch-Demon has fallen, but the realm is not safe yet. One great threat is left to the world, and it waits inside the Void Rift. | chatterbox |
-| `dlg.hero.bye__f` | The girl hero (heroine) | hero | I'll let you get on. | chatterbox |
-| `dlg.hero.trade__f` | The girl hero (heroine) | hero | Can I see what you've got? | chatterbox |
-| `dlg.hero.who__f` | The girl hero (heroine) | hero | Who are you, if you don't mind me asking? | chatterbox |
-| `dlg.hero.train__f` | The girl hero (heroine) | hero | Will you teach me? | chatterbox |
-| `dlg.lightDisciple.class.say__f` | The girl hero (heroine) | lightDisciple | What does a Lightbringer do? | chatterbox |
-| `dlg.hero.ready__f` | The girl hero (heroine) | hero | Do you think I'm ready for more? | chatterbox |
-| `dlg.hero.ore__f` | The girl hero (heroine) | hero | I've got some ore to sell. | chatterbox |
-| `dlg.hero.learnSmith__f` | The girl hero (heroine) | hero | Could you teach me to smith? | chatterbox |
-| `dlg.hero.forge__f` | The girl hero (heroine) | hero | I'd like to use your forge. | chatterbox |
-| `dlg.sunfordSmith.gear.say__f` | The girl hero (heroine) | sunfordSmith | What should I take with me out there? | chatterbox |
-| `dlg.hero.rumor__f` | The girl hero (heroine) | hero | Heard anything lately? | chatterbox |
-| `dlg.sunfordPeddler.trinkets.say__f` | The girl hero (heroine) | sunfordPeddler | What are trinkets actually good for? | chatterbox |
-| `dlg.sunfordPeddler.stolen.say__f` | The girl hero (heroine) | sunfordPeddler | Where did all this come from, really? | chatterbox |
-| `dlg.trainerAegis.class.say__f` | The girl hero (heroine) | trainerAegis | What does an Aegis Knight actually do? | chatterbox |
-| `dlg.trainerAegis.order.say__f` | The girl hero (heroine) | trainerAegis | Tell me about the Iron Order. | chatterbox |
-| `dlg.trainerPyro.class.say__f` | The girl hero (heroine) | trainerPyro | What does a pyromancer do, exactly? | chatterbox |
-| `dlg.trainerPyro.circle.say__f` | The girl hero (heroine) | trainerPyro | Who are the Circle of Aether? | chatterbox |
-| `dlg.sfShadow.class.say__f` | The girl hero (heroine) | sfShadow | What does a shadow do? | chatterbox |
-| `dlg.sfShadow.town.say__f` | The girl hero (heroine) | sfShadow | Why teach here, in Sunford? | chatterbox |
-| `dlg.sfGeo.class.say__f` | The girl hero (heroine) | sfGeo | What does a geomancer do? | chatterbox |
-| `dlg.sfGeo.farms.say__f` | The girl hero (heroine) | sfGeo | Does the earth help the farms too? | chatterbox |
-| `dlg.elderMara.map.say__f` | The girl hero (heroine) | elderMara | I found a piece of an old map. | chatterbox |
-| `dlg.elderMara.reward.say__f` | The girl hero (heroine) | elderMara | Someone said you wanted to see me? | chatterbox |
-| `dlg.elderMara.quest.say__f` | The girl hero (heroine) | elderMara | What's troubling Sunford? | chatterbox |
-| `dlg.elderMara.quest.2__f` | The girl hero (heroine) | elderMara | And you want him dead? | chatterbox |
-| `dlg.elderMara.king.say__f` | The girl hero (heroine) | elderMara | About the Goblin King... | chatterbox |
-| `dlg.elderMara.town.say__f` | The girl hero (heroine) | elderMara | Tell me about Sunford. | chatterbox |
-| `dlg.elderMara.next.say__f` | The girl hero (heroine) | elderMara | Where should I go next? | chatterbox |
-| `dlg.hero.heal__f` | The girl hero (heroine) | hero | Could you patch me up? | chatterbox |
-| `dlg.hero.mana__f` | The girl hero (heroine) | hero | Do you have anything for mana? | chatterbox |
-| `dlg.hero.brew__f` | The girl hero (heroine) | hero | Could you brew me something? | chatterbox |
-| `dlg.sunfordHealer.potions.say__f` | The girl hero (heroine) | sunfordHealer | How do the potions work? | chatterbox |
-| `dlg.goblinTrader.king.say__f` | The girl hero (heroine) | goblinTrader | How is your king? | chatterbox |
-| `dlg.goblinTrader.town.say__f` | The girl hero (heroine) | goblinTrader | How do you like Sunford? | chatterbox |
-| `dlg.hero.play__f` | The girl hero (heroine) | hero | Deal me in. | chatterbox |
-| `dlg.sunfordGambler.rules.say__f` | The girl hero (heroine) | sunfordGambler | What are the rules? | chatterbox |
-| `dlg.sunfordGambler.luck.say__f` | The girl hero (heroine) | sunfordGambler | Do you ever lose? | chatterbox |
-| `dlg.sunfordCups.rules.say__f` | The girl hero (heroine) | sunfordCups | How does it work? | chatterbox |
-| `dlg.sunfordCups.luck.say__f` | The girl hero (heroine) | sunfordCups | Do you ever lose? | chatterbox |
-| `dlg.freedFarmers.favor.say__f` | The girl hero (heroine) | freedFarmers | Can I help with anything? | chatterbox |
-| `dlg.freedFarmers.waiting.say__f` | The girl hero (heroine) | freedFarmers | About those wolves... | chatterbox |
-| `dlg.freedFarmers.favorDone.say__f` | The girl hero (heroine) | freedFarmers | The wolves won't trouble you again. | chatterbox |
-| `dlg.windDisciple.class.say__f` | The girl hero (heroine) | windDisciple | What does a Windrunner do? | chatterbox |
-| `dlg.captainHale.quest.say__f` | The girl hero (heroine) | captainHale | How bad is it? | chatterbox |
-| `dlg.captainHale.quest.2__f` | The girl hero (heroine) | captainHale | Who's paying him? | chatterbox |
-| `dlg.captainHale.siege.say__f` | The girl hero (heroine) | captainHale | About the siege... | chatterbox |
-| `dlg.captainHale.town.say__f` | The girl hero (heroine) | captainHale | Tell me about Oakhaven. | chatterbox |
-| `dlg.captainHale.order.say__f` | The girl hero (heroine) | captainHale | Do you answer to the Iron Order? | chatterbox |
-| `dlg.oakArmorer.armor.say__f` | The girl hero (heroine) | oakArmorer | What sort of armour should I wear? | chatterbox |
-| `dlg.oakMasterArmorer.town.say__f` | The girl hero (heroine) | oakMasterArmorer | How's the town doing? | chatterbox |
-| `dlg.trainerShadow.class.say__f` | The girl hero (heroine) | trainerShadow | What is a Shadowblade? | chatterbox |
-| `dlg.trainerShadow.syndicate.say__f` | The girl hero (heroine) | trainerShadow | Who are the Ashen Syndicate? | chatterbox |
-| `dlg.trainerSovereign.class.say__f` | The girl hero (heroine) | trainerSovereign | What is a Grand Sovereign? | chatterbox |
-| `dlg.trainerSovereign.family.say__f` | The girl hero (heroine) | trainerSovereign | Tell me about your family. | chatterbox |
-| `dlg.oakHealer.potions.say__f` | The girl hero (heroine) | oakHealer | Can I carry more potions? | chatterbox |
-| `dlg.blackMarket.armor.say__f` | The girl hero (heroine) | blackMarket | Any armour for sale? | chatterbox |
-| `dlg.trainerBlood.class.say__f` | The girl hero (heroine) | trainerBlood | What is a Blood Alchemist? | chatterbox |
-| `dlg.trainerBlood.jars.say__f` | The girl hero (heroine) | trainerBlood | What's in the jars? | chatterbox |
-| `dlg.syndicateBoss.cut.say__f` | The girl hero (heroine) | syndicateBoss | I was promised a share of Oakhaven. | chatterbox |
-| `dlg.syndicateBoss.syndicate.say__f` | The girl hero (heroine) | syndicateBoss | What does the Syndicate actually want? | chatterbox |
-| `dlg.syndicateBoss.order.say__f` | The girl hero (heroine) | syndicateBoss | The Iron Order is after me. | chatterbox |
-| `dlg.oakGambler.rules.say__f` | The girl hero (heroine) | oakGambler | How do we play? | chatterbox |
-| `dlg.oakGambler.collection.say__f` | The girl hero (heroine) | oakGambler | What do you do with it all? | chatterbox |
-| `dlg.frostDisciple.class.say__f` | The girl hero (heroine) | frostDisciple | What is a Frostwarden? | chatterbox |
-| `dlg.forgemaster.quest.say__f` | The girl hero (heroine) | forgemaster | What happened down in the mines? | chatterbox |
-| `dlg.forgemaster.quest.2__f` | The girl hero (heroine) | forgemaster | And the golems? | chatterbox |
-| `dlg.forgemaster.core.say__f` | The girl hero (heroine) | forgemaster | About the core... | chatterbox |
-| `dlg.forgemaster.town.say__f` | The girl hero (heroine) | forgemaster | Tell me about Ironhold. | chatterbox |
-| `dlg.ironAetherWorks.core.say__f` | The girl hero (heroine) | ironAetherWorks | What did the core teach you? | chatterbox |
-| `dlg.ironArmor.quiet.say__f` | The girl hero (heroine) | ironArmor | You don't say much, do you? | chatterbox |
-| `dlg.ironOrderArmor.order.say__f` | The girl hero (heroine) | ironOrderArmor | What does the Order want from me? | chatterbox |
-| `dlg.trainerGeo.class.say__f` | The girl hero (heroine) | trainerGeo | What does a Geomancer do? | chatterbox |
-| `dlg.trainerGeo.factions.say__f` | The girl hero (heroine) | trainerGeo | Which faction do you serve? | chatterbox |
-| `dlg.trainerAether.class.say__f` | The girl hero (heroine) | trainerAether | What is an Aether-Tech? | chatterbox |
-| `dlg.trainerAether.heat.say__f` | The girl hero (heroine) | trainerAether | What happens if I overheat? | chatterbox |
-| `dlg.ironHealer.potions.say__f` | The girl hero (heroine) | ironHealer | Can I carry more potions? | chatterbox |
-| `dlg.exiledSovereign.class.say__f` | The girl hero (heroine) | exiledSovereign | What is a Grand Sovereign? | chatterbox |
-| `dlg.exiledSovereign.oakhaven.say__f` | The girl hero (heroine) | exiledSovereign | About Oakhaven... | chatterbox |
-| `dlg.trainerChrono.class.say__f` | The girl hero (heroine) | trainerChrono | What is a Chrono-Weaver? | chatterbox |
-| `dlg.trainerChrono.oracle.say__f` | The girl hero (heroine) | trainerChrono | Tell me about the oracle. | chatterbox |
-| `dlg.freedHerbalist.favor.say__f` | The girl hero (heroine) | freedHerbalist | Is there anything I can do for you? | chatterbox |
-| `dlg.freedHerbalist.waiting.say__f` | The girl hero (heroine) | freedHerbalist | About those sunpetals... | chatterbox |
-| `dlg.freedHerbalist.favorDone.say__f` | The girl hero (heroine) | freedHerbalist | Here are your sunpetals. | chatterbox |
-| `dlg.mayorBrenna.town.say__f` | The girl hero (heroine) | mayorBrenna | Tell me about Silverbridge. | chatterbox |
-| `dlg.mayorBrenna.masters.say__f` | The girl hero (heroine) | mayorBrenna | Is there really a teacher for every class here? | chatterbox |
-| `dlg.mayorBrenna.river.say__f` | The girl hero (heroine) | mayorBrenna | What do people trade here? | chatterbox |
-| `dlg.sbHealer.potions.say__f` | The girl hero (heroine) | sbHealer | Any advice on potions? | chatterbox |
-| `dlg.sbHealer.sleep.say__f` | The girl hero (heroine) | sbHealer | Do you ever actually sleep? | chatterbox |
-| `dlg.sbAlchemist.herbs.say__f` | The girl hero (heroine) | sbAlchemist | Where do I find herbs? | chatterbox |
-| `dlg.sbAlchemist.elixirs.say__f` | The girl hero (heroine) | sbAlchemist | What do the elixirs do? | chatterbox |
-| `dlg.sbGambler.rules.say__f` | The girl hero (heroine) | sbGambler | How does it work? | chatterbox |
-| `dlg.sbGambler.prize.say__f` | The girl hero (heroine) | sbGambler | Has anyone ever won the prize? | chatterbox |
-| `dlg.sbCollector.favor.say__f` | The girl hero (heroine) | sbCollector | Do you sell anything? | chatterbox |
-| `dlg.sbCollector.waiting.say__f` | The girl hero (heroine) | sbCollector | About that favour... | chatterbox |
-| `dlg.sbCollector.favorDone.say__f` | The girl hero (heroine) | sbCollector | I brought your moonbells. | chatterbox |
-| `dlg.sbFence.favor.say__f` | The girl hero (heroine) | sbFence | What's under the cloth? | chatterbox |
-| `dlg.sbFence.waiting.say__f` | The girl hero (heroine) | sbFence | About those bandits... | chatterbox |
-| `dlg.sbFence.favorDone.say__f` | The girl hero (heroine) | sbFence | The bandits are beaten, and I know who sent them. | chatterbox |
-| `dlg.sbArmorer.steel.say__f` | The girl hero (heroine) | sbArmorer | What makes good armour? | chatterbox |
-| `dlg.sbWeapons.blades.say__f` | The girl hero (heroine) | sbWeapons | How do I pick a good weapon? | chatterbox |
-| `dlg.sbJeweler.gossip.say__f` | The girl hero (heroine) | sbJeweler | Heard any good gossip? | chatterbox |
-| `dlg.sbMasterAegis.class.say__f` | The girl hero (heroine) | sbMasterAegis | What does an Aegis Knight really do? | chatterbox |
-| `dlg.sbMasterAegis.bridge.say__f` | The girl hero (heroine) | sbMasterAegis | You held this bridge? | chatterbox |
-| `dlg.sbMasterPyro.class.say__f` | The girl hero (heroine) | sbMasterPyro | What does a pyromancer really do? | chatterbox |
-| `dlg.sbMasterPyro.sprocket.say__f` | The girl hero (heroine) | sbMasterPyro | What do you think of Professor Sprocket? | chatterbox |
-| `dlg.sbMasterShadow.class.say__f` | The girl hero (heroine) | sbMasterShadow | What makes a good Shadowblade? | chatterbox |
-| `dlg.sbMasterShadow.past.say__f` | The girl hero (heroine) | sbMasterShadow | How did you learn all this? | chatterbox |
-| `dlg.sbMasterSovereign.class.say__f` | The girl hero (heroine) | sbMasterSovereign | What is a Grand Sovereign? | chatterbox |
-| `dlg.sbMasterSovereign.please.say__f` | The girl hero (heroine) | sbMasterSovereign | Do you really say please to your guards? | chatterbox |
-| `dlg.sbMasterGeo.class.say__f` | The girl hero (heroine) | sbMasterGeo | What does a Geomancer do? | chatterbox |
-| `dlg.sbMasterGeo.garden.say__f` | The girl hero (heroine) | sbMasterGeo | Is that a garden made of stone? | chatterbox |
-| `dlg.sbMasterAether.class.say__f` | The girl hero (heroine) | sbMasterAether | What does an Aether-Tech actually do? | chatterbox |
-| `dlg.sbMasterAether.eyebrows.say__f` | The girl hero (heroine) | sbMasterAether | What happened to your eyebrows? | chatterbox |
-| `dlg.sbMasterChrono.class.say__f` | The girl hero (heroine) | sbMasterChrono | What is a Chrono-Weaver? | chatterbox |
-| `dlg.sbMasterChrono.keeper.say__f` | The girl hero (heroine) | sbMasterChrono | How do you know the Keeper of Hours? | chatterbox |
-| `dlg.sbMasterBlood.class.say__f` | The girl hero (heroine) | sbMasterBlood | What is a Blood Alchemist, really? | chatterbox |
-| `dlg.sbMasterBlood.herbs.say__f` | The girl hero (heroine) | sbMasterBlood | What are all these herbs for? | chatterbox |
-| `dlg.sbMasterWindrunner.favor.say__f` | The girl hero (heroine) | sbMasterWindrunner | Do you teach archery? | chatterbox |
-| `dlg.sbMasterWindrunner.waiting.say__f` | The girl hero (heroine) | sbMasterWindrunner | About your test... | chatterbox |
-| `dlg.sbMasterWindrunner.favorDone.say__f` | The girl hero (heroine) | sbMasterWindrunner | The archers are beaten, and here are your swiftferns. | chatterbox |
-| `dlg.sbMasterWindrunner.class.say__f` | The girl hero (heroine) | sbMasterWindrunner | What does a Windrunner do? | chatterbox |
-| `dlg.sbMasterFrostwarden.favor.say__f` | The girl hero (heroine) | sbMasterFrostwarden | Is that sword made of ice? | chatterbox |
-| `dlg.sbMasterFrostwarden.waiting.say__f` | The girl hero (heroine) | sbMasterFrostwarden | About your test... | chatterbox |
-| `dlg.sbMasterFrostwarden.favorDone.say__f` | The girl hero (heroine) | sbMasterFrostwarden | The fire elementals are out. Here is your frostmint. | chatterbox |
-| `dlg.sbMasterFrostwarden.class.say__f` | The girl hero (heroine) | sbMasterFrostwarden | What is a Frostwarden? | chatterbox |
-| `dlg.sbMasterLightbringer.favor.say__f` | The girl hero (heroine) | sbMasterLightbringer | Is that lamp magic? | chatterbox |
-| `dlg.sbMasterLightbringer.waiting.say__f` | The girl hero (heroine) | sbMasterLightbringer | About your test... | chatterbox |
-| `dlg.sbMasterLightbringer.favorDone.say__f` | The girl hero (heroine) | sbMasterLightbringer | The cultists are beaten. Here are your sunpetals. | chatterbox |
-| `dlg.sbMasterLightbringer.class.say__f` | The girl hero (heroine) | sbMasterLightbringer | What does a Lightbringer do? | chatterbox |
-| `dlg.sbMasterBeastcaller.favor.say__f` | The girl hero (heroine) | sbMasterBeastcaller | Can you talk to animals? | chatterbox |
-| `dlg.sbMasterBeastcaller.waiting.say__f` | The girl hero (heroine) | sbMasterBeastcaller | About your test... | chatterbox |
-| `dlg.sbMasterBeastcaller.favorDone.say__f` | The girl hero (heroine) | sbMasterBeastcaller | The trails are clear, and here are your moonbells. | chatterbox |
-| `dlg.sbMasterBeastcaller.class.say__f` | The girl hero (heroine) | sbMasterBeastcaller | What do you teach, exactly? | chatterbox |
-| `dlg.sbMasterElementalist.class.say__f` | The girl hero (heroine) | sbMasterElementalist | What does an Elementalist do? | chatterbox |
-| `dlg.sbMasterElementalist.sleeve.say__f` | The girl hero (heroine) | sbMasterElementalist | Um, your sleeve is on fire. | chatterbox |
-| `dlg.sbMasterSoulwarden.class.say__f` | The girl hero (heroine) | sbMasterSoulwarden | What does a Soul Warden do? | chatterbox |
-| `dlg.sbMasterSoulwarden.wisps.say__f` | The girl hero (heroine) | sbMasterSoulwarden | Are the little lights in your lantern alive? | chatterbox |
-| `dlg.sbMasterIronmonk.class.say__f` | The girl hero (heroine) | sbMasterIronmonk | What is an Iron Monk? | chatterbox |
-| `dlg.sbMasterIronmonk.noodles.say__f` | The girl hero (heroine) | sbMasterIronmonk | Is that a bowl of noodles? | chatterbox |
-| `dlg.sbMasterBard.class.say__f` | The girl hero (heroine) | sbMasterBard | What does a Bard do? | chatterbox |
-| `dlg.sbMasterBard.story.say__f` | The girl hero (heroine) | sbMasterBard | Will you tell me a story? | chatterbox |
-| `dlg.quest.goblinKing.slay.say__f` | The girl hero (heroine) | quest.goblinKing | No deals. Your raids end here. | chatterbox |
-| `dlg.quest.goblinKing.slay.1__f` | The girl hero, telling the story (heroine) | quest.goblinKing | The Goblin King falls, and the Hollows empty. | chatterbox |
-| `dlg.quest.goblinKing.slay.2__f` | The girl hero, telling the story (heroine) | quest.goblinKing | Sunford sleeps easier, and the Iron Order hears your name. | chatterbox |
-| `dlg.quest.goblinKing.pact.say__f` | The girl hero (heroine) | quest.goblinKing | Stop the raids and trade with Sunford instead. Swear to it. | chatterbox |
-| `dlg.quest.goblinKing.pact.2__f` | The girl hero, telling the story (heroine) | quest.goblinKing | Goblin traders set up in Sunford's square, selling things no smith there could make. | chatterbox |
-| `dlg.quest.goblinKing.ransom.say__f` | The girl hero (heroine) | quest.goblinKing | Give me your treasure and you can keep your crown. | chatterbox |
-| `dlg.quest.goblinKing.ransom.2__f` | The girl hero, telling the story (heroine) | quest.goblinKing | You leave with goblin gold. The raids will start again, but the Syndicate approves. | chatterbox |
-| `dlg.quest.siege.defend.say__f` | The girl hero (heroine) | quest.siege | The gate stays shut. Take your army and go. | chatterbox |
-| `dlg.quest.siege.defend.2__f` | The girl hero, telling the story (heroine) | quest.siege | The gate holds. Oakhaven grows rich behind it, and its armourers remember your name. | chatterbox |
-| `dlg.quest.siege.betray.say__f` | The girl hero (heroine) | quest.siege | A third of the town. All right. The gate opens tonight. | chatterbox |
-| `dlg.quest.siege.betray.2__f` | The girl hero, telling the story (heroine) | quest.siege | Oakhaven burns. In the ruins, a black market opens, and an alchemist teaches in secret. | chatterbox |
-| `dlg.quest.siege.betray.3__f` | The girl hero, telling the story (heroine) | quest.siege | The armourers are gone, and the Iron Order calls you a traitor. | chatterbox |
-| `dlg.quest.core.destroy.say__f` | The girl hero (heroine) | quest.core | Stand back. I'm going to break it. | chatterbox |
-| `dlg.quest.core.destroy.1__f` | The girl hero, telling the story (heroine) | quest.core | The light goes out, and the golems drop where they stand. | chatterbox |
-| `dlg.quest.core.destroy.2__f` | The girl hero, telling the story (heroine) | quest.core | In thanks, the Iron Order sends its own armourers to Ironhold. | chatterbox |
-| `dlg.quest.core.study.say__f` | The girl hero (heroine) | quest.core | The Circle should study it. I think I can carry it out safely. | chatterbox |
-| `dlg.quest.core.study.1__f` | The girl hero, telling the story (heroine) | quest.core | You know enough to move the core without waking it. | chatterbox |
-| `dlg.quest.core.study.2__f` | The girl hero, telling the story (heroine) | quest.core | Within a season, Ironhold's forges are making aether-works no one has seen before. | chatterbox |
-| `dlg.quest.core.sell.say__f` | The girl hero (heroine) | quest.core | The Syndicate made the best offer. | chatterbox |
-| `dlg.quest.core.sell.2__f` | The girl hero, telling the story (heroine) | quest.core | A fortune changes hands. The core stays lit, and the mines will never be quiet again. | chatterbox |
-| `dlg.quest.oracle.free.say__f` | The girl hero (heroine) | quest.oracle | Hold still. I'm breaking your chains. | chatterbox |
-| `dlg.quest.oracle.free.2__f` | The girl hero, telling the story (heroine) | quest.oracle | The oracle rises through the water and is gone. Her pupil stays behind to teach. | chatterbox |
-| `dlg.quest.oracle.slay.say__f` | The girl hero (heroine) | quest.oracle | I came for the hourglass. | chatterbox |
-| `dlg.quest.oracle.slay.2__f` | The girl hero, telling the story (heroine) | quest.oracle | She doesn't resist. The Timekeeper's Hourglass is yours. | chatterbox |
-| `dlg.quest.oracle.slay.3__f` | The girl hero, telling the story (heroine) | quest.oracle | Her last pupil flees the temple, and the Circle won't forgive you. | chatterbox |
-| `dlg.quest.dragon.slay.say__f` | The girl hero (heroine) | quest.dragon | I don't bargain with dragons. | chatterbox |
-| `dlg.quest.dragon.slay.1__f` | The girl hero, telling the story (heroine) | quest.dragon | The mountain shakes as the dragon falls. Its hoard is yours. | chatterbox |
-| `dlg.quest.dragon.slay.2__f` | The girl hero, telling the story (heroine) | quest.dragon | The Iron Order sings of the dragonslayer. | chatterbox |
-| `dlg.quest.dragon.pact.say__f` | The girl hero (heroine) | quest.dragon | Then fight with me against the Arch-Demon. | chatterbox |
-| `dlg.quest.dragon.pact.2__f` | The girl hero, telling the story (heroine) | quest.dragon | When you march on the Dread Fortress, a dragon will fly above you. | chatterbox |
-| `dlg.quest.banditChief.free.say__f` | The girl hero (heroine) | quest.banditChief | Keep your gold. Hand over the key. | chatterbox |
-| `dlg.quest.banditChief.deal.say__f` | The girl hero (heroine) | quest.banditChief | Deal. Take them. | chatterbox |
-| `dlg.quest.banditChief.deal.1__f` | The girl hero, telling the story (heroine) | quest.banditChief | The chief's men drive the cage away, and the Syndicate's gold changes hands. | chatterbox |
-| `dlg.quest.throne.order.say__f` | The girl hero (heroine) | quest.throne | The Iron Order will hold it. | chatterbox |
-| `dlg.quest.throne.order.1__f` | The girl hero, telling the story (heroine) | quest.throne | The Order garrisons the fortress and seals what it can. | chatterbox |
-| `dlg.quest.throne.order.2__f` | The girl hero, telling the story (heroine) | quest.throne | The realm will be safe, and it will be told what to do. | chatterbox |
-| `dlg.quest.throne.syndicate.say__f` | The girl hero (heroine) | quest.throne | The Ashen Syndicate has earned it. | chatterbox |
-| `dlg.quest.throne.syndicate.1__f` | The girl hero, telling the story (heroine) | quest.throne | The Syndicate moves in before dawn. | chatterbox |
-| `dlg.quest.throne.syndicate.2__f` | The girl hero, telling the story (heroine) | quest.throne | From now on everything has a price, even the peace. | chatterbox |
-| `dlg.quest.throne.circle.say__f` | The girl hero (heroine) | quest.throne | Let the Circle of Aether have it. | chatterbox |
-| `dlg.quest.throne.circle.1__f` | The girl hero, telling the story (heroine) | quest.throne | The Circle turns the fortress into a school above the rift. | chatterbox |
-| `dlg.quest.throne.circle.2__f` | The girl hero, telling the story (heroine) | quest.throne | They call it research. Everyone else holds their breath. | chatterbox |
-| `dlg.quest.throne.shatter.say__f` | The girl hero (heroine) | quest.throne | No one gets it. I'm breaking it. | chatterbox |
-| `dlg.quest.throne.shatter.1__f` | The girl hero, telling the story (heroine) | quest.throne | You break the throne with your own hands. No one will rule from here again. | chatterbox |
-| `dlg.quest.throne.shatter.2__f` | The girl hero, telling the story (heroine) | quest.throne | The envoys leave without a word. | chatterbox |
-| `dlg.quest.throne.claim.say__f` | The girl hero (heroine) | quest.throne | I'll take it myself. | chatterbox |
-| `dlg.quest.throne.claim.1__f` | The girl hero, telling the story (heroine) | quest.throne | The throne is cold, and it fits. | chatterbox |
-| `dlg.quest.throne.claim.2__f` | The girl hero, telling the story (heroine) | quest.throne | Three factions discover they have a common enemy. | chatterbox |
-| `dlg.hero.siege__f` | The girl hero (heroine) | hero | Let's man the walls. | chatterbox |
-| `dlg.fortHale.fort.say__f` | The girl hero (heroine) | fortHale | What is this place? | chatterbox |
-| `dlg.fortMara.town.say__f` | The girl hero (heroine) | fortMara | What happened to Sunford? | chatterbox |
-| `dlg.quest.seal.seal.say__f` | The girl hero (heroine) | quest.seal | Seal it. Forever. | chatterbox |
-| `dlg.quest.seal.ajar.say__f` | The girl hero (heroine) | quest.seal | Leave it ajar. We'll be ready. | chatterbox |
-| `dlg.mysteriousWanderer.trial.say__f` | The girl hero (heroine) | mysteriousWanderer | What trials do you mean? | chatterbox |
-| `dlg.bark.hero.cage.1__f` | The girl hero (heroine) | bark.hero | Is there somebody screaming for help? | chatterbox |
-| `dlg.bark.hero.dog.1__f` | The girl hero (heroine) | bark.hero | Where do you come from? | chatterbox |
-| `dlg.bark.hero.herb.1__f` | The girl hero (heroine) | bark.hero | I could make potions from it, if I find a teacher! | chatterbox |
-| `dlg.bark.hero.hunt.1__f` | The girl hero (heroine) | bark.hero | Someone else is hunting that beast. | chatterbox |
-| `dlg.bark.hero.king.1__f` | The girl hero (heroine) | bark.hero | The Goblin King must be hiding here somewhere! | chatterbox |
-| `dlg.bark.hero.gnomes.1__f` | The girl hero (heroine) | bark.hero | Gnomes in chains? Maybe I can set some of them free. | chatterbox |
-| `dlg.bark.hero.levelUp.1__f` | The girl hero (heroine) | bark.hero | I got stronger! | chatterbox |
-| `dlg.bark.hero.bags.1__f` | The girl hero (heroine) | bark.hero | I should check my bags. Maybe there is something better to equip. | chatterbox |
-| `dlg.bark.hero.follow.1__f` | The girl hero (heroine) | bark.hero | Follow me, if you want revenge! | chatterbox |
-| `dlg.bark.hero.introLeave.1__f` | The girl hero (heroine) | bark.hero | Leave me alone! | chatterbox |
-| `dlg.bark.hero.introHit.1__f` | The girl hero (heroine) | bark.hero | Aarghh! | chatterbox |
-| `dlg.bark.hero.introPrelude.1__f` | The girl hero (heroine) | bark.hero | I was a recruit on my first errand, crossing the frozen fields alone… when something huge came at me out of the sky. | chatterbox |
-| `dlg.bark.hero.hurt.1__f` | The girl hero (heroine) | bark.hero | Ow! | chatterbox |
-| `dlg.bark.hero.hurt.2__f` | The girl hero (heroine) | bark.hero | Ouch! | chatterbox |
-| `dlg.bark.hero.hurt.3__f` | The girl hero (heroine) | bark.hero | Oof! | chatterbox |
-| `dlg.bark.hero.hurtHard.1__f` | The girl hero (heroine) | bark.hero | Aaargh! | chatterbox |
-| `dlg.bark.hero.hurtHard.2__f` | The girl hero (heroine) | bark.hero | Gaaah! | chatterbox |
-| `dlg.bark.hero.hurtHard.3__f` | The girl hero (heroine) | bark.hero | Aaaah! | chatterbox |
-| `ending.order.text__f` | The girl hero, telling the story (heroine) | ending | Banners of the Iron Order fly over the Dread Fortress. The roads are safe, the laws are many, and your name is carved above the gate. | chatterbox |
-| `ending.syndicate.text__f` | The girl hero, telling the story (heroine) | ending | The Syndicate rules from the shadows of the fortress. Nothing in the realm is forbidden any more. It is only expensive. | chatterbox |
-| `ending.circle.text__f` | The girl hero, telling the story (heroine) | ending | The Circle lights the fortress with captured void-fire. Wonders pour out of its gates, and no one asks what they cost. | chatterbox |
-| `ending.free.text__f` | The girl hero, telling the story (heroine) | ending | The throne lies in pieces and the fortress stands empty. For the first time in an age, the realm belongs to the people who live in it. | chatterbox |
-| `ending.unbound.text__f` | The girl hero, telling the story (heroine) | ending | You took the throne. Order, Syndicate and Circle march against you together. Let them come. | chatterbox |
-| `ending.note.goblinPact__f` | The girl hero, telling the story (heroine) | ending | Goblin traders still haggle in Sunford's square. | chatterbox |
-| `ending.note.goblinSlain__f` | The girl hero, telling the story (heroine) | ending | The Hollows stand empty, and the caravans run on time. | chatterbox |
-| `ending.note.goblinRansom__f` | The girl hero, telling the story (heroine) | ending | The Goblin King is rich again, and raiding again. | chatterbox |
-| `ending.note.oakhavenSaved__f` | The girl hero, telling the story (heroine) | ending | Oakhaven's walls are taller now, and its markets fuller. | chatterbox |
-| `ending.note.oakhavenFallen__f` | The girl hero, telling the story (heroine) | ending | Weeds grow through Oakhaven's streets. The black market thrives. | chatterbox |
-| `ending.note.coreOrder__f` | The girl hero, telling the story (heroine) | ending | The mines of Ironhold are quiet, and the dwarves dig again. | chatterbox |
-| `ending.note.coreCircle__f` | The girl hero, telling the story (heroine) | ending | Ironhold's forges glow blue, and its guns are the best in the realm. | chatterbox |
-| `ending.note.coreSold__f` | The girl hero, telling the story (heroine) | ending | Somewhere, the core still hums. The golems still walk. | chatterbox |
-| `ending.note.oracleFreed__f` | The girl hero, telling the story (heroine) | ending | On calm days, fishermen see the oracle far out on the water. | chatterbox |
-| `ending.note.oracleSlain__f` | The girl hero, telling the story (heroine) | ending | The Sunken Temple is silent. No one knows what comes next any more. | chatterbox |
-| `ending.note.dragonPact__f` | The girl hero, telling the story (heroine) | ending | A dragon nests on the fortress roof, and answers to one name only. | chatterbox |
-| `ending.note.dragonSlain__f` | The girl hero, telling the story (heroine) | ending | A dragon's skull hangs in the Order's great hall. | chatterbox |
-| `ending.more__f` | The girl hero, telling the story (heroine) | ending | The Arch-Demon has fallen, but the realm is not safe yet. One great threat is left to the world, and it waits inside the Void Rift. | chatterbox |

@@ -400,6 +400,7 @@ export default {
     pressureUp: 'तुम्हारे दुश्मन और खूँखार हो रहे हैं {skulls}',
     pressureDown: 'तुम्हारे दुश्मन नरम पड़ रहे हैं {skulls}',
     item: 'मिला: {item}',
+    oreFound: 'मिला: {n} × {ore}',
     levelUp: 'लेवल {level}! +3 गुण अंक',
     boss: '{boss} सामने है',
     wave: 'लहर {n}',
@@ -810,6 +811,8 @@ export default {
     next: 'अगला अंक:'
   },
   heroChoice: {
+    clickToStart: 'शुरू करने के लिए क्लिक करें',
+    tapToStart: 'शुरू करने के लिए टैप करें',
     title: 'अपना नायक चुनें',
     boy: 'लड़के के साथ खेलें',
     girl: 'लड़की के साथ खेलें',
@@ -6611,7 +6614,8 @@ export default {
       rebelGnome: {
         down: { '1': 'राजा मुर्दाबाद!' },
         nomore: { '1': 'कोई राजा नहीं!' },
-        free: { '1': 'आज़ादी के लिए!' }
+        free: { '1': 'आज़ादी के लिए!' },
+        thanks: { '1': 'धन्यवाद, हम आज़ाद हैं!' }
       },
       goblinKing: {
         intro: {
@@ -7837,6 +7841,7 @@ export default {
     trainingDummy: 'अभ्यास का पुतला',
     goblin: 'गॉब्लिन',
     goblinOverseer: 'गॉब्लिन निरीक्षक',
+    gnomeOverseer: 'गॉब्लिन निरीक्षक',
     goblinSlinger: 'गॉब्लिन गुलेलबाज़',
     goblinShaman: "गॉब्लिन ओझा",
     grassShaman: "गॉब्लिन ओझा",

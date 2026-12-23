@@ -400,6 +400,7 @@ export default {
     pressureUp: 'Враги становятся свирепее {skulls}',
     pressureDown: 'Враги ослабляют натиск {skulls}',
     item: 'Найдено: {item}',
+    oreFound: 'Найдено: {n} × {ore}',
     levelUp: 'Уровень {level}! +3 очка атрибутов',
     boss: 'Появляется {boss}',
     wave: 'Волна {n}',
@@ -811,6 +812,8 @@ export default {
     next: 'Следующее очко:'
   },
   heroChoice: {
+    clickToStart: 'Нажмите, чтобы начать',
+    tapToStart: 'Коснитесь, чтобы начать',
     title: 'Выбери героя',
     boy: 'Играть за мальчика',
     girl: 'Играть за девочку',
@@ -6623,7 +6626,8 @@ export default {
       rebelGnome: {
         down: { '1': 'Долой короля!' },
         nomore: { '1': 'Нет королю!' },
-        free: { '1': 'За свободу!' }
+        free: { '1': 'За свободу!' },
+        thanks: { '1': 'Спасибо, мы свободны!' }
       },
       goblinKing: {
         intro: {
@@ -7849,6 +7853,7 @@ export default {
     trainingDummy: 'Тренировочное чучело',
     goblin: 'Гоблин',
     goblinOverseer: 'Гоблин-надсмотрщик',
+    gnomeOverseer: 'Гоблин-надсмотрщик',
     goblinSlinger: 'Гоблин-пращник',
     goblinShaman: "Гоблин-шаман",
     grassShaman: "Гоблин-шаман",

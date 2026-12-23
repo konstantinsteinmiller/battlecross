@@ -400,6 +400,7 @@ export default {
     pressureUp: 'Dușmanii tăi devin mai feroce {skulls}',
     pressureDown: 'Dușmanii tăi slăbesc presiunea {skulls}',
     item: 'Găsit: {item}',
+    oreFound: 'Găsit: {n} × {ore}',
     levelUp: 'Nivelul {level}! +3 puncte de atribut',
     boss: 'Apare: {boss}',
     wave: 'Valul {n}',
@@ -810,6 +811,8 @@ export default {
     next: 'Următorul punct:'
   },
   heroChoice: {
+    clickToStart: 'Fă clic pentru a începe',
+    tapToStart: 'Atinge pentru a începe',
     title: 'Alege-ți eroul',
     boy: 'Joacă cu băiatul',
     girl: 'Joacă cu fata',
@@ -6563,7 +6566,8 @@ export default {
       rebelGnome: {
         down: { '1': 'Jos regele!' },
         nomore: { '1': 'Fără rege!' },
-        free: { '1': 'Pentru libertate!' }
+        free: { '1': 'Pentru libertate!' },
+        thanks: { '1': 'Mulțumim, suntem liberi!' }
       },
       goblinKing: {
         intro: {
@@ -7789,6 +7793,7 @@ export default {
     trainingDummy: 'Manechin de antrenament',
     goblin: 'Goblin',
     goblinOverseer: 'Supraveghetor goblin',
+    gnomeOverseer: 'Supraveghetor goblin',
     goblinSlinger: 'Goblin Prăștiaș',
     goblinShaman: "Șamanul goblin",
     grassShaman: "Șamanul goblin",

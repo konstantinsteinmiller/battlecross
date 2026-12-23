@@ -348,6 +348,7 @@ export default {
     'bossJoins': "{boss} joins the fight!",
     'bossPhase': "{boss} grows fiercer! Phase {n}",
     'item': 'Found: {item}',
+    oreFound: 'Found: {n} × {ore}',
     'herb': 'Picked: {plant}',
     'cageKey': 'A key! It must open the cage.',
     'gateKey': 'A silver key! It must open the gate.',
@@ -703,6 +704,8 @@ export default {
   // character page (roadmap #71). `boy` / `girl` are the portraits' names
   // for screen readers.
   'heroChoice': {
+    'clickToStart': 'Click to start',
+    'tapToStart': 'Tap to start',
     'title': 'Choose your hero',
     'boy': 'Play as the boy',
     'girl': 'Play as the girl',
@@ -4048,7 +4051,8 @@ export default {
       'rebelGnome': {
         'down': { '1': 'Down with the king!' },
         'nomore': { '1': 'No king!' },
-        'free': { '1': 'For freedom!' }
+        'free': { '1': 'For freedom!' },
+        thanks: { '1': "Thank you, we're free!" }
       },
       'goblinKing': {
         'intro': {
@@ -4202,6 +4206,7 @@ export default {
     'trainingDummy': 'Training Dummy',
     'goblin': 'Goblin',
     'goblinOverseer': 'Goblin Overseer',
+    gnomeOverseer: 'Goblin Overseer',
     'goblinSlinger': 'Goblin Slinger',
     'goblinShaman': "Goblin Shaman",
     'grassShaman': "Goblin Shaman",

@@ -400,6 +400,7 @@ export default {
     pressureUp: 'Dushmanlaring yanada shafqatsizlashdi {skulls}',
     pressureDown: 'Dushmanlaring biroz yumshadi {skulls}',
     item: 'Topildi: {item}',
+    oreFound: 'Topildi: {n} × {ore}',
     levelUp: '{level}-daraja! +3 xususiyat ochkosi',
     boss: '{boss} paydo boʻldi',
     wave: 'Toʻlqin {n}',
@@ -810,6 +811,8 @@ export default {
     next: 'Keyingi ochko:'
   },
   heroChoice: {
+    clickToStart: 'Boshlash uchun bosing',
+    tapToStart: 'Boshlash uchun teging',
     title: 'Qahramoningni tanla',
     boy: 'O\'g\'il bola bo\'lib o\'yna',
     girl: 'Qiz bola bo\'lib o\'yna',
@@ -6521,7 +6524,8 @@ export default {
       rebelGnome: {
         down: { '1': 'Shoh yo\'qolsin!' },
         nomore: { '1': 'Shoh kerak emas!' },
-        free: { '1': 'Ozodlik uchun!' }
+        free: { '1': 'Ozodlik uchun!' },
+        thanks: { '1': 'Rahmat, biz ozodmiz!' }
       },
       goblinKing: {
         intro: {
@@ -7745,6 +7749,7 @@ export default {
     trainingDummy: 'Mashq qoʻgʻirchogʻi',
     goblin: 'Goblin',
     goblinOverseer: 'Goblin nazoratchisi',
+    gnomeOverseer: 'Goblin nazoratchisi',
     goblinSlinger: 'Palaxmonchi goblin',
     goblinShaman: "Goblin shamani",
     grassShaman: "Goblin shamani",

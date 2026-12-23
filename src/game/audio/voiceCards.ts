@@ -938,6 +938,13 @@ export const LINE_DELIVERY: Readonly<Record<string, { direction: string; situati
     tone: 'warm',
     max: 7.5
   },
+  // The first level's gnomes (#294): their goblin overseer down, the nearest of the three thanks the hero before they run.
+  'dlg.bark.rebelGnome.thanks.1': {
+    direction: 'Overjoyed and breathless, a little old gnome laughing with relief: a quick, heartfelt "thank you", then "we\'re free" almost cheered, bright and high. Not shouted in anger: pure happiness.',
+    situation: 'Three gnomes forced to dig ore by a goblin overseer see him fall to the hero; the nearest turns to the hero to thank him, then they all run off home over a little bridge.',
+    tone: 'warm',
+    max: 2.6
+  },
   'dlg.bark.caravanGuard.raiders.1': {
     direction: 'Choking and gasping, barely more than a whisper: a man dying with a knife in his belly. A wet, strained breath before each word, the second fading out. Not acted, not loud.',
     situation: 'A wounded caravan guard sitting in the grass by the road, the caravan robbed, tells the stranger who came to him where the raiders went, then falls back and says no more.',

@@ -400,6 +400,7 @@ export default {
     pressureUp: 'Οι εχθροί σου αγριεύουν {skulls}',
     pressureDown: 'Οι εχθροί σου χαλαρώνουν {skulls}',
     item: 'Βρέθηκε: {item}',
+    oreFound: 'Βρέθηκε: {n} × {ore}',
     levelUp: 'Επίπεδο {level}! +3 πόντοι χαρακτηριστικών',
     boss: 'Εμφανίζεται: {boss}',
     wave: 'Κύμα {n}',
@@ -810,6 +811,8 @@ export default {
     next: 'Επόμενος πόντος:'
   },
   heroChoice: {
+    clickToStart: 'Κάνε κλικ για να ξεκινήσεις',
+    tapToStart: 'Πάτησε για να ξεκινήσεις',
     title: 'Διάλεξε ήρωα',
     boy: 'Παίξε με το αγόρι',
     girl: 'Παίξε με το κορίτσι',
@@ -6575,7 +6578,8 @@ export default {
       rebelGnome: {
         down: { '1': 'Κάτω ο βασιλιάς!' },
         nomore: { '1': 'Όχι βασιλιάς!' },
-        free: { '1': 'Για την ελευθερία!' }
+        free: { '1': 'Για την ελευθερία!' },
+        thanks: { '1': 'Ευχαριστούμε, είμαστε ελεύθεροι!' }
       },
       goblinKing: {
         intro: {
@@ -7802,6 +7806,7 @@ export default {
     trainingDummy: 'Ανδρείκελο εκπαίδευσης',
     goblin: 'Γκόμπλιν',
     goblinOverseer: 'Επιστάτης Γκόμπλιν',
+    gnomeOverseer: 'Επιστάτης Γκόμπλιν',
     goblinSlinger: 'Γκόμπλιν Σφενδονιστής',
     goblinShaman: "Σαμάνος Γκόμπλιν",
     grassShaman: "Σαμάνος Γκόμπλιν",

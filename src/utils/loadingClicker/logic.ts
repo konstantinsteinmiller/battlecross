@@ -1,10 +1,9 @@
 /**
  * The loading-screen clicker's pure rules: which monster comes when, how tough
- * it is, which hero swings. No DOM, no canvas, no storage: unit-tested alone.
+ * it is. No DOM, no canvas, no storage: unit-tested alone.
  */
 export const MONSTER_KINDS = ['goblin', 'treant', 'elemental', 'golem', 'wolf', 'dragon', 'demon', 'wraith', 'titan'] as const
 export type MonsterKind = (typeof MONSTER_KINDS)[number]
-export type HeroKind = 'male' | 'female'
 
 export interface Monster {
   kind: MonsterKind
@@ -20,10 +19,6 @@ export const monsterAt = (n: number): Monster => {
   const hp = Math.ceil(3 * 1.28 ** Math.min(i, 60))
   return { kind: MONSTER_KINDS[i % MONSTER_KINDS.length]!, round: Math.floor(i / MONSTER_KINDS.length), hp }
 }
-
-/** The first-ever load is always the man; later loads flip a coin. */
-export const pickHero = (firstLoad: boolean, rnd: () => number = Math.random): HeroKind =>
-  firstLoad || rnd() < 0.5 ? 'male' : 'female'
 
 const MODIFIER_KEYS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'AltGraph', 'CapsLock', 'NumLock', 'ScrollLock', 'Fn', 'OS', 'Dead'])
 

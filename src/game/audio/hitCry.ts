@@ -51,12 +51,21 @@ export const createCryPicker = (rand: () => number = Math.random) => {
   }
 }
 
+/**
+ * An ordinary blow cries on one chance in this many (owner, 2026-12-20: "the player repeats the hurt sound way too often, reduce the
+ * frequency by 50 %"). A hard blow always cries.
+ */
+export const CRY_EVERY = 2
+
 /** The gate: one cry at a time, and `CRY_GAP_S` of quiet after each. Times in seconds on one clock. */
 export const createCryGate = () => {
   let freeAt = -Infinity
+  let chances = 0
   return {
     /** May a cry start now? */
     open: (now: number): boolean => now >= freeAt,
+    /** Of the blows the gate is open for, is this one to cry? Every hard one, and one ordinary one in `CRY_EVERY`. */
+    due: (hard: boolean): boolean => hard || chances++ % CRY_EVERY === 0,
     /** A cry of `dur` seconds started at `now`. */
     took: (now: number, dur: number): void => { freeAt = now + Math.max(0, dur) + CRY_GAP_S }
   }

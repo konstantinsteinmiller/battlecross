@@ -400,6 +400,7 @@ export default {
     pressureUp: 'Tví nepřátelé jsou zuřivější {skulls}',
     pressureDown: 'Tví nepřátelé polevují {skulls}',
     item: 'Nalezeno: {item}',
+    oreFound: 'Nalezeno: {n} × {ore}',
     levelUp: 'Úroveň {level}! +3 body atributů',
     boss: 'Přichází: {boss}',
     wave: 'Vlna {n}',
@@ -813,6 +814,8 @@ export default {
     next: 'Další bod:'
   },
   heroChoice: {
+    clickToStart: 'Klikni a začni',
+    tapToStart: 'Klepni a začni',
     title: 'Vyber si hrdinu',
     boy: 'Hrát za kluka',
     girl: 'Hrát za holku',
@@ -6620,7 +6623,8 @@ export default {
       rebelGnome: {
         down: { '1': 'Pryč s králem!' },
         nomore: { '1': 'Žádný král!' },
-        free: { '1': 'Za svobodu!' }
+        free: { '1': 'Za svobodu!' },
+        thanks: { '1': 'Děkujeme, jsme volní!' }
       },
       goblinKing: {
         intro: {
@@ -7846,6 +7850,7 @@ export default {
     trainingDummy: 'Cvičný panák',
     goblin: 'Goblin',
     goblinOverseer: 'Goblinský dozorce',
+    gnomeOverseer: 'Goblinský dozorce',
     goblinSlinger: 'Goblin prakovník',
     goblinShaman: "Goblinský šaman",
     grassShaman: "Goblinský šaman",

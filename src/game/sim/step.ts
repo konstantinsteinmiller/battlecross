@@ -22,6 +22,7 @@ import { stepGate } from './gate'
 import { stepCorridor } from './corridor'
 import { stepBoat } from './riverBoat'
 import { stepBear } from './bear'
+import { stepGnomes } from './gnomeMine'
 import { stepGorge } from './gorge'
 import { stepGutted } from './fallen'
 import { stepAssault } from './assault'
@@ -77,7 +78,8 @@ const land = (sim: Sim, u: Unit): void => {
     return
   }
   if (a.id === 'mine') {
-    finishMine(sim)
+    // Only the hero's own swing wins ore: a scene piece's (Brann, the first level's gnomes) knocks and no more.
+    if (u === sim.hero.unit) finishMine(sim)
     return
   }
   if (a.id === 'attack') {
@@ -123,6 +125,7 @@ export const stepSim = (sim: Sim, plan: ZonePlan, dt: number): void => {
   if (sim.gate) stepGate(sim, dt)
   if (sim.boat) stepBoat(sim, dt)
   if (sim.bear) stepBear(sim, dt)
+  if (sim.gnomes) stepGnomes(sim, dt)
   if (sim.purses.length || sim.cart) stepCorridor(sim, dt)
   if (sim.grace) stepGrace(sim, dt)
   if (sim.gorge) stepGorge(sim, dt)

@@ -5,8 +5,9 @@
  * Stages: hair (the hero up close), start (the camp by the spawn, the rat, the dog), river (the boat and its wreck),
  * book (the skill book and its card), leave (the way-out label). Frames to reports/first-level/.
  * The batch of 2026-12-16: intro (watched, not skipped: the hero's lines heard and the fight's length; HERO=f for the heroine),
- * dog (the greeting sit, then the lead to the bridge), den (the wolves at the far end, the silver chest), bear (seen from the bank,
+ * dog (the greeting sit, then the lead to the bridge), lead (the hero walks the road: the dog 5 m and more ahead, in the picture), den (the wolves at the far end, the silver chest), bear (seen from the bank,
  * the dead at the corridor's mouth, waking her, the cub, her rage), book2 (the second book on the Chief's floor).
+ * #294: gnomes (the little bridge north of the dummy, the gnomes at their ore, the overseer, their thanks and run, what they leave).
  */
 import { mkdirSync, mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -249,6 +250,130 @@ try {
     log('bear awake', JSON.stringify(await page.evaluate(() => { const s = window.__game.zone().sim; const b = s.units.find(u => u.kind === 'denBear'); return { awake: b.awake, lie: b.lie, truce: b.truce ?? false, hp: Math.round(b.hp) } })))
     await shot('bear-den')
     await page.evaluate(() => { window.__game.zone().cam.zoom = 1 })
+  }
+  if (STAGES.includes('lead')) {
+    // The dog leads (owner, 2026-12-16: at least 5 m ahead to the next goal). The hero walks the way to the dog's goal for real
+    // (held keys, steered along the path every 150 ms), nothing awake to fight; how far ahead it runs, and is it in the picture.
+    // Everything on the way down but the Chief's own (his fall is the offer and the level's end); later ones as they come.
+    const clear = () => page.evaluate(() => { const s = window.__game.zone().sim; for (const u of s.units) { const g = s.groupById(u.group); if (u.alive && u.team === 1 && !u.npc && u.kind !== 'trainingDummy' && !g?.finale && !u.boss) { u.hp = 0; u.alive = false } } })
+    await clear()
+    const d0 = await page.evaluate(() => { const s = window.__game.zone().sim; const g = s.get(s.fallen.dying); return { x: g.x, z: g.z } })
+    await put(d0.x + 1.4, d0.z + 0.6)
+    await until('the dog met', () => !!window.__game.zone().sim.dog?.said, 30000).catch(async e => log('dog', String(e), await page.evaluate(() => { const z = window.__game.zone(); const s = z.sim; const g = s.get(s.fallen.dying); return JSON.stringify({ fallen: s.fallen.phase, dog: s.dog ? s.dog.phase : null, d: Math.hypot(g.x - s.hero.unit.x, g.z - s.hero.unit.z), cut: !!s.cutAway, stretched: z.setup?.stretched ?? null }) })))
+    await wait(1500)
+    const held = new Set()
+    const hold = async (keys) => {
+      for (const k of [...held]) if (!keys.includes(k)) { await page.keyboard.up(k); held.delete(k) }
+      for (const k of keys) if (!held.has(k)) { await page.keyboard.down(k); held.add(k) }
+    }
+    const rows = []
+    for (let k = 0; k < 120; k++) {
+      const st = await page.evaluate(async () => {
+        const z = window.__game.zone(); const s = z.sim; const h = s.hero.unit
+        const { dogGoal } = await import('/src/game/sim/dog.ts'); const { findPath } = await import('/src/game/sim/grid.ts')
+        const g = dogGoal(s); const u = s.units.find(v => v.id === s.dog.unit)
+        const p = { x: 0, y: 0 }; const on = u ? z.project(u.x, 0.4, u.z, p) : false
+        let dx = 0; let dz = 0
+        if (g) { const w = []; if (findPath(s.grid, h.x, h.z, g.x, g.z, w) > 0) { let i = 0; while (i + 1 < w.length && Math.hypot(w[i] - h.x, w[i + 1] - h.z) < 0.7) i += 2; if (i + 1 < w.length) { dx = w[i] - h.x; dz = w[i + 1] - h.z } } }
+        const dd = u ? Math.hypot(u.x - h.x, u.z - h.z) : -1
+        const back = !!u && dd > 0 && dd < 5.5 && (Math.sin(u.facing) * (h.x - u.x) + Math.cos(u.facing) * (h.z - u.z)) / dd > 0.5
+        return { dx, dz, back, idle: u?.anim === 'idle', d: dd, on: on && p.x >= 0 && p.x <= innerWidth && p.y >= 0 && p.y <= innerHeight, sx: Math.round(p.x), sy: Math.round(p.y), goal: g ? `${Math.round(g.x)},${Math.round(g.z)}` : null, lead: s.dog.lead?.x !== undefined, cut: !!s.cutAway }
+      })
+      if (!st.goal) break
+      if (k % 4 === 0) await clear()
+      // A teacher's card on the way (Nettle's, after the first room): taken, as a player would.
+      if (await page.evaluate(() => { const b = document.querySelector('[data-mentor-take]'); if (b) b.click(); return !!b })) { log('lead', 'took a card'); await wait(600) }
+      const l = Math.hypot(st.dx, st.dz) || 1
+      const keys = []
+      if (st.dx / l < -0.38) keys.push('KeyA'); if (st.dx / l > 0.38) keys.push('KeyD')
+      if (st.dz / l < -0.38) keys.push('KeyW'); if (st.dz / l > 0.38) keys.push('KeyS')
+      await hold(keys)
+      rows.push(st)
+      if (k === 25 || k === 60) await shot(`lead-${k}`)
+      await wait(150)
+    }
+    await hold([])
+    const leading = rows.filter(r => r.lead && !r.cut)
+    log('lead', JSON.stringify({ samples: rows.length, leading: leading.length, turnedNear: leading.filter(r => r.back).length, idle: leading.filter(r => r.idle).length, under5: leading.filter(r => r.d < 5).length, off: leading.filter(r => !r.on).length, median: leading.map(r => r.d).sort((a, b) => a - b)[leading.length >> 1]?.toFixed(1), goals: [...new Set(rows.map(r => r.goal))] }))
+    log('lead rows', rows.filter((_, i) => i % 6 === 0).map(r => `${r.d.toFixed(1)}${r.on ? '' : '!off'}${r.lead ? '' : '-heel'}@${r.sx},${r.sy}`).join(' '))
+  }
+  if (STAGES.includes('bearway')) {
+    // 2026-12-17: the way down to the bear: the skull signpost at its mouth, the dead the whole length of it with three rats gnawing
+    // at them, the flower and the ore rock in its niche. The hero walks it unseen (the rats kept asleep and out of reach, gnawing); then the
+    // Bandit Chief's offer, for his painted portrait in the talk window.
+    const B = await page.evaluate(async () => {
+      const { ALT_BEAR } = await import('/src/game/data/altTutorial.ts')
+      const s = window.__game.zone().sim
+      s.hero.unit.truce = true
+      for (const r of s.bear?.rats ?? []) { const u = s.get(r.id); u.truce = true; const g = s.groupById(u.group); if (g) g.wakeR = 0 }
+      return { B: ALT_BEAR, rats: (s.bear?.rats ?? []).map(r => { const u = s.get(r.id); return { kind: u.kind, awake: u.awake, anim: u.anim } }) }
+    })
+    log('rats', JSON.stringify(B.rats))
+    const C = 1.5
+    const stops = [['sign', B.B.sign.i + 1.5, B.B.sign.j + 2], ['wolf-rat', 30.2, 39.6], ['flower-ore', 30.8, 45.8], ['goblin-rat', 31.2, 52.4]]
+    for (const [name, i, j] of stops) {
+      await put(i * C, j * C)
+      await wait(2600)
+      log(name, JSON.stringify(await page.evaluate(() => { const s = window.__game.zone().sim; return (s.bear?.rats ?? []).map(r => { const u = s.get(r.id); return u ? [u.anim, u.awake, u.alive] : null }) })))
+      await shot(`bearway-${name}`)
+    }
+    await page.evaluate(() => { window.__game.zone().sim.hero.unit.truce = false })
+    await page.evaluate(async () => {
+      // As the game puts it (`flow.startTalk('decision', …, 'portrait')`): the talk's code loaded, the window marked open.
+      await (await import('/src/game/talkLoader.ts')).loadTalk()
+      const t = await import('/src/game/talk.ts')
+      const q = await import('/src/game/data/quests.ts')
+      if (t.beginTalk(t.decisionOf(q.CHIEF_QUEST), { stage: 'portrait', title: `quest.${q.CHIEF_QUEST}.title` })) window.__game.flow.talk = 'decision'
+    })
+    await wait(1800)
+    log('portrait', await page.evaluate(() => [...document.querySelectorAll('img')].map(i => i.src).filter(s => s.includes('portraits')).join(' ')))
+    await shot('bearway-chief-portrait')
+  }
+  if (STAGES.includes('gnomes')) {
+    // #294: from the bank north of the dummy, the little bridge and the three at their ore under the overseer; over the bridge he
+    // wakes; five blows, they cheer and thank, run off over the bridge; the two heaps and the piece picked up.
+    const g = await page.evaluate(() => { const s = window.__game.zone().sim.gnomes; return s ? { seen: s.seenAt, north: s.north, south: s.south, heaps: s.heaps.map(h => ({ x: h.x, z: h.z })) } : null })
+    log('gnomes', JSON.stringify(g))
+    if (g) {
+      await put(g.seen.x, g.seen.z)
+      await wait(3200)
+      const vis = await page.evaluate(() => {
+        const z = window.__game.zone(); const s = z.sim; const p = { x: 0, y: 0 }
+        return s.gnomes.units.concat([s.gnomes.overseer]).map(id => s.get(id)).concat([s.hero.unit]).map(u => { const on = z.project(u.x, 0.6, u.z, p); return [u.kind, on, Math.round(p.x), Math.round(p.y), u.action ? u.action.id : null] })
+      })
+      log('in the picture from the bank', JSON.stringify(vis), 'view', await page.evaluate(() => [innerWidth, innerHeight]))
+      await shot('gnomes-bank')
+      // At the bridge's foot, where a player who came to look stops.
+      await put(g.south.x, g.south.z + 1)
+      await wait(2400)
+      log('at the bridge\'s foot', JSON.stringify(await page.evaluate(() => {
+        const z = window.__game.zone(); const s = z.sim; const p = { x: 0, y: 0 }
+        return s.gnomes.units.concat([s.gnomes.overseer]).map(id => s.get(id)).concat([s.hero.unit]).map(u => { z.project(u.x, 0.6, u.z, p); return [u.kind, Math.round(p.y)] })
+      })))
+      await shot('gnomes-foot')
+      await put(g.north.x, g.north.z - 1.2)
+      await wait(1800)
+      log('overseer', JSON.stringify(await page.evaluate(() => { const s = window.__game.zone().sim; const b = s.get(s.gnomes.overseer); return { awake: b.awake, hp: Math.round(b.hp), max: Math.round(b.s.maxHp) } })))
+      await shot('gnomes-fight')
+      // Five blows (the probe's own: the class's damage does not matter, each takes a fifth).
+      await page.evaluate(async () => {
+        const { dealDamage } = await import('/src/game/sim/combat.ts')
+        const s = window.__game.zone().sim; const b = s.get(s.gnomes.overseer)
+        b.hp = b.s.maxHp
+        for (let k = 0; k < 5 && b.alive; k++) dealDamage(s, s.hero.unit, b, 1, { type: 'physical', canCrit: false })
+      })
+      await wait(900)
+      await shot('gnomes-free')
+      await wait(1500)
+      await shot('gnomes-run')
+      await wait(1500)
+      await shot('gnomes-run2')
+      for (const h of g.heaps) { await put(h.x, h.z); await wait(700) }
+      await shot('gnomes-ore')
+      const piece = await page.evaluate(() => { const p = window.__game.zone().sim.pieces.find(p => p.gnomes); return p ? { x: p.x, z: p.z } : null })
+      if (piece) { await put(piece.x, piece.z); await wait(900); await shot('gnomes-piece') }
+      log('after', JSON.stringify(await page.evaluate(() => { const s = window.__game.zone().sim; return { phase: s.gnomes.phase, ores: s.hero.ores, pieces: s.hero.pieces, left: s.units.filter(u => u.alive && u.kind === 'rebelGnome').length } })))
+    }
   }
   if (STAGES.includes('den')) {
     // The wolves at the far end of their den, the silver chest east of them; the cart's archer out of their sight.

@@ -28,6 +28,8 @@ export interface OrePlan {
   x: number
   z: number
   kind: OreId
+  /** The first level's gnomes' rock (#294): theirs to mine, never the hero's (spent once they are free). */
+  gnome?: boolean
   /** Where the hero stands to swing: an open cell beside the rock. */
   sx: number
   sz: number
@@ -243,7 +245,7 @@ export const nearOre = (sim: Sim, maxDist = MINE_NEAR): OreState | undefined => 
   let best: OreState | undefined
   let bd = maxDist
   for (const o of sim.ores) {
-    if (o.spent) continue
+    if (o.spent || o.gnome) continue
     const d = Math.hypot(o.x - u.x, o.z - u.z)
     if (d < bd) { bd = d; best = o }
   }
@@ -255,7 +257,7 @@ export const pickOre = (sim: Sim, x: number, z: number, pad: number): OreState |
   let best: OreState | undefined
   let bd = 0.9 + pad
   for (const o of sim.ores) {
-    if (o.spent) continue
+    if (o.spent || o.gnome) continue
     const d = Math.hypot(o.x - x, o.z - z)
     if (d < bd) { bd = d; best = o }
   }

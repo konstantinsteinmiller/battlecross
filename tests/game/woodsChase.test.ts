@@ -173,6 +173,34 @@ describe('the bow', () => {
     expect(sim.chase!.muleDown).toBe(false)
   })
 
+  it('perfect play is rewarded by 3 s: the last bandit falls that long before an unhindered gang beats the mule down; a slow shooter fights on foot (owner, 2026-12-17)', () => {
+    const lastDown = (late: number): { down: number; mule: number } => {
+      const { sim, run } = scene()
+      let down = -1
+      let mule = -1
+      let aboard = -1
+      const tap = tapper(sim)
+      run(40, () => {
+        const c = sim.chase!
+        if (aboard < 0 && c.phase === 'shoot') aboard = c.clock
+        if (aboard >= 0 && c.clock - aboard >= late) tap()
+        if (down < 0 && c.kills >= c.foes.length) down = c.clock
+        if (mule < 0 && c.muleDown) mule = c.clock
+      })
+      return { down, mule }
+    }
+    const best = lastDown(0)
+    const none = lastDown(Infinity)
+    expect(best.mule, 'the perfect shooter saves the mule').toBe(-1)
+    expect(none.down).toBe(-1)
+    expect(none.mule - best.down).toBeGreaterThan(2.5)
+    expect(none.mule - best.down).toBeLessThan(3.5)
+    // A shooter who begins 8 s late cannot save it: the fight goes on on foot.
+    const slow = lastDown(8)
+    expect(slow.mule).toBeGreaterThan(0)
+    expect(slow.mule < slow.down || slow.down < 0).toBe(true)
+  })
+
   it('a quick player brings all four down from the wagon: the beat, "…later", the thanks, the 106 coins, then the woods', () => {
     const { sim, events, run } = scene()
     run(60, tapper(sim))
@@ -221,7 +249,8 @@ describe('the bow', () => {
 describe('the mule goes down', () => {
   it('nobody shoots: the bandits reach the mule and beat it down, the wagon stops, he jumps off, and they are foes like any other', () => {
     const { sim, events, run } = scene(14)
-    run(40, () => { if (sim.chase!.phase === 'ground') sim.chase!.t += 0 })
+    // Up to the first second of the fight on foot (under the black after it, the mule is up again).
+    for (let t = 0; t < 40 && !(sim.chase!.phase === 'ground' && sim.chase!.t > 1); t += 1 / 30) run(1 / 30)
     const c = sim.chase!
     expect(c.muleHits).toBe(MULE_HITS)
     expect(c.muleDown).toBe(true)

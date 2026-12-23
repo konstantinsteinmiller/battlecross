@@ -99,7 +99,7 @@ describe('#281 · the hero\'s sentence on black before the dragon', () => {
     // The clock is not ticked while it is up.
     expect(r.indexOf('if (introView.preluding) {\n      preT += dt')).toBeLessThan(r.indexOf('const t = clock.tick(dt, shown)'))
     const l = src('src/components/screens/intro/IntroLayer.vue')
-    expect(l).toContain('div.intro__prelude(v-if="introView.preluding"')
+    expect(l).toContain('div.intro__prelude(v-if="introView.preluding || introView.sub > 0"')
     expect(l).toContain('void speakLine(PRELUDE_KEY, locale.value).then((s) => { if (introView.preluding) voicePrelude(s) })')
   })
 })
@@ -128,10 +128,12 @@ describe('#281 / #284 · the words, in every language, and the voices', () => {
     }
   })
 
-  it('every voiced language has the hero\'s and the heroine\'s recording of each', () => {
+  // The heroine's takes are retired (owner, 2026-12-23: always the boy): kept in src/assets/VOs, out of the build.
+  it('every voiced language has the hero\'s recording of each, and keeps the heroine\'s out of the build', () => {
     for (const lang of VOICED) {
       for (const id of NEW_LINES) {
-        for (const v of [id, `${id}__f`]) expect(existsSync(`public/audio/voice/${lang}/${v}.ogg`), `${lang}/${v}`).toBe(true)
+        expect(existsSync(`public/audio/voice/${lang}/${id}.ogg`), `${lang}/${id}`).toBe(true)
+        expect(existsSync(`src/assets/VOs/${lang}/${id}__f.ogg`), `${lang}/${id}__f`).toBe(true)
       }
     }
   })
@@ -157,5 +159,18 @@ describe('#287 · painted icons, ornaments and whole bar frames', () => {
     const w = src('scripts/bar-frame-window.mjs')
     expect(w).not.toMatch(/const WING = /)
     expect(w).not.toMatch(/FADE/)
+  })
+})
+
+describe('the hurt cry thinned (owner, 2026-12-20: "reduce the frequency by 50 %")', () => {
+  it('an ordinary blow cries on every second chance, the first one included; a hard blow always cries', async () => {
+    const { CRY_EVERY, createCryGate } = await import('@/game/audio/hitCry')
+    expect(CRY_EVERY).toBe(2)
+    const g = createCryGate()
+    expect([false, false, false, false].map(h => g.due(h))).toEqual([true, false, true, false])
+    expect(g.due(true)).toBe(true)
+    expect(g.due(true)).toBe(true)
+    const f = src('src/components/hud/FloatLayer.vue')
+    expect(f).toContain('if (!cryGate.due(hard)) return')
   })
 })

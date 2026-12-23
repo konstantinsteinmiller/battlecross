@@ -400,6 +400,7 @@ export default {
     pressureUp: 'Tvoji neprijatelji postaju žešći {skulls}',
     pressureDown: 'Tvoji neprijatelji popuštaju {skulls}',
     item: 'Pronađeno: {item}',
+    oreFound: 'Pronađeno: {n} × {ore}',
     levelUp: 'Razina {level}! +3 boda atributa',
     boss: 'Dolazi: {boss}',
     wave: 'Val {n}',
@@ -813,6 +814,8 @@ export default {
     next: 'Sljedeći bod:'
   },
   heroChoice: {
+    clickToStart: 'Klikni za početak',
+    tapToStart: 'Dodirni za početak',
     title: 'Odaberi junaka',
     boy: 'Igraj kao dječak',
     girl: 'Igraj kao djevojčica',
@@ -6634,7 +6637,8 @@ export default {
       rebelGnome: {
         down: { '1': 'Dolje kralj!' },
         nomore: { '1': 'Nema kralja!' },
-        free: { '1': 'Za slobodu!' }
+        free: { '1': 'Za slobodu!' },
+        thanks: { '1': 'Hvala ti, slobodni smo!' }
       },
       goblinKing: {
         intro: {
@@ -7860,6 +7864,7 @@ export default {
     trainingDummy: 'Strašilo za trening',
     goblin: 'Goblin',
     goblinOverseer: 'Goblinski nadglednik',
+    gnomeOverseer: 'Goblinski nadglednik',
     goblinSlinger: 'Goblin praćkaš',
     goblinShaman: "Goblinski šaman",
     grassShaman: "Goblinski šaman",

@@ -4,7 +4,7 @@
     "profileDir": "C:/Users/konst/.art-desk/profiles/battlecross",
     "gapSeconds": 90,
     "jitterSeconds": 60,
-    "dailyCap": 40,
+    "dailyCap": 80,
     "timeoutSeconds": 420,
     "retries": 1
   }

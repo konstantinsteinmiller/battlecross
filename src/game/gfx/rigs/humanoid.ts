@@ -28,7 +28,7 @@ import {
 
 export type HeadGear =
   | 'none' | 'short' | 'long' | 'spiky' | 'bun' | 'ponytail' | 'hood' | 'helm' | 'greathelm' | 'crown' | 'wizard' | 'bandana'
-  | 'horns' | 'bald' | 'goggles' | 'skull' | 'cap' | 'leathercap' | 'circlet' | 'hat' | 'magehat'
+  | 'horns' | 'bald' | 'goggles' | 'skull' | 'cap' | 'leathercap' | 'circlet' | 'hat' | 'magehat' | 'skullmask'
 
 /** Hand and foot gear, worn as its own layer over the body outfit. */
 export type GearKind = 'none' | 'cloth' | 'leather' | 'plate'
@@ -139,7 +139,7 @@ export const LEG = { thigh: THIGH, shin: SHIN } as const
 const WEAPON_REST: Record<Held, V3> = {
   none: [Math.PI / 2, 0, 0], sword: [-0.5, 0, 0], dagger: [-0.35, 0, 0], greatsword: [-0.62, 0, 0], axe: [-0.5, 0, 0],
   hammer: [-0.5, 0, 0], club: [-0.5, 0, 0], staff: [-1.45, 0, 0], wand: [-0.6, 0, 0], scythe: [-1.45, 0, 0],
-  gun: [1.2, 0, 0], cannon: [1.2, 0, 0], bow: [1.35, 0, 0], sling: [0.3, 0, 0], flask: [-0.4, 0, 0]
+  gun: [1.2, 0, 0], cannon: [1.2, 0, 0], bow: [1.35, -Math.PI / 2, 0], sling: [0.3, 0, 0], flask: [-0.4, 0, 0]
 }
 
 const OFF_REST: Record<OffHand, V3> = {
@@ -515,7 +515,9 @@ const headGear = (b: RigBuilder, l: Look, q: Detail): void => {
       b.painted('hairB', gradY(ell(0.04, 0.2, 0.16, 6, 5), tone(trim, 0.8), tone(trim, 1.15)), { p: [0, 0.06, -0.08] })
       break
     case 'crown':
-      hairParts(b, l.style ?? 'short', l.hair, q, false, true, l.ribbon)
+      // A bald head (hair the skin's colour: the Goblin King) gets no hair: its dome stood up inside the ring, and from the high
+      // camera the crown read green (owner, 2026-12-17).
+      if (l.hair !== l.skin) hairParts(b, l.style ?? 'short', l.hair, q, false, true, l.ribbon)
       b.part(bone, tube(0.225, 0.2, 0.1, 10), '#ffd24a', { p: [0, cy + 0.32, 0] })
       for (let k = 0; k < 5; k++) {
         const a = (k / 5) * Math.PI * 2
@@ -617,6 +619,33 @@ const headGear = (b: RigBuilder, l: Look, q: Detail): void => {
         b.part(bone, lens(0.062, 0.062, 0.03, 5, 4), l.glow ?? '#7ff4ff', { p: [s * 0.115, cy + 0.185, 0.262], r: [-0.3, s * 0.3, 0], glow: true, outline: false })
       })
       break
+    case 'skullmask': {
+      // A bone-white skull mask over the face, the look's own hair round it (the second archer over the first level's bridge).
+      // Modelled as a skull's face: a plate over the face, a brow ridge, two deep sockets, cheekbones, a heart-shaped nose
+      // hole, a row of teeth over a dark gap, and a crack over one brow. Every raised piece stands 1.5 cm or more off the
+      // plate, never in its surface (z-fighting, `zfight.test.ts`).
+      hairParts(b, l.style ?? 'short', l.hair, q, false, true, l.ribbon)
+      const BONE_HI = '#ece6d6', BONE_LO = '#d3c9b2', HOLE = '#231a1c'
+      b.part(bone, ell(HEAD_R * 0.95, HEAD_R * 0.84, HEAD_R * 0.5, 12, 9), BONE_HI, { p: [0, cy, HEAD_R * 0.56] })
+      // The brow ridge, one bar across the forehead.
+      b.part(bone, ell(0.215, 0.042, 0.06, 10, 6), BONE_LO, { p: [0, cy + 0.125, 0.3] })
+      b.mirror((sd) => {
+        // A socket: dark, wide, a little slanted towards the nose.
+        b.part(bone, ell(0.078, 0.068, 0.04, 8, 6), HOLE, { p: [sd * 0.1, cy + 0.05, 0.3], r: [0, 0, sd * -0.22], outline: false })
+        // A cheekbone under it.
+        b.part(bone, ell(0.055, 0.034, 0.042, 7, 5), BONE_LO, { p: [sd * 0.168, cy - 0.03, 0.285] })
+        // One half of the nose hole: two leaning drops make the heart.
+        b.part(bone, ell(0.02, 0.036, 0.02, 5, 4), HOLE, { p: [sd * 0.017, cy - 0.04, 0.326], r: [0, 0, sd * 0.38], outline: false })
+      })
+      // The teeth: a dark gap, five teeth in front of it.
+      b.part(bone, rbox(0.17, 0.045, 0.03, 0.4, 6, 4), HOLE, { p: [0, cy - 0.125, 0.305], outline: false })
+      for (let i = -2; i <= 2; i++) {
+        b.part(bone, rbox(0.026, 0.04, 0.022, 0.35, 4, 3), BONE_HI, { p: [i * 0.032, cy - 0.125, 0.327], outline: false })
+      }
+      // A crack over the left brow (not on the low tier).
+      if (q > 0) b.part(bone, rod(0.007, 0.085, 4), HOLE, { p: [0.07, cy + 0.19, 0.276], r: [-0.5, 0, 0.45], outline: false })
+      break
+    }
     default:
       break
   }
@@ -958,7 +987,10 @@ export const buildHumanoid = (l: Look, detail?: Detail): Rig => {
   weaponParts(b, l.held, metal, glowHex, q, l.edge ?? 0)
   offParts(b, l.off, metal, l.trim, glowHex)
 
-  const rig = b.build({ height: 1.42 })
+  // The weapon hand is the figure's own RIGHT (owner, 2026-12-17: they held the sword in the left hand and the shield in the right):
+  // the rig is built with its "R" side at +X, which is the left of a figure facing +Z, so it is mirrored. A bow stays in the left
+  // hand, drawn with the right, as an archer holds it: an archer's rig is not mirrored.
+  const rig = b.build({ height: 1.42, mirror: l.held !== 'bow' })
   // Eyes open, mouth shut: the rest pose of the face (bind pose has both wide).
   rig.bones.lids?.scale.set(1, LID_OPEN, LID_FLAT)
   rig.bones.mouth?.scale.set(1, skeletal ? 1 : MOUTH_SHUT, 1)

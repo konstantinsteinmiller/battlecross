@@ -101,7 +101,7 @@ const pine = (leaf: string, tip: string, trunk = '#6a4a34') => () => ({
   ]
 })
 const bush = (leaf: string, leaf2: string) => () => ({
-  lit: [P(sph(0.5, 9, 6), leaf, [0, 0.36, 0]), P(sph(0.34, 8, 6), leaf2, [0.32, 0.5, 0.1]), P(sph(0.3, 8, 6), leaf2, [-0.3, 0.42, -0.12])]
+  lit: [P(sph(0.5, 9, 6), leaf, [0, 0.36, 0]), P(sph(0.34, 8, 6), leaf2, [0.32, 0.5, 0.1]), P(sph(0.3, 8, 6), leaf2, [-0.3, 0.45, -0.12])]
 })
 const boulder = (hex: string, hex2: string) => () => ({
   lit: [P(rock(0.62, 3), hex, [0, 0.4, 0]), P(rock(0.36, 9), hex2, [0.46, 0.24, 0.2])]

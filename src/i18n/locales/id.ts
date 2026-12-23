@@ -400,6 +400,7 @@ export default {
     pressureUp: 'Musuhmu makin ganas {skulls}',
     pressureDown: 'Musuhmu mulai mereda {skulls}',
     item: 'Ditemukan: {item}',
+    oreFound: 'Ditemukan: {n} × {ore}',
     levelUp: 'Level {level}! +3 poin atribut',
     boss: '{boss} muncul',
     wave: 'Gelombang {n}',
@@ -810,6 +811,8 @@ export default {
     next: 'Poin berikutnya:'
   },
   heroChoice: {
+    clickToStart: 'Klik untuk mulai',
+    tapToStart: 'Ketuk untuk mulai',
     title: 'Pilih pahlawanmu',
     boy: 'Main sebagai anak laki-laki',
     girl: 'Main sebagai anak perempuan',
@@ -6521,7 +6524,8 @@ export default {
       rebelGnome: {
         down: { '1': 'Turunkan sang raja!' },
         nomore: { '1': 'Tanpa raja!' },
-        free: { '1': 'Demi kebebasan!' }
+        free: { '1': 'Demi kebebasan!' },
+        thanks: { '1': 'Terima kasih, kami bebas!' }
       },
       goblinKing: {
         intro: {
@@ -7745,6 +7749,7 @@ export default {
     trainingDummy: 'Boneka Latihan',
     goblin: 'Goblin',
     goblinOverseer: 'Mandor Goblin',
+    gnomeOverseer: 'Mandor Goblin',
     goblinSlinger: 'Goblin Pengumban',
     goblinShaman: "Dukun Goblin",
     grassShaman: "Dukun Goblin",

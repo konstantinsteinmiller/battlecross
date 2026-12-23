@@ -15,6 +15,8 @@ export const GUARD_STAGGER_S = 1.5
 export const GUARD_OPEN_S = 3
 /** The most of the hero's health one mimic bite takes. */
 export const MIMIC_BITE_CAP = 0.15
+/** The share of harm a mimic takes in the air over one of its leaps (owner, 2026-12-17). */
+export const MIMIC_AIR_TAKEN = 0.25
 /** The skill that breaks a guard with one blow. */
 export const GUARD_BREAKER = 'shieldSlam'
 
@@ -424,6 +426,9 @@ export const dealDamage = (sim: Sim, src: Unit | null, tgt: Unit, base: number, 
     amount *= 1 + statusV(tgt, 'vulnerable')
     // A scripted boss's guard (the cyclops's armour, all but its eye).
     if (tgt.boss) amount *= tgt.boss.guard
+    // The mimic in mid-flight of its three leaps (owner, 2026-12-17): its jumps harden it, a quarter of the harm while it is off the
+    // ground (from take-off to landing; on the ground between leaps it takes the whole of it).
+    if (tgt.kind === 'mimic' && tgt.action?.id === 'jump' && (tgt.boss?.alt ?? 0) > 0) amount *= MIMIC_AIR_TAKEN
     // Cauterize: a burning enemy hits the Pyromancer more softly.
     if (toHero && src && hasStatus(src, 'burn')) amount *= 1 - (tgt.s.mods.cauterize ?? 0)
     // The wards of the demon affixes (afterplay §2.4).
@@ -730,7 +735,7 @@ export const kill = (sim: Sim, u: Unit, by: Unit | null): void => {
     const table = after ? [] : finaleBoss ? sim.dropTable.boss : infernal ? sim.dropTable.infernal! : sim.dropTable.mob
     const baseChance = finaleBoss ? 1 : u.rank === 'elite' || u.rank === 'boss' ? 0.3 : u.rank === 'weak' ? 0.015 : 0.05
     const chance = infernal ? Math.min(1, baseChance * INVADED_DROP_MUL) : baseChance
-    if (table.length && (finaleBoss || sim.dropTable.mob.length) && sim.rng() < chance) {
+    if (!def?.noItem && table.length && (finaleBoss || sim.dropTable.mob.length) && sim.rng() < chance) {
       // Something the hero does not own yet, if there is one.
       const fresh = table.filter(id => !sim.owned.has(id) && !h.items.includes(id))
       const pool = fresh.length ? fresh : finaleBoss ? [] : table

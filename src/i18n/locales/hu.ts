@@ -400,6 +400,7 @@ export default {
     pressureUp: 'Ellenfeleid vadabbak lesznek {skulls}',
     pressureDown: 'Ellenfeleid engednek a szorításon {skulls}',
     item: 'Találtad: {item}',
+    oreFound: 'Találtad: {n} × {ore}',
     levelUp: '{level}. szint! +3 tulajdonságpont',
     boss: 'Megjelent: {boss}',
     wave: '{n}. hullám',
@@ -810,6 +811,8 @@ export default {
     next: 'Következő pont:'
   },
   heroChoice: {
+    clickToStart: 'Kattints a kezdéshez',
+    tapToStart: 'Koppints a kezdéshez',
     title: 'Válaszd ki a hősödet',
     boy: 'Játssz a fiúval',
     girl: 'Játssz a lánnyal',
@@ -6521,7 +6524,8 @@ export default {
       rebelGnome: {
         down: { '1': 'Le a királlyal!' },
         nomore: { '1': 'Nincs király!' },
-        free: { '1': 'A szabadságért!' }
+        free: { '1': 'A szabadságért!' },
+        thanks: { '1': 'Köszönjük, szabadok vagyunk!' }
       },
       goblinKing: {
         intro: {
@@ -7745,6 +7749,7 @@ export default {
     trainingDummy: 'Gyakorlóbábu',
     goblin: 'Goblin',
     goblinOverseer: 'Goblin felügyelő',
+    gnomeOverseer: 'Goblin felügyelő',
     goblinSlinger: 'Goblin parittyás',
     goblinShaman: "Goblin sámán",
     grassShaman: "Goblin sámán",

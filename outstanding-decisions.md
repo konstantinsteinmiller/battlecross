@@ -1973,3 +1973,58 @@ Built to the owner's answers: two choices, 750 gold, all four sold (the knight t
 **The wolves' cries in the intro.** Each wolf the dragon's fire lands on cries once, 0.4 s apart. In the film that is 3 cries, all from the third fireball.
 
 **"Accompany teachers" on a phone** wraps onto two lines (under 520 px wide), so the button never pushes the pause row off the screen.
+
+## #294 (2026-12-16): the gnomes' pocket across the river north of the dummy: what was built, defaults chosen, change freely
+
+**Where and what.** A plank bridge from the bank north of the training dummy leads into a pocket on the north bank, walled off from the bear's den. Three gnomes stand at three ore rocks (iron, silver, iron) and swing their picks. A goblin overseer stands at the head of the bridge. From the bank at the bridge's foot the view leans over the water (and draws back to 1.6) so that the three, the overseer and the hero are all in the picture.
+
+**Defaults chosen:**
+- **Five blows** kill the overseer, whatever each blow deals (the roadmap said 4-5). His name in every language is the Goblin Overseer's.
+- **He wakes only** for a hero on the bridge or past it. From the bank he is only seen, unless the hero hits him from there.
+- **The gnomes** use the rebel gnomes' look and voice. They cheer for 1.5 s, take a step toward the hero, and then run south over the bridge and out of the picture. The nearest gnome says "Thank you, we're free!", but only once the hero is within 11 m, so the bubble is not lost across the river. The line is voiced in all eight voiced languages, and the core voice list grew from 438 to 439.
+- **What they leave:** 3 iron and 3 silver ore lie in two heaps by the bridge's head; walking over a heap picks it up ("Found: 3 × Iron Ore"). The **plains' first map piece** moved here from where it lay before on the first level, so it now drops when the overseer falls. A save that already holds it gets no second piece.
+- **Their three rocks** become spent when the overseer falls. The hero cannot mine them, before or after, so there is no ore on top of the heaps.
+- **Alternatives:** a new map piece here and the old one left where it was; the rocks left mineable after the rescue; a 4-blow overseer.
+
+## The dog that leads (owner, 2026-12-16: "at least 5 meters ahead … right now it sits around the player a lot"; "only wait and turn to the player if the player is more than 6 meters away"): defaults chosen, change freely
+
+- **How far ahead:** it keeps 8.5 m ahead of the hero along the way to the next goal (the bridge, the cart, the palisade, the cage). Measured in the browser on a walk from the dying guard to the cart, it ran a median of 6.0 m ahead in a straight line, and was under 5 m in about 2 % of the samples. It never left the screen, on desktop or on an upright phone.
+- **Caps so it stays in the picture:** at most 6.2 m to either side (the road west runs across an upright phone's narrow width), 7 m up the screen (higher on desktop and it would sit under the objective badge), 5 m down.
+- **Pace:** at least 1.5 times the hero's own pace, a sprint (1.4 times more) when it is over 3.5 m from its spot, and the hero's own pace (0.9 to 1.2 of it) when it is close to its spot, so it runs on smoothly instead of stopping and starting.
+- **Looking back:** it turns round only when the hero is more than 6 m from it. Nearer than that, it stands looking on along the way.
+- **Unchanged:** it comes to heel for fights (a foe awake within 18 m, or about to wake) and while a scene plays or the dying guard speaks.
+
+## The bear's way, the bandit chase and the Bandit Chief's face (owner, 2026-12-17): defaults chosen, change freely
+
+**The Bandit Chief's portrait** is painted now. Gemini painted it on a sheet of its own from his drawn bust: horned helmet, dark beard and grin, rust-red jerkin, iron shoulders, dark red cape. It shows in his offer on the first level and in his barks. A re-roll is one queue job on the Art Desk (`sheet-portraits-people-7`).
+
+**The way down to the bear:**
+- **Four more of the dead**, sparse and the whole length of the corridor: a wolf, a goblin, a wolf and a goblin, 7 to 10 m apart. The last lies about 6 m short of the den. The three at the mouth are unchanged.
+- **Three rats** gnaw at a wolf and two goblins. While they sleep they bite at their dead about every 1.2 to 1.6 s. They are side packs of one, like the stray on the road west: they wake for a hero who walks up (6 m) and fall like it does. The bear sleeps on through their fight.
+- **The flower** is a sunpetal, between the first rat and the second.
+- **The ore rock** is iron, in a niche carved into the corridor's east wall so it never narrows the way. The hero can mine it.
+- **The crossroads signpost** stands where the corridor leaves the key's room. It is the branch signpost with the **skull** on its arm (the sign for "a boss waits down it"), pointing down the corridor. Alternative: the plain one with a lantern.
+
+**The bandit chase:**
+- **The bandits run 30 % faster**: 4.55 m/s, and 4.23 m/s for the leader (3.5 and 3.25 before).
+- **The mule takes 10 blows** (8 before). With the faster bandits and 8 blows it fell only 1.7 s after a perfect shooter's last kill; 10 blows make that 3 s.
+- **Measured in Chrome** (chase clock, from the chase's start; the leap aboard is at 5.5 s):
+  - a perfect shooter (taps the nearest bandit the moment the bow is free) brings the last one down at **16.3 s**;
+  - unhindered, the gang beats the mule down at **19.3 s**, **2.95 s later**. Before the change these were 16.3 s and 28.2 s, 12 s apart.
+- **Slower shooters:**
+  - one who starts 4 s late still wins (the mule at 5 of 10 blows);
+  - one who starts 8 s late loses the mule with one bandit down and fights the rest on foot.
+- **Unchanged:** the fight on foot is as before (foes at 60 %, the hero never below 30 %), and so is the 106-coin reward.
+- **Alternatives:** keep 8 blows (a 1.7 s gap, harder), or slow the mule's strikes instead of adding blows.
+
+## 2026-12-17 first-level round (defaults taken, change if wanted)
+
+- **Sunford blade**: the first chest is gone, so the blade now lies in the glyph-puzzle chest (silver, the first ordinary chest on the way). The alternative was the den's gold chest.
+- **Ore icon**: the toast already prefers the painted file, but `ore-silver.webp` came back from Gemini as two plain blobs (a copy of the drawing). It needs a repaint with a better prompt; the drawn icon stays the fallback.
+- **Intro film**: the score keeps all six blows (so the music still hits them), and the film plays three slaps at natural speed. Leaps, walks, fireballs and the wolf's drag are no longer sped up.
+- **Dog**: the cap on turning toward the hero is now 4 % of its time.
+
+## #297 (2026-12-21): the cage cut that says why: defaults chosen, change freely
+
+- **The cage cut (#297):** at least 5.5 s on the cage, up to 16 s while the three cries and the roar are said; the Bandit Chief
+  on the grass before the cage, right of it; his roar is the generic `roar` (he has no recorded one).

@@ -55,6 +55,8 @@ export const hud = shallowReactive({
   wanted: 0,
   /** A speech bubble is up over someone's head (a bark and its recording): the next one waits for it (`BossBarkLayer`, #247). */
   barkUp: false,
+  /** The key of the line up in that bubble ('' when none): the cut to the cages waits for the hero's own line to be said. */
+  barkKey: '',
   /** The health potions the last visit ended with (-1: none yet this session): the next visit says when its belt was refilled to
    *  another count (#playtest-weakspots round 2 #9: 5 became 3 without a word). */
   beltLast: -1,
@@ -238,6 +240,8 @@ export const sayBark = (unit: number, key: string, ttl?: number): void => {
   if (barks.length >= BARK_QUEUE_MAX) barks.shift()
   barks.push({ unit, key, at: nowMs(), ttl })
 }
+/** This line is waiting its turn. */
+export const barkQueued = (key: string): boolean => barks.some(b => b.key === key)
 /** The next line to say (null: none waiting). Stale ones are dropped on the way. */
 export const takeBark = (): Bark | null => {
   const now = nowMs()

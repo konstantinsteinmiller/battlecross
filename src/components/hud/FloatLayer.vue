@@ -70,6 +70,7 @@ const cryGate = createCryGate()
 const cry = (hard: boolean): void => {
   const now = performance.now() / 1000
   if (!cryGate.open(now)) return
+  if (!cryGate.due(hard)) return
   const dur = speakCry(pickCry(hard), locale.value)
   if (dur > 0) cryGate.took(now, dur)
 }

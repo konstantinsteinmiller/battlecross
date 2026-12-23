@@ -400,6 +400,7 @@ export default {
     pressureUp: '적들이 더 사나워졌다 {skulls}',
     pressureDown: '적들의 기세가 누그러졌다 {skulls}',
     item: '획득: {item}',
+    oreFound: '획득: {n} × {ore}',
     levelUp: '레벨 {level}! 능력치 포인트 +3',
     boss: '{boss} 등장',
     wave: '웨이브 {n}',
@@ -810,6 +811,8 @@ export default {
     next: '다음 포인트:'
   },
   heroChoice: {
+    clickToStart: '클릭해서 시작',
+    tapToStart: '탭해서 시작',
     title: '영웅을 골라요',
     boy: '소년으로 플레이',
     girl: '소녀로 플레이',
@@ -6521,7 +6524,8 @@ export default {
       rebelGnome: {
         down: { '1': '왕을 타도하라!' },
         nomore: { '1': '왕은 필요 없다!' },
-        free: { '1': '자유를 위하여!' }
+        free: { '1': '자유를 위하여!' },
+        thanks: { '1': '고마워요, 우린 자유예요!' }
       },
       goblinKing: {
         intro: {
@@ -7745,6 +7749,7 @@ export default {
     trainingDummy: '훈련용 허수아비',
     goblin: '고블린',
     goblinOverseer: '고블린 감독관',
+    gnomeOverseer: '고블린 감독관',
     goblinSlinger: '고블린 투석꾼',
     goblinShaman: "고블린 주술사",
     grassShaman: "고블린 주술사",

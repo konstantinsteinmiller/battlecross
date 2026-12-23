@@ -508,7 +508,7 @@ export class RigBuilder {
     return this
   }
 
-  build(opts: { outline?: number; height?: number } = {}): Rig {
+  build(opts: { outline?: number; height?: number; mirror?: boolean } = {}): Rig {
     const root = this.bones[0]
     if (!root) throw new Error('[rig] no bones')
     root.updateMatrixWorld(true)
@@ -566,8 +566,13 @@ export class RigBuilder {
     }
 
     const group = new Group()
-    group.add(mesh)
-    if (outline) group.add(outline)
+    // Mirrored (`opts.mirror`): the meshes and their bones hang under a group turned inside out along X, so what the rig calls its
+    // right hand is the figure's own right hand. (The root's own scale is the scene's to set every frame; three.js turns the faces'
+    // winding for a mirrored world matrix, so the cel surface and the ink hull both still face out.)
+    const body = opts.mirror ? new Group() : group
+    if (opts.mirror) { body.name = 'mirror'; body.scale.x = -1; group.add(body) }
+    body.add(mesh)
+    if (outline) body.add(outline)
 
     const bones: Record<string, Bone> = {}
     const rest: Record<string, { p: Vector3; q: Quaternion }> = {}

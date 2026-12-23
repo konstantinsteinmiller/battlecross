@@ -48,25 +48,35 @@ export const preludeLength = (voiced: number): number =>
 export const preludeAt = (t: number, len: number): number =>
   Math.max(0, Math.min(1, t / PRELUDE_FADE_S, (len - t) / PRELUDE_FADE_S))
 
+/**
+ * The prelude's black ends half-way through the hero's sentence (owner, 2026-12-17: "shorten the black screen"): the words move
+ * to the foot of the screen and the voice runs on over the place coming up and the dragon's first moves.
+ */
+export const PRELUDE_SPLIT = 0.5
 /** The part the player plays: the dragon's two fireballs, the second knocking him out; the two heroes come after. */
-export const PRE_S = 3.8
-/** The dragon's fireballs (launch times, seconds), and how long each flies. */
-export const FIREBALLS = [0.8, 1.8] as const
+export const PRE_S = 3.1
+/** The dragon's fireballs (launch times, seconds), and how long each flies (owner, 2026-12-17: he falls sooner). */
+export const FIREBALLS = [0.7, 1.4] as const
 export const FIREBALL_FLIGHT = 0.85
 /**
- * The film after the knock-out runs at two thirds of the length it was written at (owner, 2026-12-16: "shorten the rescue
- * scene to about 6 seconds"): every beat below is written in its old second and played at `FILM_K` of it, and the fight's cue
- * plays as much faster (`FILM_RATE`, `startIntroMusic`), so every blow still lands on its drum. The two heroes are on the
- * field from about 0.3 s to the fade at 6.4 s (it was 9.6 s).
+ * The film after the knock-out (owner, 2026-12-17: the sped-up fight and the quick drag looked wrong, "less attacks at normal attack
+ * speed" instead). Its beats are the fight cue's score (`SCORE`, written in the cue's own seconds, its drums on every blow), placed at
+ * `BEAT_K` of their written second so the film is as short as the sped-up one was; but every motion in it (the leaps, the walks, the
+ * fireballs, the wolf's drag) runs at its own speed (`FILM_K` 1), and only some of the score's blows are played (`PLAYED`). The cue
+ * plays `FILM_RATE` faster, so each blow that is played still lands on its drum.
  */
-export const FILM_K = 2 / 3
-export const FILM_RATE = 1 / FILM_K
-/** A film second as written → as played. */
-const film = (s: number): number => s * FILM_K
+export const FILM_K = 1
+/** The score's second at which the film's last fade is done (the label is up), and the film's length to that point (s). */
+const SCORE_LABEL = 10.1
+const FILM_LABEL = 7.5
+export const BEAT_K = FILM_LABEL / SCORE_LABEL
+export const FILM_RATE = 1 / BEAT_K
+/** A score second → the film's second. */
+const film = (s: number): number => s * BEAT_K
 /** "A few hours later…" holds this long on the black before the game (it does not run faster: it is read). */
 const LABEL_HOLD_S = 1.7
-/** The whole intro, seconds: the player's fight, then the film (12 s before 2026-12-16, now 8.4 s). */
-export const INTRO_LENGTH = PRE_S + film(10.1) + LABEL_HOLD_S
+/** The whole intro, seconds: the player's fight, then the film. */
+export const INTRO_LENGTH = PRE_S + film(SCORE_LABEL) + LABEL_HOLD_S
 /** The place is on screen from here; the clock holds here until it is built. */
 export const SCENE_AT = 0
 /** Wall seconds the build may take before the intro is dropped. */
@@ -94,7 +104,7 @@ export type IntroAct = 'roar' | 'fire' | 'summon' | 'close' | 'slap' | 'counter'
 /** `who` is the one acting; for a `counter` the one the dragon strikes at (`dragon`: the dragon itself). */
 export interface IntroBeat { at: number; who: 'beast' | 'mage' | 'both' | 'dragon'; act: IntroAct }
 /** The film's beats, counted from the second the two heroes arrive. */
-const FILM: ReadonlyArray<[number, IntroBeat['who'], IntroAct]> = [
+export const SCORE: ReadonlyArray<[number, IntroBeat['who'], IntroAct]> = [
   [0.15, 'both', 'roar'],
   [1.9, 'beast', 'summon'],
   [2.4, 'both', 'close'],
@@ -115,6 +125,9 @@ const FILM: ReadonlyArray<[number, IntroBeat['who'], IntroAct]> = [
   [8.2, 'both', 'rise'],
   [9.6, 'both', 'load']
 ]
+/** The score's blows the film plays (owner, 2026-12-17: fewer of them): three slaps of its six. */
+const SKIPPED: ReadonlySet<number> = new Set([4.6, 5.05, 5.95])
+const FILM = SCORE.filter(([at, , act]) => act !== 'slap' || !SKIPPED.has(at))
 export const INTRO_ACTS: readonly IntroBeat[] = [
   // What the player plays: the dragon roars, then its two fireballs.
   { at: 0.3, who: 'dragon', act: 'roar' },
@@ -128,7 +141,7 @@ export const INTRO_ACTS: readonly IntroBeat[] = [
  */
 export interface IntroBark { at: number; who: 'hero' | 'beast'; key: string }
 export const INTRO_BARKS: readonly IntroBark[] = [
-  { at: 0.4, who: 'hero', key: 'dlg.bark.hero.introLeave.1' },
+  // One line of the hero's in the fight (owner, 2026-12-17; his "leave" cry before it is gone: the prelude's voice is still on).
   { at: FIREBALLS[1] + FIREBALL_FLIGHT - 1, who: 'hero', key: 'dlg.bark.hero.introHit.1' },
   { at: ENTRY_AT + ENTRY_S + 0.2, who: 'beast', key: 'dlg.bark.sbMasterBeastcaller.introHelp.1' },
   // (The shorter film: 2.9 s after the first, which is up to 4 s long in some languages; the bubbles queue, so a long first
@@ -138,7 +151,7 @@ export const INTRO_BARKS: readonly IntroBark[] = [
 /** The camera: pulled well back (above 1 is farther), so the leaps, the flips and the dragon are all in the picture. */
 export const INTRO_ZOOMS = [{ at: 0, to: 1.3, dur: 0.01, hold: 40 }] as const
 /** "A few hours later…" fades in over the dark from here. */
-export const LABEL_AT = PRE_S + film(10.1)
+export const LABEL_AT = PRE_S + film(SCORE_LABEL)
 /** The last fade to black (the label rides on it). */
 export const FADE_OUT_AT = PRE_S + film(9.6)
 

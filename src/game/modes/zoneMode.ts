@@ -1,4 +1,4 @@
-import { campPending, CAMP_CAGE_FLAGS, CAMP_NEXT, CAMP_NEXT_TIP, CAMP_SPEAKER, CAMP_THANKS, CAMP_WANTED, CAMP_WANTED_GAP, CAMP_WANTED_TIP, HELP_CALLS, TROUBLE_PEACE_S, heroInTrouble } from '../sim/camp'
+import { campPending, CAMP_CAGE_FLAGS, CAMP_NEXT, CAMP_NEXT_TIP, CAMP_SPEAKER, CAMP_THANKS, CAMP_WANTED, CAMP_WANTED_GAP, CAMP_WANTED_TIP, HELP_CALLS, HELP_MONOLOG, TROUBLE_PEACE_S, heroInTrouble } from '../sim/camp'
 import { TRAP_HOLD_S } from '../data/altTutorial'
 import { applyStatus, dealDamage, removeStatus, wakeGroup } from '../sim/combat'
 import { heroChoice } from '../heroChoice'
@@ -130,7 +130,7 @@ import { loadTalk } from '../talkLoader'
 import { POTION_CD, ROLL_CD, ROLL_DIST, cycleElixir, readyDodge, refreshHeroStats, rollHero, useElixir, useManaPotion } from '../sim/hero'
 import { nearChest, orderOpen, pickChest } from '../sim/interact'
 import { nearOre, orderMine, pickOre } from '../sim/ores'
-import { barksWaiting, clearBarks, hud, hudLive, pushHud, sayBark, tickHud, type SkillSlotView, type TextKind } from '../state/hud'
+import { barkQueued, barksWaiting, clearBarks, hud, hudLive, pushHud, sayBark, tickHud, type SkillSlotView, type TextKind } from '../state/hud'
 import { onboard } from '../coach/state'
 import { KING_CAGE_FLAGS } from '../sim/kingCage'
 import { raiseFlags } from '../state/profile'
@@ -406,8 +406,25 @@ export const RUSH_FIRST_WAKE_M = 1.4
 export const BASH_HOLD_MAX_S = 3
 /** The boss's first charge has wound up this long when the world stops for the dodge. */
 const DODGE_STOP_AFTER_S = 0.5
-/** The camera rests on the cages this long after the first cry for help, then flies back to the hero. */
-const HELP_SHOT_S = 3
+/**
+ * The camera rests on the cages at least this long after the first cry for help, then flies back to the hero (#297: 2.5 s more
+ * than the 3 it was, for the player to take in what is there), and longer while the teachers' three cries and the Chief's roar
+ * after them are still being said (`helpShot`), up to `HELP_SHOT_MAX_S`.
+ */
+export const HELP_SHOT_S = 5.5
+export const HELP_SHOT_MAX_S = 16
+/**
+ * The Bandit Chief stands beside the cage in the cut to it, this far right of its middle and toward the camera (m), on the open
+ * grass before its bars (at its end post he stood in the trees east of it), half turned to the camera and to the cage.
+ */
+export const CHIEF_BESIDE: readonly [number, number] = [2.9, 2.4]
+const CHIEF_FACING = -0.45
+/** While he roars the view leans this share of the way from the cage to him, and closes in to this zoom. */
+const ROAR_LEAN = 0.45
+const ROAR_ZOOM = 1.1
+/** His roar (`townClips` 'roar', one play), then a breath on him before the view flies back (s). */
+export const ROAR_S = 1.4
+const ROAR_HOLD_S = 0.6
 const HELP_SHOT_ZOOM = 1.3
 /** The world stays still this long after the cage shot, while the view flies back to the hero. */
 const HELP_BACK_S = 1.1
@@ -623,6 +640,11 @@ export class ZoneMode implements GameMode {
   private helpShown = false
   /** The cut is owed: it waits for the dummy and any lesson (#playtest-weakspots round 2 #6: it panned away mid-dummy). */
   private helpOwed = false
+  /**
+   * The cut to the cages as a scene (#297): the three cries said there, over the teachers in the picture; the Bandit Chief taken
+   * from his camp to stand beside the cage (where he lay, kept, for the way back) and his roar once they are said.
+   */
+  private helpScene: { chief: number; x: number; z: number; facing: number; said: boolean; roarT: number } | null = null
   /** Seconds the hero has been out of any fight, on him or about to be (`heroInTrouble`): the owed cut to the cages waits for two. */
   private peaceT = 0
   /** The tutorial level (the plains before their first clear): revives are free and unlimited, big blows are capped. */
@@ -2260,10 +2282,12 @@ export class ZoneMode implements GameMode {
           sfx('crowdRoar')
           break
         case 'bark':
+          // The first cry from the cages: the view cuts to them, so the player sees where the goal is (`helpShot`). It is said
+          // there, in the picture with the other two (`beginHelpScene`; #297: said before the cut, its bubble was over a teacher
+          // off screen, and with the sound off the cut came with no word of why).
+          if (!this.helpShown && e.key === HELP_CALLS[0]!.key) { this.helpShown = true; this.helpOwed = true; this.stepRow('cagepan'); break }
           sayBark(e.unit, e.key, e.key === UNDER_LINES.barrel.key ? BARREL_SHOUT_MS : undefined)
           if (e.key === CAMP_THANKS) this.campNudge.thanked = true
-          // The first cry from the cages: the view cuts to them, so the player sees where the goal is (`helpShot`).
-          if (!this.helpShown && e.key === HELP_CALLS[0]!.key) { this.helpShown = true; this.helpOwed = true; this.stepRow('cagepan') }
           break
         case 'bossPhase': {
           const u = sim.get(e.unit)
@@ -2375,6 +2399,9 @@ export class ZoneMode implements GameMode {
         }
         break
       }
+      // The gnomes at their ore across the river (#294; `sim/gnomeMine.ts`): who sees them, who crosses, who fights the overseer, who
+      // frees them, who picks up what they leave.
+      case 'gnomes': if (e.id !== 'spent') this.stepRow(`gnomes-${e.id}`); break
       // The wolves after the raiders (owner, 2026-12-07): a snarl from the trees on their side, then the leap.
       case 'pounce': {
         const p = this.pan(e.x)
@@ -2506,10 +2533,13 @@ export class ZoneMode implements GameMode {
     // (a sleeping pack he has all but walked into counts), for two seconds after the last one ended. Queued, never dropped.
     this.peaceT = heroInTrouble(this.sim) ? 0 : this.peaceT + dt
     // (Nor over the drake's pass: the view stays on the sky while it crosses.)
-    if (this.helpOwed && !this.dodgeStop && !(this.dummy && !profile.tips.dummy) && !this.talkOn && !this.sim.ended && this.peaceT >= TROUBLE_PEACE_S && !this.sky?.flying) {
+    // (And for the hero's own "is somebody screaming?" to be said: its bubble is over him, who is not in the shot.)
+    if (this.helpOwed && !this.dodgeStop && !(this.dummy && !profile.tips.dummy) && !this.talkOn && !this.sim.ended && this.peaceT >= TROUBLE_PEACE_S && !this.sky?.flying &&
+      hud.barkKey !== HELP_MONOLOG && !barkQueued(HELP_MONOLOG)) {
       this.helpOwed = false
       this.helpShotT = 0
       this.restForShot()
+      this.beginHelpScene()
       // What the shot shows (the cage, the teachers, the Chief's camp) is in the level's far half, built a job at a time since the
       // level began (`pumpLazy`): whatever of it is still owed is built now, under the cut, so nothing is missing in the picture.
       while (this.lazy.length) this.lazy.shift()!()
@@ -2519,7 +2549,7 @@ export class ZoneMode implements GameMode {
     this.sim.cutAway = this.helpOwed || this.helpShotT >= 0 || this.helpBackT > 0 || cameoPlaying(this.cameo)
     // The cut to the cages and the way back: nobody fights or walks while the view is away from the fight.
     if (this.helpShotT >= 0 || this.helpBackT > 0) {
-      if (this.helpShotT < 0) this.helpBackT -= dt
+      if (this.helpShotT < 0) { this.helpBackT -= dt; if (this.helpBackT <= 0) this.endHelpScene() }
       this.holdForShot(first)
       return
     }
@@ -3835,7 +3865,7 @@ export class ZoneMode implements GameMode {
       const ride = this.rideLean(dt)
       this.cam.follow(hx + this.talkDx * tk + peek.x + lean.x + ride.x + vista.x, hz + this.talkDz * tk + peek.z + lean.z + ride.z + vista.z, hero.vx, hero.vz, dt, groundAt(hx, hz))
     }
-    if (shot && !this.camShot) this.cam.zoom = this.sim.descent ? this.descentZoom : this.sim.celebrate ? this.celebrateZoom : this.sim.chase ? this.chaseZoom : this.helpShotT >= 0 || this.strafeT >= 0 ? HELP_SHOT_ZOOM : this.assaultZoom
+    if (shot && !this.camShot) this.cam.zoom = this.sim.descent ? this.descentZoom : this.sim.celebrate ? this.celebrateZoom : this.sim.chase ? this.chaseZoom : this.strafeT >= 0 && this.helpShotT < 0 ? HELP_SHOT_ZOOM : this.assaultZoom
     this.cam.update(dt)
     updateCelFrame(this.camera, this.cam.refDepth)
     // Scenery between the camera and the hero opens round them (a tall rock at a field's near edge).
@@ -3874,6 +3904,7 @@ export class ZoneMode implements GameMode {
       if (!seen) continue
       // A townsperson's loop, held prop and bubble are set before the pose is made.
       if (u.rank === 'npc') this.town?.pose(w.v, u, fxDt)
+      else if (this.helpScene?.chief === u.id) this.chiefPose(w.v)
       else if (this.fires.length && u.team === 1) this.restPose(w.v, u, fxDt)
       animate(w.v, u, x, z, this.time, fxDt)
       // Swing trails, muzzle flashes and the like are read off the pose just made.
@@ -4719,10 +4750,86 @@ export class ZoneMode implements GameMode {
     const cage = this.sim.chests.find(q => q.role === 'cage')
     if (this.helpShotT < 0) return null
     this.helpShotT += dt
-    if (!cage || this.helpShotT >= HELP_SHOT_S) { this.helpShotT = -1; if (cage) this.helpBackT = HELP_BACK_S; return null }
+    const sc = this.helpScene
+    // The teachers have said their cries, recordings and all (none waiting, none up): the Chief roars, once.
+    if (sc && !sc.said && this.helpShotT > 0.3 && !HELP_CALLS.some(c => hud.barkKey === c.key || barkQueued(c.key))) {
+      sc.said = true
+      const chief = this.sim.get(sc.chief)
+      if (chief?.alive) {
+        sc.roarT = 0
+        sfx('roar', this.pan(chief.x))
+        this.vfx.play({ t: 'fx', id: 'roar', x: chief.x, z: chief.z, r: 3, color: '#c9a070' }, () => chief.h)
+        this.cam.addTrauma(TRAUMA_LIGHT)
+      }
+    }
+    if (sc && sc.roarT >= 0) sc.roarT += dt
+    const over = !sc || (sc.said && (sc.roarT < 0 || sc.roarT >= ROAR_S + ROAR_HOLD_S))
+    if (!cage || (this.helpShotT >= HELP_SHOT_S && over) || this.helpShotT >= HELP_SHOT_MAX_S) {
+      this.helpShotT = -1
+      if (cage) this.helpBackT = HELP_BACK_S
+      else this.endHelpScene()
+      return null
+    }
     // The zoom comes home with the assault's own easing once the shot is over.
     this.assaultZoom = HELP_SHOT_ZOOM
+    // His roar: the view leans to him and closes in, so it reads from the camera's height.
+    const chief = sc && sc.roarT >= 0 ? this.sim.get(sc.chief) : undefined
+    if (chief) {
+      const k = Math.min(1, sc!.roarT / 0.35)
+      const e = k * k * (3 - 2 * k) * ROAR_LEAN
+      this.assaultZoom = HELP_SHOT_ZOOM + (ROAR_ZOOM - HELP_SHOT_ZOOM) * e / ROAR_LEAN
+      return { x: cage.x + (chief.x - cage.x) * e, z: cage.z + (chief.z - cage.z) * e }
+    }
     return { x: cage.x, z: cage.z }
+  }
+
+  /**
+   * The cut to the cages begins (#297): the three cries queued over the teachers in the picture, one after another, each to its
+   * end (the cage's own round is over with them, so none is said twice), and the Bandit Chief — asleep in his camp a few steps
+   * west — stood beside the cage, half turned to the camera, until the view is back on the hero. The world is held throughout
+   * (`holdForShot`), so where he is in between changes nothing.
+   */
+  private beginHelpScene(): void {
+    const sim = this.sim
+    for (const call of HELP_CALLS) {
+      const who = sim.captives.find(p => p.npc === call.npc && p.phase === 'caged')
+      if (who) sayBark(who.unit, call.key)
+    }
+    // (The cage's first round is over with them; armed already, in the game, by the cry that owed the cut.)
+    const help = sim.camp ? (sim.camp.help ??= { armed: true, t: 0, n: 0 }) : undefined
+    if (help) { help.armed = true; help.n = Math.max(help.n, HELP_CALLS.length); help.t = 0 }
+    const cage = sim.chests.find(q => q.role === 'cage')
+    const chief = cage ? sim.units.find(u => u.alive && u.kind === 'banditChief' && u.team === 1 && !u.awake) : undefined
+    this.helpScene = { chief: chief?.id ?? -1, x: chief?.x ?? 0, z: chief?.z ?? 0, facing: chief?.facing ?? 0, said: false, roarT: -1 }
+    if (chief && cage) {
+      chief.x = chief.px = cage.x + CHIEF_BESIDE[0]
+      chief.z = chief.pz = cage.z + CHIEF_BESIDE[1]
+      chief.facing = CHIEF_FACING
+      chief.anim = 'idle'
+      const w = this.views.get(chief.id)
+      if (w) w.v.loopT = 0
+    }
+  }
+
+  /** The cut is over and the view back on the hero: the Chief lies where he lay. */
+  private endHelpScene(): void {
+    const sc = this.helpScene
+    this.helpScene = null
+    const chief = sc ? this.sim.get(sc.chief) : undefined
+    if (!sc || !chief) return
+    chief.x = chief.px = sc.x
+    chief.z = chief.pz = sc.z
+    chief.facing = sc.facing
+    const w = this.views.get(chief.id)
+    if (w) w.v.loop = null
+  }
+
+  /** The Chief beside the cage: standing, then his roar (`ROAR_S`, played once). */
+  private chiefPose(v: RigView): void {
+    const t = this.helpScene?.roarT ?? -1
+    if (t < 0 || t >= ROAR_S) { v.loop = null; return }
+    v.loop = townLoop(v.set, 'roar')
+    v.loopT = t
   }
 
   /**

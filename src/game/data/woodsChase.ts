@@ -7,7 +7,7 @@ import { KING_DONE_FLAG } from './assault'
  * as fast as its old mule can pull it, three bandits and their leader running after it. The trader shouts "Bandits, hop on!"; the
  * hero looks back at them, and 1.75 s later leaps aboard. From the wagon's bed he shoots them with a bow that never runs out: a tap
  * (or a click) on a bandit draws and looses at it, arrow after arrow, until it falls or another is tapped. A bandit takes three
- * arrows, the leader six. A bandit who reaches the wagon beats at the mule; when it goes down the wagon stops, the hero jumps off and
+ * arrows, the leader six. A bandit who reaches the wagon beats at the mule (ten blows); when it goes down the wagon stops, the hero jumps off and
  * the rest is fought on foot with everything he has. Every bandit down: "…later", the trader thanks him and pays 106 coins.
  *
  * Shown once, ever (marked seen as it begins). No skip until half the bandits are down; then a skip pays nothing: the hero jumps off,
@@ -39,10 +39,15 @@ export const HOP_AT = SHOUT_AT + HOP_DELAY
 export const HOP_S = 0.75
 export const SWING_S = 1.7
 
-/** How fast the mule pulls the wagon (m/s), and how fast the bandits run (slowly, in the opening: they are only gaining). */
+/**
+ * How fast the mule pulls the wagon (m/s), and how fast the bandits run (slowly, in the opening: they are only gaining). The owner,
+ * 2026-12-17: the bandits 30 % faster (3.5 and 3.25 before), and the mule two blows more, so a shooter who never wastes a moment
+ * brings the last bandit down 3 s before an unhindered gang would have beaten the mule down (measured: the last falls 10.8 s
+ * after the leap aboard, the mule alone 13.8 s; before, 12 s apart). A slower shooter fights them on foot.
+ */
 export const WAGON_SPEED = 2.7
-export const BANDIT_SPEED = 3.5
-export const LEADER_SPEED = 3.25
+export const BANDIT_SPEED = 3.5 * 1.3
+export const LEADER_SPEED = 3.25 * 1.3
 export const INTRO_GAIN = 0.25
 
 /** Arrows a bandit takes, and the leader. */
@@ -58,7 +63,7 @@ export const ARROW_S = 0.24
 export const BOW_RANGE = 24
 
 /** The mule takes this many blows before it goes down; a bandit beside it strikes every `STRIKE_S` (the leader more often). */
-export const MULE_HITS = 8
+export const MULE_HITS = 10
 export const STRIKE_S = 1.3
 export const LEADER_STRIKE_S = 1.05
 

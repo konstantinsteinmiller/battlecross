@@ -400,6 +400,7 @@ export default {
     pressureUp: 'Dina fiender blir vildare {skulls}',
     pressureDown: 'Dina fiender lättar på trycket {skulls}',
     item: 'Hittade: {item}',
+    oreFound: 'Hittade: {n} × {ore}',
     levelUp: 'Nivå {level}! +3 attributpoäng',
     boss: '{boss} dyker upp',
     wave: 'Våg {n}',
@@ -810,6 +811,8 @@ export default {
     next: 'Nästa poäng:'
   },
   heroChoice: {
+    clickToStart: 'Klicka för att börja',
+    tapToStart: 'Tryck för att börja',
     title: 'Välj din hjälte',
     boy: 'Spela som pojken',
     girl: 'Spela som flickan',
@@ -6521,7 +6524,8 @@ export default {
       rebelGnome: {
         down: { '1': 'Ner med kungen!' },
         nomore: { '1': 'Ingen kung!' },
-        free: { '1': 'För friheten!' }
+        free: { '1': 'För friheten!' },
+        thanks: { '1': 'Tack, vi är fria!' }
       },
       goblinKing: {
         intro: {
@@ -7745,6 +7749,7 @@ export default {
     trainingDummy: 'Övningsdocka',
     goblin: 'Goblin',
     goblinOverseer: 'Goblinuppsyningsman',
+    gnomeOverseer: 'Goblinuppsyningsman',
     goblinSlinger: 'Goblinslungare',
     goblinShaman: "Goblinshaman",
     grassShaman: "Goblinshaman",

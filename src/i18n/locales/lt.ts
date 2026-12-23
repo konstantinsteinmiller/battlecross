@@ -400,6 +400,7 @@ export default {
     pressureUp: 'Tavo priešai tampa įnirtingesni {skulls}',
     pressureDown: 'Tavo priešai atlėgsta {skulls}',
     item: 'Rasta: {item}',
+    oreFound: 'Rasta: {n} × {ore}',
     levelUp: '{level} lygis! +3 savybių taškai',
     boss: 'Pasirodo: {boss}',
     wave: 'Banga {n}',
@@ -810,6 +811,8 @@ export default {
     next: 'Kitas taškas:'
   },
   heroChoice: {
+    clickToStart: 'Spustelėk, kad pradėtum',
+    tapToStart: 'Bakstelėk, kad pradėtum',
     title: 'Pasirink herojų',
     boy: 'Žaisti berniuku',
     girl: 'Žaisti mergaite',
@@ -6580,7 +6583,8 @@ export default {
       rebelGnome: {
         down: { '1': 'Šalin karalių!' },
         nomore: { '1': 'Nėra karaliaus!' },
-        free: { '1': 'Dėl laisvės!' }
+        free: { '1': 'Dėl laisvės!' },
+        thanks: { '1': 'Ačiū, mes laisvi!' }
       },
       goblinKing: {
         intro: {
@@ -7807,6 +7811,7 @@ export default {
     trainingDummy: 'Treniruočių manekenas',
     goblin: 'Goblinas',
     goblinOverseer: 'Goblinų prižiūrėtojas',
+    gnomeOverseer: 'Goblinų prižiūrėtojas',
     goblinSlinger: 'Goblinas svaidytojas',
     goblinShaman: "Goblinų šamanas",
     grassShaman: "Goblinų šamanas",

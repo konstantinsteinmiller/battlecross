@@ -164,6 +164,14 @@ const LOOPS: Record<string, (st: Pose, set: ClipSet) => LoopClip> = {
     [0.3, { aRx: 0, aRz: 2.2, eR: 0.5, aLx: 0, aLz: 2.1, eL: 0.5, headRx: -0.35 }],
     [0.65, { aRx: 0, aRz: 2.3, eR: 0.6, aLx: 0, aLz: 2.2, eL: 0.4, headRx: -0.35, headRy: 0.2 }]
   ]),
+  // A roar (the Bandit Chief beside the cage in the cut to it, #297): drawn in, then head back, chest out, fists flung up and wide, mouth
+  // open, held, and back to standing. Played once (`ROAR_S`), not looped.
+  roar: st => loop(st, 1.4, [
+    [0, { torRx: 0.16, pitch: 0.07, headRx: 0.2, aRx: -0.35, aRz: 0.2, eR: 1.3, aLx: -0.35, aLz: 0.2, eL: 1.3, brow: -0.8, kL: 0.25, kR: 0.25 }, easeOut],
+    [0.22, { torRx: -0.26, pitch: -0.1, headRx: -0.48, aRx: 0.1, aRz: 1.5, eR: 1.05, aLx: 0.1, aLz: 1.5, eL: 1.05, mouth: 1, brow: -1, rootY: 0.03 }, easeOut],
+    [0.72, { torRx: -0.28, pitch: -0.11, headRx: -0.5, aRx: 0.12, aRz: 1.58, eR: 1.15, aLx: 0.12, aLz: 1.58, eL: 1.15, mouth: 1, brow: -1, rootY: 0.03 }, inOut],
+    [0.96, {}, inOut]
+  ]),
   play: st => loop(st, 0.7, [[0, { rootY: 0, aRz: 0.6, aLz: 0.6, kL: 0.4, kR: 0.4, mouth: 0.6 }, easeOut], [0.45, { rootY: 0.22, aRx: 0, aLx: 0, aRz: 1.9, aLz: 1.9, eR: 0.3, eL: 0.3, mouth: 1, brow: 0.8 }, easeOut]])
 }
 

@@ -400,6 +400,7 @@ export default {
     pressureUp: 'Els teus enemics es tornen més ferotges {skulls}',
     pressureDown: 'Els teus enemics afluixen {skulls}',
     item: 'Trobat: {item}',
+    oreFound: 'Trobat: {n} × {ore}',
     levelUp: 'Nivell {level}! +3 punts d’atribut',
     boss: 'Apareix: {boss}',
     wave: 'Onada {n}',
@@ -811,6 +812,8 @@ export default {
     next: 'Pròxim punt:'
   },
   heroChoice: {
+    clickToStart: 'Fes clic per començar',
+    tapToStart: 'Toca per començar',
     title: 'Tria el teu heroi',
     boy: 'Juga amb el noi',
     girl: 'Juga amb la noia',
@@ -6568,7 +6571,8 @@ export default {
       rebelGnome: {
         down: { '1': 'Fora el rei!' },
         nomore: { '1': 'Cap rei!' },
-        free: { '1': 'Per la llibertat!' }
+        free: { '1': 'Per la llibertat!' },
+        thanks: { '1': 'Gràcies, som lliures!' }
       },
       goblinKing: {
         intro: {
@@ -7794,6 +7798,7 @@ export default {
     trainingDummy: 'Maniquí d’Entrenament',
     goblin: 'Gòblin',
     goblinOverseer: 'Capatàs goblin',
+    gnomeOverseer: 'Capatàs goblin',
     goblinSlinger: 'Gòblin Foner',
     goblinShaman: "Xaman goblin",
     grassShaman: "Xaman goblin",

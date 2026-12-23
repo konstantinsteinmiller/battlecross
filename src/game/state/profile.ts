@@ -378,8 +378,9 @@ export const loadProfile = (): void => {
   hero.active = slots(hero.active, ACTIVE_SLOTS, 'active')
   // Up to the fifth slot here; sized to what the hero has earned once the world is read.
   hero.passive = slots(hero.passive, MAX_PASSIVE_SLOTS, 'passive')
-  // A save from before the hero choice is the boy hero it always played.
-  hero.gender = heroGenderOf(hero.gender)
+  // The hero is always the boy (owner, 2026-12-23): a save that picked the girl loads as the boy, as does one from before the
+  // hero choice or with a bad value.
+  hero.gender = 'm'
   // A save from before the afterplay (v2) has no ranks: every skill is rank 1.
   const ranks = obj(hero.ranks, {}) as Record<string, unknown>
   hero.ranks = {}

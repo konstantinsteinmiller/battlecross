@@ -400,6 +400,7 @@ export default {
     pressureUp: 'Je vijanden worden feller {skulls}',
     pressureDown: 'Je vijanden nemen gas terug {skulls}',
     item: 'Gevonden: {item}',
+    oreFound: 'Gevonden: {n} × {ore}',
     levelUp: 'Level {level}! +3 attribuutpunten',
     boss: '{boss} verschijnt',
     wave: 'Golf {n}',
@@ -811,6 +812,8 @@ export default {
     next: 'Volgend punt:'
   },
   heroChoice: {
+    clickToStart: 'Klik om te beginnen',
+    tapToStart: 'Tik om te beginnen',
     title: 'Kies je held',
     boy: 'Speel als de jongen',
     girl: 'Speel als het meisje',
@@ -6532,7 +6535,8 @@ export default {
       rebelGnome: {
         down: { '1': 'Weg met de koning!' },
         nomore: { '1': 'Geen koning!' },
-        free: { '1': 'Voor de vrijheid!' }
+        free: { '1': 'Voor de vrijheid!' },
+        thanks: { '1': 'Dank je, we zijn vrij!' }
       },
       goblinKing: {
         intro: {
@@ -7756,6 +7760,7 @@ export default {
     trainingDummy: 'Trainingspop',
     goblin: 'Goblin',
     goblinOverseer: 'Goblin-opzichter',
+    gnomeOverseer: 'Goblin-opzichter',
     goblinSlinger: 'Goblin-slingeraar',
     goblinShaman: "Goblinsjamaan",
     grassShaman: "Goblinsjamaan",

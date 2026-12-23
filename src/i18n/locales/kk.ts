@@ -400,6 +400,7 @@ export default {
     pressureUp: 'Жауларың қатыгезделе түсті {skulls}',
     pressureDown: 'Жауларың бәсеңдеді {skulls}',
     item: 'Табылды: {item}',
+    oreFound: 'Табылды: {n} × {ore}',
     levelUp: '{level}-деңгей! +3 атрибут ұпайы',
     boss: '{boss} пайда болды',
     wave: 'Толқын {n}',
@@ -810,6 +811,8 @@ export default {
     next: 'Келесі ұпай:'
   },
   heroChoice: {
+    clickToStart: 'Бастау үшін басыңыз',
+    tapToStart: 'Бастау үшін түртіңіз',
     title: 'Кейіпкеріңді таңда',
     boy: 'Ұл болып ойна',
     girl: 'Қыз болып ойна',
@@ -6521,7 +6524,8 @@ export default {
       rebelGnome: {
         down: { '1': 'Патша құласын!' },
         nomore: { '1': 'Патшасыз!' },
-        free: { '1': 'Бостандық үшін!' }
+        free: { '1': 'Бостандық үшін!' },
+        thanks: { '1': 'Рақмет, біз азатпыз!' }
       },
       goblinKing: {
         intro: {
@@ -7745,6 +7749,7 @@ export default {
     trainingDummy: 'Жаттығу қуыршағы',
     goblin: 'Гоблин',
     goblinOverseer: 'Гоблин қадағалаушысы',
+    gnomeOverseer: 'Гоблин қадағалаушысы',
     goblinSlinger: 'Сақпаншы гоблин',
     goblinShaman: "Гоблин шаманы",
     grassShaman: "Гоблин шаманы",

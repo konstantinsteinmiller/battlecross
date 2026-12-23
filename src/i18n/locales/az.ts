@@ -400,6 +400,7 @@ export default {
     pressureUp: 'Düşmənlərin daha qəddar olur {skulls}',
     pressureDown: 'Düşmənlərin bir az yumşalır {skulls}',
     item: 'Tapıldı: {item}',
+    oreFound: 'Tapıldı: {n} × {ore}',
     levelUp: 'Səviyyə {level}! +3 atribut xalı',
     boss: '{boss} peyda oldu',
     wave: 'Dalğa {n}',
@@ -810,6 +811,8 @@ export default {
     next: 'Növbəti xal:'
   },
   heroChoice: {
+    clickToStart: 'Başlamaq üçün klikləyin',
+    tapToStart: 'Başlamaq üçün toxunun',
     title: 'Qəhrəmanını seç',
     boy: 'Oğlan kimi oyna',
     girl: 'Qız kimi oyna',
@@ -6521,7 +6524,8 @@ export default {
       rebelGnome: {
         down: { '1': 'Kral devrilsin!' },
         nomore: { '1': 'Kral istəmirik!' },
-        free: { '1': 'Azadlıq uğrunda!' }
+        free: { '1': 'Azadlıq uğrunda!' },
+        thanks: { '1': 'Sağ ol, biz azadıq!' }
       },
       goblinKing: {
         intro: {
@@ -7745,6 +7749,7 @@ export default {
     trainingDummy: 'Məşq Dummisi',
     goblin: 'Qoblin',
     goblinOverseer: 'Qoblin nəzarətçisi',
+    gnomeOverseer: 'Qoblin nəzarətçisi',
     goblinSlinger: 'Sapandçı Qoblin',
     goblinShaman: "Goblin Şamanı",
     grassShaman: "Goblin Şamanı",

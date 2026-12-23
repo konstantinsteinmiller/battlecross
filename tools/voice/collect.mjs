@@ -12,7 +12,7 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { CARDS, LANGS, ROOT, SAMPLE_KEYS, VOICE_LINES, VO_SRC, VOICE_OUT, args, fileName, hashFor, maxFor, textOf } from './lib.mjs'
+import { CARDS, LANGS, ROOT, SAMPLE_KEYS, VOICE_LINES, VO_SRC, VOICE_OUT, args, fileName, hashFor, isGirlTake, maxFor, textOf } from './lib.mjs'
 import { isVoicedIn } from './core.mjs'
 import { normalize } from './normalize.mjs'
 
@@ -133,7 +133,7 @@ if (langs.some(l => !LANGS.includes(l))) throw new Error(`--lang must be one of 
 
 const pick = mode === 'samples'
   ? SAMPLE_KEYS.map(k => VOICE_LINES.find(l => l.key === k) ?? (() => { throw new Error(`sample ${k} is not in data/voice-manifest.json`) })())
-  : VOICE_LINES
+  : VOICE_LINES.filter(l => !isGirlTake(l.key))
 
 const missingCards = [...new Set(pick.map(l => l.speaker))].filter(s => !CARDS[s])
 if (missingCards.length) throw new Error(`no voice card for ${missingCards.join(', ')}: add one to src/game/audio/voiceCards.ts`)

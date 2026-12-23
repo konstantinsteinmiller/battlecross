@@ -10,11 +10,12 @@ import { CELL } from '@/game/sim/grid'
 import { ZONES, OPENING } from '@/game/data/zones'
 import { noGear } from '@/game/data/items'
 import { startAttrs } from '@/game/data/attributes'
-import { FILM_K, INTRO_ACTS as ALL_ACTS, PRE_S } from '@/game/intro/script'
+import { SCORE } from '@/game/intro/script'
 import { INTRO_FIGHT_AT, getSong, stepSeconds } from '@/game/audio/songs'
 
 /** The film's own beats, counted from the second the two heroes arrive (the cue and the cameo are cut to that clock; the player's fight before it, #217, has its own). */
-const INTRO_ACTS = ALL_ACTS.filter(b => b.who !== 'dragon' && b.act !== 'counter' && b.act !== 'stomp').map(b => ({ ...b, at: (b.at - PRE_S) / FILM_K }))
+// The cue's score (every blow of it; the intro plays only some, `script.ts`), in its own seconds.
+const INTRO_ACTS = SCORE.filter(([, , act]) => act !== 'counter' && act !== 'stomp').map(([at, who, act]) => ({ at, who, act }))
 import { SFX_NAMES } from '@/game/audio/sfx'
 import { conversationOf } from '@/game/data/dialogs'
 import { CAPTIVE_BARKS } from '@/game/data/dialogs/captives'

@@ -400,6 +400,7 @@ export default {
     pressureUp: 'Враговете ти стават по-свирепи {skulls}',
     pressureDown: 'Враговете ти отслабват натиска {skulls}',
     item: 'Намерено: {item}',
+    oreFound: 'Намерено: {n} × {ore}',
     levelUp: 'Ниво {level}! +3 точки за атрибути',
     boss: 'Появява се {boss}',
     wave: 'Вълна {n}',
@@ -811,6 +812,8 @@ export default {
     next: 'Следваща точка:'
   },
   heroChoice: {
+    clickToStart: 'Кликнете, за да започнете',
+    tapToStart: 'Докоснете, за да започнете',
     title: 'Избери героя си',
     boy: 'Играй като момче',
     girl: 'Играй като момиче',
@@ -6594,7 +6597,8 @@ export default {
       rebelGnome: {
         down: { '1': 'Долу царят!' },
         nomore: { '1': 'Без цар!' },
-        free: { '1': 'За свободата!' }
+        free: { '1': 'За свободата!' },
+        thanks: { '1': 'Благодарим ти, свободни сме!' }
       },
       goblinKing: {
         intro: {
@@ -7819,6 +7823,7 @@ export default {
     trainingDummy: 'Тренировъчно плашило',
     goblin: 'Гоблин',
     goblinOverseer: 'Гоблински надзирател',
+    gnomeOverseer: 'Гоблински надзирател',
     goblinSlinger: 'Гоблин с прашка',
     goblinShaman: "Гоблински шаман",
     grassShaman: "Гоблински шаман",

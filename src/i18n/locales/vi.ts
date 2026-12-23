@@ -400,6 +400,7 @@ export default {
     pressureUp: 'Kẻ thù của bạn trở nên hung tợn hơn {skulls}',
     pressureDown: 'Kẻ thù của bạn đã dịu bớt {skulls}',
     item: 'Tìm thấy: {item}',
+    oreFound: 'Tìm thấy: {n} × {ore}',
     levelUp: 'Cấp {level}! +3 điểm thuộc tính',
     boss: '{boss} xuất hiện',
     wave: 'Đợt {n}',
@@ -810,6 +811,8 @@ export default {
     next: 'Điểm kế tiếp:'
   },
   heroChoice: {
+    clickToStart: 'Nhấp để bắt đầu',
+    tapToStart: 'Chạm để bắt đầu',
     title: 'Chọn anh hùng của bạn',
     boy: 'Chơi bé trai',
     girl: 'Chơi bé gái',
@@ -6521,7 +6524,8 @@ export default {
       rebelGnome: {
         down: { '1': 'Đả đảo nhà vua!' },
         nomore: { '1': 'Không vua nữa!' },
-        free: { '1': 'Vì tự do!' }
+        free: { '1': 'Vì tự do!' },
+        thanks: { '1': 'Cảm ơn, chúng tôi được tự do rồi!' }
       },
       goblinKing: {
         intro: {
@@ -7745,6 +7749,7 @@ export default {
     trainingDummy: 'Hình Nhân Tập Luyện',
     goblin: 'Goblin',
     goblinOverseer: 'Quản đốc Goblin',
+    gnomeOverseer: 'Quản đốc Goblin',
     goblinSlinger: 'Goblin Ném Đá',
     goblinShaman: "Pháp sư Goblin",
     grassShaman: "Pháp sư Goblin",

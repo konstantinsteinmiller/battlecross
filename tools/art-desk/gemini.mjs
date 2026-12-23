@@ -13,7 +13,7 @@
  * The desk attaches over the DevTools port only while it paints; the port is
  * read from the `DevToolsActivePort` file Chrome writes into that profile,
  * which is also how the desk knows a window is ITS window and not some other
- * Chrome answering on a guessed port.
+ * Chrome answering on a guessed port. The window code is chromeWindow.mjs.
  *
  * SIGNING IN happens in the same profile launched PLAIN — no DevTools port,
  * no switch but the profile — because Google refuses a sign-in in any Chrome
@@ -36,21 +36,11 @@
  *     in a few milliseconds, one <p> per line;
  *   · a finished turn grows a `message-actions` bar (copy, regenerate).
  */
-import { spawn } from 'node:child_process'
-import { closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, readlinkSync, rmSync } from 'node:fs'
-import { createRequire } from 'node:module'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, extname, join } from 'node:path'
+import { DeskWindow, fail, sleep } from './chromeWindow.mjs'
 import { imageSize } from './jobs.mjs'
-
-const CHROME_CANDIDATES = [
-  'C:/Program Files/Google/Chrome/Application/chrome.exe',
-  'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
-  `${process.env.LOCALAPPDATA ?? ''}/Google/Chrome/Application/chrome.exe`,
-  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-  '/usr/bin/google-chrome',
-  '/usr/bin/chromium'
-]
 
 const SEL = {
   editor: 'rich-textarea .ql-editor, rich-textarea [contenteditable="true"]',
@@ -91,119 +81,14 @@ const SIGNED_OUT = /signed out|sign in to|melde dich an|abgemeldet/i
 
 const NUDGE = 'Generate the image now: one image, exactly as described above, using the attached reference as the layout.'
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
-const fail = (code, message, extra = {}) => Object.assign(new Error(message), { code, ...extra })
-
-const loadPlaywright = (root) => {
-  const req = createRequire(join(root, 'package.json'))
-  for (const name of ['@playwright/test', 'playwright', 'playwright-core']) {
-    try { return req(name) } catch { /* next */ }
-  }
-  throw fail('BROWSER', 'Playwright is not installed in this project — pnpm add -D playwright-core')
-}
-
-export class Gemini {
-  constructor({ root, profileDir, url, chrome, chromeArgs = [], log = () => {} }) {
-    this.root = root
-    this.profileDir = profileDir
-    this.url = url
-    this.origin = new URL(url).origin
-    this.chrome = chrome
-    this.chromeArgs = chromeArgs
-    this.log = log
-    this.browser = null
-  }
-
-  /** The DevTools port of a live Chrome on OUR profile, or null. */
-  async livePort() {
-    const f = join(this.profileDir, 'DevToolsActivePort')
-    if (!existsSync(f)) return null
-    const port = Number(readFileSync(f, 'utf-8').split(/\r?\n/)[0])
-    if (!port) return null
-    try {
-      const r = await fetch(`http://127.0.0.1:${port}/json/version`, { signal: AbortSignal.timeout(1500) })
-      return r.ok ? port : null
-    } catch {
-      return null
-    }
-  }
-
-  /** Is ANY Chrome running on this profile — with our port or without it? */
-  profileInUse() {
-    if (process.platform === 'win32') {
-      // Chrome holds `lockfile` open exclusively for as long as it runs.
-      const f = join(this.profileDir, 'lockfile')
-      if (!existsSync(f)) return false
-      try { closeSync(openSync(f, 'r+')); return false } catch (e) { return e.code === 'EBUSY' || e.code === 'EPERM' }
-    }
-    try {
-      // Elsewhere `SingletonLock` is a symlink to "<host>-<pid>".
-      process.kill(Number(readlinkSync(join(this.profileDir, 'SingletonLock')).split('-').pop()), 0)
-      return true
-    } catch {
-      return false
-    }
-  }
-
-  chromePath() {
-    const exe = this.chrome ?? CHROME_CANDIDATES.find((p) => existsSync(p))
-    if (!exe) throw fail('BROWSER', 'No Chrome found — set "gemini": { "chrome": "<path>" } in art-desk.config.json')
-    return exe
-  }
-
-  async launch() {
-    let port = await this.livePort()
-    if (port) return port
-    if (this.profileInUse()) {
-      throw fail('BROWSER', 'the sign-in window is still open — close it once you are signed in (the desk reopens that profile with its automation port), then start again')
-    }
-    const exe = this.chromePath()
-    mkdirSync(this.profileDir, { recursive: true })
-    rmSync(join(this.profileDir, 'DevToolsActivePort'), { force: true })
-    spawn(exe, [
-      `--user-data-dir=${this.profileDir}`,
-      '--remote-debugging-port=0',
-      '--no-first-run',
-      '--no-default-browser-check',
-      // A window in the background must keep its timers and painting, or a
-      // generation sits waiting on a throttled tab.
-      '--disable-background-timer-throttling',
-      '--disable-renderer-backgrounding',
-      '--disable-backgrounding-occluded-windows',
-      ...this.chromeArgs,
-      this.url
-    ], { detached: true, stdio: 'ignore' }).unref()
-    for (let i = 0; i < 80; i++) {
-      await sleep(250)
-      port = await this.livePort()
-      if (port) return port
-    }
-    throw fail('BROWSER', `Chrome started but opened no DevTools port. If a Chrome window on ${this.profileDir} was already open, close it and try again.`)
-  }
-
-  async connect() {
-    if (this.browser?.isConnected()) return
-    const port = await this.launch()
-    const { chromium } = loadPlaywright(this.root)
-    this.browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`)
-    this.browser.on('disconnected', () => { this.browser = null })
-    this.context = this.browser.contexts()[0] ?? await this.browser.newContext()
-  }
-
-  /** Let go of the window without closing it: attached only while painting. */
-  async detach() {
-    const b = this.browser
-    this.browser = null
-    // For a browser reached over CDP, close() disconnects; Chrome keeps running.
-    await b?.close().catch(() => {})
-  }
-
-  async page() {
-    await this.connect()
-    const pages = this.context.pages()
-    return pages.find((p) => p.url().startsWith(this.origin))
-      ?? pages.find((p) => /^(about:blank|chrome:\/\/new-tab-page)/.test(p.url()))
-      ?? this.context.newPage()
+export class Gemini extends DeskWindow {
+  constructor(opts) {
+    super({
+      ...opts,
+      name: 'Gemini',
+      configKey: 'gemini',
+      signInUrl: `https://accounts.google.com/ServiceLogin?continue=${encodeURIComponent(opts.url)}`
+    })
   }
 
   async signedIn(page) {
@@ -212,52 +97,6 @@ export class Gemini {
       if (document.querySelector(s.signIn)) return false
       return null
     }, SEL).catch(() => null)
-  }
-
-  /** The desk's window, to watch it work. Launches it; does NOT attach. */
-  async open() {
-    const running = !!(await this.livePort())
-    await this.launch()
-    return { running: true, launched: !running }
-  }
-
-  /** Close the desk's own window (never any other Chrome: it is found by our profile's port). */
-  async closeWindow() {
-    const port = await this.livePort()
-    if (!port) return false
-    await this.detach()
-    const { webSocketDebuggerUrl } = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json()
-    await new Promise((res) => {
-      const ws = new WebSocket(webSocketDebuggerUrl)
-      ws.addEventListener('open', () => ws.send(JSON.stringify({ id: 1, method: 'Browser.close' })))
-      ws.addEventListener('close', res)
-      ws.addEventListener('error', res)
-      setTimeout(res, 3000)
-    })
-    for (let i = 0; i < 40 && this.profileInUse(); i++) await sleep(250)
-    return true
-  }
-
-  /**
-   * The same profile, launched plain for a Google sign-in — see SIGNING IN
-   * at the top. Closes the desk's automation window first if it is up.
-   */
-  async signInWindow() {
-    if (await this.livePort()) await this.closeWindow()
-    else if (this.profileInUse()) return { opened: false, alreadyOpen: true }
-    mkdirSync(this.profileDir, { recursive: true })
-    spawn(this.chromePath(), [
-      `--user-data-dir=${this.profileDir}`,
-      '--no-first-run',
-      '--no-default-browser-check',
-      `https://accounts.google.com/ServiceLogin?continue=${encodeURIComponent(this.url)}`
-    ], { detached: true, stdio: 'ignore' }).unref()
-    return { opened: true }
-  }
-
-  async status() {
-    const port = await this.livePort()
-    return { running: !!port, signInWindow: !port && this.profileInUse(), attached: !!this.browser?.isConnected() }
   }
 
   /**
@@ -396,6 +235,8 @@ export class Gemini {
   async attach(page, refFile, tries = 3) {
     const failed = page.locator(SEL.attachment, { has: page.locator(SEL.attachmentError) })
     for (let t = 1; t <= tries; t++) {
+      // The owner may minimise the window mid-queue; a minimised one takes no upload.
+      await this.unminimise(page)
       await this.attachOnce(page, refFile)
       await sleep(600)
       if (!(await failed.count())) return
@@ -538,10 +379,14 @@ export class Gemini {
         }
       }, { s: SEL, before }).catch(() => ({ started: false }))
 
+      // An image this window already handed over is an OLD turn still on the page (2026-12-16: the scythe saved as a
+      // byte-for-byte copy of the wand painted before it, with no "painting" phase at all). Never take it twice.
+      this.seenSrcs ??= new Set()
+      if (s.images) s.images = s.images.filter((i) => !this.seenSrcs.has(i.src))
       if (s.images?.length) {
         imageAt ??= Date.now()
         // Done, or a loaded image and the turn quiet for a while.
-        if (s.done || Date.now() - imageAt > 30_000) return { image: s.images[0], text: s.text }
+        if (s.done || Date.now() - imageAt > 30_000) { this.seenSrcs.add(s.images[0].src); return { image: s.images[0], text: s.text } }
       } else if (s.done && !s.loading) {
         doneAt ??= Date.now()
         // The image can render a beat after the actions bar.
@@ -552,6 +397,7 @@ export class Gemini {
         }
       }
       onPhase(s.started ? `Gemini is painting — ${Math.round((Date.now() - t0) / 1000)} s` : 'waiting for Gemini to start', true)
+      await this.unminimise(page)
       await sleep(2000)
     }
     throw fail('TIMEOUT', `no image after ${Math.round(timeoutMs / 1000)} s`, { counted: true })

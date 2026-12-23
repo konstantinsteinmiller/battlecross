@@ -36,6 +36,8 @@ const MAP_PIECE_LIGHT = '#ffc83a'
 /** The skill book's view among the herbs (no map piece is ever called this). */
 const BOOK_VIEW = '#book'
 import { ORE_LOOK, isOre } from '../data/ores'
+import { KEY_DROP_T } from '../sim/camp'
+import { MINE_TIME } from '../sim/ores'
 import { cageOf } from '../data/cages'
 import { markStill, splitByTile } from './cull'
 import type { Slice } from '../engine/slicer'
@@ -218,6 +220,18 @@ interface OreView {
   glint: number
   /** Seconds of the pickaxe's knocks left (a little jolt and chips per swing). */
   knockT: number
+  /** A scene piece's swing (the first level's gnomes, #294): no shake, fewer chips, heard only near. */
+  soft: boolean
+}
+
+/** What the first level's gnomes leave (#294): a heap of nuggets, fallen where their overseer stood. */
+interface HeapView {
+  k: number
+  root: Group
+  x: number
+  z: number
+  glint: number
+  color: string
 }
 
 interface HerbView {
@@ -525,6 +539,7 @@ export class LevelProps {
   /** Herbs in the wild (#88): a sway, a glint now and then, a pop when picked. */
   private herbs: HerbView[] = []
   private ores: OreView[] = []
+  private heaps: HeapView[] = []
   /** Mist lying in patches (the Whisperwood, #120): each drifts and breathes. */
   private mists: Array<{ mesh: Mesh; spin: number; ph: number }> = []
   /** The ambush's trapdoor (the stretched tutorial level, `sim/ambush.ts`): two leaves over a pit; `t` runs from the moment it is sprung (-1: shut). */
@@ -1916,7 +1931,54 @@ export class LevelProps {
       vein.visible = !o.spent
       root.add(vein)
       this.root.add(root)
-      this.ores.push({ id: o.id, root, vein, x: o.x, z: o.z, glow: look.glint, glint: 0.4 + o.id * 0.9, knockT: -1 })
+      this.ores.push({ id: o.id, root, vein, x: o.x, z: o.z, glow: look.glint, glint: 0.4 + o.id * 0.9, knockT: -1, soft: false })
+    }
+    // The gnomes' heaps (#294): nuggets of the vein's own colours, nowhere until their overseer is down.
+    this.sim.gnomes?.heaps.forEach((h, k) => {
+      if (!isOre(h.kind)) return
+      const look = ORE_LOOK[h.kind]
+      const lumps: BufferGeometry[] = []
+      const at: Array<[number, number, number, number]> = [[-0.17, 0.11, 0.05, 0.15], [0.15, 0.1, -0.06, 0.14], [0.0, 0.12, 0.17, 0.13], [0.02, 0.27, 0.02, 0.12]]
+      at.slice(0, Math.max(2, Math.min(4, h.n + 1))).forEach(([x, y, z, r], q) => lumps.push(xform(paint(rock(1, 41 + q + k * 7, 7, 5), q % 2 ? look.glint : look.vein), [x, y, z], [q, q * 0.9, 0], [r, r * 0.85, r])))
+      const g = merge(lumps)
+      this.owned.push(g)
+      const root = new Group()
+      root.name = 'oreHeap'
+      const body = new Mesh(g, celVC())
+      const line = new Mesh(g, outlineMat())
+      line.renderOrder = -1
+      root.add(body, line)
+      root.visible = h.drop >= 0 && !h.taken
+      root.position.set(h.x, groundAt(h.x, h.z), h.z)
+      this.root.add(root)
+      this.heaps.push({ k, root, x: h.x, z: h.z, glint: 0.3 + k * 0.4, color: look.glint })
+    })
+  }
+
+  /** The first level's gnomes (#294): a vein they mined spent, a heap of their nuggets picked up, the overseer down. */
+  private onGnomes(e: Extract<SimEvent, { t: 'gnomes' }>): void {
+    if (e.id === 'spent') {
+      const v = this.ores.find(x => x.id === e.ore)
+      if (!v) return
+      v.knockT = -1
+      v.vein.visible = false
+      v.root.position.x = v.x
+      this.vfx.particles.riseRing(v.x, 0.4, v.z, '#a8a49c', 0.5, this.low ? 4 : 9)
+      return
+    }
+    if (e.id === 'ore' && e.kind && isOre(e.kind)) {
+      const col = ORE_LOOK[e.kind].vein
+      this.vfx.ring(e.x, e.z, 0.2, 1.5, col, 0.5)
+      this.vfx.orb(e.x, 0.4, e.z, this.heroX, 1.0, this.heroZ, 0.2, col, '#ffffff', 0.45, 1.5)
+      pushHud({ t: 'toast', key: 'toast.oreFound', params: { n: e.n ?? 1, ore: `ore.${e.kind}.name` }, icon: `ore:${e.kind}` })
+      sfx('uiEquip', this.pan(e.x))
+      return
+    }
+    if (e.id === 'free') {
+      // Free: a burst of gold over the pocket, and the heaps come down.
+      this.vfx.ring(e.x, e.z, 0.3, 3.2, '#ffd24a', 0.6)
+      this.vfx.particles.riseRing(e.x, 0.6, e.z, '#ffd24a', 1.2, this.low ? 8 : 20)
+      sfx('uiLearn', this.pan(e.x), 0.7)
     }
   }
 
@@ -1955,7 +2017,7 @@ export class LevelProps {
       return
     }
     if (!v) return
-    if (e.state === 'start') { v.knockT = 0; return }
+    if (e.state === 'start') { v.knockT = 0; v.soft = !!e.soft; return }
     v.knockT = -1
     v.vein.visible = false
     v.root.position.x = v.x
@@ -2045,6 +2107,7 @@ export class LevelProps {
       case 'mimic': this.onMimic(e); break
       case 'herb': this.onHerb(e); break
       case 'mine': this.onMine(e); break
+      case 'gnomes': this.onGnomes(e); break
       case 'cageKeyDrop': {
         // The boss lets the key fall: it arcs down from above, glints, and lands with a ring.
         const gate = !!e.gate
@@ -2435,15 +2498,45 @@ export class LevelProps {
       }
     }
 
+    // ── The gnomes' heaps (#294): they fall where the overseer stood, glint, and are gone when picked up ──
+    for (const hv of this.heaps) {
+      const st = this.sim.gnomes?.heaps[hv.k]
+      const on = !!st && st.drop >= 0 && !st.taken
+      hv.root.visible = on
+      if (!on || !st) continue
+      const fall = st.drop < KEY_DROP_T ? (1 - st.drop / KEY_DROP_T) ** 2 * 2.4 : 0
+      hv.root.position.y = groundAt(hv.x, hv.z) + fall
+      if (fall > 0) hv.root.rotation.y += dt * 6
+      hv.glint -= dt
+      const d = Math.hypot(hv.x - this.heroX, hv.z - this.heroZ)
+      if (!fall && hv.glint <= 0 && d < 16) {
+        hv.glint = d < 8 ? 0.4 : 1
+        this.vfx.particles.emit({ x: hv.x + (Math.random() - 0.5) * 0.3, y: groundAt(hv.x, hv.z) + 0.35, z: hv.z, vy: 0.5, color: hv.color, size: d < 8 ? 0.36 : 0.26, sizeEnd: 0.02, life: 0.7 })
+      }
+    }
+
     // ── Ore: a glint off the vein now and then; under the pickaxe, a knock and chips at each swing ──
     for (const v of this.ores) {
       if (!v.vein.visible) continue
       if (v.knockT >= 0) {
         const before = v.knockT
         v.knockT += dt
-        // The first two swings land at 0.62 s and 1.42 s (the third is the 'done').
-        for (const at of [0.62, 1.42]) {
+        // A scene piece's swing has no 'done': it ends with the swing.
+        if (v.soft && v.knockT > MINE_TIME) { v.knockT = -1; v.root.position.x = v.x; continue }
+        const near = Math.hypot(v.x - this.heroX, v.z - this.heroZ)
+        // The first two swings land at 0.62 s and 1.42 s (the third is the 'done'; a scene piece's third lands too).
+        for (const at of v.soft ? [0.62, 1.42, 2.22] : [0.62, 1.42]) {
           if (before < at && v.knockT >= at) {
+            if (v.soft) {
+              // Quiet, and only near: three of them knock all level long.
+              const vol = Math.max(0, Math.min(1, (18 - near) / 12)) * 0.5
+              if (vol > 0.02) sfx('hitBlunt', this.pan(v.x), vol)
+              if (near > 24) continue
+              for (let q = 0; q < (this.low ? 2 : 4); q++) {
+                this.vfx.particles.emit({ x: v.x + (Math.random() - 0.5) * 0.4, y: groundAt(v.x, v.z) + 0.6, z: v.z + (Math.random() - 0.5) * 0.4, vx: (Math.random() - 0.5) * 2.4, vy: 1.2 + Math.random() * 1.6, vz: (Math.random() - 0.5) * 2.4, color: q % 2 ? v.glow : '#8c8a86', size: 0.12, sizeEnd: 0.04, life: 0.45, gravity: 9 })
+              }
+              continue
+            }
             this.shake(0.08)
             sfx('hitBlunt', this.pan(v.x))
             for (let q = 0; q < (this.low ? 3 : 7); q++) {
@@ -2727,5 +2820,6 @@ export class LevelProps {
     this.doors.length = 0
     this.herbs.length = 0
     this.ores.length = 0
+    this.heaps.length = 0
   }
 }

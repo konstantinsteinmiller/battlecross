@@ -93,6 +93,8 @@ const PEOPLE_LOOKS_E = ['oakArmorer', 'ironArmor', 'ironOrderArmor', 'oakWeapons
 const PEOPLE_LOOKS_C = ['sunfordGambler', 'sunfordCups', 'fairPip', 'fairBess', 'fairHob', 'oakGambler', 'miner'] as const
 /** The people with a face in the talk window that had only the drawn bust: folk, guards, the survivor, the squire. */
 const PEOPLE_LOOKS_F = ['villagerF', 'farmer', 'childF', 'squire', 'townGuard', 'dwarfGuard', 'survivor', 'orderGuard', 'syndicate'] as const
+/** The Bandit Chief of the first level (his offer, his barks): the drawn bust until 2026-12-17. */
+const PEOPLE_LOOKS_G = ['banditChief'] as const
 /** Shipped townsfolk shown as the finish to match, never as a face to copy. */
 const PEOPLE_FINISH = ['public/images/portraits/elder.webp', 'public/images/portraits/healer.webp'] as const
 /** The hero, once per outfit family: `hero-tunic` … `hero-plate`. */
@@ -104,7 +106,7 @@ const HERO_F_LOOKS: readonly string[] = HERO_OUTFITS.map(o => heroPortraitId(o, 
 export const ART_CATALOGUE: Readonly<Record<ArtKind, readonly string[]>> = {
   items: [...ITEMS, ...SMITHED, ...MYTHICS, ...AFTER_ITEMS, ...INFERNALS].map(i => i.id),
   skills: CLASS_IDS.flatMap(c => [...skillsOf(c), ...endgameOf(c)].map(s => s.id)),
-  portraits: [...TOWN_LOOKS, ...TRAINER_LOOKS, ...MASTER_LOOKS_A, ...MASTER_LOOKS_B, ...SPEAKER_LOOKS, ...PEOPLE_LOOKS_A, ...PEOPLE_LOOKS_B, ...PEOPLE_LOOKS_C, ...PEOPLE_LOOKS_D, ...PEOPLE_LOOKS_E, ...PEOPLE_LOOKS_F, ...HERO_LOOKS, ...HERO_F_LOOKS],
+  portraits: [...TOWN_LOOKS, ...TRAINER_LOOKS, ...MASTER_LOOKS_A, ...MASTER_LOOKS_B, ...SPEAKER_LOOKS, ...PEOPLE_LOOKS_A, ...PEOPLE_LOOKS_B, ...PEOPLE_LOOKS_C, ...PEOPLE_LOOKS_D, ...PEOPLE_LOOKS_E, ...PEOPLE_LOOKS_F, ...PEOPLE_LOOKS_G, ...HERO_LOOKS, ...HERO_F_LOOKS],
   // ... and the border-inset ornaments of the cel interface (`ORNAMENTS`).
   ui: ['coin', 'cup', 'wanted', 'lesson-arrow', 'map', 'bg-trade', 'bg-inventory', 'bg-skills', 'bg-forge', 'bg-alchemy', 'bg-ore', ...ORNAMENTS.map(o => o.id), ...Object.keys(BAR_FRAME_REFS)],
   textures: ['ground'],
@@ -815,6 +817,7 @@ const PORTRAIT_BLURBS: Readonly<Record<string, string>> = {
   // The other teachers of the skill screen: disciples and masters.
   sfShadow: 'a rogue with a dark olive hood up, fair skin and dark olive leather with a pale green collar line',
   sfGeo: 'an old earth sage with a bald head, a long ash-white beard, tan-brown skin and a dusty olive-brown robe with a lime collar line',
+  banditChief: 'a burly bandit chief in a bone-white horned helmet with two short curved horns, tan weathered skin, a full dark-brown beard and a hard grin, a rust-red leather jerkin with dark iron shoulder plates and a dark red cape',
   chronicler: 'an old storyteller with a bald crown, long white hair at the sides and a long white beard, weathered fair skin, a warm brown robe with a gold collar line and a dark brown cape at the shoulders',
   scoutWren: 'a young scout with a moss-green hood up, auburn hair at the edges, fair skin, a green leather jerkin with a pale bandage collar line',
   sunkenPriest: 'an old priest with a sea-green hood up, long white hair and a white beard, pale grey-green skin and a deep teal robe with a gold collar line',
@@ -1443,6 +1446,7 @@ export const SETS: readonly ArtSet[] = [
   { ...portraitSet('sheet-portraits-people-4', 'Portraits: the chronicler', PEOPLE_LOOKS_D, 1, 1), styleRefs: PEOPLE_FINISH },
   { ...portraitSet('sheet-portraits-people-6', 'Portraits: folk, guards, the squire and the survivor', PEOPLE_LOOKS_F, 3, 3), styleRefs: PEOPLE_FINISH },
   { ...portraitSet('sheet-portraits-people-5', 'Portraits: the smiths, healers and shops of Oakhaven and Ironhold', PEOPLE_LOOKS_E, 4, 2), styleRefs: PEOPLE_FINISH },
+  { ...portraitSet('sheet-portraits-people-7', 'Portraits: the Bandit Chief', PEOPLE_LOOKS_G, 1, 1), styleRefs: PEOPLE_FINISH },
   {
     ...portraitSet('sheet-portraits-hero', 'Portraits: the hero, per outfit', HERO_LOOKS, 2, 2),
     // Four paintings of ONE face, shown as the same player all game: a face

@@ -57,13 +57,13 @@ import { getSong, songSeconds, stepSeconds, makeOut, playStep, SONG_IDS, PERCUSS
 import { songFor, shouldRotate, keepsPlaying, playMusic, playJingle, stopMusic, currentMusic, isMusicRunning, setCueClock, ROTATION_SIZE, ROTATE_AFTER_S } from '@/game/audio/music'
 import { trackForTheme, THEME_IDS } from '@/game/audio/themes'
 import { ZONES, TOWNS } from '@/game/data/zones'
-import { FILM_K, INTRO_ACTS as ALL_ACTS, INTRO_LENGTH as ALL_LENGTH, LABEL_AT as ALL_LABEL, PRE_S } from '@/game/intro/script'
+import { BEAT_K, INTRO_ACTS as ALL_ACTS, INTRO_LENGTH as ALL_LENGTH, LABEL_AT as ALL_LABEL, PRE_S } from '@/game/intro/script'
 
 /** The film's own beats, counted from the second the two heroes arrive, in the seconds they are written in (the film plays them at `FILM_K` of
  *  that and the cue as much faster, so the cue and the cameo are cut to this clock; the player's fight before it, #217, has its own). */
-const INTRO_ACTS = ALL_ACTS.filter(b => b.who !== 'dragon' && b.act !== 'counter' && b.act !== 'stomp').map(b => ({ ...b, at: (b.at - PRE_S) / FILM_K }))
-const INTRO_LENGTH = (ALL_LENGTH - PRE_S) / FILM_K
-const LABEL_AT = (ALL_LABEL - PRE_S) / FILM_K
+const INTRO_ACTS = ALL_ACTS.filter(b => b.who !== 'dragon' && b.act !== 'counter' && b.act !== 'stomp').map(b => ({ ...b, at: (b.at - PRE_S) / BEAT_K }))
+const INTRO_LENGTH = (ALL_LENGTH - PRE_S) / BEAT_K
+const LABEL_AT = (ALL_LABEL - PRE_S) / BEAT_K
 import { useMusic, setMusicTrack, setBossMusic, isBossMusic, startIntroMusic, stopIntroMusic } from '@/use/useSound'
 import useUser from '@/use/useUser'
 import { setPlatformAudioMuted } from '@/use/useGamePauseAudio'

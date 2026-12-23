@@ -73,18 +73,21 @@ describe('the bear in her den across the river', () => {
       const key = plan.packs[plan.packs.length - 2]!
       const way: number[] = []
       expect(findPath(sim.grid, key.x, key.z, bear.x, bear.z - 2, way), 'from the four with the key').toBeGreaterThan(0)
-      // The dead at the corridor's mouth: bodies only, out of every fight.
+      // The dead at the corridor's mouth and down it: bodies only, out of every fight; three of them in its first metres.
       const dead = sim.units.filter(u => u.corpse)
-      expect(dead.map(u => u.kind).sort()).toEqual(['goblin', 'goblin', 'wolf'])
+      expect(dead.map(u => u.kind).sort()).toEqual(['goblin', 'goblin', 'goblin', 'goblin', 'wolf', 'wolf', 'wolf'])
       for (const u of dead) {
         expect(u.team).toBe(0)
         expect(outOfReach(u)).toBe(true)
-        expect(Math.hypot(u.x - ALT_BEAR.way[0]![0] * CELL, u.z - ALT_BEAR.way[0]![1] * CELL), 'in the corridor\'s first metres').toBeLessThan(10)
       }
-      // Her golden chest, behind her (north), on her floor.
+      expect(dead.filter(u => Math.hypot(u.x - ALT_BEAR.way[0]![0] * CELL, u.z - ALT_BEAR.way[0]![1] * CELL) < 10).length, 'in the corridor\'s first metres').toBe(3)
+      // Her golden chest, on the river bank at her floor's south edge beside her (owner, 2026-12-17: at the den's north end it was
+      // taken without waking her; now it is seen across the river from the road), opened from the den's side.
       const chest = sim.chests.find(c => c.role === 'bear')!
       expect(chest.tier).toBe('gold')
-      expect(chest.z).toBeLessThan(bear.z - 2)
+      expect(chest.z).toBeGreaterThan(bear.z - 1)
+      expect(Math.floor(chest.z / CELL)).toBeGreaterThanOrEqual(ALT_BEAR.floor.j1 - 1)
+      expect(chest.sz).toBeLessThan(chest.z)
       expect(findPath(sim.grid, bear.x, bear.z - 2, chest.sx, chest.sz, way)).toBeGreaterThan(0)
       expect(chest.loot.some(d => d.kind === 'item' && d.item === BEAR_RING)).toBe(true)
     })
@@ -156,6 +159,64 @@ describe('the bear in her den across the river', () => {
     expect(bear.lie).toBe(1)
   })
 
+  it('the way down to her: the dead the whole length of it, rats gnawing at them, a flower, an ore rock in its niche, a skull signpost at its mouth', () => {
+    for (const seed of SEEDS) {
+      const { sim, plan } = firstLevel(seed)
+      const b = sim.bear!
+      const { bear } = bearOf(sim)
+      const key = plan.packs[plan.packs.length - 2]!
+      const way: number[] = []
+      const reach = (x: number, z: number, what: string): void => { expect(findPath(sim.grid, key.x, key.z, x, z, way), `${what} (seed ${seed})`).toBeGreaterThan(0) }
+      // Sparse, and down the whole corridor: no two of the dead past the mouth closer than 6 m, the last within 10 m of the den.
+      const along = ALT_BEAR.corpses.slice(3).map(c => c.j)
+      for (let k = 1; k < along.length; k++) expect((along[k]! - along[k - 1]!) * CELL).toBeGreaterThan(6)
+      expect((ALT_BEAR.den.j - ALT_BEAR.den.r - along[along.length - 1]!) * CELL).toBeLessThan(10)
+      for (const c of ALT_BEAR.corpses) reach(c.i * CELL, c.j * CELL, `the dead at ${c.i}, ${c.j}`)
+      // The three rats, each asleep beside the dead it gnaws: a wolf and goblins.
+      expect(b.rats?.length).toBe(3)
+      const bitten = ALT_BEAR.rats.map(r => ALT_BEAR.corpses[r.on]!.kind)
+      expect(new Set(bitten)).toEqual(new Set(['wolf', 'goblin']))
+      const rats = b.rats!.map(r => sim.get(r.id)!)
+      for (const [k, u] of rats.entries()) {
+        expect(u.kind).toBe('strayRat')
+        expect(u.awake).toBe(false)
+        const c = ALT_BEAR.corpses[ALT_BEAR.rats[k]!.on]!
+        expect(Math.hypot(u.x - c.i * CELL, u.z - c.j * CELL), 'at its corpse').toBeLessThan(1.1)
+      }
+      // The flower, the ore rock (its swinging spot reached) and the signpost, all on the way, and the way still open past them.
+      const herbPlan = plan.herbs?.find(q => Math.hypot(q.x - (ALT_BEAR.herb.i + 0.5) * CELL, q.z - (ALT_BEAR.herb.j + 0.5) * CELL) < 0.1)
+      expect(herbPlan, 'the flower').toBeTruthy()
+      reach(herbPlan!.x, herbPlan!.z, 'the flower')
+      const ore = plan.ores?.find(q => Math.hypot(q.x - (ALT_BEAR.ore.i + 0.5) * CELL, q.z - (ALT_BEAR.ore.j + 0.5) * CELL) < 0.1)
+      expect(ore, 'the ore rock').toBeTruthy()
+      expect(ore!.gnome).toBeFalsy()
+      reach(ore!.sx, ore!.sz, 'the ore rock\'s swinging spot')
+      const sign = plan.forks.find(f => f.branch === -1)
+      expect(sign?.boss, 'a skull on it').toBe(true)
+      expect(Math.hypot(sign!.x - (ALT_BEAR.sign.i + 0.5) * CELL, sign!.z - (ALT_BEAR.sign.j + 0.5) * CELL)).toBeLessThan(0.1)
+      reach(bear.x, bear.z - 2, 'her den, past them all')
+      // They gnaw while asleep: each bites at its dead, facing it, and none of it wakes her.
+      const bit = new Set<number>()
+      for (let i = 0; i < Math.round(4 / DT); i++) {
+        stepSim(sim, plan, DT)
+        sim.events.length = 0
+        for (const u of rats) if (u.anim === 'attack' && !u.awake) {
+          bit.add(u.id)
+          const c = b.rats!.find(r => r.id === u.id)!
+          const want = Math.atan2(c.cx - u.x, c.cz - u.z)
+          expect(Math.abs(Math.atan2(Math.sin(u.facing - want), Math.cos(u.facing - want))), 'facing its dead').toBeLessThan(0.2)
+        }
+      }
+      expect(bit.size).toBe(3)
+      expect(bear.awake).toBe(false)
+      // A hero walking up wakes the rat (a side pack of one, like the stray on the road west).
+      const r0 = rats[1]!
+      put(sim, r0.x, r0.z - 2.5)
+      steps(sim, plan, 0.5)
+      expect(r0.awake).toBe(true)
+    }
+  })
+
   it('the ring: uncommon, three Intelligence', () => {
     const r = ITEM_BY_ID[BEAR_RING]!
     expect(r.tier).toBe(2)
@@ -166,7 +227,7 @@ describe('the bear in her den across the river', () => {
 
 describe('the wolves\' den', () => {
   for (const seed of SEEDS) {
-    it(`seed ${seed}: the pack lies at the den's far end, out of a wolf's sight of the cart's archer; a silver chest east of it with a common piece`, () => {
+    it(`seed ${seed}: the pack lies at the den's far end, out of a wolf's sight of the cart's archer; no silver chest by it (owner, 2026-12-17)`, () => {
       const { sim } = firstLevel(seed)
       const archer = sim.units.find(u => u.alive && u.kind === CART_ARCHER.kind && Math.abs(u.x - sim.cart!.x) < 4)!
       expect(archer).toBeTruthy()
@@ -175,13 +236,26 @@ describe('the wolves\' den', () => {
       for (const w of wolves) {
         expect(Math.hypot(w.x - archer.x, w.z - archer.z), `${w.kind} from the archer`).toBeGreaterThan(ENEMY_BY_ID[w.kind]!.aggro + 1.5)
       }
-      const stash = sim.chests.find(c => c.role === 'stash')!
-      expect(stash.tier).toBe('iron')
-      const mx = wolves.reduce((a, w) => a + w.x, 0) / wolves.length
-      expect(stash.x, 'east of the pack').toBeGreaterThan(mx + 2)
-      const item = stash.loot.find(d => d.kind === 'item')
-      expect(item).toBeTruthy()
-      expect(ITEM_BY_ID[item!.item]!.tier).toBe(1)
+      expect(sim.chests.some(c => c.role === 'stash')).toBe(false)
+      expect(sim.chests.filter(c => c.role === 'den').map(c => c.tier)).toEqual(['gold'])
     })
   }
+})
+
+describe('the den bear drops no item of her own (owner, 2026-12-20: her golden chest is the reward)', () => {
+  it('killed on every seed with a sure drop roll, she leaves gold and no item', async () => {
+    const { kill } = await import('@/game/sim/combat')
+    expect(ENEMY_BY_ID.denBear!.noItem).toBe(true)
+    for (const seed of SEEDS) {
+      const { sim } = firstLevel(seed)
+      const bear = sim.units.find(u => u.kind === 'denBear')!
+      expect(bear).toBeTruthy()
+      sim.rng = () => 0
+      sim.events.length = 0
+      kill(sim, bear, sim.hero!.unit)
+      const loot = sim.events.filter(e => e.t === 'loot') as Array<{ item: string; gold: number }>
+      expect(loot.length).toBeGreaterThan(0)
+      expect(loot.every(l => !l.item)).toBe(true)
+    }
+  })
 })

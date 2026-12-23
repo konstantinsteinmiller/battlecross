@@ -400,6 +400,7 @@ export default {
     pressureUp: 'Viaj malamikoj fariĝas pli furiozaj {skulls}',
     pressureDown: 'Viaj malamikoj malstreĉiĝas {skulls}',
     item: 'Trovita: {item}',
+    oreFound: 'Trovita: {n} × {ore}',
     levelUp: 'Nivelo {level}! +3 atributaj poentoj',
     boss: 'Aperas: {boss}',
     wave: 'Ondo {n}',
@@ -810,6 +811,8 @@ export default {
     next: 'Sekva punkto:'
   },
   heroChoice: {
+    clickToStart: 'Alklaku por komenci',
+    tapToStart: 'Tuŝetu por komenci',
     title: 'Elektu vian heroon',
     boy: 'Ludi kiel la knabo',
     girl: 'Ludi kiel la knabino',
@@ -6521,7 +6524,8 @@ export default {
       rebelGnome: {
         down: { '1': 'Malsupren la reĝon!' },
         nomore: { '1': 'Neniu reĝo!' },
-        free: { '1': 'Por libereco!' }
+        free: { '1': 'Por libereco!' },
+        thanks: { '1': 'Dankon, ni estas liberaj!' }
       },
       goblinKing: {
         intro: {
@@ -7745,6 +7749,7 @@ export default {
     trainingDummy: 'Ekzerca Pupo',
     goblin: 'Koboldo',
     goblinOverseer: 'Goblina kontrolisto',
+    gnomeOverseer: 'Goblina kontrolisto',
     goblinSlinger: 'Kobolda Ŝtonĵetisto',
     goblinShaman: "Koboldo-ŝamano",
     grassShaman: "Koboldo-ŝamano",

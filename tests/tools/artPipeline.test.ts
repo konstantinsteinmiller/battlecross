@@ -158,7 +158,9 @@ describe('the manifest covers the game', () => {
     for (const o of HERO_OUTFITS) expect(targets.has(`images/portraits/hero-f-${o}.webp`), o).toBe(true)
     // voidLord never speaks.
     for (const id of ['hero', 'voidLord']) expect(targets.has(`images/portraits/${id}.webp`), id).toBe(false)
-    expect(ART_CATALOGUE.portraits).toHaveLength(94)
+    // The Bandit Chief of the first level (2026-12-17), on a sheet of his own.
+    expect(idsOf('sheet-portraits-people-7')).toEqual(['banditChief'])
+    expect(ART_CATALOGUE.portraits).toHaveLength(95)
   })
 
   it('the hero sheet is one character four times: the prompt says so before the style, and only the clothes change', () => {

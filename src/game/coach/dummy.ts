@@ -65,7 +65,10 @@ export const spawnDummy = (sim: Sim, plan: ZonePlan): Unit | null => {
   })
   const side = plan.start.z >= at.z ? 1 : -1
   const p0 = plan.packs[0]
-  const line = !!p0 && !p0.finale && (p0.z - at.z) * side > 0
+  // The pack stands before the dummy only when it is nearer the way in than the dummy is. (Judged by rows alone it was wrong once
+  // the first level's road turned west, 2026-12-17: the two goblins west along the bank, level with the dummy, made the dummy wait
+  // for them and the guide pointed west from the first step.)
+  const line = !!p0 && !p0.finale && Math.hypot(p0.x - plan.start.x, p0.z - plan.start.z) < Math.hypot(at.x - plan.start.x, at.z - plan.start.z)
   states.set(sim, { id: u.id, x: u.x, z: u.z, paid: false, beat: 'on', side, ...(line ? { line } : {}) })
   return u
 }

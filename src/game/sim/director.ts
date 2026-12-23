@@ -20,6 +20,7 @@ import { armShaman, shamanHolds, stepShaman } from './shaman'
 import { cartOf } from './corridor'
 import { boatOf } from './riverBoat'
 import { populateBear } from './bear'
+import { populateGnomes } from './gnomeMine'
 import { gorgeOf } from './gorge'
 import { populateHerbs } from './herbs'
 import { populateOres } from './ores'
@@ -144,7 +145,12 @@ export const populateZone = (sim: Sim, plan: ZonePlan, zone: ZoneId, owned: Iter
   sim.books = (plan.books ?? []).map(b => ({ ...b, taken: false, asked: false }))
   // The optional bear asleep in her den, and the dead at her corridor's mouth (after the side packs, which hold her).
   populateBear(sim, plan.bear)
+  populateGnomes(sim, plan.gnomes)
   sim.gorge = gorgeOf(plan.gorge, sim.sideGroups.find(q => q.gorge)?.id ?? -1)
+  // The two archers over the bridge are not twins (owner, 2026-12-17): the second wears a skull mask over fair hair.
+  const pair = sim.sideGroups.find(q => q.gorge)
+  const second = pair ? sim.get(pair.members[1] ?? -1) : undefined
+  if (second && second.kind === 'banditArcher') second.variant = 'skull'
   // The robbed caravan's guards on that road (#255): two dead, one dying by the first chest.
   populateFallen(sim, plan.fallen)
   sim.exitGate = armExitGate(plan.exitGate)

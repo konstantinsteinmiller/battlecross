@@ -400,6 +400,7 @@ export default {
     pressureUp: 'Düşmanların daha da azgınlaşıyor {skulls}',
     pressureDown: 'Düşmanların biraz yumuşuyor {skulls}',
     item: 'Bulundu: {item}',
+    oreFound: 'Bulundu: {n} × {ore}',
     levelUp: 'Seviye {level}! +3 nitelik puanı',
     boss: '{boss} ortaya çıktı',
     wave: 'Dalga {n}',
@@ -810,6 +811,8 @@ export default {
     next: 'Sıradaki puan:'
   },
   heroChoice: {
+    clickToStart: 'Başlamak için tıkla',
+    tapToStart: 'Başlamak için dokun',
     title: 'Kahramanını seç',
     boy: 'Erkek çocuk olarak oyna',
     girl: 'Kız çocuk olarak oyna',
@@ -6521,7 +6524,8 @@ export default {
       rebelGnome: {
         down: { '1': 'Kahrolsun kral!' },
         nomore: { '1': 'Kral istemiyoruz!' },
-        free: { '1': 'Özgürlük için!' }
+        free: { '1': 'Özgürlük için!' },
+        thanks: { '1': 'Teşekkürler, özgürüz!' }
       },
       goblinKing: {
         intro: {
@@ -7745,6 +7749,7 @@ export default {
     trainingDummy: 'Talim Mankeni',
     goblin: 'Goblin',
     goblinOverseer: 'Goblin Gözetmeni',
+    gnomeOverseer: 'Goblin Gözetmeni',
     goblinSlinger: 'Sapancı Goblin',
     goblinShaman: "Goblin Şaman",
     grassShaman: "Goblin Şaman",

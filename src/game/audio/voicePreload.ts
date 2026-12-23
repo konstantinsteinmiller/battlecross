@@ -34,6 +34,8 @@ const barkOwners = (node: string): string[] => {
   if (zone?.finale) owners.add(zone.finale.leader)
   // The opening level: the camp's teachers, the road's call, the gunslinger's shout.
   if (node === 'plains') for (const o of ['trainerAegis', 'trainerPyro', 'sbMasterBeastcaller', 'sbMasterIronmonk', 'sbMasterAether']) owners.add(o)
+  // …and the gnomes freed from their overseer across the river (#294).
+  if (node === 'plains') owners.add('rebelGnome')
   // The Hollows: the storming goblins and gnomes cry at the gate.
   if (node === 'hollows') { owners.add('rebelGoblin'); owners.add('rebelGnome') }
   return [...owners]

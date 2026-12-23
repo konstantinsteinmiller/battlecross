@@ -290,6 +290,9 @@ export const makeRigView = (u: Unit, heroLook?: Look): RigView => {
     if (e && u.team === 0) { spec = { ...specFor(e.rig, e.look ?? e.id, true), ghost: true }; scale = e.scale; color = SPIRIT_COLOR } else if (e && u.variant === 'turncoat') {
       // The caravan guard gone over to the raiders (#259): his guard's coat and Sunford's sun, a bandit's bandana and sword.
       spec = specFor('humanoid', 'caravanTurncoat', true); scale = e.scale; color = e.color
+    } else if (e && u.variant === 'skull' && LOOKS.banditArcherSkull) {
+      // The second archer over the first level's bridge: a skull mask over fair hair, so the pair are not twins.
+      spec = specFor('humanoid', 'banditArcherSkull', true); scale = e.scale; color = e.color
     } else if (e) { spec = specFor(e.rig, e.look ?? e.id, true); scale = e.scale; color = e.color } else if (m) { spec = specFor(m.rig, m.look, u.team !== 0); scale = m.scale; color = m.color } else spec = humanoid(LOOKS.bandit!)
   }
   const rig = cloneRig(template(spec.key, spec.build))

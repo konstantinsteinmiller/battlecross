@@ -22,6 +22,8 @@ export const LOOKS: Readonly<Record<string, Look>> = {
   goblinSlinger: L({ skin: '#9bd45a', top: '#7a4f2e', bottom: '#5d4128', head: 'bandana', hair: '#c9483a', ears: 'goblin', outfit: 'rags', held: 'sling' }),
   bandit: L({ skin: '#e2b08a', top: '#8c4a3a', bottom: '#4a3b34', head: 'bandana', hair: '#c9483a', outfit: 'leather', held: 'sword', trim: '#3b2f2a' }),
   banditArcher: L({ skin: '#d9a47e', top: '#5f7a4a', bottom: '#4a3b34', head: 'hood', hair: '#4f6a3a', outfit: 'leather', held: 'bow', trim: '#3b2f2a' }),
+  // The second archer over the first level's bridge (owner, 2026-12-17): a skull mask and fair hair instead of the green hood.
+  banditArcherSkull: L({ skin: '#d9a47e', top: '#5f7a4a', bottom: '#4a3b34', head: 'skullmask', hair: '#f0d070', style: 'short', outfit: 'leather', held: 'bow', trim: '#3b2f2a' }),
   // The whistle's gnomes (#136): a red pointed cap, a white beard, a small blade.
   gnome: L({ skin: '#e8b890', top: '#4f8a4a', bottom: '#6b4a2c', head: 'wizard', hair: '#d8483a', outfit: 'tunic', held: 'dagger', beard: '#f0ece4', trim: '#c9a24a', metal: '#b9c4d6' }),
   // A digger of the Hollows' chain gang (#205): a soot-brown tunic, a miner's pointed cap, a small pick.
@@ -91,58 +93,59 @@ export const LOOKS: Readonly<Record<string, Look>> = {
 
   // ── Townsfolk ──
   smith: L({ skin: '#d9a47e', top: '#8a5a44', bottom: '#4a3b34', head: 'bald', outfit: 'apron', held: 'hammer', trim: '#5a4a44', beard: '#5a3b24', bulk: 1.1, metal: '#8a8fa0' }),
-  peddler: L({ skin: '#e2b08a', top: '#5f8f6a', bottom: '#6a5a44', head: 'cap', hair: '#a85a3a', outfit: 'tunic', held: 'none', off: 'tome' }),
-  elder: L({ skin: '#e8c4a4', top: '#7a6a9a', bottom: '#5a4a7a', head: 'long', hair: '#e8e8f0', outfit: 'robe', held: 'staff', beard: '#e8e8f0', glow: '#ffe9a8' }),
-  healer: L({ skin: '#f0c8a8', top: '#f4f0e8', bottom: '#c8c0b0', head: 'bun', hair: '#c9783a', outfit: 'robe', held: 'none', off: 'orb', trim: '#67e08a', glow: '#8dff9a' }),
+  peddler: L({ fem: true, skin: '#e2b08a', top: '#5f8f6a', bottom: '#6a5a44', head: 'cap', hair: '#a85a3a', outfit: 'tunic', held: 'none', off: 'tome' }),
+  elder: L({ fem: true, skin: '#e8c4a4', top: '#7a6a9a', bottom: '#5a4a7a', head: 'long', hair: '#e8e8f0', outfit: 'robe', held: 'staff', glow: '#ffe9a8' }),
+  healer: L({ fem: true, skin: '#f0c8a8', top: '#f4f0e8', bottom: '#c8c0b0', head: 'bun', hair: '#c9783a', outfit: 'robe', held: 'none', off: 'orb', trim: '#67e08a', glow: '#8dff9a' }),
   goblinTrader: L({ skin: GOBLIN, top: '#c9a24a', bottom: '#6b4a2c', head: 'cap', hair: '#8a2a8a', ears: 'goblin', outfit: 'tunic', held: 'none', off: 'tome' }),
   fence: L({ skin: '#c9906e', top: '#2f2a44', bottom: '#201c30', head: 'hood', hair: '#2f2a44', outfit: 'robe', held: 'none', off: 'orb', trim: '#9c7bff', glow: '#b48cff' }),
   dwarf: L({ skin: '#e2a888', top: '#6a4a34', bottom: '#4a3424', head: 'helm', hair: '#8a8fa0', outfit: 'apron', held: 'hammer', beard: '#c9783a', bulk: 1.18, trim: '#c9a24a', metal: '#b9c4d6' }),
   tinker: L({ skin: '#e2b08a', top: '#4a7a8a', bottom: '#3a4a54', head: 'goggles', hair: '#e8c44a', outfit: 'apron', held: 'gun', trim: '#4ff0c8', glow: '#4ff0c8' }),
   // The folk of the towns (no part in the story: `data/zones.ts` TownDef.folk).
   villager: L({ skin: '#e8b890', top: '#c97a3a', bottom: '#5a4a3a', head: 'short', hair: '#7a4a2a', outfit: 'tunic', trim: '#5a3a24' }),
-  villagerF: L({ skin: '#f0c8a8', top: '#d86a7a', bottom: '#f4ead2', head: 'bun', hair: '#b8642a', outfit: 'robe', trim: '#f4ead2' }),
+  villagerF: L({ fem: true, skin: '#f0c8a8', top: '#d86a7a', bottom: '#f4ead2', head: 'bun', hair: '#b8642a', outfit: 'robe', trim: '#f4ead2' }),
   farmer: L({ skin: '#d9a47e', top: '#7aa84a', bottom: '#6a5a3a', head: 'cap', hair: '#c8a050', outfit: 'apron', trim: '#a8884a' }),
   child: L({ skin: '#f2c8a0', top: '#4f8fd6', bottom: '#4a4458', head: 'spiky', hair: '#e8b84a', outfit: 'tunic', trim: '#ffd84a' }),
-  childF: L({ skin: '#e8b890', top: '#ffb04a', bottom: '#8a5ab0', head: 'long', hair: '#5a3424', outfit: 'robe', trim: '#ff8ab0' }),
+  childF: L({ fem: true, skin: '#e8b890', top: '#ffb04a', bottom: '#8a5ab0', head: 'long', hair: '#5a3424', outfit: 'robe', trim: '#ff8ab0' }),
   squire: L({ skin: '#f0c8a8', top: '#8a9ab8', bottom: '#4a4458', head: 'leathercap', hair: '#a85a3a', style: 'short', headCol: '#8a5f3a', outfit: 'leather', held: 'sword', trim: '#3f5fd6' }),
   townGuard: L({ skin: '#e2b08a', top: '#3f5fd6', bottom: '#2f3a5a', head: 'helm', hair: '#c9d3e4', outfit: 'plate', held: 'sword', off: 'shield', trim: '#c9d3e4', metal: '#d8dde8' }),
-  merchantF: L({ skin: '#c9906e', top: '#3f9a8a', bottom: '#f2e0b0', head: 'bun', hair: '#2a2028', outfit: 'robe', trim: '#ffd24a', off: 'tome' }),
+  merchantF: L({ fem: true, skin: '#c9906e', top: '#3f9a8a', bottom: '#f2e0b0', head: 'bun', hair: '#2a2028', outfit: 'robe', trim: '#ffd24a', off: 'tome' }),
   survivor: L({ skin: '#d9a47e', top: '#7a6a5a', bottom: '#4a4038', head: 'bandana', hair: '#6a5a4a', outfit: 'rags', trim: '#5a4a3a' }),
   miner: L({ skin: '#e2a888', top: '#5a6a7a', bottom: '#3a3430', head: 'helm', hair: '#d8a050', headCol: '#c9a24a', outfit: 'apron', beard: '#a85a2a', bulk: 1.15, trim: '#8a6a4a' }),
   dwarfGuard: L({ skin: '#e2a888', top: '#6a4a34', bottom: '#3a3430', head: 'helm', hair: '#8a8fa0', outfit: 'plate', held: 'axe', off: 'shield', beard: '#5a3424', bulk: 1.18, trim: '#c9a24a', metal: '#b9c4d6' }),
 
   // ── Trainers (one per class, dressed as its archetype) ──
   trainerAegis: L({ skin: '#e8b890', top: '#c9d3e4', bottom: '#5a6a88', head: 'helm', hair: '#c9d3e4', outfit: 'plate', held: 'sword', off: 'shield', pauldrons: true, trim: '#ffd84a', cape: '#3f5fd6', metal: '#eef2fa' }),
-  trainerShadow: L({ skin: '#d9a47e', top: '#2a2438', bottom: '#1c1828', head: 'hood', hair: '#2a2438', outfit: 'leather', held: 'dagger', off: 'dagger', trim: '#9c7bff', cape: '#2a2438' }),
-  trainerPyro: L({ skin: '#f0c8a8', top: '#c9482a', bottom: '#8a2a1c', head: 'hood', hair: '#c9482a', outfit: 'robe', held: 'staff', trim: '#ffd84a', glow: '#ff9a2a' }),
+  trainerShadow: L({ fem: true, skin: '#d9a47e', top: '#2a2438', bottom: '#1c1828', head: 'hood', hair: '#2a2438', outfit: 'leather', held: 'dagger', off: 'dagger', trim: '#9c7bff', cape: '#2a2438' }),
+  trainerPyro: L({ fem: true, skin: '#f0c8a8', top: '#c9482a', bottom: '#8a2a1c', head: 'hood', hair: '#c9482a', outfit: 'robe', held: 'staff', trim: '#ffd84a', glow: '#ff9a2a' }),
   trainerSovereign: L({ skin: '#f0c8a8', top: '#7a3fa0', bottom: '#4a2a6a', head: 'crown', hair: '#c9a24a', outfit: 'robe', held: 'none', trim: '#ffd84a', cape: '#c9483a' }),
   trainerChrono: L({ skin: '#cfe0ff', top: '#3f6fd6', bottom: '#2a4a9a', head: 'bun', hair: '#5f9fff', outfit: 'robe', held: 'wand', off: 'orb', trim: '#bfe6ff', glow: '#7fd8ff' }),
   trainerBlood: L({ skin: '#f0d0c0', top: '#f0ece4', bottom: '#8a2a3a', head: 'long', hair: '#c8283a', outfit: 'robe', held: 'flask', off: 'syringe', trim: '#c8283a', glow: '#ff4a6a', ears: 'pointy' }),
   trainerAether: L({ skin: '#e2b08a', top: '#3a5a8a', bottom: '#4a4a54', head: 'goggles', hair: '#f0d04a', outfit: 'leather', held: 'gun', trim: '#4ff0c8', glow: '#4ff0c8' }),
   // Sunford's two newer teachers (#106).
-  sfShadow: L({ skin: '#e8b894', top: '#3a4030', bottom: '#2a2a22', head: 'hood', hair: '#7a3a24', outfit: 'leather', held: 'dagger', off: 'dagger', trim: '#8ab07a', cape: '#3a4030' }),
+  // Nettle Quickhand, the Shadowblades' teacher: a dark hood (owner, 2026-12-20; the hood took her red-brown hair's colour before).
+  sfShadow: L({ fem: true, skin: '#e8b894', top: '#3a4030', bottom: '#2a2a22', head: 'hood', headCol: '#26282a', hair: '#7a3a24', outfit: 'leather', held: 'dagger', off: 'dagger', trim: '#8ab07a', cape: '#3a4030' }),
   sfGeo: L({ skin: '#c89a70', top: '#7a6a44', bottom: '#4a4030', head: 'bald', hair: '#d8d0c0', outfit: 'robe', held: 'staff', trim: '#a8b86a', beard: '#d8d0c0', metal: '#7a6a5a', glow: '#c8b87a' }),
   trainerGeo: L({ skin: '#b8845a', top: '#8a6a3a', bottom: '#5a4424', head: 'hood', hair: '#8a6a3a', outfit: 'robe', held: 'none', trim: '#c79a5a' }),
 
   // ── Silverbridge (river blue and bridge silver are the town's colours) ──
   // The mayor: river-blue robe, silver trim, a ledger under her arm.
-  mayorBrenna: L({ skin: '#e8b890', top: '#2f6f9a', bottom: '#2a3a54', head: 'bun', hair: '#7a3a24', outfit: 'robe', held: 'none', off: 'tome', trim: '#d8dde8', cape: '#1f4a6a' }),
+  mayorBrenna: L({ fem: true, skin: '#e8b890', top: '#2f6f9a', bottom: '#2a3a54', head: 'bun', hair: '#7a3a24', outfit: 'robe', held: 'none', off: 'tome', trim: '#d8dde8', cape: '#1f4a6a' }),
   // The healer: a monk's pale robe, a fringe of brown hair, a calm green orb.
   // The alchemist: a moss-green apron over a lilac dress, a bun of red hair stuck with herbs, a bubbling flask.
   // The gamblers (#91, #92): a showwoman in purple and gold; a scruffy dice man in a
   // patched waistcoat; a sleek dealer in midnight blue with a jewelled cap.
   // ── The new Silverbridge masters (#86, #95), each dressed as its class ──
   // Windrunner: a green leather ranger, lime trim, a hood with a copper fringe peeking out, a pale ash bow with a lime glow.
-  sbMasterWindrunner: L({ skin: '#e2b08a', top: '#5f8a3a', bottom: '#4a3b2a', head: 'hood', headCol: '#4f7a2a', hair: '#c9783a', style: 'ponytail', outfit: 'leather', held: 'bow', trim: '#c4f05a', cape: '#3f6a2a', metal: '#e0d0a8', glow: '#c4f05a', boots: 'leather' }),
+  sbMasterWindrunner: L({ fem: true, skin: '#e2b08a', top: '#5f8a3a', bottom: '#4a3b2a', head: 'hood', headCol: '#4f7a2a', hair: '#c9783a', style: 'ponytail', outfit: 'leather', held: 'bow', trim: '#c4f05a', cape: '#3f6a2a', metal: '#e0d0a8', glow: '#c4f05a', boots: 'leather' }),
   // Frostwarden: ice-blue plate, a white fur mantle, a frosted helm, a white beard and a crystal sword.
   sbMasterFrostwarden: L({ skin: '#e8c4a4', top: '#bfe0f8', bottom: '#4a6a8a', head: 'helm', headCol: '#d8eeff', hair: '#eef4fa', style: 'short', outfit: 'plate', held: 'sword', pauldrons: true, trim: '#a8d8ff', cape: '#f4f8ff', beard: '#eef4fa', metal: '#bfe6ff', glow: '#a8d8ff', bulk: 1.08 }),
   // Lightbringer: a white robe with dawn-rose trim and skirt, a golden bun, a staff and a softly glowing orb.
-  sbMasterLightbringer: L({ skin: '#f0c8a8', top: '#fbf4f0', bottom: '#ffa8c8', head: 'bun', hair: '#e8c46a', outfit: 'robe', held: 'staff', off: 'orb', trim: '#ffa8c8', metal: '#e0b84a', glow: '#fff2a8' }),
+  sbMasterLightbringer: L({ fem: true, skin: '#f0c8a8', top: '#fbf4f0', bottom: '#ffa8c8', head: 'bun', hair: '#e8c46a', outfit: 'robe', held: 'staff', off: 'orb', trim: '#ffa8c8', metal: '#e0b84a', glow: '#fff2a8' }),
   // ── Freed from the cages (#100) ──
   // The trader of the wagon chase at the Whispering Woods (#260): a travelling merchant in a red waistcoat and a wide hat, a grey beard.
   woodsTrader: L({ skin: '#e8bc98', top: '#a8432e', bottom: '#4a3a2c', head: 'hat', headCol: '#5a4030', hair: '#8a8a8a', style: 'short', outfit: 'tunic', held: 'none', trim: '#e8c060', beard: '#9a9a9a', bulk: 1.08 }),
   freedPeddler: L({ skin: '#e8c0a0', top: '#c87a3a', bottom: '#5a4a3a', head: 'hat', headCol: '#7a5a3a', hair: '#9a9a9a', style: 'short', outfit: 'apron', held: 'none', trim: '#f0d080', beard: '#9a9a9a', bulk: 1.1 }),
-  freedHerbalist: L({ skin: '#d8a880', top: '#4a9a6a', bottom: '#5a4a32', head: 'long', hair: '#7a4a2a', outfit: 'robe', held: 'flask', trim: '#c8e8a0' }),
+  freedHerbalist: L({ fem: true, skin: '#d8a880', top: '#4a9a6a', bottom: '#5a4a32', head: 'long', hair: '#7a4a2a', outfit: 'robe', held: 'flask', trim: '#c8e8a0' }),
   freedFarmers: L({ skin: '#d8a078', top: '#a88a3a', bottom: '#4a5a6a', head: 'cap', headCol: '#8a6a3a', hair: '#5a3a22', style: 'short', outfit: 'tunic', held: 'none', trim: '#e8d8a0', beard: '#5a3a22' }),
   windDisciple: L({ skin: '#e8b88e', top: '#5ac8e0', bottom: '#3a4a3a', head: 'short', hair: '#3a2a1a', outfit: 'leather', held: 'bow', trim: '#d8f8a0', cape: '#4a8a3a', metal: '#e0d0a8', glow: '#c4f05a', boots: 'leather' }),
   frostDisciple: L({ skin: '#e0c0a8', top: '#8ab8ff', bottom: '#3a4a6a', head: 'short', hair: '#c8b890', style: 'short', outfit: 'plate', held: 'sword', trim: '#d8eeff', cape: '#c8e0f8', beard: '#c8b890', metal: '#bfe6ff', glow: '#a8d8ff' }),
@@ -158,16 +161,16 @@ export const LOOKS: Readonly<Record<string, Look>> = {
   caravanTurncoat: L({ skin: '#dca684', top: '#3f5a86', bottom: '#5a4632', head: 'bandana', hair: '#c9483a', style: 'short', outfit: 'leather', held: 'sword', trim: '#c9a86a', beard: '#4a3020', gloves: 'leather', boots: 'leather', emblem: '#f0c040', metal: '#b9c4d6' }),
   // Scout Wren (the afterplay): a wounded ranger in a moss-green hood, a bandage on one arm.
   chronicler: L({ skin: '#e2b08a', top: '#6a3a2a', bottom: '#4a2a22', head: 'bald', hair: '#e8e4dc', beard: '#e8e4dc', outfit: 'robe', held: 'staff', trim: '#d4a64a', cape: '#4a2a22' }),
-  scoutWren: L({ skin: '#e2b08a', top: '#4a6a3a', bottom: '#3a3430', head: 'hood', hair: '#8a4a2a', headCol: '#3f5a32', outfit: 'leather', held: 'bow', trim: '#e8e0d0', cape: '#3f5a32', boots: 'leather' }),
+  scoutWren: L({ fem: true, skin: '#e2b08a', top: '#4a6a3a', bottom: '#3a3430', head: 'hood', hair: '#8a4a2a', headCol: '#3f5a32', outfit: 'leather', held: 'bow', trim: '#e8e0d0', cape: '#3f5a32', boots: 'leather' }),
   // The Sunken Priest (afterplay B7, if the Oracle was slain): a drowned temple's keeper in a sea-green hood.
   sunkenPriest: L({ skin: '#b8c8b0', top: '#2f6a6a', bottom: '#1f3a44', head: 'hood', headCol: '#24504e', hair: '#d8dce0', style: 'long', outfit: 'robe', held: 'staff', trim: '#e8c060', beard: '#d8dce0', metal: '#c9a24a', glow: '#7fe8d0' }),
-  lightDisciple: L({ skin: '#c89070', top: '#fbf0e0', bottom: '#f0d060', head: 'bun', hair: '#2a1a12', outfit: 'robe', held: 'staff', trim: '#f0d060', metal: '#e0b84a', glow: '#fff2a8' }),
+  lightDisciple: L({ fem: true, skin: '#c89070', top: '#fbf0e0', bottom: '#f0d060', head: 'bun', hair: '#2a1a12', outfit: 'robe', held: 'staff', trim: '#f0d060', metal: '#e0b84a', glow: '#fff2a8' }),
   // Beastcaller: a moss-green hunting coat, a grey fur hood over long grey hair, a beard and a walking staff.
   sbMasterBeastcaller: L({ skin: '#d9a47e', top: '#4a6a34', bottom: '#5a4430', head: 'hood', headCol: '#8a8278', hair: '#c8c4bc', style: 'long', outfit: 'leather', held: 'staff', trim: '#4fb85a', cape: '#5a4a34', beard: '#c8c4bc', metal: '#7a5a34', glow: '#4fb85a', boots: 'leather' }),
   // Elementalist: a prism-orchid robe, a fiery orange ponytail, a staff and an orb that glows magenta.
-  sbMasterElementalist: L({ skin: '#f2c8a0', top: '#b04ac8', bottom: '#4a2a6a', head: 'ponytail', hair: '#ff8a3a', ribbon: '#5fd8ff', outfit: 'robe', held: 'staff', off: 'orb', trim: '#e86bff', metal: '#c9a24a', glow: '#e86bff' }),
+  sbMasterElementalist: L({ fem: true, skin: '#f2c8a0', top: '#b04ac8', bottom: '#4a2a6a', head: 'ponytail', hair: '#ff8a3a', ribbon: '#5fd8ff', outfit: 'robe', held: 'staff', off: 'orb', trim: '#e86bff', metal: '#c9a24a', glow: '#e86bff' }),
   // Soul Warden: a periwinkle robe under a dusk-blue hood, long silver hair, a staff and a lantern-bright orb.
-  sbMasterSoulwarden: L({ skin: '#e8c4a4', top: '#6f86e0', bottom: '#2f3a6a', head: 'hood', headCol: '#3f4a8a', hair: '#d8dce8', style: 'long', outfit: 'robe', held: 'staff', off: 'orb', trim: '#7f9cff', metal: '#8a7a6a', glow: '#a8c0ff' }),
+  sbMasterSoulwarden: L({ fem: true, skin: '#e8c4a4', top: '#6f86e0', bottom: '#2f3a6a', head: 'hood', headCol: '#3f4a8a', hair: '#d8dce8', style: 'long', outfit: 'robe', held: 'staff', off: 'orb', trim: '#7f9cff', metal: '#8a7a6a', glow: '#a8c0ff' }),
   // Iron Monk: a jade tunic with a dark sash, grey trousers, bald with a long white beard, bare hands.
   sbMasterIronmonk: L({ skin: '#d9a47e', top: '#3fa86a', bottom: '#5a6a6a', head: 'bald', hair: '#e8e8e0', outfit: 'tunic', held: 'none', off: 'none', trim: '#2f5a44', beard: '#e8e8e0', gloves: 'none', boots: 'none' }),
   // Bard: a stage-pink doublet with gold trim, a feathered plum hat over copper hair, a sky-blue cape, a songbook (no lute on the rig).
@@ -175,47 +178,47 @@ export const LOOKS: Readonly<Record<string, Look>> = {
   // The secret traders (#86): a stooped old collector in a dusty plum coat with
   // a monocle-bright orb; a river fence in a teal hood, a dagger at her belt.
   sbCollector: L({ skin: '#e8c4a4', top: '#5a2a4a', bottom: '#3a2a2a', head: 'bald', outfit: 'robe', held: 'none', off: 'orb', trim: '#c9a24a', beard: '#d8d8d0', glow: '#ffe07a' }),
-  sbFence: L({ skin: '#d9a47e', top: '#1f5a5a', bottom: '#2a2a30', head: 'hood', hair: '#1f5a5a', outfit: 'leather', held: 'dagger', trim: '#c9a24a', cape: '#16303a' }),
-  sbGambler: L({ skin: '#e8b890', top: '#7a2a8a', bottom: '#2a1c3a', head: 'hat', hair: '#1c1418', outfit: 'robe', held: 'none', off: 'orb', trim: '#ffd24a', cape: '#3a1c4a', glow: '#ffd24a' }),
+  sbFence: L({ fem: true, skin: '#d9a47e', top: '#1f5a5a', bottom: '#2a2a30', head: 'hood', hair: '#1f5a5a', outfit: 'leather', held: 'dagger', trim: '#c9a24a', cape: '#16303a' }),
+  sbGambler: L({ fem: true, skin: '#e8b890', top: '#7a2a8a', bottom: '#2a1c3a', head: 'hat', hair: '#1c1418', outfit: 'robe', held: 'none', off: 'orb', trim: '#ffd24a', cape: '#3a1c4a', glow: '#ffd24a' }),
   sunfordGambler: L({ skin: '#d9a47e', top: '#8a5f3a', bottom: '#4a3a2a', head: 'bandana', hair: '#5a3a24', outfit: 'tunic', held: 'none', off: 'tome', trim: '#e0a84a', beard: '#5a3a24' }),
   // The cup stand (#136): a quick-fingered girl in a yellow hood and a green apron, a bright orb for the gem.
-  sunfordCups: L({ skin: '#e8b890', top: '#4a9a5a', bottom: '#3a3a52', head: 'hood', headCol: '#e8c23a', hair: '#c9783a', style: 'ponytail', outfit: 'apron', held: 'none', off: 'orb', trim: '#f0d060', glow: '#ff6a8a' }),
+  sunfordCups: L({ fem: true, skin: '#e8b890', top: '#4a9a5a', bottom: '#3a3a52', head: 'hood', headCol: '#e8c23a', hair: '#c9783a', style: 'ponytail', outfit: 'apron', held: 'none', off: 'orb', trim: '#f0d060', glow: '#ff6a8a' }),
   // The fort's fair barkers (afterplay §9): Pip in a striped red barker's coat with a mallet; Old Bess in a shawl, grey bun, a ring-bright orb; Hob the apprentice, huge, in a leather apron with a hammer.
   fairPip: L({ skin: '#e8b890', top: '#c8383a', bottom: '#2a2a3a', head: 'hat', headCol: '#f0d060', hair: '#5a3a24', style: 'short', outfit: 'tunic', held: 'hammer', trim: '#f4f0e0', metal: '#8a6a4a' }),
-  fairBess: L({ skin: '#e0b090', top: '#5a7a4a', bottom: '#5a3a4a', head: 'bun', hair: '#c8c4bc', outfit: 'robe', held: 'none', off: 'orb', trim: '#e8c060', glow: '#ffd24a' }),
+  fairBess: L({ fem: true, skin: '#e0b090', top: '#5a7a4a', bottom: '#5a3a4a', head: 'bun', hair: '#c8c4bc', outfit: 'robe', held: 'none', off: 'orb', trim: '#e8c060', glow: '#ffd24a' }),
   // The Mysterious Wanderer (afterplay §10): a deep grey hood over a road-worn cloak, a staff with a pale rift-light at its tip.
   mysteriousWanderer: L({ skin: '#c8a888', top: '#3a3a48', bottom: '#2a2a32', head: 'hood', headCol: '#2a2a36', outfit: 'robe', held: 'staff', trim: '#8a7ab8', glow: '#c8b8ff', cape: '#24242e' }),
   fairHob: L({ skin: '#c89070', top: '#6a4a34', bottom: '#3a3430', head: 'bald', outfit: 'apron', held: 'hammer', trim: '#c9a24a', beard: '#3a2a1a', metal: '#b9c4d6', bulk: 1.25 }),
   oakGambler: L({ skin: '#f0c8a8', top: '#1f2a5a', bottom: '#141a3a', head: 'leathercap', hair: '#c9a24a', headCol: '#2a1f4a', outfit: 'leather', held: 'none', off: 'orb', trim: '#c9a24a', glow: '#8fd8ff' }),
-  sbAlchemist: L({ skin: '#f2c8a0', top: '#8a6ab8', bottom: '#4a6a3a', head: 'bun', hair: '#d8583a', outfit: 'apron', held: 'flask', off: 'tome', trim: '#9ef06a', glow: '#9ef06a' }),
+  sbAlchemist: L({ fem: true, skin: '#f2c8a0', top: '#8a6ab8', bottom: '#4a6a3a', head: 'bun', hair: '#d8583a', outfit: 'apron', held: 'flask', off: 'tome', trim: '#9ef06a', glow: '#9ef06a' }),
   sbHealer: L({ skin: '#e2b08a', top: '#e8eef4', bottom: '#9fb4c8', head: 'bald', outfit: 'robe', held: 'none', off: 'orb', trim: '#4f9fd6', beard: '#7a5a3a', glow: '#8dff9a' }),
   // The armourer: a sturdy mountain woman in a leather apron, red hair tied up, a hammer.
-  sbArmorer: L({ skin: '#e2a888', top: '#7a3a2a', bottom: '#4a3424', head: 'bun', hair: '#c9483a', outfit: 'apron', held: 'hammer', trim: '#c9a24a', bulk: 1.15, metal: '#b9c4d6' }),
+  sbArmorer: L({ fem: true, skin: '#e2a888', top: '#7a3a2a', bottom: '#4a3424', head: 'bun', hair: '#c9483a', outfit: 'apron', held: 'hammer', trim: '#c9a24a', bulk: 1.15, metal: '#b9c4d6' }),
   // The weaponsmith: a dandy in burgundy and gold, a short cape, a gleaming sword.
   // Each shop, healer and smith of the towns has a face of their own (portrait pass): the ones that shared a look with another.
   oakArmorer: L({ skin: '#d9a47e', top: '#6a5a44', bottom: '#4a3b34', head: 'short', hair: '#9a9aa4', outfit: 'apron', held: 'hammer', trim: '#8a6a3a', bulk: 1.05, metal: '#8a8fa0' }),
   ironArmor: L({ skin: '#e2a888', top: '#4a5a6a', bottom: '#3a4a54', head: 'long', hair: '#6a4a2a', outfit: 'apron', held: 'hammer', trim: '#c9a24a', bulk: 1.15, metal: '#b9c4d6' }),
-  ironOrderArmor: L({ skin: '#e8c4a4', top: '#c9d3e4', bottom: '#5a6a8a', head: 'short', hair: '#2a2a3a', outfit: 'apron', held: 'hammer', beard: '#2a2a3a', trim: '#ffd24a', bulk: 1.1, metal: '#f4f8ff' }),
-  oakWeapons: L({ skin: '#e2b08a', top: '#6a4a34', bottom: '#3a3024', head: 'bandana', hair: '#a02a2a', outfit: 'tunic', held: 'sword', trim: '#c9a24a', metal: '#d8e0ee' }),
+  ironOrderArmor: L({ fem: true, skin: '#e8c4a4', top: '#c9d3e4', bottom: '#5a6a8a', head: 'short', hair: '#2a2a3a', outfit: 'apron', held: 'hammer', beard: '#2a2a3a', trim: '#ffd24a', bulk: 1.1, metal: '#f4f8ff' }),
+  oakWeapons: L({ fem: true, skin: '#e2b08a', top: '#6a4a34', bottom: '#3a3024', head: 'bandana', hair: '#a02a2a', outfit: 'tunic', held: 'sword', trim: '#c9a24a', metal: '#d8e0ee' }),
   oakHealer: L({ skin: '#e8c4a4', top: '#cfd8c8', bottom: '#a8b0a0', head: 'bald', hair: '#e8e8f0', outfit: 'robe', held: 'staff', beard: '#e8e8f0', trim: '#67e08a', glow: '#8dff9a' }),
-  ironHealer: L({ skin: '#e2a888', top: '#e8f0f4', bottom: '#b8c8d4', head: 'long', hair: '#e8a8c8', outfit: 'robe', held: 'none', off: 'orb', trim: '#67c8e0', glow: '#8de8ff', bulk: 1.1 }),
-  ironWeapons: L({ skin: '#e2a888', top: '#7a2a1a', bottom: '#3a2a24', head: 'spiky', hair: '#2a2a2a', outfit: 'apron', held: 'hammer', beard: '#2a2a2a', trim: '#c9a24a', bulk: 1.18, metal: '#b9c4d6' }),
-  syndicateBoss: L({ skin: '#c9906e', top: '#5a1a2a', bottom: '#2a1420', head: 'hat', hair: '#1c1020', outfit: 'tunic', held: 'none', off: 'none', trim: '#ffd24a', cape: '#1c1020' }),
+  ironHealer: L({ fem: true, skin: '#e2a888', top: '#e8f0f4', bottom: '#b8c8d4', head: 'long', hair: '#e8a8c8', outfit: 'robe', held: 'none', off: 'orb', trim: '#67c8e0', glow: '#8de8ff', bulk: 1.1 }),
+  ironWeapons: L({ fem: true, skin: '#e2a888', top: '#7a2a1a', bottom: '#3a2a24', head: 'spiky', hair: '#2a2a2a', outfit: 'apron', held: 'hammer', trim: '#c9a24a', bulk: 1.18, metal: '#b9c4d6' }),
+  syndicateBoss: L({ fem: true, skin: '#c9906e', top: '#5a1a2a', bottom: '#2a1420', head: 'hat', hair: '#1c1020', outfit: 'tunic', held: 'none', off: 'none', trim: '#ffd24a', cape: '#1c1020' }),
   sbWeapons: L({ skin: '#e8c4a4', top: '#7a1f3a', bottom: '#2a2030', head: 'short', hair: '#1c1418', outfit: 'tunic', held: 'sword', trim: '#ffd24a', cape: '#2a1c3a', metal: '#f4f8ff' }),
   // The trinket kid: a patched green tunic, a leather cap over ginger hair, a pouch-orb of charms.
   sbJeweler: L({ skin: '#f2c8a0', top: '#5f9a4a', bottom: '#6a5a44', head: 'leathercap', hair: '#d8783a', style: 'spiky', headCol: '#8a5f3a', outfit: 'tunic', held: 'none', off: 'orb', trim: '#ffd24a', glow: '#ffe07a' }),
 
   // ── The Silverbridge masters (one per class, each dressed as its class) ──
   // Aegis: an old champion in silver plate, a storm-blue cape, a hammer and a shield; grey braids under the helm.
-  sbMasterAegis: L({ skin: '#e8b890', top: '#d8dde8', bottom: '#4a5a78', head: 'helm', hair: '#c9ccd6', style: 'long', outfit: 'plate', held: 'hammer', off: 'shield', pauldrons: true, trim: '#4f8fd6', cape: '#2a4a8a', metal: '#eef2fa', bulk: 1.08 }),
+  sbMasterAegis: L({ fem: true, skin: '#e8b890', top: '#d8dde8', bottom: '#4a5a78', head: 'helm', hair: '#c9ccd6', style: 'long', outfit: 'plate', held: 'hammer', off: 'shield', pauldrons: true, trim: '#4f8fd6', cape: '#2a4a8a', metal: '#eef2fa', bulk: 1.08 }),
   // Pyro: a scholar's deep-orange robe, a pointed hat, a grey beard and a staff with a small, steady flame.
   sbMasterPyro: L({ skin: '#f0c8a8', top: '#b84a1c', bottom: '#5a2a1c', head: 'wizard', hair: '#7a2a1c', outfit: 'robe', held: 'staff', trim: '#ffd84a', beard: '#c8c8d0', glow: '#ffb04a', metal: '#6a4a2a' }),
   // Shadow: a midnight-teal hood, light leather, two daggers.
-  sbMasterShadow: L({ skin: '#e8b890', top: '#1f3a44', bottom: '#162a32', head: 'hood', hair: '#1f3a44', outfit: 'leather', held: 'dagger', off: 'dagger', trim: '#4fd0c0', cape: '#16303a' }),
+  sbMasterShadow: L({ fem: true, skin: '#e8b890', top: '#1f3a44', bottom: '#162a32', head: 'hood', hair: '#1f3a44', outfit: 'leather', held: 'dagger', off: 'dagger', trim: '#4fd0c0', cape: '#16303a' }),
   // Sovereign: a kindly noble in royal blue, a gold circlet, a long gold-lined cape, a rapier.
   sbMasterSovereign: L({ skin: '#f0c8a8', top: '#3f5fd6', bottom: '#2a2f5a', head: 'circlet', hair: '#c9a24a', style: 'short', outfit: 'robe', held: 'sword', trim: '#ffd84a', cape: '#7a1f3a', metal: '#f4f8ff' }),
   // Geo: a grandmother in moss green and earth brown, a grey bun, a wooden staff with an amber stone.
-  sbMasterGeo: L({ skin: '#d9a47e', top: '#5f7a3a', bottom: '#6a4a2a', head: 'bun', hair: '#d8d8d0', outfit: 'robe', held: 'staff', trim: '#c79a5a', metal: '#7a5a34', glow: '#ffb84a' }),
+  sbMasterGeo: L({ fem: true, skin: '#d9a47e', top: '#5f7a3a', bottom: '#6a4a2a', head: 'bun', hair: '#d8d8d0', outfit: 'robe', held: 'staff', trim: '#c79a5a', metal: '#7a5a34', glow: '#ffb84a' }),
   // Aether: a lecturer's brown coat with brass trim, goggles on white hair, a pistol and a battery pack.
   sbMasterAether: L({ skin: '#e2b08a', top: '#6a4a2a', bottom: '#3a3430', head: 'goggles', hair: '#e8e8f0', outfit: 'leather', held: 'gun', off: 'battery', trim: '#e0a84a', beard: '#e8e8f0', glow: '#4ff0c8', metal: '#c9a24a' }),
   // The same man out hunting (#210, the gunslinger on the plains, `coach/cameo.ts`): his face, goggles, white hair and
@@ -225,7 +228,7 @@ export const LOOKS: Readonly<Record<string, Look>> = {
   // Chrono: a time-blue robe with brass trim, a circlet, a grey beard, a staff and a glowing orb.
   sbMasterChrono: L({ skin: '#e8c4a4', top: '#2a5ab8', bottom: '#1c3a7a', head: 'circlet', hair: '#c8ccd8', style: 'short', outfit: 'robe', held: 'staff', off: 'orb', trim: '#e0b84a', beard: '#c8ccd8', glow: '#7fd8ff' }),
   // Blood: a dark-red alchemist's coat, long black hair, a flask and her book of recipes.
-  sbMasterBlood: L({ skin: '#f0d0c0', top: '#6a1c2a', bottom: '#2a1418', head: 'long', hair: '#1c1218', outfit: 'leather', held: 'flask', off: 'tome', trim: '#ff6a8a', cape: '#3a0e18', glow: '#ff4a6a' })
+  sbMasterBlood: L({ fem: true, skin: '#f0d0c0', top: '#6a1c2a', bottom: '#2a1418', head: 'long', hair: '#1c1218', outfit: 'leather', held: 'flask', off: 'tome', trim: '#ff6a8a', cape: '#3a0e18', glow: '#ff4a6a' })
 }
 
 const HELD_OF: Record<string, Held> = {

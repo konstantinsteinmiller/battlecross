@@ -485,7 +485,7 @@ export type SimEvent =
   | { t: 'herb'; id: number; kind: string; x: number; z: number }
   /** An outcrop (roadmap #99): mining starts, is refused (enemies near), or
    *  ends with `n` nuggets. */
-  | { t: 'mine'; id: number; kind: string; x: number; z: number; state: 'start' | 'busy' | 'done'; n: number }
+  | { t: 'mine'; id: number; kind: string; x: number; z: number; state: 'start' | 'busy' | 'done'; n: number; /** A scene piece's swing, not the hero's: knocked quietly, heard only near. */ soft?: boolean }
   | { t: 'piece'; id: string; x: number; z: number }
   /** A boss lets his scrap of the treasure map fall where he lay (#203). */
   | { t: 'pieceDrop'; id: string; x: number; z: number }
@@ -503,6 +503,9 @@ export type SimEvent =
   /** The first level's river boat sets off down the river, or breaks on the bridge (`riverBoat.ts`). */
   | { t: 'boat'; id: 'drift' | 'wreck'; x: number; z: number }
   | { t: 'bear'; id: 'seen' | 'way' | 'wake' | 'rage' | 'down'; x: number; z: number }
+  /** The first level's gnomes at their ore (#294): seen from the bank, the bridge crossed, the overseer woke, he fell (they are free),
+   *  a vein they mined spent (`ore`: its rock), a heap of their nuggets picked up (`kind`, `n`). */
+  | { t: 'gnomes'; id: 'seen' | 'bridge' | 'fight' | 'free' | 'ore' | 'spent'; x: number; z: number; ore?: number; kind?: string; n?: number }
   /** A skill book picked up (the first level's, `herbs.ts`): its card comes up (`ZoneCallbacks.onSkillBook`). */
   | { t: 'book'; skill: string; x: number; z: number }
   /** The first level's bridge under the archers' ledge (#279, `gorge.ts`): the scene begins, a draw, its line locks, the arrows fly

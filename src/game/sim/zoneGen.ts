@@ -17,10 +17,11 @@ import { placeKingCage } from './kingCage'
 import { placeRebels, type RebelSite } from './rebelSite'
 import { CAMP_ROOM, dressCamp, placeCamp, type CampPlan } from './camp'
 import { placeGate, type GatePlan } from './gate'
-import { ALT_BEAR, ALT_BOAT, ALT_BOOK, ALT_CAMP, ALT_CAMP_BOOK, ALT_DEN_PACK_UP, ALT_RAT, altRiverBanks, ALT_AMBUSH_KINDS, ALT_AMBUSH_SECTION, ALT_DEN_SECTION, ALT_DOOMED, ALT_H, ALT_KEY_WALK_M, ALT_LEDGE, ALT_PACKS, ALT_PONDS, ALT_RIVER, ALT_ROOMS, ALT_SECTIONS, ALT_SHAMAN_SECTION, ALT_VISTAS, ALT_W, CART_NOOK_CELLS, PURSE_GOLD } from '../data/altTutorial'
+import { ALT_BEAR, ALT_GNOMES, ALT_BOAT, ALT_BOOK, ALT_CAMP, ALT_CAMP_BOOK, ALT_DEN_PACK_UP, ALT_GOBLINS_UP, ALT_RAT, altRiverBanks, ALT_AMBUSH_KINDS, ALT_AMBUSH_SECTION, ALT_DEN_SECTION, ALT_DOOMED, ALT_H, ALT_KEY_WALK_M, ALT_LEDGE, ALT_PACKS, ALT_PONDS, ALT_RIVER, ALT_ROOMS, ALT_SECTIONS, ALT_SHAMAN_SECTION, ALT_VISTAS, ALT_W, CART_NOOK_CELLS, PURSE_GOLD } from '../data/altTutorial'
 import type { CartPlan, PursePlan } from './corridor'
 import type { BoatPlan } from './riverBoat'
 import type { BearPlan } from './bear'
+import { gnomePlanOf, OVERSEER_KIND, type GnomePlan } from './gnomeMine'
 import type { BookPlan } from './herbs'
 import { buildWall } from './ambush'
 import { CART_ARCHER } from '../data/altTutorial'
@@ -191,6 +192,8 @@ export interface ZonePlan {
   books?: BookPlan[]
   /** The first level's optional bear: her den and the dead at its corridor's mouth (`bear.ts`). */
   bear?: BearPlan
+  /** The first level's gnomes at their ore across the river, and their overseer (#294, `gnomeMine.ts`). */
+  gnomes?: GnomePlan
   /** The robbed caravan's guards along that road (#255, `fallen.ts`): two dead, one dying by the first chest. */
   fallen?: FallenPlan
   /** Something digging under that road (#254, `digging.ts`): a line of mounds toward the camp, and where the ground gives. */
@@ -507,6 +510,12 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
     carveLine(solid, offRoad, Wd, h, last[0], last[1], B.den.i, B.den.j, B.half)
     carveDisc(solid, Wd, h, B.den.i, B.den.j, B.den.r, mulberry32((seed ^ BEAR_SALT) >>> 0))
     carveRect(solid, Wd, h, B.floor.i0, B.floor.j0, B.floor.i1, B.floor.j1)
+    // …and the niche in its east wall where its ore rock stands (2026-12-17).
+    carveRect(solid, Wd, h, B.nook.i0, B.nook.j0, B.nook.i1, B.nook.j1)
+    // The gnomes' pocket (#294): on the north bank north of the landing, east of the den and walled off from it, its floor running
+    // down to the water where their little bridge lands.
+    const G = ALT_GNOMES
+    carveRect(solid, Wd, h, G.pocket.i0, G.pocket.j0, G.pocket.i1, G.pocket.j1)
   } else if (LAID_SHAPES.has(shape)) {
     laid = layOut({ shape, rng, lrng, n, boss, stretch: shapeStretch(shape, stretch), W, M, w: Wd, h, solid, trail })
     cs = laid.cs
@@ -751,7 +760,9 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
     if (o.alt && o.tutorial && ALT_PACKS[k]) {
       // The wolves lie at the den's far (north) end (owner, 2026-12-16): out of sight of the cart's archer, so the drake's strafe
       // and their charge come after that fight, not into it.
-      const up = k === ALT_DEN_SECTION ? ALT_DEN_PACK_UP * CELL : 0
+      // The two goblins stand north in their room, on the way to the bridge (owner, 2026-12-17: the dog led round them; now nobody
+      // gets past them to the bridge).
+      const up = k === ALT_DEN_SECTION ? ALT_DEN_PACK_UP * CELL : k === 1 ? ALT_GOBLINS_UP * CELL : 0
       packs.push({ x: c.x, z: c.z - up, r: c.r, kinds: [...ALT_PACKS[k]!], finale: false, boss: '', ...(ALT_DOOMED[k] ? { doomed: ALT_DOOMED[k] } : {}) })
       continue
     }
@@ -886,6 +897,7 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
   let altBridge: CrossingPlan | null = null
   let altLedge: LedgePlan | null = null
   let altBear: BearPlan | null = null
+  let altGnomeBridge: CrossingPlan | null = null
   if (altFirst) {
     const R = ALT_RIVER
     const L = ALT_LEDGE
@@ -895,15 +907,21 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
       // edge (a spit of land into it, or a bay into the bank) and, west of the road, its north edge. Straight where the bridge, the
       // way under the ledge and the ledge's own cliff need it.
       const { north, south } = altRiverBanks(i)
-      for (let dj = -R.half - north; dj <= R.half + Math.max(0, south); dj++) {
+      for (let dj = -R.half - Math.max(0, north); dj <= R.half + Math.max(0, south); dj++) {
         // A spit: the bank's own ground runs out into the water there.
         if (south < 0 && dj === R.half) { const k = (R.j + dj) * Wd + i; solid[k] = 0; trail[k] = 0; kind[k] = K_GROUND; continue }
         wet(i, R.j + dj)
       }
-      if (i >= L.cliff.i) wet(i, R.j - R.half - 1)
+      // East of the cliff the river is a row wider under the north bank; a bay takes one more, a spit leaves that row ground.
+      if (i >= L.cliff.i && north >= 0) wet(i, R.j - R.half - 1 - Math.max(0, north))
     }
     const cells: number[] = []
     for (let j = R.j - R.half; j <= R.j + R.half; j++) for (let i = R.bridge; i <= R.bridge + 1; i++) { const k = j * Wd + i; kind[k] = K_BRIDGE; trail[k] = 1; cells.push(k) }
+    // The gnomes' little bridge (#294), two columns over the river's four wet rows there (the row under the north bank is water east
+    // of the ledge's cliff).
+    const gb: number[] = []
+    for (let j = R.j - R.half - 1; j <= R.j + R.half; j++) for (let i = ALT_GNOMES.bridge; i <= ALT_GNOMES.bridge + 1; i++) { const k = j * Wd + i; solid[k] = 0; kind[k] = K_BRIDGE; gb.push(k) }
+    altGnomeBridge = { kind: 'bridge', cells: gb, x: (ALT_GNOMES.bridge + 1) * CELL, z: (R.j + 0.5) * CELL, i0: ALT_GNOMES.bridge, i1: ALT_GNOMES.bridge + 1, j0: R.j - R.half - 1, j1: R.j + R.half }
     altRiver = { j0: R.j, amp: 0, fq: 0, ph: 0, half: R.half }
     altBridge = { kind: 'bridge', cells, x: (R.bridge + 1) * CELL, z: (R.j + 0.5) * CELL, i0: R.bridge, i1: R.bridge + 1, j0: R.j - R.half, j1: R.j + R.half }
     for (let j = L.cliff.j0; j <= L.cliff.j1; j++) { const k = j * Wd + L.cliff.i; solid[k] = 0; trail[k] = 0; kind[k] = K_CLIFF }
@@ -942,13 +960,23 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
       const ci = B.den.i + di
       const cj = B.den.j + dj
       const k = cj * Wd + ci
-      const fk = k + Wd
+      // On the bank it is opened from the den's side (north): the water is south of it.
+      const fk = k - Wd
       if (solid[k] || kind[k] !== K_GROUND || solid[fk] || kind[fk] !== K_GROUND) continue
       kind[k] = K_BLOCK
-      features.chests.push({ id: features.chests.length, x: (ci + 0.5) * CELL, z: (cj + 0.5) * CELL, tier: 'gold', role: 'bear', sx: (ci + 0.5) * CELL, sz: (cj + 1.5) * CELL, door: -1, guard: -1 })
+      features.chests.push({ id: features.chests.length, x: (ci + 0.5) * CELL, z: (cj + 0.5) * CELL, tier: 'gold', role: 'bear', sx: (ci + 0.5) * CELL, sz: (cj - 0.5) * CELL, door: -1, guard: -1 })
       break
     }
-    altBear = { corpses: B.corpses.map(q => ({ kind: q.kind, x: q.i * CELL, z: q.j * CELL, a: q.a })), x: B.den.i * CELL, z: B.den.j * CELL, r: B.den.r * CELL, way: { x: B.way[1]![0] * CELL, z: B.way[1]![1] * CELL } }
+    // The gnomes' overseer (#294): a side pack of one that looks up only for a hero who can walk to him, and their bridge.
+    if (altGnomeBridge) features.crossings.push(altGnomeBridge)
+    features.optionalPacks.push({ x: ALT_GNOMES.overseer.i * CELL, z: ALT_GNOMES.overseer.j * CELL, r: 0.5, kinds: [OVERSEER_KIND], levelOffset: 0, champion: false, walkWake: ALT_GNOMES.walkWake })
+    for (const r of ALT_GNOMES.rocks) kind[r.j * Wd + r.i] = K_BLOCK
+    // The way down to her (2026-12-17): three rats at the dead (side packs of one), the ore rock in its niche, the signpost with
+    // a skull at the corridor's mouth (a fork of no branch: nothing to open, only a warning).
+    for (const r of B.rats) features.optionalPacks.push({ x: r.i * CELL, z: r.j * CELL, r: 0.3, kinds: ['strayRat'], levelOffset: 0, champion: false })
+    kind[B.ore.j * Wd + B.ore.i] = K_BLOCK
+    features.forks.push({ x: (B.sign.i + 0.5) * CELL, z: (B.sign.j + 0.5) * CELL, a: B.sign.a, branch: -1, boss: true })
+    altBear = { rats: B.rats.map(r => { const c = B.corpses[r.on]!; return { x: r.i * CELL, z: r.j * CELL, cx: c.i * CELL, cz: c.j * CELL } }), corpses: B.corpses.map(q => ({ kind: q.kind, x: q.i * CELL, z: q.j * CELL, a: q.a })), x: B.den.i * CELL, z: B.den.j * CELL, r: B.den.r * CELL, way: { x: B.way[1]![0] * CELL, z: B.way[1]![1] * CELL } }
   }
   // The stretches' small packs (#playtest-weakspots): side packs, so they never count toward the win.
   if (sites.length) features.optionalPacks.push(...appetizerPacks(def, sites, { w: Wd, solid, kind, sealed }, [...features.optionalPacks, ...features.plates, ...features.chests], mulberry32((seed ^ STRETCH_SALT) >>> 0)))
@@ -1117,9 +1145,18 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
     campAvoid.push(campCut.key, campCut.chest)
     for (let dj = -9; dj <= 9; dj += 2) for (let di = -9; di <= 9; di += 2) if (Math.hypot(di, dj) <= 9) campAvoid.push({ x: cx0(campCut.bi + di), z: cx0(campCut.bj + dj) })
   }
+  // The gnomes' pocket (#294) holds their rocks and what they leave: no herb, piece or ore of the visit's own in it.
+  if (altFirst) {
+    const P = ALT_GNOMES.pocket
+    for (let j = P.j0; j <= P.j1; j += 2) for (let i = P.i0; i <= P.i1; i += 2) campAvoid.push({ x: cx0(i), z: cx0(j) })
+  }
   const herbs = o.bare ? [] : placeHerbs(spots, def.id, o.tutorial ? 2 : undefined, o.tutorial ? campAvoid : gangKeep)
+  // The flower on the way down to the bear (2026-12-17), laid by hand.
+  if (altBear && !o.bare) herbs.push({ x: cx0(ALT_BEAR.herb.i), z: cx0(ALT_BEAR.herb.j), kind: ALT_BEAR.herb.kind })
   // The treasure map (#89), after the herbs and on streams of their own too.
   const pieces = o.bare ? [] : placePieces(spots, o.pieces ?? [], [...herbs, ...campAvoid, ...gangKeep])
+  // The plains' piece, while it lies on the first level, is the gnomes' to leave (#294): where their overseer stood, once he is down.
+  if (altFirst && pieces[0]) pieces[0] = { ...pieces[0], x: ALT_GNOMES.piece.i * CELL, z: ALT_GNOMES.piece.j * CELL, gnomes: true }
   const end = clearings.find(c => c.role === 'finale') ?? clearings[clearings.length - 1]!
   const x = o.treasure && !o.tutorial && !o.bare ? placeTreasure({ ...spots, end: { x: end.x, z: end.z } }, [...herbs, ...pieces, ...gangKeep]) : null
   // Ore (#99), last of all and on its own stream: against the stone, off the
@@ -1137,7 +1174,16 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
   const brannRock = def.id === 'woods' && !o.tutorial && !o.alt && !o.bare
     ? placeOres({ ...spots, cave }, def.min, oreAvoid, 1, undefined, WOODS_ROCK_REACH)
     : []
-  const ores = o.bare ? [] : [...brannRock, ...placeOres({ ...spots, cave }, def.min, [...oreAvoid, ...brannRock], o.tutorial ? 1 : undefined, o.tutorial ? features.puzzle?.hint ?? features.stoneSpot : undefined, undefined, brannRock.length)]
+  // The first level's gnomes' rocks (#294), laid by hand, last: theirs to mine, never the hero's.
+  const gnomeOres: OrePlan[] = altFirst && !o.bare
+    ? ALT_GNOMES.rocks.map(r => ({ x: cx0(r.i), z: cx0(r.j), kind: r.kind, sx: cx0(r.gi), sz: cx0(r.gj), gnome: true }))
+    : []
+  // The ore rock in its niche on the way down to the bear (2026-12-17): the hero's to mine (before the gnomes', whose places count from the end).
+  const bearOre: OrePlan[] = altBear && !o.bare ? [{ x: cx0(ALT_BEAR.ore.i), z: cx0(ALT_BEAR.ore.j), kind: ALT_BEAR.ore.kind, sx: cx0(ALT_BEAR.ore.gi), sz: cx0(ALT_BEAR.ore.gj) }] : []
+  const ores = o.bare ? [] : [...brannRock, ...placeOres({ ...spots, cave }, def.min, [...oreAvoid, ...brannRock, ...bearOre], o.tutorial ? 1 : undefined, o.tutorial ? features.puzzle?.hint ?? features.stoneSpot : undefined, undefined, brannRock.length), ...bearOre, ...gnomeOres]
+  const altGnomes = gnomeOres.length && altGnomeBridge
+    ? gnomePlanOf(gnomeOres.map((_, k) => ores.length - gnomeOres.length + k), (ALT_RIVER.j + ALT_RIVER.half + 1) * CELL)
+    : null
   if (x) {
     // Its cell is its own, like any chest's (it stood on open ground with
     // nothing to stop a body walking into it).
@@ -1156,7 +1202,11 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
   // through the rock where the layout left only a gap (`widen.ts`).
   // It runs before the relief is raised: a cliff it turns to ramp is ramp in the ground too.
   const cageKey = cage?.key ?? campCut?.key
-  widenWays({ w: Wd, h, solid, kind, sealed, masonry, doors: features.doors, pieces: dresser.pieces, crossings: features.crossings, anchored: ores.map(q => Math.floor(q.z / CELL) * Wd + Math.floor(q.x / CELL)) }, start,
+  // The rock between the bear's den and the gnomes' pocket (#294) stays: each is reached its own way (the den by its corridor, the
+  // pocket by its bridge), and a way cut between them would be a short cut into her den. (Kept as an ore keeps its stone.)
+  const keepWall: number[] = []
+  if (altFirst) for (let j = ALT_GNOMES.pocket.j0 - 2; j <= ALT_GNOMES.pocket.j1; j++) keepWall.push(j * Wd + ALT_GNOMES.pocket.i0 - 2)
+  widenWays({ w: Wd, h, solid, kind, sealed, masonry, doors: features.doors, pieces: dresser.pieces, crossings: features.crossings, anchored: [...ores.map(q => Math.floor(q.z / CELL) * Wd + Math.floor(q.x / CELL)), ...keepWall] }, start,
     [...waysTo({ ...features, packs, herbs, pieces, ores, ...(cageKey ? { cageKey } : {}) }), ...(camp ? camp.spots : []), ...(rebels ? [{ x: rebels.x, z: rebels.z }] : [])])
   // The shaman's two thorn hedges, across the corridors in and on (after the widening: a way cut beside one would lead round it).
   if (shamanPack?.shaman && shamanCtx) {
@@ -1346,6 +1396,8 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
     if (gate) toGate.push({ x: gate.x, z: gate.z })
     const avoid: Array<{ x: number; z: number; r: number }> = [
       ...(dummy ? [{ ...dummy, r: 1.8 }] : []),
+      // The gnomes' pocket and the bank where their bridge lands (#294).
+      ...(altGnomes ? [{ x: altGnomes.overseer.x, z: altGnomes.overseer.z, r: 6 }, { x: altGnomes.south.x, z: altGnomes.south.z + CELL, r: 2.6 }] : []),
       // The shaman's room: its grass, and the two hedges.
       ...(shamanRoom ? [{ x: shamanRoom.x, z: shamanRoom.z, r: shamanRoom.r }] : []),
       ...features.plates.map(q => ({ x: q.x, z: q.z, r: 1.2 })),
@@ -1420,6 +1472,7 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
     ...(altPurses.length || altBoat ? { purses: [...altPurses, ...(altBoat ? [{ x: ALT_BOAT.loot.i * CELL, z: ALT_BOAT.loot.j * CELL, gold: ALT_BOAT.gold, potions: ALT_BOAT.potions, wreck: true }] : [])] } : {}),
     ...(altBoat ? { boat: altBoat } : {}),
     ...(altBear ? { bear: altBear } : {}),
+    ...(altGnomes ? { gnomes: altGnomes } : {}),
     ...(altFirst ? { books: [{ x: ALT_BOOK.i * CELL, z: ALT_BOOK.j * CELL, skill: ALT_BOOK.skill }, ...(campBook ? [{ ...campBook, skill: ALT_CAMP_BOOK.skill }] : [])] } : {}),
     ...(fallen ? { fallen } : {}),
     ...(story ? { story } : {}),

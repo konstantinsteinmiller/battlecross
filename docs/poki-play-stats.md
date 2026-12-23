@@ -100,6 +100,11 @@ over the water to her and her cub asleep), `plains:bear-way` (he walked into the
 wolf at its mouth), `plains:bear-fight` (she woke: he came into her den), `plains:bear-cub` (the cub was killed while she lived: her
 12 s rage), `plains:bear-down` (she was beaten) and `plains:bear-ring` (her golden chest opened: the Den Mother's Ring).
 `bear-way` / `bear-seen` is how many who saw her went; `bear-down` / `bear-fight` how many who fought her won.
+The gnomes' pocket across the river north of the dummy (#294), each sent once: `plains:gnomes-seen` (the hero stood on the bank at
+the bridge's foot, where the view leans over the water to the three at their ore and the overseer), `plains:gnomes-bridge` (he
+crossed the bridge), `plains:gnomes-fight` (the overseer woke), `plains:gnomes-free` (the overseer fell: they thank him and run)
+and `plains:gnomes-ore` (he picked up the first of the two heaps of ore they left). `gnomes-bridge` / `gnomes-seen` is how many who
+saw them went over; `gnomes-free` / `gnomes-fight` how many who fought him won.
 `plains:stash`: the silver chest east of the wolves' den opened (a common piece; the den's pack now lies at the den's north end).
 
 The Goblin Hollows (rows since the same build): `hollows:hollows-soft` (the hero fell under 70 % of his health: the three soft minutes began, enemy blows 30 % lighter and nothing that hardens foes in force; a visit without the row was never that hard on him), `hollows:hollows-soft-end` (they ran out with the visit still on) and `hollows:hollows-windrunner` (the hero took Gale Arrow from Sefa Galewing in the entrance hall).

@@ -19,7 +19,7 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { LANGS, ROOT, VOICE_LINES, VO_SRC, VOICE_OUT, args, hashFor, maxFor, textOf } from './lib.mjs'
+import { LANGS, ROOT, VOICE_LINES, VO_SRC, VOICE_OUT, args, hashFor, isGirlTake, maxFor, textOf } from './lib.mjs'
 import { ffmpeg, processTake } from './post.mjs'
 import { normalize } from './normalize.mjs'
 
@@ -61,7 +61,8 @@ const PICK = {
   'de/dlg.bark.sbMasterIronmonk.help.1': 'TX3LPaxmHKxFdv7VOQHJ' // Liam
 }
 const voiceOf = (speaker, key) => (PREFIX === 'dlg.intro.' || a.voice ? VOICE : PICK[lang + '/' + key] ?? (key.endsWith('__f') ? 'FGY2WhTYpPnrIDTdsKH5' /* Laura */ : SPEAKER_VOICE[speaker] ?? VOICE))
-const lines = VOICE_LINES.filter(l => (a.only ? new RegExp(a.only).test(l.key) : l.key.startsWith(PREFIX)))
+// The girl hero's takes are retired (`isGirlTake`): never voiced again.
+const lines = VOICE_LINES.filter(l => !isGirlTake(l.key) && (a.only ? new RegExp(a.only).test(l.key) : l.key.startsWith(PREFIX)))
 if (!lines.length) throw new Error('no dlg.intro.* lines in data/voice-manifest.json: run `pnpm voice:manifest` first')
 
 const jobs = lines.map((l) => {

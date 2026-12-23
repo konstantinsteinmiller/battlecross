@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
-import { MONSTER_KINDS, bindInput, monsterAt, pickHero } from '@/utils/loadingClicker/logic'
+import { MONSTER_KINDS, bindInput, monsterAt } from '@/utils/loadingClicker/logic'
 
 describe('loading clicker rules', () => {
   it('runs the monsters in the set order, then loops with a tougher round', () => {
@@ -14,11 +14,6 @@ describe('loading clicker rules', () => {
     for (let i = 1; i < 200; i++) expect(monsterAt(i).hp).toBeGreaterThanOrEqual(monsterAt(i - 1).hp)
     expect(Number.isFinite(monsterAt(1e9).hp)).toBe(true)
     expect(monsterAt(0).hp).toBe(3)
-  })
-  it('the first load is always the man; later loads flip a coin', () => {
-    expect(pickHero(true, () => 0.99)).toBe('male')
-    expect(pickHero(false, () => 0.2)).toBe('male')
-    expect(pickHero(false, () => 0.8)).toBe('female')
   })
 })
 

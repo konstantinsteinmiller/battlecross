@@ -400,6 +400,7 @@ export default {
     pressureUp: 'Os teus inimigos ficam mais ferozes {skulls}',
     pressureDown: 'Os teus inimigos abrandam {skulls}',
     item: 'Encontraste: {item}',
+    oreFound: 'Encontraste: {n} × {ore}',
     levelUp: 'Nível {level}! +3 pontos de atributo',
     boss: 'Surge: {boss}',
     wave: 'Vaga {n}',
@@ -811,6 +812,8 @@ export default {
     next: 'Próximo ponto:'
   },
   heroChoice: {
+    clickToStart: 'Clique para começar',
+    tapToStart: 'Toque para começar',
     title: 'Escolhe o teu herói',
     boy: 'Jogar com o rapaz',
     girl: 'Jogar com a rapariga',
@@ -6574,7 +6577,8 @@ export default {
       rebelGnome: {
         down: { '1': 'Abaixo o rei!' },
         nomore: { '1': 'Rei não!' },
-        free: { '1': 'Pela liberdade!' }
+        free: { '1': 'Pela liberdade!' },
+        thanks: { '1': 'Obrigado, estamos livres!' }
       },
       goblinKing: {
         intro: {
@@ -7800,6 +7804,7 @@ export default {
     trainingDummy: 'Boneco de Treino',
     goblin: 'Goblin',
     goblinOverseer: 'Capataz goblin',
+    gnomeOverseer: 'Capataz goblin',
     goblinSlinger: 'Goblin fundibulário',
     goblinShaman: "Xamã goblin",
     grassShaman: "Xamã goblin",

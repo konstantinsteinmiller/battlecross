@@ -4,7 +4,7 @@ A report, not a contract: it is a picture of `art-sheets/painted/` and the
 slicer's receipt at the moment it was written. Re-run `pnpm art:prompts`
 after painting or slicing anything.
 
-**175 sliced · 2 need a repaint · 0 painted, unreceipted · 0 outstanding**
+**176 sliced · 2 need a repaint · 0 painted, unreceipted · 0 outstanding**
 
 | | Sheet | Prompt block in | Reference | State |
 | --- | --- | --- | --- | --- |
@@ -134,6 +134,7 @@ after painting or slicing anything.
 | ✓ | **Portraits: the chronicler** | `PROMPTS-PORTRAITS.md` | `sheet-portraits-people-4.png` (rev `9b20a21fcd18`) | sliced 2026-11-01 |
 | ✓ | **Portraits: folk, guards, the squire and the survivor** | `PROMPTS-PORTRAITS.md` | `sheet-portraits-people-6.png` (rev `50c993424235`) | sliced 2026-11-02 |
 | ✓ | **Portraits: the smiths, healers and shops of Oakhaven and Ironhold** | `PROMPTS-PORTRAITS.md` | `sheet-portraits-people-5.png` (rev `9a3ad4d9b625`) | sliced 2026-11-02 |
+| ✓ | **Portraits: the Bandit Chief** | `PROMPTS-PORTRAITS.md` | `sheet-portraits-people-7.png` (rev `a1dd53eaec9a`) | sliced 2026-12-17 |
 | ✓ | **Portraits: the hero, per outfit** | `PROMPTS-PORTRAITS.md` | `sheet-portraits-hero.png` (rev `75c7036e6e95`) | sliced 2026-10-18 |
 | ✓ | **Portraits: the girl hero, per outfit** | `PROMPTS-PORTRAITS.md` | `sheet-portraits-girl.png` (rev `7e58d5984004`) | sliced 2026-10-18 |
 | ✓ | **UI: the border-inset ornaments (windows, cards, buttons)** | `PROMPTS-UI.md` | `sheet-ui-ornaments.png` (rev `518a67362d95`) | sliced 2026-12-15 |

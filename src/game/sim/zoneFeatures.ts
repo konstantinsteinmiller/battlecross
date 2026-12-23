@@ -2,7 +2,6 @@ import { ZONE_BRANCHES, ZONE_FEATURES, ZONE_RELIEF, type BranchStyle, type Liqui
 import { ENEMY_BY_ID } from '../data/enemies'
 import type { ChestTier } from '../data/loot'
 import { CELL } from './grid'
-import { ALT_DEN_PACK_UP, ALT_STASH } from '../data/altTutorial'
 import { mulberry32, type Rng } from './rng'
 
 /**
@@ -922,18 +921,13 @@ export const addFeatures = (c: FeatureCtx): Features => {
         for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { const k = (j + dj) * w + i + di; if (!inside(i + di, j + dj) || solid[k] || kind[k] !== K_GROUND || claimed[k] || sealed[k]) return false }
         return true
       }
-      found: for (const [da, ds] of [[2, 2], [1, 2], [3, 2], [2, 3], [1, 3], [3, 1], [2, -2], [1, -2]] as const) {
+      // No first chest any more (owner, 2026-12-17: "the player will find chests along the way in a natural way"): the dummy alone,
+      // and its lesson is the first goal. The blade the chest held comes from the first chest the hero opens (`interact.ts`).
+      for (const [da, ds] of [[2, 2], [1, 2], [3, 2], [2, 3], [1, 3], [3, 1], [2, -2], [1, -2]] as const) {
         const [di, dj] = at(da, ds)
         if (!open3(di, dj)) continue
-        for (const [ca, cs2] of [[5, 1], [6, 1], [4, 1], [5, -1], [6, -1], [4, -1], [7, 1], [7, -1], [5, 2], [6, 2]] as const) {
-          const [ci, cj] = at(ca, cs2)
-          if (Math.abs(ci - di) <= 1 && Math.abs(cj - dj) <= 1) continue
-          const [pi, pj] = at(ca, 0)
-          // (It is opened from the road.)
-          if (!attempt(() => addChest(ci, cj, 'wood', 'tutorial', pi, pj))) continue
-          out.firstDummy = { x: cx(di), z: cx(dj) }
-          break found
-        }
+        out.firstDummy = { x: cx(di), z: cx(dj) }
+        break
       }
       // The wolves' den: a golden chest at its far side, a reward half-way up the road (owner, 2026-12-12: its hat, `FIRST_HAT`).
       const den = cs[c.den ?? -1]
@@ -941,12 +935,10 @@ export const addFeatures = (c: FeatureCtx): Features => {
         for (const [di, dj] of [[2, -3], [-2, -3], [3, -2], [-3, -2], [1, -3], [-1, -3], [3, -1], [-3, -1], [2, -2], [-2, -2]] as const) {
           if (attempt(() => addChest(den.i + di, den.j + dj, 'gold', 'den', den.i, den.j))) break
         }
-        // And a silver one east of where the pack lies (owner, 2026-12-16): a common piece in it.
-        const pj = Math.round(den.j - ALT_DEN_PACK_UP)
-        for (const [di, dj] of ALT_STASH) {
-          if (attempt(() => addChest(Math.round(den.i) + di, pj + dj, 'iron', 'stash', den.i, pj))) break
-        }
+        // (The silver one east of the pack is gone, owner 2026-12-17: the den keeps its golden chest alone.)
       }
+      // The glyph puzzle's chest is a silver one in the first level (owner, 2026-12-17): the den's and the bear's are its gold.
+      for (const q of out.chests) if (q.role === 'puzzle') q.tier = 'iron'
       if (out.firstDummy) return out
     } else {
       let stone: { x: number; z: number } | null = null

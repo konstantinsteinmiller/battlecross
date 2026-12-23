@@ -1,5 +1,6 @@
 import { face, setGoal, stop, walk } from './actors'
 import { armCageCall, heroInTrouble, trapdoorBehind } from './camp'
+import { moveSpeedOf } from './combat'
 import { fallenSpeaking } from './fallen'
 import { CELL, findPath, isSolidAt, nearestOpen } from './grid'
 import { mulberry32 } from './rng'
@@ -67,17 +68,30 @@ export const DOG_CAMP_AFTER_S = 0.9
 export const DOG_SIT_S = 0.35
 /**
  * The guide (owner, 2026-12-15; from the first moment since 2026-12-16: "so the player has something to chase"): met, it sits a
- * second in front of the hero (`DOG_GREET_S`), then runs on ahead of him along the way to where the road goes on, waits there
- * looking back, and runs on again as he comes up: to the bridge, to the cart while it is shut (the way is blocked until he is there),
- * then to the palisade, and through it to the cage. It goes `DOG_LEAD_M` ahead along the way, but never further from him than the
- * picture shows on a phone held upright (`DOG_LEAD_SIDE_M` to either side, `DOG_LEAD_UP_M` up the screen, `DOG_LEAD_DOWN_M`
- * down it), and runs on once he is `DOG_LEAD_FOLLOW_M` from it. With a fight on or near, or no way to its goal, it is at heel.
+ * second in front of the hero (`DOG_GREET_S`), then runs on ahead of him along the way to where the road goes on: to the bridge, to
+ * the cart while it is shut (the way is blocked until he is there), then to the palisade, and through it to the cage. It keeps
+ * `DOG_LEAD_M` ahead of him along the way the whole time (owner, 2026-12-16: "at least 5 meters ahead", it sat round him: it waited
+ * at a spot 4.4 m on and picked the next only once he was 2.4 m from it, so he was always catching it up): its spot moves on with
+ * him every `DOG_LEAD_REPICK_M` he walks, and it runs at least `DOG_LEAD_PACE` times his own pace, so it stays ahead of a quick hero
+ * too. He stands still, it stands at its spot, and turns to look back at him only once he is more than `DOG_WAIT_M` behind it.
+ * The spot stays within the picture round him (`DOG_LEAD_SIDE_M` to either side,
+ * `DOG_LEAD_UP_M` up the screen, `DOG_LEAD_DOWN_M` down it). At its goal it waits there; with a fight on or near, or no way to its
+ * goal, it is at heel.
  */
-export const DOG_LEAD_M = 4.4
-export const DOG_LEAD_SIDE_M = 3.8
-export const DOG_LEAD_UP_M = 4.8
-export const DOG_LEAD_DOWN_M = 3.2
-export const DOG_LEAD_FOLLOW_M = 2.4
+export const DOG_LEAD_M = 8.5
+export const DOG_LEAD_SIDE_M = 6.2
+export const DOG_LEAD_UP_M = 7
+export const DOG_LEAD_DOWN_M = 5
+export const DOG_LEAD_REPICK_M = 0.5
+export const DOG_LEAD_PACE = 1.5
+/** Nearer its spot than this (m), with him walking, it matches his pace: 0.9 of it at the spot, 1.2 of it `DOG_LEAD_EASE_M` off,
+ *  so it settles about a third of that behind the spot as it moves on, and runs smoothly instead of stopping and starting. */
+export const DOG_LEAD_EASE_M = 2
+/** At its spot it turns round and waits looking at him only when he is further from it than this (m). */
+export const DOG_WAIT_M = 6
+/** Further than this from its spot (m) it sprints, this much quicker, to get ahead of him again. */
+export const DOG_LEAD_FAR_M = 3.5
+export const DOG_LEAD_SPRINT = 1.4
 /** The hero this near the bridge (m), or past it, and the bridge is behind them: it leads on to the cart. */
 export const DOG_LEAD_BRIDGE_M = 5
 /** Met, it sits this long in front of him before it leads (s). */
@@ -110,8 +124,9 @@ export interface DogState {
   /** The next room's pack is held asleep until the cut to the cage is over: the sight it had (`GroupState.wakeR`; -1: none set),
    *  and how long it has been held (s). */
   hold?: { r: number; t: number }
-  /** Leading the way (see `DOG_LEAD_M`): the spot it runs to and waits at (m; none: it is choosing). */
-  lead?: { x?: number; z?: number }
+  /** Leading the way (see `DOG_LEAD_M`): the spot it runs to and waits at (m; none: it is choosing), and where the hero stood
+   *  when it was picked, and the goal it was picked for. */
+  lead?: { x?: number; z?: number; hx?: number; hz?: number; gx?: number; gz?: number }
   /** Seconds it still sits in front of the hero after they met (see `DOG_GREET_S`). */
   greet?: number
   /** The hero has come to the bridge: it leads on to the cart. */
@@ -195,11 +210,11 @@ const entry = (sim: Sim): { x: number; z: number } => {
 }
 
 /** Step it toward (x, z); the rig is given the stride it took (it moves after the sim's own step, like the road teacher). */
-const trot = (sim: Sim, u: Unit, x: number, z: number, dt: number): boolean => {
+const trot = (sim: Sim, u: Unit, x: number, z: number, dt: number, pace = 1): boolean => {
   if (!u.hasGoal || Math.hypot(u.goalX - x, u.goalZ - z) > 0.8) setGoal(sim, u, x, z)
   const x0 = u.x
   const z0 = u.z
-  const going = walk(sim, u, dt)
+  const going = walk(sim, u, dt, pace)
   u.anim = 'walk'
   if (dt > 0) {
     u.px = x0
@@ -307,6 +322,16 @@ const leadSpot = (sim: Sim, goal: { x: number; z: number }): { x: number; z: num
   const z = h.z + dz * k
   if (isSolidAt(sim.grid, x, z)) return nearestOpen(sim.grid, x, z, out, 3) ? { x: out[0], z: out[1] } : null
   return { x, z }
+}
+
+/** How far (m, along the way) from a spot to the goal; Infinity where there is no way. */
+const wayLeft = (sim: Sim, x: number, z: number, goal: { x: number; z: number }): number => {
+  if (findPath(sim.grid, x, z, goal.x, goal.z, way) <= 0) return Infinity
+  let n = 0
+  let px = x
+  let pz = z
+  for (let k = 0; k + 1 < way.length; k += 2) { n += Math.hypot(way[k]! - px, way[k + 1]! - pz); px = way[k]!; pz = way[k + 1]! }
+  return n
 }
 
 /** Is the spot still in the picture round the hero (the same reach as `leadSpot`, and a little slack)? */
@@ -447,27 +472,55 @@ export const stepDog = (sim: Sim, dt: number): DogState['phase'] | null => {
   }
   // The bridge reached (or crossed: the hero north of it), it leads on to the cart.
   const br = sim.gorge?.plan.bridge
-  if (d.lead && !d.bridged && br && h.alive && (Math.hypot(br.x - h.x, br.z - h.z) < DOG_LEAD_BRIDGE_M || h.z < br.z)) { d.bridged = true; delete d.lead.x; delete d.lead.z }
+  if (d.lead && !d.bridged && br && h.alive && (Math.hypot(br.x - h.x, br.z - h.z) < DOG_LEAD_BRIDGE_M || h.z < br.z)) { d.bridged = true; d.lead = {} }
   const goal = d.phase === 'heel' && d.lead && h.alive && !heroInTrouble(sim) && !sim.cutAway && !fallenSpeaking(sim) ? dogGoal(sim) : null
   if (goal && d.lead) {
     const L = d.lead
-    // Left far behind (a cut, a step through the shadows): at his heel first, and on from there.
-    if (Math.hypot(h.x - u.x, h.z - u.z) > DOG_LOST_M) { toHeel(sim, u); delete L.x; delete L.z }
-    // A new spot when it has none, when he has come up to it, or when it has fallen out of the picture round him.
+    // Left far behind by a cut or a step through the shadows (he is far AHEAD of it on the way): at his heel first, and on from
+    // there. (Him running back far does not fetch it: it waits where it was.)
+    const there0 = L.x !== undefined && L.z !== undefined
+    if (Math.hypot(h.x - u.x, h.z - u.z) > DOG_LOST_M && (!there0 || wayLeft(sim, h.x, h.z, goal) < wayLeft(sim, L.x!, L.z!, goal))) {
+      toHeel(sim, u); delete L.x; delete L.z; delete L.hx
+    }
+    // A new spot when it has none, when the goal is a new one (the cart aside, the palisade open), or when he has walked since it
+    // was picked: but only ever on toward the goal (owner, 2026-12-17: "the dog should not run in sync with the player but wait at
+    // its latest claimed position"). He walks back or off to the side: it keeps its spot and waits there, looking back at him once
+    // he is more than `DOG_WAIT_M` off. He gets nearer the goal than its spot (round it, or past it): it catches up and leads on.
     const there = L.x !== undefined && L.z !== undefined
-    const caught = there && Math.hypot(L.x! - h.x, L.z! - h.z) < DOG_LEAD_FOLLOW_M
-    const atGoal = there && Math.hypot(L.x! - goal.x, L.z! - goal.z) < 0.8
-    if (!there || (caught && !atGoal) || !inView(sim, L.x!, L.z!)) {
+    const walked = L.hx === undefined || L.hz === undefined || Math.hypot(L.hx - h.x, L.hz - h.z) > DOG_LEAD_REPICK_M
+    const moved = L.gx === undefined || L.gz === undefined || Math.hypot(L.gx - goal.x, L.gz - goal.z) > 0.8
+    if (!there || walked || moved) {
       const at = leadSpot(sim, goal)
-      if (at) { L.x = at.x; L.z = at.z } else { delete L.x; delete L.z }
+      if (!at) { delete L.x; delete L.z; delete L.hx; delete L.hz }
+      else {
+        const mine = there && !moved ? wayLeft(sim, L.x!, L.z!, goal) : Infinity
+        const ahead = wayLeft(sim, h.x, h.z, goal) < mine - 0.5
+        const far = there && !moved && Math.hypot(h.x - L.x!, h.z - L.z!) > DOG_WAIT_M
+        const onward = wayLeft(sim, at.x, at.z, goal) < mine - 0.3
+        if (ahead || (onward && !far)) { L.x = at.x; L.z = at.z; L.gx = goal.x; L.gz = goal.z }
+        L.hx = h.x
+        L.hz = h.z
+      }
     }
     if (L.x !== undefined && L.z !== undefined) {
-      const near = Math.hypot(L.x - u.x, L.z - u.z) < 0.6
-      const going = !near && trot(sim, u, L.x, L.z, dt)
+      const ds = Math.hypot(L.x - u.x, L.z - u.z)
+      const near = ds < 0.6
+      // Quicker than he is, however quick he is; a sprint while it is far from its spot (it was at heel, or he ran past it); and
+      // close to its spot, with him walking, at his own pace and a touch more, so it keeps going ahead of him instead of running
+      // up to the spot, stopping and setting off again each time it moves on.
+      const own = Math.max(0.1, moveSpeedOf(u))
+      const hv = Math.hypot(h.vx, h.vz)
+      const pace = ds > DOG_LEAD_FAR_M ? Math.max(1, (moveSpeedOf(h) * DOG_LEAD_PACE) / own) * DOG_LEAD_SPRINT
+        : ds < DOG_LEAD_EASE_M && hv > 0.3 ? Math.max(0.3, (hv * (0.9 + (0.3 * ds) / DOG_LEAD_EASE_M)) / own)
+        : Math.max(1, (moveSpeedOf(h) * DOG_LEAD_PACE) / own)
+      const going = !near && trot(sim, u, L.x, L.z, dt, pace)
       d.stuck = going || near ? 0 : d.stuck + dt
-      // Waiting: it looks back at him.
-      if (near) rest(u, h.x, h.z)
-      else if (d.stuck > DOG_STUCK_S) { u.x = u.px = L.x; u.z = u.pz = L.z; d.stuck = 0 }
+      if (near) {
+        // Waiting: it turns and looks back at him only when he has fallen more than `DOG_WAIT_M` behind (owner, 2026-12-16: not
+        // round to him every time it stops); nearer, it stands looking on along the way it was going.
+        if (Math.hypot(h.x - u.x, h.z - u.z) > DOG_WAIT_M) rest(u, h.x, h.z)
+        else { stop(u); u.anim = 'idle'; u.vx = u.vz = 0 }
+      } else if (d.stuck > DOG_STUCK_S) { u.x = u.px = L.x; u.z = u.pz = L.z; d.stuck = 0 }
       return null
     }
   }

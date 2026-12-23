@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   BUILD_CAP_S, ENTRY_AT, FADE_IN_S, FADE_OUT_AT, FIREBALLS, FIREBALL_FLIGHT, INTRO_ACTS, INTRO_BEAST, INTRO_DRAGON, INTRO_LENGTH, INTRO_MAGE, LABEL_AT, PRE_S, SCENE_AT,
-  INTRO_ZOOMS, createIntroClock, labelAt, veilAt
+  INTRO_ZOOMS, FILM_K, INTRO_BARKS, createIntroClock, labelAt, veilAt
 } from '@/game/intro/script'
 import { ENEMY_BY_ID, MINIONS } from '@/game/data/enemies'
 import { SKILL_BY_ID } from '@/game/data/skills'
@@ -162,13 +162,16 @@ describe('the music: the fight\'s own cue (#209)', () => {
 })
 
 describe('the script', () => {
-  it('is the players fight and then a film of under 9 seconds, the rescue about 6 (owner, 2026-12-16)', () => {
-    expect(INTRO_LENGTH - PRE_S).toBeLessThanOrEqual(9)
+  it('is the players short fight and then a film at its own speed of under 9.5 seconds, the rescue under 7 (owner, 2026-12-17)', () => {
+    expect(FILM_K, 'played at its own speed, never sped up').toBe(1)
+    expect(INTRO_LENGTH - PRE_S).toBeLessThanOrEqual(9.5)
     expect(INTRO_LENGTH - PRE_S).toBeGreaterThanOrEqual(7.5)
     // The two heroes on the field: from their leap to the fade to black.
     expect(FADE_OUT_AT - ENTRY_AT).toBeGreaterThan(5.5)
-    expect(FADE_OUT_AT - ENTRY_AT).toBeLessThan(6.5)
-    expect(PRE_S).toBeLessThanOrEqual(8)
+    expect(FADE_OUT_AT - ENTRY_AT).toBeLessThan(7)
+    expect(PRE_S, 'he falls soon').toBeLessThanOrEqual(3.5)
+    // One line of the hero's in the fight.
+    expect(INTRO_BARKS.filter(b => b.who === 'hero')).toHaveLength(1)
   })
 
   it('opens with the dragons two fireballs, the second knocking the player out, before the two heroes arrive (#217)', () => {
@@ -235,7 +238,8 @@ describe('the script', () => {
     const before = INTRO_ACTS.filter(b => b.at < slay.at)
     for (const a of ['roar', 'summon', 'close', 'slap']) expect(before.some(b => b.act === a), a).toBe(true)
     // A calm film (#189): a handful of slaps, no spell storm, and the one in the snow gets up after they have gone.
-    expect(before.filter(b => b.act === 'slap').length).toBeGreaterThanOrEqual(4)
+    // (Fewer since 2026-12-17, at their own speed: three.)
+    expect(before.filter(b => b.act === 'slap').length).toBeGreaterThanOrEqual(3)
     expect(INTRO_ACTS.find(b => b.act === 'rise')!.at).toBeGreaterThan(flee.at)
   })
 

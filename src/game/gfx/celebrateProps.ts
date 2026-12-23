@@ -77,7 +77,10 @@ export const mountCrest = (rig: Rig, g: Object3D): boolean => {
   hand.add(g)
   g.position.set(CREST_MOUNT.p[0], CREST_MOUNT.p[1], CREST_MOUNT.p[2])
   g.rotation.set(0, CREST_MOUNT.ry, 0)
-  g.scale.setScalar(1)
+  // A rig built mirrored (its weapon in the true right hand, `RigBuilder.build({ mirror })`) has a mirrored hand: the crest
+  // takes the mirror off again, so its emblem reads the right way round and its turn (`crestRoll`) is a true rotation.
+  hand.updateWorldMatrix(true, false)
+  g.scale.set(hand.matrixWorld.determinant() < 0 ? -1 : 1, 1, 1)
   return true
 }
 /**
@@ -120,7 +123,10 @@ export const mugAt = (rig: Rig, facing: number, out: Vector3): boolean => {
   const hand = rig.bones.offhand ?? rig.bones.handL
   if (!hand) return false
   hand.getWorldPosition(_fist)
-  out.set(_fist.x + Math.sin(facing - MUG_OUT) * MUG_GRIP.x, _fist.y - MUG_GRIP.y, _fist.z + Math.cos(facing - MUG_OUT) * MUG_GRIP.x)
+  // Out on the side the fist is on (a mirrored rig, `RigBuilder.build({ mirror })`, has its off hand on the other side).
+  hand.updateWorldMatrix(true, false)
+  const side = hand.matrixWorld.determinant() < 0 ? -1 : 1
+  out.set(_fist.x + Math.sin(facing - MUG_OUT * side) * MUG_GRIP.x, _fist.y - MUG_GRIP.y, _fist.z + Math.cos(facing - MUG_OUT * side) * MUG_GRIP.x)
   return true
 }
 

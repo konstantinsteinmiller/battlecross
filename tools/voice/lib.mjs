@@ -11,7 +11,9 @@
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { hashText, textHashOf } from './stale.mjs'
+import { hashText, isGirlTake, textHashOf } from './stale.mjs'
+
+export { isGirlTake }
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const load = async (rel) => import(pathToFileURL(join(ROOT, rel)).href)
@@ -150,4 +152,4 @@ export const args = (argv = process.argv.slice(2)) => {
 }
 
 /** `voice:collect --samples`: calm, warm, excited and cold lines across the boy, the girl and two townspeople. */
-export const SAMPLE_KEYS = ['dlg.hero.who', 'dlg.hero.who__f', 'dlg.elderMara.hello.1', 'dlg.trainerPyro.again.1', 'dlg.quest.dragon.ask.1']
+export const SAMPLE_KEYS = ['dlg.hero.who', 'dlg.elderMara.hello.1', 'dlg.trainerPyro.again.1', 'dlg.quest.dragon.ask.1']

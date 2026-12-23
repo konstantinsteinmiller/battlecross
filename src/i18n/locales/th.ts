@@ -400,6 +400,7 @@ export default {
     pressureUp: 'ศัตรูของคุณดุร้ายขึ้น {skulls}',
     pressureDown: 'ศัตรูของคุณผ่อนแรงลง {skulls}',
     item: 'พบ: {item}',
+    oreFound: 'พบ: {n} × {ore}',
     levelUp: 'เลเวล {level}! แต้มค่าพลัง +3',
     boss: '{boss} ปรากฏตัว',
     wave: 'เวฟ {n}',
@@ -810,6 +811,8 @@ export default {
     next: 'แต้มถัดไป:'
   },
   heroChoice: {
+    clickToStart: 'คลิกเพื่อเริ่ม',
+    tapToStart: 'แตะเพื่อเริ่ม',
     title: 'เลือกฮีโร่ของคุณ',
     boy: 'เล่นเป็นเด็กชาย',
     girl: 'เล่นเป็นเด็กหญิง',
@@ -6521,7 +6524,8 @@ export default {
       rebelGnome: {
         down: { '1': 'ล้มพระราชา!' },
         nomore: { '1': 'ไม่เอาราชา!' },
-        free: { '1': 'เพื่ออิสรภาพ!' }
+        free: { '1': 'เพื่ออิสรภาพ!' },
+        thanks: { '1': 'ขอบคุณ พวกเราเป็นอิสระแล้ว!' }
       },
       goblinKing: {
         intro: {
@@ -7745,6 +7749,7 @@ export default {
     trainingDummy: 'หุ่นฝึกซ้อม',
     goblin: 'ก๊อบลิน',
     goblinOverseer: 'หัวหน้าคุมงานก๊อบลิน',
+    gnomeOverseer: 'หัวหน้าคุมงานก๊อบลิน',
     goblinSlinger: 'ก๊อบลินขว้างหิน',
     goblinShaman: "หมอผีก็อบลิน",
     grassShaman: "หมอผีก็อบลิน",

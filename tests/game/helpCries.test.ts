@@ -54,7 +54,8 @@ const cries = (l: Level, s: number): Array<{ key: string; at: number }> => {
 /** The first pack is down (nobody near the landing), the cries are called and their first round is over. */
 const firstRound = (l: Level): Array<{ key: string; at: number }> => {
   const sim = l.sim
-  for (const u of sim.units) if (u.alive && u.team === 1 && u.group === 0 && !u.npc) sim.dismiss(u)
+  // (A copy: `dismiss` takes the unit out of the list being walked, and the next one would be skipped.)
+  for (const u of [...sim.units]) if (u.alive && u.team === 1 && u.group === 0 && !u.npc) sim.dismiss(u)
   put(l, sim.hero.unit.x, sim.hero.unit.z - 6)
   expect(armCageCall(sim)).toBe(true)
   return cries(l, 4 + HELP_ROUND_S * 2)

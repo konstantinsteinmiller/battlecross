@@ -1,4 +1,5 @@
 import { ALT_BEAR, ALT_RIVER, ALT_VISTAS } from '../data/altTutorial'
+import { face } from './actors'
 import { applyStatus } from './combat'
 import { CELL } from './grid'
 import { plainStats } from './stats'
@@ -27,6 +28,8 @@ import type { Sim } from './world'
 /** The den and the dead at its corridor's mouth (m). */
 export interface BearPlan {
   corpses: Array<{ kind: string; x: number; z: number; a: number }>
+  /** The rats on the way down (2026-12-17): where each sleeps, and the dead it gnaws at (m). */
+  rats?: Array<{ x: number; z: number; cx: number; cz: number }>
   /** The den's middle and radius. */
   x: number
   z: number
@@ -51,9 +54,14 @@ export interface BearState {
   r: number
   wx: number
   wz: number
+  /** The rats gnawing at the dead on the way down: each one's unit, its corpse (m), and the time to its next bite (s). */
+  rats?: Array<{ id: number; cx: number; cz: number; t: number }>
 }
 
 export const BEAR_KIND = 'denBear'
+/** A rat bites this often (s), the bite itself this long. */
+const GNAW_S = 1.15
+const BITE_S = 0.4
 export const CUB_KIND = 'bearCub'
 /** Getting up takes this long (s). */
 const RISE_S = 0.7
@@ -78,6 +86,16 @@ export const populateBear = (sim: Sim, plan: BearPlan | undefined): void => {
     if (c.kind === 'wolf') u.lie = 1
     else u.wounded = { pose: 'prone', t: 60, wave: -1, talk: -1 }
   }
+  // The rats on the way down: the side packs of one standing where the plan has them.
+  const rats = (plan.rats ?? []).flatMap((r, k) => {
+    const u = sim.units.find(q => q.kind === 'strayRat' && q.alive && Math.hypot(q.x - r.x, q.z - r.z) < 1.2)
+    if (!u) return []
+    // At its dead's side, where the plan has it (a pack's spawn spreads its members a little).
+    u.x = u.px = u.homeX = r.x
+    u.z = u.pz = u.homeZ = r.z
+    face(u, r.cx, r.cz)
+    return [{ id: u.id, cx: r.cx, cz: r.cz, t: 0.3 + k * 0.45 }]
+  })
   const g = sim.sideGroups.find(q => q.members.some(id => sim.get(id)?.kind === BEAR_KIND))
   if (!g) return
   const bear = g.members.map(id => sim.get(id)).find(u => u?.kind === BEAR_KIND)
@@ -93,7 +111,24 @@ export const populateBear = (sim: Sim, plan: BearPlan | undefined): void => {
   // Both face the river (down the screen), the cub curled against her side.
   put(bear, ALT_BEAR.bear.i * CELL, ALT_BEAR.bear.j * CELL, 0.15)
   put(cub, ALT_BEAR.cub.i * CELL, ALT_BEAR.cub.j * CELL, 0.6)
-  sim.bear = { bear: bear.id, cub: cub.id, group: g.id, seen: false, way: false, woke: false, raged: false, down: false, x: plan.x, z: plan.z, r: plan.r, wx: plan.way.x, wz: plan.way.z }
+  sim.bear = { bear: bear.id, cub: cub.id, group: g.id, seen: false, way: false, woke: false, raged: false, down: false, x: plan.x, z: plan.z, r: plan.r, wx: plan.way.x, wz: plan.way.z, rats }
+}
+
+/** The rats at the dead: asleep (their pack not yet woken), each bites at its corpse, now and then. */
+const gnaw = (sim: Sim, b: BearState, dt: number): void => {
+  for (const r of b.rats ?? []) {
+    const u = sim.get(r.id)
+    if (!u?.alive || u.awake || u.action) continue
+    r.t -= dt
+    if (r.t > 0) {
+      if (u.anim === 'attack' && u.animT >= BITE_S) { u.anim = 'idle'; u.animT = 0 }
+      continue
+    }
+    r.t = GNAW_S + sim.rng() * 0.5
+    face(u, r.cx, r.cz)
+    u.anim = 'attack'
+    u.animT = 0
+  }
 }
 
 /** Is the hero in her den (its disc, and the ground before it down to the water)? */
@@ -103,6 +138,7 @@ export const inDen = (b: BearState, x: number, z: number): boolean => Math.hypot
 export const stepBear = (sim: Sim, dt: number): void => {
   const b = sim.bear
   if (!b) return
+  gnaw(sim, b, dt)
   const g = sim.groupById(b.group)
   const bear = sim.get(b.bear)
   const cub = sim.get(b.cub)

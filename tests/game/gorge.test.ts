@@ -7,7 +7,7 @@ import { applyPlan, populateZone } from '@/game/sim/director'
 import { referenceBuild } from '@/game/sim/bot'
 import { dealDamage } from '@/game/sim/combat'
 import { OPENING, ZONES } from '@/game/data/zones'
-import { ALT_KEY_WALK_M, ALT_SECTIONS, TRAP_SIZE } from '@/game/data/altTutorial'
+import { ALT_KEY_WALK_M, ALT_RIVER, ALT_SECTIONS, TRAP_SIZE } from '@/game/data/altTutorial'
 import { CELL, isSolidAt } from '@/game/sim/grid'
 import { K_WATER } from '@/game/sim/zoneFeatures'
 import { GORGE, coveredAt, gorgeBusy, gorgeTaught } from '@/game/sim/gorge'
@@ -76,7 +76,9 @@ describe('the bridge under the archers (#279)', () => {
       expect(g.crates.length, `#${seed} crates`).toBe(2)
       for (const c of g.crates) expect(isSolidAt(l.sim.grid, c.x, c.z), `#${seed} a stack blocks its cell`).toBe(true)
       expect(isSolidAt(l.sim.grid, g.nettle.x, g.nettle.z), `#${seed} her place is open`).toBe(false)
-      expect(g.nettle.z, `#${seed} north of the arrows`).toBeLessThan(g.zone.z0)
+      // On the bridge itself since 2026-12-17 (owner: she talks to the hero as he steps onto it).
+      expect(Math.abs(g.nettle.x - g.bridge.x), `#${seed} on the bridge`).toBeLessThan(CELL * 1.2)
+      expect(Math.abs(g.nettle.z - g.bridge.z), `#${seed} on the bridge`).toBeLessThan(CELL * 1.5)
       for (const a of archersOf(l)) expect(a.x > g.top.x0 && a.x < g.top.x1 && a.z > g.top.z0 && a.z < g.top.z1, `#${seed} on the ledge`).toBe(true)
       // They are no part of the road: the level is won without them.
       expect(l.sim.groups.some(q => q.id === l.sim.gorge!.group), `#${seed}`).toBe(false)
@@ -124,6 +126,20 @@ describe('the bridge under the archers (#279)', () => {
     }
   })
 
+  it('the first stack stands where the bows first aim: a hero just off the bridge is behind it from both bows', () => {
+    // Owner, 2026-12-17: "move a crate to where the archers are aiming", so the first arrows strike wood even without a roll.
+    for (const seed of SEEDS) {
+      const l = firstLevel(seed)
+      quiet(l)
+      const g = l.plan.gorge!
+      // The bank's first row north of the water, on the bridge's line.
+      put(l, g.bridge.x, (ALT_RIVER.j - ALT_RIVER.half - 0.5) * CELL)
+      const h = l.sim.hero.unit
+      const covered = archersOf(l).map(a => g.crates.some(() => coveredAt(g, a.x, a.z, h.x, h.z)))
+      expect(covered, `#${seed} covered from each bow at (${h.x.toFixed(1)}, ${h.z.toFixed(1)})`).toEqual(covered.map(() => true))
+    }
+  })
+
   it('never takes him under 30 % of his health, however many volleys land', () => {
     const l = firstLevel(FIRST_SEED)
     quiet(l)
@@ -158,7 +174,7 @@ describe('the bridge under the archers (#279)', () => {
     quiet(l2)
     put(l2, g.bridge.x, g.bridge.z)
     run(l2, 0.2)
-    put(l2, g.nettle.x, g.nettle.z)
+    put(l2, g.bridge.x, g.zone.z0 - 1)
     run(l2, 0.1)
     expect(gorgeTaught(l2.sim)).toBe(true)
   })
@@ -304,14 +320,14 @@ describe('the trapdoor pays the roll (#Event-Analysis round 5 C)', () => {
 })
 
 describe('what is seen on the way (owner, 2026-12-13: "the player only sees the current room")', () => {
-  it('the road runs along an open bank to the river, and the view leans toward what is to come at six places', async () => {
+  it('the road runs along an open bank to the river, and the view leans toward what is to come at seven places', async () => {
     const { ALT_RIVER, ALT_VISTAS, ALT_PONDS } = await import('@/game/data/altTutorial')
     for (const seed of SEEDS) {
       const l = firstLevel(seed)
       const { plan, sim } = l
       expect(plan.vistas?.length, `#${seed}`).toBe(ALT_VISTAS.length)
-      // (The sixth: the bear's den over the water, owner 2026-12-16.)
-      expect(ALT_VISTAS.length).toBe(6)
+      // (The bear's den over the water, owner 2026-12-16, and the gnomes' pocket over their bridge, #294.)
+      expect(ALT_VISTAS.length).toBe(7)
       // No rock between the road and the water: from the goblins' room to the landing, the bank's rows are ground.
       const g0 = sim.groups[0]!
       let rock = 0
@@ -330,8 +346,9 @@ describe('what is seen on the way (owner, 2026-12-13: "the player only sees the 
         for (let dz = -3; dz <= 3 && !open; dz++) for (let dx = -3; dx <= 3 && !open; dx++) if (!isSolidAt(sim.grid, v.x + dx * CELL, v.z + dz * CELL)) open = true
         expect(open, `#${seed} a vista over ground`).toBe(true)
         expect(v.zoom).toBeGreaterThan(1)
-        // A little further back; the bear's den over the wide water (the last) further still, to hold the river's width.
-        expect(v.zoom).toBeLessThanOrEqual(n === plan.vistas!.length - 1 ? 1.5 : 1.2)
+        // A little further back; the two over the wide water from the landing's bank (the gnomes' pocket, #294, and the bear's den,
+        // the last) further still, to hold the river's width (the gnomes' the most: their pocket and the hero in one picture).
+        expect(v.zoom).toBeLessThanOrEqual(n === plan.vistas!.length - 2 ? 1.6 : n === plan.vistas!.length - 1 ? 1.5 : 1.2)
       }
       // The two ponds lie where the table has them: water, seen over, never walked.
       expect(ALT_PONDS.length).toBe(2)

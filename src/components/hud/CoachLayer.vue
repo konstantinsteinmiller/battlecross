@@ -17,7 +17,6 @@
       span.coach__edge(v-if="h.id === 'talk'" :ref="(el) => setEdge(el)" aria-hidden="true")
         Portrait.coach__face(v-if="hintTalk.look" :look="hintTalk.look")
         span.coach__point
-      span.coach__spot(v-if="h.id === 'chest' || h.id === 'talk'" aria-hidden="true")
       span.coach__hand(:key="`${h.id}:${h.flash}`" :class="{ ok: h.flash > 0 }")
         InputGlyph.coach__glyph(v-bind="glyph(h.id)")
       //- A keyboard steers too (#197): the movement keys beside the click, in the player's own letters.
@@ -39,7 +38,7 @@
  *           above (its key, on a keyboard);
  *   aim     a finger (a held mouse) dragging from the button out to the enemy;
  *   potion  a ring on the health flask; mana: on the mana flask;
- *   chest   a finger tapping the chest (a mouse clicking it), a ring under it;
+ *   chest   a finger tapping the chest (a mouse clicking it);
  *   talk    a dotted way from the hero to a trainer, a beacon over their head
  *           and a finger tapping them.
  *
@@ -294,19 +293,7 @@ onUnmounted(() => removeTicker?.())
   border-radius: 50%
 .coach--mana .coach__ring
   border-color: #7fd0ff
-// A ring on the ground under a chest, or a trainer: "this one".
-.coach__spot
-  position: absolute
-  left: calc(var(--g) * -0.55)
-  top: calc(var(--g) * -0.2)
-  width: calc(var(--g) * 1.1)
-  height: calc(var(--g) * 0.44)
-  border-radius: 50%
-  border: 4px solid #ffd84a
-  box-shadow: 0 0 0 2px #0f1a30, inset 0 0 0 2px #0f1a30
-  animation: coach-spot 1.2s ease-in-out infinite
-.is-off .coach__spot
-  display: none
+// No ring under a chest or a trainer (owner, 2026-12-20: "remove the yellow ellipse on the click/tap indicator"): the hand alone.
 // Off screen: no hand pointing at nothing; their face and an arrow instead.
 .coach__edge
   display: none
@@ -438,6 +425,6 @@ onUnmounted(() => removeTicker?.())
     filter: drop-shadow(0 3px 0 rgba(15, 26, 48, 0.55))
     transform: rotate(180deg) scale(1)
 @media (prefers-reduced-motion: reduce)
-  .coach__ring, .coach__spot, .trail--talk, .coach__beacon::before, .coach__beacon::after
+  .coach__ring, .trail--talk, .coach__beacon::before, .coach__beacon::after
     animation: none
 </style>

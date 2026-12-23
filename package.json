@@ -1,10 +1,11 @@
 {
   "name": "battlecross",
-  "version": "0.17.3",
+  "version": "0.18.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev-static": "node scripts/dev-static.mjs",
     "dev-playgama": "vite --mode playgama",
     "build": "run-p type-check \"build-only {@}\" --",
     "build-only": "vite build",

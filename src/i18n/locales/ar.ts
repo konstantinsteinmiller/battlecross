@@ -408,6 +408,7 @@ export default {
     pressureUp: 'أعداؤك يزدادون شراسة {skulls}',
     pressureDown: 'أعداؤك يخففون من حدتهم {skulls}',
     item: 'وجدت: {item}',
+    oreFound: 'وجدت: {n} × {ore}',
     levelUp: 'المستوى {level}! +3 نقاط سمات',
     boss: 'ظهور {boss}',
     wave: 'الموجة {n}',
@@ -874,6 +875,8 @@ export default {
     next: 'النقطة التالية:'
   },
   heroChoice: {
+    clickToStart: 'انقر للبدء',
+    tapToStart: 'المس للبدء',
     title: 'اختر بطلك',
     boy: 'العب بالصبي',
     girl: 'العب بالفتاة',
@@ -6862,7 +6865,8 @@ export default {
       rebelGnome: {
         down: { '1': 'يسقط الملك!' },
         nomore: { '1': 'لا ملك!' },
-        free: { '1': 'من أجل الحرية!' }
+        free: { '1': 'من أجل الحرية!' },
+        thanks: { '1': 'شكرًا لك، نحن أحرار!' }
       },
       goblinKing: {
         intro: {
@@ -8092,6 +8096,7 @@ export default {
     trainingDummy: 'دمية التدريب',
     goblin: 'غوبلن',
     goblinOverseer: 'مشرف الغوبلن',
+    gnomeOverseer: 'مشرف الغوبلن',
     goblinSlinger: 'غوبلن رامي المقلاع',
     goblinShaman: "شامان الغوبلن",
     grassShaman: "شامان الغوبلن",

@@ -4,7 +4,8 @@
     BossBarkLayer
     div.intro__veil(:style="{ opacity: introView.veil }" aria-hidden="true")
     //- #281: before the film, on the black, the hero's sentence of how it began (in his or her own voice).
-    div.intro__prelude(v-if="introView.preluding" :style="{ opacity: introView.prelude }" aria-live="polite" data-intro-prelude)
+    //- Half-way through the sentence the black goes and the words slide to the foot of the screen while the voice runs on.
+    div.intro__prelude(v-if="introView.preluding || introView.sub > 0" :class="{ 'is-low': !introView.preluding }" :style="{ opacity: introView.preluding ? introView.prelude : introView.sub }" aria-live="polite" data-intro-prelude)
       p.intro__prelude-line {{ t(PRELUDE_KEY) }}
     //- "Prologue" (the chapter card's gold title, its chime from the runner) over "A few hours later…", on the last fade to black.
     div.intro__card(:style="{ opacity: introView.label }" aria-live="polite")
@@ -66,7 +67,18 @@ const onDown = (e: KeyboardEvent): void => {
   if (!e.repeat && introView.canSkip) skipIntro()
 }
 
-onMounted(() => window.addEventListener('keydown', onDown, true))
+// On the black (owner, 2026-12-17): any key, click or tap ends it and its voice, and the fight comes up.
+const onPreludeTap = (e: Event): void => {
+  if (!introView.preluding) return
+  if (e instanceof KeyboardEvent && (e.repeat || e.code === 'Space')) return
+  skipIntro()
+}
+
+onMounted(() => {
+  window.addEventListener('keydown', onDown, true)
+  window.addEventListener('pointerdown', onPreludeTap, true)
+  window.addEventListener('keydown', onPreludeTap, true)
+})
 
 // The prelude's words, spoken: the recording's length decides how long they stay up (none: they are read, `PRELUDE_TEXT_S`).
 // The film's lines (the hero's cries, the heroine's takes for the girl hero, and the beast caller's two) are fetched while the prelude
@@ -99,7 +111,11 @@ const settle = (): void => {
   requestAnimationFrame(step)
 }
 watch(introWarm, (on) => { if (on) void nextTick(settle) }, { immediate: true })
-onUnmounted(() => window.removeEventListener('keydown', onDown, true))
+onUnmounted(() => {
+  window.removeEventListener('keydown', onDown, true)
+  window.removeEventListener('pointerdown', onPreludeTap, true)
+  window.removeEventListener('keydown', onPreludeTap, true)
+})
 </script>
 
 <style scoped lang="sass">
@@ -149,7 +165,15 @@ onUnmounted(() => window.removeEventListener('keydown', onDown, true))
   padding: 0 clamp(1.2rem, 8vw, 6rem)
   background: #07050c
   pointer-events: none
+  transition: background-color 0.6s ease
+  &.is-low
+    background: transparent
+    .intro__prelude-line
+      transform: translateY(calc(50vh - 50% - clamp(4.5rem, 14vh, 8rem)))
+      font-size: clamp(1rem, 3.2vmin, 1.4rem)
+      text-shadow: 0 0.06em 0 #000, 0 0 0.5em #000, 0 0 1em rgba(0, 0, 0, 0.8)
 .intro__prelude-line
+  transition: transform 0.7s cubic-bezier(0.3, 0.7, 0.2, 1), font-size 0.7s ease
   margin: 0
   max-width: 40rem
   color: #f3e6cc

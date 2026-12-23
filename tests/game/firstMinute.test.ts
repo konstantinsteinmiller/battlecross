@@ -52,10 +52,13 @@ describe('the goblin rush (#277) is gone from the first level (owner, 2026-12-12
 })
 
 describe('the first chest (#277)', () => {
-  it('holds the Sunford blade, worth about +6 damage over the starting sword', () => {
+  it('holds the Sunford blade, worth about +6 damage over the starting sword (the glyph chest since 2026-12-17)', () => {
     const { sim } = start(7)
-    const c = sim.chests.find(q => q.role === 'tutorial')!
-    expect(c.loot.some(d => d.kind === 'item' && d.item === FIRST_BLADE)).toBe(true)
+    expect(sim.chests.some(q => q.role === 'tutorial')).toBe(false)
+    const c = sim.chests.find(q => q.loot.some(d => d.kind === 'item' && d.item === FIRST_BLADE))!
+    expect(c, 'a common chest of the level holds it').toBeTruthy()
+    expect(c.role).toBe('puzzle')
+    expect(c.tier).toBe('iron')
     const ref = referenceBuild({ cls: 'aegis', level: 1 })
     const build = { ...ref.build, equipped: { ...ref.build.equipped, main: 'rustedShortsword' } }
     const dmg = (b: typeof build): number => { const s = heroStats(b); return s.baseDmg * s.damageMul }

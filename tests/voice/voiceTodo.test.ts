@@ -36,7 +36,11 @@ describe('voice-todo.md', () => {
   })
 
   it('lists every line, and names a missing or changed recording', () => {
-    for (const l of manifest.lines) expect(md, l.id).toContain(`\`${l.id}\``)
+    // Every line but the girl hero's retired takes (`<id>__f`, owner 2026-12-23), which it leaves out.
+    for (const l of manifest.lines) {
+      if (l.id.endsWith('__f')) expect(md, l.id).not.toContain(`\`${l.id}\``)
+      else expect(md, l.id).toContain(`\`${l.id}\``)
+    }
     expect(md).toMatch(/## To do \(\d+\)/)
     const one = [{ id: 'dlg.a.1', speaker: 'hero', who: 'The hero', scene: 'hero', text: 'Hi.', hash: 'new' }]
     expect(renderVoiceTodo({ lines: one, shipped: {}, files: new Set() })).toContain('| **missing** |')

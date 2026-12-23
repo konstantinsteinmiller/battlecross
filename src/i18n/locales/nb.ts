@@ -400,6 +400,7 @@ export default {
     pressureUp: 'Fiendene dine blir villere {skulls}',
     pressureDown: 'Fiendene dine slakker av {skulls}',
     item: 'Fant: {item}',
+    oreFound: 'Fant: {n} × {ore}',
     levelUp: 'Nivå {level}! +3 attributtpoeng',
     boss: '{boss} dukker opp',
     wave: 'Bølge {n}',
@@ -810,6 +811,8 @@ export default {
     next: 'Neste poeng:'
   },
   heroChoice: {
+    clickToStart: 'Klikk for å starte',
+    tapToStart: 'Trykk for å starte',
     title: 'Velg helten din',
     boy: 'Spill som gutten',
     girl: 'Spill som jenta',
@@ -6521,7 +6524,8 @@ export default {
       rebelGnome: {
         down: { '1': 'Ned med kongen!' },
         nomore: { '1': 'Ingen konge!' },
-        free: { '1': 'For friheten!' }
+        free: { '1': 'For friheten!' },
+        thanks: { '1': 'Takk, vi er frie!' }
       },
       goblinKing: {
         intro: {
@@ -7745,6 +7749,7 @@ export default {
     trainingDummy: 'Treningsdukke',
     goblin: 'Goblin',
     goblinOverseer: 'Goblin-oppsynsmann',
+    gnomeOverseer: 'Goblin-oppsynsmann',
     goblinSlinger: 'Goblinslynger',
     goblinShaman: "Goblinsjaman",
     grassShaman: "Goblinsjaman",

@@ -509,6 +509,20 @@ const stepSally = (sim: Sim, dt: number): void => {
   else if (s.t >= SALLY_CAP_S) endSally(sim, a, false)
 }
 
+/** A rebel with nothing else to do during the sally: to his spot at the palisade, and swing at it. */
+const hackWall = (sim: Sim, a: AssaultState, r: RebelState, u: Unit, dt: number): void => {
+  const L = ASSAULT_LAYOUT
+  const s = L.storm[r.spot % L.storm.length]!
+  if (Math.hypot(s.x - u.x, s.z - u.z) > 1.2) {
+    if (!u.hasGoal) setGoal(sim, u, s.x + ((r.unit % 5) - 2) * 0.25, s.z)
+    if (walk(sim, u, dt)) { u.anim = 'walk'; return }
+  }
+  stop(u)
+  face(u, u.x, L.wallZ - 5)
+  r.swing -= dt
+  if (r.swing <= 0) { u.anim = 'attack'; u.animT = 0; r.swing = 0.62 + (r.unit % 4) * 0.08 }
+}
+
 /** One rebel in the sally: to the nearest guard, and hack at it beside the hero. */
 const fightGuard = (sim: Sim, a: AssaultState, r: RebelState, u: Unit, dt: number): void => {
   let tgt: Unit | undefined
@@ -519,7 +533,9 @@ const fightGuard = (sim: Sim, a: AssaultState, r: RebelState, u: Unit, dt: numbe
     const d = Math.hypot(g.x - u.x, g.z - u.z)
     if (d < bd) { bd = d; tgt = g }
   }
-  if (!tgt) { u.anim = 'idle'; stop(u); return }
+  // No guard to reach (between the waves, or all taken): to the palisade and hack at it (owner, 2026-12-17: most of them stood idle
+  // through the sally; now everyone who is not on a guard does his bit at the wall).
+  if (!tgt) { hackWall(sim, a, r, u, dt); return }
   if (bd > tgt.r + u.r + 0.9) {
     u.repathT -= dt
     if (u.repathT <= 0 || !u.hasGoal) { u.repathT = 0.4; const a = (r.unit * 2.39996) % (Math.PI * 2); const ring = tgt.r + u.r + 0.5; setGoal(sim, u, tgt.x + Math.cos(a) * ring, tgt.z + Math.sin(a) * ring) }
@@ -575,6 +591,12 @@ const stepRebels = (sim: Sim, dt: number): void => {
         const home = L.rally[(r.spot + Math.floor(rng() * 5)) % L.rally.length]!
         setGoal(sim, u, home.x + (rng() - 0.5) * 2, home.z + rng() * 1.5)
       }
+    } else if (a.sally.state === 'on' && (r.mode === 'back' || r.mode === 'wait')) {
+      // The sally is on: nobody strolls back or waits at the rally (owner, 2026-12-17); straight back to the palisade.
+      r.mode = 'run'
+      r.t = 0
+      const s = L.storm[r.spot % L.storm.length]!
+      setGoal(sim, u, s.x + (rng() - 0.5) * 1.4, s.z)
     } else if (r.mode === 'back') {
       if (walk(sim, u, dt, 0.8)) { u.anim = 'walk'; if (r.t > 8) { r.mode = 'wait'; r.t = 0 } continue }
       r.mode = 'wait'

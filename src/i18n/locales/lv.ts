@@ -400,6 +400,7 @@ export default {
     pressureUp: 'Tavi ienaidnieki kļūst niknāki {skulls}',
     pressureDown: 'Tavi ienaidnieki atslābst {skulls}',
     item: 'Atrasts: {item}',
+    oreFound: 'Atrasts: {n} × {ore}',
     levelUp: '{level}. līmenis! +3 īpašību punkti',
     boss: 'Parādās {boss}',
     wave: 'Vilnis {n}',
@@ -810,6 +811,8 @@ export default {
     next: 'Nākamais punkts:'
   },
   heroChoice: {
+    clickToStart: 'Noklikšķini, lai sāktu',
+    tapToStart: 'Pieskaries, lai sāktu',
     title: 'Izvēlies varoni',
     boy: 'Spēlēt ar zēnu',
     girl: 'Spēlēt ar meiteni',
@@ -6593,7 +6596,8 @@ export default {
       rebelGnome: {
         down: { '1': 'Nost ar karali!' },
         nomore: { '1': 'Nav karaļa!' },
-        free: { '1': 'Par brīvību!' }
+        free: { '1': 'Par brīvību!' },
+        thanks: { '1': 'Paldies, mēs esam brīvi!' }
       },
       goblinKing: {
         intro: {
@@ -7820,6 +7824,7 @@ export default {
     trainingDummy: 'Treniņa lelle',
     goblin: 'Goblins',
     goblinOverseer: 'Goblinu uzraugs',
+    gnomeOverseer: 'Goblinu uzraugs',
     goblinSlinger: 'Goblins lingotājs',
     goblinShaman: "Goblinu šamanis",
     grassShaman: "Goblinu šamanis",

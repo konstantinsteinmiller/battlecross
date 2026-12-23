@@ -400,6 +400,7 @@ export default {
     pressureUp: '敵が手強くなった {skulls}',
     pressureDown: '敵の勢いが弱まった {skulls}',
     item: '入手：{item}',
+    oreFound: '入手：{n} × {ore}',
     levelUp: 'レベル{level}！ 能力ポイント+3',
     boss: '{boss}が現れた',
     wave: 'ウェーブ {n}',
@@ -810,6 +811,8 @@ export default {
     next: '次のポイント：'
   },
   heroChoice: {
+    clickToStart: 'クリックしてスタート',
+    tapToStart: 'タップしてスタート',
     title: 'ヒーローをえらぼう',
     boy: '男の子であそぶ',
     girl: '女の子であそぶ',
@@ -6521,7 +6524,8 @@ export default {
       rebelGnome: {
         down: { '1': '王を倒せ!' },
         nomore: { '1': '王はいらない!' },
-        free: { '1': '自由のために!' }
+        free: { '1': '自由のために!' },
+        thanks: { '1': 'ありがとう、自由になれた!' }
       },
       goblinKing: {
         intro: {
@@ -7745,6 +7749,7 @@ export default {
     trainingDummy: '訓練用のかかし',
     goblin: 'ゴブリン',
     goblinOverseer: 'ゴブリンの監督官',
+    gnomeOverseer: 'ゴブリンの監督官',
     goblinSlinger: 'ゴブリン投石兵',
     goblinShaman: "ゴブリンシャーマン",
     grassShaman: "ゴブリンシャーマン",

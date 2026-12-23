@@ -186,7 +186,7 @@ const assetOverridesPlugin = (): Plugin => {
         if (!dirs.some(d => file.startsWith(d))) return
         const mod = server.moduleGraph.getModuleById(RESOLVED)
         if (mod) server.moduleGraph.invalidateModule(mod)
-        server.ws.send({ type: 'full-reload' })
+        if (!process.env.VITE_NO_HMR) server.ws.send({ type: 'full-reload' })   // `pnpm dev-static` never reloads the page
       }
       server.watcher.on('add', onChange)
       server.watcher.on('unlink', onChange)
@@ -784,6 +784,9 @@ export default defineConfig(({ mode, command }) => {
     optimizeDeps: { entries: ['index.html'] },
     server: {
       port: 2194,
+      // `pnpm dev-static`: play in peace while other work edits the tree. No HMR socket, so no hot swap and no full reload;
+      // an edit shows only after a manual reload.
+      ...(process.env.VITE_NO_HMR ? { hmr: false } : {}),
       watch: {
         // Written BY tools while a page is open: recorded clips, exported
         // reference sheets. Watching them reloads the page that is writing.

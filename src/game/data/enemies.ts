@@ -1,4 +1,5 @@
 import type { DamageType, Rank, StatusId } from '../sim/types'
+import { ALT_GNOMES } from './altTutorial'
 import { KING_HP_MUL, REBEL_DMG, REBEL_HP } from './rebellion'
 
 /**
@@ -146,6 +147,8 @@ export interface EnemyDef {
   fleeting?: Fleeting
   /** Falls to this many blows, whatever each deals (a blow takes that share of its health; damage over time only nibbles). */
   blows?: number
+  /** Drops no item of its own (gold and XP still): its reward is a chest beside it (the den bear's golden chest, owner 2026-12-20). */
+  noItem?: boolean
   /** A mount's rider (a look in `gfx/rigs/looks`), drawn in its saddle until it leaps off. */
   rider?: string
   /** A branch boss (roadmap #70): guards the end of a side way. It shows a
@@ -194,6 +197,13 @@ const BASE_ENEMIES: readonly EnemyDef[] = [
     id: 'goblinOverseer', rank: 'normal', rig: 'humanoid', look: 'goblinOverseer', scale: 1.23, r: 0.6, h: 1.7,
     hp: 1.6, dmg: 1.15, armor: 1.0, speed: 3.4, style: 'melee', type: 'physical', range: 2.0, interval: 1.3, windup: 0.4,
     aggro: 9, reward: 1.4, color: '#a02a24', abilities: []
+  }),
+  // The first level's gnomes' overseer (owner, 2026-12-16, #294; `sim/gnomeMine.ts`): the Hollows' overseer's coat and hammer on the
+  // first level, across the river from the landing. He falls to five blows whatever they deal ("4-5 hits should be enough").
+  D({
+    id: 'gnomeOverseer', rank: 'normal', rig: 'humanoid', look: 'goblinOverseer', scale: 1.1, r: 0.55, h: 1.55,
+    hp: 1.4, dmg: 0.8, armor: 0.6, speed: 3.3, style: 'melee', type: 'physical', range: 1.9, interval: 1.4, windup: 0.42,
+    aggro: 8, reward: 1.2, color: '#a02a24', blows: ALT_GNOMES.blows, abilities: []
   }),
   D({
     id: 'goblinSlinger', rank: 'normal', rig: 'humanoid', look: 'goblinSlinger', scale: 0.8, r: 0.4, h: 1.1,
@@ -333,7 +343,9 @@ const BASE_ENEMIES: readonly EnemyDef[] = [
   D({
     id: 'denBear', rank: 'elite', rig: 'beast', look: 'brownBear', scale: 1.45, r: 0.8, h: 1.6,
     hp: 2.2, dmg: 1.05, armor: 1, speed: 3.7, style: 'melee', type: 'physical', range: 2.2, interval: 1.6, windup: 0.5, heavy: true,
-    aggro: 9, reward: 2.4, color: '#7a4a2a', blows: 12,
+    // No item of her own (owner, 2026-12-20: "the bear mama should not drop an item itself, the golden chest is already a good
+    // reward with an uncommon item").
+    aggro: 9, reward: 2.4, color: '#7a4a2a', blows: 12, noItem: true,
     abilities: [
       { kind: 'slam', cd: 7, first: 2.5, range: 2.8, windup: 0.9, recover: 0.6, dmg: 1.5, r: 3.2, status: { id: 'knockdown', dur: 0.6, v: 1 } },
       { kind: 'charge', cd: 12, first: 6, range: 9, min: 3.5, windup: 0.9, recover: 0.8, dmg: 1.4, r: 8, w: 1.1, status: { id: 'knockdown', dur: 0.7, v: 1 } }

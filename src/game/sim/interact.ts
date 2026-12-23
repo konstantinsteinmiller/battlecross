@@ -372,6 +372,10 @@ export const populateFeatures = (sim: Sim, plan: ZonePlan, zone: ZoneId, opened:
           draws = [{ kind: 'gold', gold: secretGold(sim.level), u: 0, item: '' }]
           const ring = sim.dropTable.secret[0]
           if (ring) draws.push({ kind: 'item', gold: 0, u: 0, item: ring })
+        } else if (plan.dummy && !sim.owned.has(FIRST_BLADE)) {
+          // The first level has no first chest since 2026-12-17 (owner: chests are found, not pointed at); its glyph chest, the
+          // first ordinary one on the way, holds the Sunford blade the old one held.
+          draws = [{ kind: 'item', gold: 0, u: 0, item: FIRST_BLADE }, ...draws.filter(d => d.kind === 'gold')]
         } else if (!draws.some(d => d.kind === 'item')) {
           // A solved puzzle always pays in equipment the first time.
           draws.push({ kind: 'item', gold: 0, u: rng(), item: '' })
@@ -392,7 +396,8 @@ export const populateFeatures = (sim: Sim, plan: ZonePlan, zone: ZoneId, opened:
       const prize = prizeOf(4, sim.owned, (sim.seed ^ LOOT_SALT) >>> 0)
       if (prize) draws.push({ kind: 'item', gold: 0, u: 0, item: prize.id })
     } else if (c.role === 'tutorial' && !sim.owned.has(FIRST_BLADE)) {
-      // The first chest (#277): a blade that goes on at once (`zoneMode`), and a little purse.
+      // The first chest (#277): a blade that goes on at once (`zoneMode`), and a little purse. The first level has no chest of
+      // its own for it since 2026-12-17: the first common chest the hero finds there holds it.
       draws = [{ kind: 'item', gold: 0, u: 0, item: FIRST_BLADE }, ...rollChest(loot.tables[c.tier], rng).filter(d => d.kind === 'gold')]
     } else if (c.role === 'den' && !sim.owned.has(FIRST_HAT)) {
       // The den's golden chest (owner, 2026-12-12): a mage's hat that goes on at once (`zoneMode`), and its purse.

@@ -16,6 +16,7 @@ import type { TrickState } from './tricks'
 import type { CartState, PurseState } from './corridor'
 import type { BoatState } from './riverBoat'
 import type { BearState } from './bear'
+import type { GnomeState } from './gnomeMine'
 import type { BookState } from './herbs'
 import type { FallenState } from './fallen'
 import type { DogState } from './dog'
@@ -108,6 +109,8 @@ export interface SimSnapshot {
   boat?: BoatState | null
   /** The first level's optional bear (`bear.ts`). */
   bear?: BearState | null
+  /** The first level's gnomes at their ore (#294, `gnomeMine.ts`). */
+  gnomes?: GnomeState | null
   /** The first level's skill book (`herbs.ts`). */
   books?: BookState[]
   /** Before the second book (2026-12-16): the one book, or none. */
@@ -215,6 +218,7 @@ export const snapshotSim = (sim: Sim, base: SimBaseline): SimSnapshot => {
     cart: plain(sim.cart),
     boat: plain(sim.boat),
     bear: plain(sim.bear),
+    gnomes: plain(sim.gnomes),
     books: plain(sim.books),
     fallen: plain(sim.fallen),
     dog: plain(sim.dog),
@@ -286,6 +290,7 @@ export const restoreSim = (sim: Sim, base: SimBaseline, s: SimSnapshot): boolean
   if (s.cart !== undefined) sim.cart = plain(s.cart)
   if (s.boat !== undefined) sim.boat = plain(s.boat)
   if (s.bear !== undefined) sim.bear = plain(s.bear)
+  if (s.gnomes !== undefined) sim.gnomes = plain(s.gnomes)
   if (s.books !== undefined) sim.books = plain(s.books)
   else if (s.book !== undefined) {
     // A save from before the second book: the ledge's as it was, the boss floor's as the plan laid it.

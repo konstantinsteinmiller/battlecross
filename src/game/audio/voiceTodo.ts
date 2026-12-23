@@ -57,7 +57,10 @@ const extOf = /\.(ogg|mp3|m4a)$/i
 /** The file name without its extension (ids keep their dots: `dlg.hero.bye.ogg` → `dlg.hero.bye`). */
 export const voiceFileId = (file: string): string => file.replace(extOf, '')
 
-export const renderVoiceTodo = ({ lines, shipped, files, others: allOthers = [], core, coreMax, full = new Set(['en']) }: VoiceTodoInput): string => {
+export const renderVoiceTodo = ({ lines: allLines, shipped, files, others: allOthers = [], core, coreMax, full = new Set(['en']) }: VoiceTodoInput): string => {
+  // The girl hero's takes (`<id>__f`) are retired (owner, 2026-12-23: the hero is always the boy): kept in src/assets/VOs, out of the build, never voiced again.
+  const retired = allLines.filter(l => l.id.endsWith('__f')).length
+  const lines = allLines.filter(l => !l.id.endsWith('__f'))
   // A full language (German) voices every line like English; the rest only the core.
   const fullOthers = allOthers.filter(o => full.has(o.lang))
   const others = allOthers.filter(o => !full.has(o.lang))
@@ -79,7 +82,6 @@ export const renderVoiceTodo = ({ lines, shipped, files, others: allOthers = [],
   const voiced = lines.length - open.length
   const coreLines = core ? lines.filter(l => core.has(l.id)) : lines
   const otherRows = others.map(o => `| ${o.lang} | ${coreLines.filter(l => o.files.has(l.id)).length} | ${coreLines.length} |`)
-  const twins = coreLines.filter(l => l.id.endsWith('__f')).length
   const fullTable = fullOthers.length
     ? [
       '', '## Other languages voiced in full', '',
@@ -92,7 +94,7 @@ export const renderVoiceTodo = ({ lines, shipped, files, others: allOthers = [],
     ? [
       '', '## Other languages: the core lines only', '',
       core
-        ? `${fullNames} ${fullOthers.length ? 'are' : 'is'} voiced in full. Every other voiced language ships only the **core**: ${coreLines.length} of ${lines.length} lines (${twins} of them the girl hero's \`__f\` twins${coreMax ? `, limit ${coreMax}` : ''}), set in data/voice-core.json by id pattern plus an explicit list. Core: the hero's "Will you teach me?" and goodbye lines, the main quest decisions with their boss monologues (Goblin King, Krag, the Colossus core, the oracle, the dragon, the Arch-Demon's throne), the five endings, the story beats of Elder Mara, Captain Hale, Mayor Brenna, Madam Ash and the exiled Sovereign, the intro, the first visit's road teacher (Nettle) and the camp's thanks, every bark (bosses, the siege, freed captives), the afterplay's story (its beats, Scout Wren, the fort's Hale and Mara, the seal decision and its epilogue) and the Wanderer's greeting. Not core: smalltalk, shops, gamblers, the fair's barkers, trainer and master Q&A, trade and heal chatter. A non-core line is a silent bubble; a test fails when a language folder holds a file outside the core.`
+        ? `${fullNames} ${fullOthers.length ? 'are' : 'is'} voiced in full. Every other voiced language ships only the **core**: ${coreLines.length} of ${lines.length} lines (girl hero twins left out${coreMax ? `, limit ${coreMax}` : ''}), set in data/voice-core.json by id pattern plus an explicit list. Core: the hero's "Will you teach me?" and goodbye lines, the main quest decisions with their boss monologues (Goblin King, Krag, the Colossus core, the oracle, the dragon, the Arch-Demon's throne), the five endings, the story beats of Elder Mara, Captain Hale, Mayor Brenna, Madam Ash and the exiled Sovereign, the intro, the first visit's road teacher (Nettle) and the camp's thanks, every bark (bosses, the siege, freed captives), the afterplay's story (its beats, Scout Wren, the fort's Hale and Mara, the seal decision and its epilogue) and the Wanderer's greeting. Not core: smalltalk, shops, gamblers, the fair's barkers, trainer and master Q&A, trade and heal chatter. A non-core line is a silent bubble; a test fails when a language folder holds a file outside the core.`
         : 'Voiced from the game\'s own locale text, with the same speaker voices (`voice:gen --lang <code>`). A line with no file is silent there.',
       'Make them with `voice:gen --engine chatterbox --lang <code>` (then `--retry 2`); `voice:collect` builds jobs for the core lines only.',
       'Indonesian (id) and Vietnamese (vi) are not voiced: Chatterbox cannot speak them. pt-PT keeps English too.', '',
@@ -119,6 +121,9 @@ rewrites it, and a test fails when it is stale. Do not edit by hand.
   voice:collect\`, then \`node --experimental-strip-types --no-warnings
   tools/voice/generate.mjs --engine chatterbox\` (it voices only what is
   missing or stale), then \`--retry 2\` for the ones that fail QA.
+- **The girl hero's takes** (\`<id>__f\`, ${retired} lines) are retired: the hero
+  is always the boy (2026-12-23). Her recordings are kept in
+  \`src/assets/VOs/<lang>/\`, out of the build; no tool voices them again.
 
 | Voice | Lines | EN voiced |
 | --- | --- | --- |

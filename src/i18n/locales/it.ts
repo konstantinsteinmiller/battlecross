@@ -400,6 +400,7 @@ export default {
     pressureUp: 'I tuoi nemici si fanno più feroci {skulls}',
     pressureDown: 'I tuoi nemici allentano la presa {skulls}',
     item: 'Trovato: {item}',
+    oreFound: 'Trovato: {n} × {ore}',
     levelUp: 'Livello {level}! +3 punti attributo',
     boss: 'Appare: {boss}',
     wave: 'Ondata {n}',
@@ -811,6 +812,8 @@ export default {
     next: 'Prossimo punto:'
   },
   heroChoice: {
+    clickToStart: 'Clicca per iniziare',
+    tapToStart: 'Tocca per iniziare',
     title: 'Scegli il tuo eroe',
     boy: 'Gioca col ragazzo',
     girl: 'Gioca con la ragazza',
@@ -6601,7 +6604,8 @@ export default {
       rebelGnome: {
         down: { '1': 'Abbasso il re!' },
         nomore: { '1': 'Nessun re!' },
-        free: { '1': 'Per la libertà!' }
+        free: { '1': 'Per la libertà!' },
+        thanks: { '1': 'Grazie, siamo liberi!' }
       },
       goblinKing: {
         intro: {
@@ -7827,6 +7831,7 @@ export default {
     trainingDummy: 'Manichino da allenamento',
     goblin: 'Goblin',
     goblinOverseer: 'Sorvegliante goblin',
+    gnomeOverseer: 'Sorvegliante goblin',
     goblinSlinger: 'Goblin fromboliere',
     goblinShaman: "Sciamano goblin",
     grassShaman: "Sciamano goblin",

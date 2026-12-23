@@ -344,6 +344,11 @@
     "at": "2026-11-16",
     "hash": "53e2a9045a"
   },
+  "de/dlg.bark.rebelGnome.thanks.1": {
+    "engine": "elevenlabs",
+    "at": "2026-12-16",
+    "hash": "8a54a26de7"
+  },
   "de/dlg.bark.rebelGoblin.down.1": {
     "engine": "elevenlabs",
     "at": "2026-11-16",
@@ -8798,6 +8803,11 @@
     "engine": "chatterbox",
     "at": "2026-11-04",
     "hash": "524c2e60df"
+  },
+  "en/dlg.bark.rebelGnome.thanks.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-16",
+    "hash": "d50e1943a9"
   },
   "en/dlg.bark.rebelGoblin.down.1": {
     "engine": "chatterbox",
@@ -17254,6 +17264,11 @@
     "at": "2026-12-05",
     "hash": "73b7952988"
   },
+  "es/dlg.bark.rebelGnome.thanks.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-16",
+    "hash": "31698b0e42"
+  },
   "es/dlg.bark.rebelGoblin.down.1": {
     "engine": "chatterbox",
     "at": "2026-12-05",
@@ -19443,6 +19458,11 @@
     "engine": "chatterbox",
     "at": "2026-12-05",
     "hash": "7f73831a13"
+  },
+  "fr/dlg.bark.rebelGnome.thanks.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-16",
+    "hash": "4376e92139"
   },
   "fr/dlg.bark.rebelGoblin.down.1": {
     "engine": "chatterbox",
@@ -25869,6 +25889,11 @@
     "at": "2026-11-04",
     "hash": "f3e843371b"
   },
+  "ja/dlg.bark.rebelGnome.thanks.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-16",
+    "hash": "2876c906f4"
+  },
   "ja/dlg.bark.rebelGoblin.down.1": {
     "engine": "chatterbox",
     "at": "2026-11-04",
@@ -28074,6 +28099,11 @@
     "at": "2026-11-05",
     "hash": "3b41b55408"
   },
+  "pt/dlg.bark.rebelGnome.thanks.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-16",
+    "hash": "5149e106cc"
+  },
   "pt/dlg.bark.rebelGoblin.down.1": {
     "engine": "chatterbox",
     "at": "2026-11-04",
@@ -30264,6 +30294,11 @@
     "at": "2026-11-04",
     "hash": "5c8400940d"
   },
+  "ru/dlg.bark.rebelGnome.thanks.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-16",
+    "hash": "4fa8ed6d7b"
+  },
   "ru/dlg.bark.rebelGoblin.down.1": {
     "engine": "chatterbox",
     "at": "2026-11-04",
@@ -32453,6 +32488,11 @@
     "engine": "chatterbox",
     "at": "2026-11-04",
     "hash": "0ff8c7d67a"
+  },
+  "zh/dlg.bark.rebelGnome.thanks.1": {
+    "engine": "chatterbox",
+    "at": "2026-12-16",
+    "hash": "220fd80706"
   },
   "zh/dlg.bark.rebelGoblin.down.1": {
     "engine": "chatterbox",

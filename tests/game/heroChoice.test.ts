@@ -39,16 +39,20 @@ describe('the hero in the save', () => {
     gs.setState(HERO_KEY, { ...old, gender: 'x' })
     p.loadProfile()
     expect(p.profile.hero.gender).toBe('m')
+    // A save that played the girl hero (owner, 2026-12-23: always the boy).
+    gs.setState(HERO_KEY, { ...old, gender: 'f' })
+    p.loadProfile()
+    expect(p.profile.hero.gender).toBe('m')
   })
 
   it('the pick is saved in the one object and read back; the choice is not asked again', () => {
-    p.pickHero('f')
-    expect(p.profile.hero.gender).toBe('f')
+    p.pickHero('m')
+    expect(p.profile.hero.gender).toBe('m')
     expect(p.profile.tips[p.HERO_PICKED_TIP]).toBe(true)
     expect(p.needsHeroChoice()).toBe(false)
-    // A reload before the first kill: still the girl hero, still not asked.
+    // A reload before the first kill: still the boy hero, still not asked.
     p.loadProfile()
-    expect(p.profile.hero.gender).toBe('f')
+    expect(p.profile.hero.gender).toBe('m')
     expect(p.isFreshProfile()).toBe(true)
     expect(p.needsHeroChoice()).toBe(false)
   })
@@ -61,15 +65,13 @@ describe('the hero in the save', () => {
     expect(p.needsHeroChoice()).toBe(false)
   })
 
-  it('the character page switches the hero and saves it; the lines follow', async () => {
+  it('a save that played the girl hero loads as the boy; the lines follow', async () => {
     const { heroForm } = await import('@/i18n/gendered')
     p.setHeroGender('f')
     expect(heroForm.value).toBe('f')
     p.loadProfile()
-    expect(p.profile.hero.gender).toBe('f')
-    p.setHeroGender('m')
-    expect(heroForm.value).toBe('m')
     expect(p.profile.hero.gender).toBe('m')
+    expect(heroForm.value).toBe('m')
   })
 })
 

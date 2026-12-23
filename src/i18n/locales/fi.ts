@@ -400,6 +400,7 @@ export default {
     pressureUp: 'Vihollisesi käyvät hurjemmiksi {skulls}',
     pressureDown: 'Vihollisesi hellittävät {skulls}',
     item: 'Löytyi: {item}',
+    oreFound: 'Löytyi: {n} × {ore}',
     levelUp: 'Taso {level}! +3 ominaisuuspistettä',
     boss: '{boss} saapuu',
     wave: 'Aalto {n}',
@@ -810,6 +811,8 @@ export default {
     next: 'Seuraava piste:'
   },
   heroChoice: {
+    clickToStart: 'Napsauta aloittaaksesi',
+    tapToStart: 'Napauta aloittaaksesi',
     title: 'Valitse sankarisi',
     boy: 'Pelaa poikana',
     girl: 'Pelaa tyttönä',
@@ -6521,7 +6524,8 @@ export default {
       rebelGnome: {
         down: { '1': 'Alas kuningas!' },
         nomore: { '1': 'Ei kuningasta!' },
-        free: { '1': 'Vapauden puolesta!' }
+        free: { '1': 'Vapauden puolesta!' },
+        thanks: { '1': 'Kiitos, olemme vapaita!' }
       },
       goblinKing: {
         intro: {
@@ -7745,6 +7749,7 @@ export default {
     trainingDummy: 'Harjoitusnukke',
     goblin: 'Hiisi',
     goblinOverseer: 'Maahisen valvoja',
+    gnomeOverseer: 'Maahisen valvoja',
     goblinSlinger: 'Linkohiisi',
     goblinShaman: "Hiisishamaani",
     grassShaman: "Hiisishamaani",

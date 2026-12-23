@@ -23,6 +23,7 @@ import type { GateState } from './gate'
 import type { CartState, PurseState } from './corridor'
 import type { BoatState } from './riverBoat'
 import type { BearState } from './bear'
+import type { GnomeState } from './gnomeMine'
 import type { BookState } from './herbs'
 import type { GorgeState } from './gorge'
 import type { GraceState } from './grace'
@@ -367,6 +368,8 @@ export class Sim {
   boat: BoatState | null = null
   /** The first level's optional bear (`bear.ts`). */
   bear: BearState | null = null
+  /** The first level's gnomes at their ore across the river (#294, `gnomeMine.ts`). */
+  gnomes: GnomeState | null = null
   /** The first level's bridge under the archers' ledge (#279, `gorge.ts`). */
   gorge: GorgeState | null = null
   /** The guard with the sword in him on the way on out of the first fight's room (`fallen.ts` `stepGutted`): his unit, the sim

@@ -4,20 +4,6 @@
     section.sheet__who
       span.sheet__face
         Portrait(look="hero")
-      //- Boy or girl hero (roadmap #71): picked on the first boot, changed here.
-      div.sheet__gender(role="radiogroup" :aria-label="t('heroChoice.switch')")
-        button.sheet__gender-btn(
-          v-for="g in HERO_GENDERS"
-          :key="g"
-          type="button"
-          role="radio"
-          :data-hero="g"
-          :aria-checked="profile.hero.gender === g"
-          :aria-label="t(g === 'f' ? 'heroChoice.girl' : 'heroChoice.boy')"
-          :class="{ 'is-on': profile.hero.gender === g }"
-          @click="switchHero(g)"
-        )
-          Portrait(:look="heroPortraitId(heroOutfit(profile.inv.equipped), g)" :ring="profile.hero.gender === g ? 'var(--bc-gold-hi)' : 'var(--bc-steel-lo)'")
       div.sheet__id
         span.sheet__lvl {{ t('hud.level', { n: profile.level }) }}
         FBar.sheet__xpbar(:value="xp01()" tone="xp" frame="xp" :label="t('hud.xp')")
@@ -80,8 +66,7 @@ import { computed, nextTick, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ATTRS, ATTR_COLOR, startAttrs, type Attr } from '@/game/data/attributes'
 import { xpToNext } from '@/game/data/progression'
-import { computeStats, heroLevelCap, profile, setHeroGender, spendPoint, totalAttrs, xp01 } from '@/game/state/profile'
-import { HERO_GENDERS, heroOutfit, heroPortraitId, type HeroGender } from '@/game/art/heroPortrait'
+import { computeStats, heroLevelCap, profile, spendPoint, totalAttrs, xp01 } from '@/game/state/profile'
 import { sfx } from '@/game/audio/sfx'
 import { fmt, fmt2 } from '@/utils/format'
 import Portrait from '@/components/art/Portrait.vue'
@@ -131,14 +116,6 @@ const rowOn = (a: Attr): Record<string, (e: Event) => void> => {
     pointerenter: (e: Event) => { onEnter(e as PointerEvent, a); s.pointerenter!(e) },
     pointerleave: (e: Event) => { onLeave(e as PointerEvent, a); s.pointerleave!(e) }
   }
-}
-
-/** The other hero: saved at once; the bust, the turntable and the lines follow. */
-const switchHero = (g: HeroGender): void => {
-  if (profile.hero.gender === g) return
-  setHeroGender(g)
-  sfx('uiChoice')
-  void nextTick(() => burst(document.querySelector('.sheet__face'), g === 'f' ? '#ff9fbf' : 'var(--bc-blue-hi)'))
 }
 
 /**
@@ -194,32 +171,6 @@ const raise = (a: Attr): void => {
 .sheet__face
   width: min(70%, 13rem)
   filter: drop-shadow(0 0.4rem 0 rgba(var(--bc-ink-rgb), 0.3))
-// Boy or girl: two small busts in a pill, the one he or she is lit.
-.sheet__gender
-  display: flex
-  gap: 0.3rem
-  padding: 0.22rem
-  border: var(--bc-ol-thin) solid var(--bc-ink)
-  border-radius: var(--bc-r-pill)
-  background: rgba(var(--bc-ink-rgb), 0.38)
-.sheet__gender-btn
-  position: relative
-  width: 2.75rem
-  height: 2.75rem
-  padding: 0
-  border: 0
-  border-radius: 50%
-  background: none
-  cursor: pointer
-  touch-action: manipulation
-  -webkit-tap-highlight-color: transparent
-  opacity: 0.55
-  filter: saturate(0.4)
-  transition: opacity 160ms ease-out, filter 160ms ease-out, transform var(--bc-t-release) var(--bc-ease-bounce)
-  +cel.focus-ring
-  &.is-on
-    opacity: 1
-    filter: none
     transform: scale(1.06)
   &:active
     transition-duration: var(--bc-t-press)
@@ -413,8 +364,6 @@ const raise = (a: Attr): void => {
   .sheet__face
     width: clamp(3.4rem, 17vmin, 6rem)
     flex: 0 0 auto
-  .sheet__gender
-    order: 3
   .sheet__id
     flex: 1 1 8rem
     width: auto

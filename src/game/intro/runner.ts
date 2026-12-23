@@ -33,7 +33,7 @@ import { buildFirstLevel, enterFirstLevel, startFirstLevel } from '../flow'
 import { noteStep } from '../playStats'
 import {
   BUILD_CAP_S, INTRO_ACTS, INTRO_BEAST, INTRO_DRAGON, INTRO_FOE_LEVEL, INTRO_LENGTH, INTRO_MAGE, INTRO_PACK, INTRO_SEED, INTRO_ZONE,
-  ENTRY_AT, ENTRY_S, FILM_K, FILM_RATE, FIREBALLS, FIREBALL_FLIGHT, INTRO_BARKS, INTRO_ZOOMS, LABEL_AT, NO_SKIP_AT, PRE_S, PRELUDE_TEXT_S, SCENE_AT, createIntroClock, preludeAt, preludeLength, labelAt, veilAt, type IntroAct
+  BEAT_K, ENTRY_AT, ENTRY_S, FILM_K, FILM_RATE, FIREBALLS, FIREBALL_FLIGHT, INTRO_BARKS, INTRO_ZOOMS, LABEL_AT, NO_SKIP_AT, PRE_S, PRELUDE_FADE_S, PRELUDE_SPLIT, PRELUDE_TEXT_S, SCENE_AT, createIntroClock, preludeLength, labelAt, veilAt, type IntroAct
 } from './script'
 
 /**
@@ -69,7 +69,9 @@ export const introView = shallowReactive({
   /** #281: the hero's words on black before the film are up (the film's clock waits). */
   preluding: false,
   /** 0..1: how visible those words are. */
-  prelude: 0
+  prelude: 0,
+  /** 0..1: the same words at the foot of the screen, after the black has gone half-way through them (owner, 2026-12-17). */
+  sub: 0
 })
 
 /** How long the prelude lasts (`preludeLength`): `IntroLayer.vue` speaks the line and says how long its recording is. */
@@ -255,9 +257,9 @@ interface Cast {
  * The drag (m, m/s): the wolf's run to him, how far its middle stands from his feet (he lies a body's length toward it, so
  * its jaws are at his collar), and its backward pace with him: he is off the picture's right edge before the black.
  */
-const DRAG_RUN = 10 * FILM_RATE
+const DRAG_RUN = 10 * FILM_K
 const DRAG_GAP = 2.0
-const DRAG_PACE = 6 * FILM_RATE
+const DRAG_PACE = 6 * FILM_K
 /** Which way the wolf drags him: the right edge of the picture, a little toward the camera, as its mistress walks off. */
 const DRAG_DIR = { x: 0.96, z: 0.28 }
 
@@ -523,8 +525,8 @@ const play = (m: ZoneMode, c: Cast, t: number, act: IntroAct, who: 'beast' | 'ma
     }
     case 'close':
       // The two walk up to the drake, one at either flank: they do not hurry.
-      walk(c, c.mage, d.x - 2.6, d.z + 2.4, t, 1.3 * FILM_K)
-      walk(c, c.beast, d.x + 2.6, d.z + 2.4, t, 1.3 * FILM_K)
+      walk(c, c.mage, d.x - 2.6, d.z + 2.4, t, 1.3 * BEAT_K)
+      walk(c, c.beast, d.x + 2.6, d.z + 2.4, t, 1.3 * BEAT_K)
       break
     case 'slap': {
       if (who === 'mage') {
@@ -645,7 +647,7 @@ const stepPack = (m: ZoneMode, c: Cast, t: number, dt: number): void => {
       const dz = tz - mn.z
       const dist = Math.hypot(dx, dz)
       // They travel at her pace, and a little more to close a gap.
-      const sp = c.fled ? Math.min(3.3 + dist * 2.5, 6) * FILM_RATE : 0
+      const sp = c.fled ? Math.min(3.3 + dist * 2.5, 6) * FILM_K : 0
       let want = mn.facing
       if (c.fled) {
         mn.x = mn.px = mn.x + (dx / (dist || 1)) * Math.min(sp * dt, dist)
@@ -807,17 +809,24 @@ export const runIntro = (next: GameMode | null = null): Promise<void> => new Pro
   let zoom = 0
   let started = false
 
-  Object.assign(introView, { t: 0, ready: false, veil: 1, label: 0, canSkip: true, preluding: true, prelude: 0 })
+  Object.assign(introView, { t: 0, ready: false, veil: 1, label: 0, canSkip: true, preluding: true, prelude: 0, sub: 0 })
   preludeLen = PRELUDE_TEXT_S
   let preT = 0
-  /** The prelude is over: the place comes up and the film's clock starts (#281). */
-  const afterPrelude = (): void => {
+  /** Seconds of the prelude's voice still to run once the black has gone (its words at the foot of the screen meanwhile). */
+  let subLeft = 0
+  /**
+   * The prelude is over: the place comes up and the film's clock starts (#281). Half-way through the sentence (`keep`) the voice
+   * runs on and its words go to the foot of the screen; skipped (a tap, a click, a key, the button), the voice stops with it.
+   */
+  const afterPrelude = (keep = false): void => {
     if (!introView.preluding) return
     introView.preluding = false
     introView.prelude = 0
     preludeEnd = null
-    stopSpeech()
-    noteStep(preT >= preludeLen ? 'prelude' : 'prelude-skipped', 'intro')
+    subLeft = keep ? Math.max(0, preludeLen - PRELUDE_FADE_S - preT) : 0
+    introView.sub = subLeft > 0 ? 1 : 0
+    if (!keep) stopSpeech()
+    noteStep(keep ? 'prelude' : 'prelude-skipped', 'intro')
     if (pre && !over) { startGameMusic(); app.setWanted(true); introView.ready = true; introPlayable.value = true }
   }
   preludeEnd = afterPrelude
@@ -913,12 +922,13 @@ export const runIntro = (next: GameMode | null = null): Promise<void> => new Pro
     const dt = isGamePaused.value ? 0 : real
     if (introView.preluding) {
       preT += dt
-      introView.prelude = preludeAt(preT, preludeLen)
-      if (preT >= preludeLen) afterPrelude()
+      introView.prelude = Math.min(1, preT / PRELUDE_FADE_S)
+      if (preT >= preludeLen * PRELUDE_SPLIT) afterPrelude(true)
       // (The scene still builds meanwhile, when it was not prepared: it is shown when the prelude is over.)
       return
     }
     wall += dt
+    if (subLeft > 0) { subLeft = Math.max(0, subLeft - dt); introView.sub = Math.min(1, subLeft / PRELUDE_FADE_S) }
     const m = mode
     if (!shown && m && clock.t >= SCENE_AT) { show(m); noteStep(wall < 3 ? 'shown' : wall < 6 ? 'shown-late' : 'shown-slow', 'intro') }
     if (!shown && wall > BUILD_CAP_S) { noteStep('no-build', 'intro'); finish(); return }
@@ -958,7 +968,8 @@ export const runIntro = (next: GameMode | null = null): Promise<void> => new Pro
       // The player's part is over: the stick goes with it (#playtest-weakspots #3: never drawn over a film it cannot steer).
       if (t >= PRE_S && introPlayable.value) { introPlayable.value = false; noteStep('film', 'intro') }
       // What they say: the hero's cries, then the beast caller's two lines once he has landed.
-      while (bark < INTRO_BARKS.length && t >= INTRO_BARKS[bark]!.at) {
+      // (A line waits while the prelude's voice still runs at the foot of the screen: one voice at a time.)
+      while (bark < INTRO_BARKS.length && t >= INTRO_BARKS[bark]!.at && subLeft <= 0) {
         const b = INTRO_BARKS[bark++]!
         const who = b.who === 'hero' ? cast.hero : cast.beast
         if (who.alive) m.sim.emit({ t: 'bark', unit: who.id, key: b.key })

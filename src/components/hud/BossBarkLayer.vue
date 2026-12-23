@@ -60,6 +60,7 @@ onMounted(() => {
     if (flow.talk || flow.modal) {
       if (line.value) line.value = null
       hud.barkUp = false
+      hud.barkKey = ''
       return
     }
     // One line at a time, each said to its end: the next is taken only once the one up is done (owner: a monologue line was cut
@@ -75,11 +76,12 @@ onMounted(() => {
     }
     const now = line.value
     hud.barkUp = !!now
+    hud.barkKey = now?.key ?? ''
     if (!now) return
     now.t += Math.min(dt, 0.1)
     const u = zone?.sim.get(now.unit)
     // Done once its words are read AND its recording has ended (`speaking()`): a recording longer than its estimate is never cut.
-    if (!zone || !u || (now.t >= now.dur && !speaking())) { line.value = null; hud.barkUp = false; return }
+    if (!zone || !u || (now.t >= now.dur && !speaking())) { line.value = null; hud.barkUp = false; hud.barkKey = ''; return }
     const b = bubble.value
     const el = b?.$el as HTMLElement | undefined
     if (!b || !el) return
@@ -108,8 +110,9 @@ const dismiss = (): void => {
   stopSpeech()
   line.value = null
   hud.barkUp = false
+  hud.barkKey = ''
 }
-onUnmounted(() => { remove?.(); hud.barkUp = false })
+onUnmounted(() => { remove?.(); hud.barkUp = false; hud.barkKey = '' })
 </script>
 
 <style scoped lang="sass">

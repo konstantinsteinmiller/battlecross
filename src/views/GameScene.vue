@@ -235,6 +235,14 @@ const warmVoices = (): void => {
 }
 watch(() => [flow.screen, flow.node, flow.loading, locale.value, introPlaying.value, introBoot.value], warmVoices)
 
+// The intro's scene is ready under the loader (a first-time player, #189): its voices are fetched there too, not when the black
+// comes up (owner, 2026-12-17: "the whole intro preloaded during the loading screen").
+watch(introBoot, (on) => {
+  if (!on) return
+  const lang = locale.value
+  void Promise.all([import('@/game/audio/speech'), import('@/game/intro/script')]).then(([s, sc]) => s.pinVoices([sc.PRELUDE_KEY, ...sc.INTRO_BARKS.map(b => b.key)], lang, 'high'))
+}, { immediate: true })
+
 // The Goblin King's fight begins (his plate is up): his shouts and answer are made ready at once, the celebration's cries in the idle time.
 watch(() => hud.bossKey, (key) => {
   if (key && flow.screen === 'zone' && flow.node === 'hollows' && !flow.loading) {
