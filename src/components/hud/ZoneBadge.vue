@@ -193,7 +193,8 @@ const show = (): void => {
 .zone__what
   margin-inline-end: 0.3em
   color: var(--bc-paper-ink)
-  font-size: 0.92em
+  // Small enough that "Sunford Plains" beside it is never cut.
+  font-size: 0.8em
   font-weight: 800
 .zone.is-attn
   animation: zone-attn 500ms ease-in-out 4

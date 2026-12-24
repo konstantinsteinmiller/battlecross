@@ -309,8 +309,10 @@ export default () => {
     const fonts = (async () => {
       try {
         if (typeof document === 'undefined' || !('fonts' in document)) return
+        // The whole stack: under Japanese it names the Japanese file too (fonts.sass).
+        const face = getComputedStyle(document.documentElement).getPropertyValue('--font-ui').trim() || '"Battlecross"'
         await Promise.race([
-          document.fonts.load('700 1em "Angry"'),
+          Promise.all(['400', '700'].map((w) => document.fonts.load(`${w} 1em ${face}`))),
           new Promise((resolve) => setTimeout(resolve, 1500))
         ])
       } catch { /* a missing font is a fallback face, never a blocker */ }

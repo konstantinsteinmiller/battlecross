@@ -247,16 +247,17 @@ export const pillarTexture = (): Texture => {
  * in a 4 × 4 grid (cells 0–9 the digits, 10 the skull). The bar shader reads
  * the alpha only.
  */
+const BAR_FONT = '900 58px "Battlecross", "Segoe UI", system-ui, sans-serif'
 export const barGlyphs = (): Texture => {
   if (glyphTex) return glyphTex
   const C = 64
-  glyphTex = make(C * 4, C * 4, (g) => {
+  const draw = (g: CanvasRenderingContext2D): void => {
     g.clearRect(0, 0, C * 4, C * 4)
     g.fillStyle = '#ffffff'
     g.textAlign = 'center'
-    g.textBaseline = 'middle'
-    g.font = '900 58px "Arial Black", "Segoe UI", system-ui, sans-serif'
-    for (let n = 0; n < 10; n++) g.fillText(String(n), (n % 4) * C + C / 2, Math.floor(n / 4) * C + C / 2 + 3)
+    g.textBaseline = 'alphabetic'
+    g.font = BAR_FONT
+    for (let n = 0; n < 10; n++) g.fillText(String(n), (n % 4) * C + C / 2, Math.floor(n / 4) * C + C / 2 + 20)
     // The skull: a dome, a jaw, two sockets, a nose, a row of teeth.
     const x = 2 * C + C / 2
     const y = 2 * C + C / 2
@@ -277,7 +278,15 @@ export const barGlyphs = (): Texture => {
     g.fill()
     for (const k of [-6, 0, 6]) g.fillRect(x + k - 1, y + 14, 2, 9)
     g.globalCompositeOperation = 'source-over'
-  })
+  }
+  const tex = glyphTex = make(C * 4, C * 4, draw)
+  // Baked before the game's font arrived: drawn again once it is there.
+  if (typeof document !== 'undefined' && document.fonts?.check && !document.fonts.check(BAR_FONT, '0123456789')) {
+    document.fonts.load(BAR_FONT, '0123456789').then(() => {
+      const g = (tex.image as HTMLCanvasElement).getContext?.('2d')
+      if (g) { draw(g); tex.needsUpdate = true }
+    }).catch(() => { /* the system face stays */ })
+  }
   glyphTex.wrapS = glyphTex.wrapT = ClampToEdgeWrapping
   return glyphTex
 }

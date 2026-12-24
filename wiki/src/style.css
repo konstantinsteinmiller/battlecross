@@ -4,6 +4,20 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'Battlecross';
+  font-weight: 100 500;
+  src: url('@font/battlecross-regular.ttf') format('truetype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Battlecross';
+  font-weight: 600 900;
+  src: url('@font/battlecross-bold.ttf') format('truetype');
+  font-display: swap;
+}
+
 :root {
   --bg: #0d0b14;
   --bg2: #15111f;
@@ -19,8 +33,8 @@
   --good: #67e08a;
   --bad: #ff5a6a;
   --str: #ff6b5a; --dex: #67e08a; --int: #50aaff; --end: #ffb04a; --skl: #c58cff; --cha: #ffd84a;
-  --display: 'Angry', 'Nunito', system-ui, sans-serif;
-  --body: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+  --display: 'Battlecross', 'Nunito', system-ui, sans-serif;
+  --body: 'Battlecross', 'Nunito', 'Segoe UI', system-ui, sans-serif;
   --r: 14px;
   --shadow: 0 10px 40px rgba(0, 0, 0, 0.55);
   color-scheme: dark;

@@ -1578,7 +1578,7 @@ onBeforeUnmount(() => {
   top: 102%
   transform: translateX(-50%)
   width: max-content
-  max-width: max(6.6rem, calc(var(--u) * 250))
+  max-width: max(7.4rem, calc(var(--u) * 280))
   text-wrap: balance
   padding: 0.1em 0.5em 0.16em
   border: var(--bc-ol-thin, 2px) solid var(--m-ink)

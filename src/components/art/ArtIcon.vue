@@ -140,7 +140,7 @@ onBeforeUnmount(() => { done(); clearTimeout(revealT) })
     stroke-width: 2.4
     paint-order: stroke fill
     stroke-linejoin: round
-    font: 900 30px var(--bc-font-display, system-ui, sans-serif)
+    font: 900 30px var(--font-ui)
 // The reveal: the box warms to the icon's colour and the painted file pops in with a little overshoot.
 .art-icon.is-reveal
   animation: icon-warm 0.42s ease-out

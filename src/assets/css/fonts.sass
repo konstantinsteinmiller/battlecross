@@ -1,24 +1,185 @@
-// ONE face for every text in the game: the bundled "Angry" display face. No
-// runtime font CDN (Poki and YouTube Playables forbid it). It covers Latin;
-// every other script falls through to a NAMED system face before the generic,
-// so Cyrillic / Greek / CJK / Thai / Devanagari / Arabic never render as tofu.
+// ONE family for every text in the game (the logo is a drawing, not text): the
+// bundled "Battlecross", Regular up to weight 500 and Bold from 600. No runtime
+// font CDN (Poki and YouTube Playables forbid it).
+//   - Latin, Cyrillic, Greek: drawn by tools/font/build.py, always loaded.
+//   - Every other script: tools/font/build_world.py, one pair of files per
+//     language holding the characters its texts use, named only under that
+//     language below, so no other player ever downloads it. A text with a new
+//     character needs a rebuild (tests/ui/fontCoverage.test.ts).
+// A character none of them has (a player's name) falls through to a NAMED
+// system face before the generic, so nothing ever renders as tofu.
 @font-face
-  font-family: 'Angry'
+  font-family: 'Battlecross'
   font-style: normal
-  font-weight: 400 900
+  font-weight: 100 500
   font-display: swap
-  src: url(./font/angrybirds-regular.ttf) format('truetype')
+  src: url(./font/battlecross-regular.ttf) format('truetype')
+
+@font-face
+  font-family: 'Battlecross'
+  font-style: normal
+  font-weight: 600 900
+  font-display: swap
+  src: url(./font/battlecross-bold.ttf) format('truetype')
+
+@font-face
+  font-family: 'Battlecross SC'
+  font-style: normal
+  font-weight: 100 500
+  font-display: swap
+  src: url(./font/battlecross-zh-regular.woff2) format('woff2')
+
+@font-face
+  font-family: 'Battlecross SC'
+  font-style: normal
+  font-weight: 600 900
+  font-display: swap
+  src: url(./font/battlecross-zh-bold.woff2) format('woff2')
+
+@font-face
+  font-family: 'Battlecross TC'
+  font-style: normal
+  font-weight: 100 500
+  font-display: swap
+  src: url(./font/battlecross-zh-hant-regular.woff2) format('woff2')
+
+@font-face
+  font-family: 'Battlecross TC'
+  font-style: normal
+  font-weight: 600 900
+  font-display: swap
+  src: url(./font/battlecross-zh-hant-bold.woff2) format('woff2')
+
+@font-face
+  font-family: 'Battlecross JP'
+  font-style: normal
+  font-weight: 100 500
+  font-display: swap
+  src: url(./font/battlecross-ja-regular.woff2) format('woff2')
+
+@font-face
+  font-family: 'Battlecross JP'
+  font-style: normal
+  font-weight: 600 900
+  font-display: swap
+  src: url(./font/battlecross-ja-bold.woff2) format('woff2')
+
+@font-face
+  font-family: 'Battlecross KR'
+  font-style: normal
+  font-weight: 100 500
+  font-display: swap
+  src: url(./font/battlecross-ko-regular.woff2) format('woff2')
+
+@font-face
+  font-family: 'Battlecross KR'
+  font-style: normal
+  font-weight: 600 900
+  font-display: swap
+  src: url(./font/battlecross-ko-bold.woff2) format('woff2')
+
+@font-face
+  font-family: 'Battlecross TH'
+  font-style: normal
+  font-weight: 100 500
+  font-display: swap
+  src: url(./font/battlecross-th-regular.woff2) format('woff2')
+
+@font-face
+  font-family: 'Battlecross TH'
+  font-style: normal
+  font-weight: 600 900
+  font-display: swap
+  src: url(./font/battlecross-th-bold.woff2) format('woff2')
+
+@font-face
+  font-family: 'Battlecross AR'
+  font-style: normal
+  font-weight: 100 500
+  font-display: swap
+  src: url(./font/battlecross-ar-regular.woff2) format('woff2')
+
+@font-face
+  font-family: 'Battlecross AR'
+  font-style: normal
+  font-weight: 600 900
+  font-display: swap
+  src: url(./font/battlecross-ar-bold.woff2) format('woff2')
+
+@font-face
+  font-family: 'Battlecross HI'
+  font-style: normal
+  font-weight: 100 500
+  font-display: swap
+  src: url(./font/battlecross-hi-regular.woff2) format('woff2')
+
+@font-face
+  font-family: 'Battlecross HI'
+  font-style: normal
+  font-weight: 600 900
+  font-display: swap
+  src: url(./font/battlecross-hi-bold.woff2) format('woff2')
+
+// The language picker's names, each in its own script: 1-4 KB each, by exact range.
+@font-face
+  font-family: 'Battlecross Names'
+  font-style: normal
+  font-weight: 100 900
+  font-display: swap
+  src: url(./font/battlecross-names-zh.woff2) format('woff2')
+  unicode-range: U+4E2D, U+4F53, U+6587, U+65E5, U+672C, U+7B80, U+7E41, U+8A9E, U+9AD4
+
+@font-face
+  font-family: 'Battlecross Names'
+  font-style: normal
+  font-weight: 100 900
+  font-display: swap
+  src: url(./font/battlecross-names-ko.woff2) format('woff2')
+  unicode-range: U+AD6D, U+C5B4, U+D55C
+
+@font-face
+  font-family: 'Battlecross Names'
+  font-style: normal
+  font-weight: 100 900
+  font-display: swap
+  src: url(./font/battlecross-names-th.woff2) format('woff2')
+  unicode-range: U+0E17, U+0E22, U+0E44
+
+@font-face
+  font-family: 'Battlecross Names'
+  font-style: normal
+  font-weight: 100 900
+  font-display: swap
+  src: url(./font/battlecross-names-ar.woff2) format('woff2')
+  unicode-range: U+0627, U+0628, U+0629, U+0631, U+0639, U+0644, U+064A
+
+@font-face
+  font-family: 'Battlecross Names'
+  font-style: normal
+  font-weight: 100 900
+  font-display: swap
+  src: url(./font/battlecross-names-hi.woff2) format('woff2')
+  unicode-range: U+0926, U+0928, U+0939, U+093F, U+0940, U+094D
 
 :root
-  --font-ui: 'Angry', 'Segoe UI', 'Noto Sans', 'PingFang SC', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Microsoft YaHei', 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans CJK SC', 'Noto Sans Thai', 'Leelawadee UI', 'Noto Sans Devanagari', 'Nirmala UI', 'Noto Naskh Arabic', 'Segoe UI Arabic', system-ui, sans-serif
+  --font-sys: 'Segoe UI', 'Noto Sans', 'PingFang SC', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Microsoft YaHei', 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans CJK SC', 'Noto Sans Thai', 'Leelawadee UI', 'Noto Sans Devanagari', 'Nirmala UI', 'Noto Naskh Arabic', 'Segoe UI Arabic', system-ui, sans-serif
+  --font-ui: 'Battlecross', 'Battlecross Names', var(--font-sys)
 
-// Scripts the display face does not draw set WHOLLY in a system sans, so a
-// word never mixes two faces (its digits and punctuation in one, its letters
-// in another).
-html:is(:lang(el), :lang(ru), :lang(uk), :lang(bg), :lang(kk))
-  --font-ui: 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, system-ui, sans-serif
+html:lang(zh)
+  --font-ui: 'Battlecross', 'Battlecross SC', 'Battlecross Names', var(--font-sys)
+html:lang(ja)
+  --font-ui: 'Battlecross', 'Battlecross JP', 'Battlecross Names', var(--font-sys)
+html:lang(ko)
+  --font-ui: 'Battlecross', 'Battlecross KR', 'Battlecross Names', var(--font-sys)
+html:lang(th)
+  --font-ui: 'Battlecross', 'Battlecross TH', 'Battlecross Names', var(--font-sys)
+html:lang(ar)
+  --font-ui: 'Battlecross', 'Battlecross AR', 'Battlecross Names', var(--font-sys)
+html:lang(hi)
+  --font-ui: 'Battlecross', 'Battlecross HI', 'Battlecross Names', var(--font-sys)
 
-// Traditional Chinese: the Traditional faces before the Simplified ones, or
-// shared characters take the mainland glyph shapes.
+// Traditional Chinese (after `zh`, which matches it too): the Traditional faces
+// before the Simplified ones, or shared characters take the mainland shapes.
 html:lang(zh-Hant)
-  --font-ui: 'Angry', 'Segoe UI', 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans CJK TC', 'Noto Sans TC', 'Hiragino Sans', system-ui, sans-serif
+  --font-sys: 'Segoe UI', 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans CJK TC', 'Noto Sans TC', 'Hiragino Sans', system-ui, sans-serif
+  --font-ui: 'Battlecross', 'Battlecross TC', 'Battlecross Names', var(--font-sys)

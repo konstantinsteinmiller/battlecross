@@ -46,7 +46,7 @@ for an isometric fantasy action RPG. Kept, adapted and replaced:
 | D18 | Copper Band "+3 STR or DEX" | +3 to whichever of the two is higher on the hero | best effort |
 | D19 | Ads | Interstitial after the result screen is closed (shared pacing clock), first-load interstitial only on the portals that require it; no rewarded placements | playbook Phase 6; brief |
 | D20 | Meta features | No battle pass, achievements, daily login, daily missions, ad-reward buttons or treasure chest | brief |
-| D21 | Font | Angry Birds face for every text (bundled); system faces behind it for scripts it lacks | brief |
+| D21 | Font | Our own Battlecross face (Regular + Bold, bundled) for every text but the logo, in every shipped language: Latin, Cyrillic and Greek drawn by tools/font/build.py; Chinese, Japanese, Korean, Thai, Arabic and Hindi by tools/font/build_world.py from Noto Sans (OFL), one pair of files per language, loaded only under that language | brief |
 | D22 | Art | Procedural low-poly chibi rigs (1 : 2.2 head ratio) and vector icons; a file in `public/images/**` named after an icon or texture replaces it at build time | brief; GDD §2 |
 | D23 | Originality | No Battleheart names, places, characters or items; class and skill names are the GDD's own | reference brief §7 |
 | D24 | Content rating | Blood Alchemist's self-harm reads as alchemy (vials, HP cost), red is "essence", no gore | portal 13+ rule |
@@ -87,7 +87,7 @@ shallow mirror at ≤ 15 Hz and paints per-frame things with direct DOM writes.
 ### Phase 0 — Clean-up, rename, ids `[x]`
 - [x] Delete the predecessor's gameplay: sim, levels, models of robots, story, voice-over, tutorial rooms, HUD, hub, lab views, their tests, tools and assets (comic, promotion, voice recordings, portraits).
 - [x] Ids: package `battlecross`, `bcross_state` / `bc_*` / `bcross_*`; remove the legacy-key migration; Yandex cloud key; deploy configs, worker config and env ids cleared to placeholders.
-- [x] Font: Angry Birds only. Splash lockup, manifest, icons, meta description.
+- [x] Font: Battlecross only (was Angry Birds). Splash lockup, manifest, icons, meta description.
 - [x] Remove rewarded-ad UI. Keep the provider API.
 - [x] A placeholder scene so the app boots; type-check + remaining tests green.
 

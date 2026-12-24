@@ -91,7 +91,7 @@ const key = computed(() => parts.value.slice(0, 2).join('/'))
 .top .wrap { height: 68px; flex-wrap: nowrap; }
 .brand { display: flex; align-items: center; gap: 10px; flex: none; }
 .brand img { width: 44px; height: 44px; object-fit: contain; filter: drop-shadow(0 2px 6px rgba(255, 200, 60, .4)); }
-.brand span { font-size: 25px; }
+.brand span { font-family: 'Angry', var(--display); font-size: 25px; }
 .brand em { font-style: normal; font-size: 16px; opacity: .9; }
 nav { gap: 2px; flex-wrap: nowrap; overflow-x: auto; }
 nav a { flex: none; color: var(--muted); font-weight: 800; font-size: 14px; padding: 8px 11px; border-radius: 10px; white-space: nowrap; }
