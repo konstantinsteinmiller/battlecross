@@ -1,0 +1,706 @@
+{
+  "palette": {
+    "hero-m": {
+      "skin": "#e8b28c",
+      "blush": "#dc9470",
+      "lid": "#cf9670",
+      "hair": "#774729",
+      "brow": "#5b3722",
+      "top": "#4683b4",
+      "trim": "#e0b354",
+      "bottom": "#3b506a",
+      "legs": "#3b506a",
+      "shin": "#8a5e3d",
+      "boot": "#7d553a",
+      "fore": "#e0a980",
+      "upper": "#4683b4",
+      "hand": "#8d5c3d",
+      "cape": "#bd3d33",
+      "belt": "#70482f",
+      "leather": "#8d6140",
+      "gold": "#e0ab42",
+      "mouth": "#7c4433"
+    },
+    "enemy:goblin": {
+      "skin": "#86ab48",
+      "upper": "#86ab48",
+      "fore": "#86ab48",
+      "hand": "#86ab48",
+      "legs": "#86ab48",
+      "shin": "#86ab48",
+      "boot": "#86ab48",
+      "lid": "#6d8c3a",
+      "blush": "#bd9058",
+      "brow": "#6d8c3a",
+      "top": "#724c38",
+      "bottom": "#54402f",
+      "leather": "#7d5640",
+      "mouth": "#3a1a18"
+    },
+    "look:trainerPyro": {
+      "skin": "#edbb98",
+      "blush": "#e08d72",
+      "lid": "#d59b78",
+      "mouth": "#a34a3c",
+      "leather": "#8d6140",
+      "gold": "#e8a93a",
+      "belt": "#6e4631",
+      "boot": "#73482f",
+      "brow": "#7d3620",
+      "hair": "#a14a26",
+      "top": "#ab3426",
+      "cape": "#b83a28",
+      "bottom": "#7a2530",
+      "trim": "#e0a83c",
+      "hand": "#edbb98",
+      "fore": "#edbb98",
+      "glow": "#ffa02c",
+      "wood": "#7d5434"
+    },
+    "look:trainerAegis": {
+      "skin": "#e0a27c",
+      "blush": "#dc9470",
+      "lid": "#cf9670",
+      "mouth": "#7c4433",
+      "leather": "#623f2c",
+      "gold": "#e3b440",
+      "belt": "#6a4430",
+      "boot": "#7d553a",
+      "brow": "#4a3022",
+      "hair": "#4a3022",
+      "metal": "#a7b2bf",
+      "trim": "#dcb23f",
+      "bottom": "#3e4b5a",
+      "cape": "#3565a6"
+    },
+    "look:sbMasterBeastcaller": {
+      "skin": "#d99a72",
+      "blush": "#c4714f",
+      "lid": "#b97c58",
+      "mouth": "#7c4433",
+      "leather": "#7a4a30",
+      "gold": "#e0ab42",
+      "belt": "#6d4931",
+      "boot": "#75492f",
+      "brow": "#c4c3c0",
+      "hair": "#c9c8c4",
+      "headCol": "#83868a",
+      "top": "#5d7336",
+      "trim": "#58a548",
+      "bottom": "#5b4634",
+      "cape": "#584a3d",
+      "metal": "#b9bab6",
+      "glow": "#5fd86c",
+      "wood": "#7d5434"
+    },
+    "look:sbMasterIronmonk": {
+      "skin": "#e0a883",
+      "blush": "#cf7d5e",
+      "lid": "#c48d69",
+      "mouth": "#8a4c3b",
+      "leather": "#8d6140",
+      "gold": "#e0ab42",
+      "belt": "#70482f",
+      "boot": "#8a7440",
+      "brow": "#deddda",
+      "hair": "#e6e5e1",
+      "top": "#3f9468",
+      "trim": "#27563f",
+      "bottom": "#7c7a78",
+      "wood": "#8d6540"
+    },
+    "look:sfShadow": {
+      "skin": "#ecb794",
+      "blush": "#df8d6d",
+      "lid": "#d39a76",
+      "mouth": "#93473a",
+      "gold": "#e0ab42",
+      "hair": "#b23a20",
+      "brow": "#7d2a1a",
+      "headCol": "#33343a",
+      "top": "#5a5a34",
+      "bottom": "#33352f",
+      "trim": "#76945c",
+      "cape": "#46543a",
+      "leather": "#6d4a3a",
+      "belt": "#6a4635",
+      "boot": "#664636",
+      "shin": "#75503d",
+      "dark": "#46362f",
+      "metal": "#8b9bb0"
+    },
+    "enemy:wolf": {
+      "top": "#6d7f93",
+      "bottom": "#47536a",
+      "trim": "#dcd8cb",
+      "leather": "#2b2a36",
+      "metal": "#4a4652",
+      "gold": "#f2a21c",
+      "blush": "#a98f84"
+    },
+    "enemy:wolfSire": {
+      "top": "#525c70",
+      "bottom": "#2f3647",
+      "trim": "#b9bccb",
+      "leather": "#241f2a",
+      "metal": "#3a3640",
+      "gold": "#ffb02a",
+      "blush": "#8d766f"
+    },
+    "look:bandit": {
+      "blush": "#c9785a",
+      "mouth": "#7a4236",
+      "gold": "#e0ab42",
+      "skin": "#dda07a",
+      "lid": "#bd8460",
+      "hair": "#33291f",
+      "brow": "#2f241c",
+      "headCol": "#a82f28",
+      "top": "#8f3f2b",
+      "trim": "#4a3427",
+      "bottom": "#5b4936",
+      "belt": "#4f3a2b",
+      "leather": "#4d3a2e",
+      "boot": "#54402f",
+      "shin": "#5f4735",
+      "metal": "#99a0aa"
+    },
+    "enemy:wolfPup": {
+      "top": "#8493ad",
+      "bottom": "#56627e",
+      "trim": "#d5dae6",
+      "leather": "#2f2c38",
+      "metal": "#8d8f9c",
+      "gold": "#e8982a",
+      "blush": "#a8747e"
+    },
+    "look:banditArcher": {
+      "blush": "#c9785a",
+      "mouth": "#7a4236",
+      "gold": "#d9a640",
+      "skin": "#dda07a",
+      "lid": "#bd8460",
+      "hair": "#33291f",
+      "brow": "#2f241c",
+      "metal": "#8f969f",
+      "top": "#6d7440",
+      "bottom": "#4c3a2b",
+      "belt": "#583c2a",
+      "leather": "#5f3f2b",
+      "boot": "#543a2a",
+      "shin": "#5f4230",
+      "trim": "#3f3d38",
+      "wood": "#7a5230",
+      "cape": "#4a6b39"
+    },
+    "look:banditArcherSkull": {
+      "blush": "#c9785a",
+      "mouth": "#7a4236",
+      "gold": "#d9a640",
+      "skin": "#dda07a",
+      "lid": "#bd8460",
+      "hair": "#d3a950",
+      "brow": "#b08a3c",
+      "metal": "#8f969f",
+      "top": "#6b7a3e",
+      "bottom": "#4c3a2b",
+      "belt": "#583c2a",
+      "leather": "#5f3f2b",
+      "boot": "#543a2a",
+      "shin": "#5f4230",
+      "trim": "#5b4430",
+      "wood": "#7a5230",
+      "cape": "#64793d",
+      "fore": "#8a6a48"
+    },
+    "look:banditChief": {
+      "blush": "#c9785a",
+      "mouth": "#7a4236",
+      "gold": "#d9a640",
+      "skin": "#c98a66",
+      "lid": "#a86e4e",
+      "hair": "#33231b",
+      "brow": "#2f241c",
+      "metal": "#6e747c",
+      "headCol": "#6a4430",
+      "top": "#7f2c25",
+      "bottom": "#33292a",
+      "trim": "#4b3228",
+      "belt": "#4d3428",
+      "leather": "#6b4431",
+      "boot": "#523729",
+      "shin": "#5d3f2e",
+      "cape": "#742523",
+      "wood": "#6a4a30"
+    },
+    "look:goblinShaman": {
+      "skin": "#4c8a37",
+      "upper": "#86ab48",
+      "fore": "#4c8a37",
+      "hand": "#4c8a37",
+      "legs": "#86ab48",
+      "shin": "#3a3736",
+      "boot": "#2e2b2c",
+      "lid": "#3b6d2b",
+      "blush": "#8a8a4c",
+      "brow": "#3b6d2b",
+      "top": "#2c5b36",
+      "bottom": "#3a3024",
+      "leather": "#5f4530",
+      "mouth": "#3a1a18",
+      "headCol": "#b7b09c",
+      "trim": "#86c98e",
+      "belt": "#6b4a30",
+      "wood": "#7a5430",
+      "gold": "#c89a3e",
+      "glow": "#6dff9a"
+    },
+    "look:goblinOverseer": {
+      "skin": "#5c9a2e",
+      "upper": "#86ab48",
+      "fore": "#86ab48",
+      "hand": "#86ab48",
+      "legs": "#86ab48",
+      "shin": "#6e4a33",
+      "boot": "#61402c",
+      "lid": "#457824",
+      "blush": "#bd9058",
+      "brow": "#457824",
+      "top": "#7a3524",
+      "bottom": "#3c2f2c",
+      "leather": "#6e452f",
+      "mouth": "#3a1a18",
+      "headCol": "#a5352a",
+      "trim": "#d9a23a",
+      "belt": "#6b452c",
+      "cape": "#9d2a24",
+      "metal": "#8b9099",
+      "gold": "#d9a23a",
+      "wood": "#7a5430"
+    },
+    "look:gnome": {
+      "blush": "#cf7a5c",
+      "mouth": "#7a4236",
+      "gold": "#d9a640",
+      "skin": "#e0a27c",
+      "lid": "#c08563",
+      "hair": "#e4ded2",
+      "brow": "#d6d0c4",
+      "metal": "#8f969f",
+      "headCol": "#b9352c",
+      "top": "#4c8a3c",
+      "bottom": "#6b4a2e",
+      "trim": "#d0a044",
+      "belt": "#6b412a",
+      "leather": "#6b412a",
+      "boot": "#61402c",
+      "shin": "#6e4a33"
+    },
+    "look:caravanGuard": {
+      "blush": "#c9785a",
+      "mouth": "#7a4236",
+      "gold": "#e0ab3a",
+      "skin": "#dda07a",
+      "lid": "#bd8460",
+      "hair": "#4d3324",
+      "brow": "#3d281d",
+      "metal": "#8f969f",
+      "top": "#3f6a9e",
+      "bottom": "#66503a",
+      "trim": "#c0a066",
+      "belt": "#74492f",
+      "leather": "#74492f",
+      "boot": "#6e462f",
+      "shin": "#7a5038",
+      "headCol": "#74492f"
+    },
+    "look:caravanGuardB": {
+      "blush": "#a8603f",
+      "mouth": "#7a4236",
+      "gold": "#e0ab3a",
+      "skin": "#b87d58",
+      "lid": "#996344",
+      "hair": "#2b2224",
+      "brow": "#231b1c",
+      "metal": "#8f969f",
+      "top": "#3f6a9e",
+      "bottom": "#66503a",
+      "trim": "#c0a066",
+      "belt": "#74492f",
+      "leather": "#74492f",
+      "boot": "#6e462f",
+      "shin": "#7a5038",
+      "headCol": "#6a4630"
+    },
+    "look:caravanGuardC": {
+      "blush": "#d98a68",
+      "mouth": "#7a4236",
+      "gold": "#e0ab3a",
+      "skin": "#e6b592",
+      "lid": "#c99572",
+      "hair": "#a4552a",
+      "brow": "#8a4420",
+      "metal": "#8f969f",
+      "top": "#3f6a9e",
+      "bottom": "#66503a",
+      "trim": "#c0a066",
+      "belt": "#74492f",
+      "leather": "#74492f",
+      "boot": "#6e462f",
+      "shin": "#7a5038",
+      "headCol": "#74492f"
+    },
+    "look:miner": {
+      "blush": "#cf7a5c",
+      "mouth": "#7a4236",
+      "gold": "#e0ab42",
+      "skin": "#e2a585",
+      "lid": "#c0866a",
+      "hair": "#a8421f",
+      "brow": "#7f3218",
+      "headCol": "#b8963c",
+      "top": "#4f6b82",
+      "trim": "#91694a",
+      "bottom": "#3b3d3a",
+      "belt": "#6d4a33",
+      "leather": "#54382c",
+      "boot": "#5b4032",
+      "shin": "#674838",
+      "metal": "#878d95",
+      "wood": "#7a5230",
+      "glow": "#ffb43a"
+    },
+    "look:rebelGnome": {
+      "blush": "#c4705a",
+      "mouth": "#7a4236",
+      "gold": "#a8906a",
+      "skin": "#d49a72",
+      "lid": "#b57e59",
+      "hair": "#d3cabb",
+      "brow": "#c4baa9",
+      "metal": "#8f969f",
+      "headCol": "#a8692c",
+      "top": "#7d5c3b",
+      "bottom": "#4b3a2b",
+      "trim": "#94713f",
+      "belt": "#4d3324",
+      "leather": "#4d3324",
+      "boot": "#4a3428",
+      "shin": "#57402f"
+    },
+    "look:royalArcher": {
+      "blush": "#c9785a",
+      "mouth": "#7a4236",
+      "gold": "#d9a640",
+      "skin": "#e6ae88",
+      "lid": "#c78f69",
+      "hair": "#33291f",
+      "brow": "#2f241c",
+      "metal": "#d9ae48",
+      "top": "#3b7156",
+      "bottom": "#474258",
+      "belt": "#6b4730",
+      "leather": "#7a5236",
+      "boot": "#5b4030",
+      "shin": "#6a4b37",
+      "trim": "#d9ae48",
+      "wood": "#8a5c36",
+      "cape": "#2f6650"
+    },
+    "minion:packWolf": {
+      "top": "#63ad70",
+      "bottom": "#386f45",
+      "trim": "#e0ebcc",
+      "leather": "#24301f",
+      "metal": "#4a5a42",
+      "gold": "#ffd95c",
+      "blush": "#9db58c"
+    },
+    "enemy:denBear": {
+      "top": "#80512f",
+      "bottom": "#5b341f",
+      "trim": "#ba8c5a",
+      "leather": "#2c2422",
+      "metal": "#d9c9a6",
+      "gold": "#3d2212",
+      "blush": "#5b3826"
+    },
+    "enemy:bearCub": {
+      "top": "#9b693f",
+      "bottom": "#73492b",
+      "trim": "#d6b288",
+      "leather": "#30261f",
+      "metal": "#d9c9a6",
+      "gold": "#3d2212",
+      "blush": "#8a5a40"
+    },
+    "minion:packBear": {
+      "top": "#b5824d",
+      "bottom": "#7a5530",
+      "trim": "#ead3aa",
+      "leather": "#33241a",
+      "metal": "#efe2c4",
+      "gold": "#ffd95c",
+      "blush": "#93613a"
+    },
+    "prop:woodChest": {
+      "top": "#93593a",
+      "wood": "#5c3a26",
+      "trim": "#7e7b84",
+      "gold": "#e6b040",
+      "ribbon": "#b97f24",
+      "dark": "#3c3a42",
+      "belt": "#4a2c1c",
+      "mouth": "#5a1526",
+      "blush": "#e06a7c",
+      "glow": "#ffe04a"
+    },
+    "prop:ironChest": {
+      "top": "#536d92",
+      "wood": "#6a4e3e",
+      "trim": "#a7afbd",
+      "gold": "#e9bd42",
+      "ribbon": "#5fd8ff",
+      "dark": "#474b56",
+      "belt": "#38303a",
+      "mouth": "#5a1526",
+      "blush": "#e06a7c",
+      "glow": "#ffe04a"
+    },
+    "prop:goldChest": {
+      "top": "#d69226",
+      "wood": "#83421f",
+      "trim": "#f3cd84",
+      "gold": "#fff0cc",
+      "ribbon": "#ff3a5a",
+      "dark": "#8a6430",
+      "belt": "#5a2e18",
+      "mouth": "#5a1526",
+      "blush": "#e06a7c",
+      "glow": "#ffe04a"
+    },
+    "enemy:mimic": {
+      "top": "#536d92",
+      "wood": "#6a4e3e",
+      "trim": "#a7afbd",
+      "gold": "#e9bd42",
+      "ribbon": "#5fd8ff",
+      "dark": "#474b56",
+      "belt": "#38303a",
+      "mouth": "#5a1526",
+      "blush": "#e06a7c",
+      "glow": "#ffe04a"
+    },
+    "enemy:cragMole": {
+      "top": "#7d695b",
+      "bottom": "#54463c",
+      "trim": "#8f7c6c",
+      "leather": "#cf5f70",
+      "metal": "#e4d6b8",
+      "gold": "#231d26",
+      "blush": "#de8a92"
+    },
+    "enemy:strayRat": {
+      "top": "#776c64",
+      "bottom": "#544a44",
+      "trim": "#9a9088",
+      "leather": "#e2707f",
+      "metal": "#d9c8b4",
+      "gold": "#e22c26",
+      "blush": "#dd9196"
+    }
+  },
+  "pivots": {
+    "hero-m": {
+      "lids": [
+        0,
+        0.148,
+        0.066
+      ],
+      "browL": [
+        -0.052,
+        0.155,
+        0.11
+      ],
+      "browR": [
+        0.052,
+        0.155,
+        0.11
+      ],
+      "mouth": [
+        0,
+        0.0505,
+        0.104
+      ],
+      "hairF": [
+        0,
+        0.31,
+        0.03
+      ],
+      "hairB": [
+        0,
+        0.14,
+        -0.13
+      ]
+    },
+    "enemy:goblin": {
+      "lids": [
+        0,
+        0.1935,
+        0.112
+      ],
+      "browL": [
+        -0.066,
+        0.195,
+        0.155
+      ],
+      "browR": [
+        0.066,
+        0.195,
+        0.155
+      ],
+      "mouth": [
+        0,
+        0.066,
+        0.17
+      ],
+      "hairF": [
+        0,
+        0.35,
+        0.03
+      ],
+      "hairB": [
+        0,
+        0.15,
+        -0.16
+      ]
+    },
+    "look:goblinShaman": {
+      "lids": [
+        0,
+        0.1935,
+        0.112
+      ],
+      "browL": [
+        -0.066,
+        0.195,
+        0.155
+      ],
+      "browR": [
+        0.066,
+        0.195,
+        0.155
+      ],
+      "mouth": [
+        0,
+        0.066,
+        0.17
+      ],
+      "hairF": [
+        0,
+        0.35,
+        0.03
+      ],
+      "hairB": [
+        0,
+        0.15,
+        -0.16
+      ]
+    },
+    "look:goblinOverseer": {
+      "lids": [
+        0,
+        0.1935,
+        0.112
+      ],
+      "browL": [
+        -0.066,
+        0.195,
+        0.155
+      ],
+      "browR": [
+        0.066,
+        0.195,
+        0.155
+      ],
+      "mouth": [
+        0,
+        0.066,
+        0.17
+      ],
+      "hairF": [
+        0,
+        0.35,
+        0.03
+      ],
+      "hairB": [
+        0,
+        0.15,
+        -0.16
+      ]
+    },
+    "enemy:wolf": {
+      "jaw": [
+        0,
+        0.115,
+        0.17
+      ]
+    },
+    "enemy:wolfSire": {
+      "jaw": [
+        0,
+        0.115,
+        0.17
+      ]
+    },
+    "enemy:wolfPup": {
+      "jaw": [
+        0,
+        0.115,
+        0.17
+      ]
+    },
+    "minion:packWolf": {
+      "jaw": [
+        0,
+        0.115,
+        0.17
+      ]
+    },
+    "enemy:denBear": {
+      "jaw": [
+        0,
+        -0.055,
+        0.115
+      ]
+    },
+    "enemy:bearCub": {
+      "jaw": [
+        0,
+        -0.055,
+        0.115
+      ]
+    },
+    "minion:packBear": {
+      "jaw": [
+        0,
+        -0.055,
+        0.115
+      ]
+    },
+    "enemy:cragMole": {
+      "jaw": [
+        0,
+        -0.07,
+        0.1
+      ]
+    },
+    "enemy:strayRat": {
+      "jaw": [
+        0,
+        -0.05,
+        0.07
+      ]
+    }
+  }
+}

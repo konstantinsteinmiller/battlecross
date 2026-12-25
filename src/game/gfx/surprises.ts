@@ -2,6 +2,7 @@ import { Group, Mesh, type BufferGeometry, type Object3D } from 'three'
 import { celVC } from './cel'
 import { groundAt } from './ground'
 import { ell, merge, paint, rbox, rcone, rcyl, sph, xform } from './kit'
+import { CHEST_HINGE, chestGeo } from './chest'
 import type { Vfx } from './vfx'
 
 /**
@@ -54,14 +55,11 @@ const crateGeo = (): BufferGeometry => merge([
   P(sph(0.12, 8, 6), '#6fae4a', [0, 0.32, 0.37])
 ])
 
-/** The chest at the struck tree's foot: a small one, gold-banded. */
-const cacheGeo = (): BufferGeometry => merge([
-  P(rbox(0.78, 0.44, 0.52, 0.25, 6, 4), '#8a5a2e', [0, 0.22, 0]),
-  P(ell(0.39, 0.2, 0.26, 10, 6), '#9a6634', [0, 0.44, 0]),
-  P(rbox(0.12, 0.62, 0.56, 0.4, 3, 4), '#e0b24a', [-0.22, 0.3, 0]),
-  P(rbox(0.12, 0.62, 0.56, 0.4, 3, 4), '#e0b24a', [0.22, 0.3, 0]),
-  P(sph(0.07, 6, 5), '#ffd84a', [0, 0.36, 0.28])
-])
+/** The chest at the struck tree's foot: the game's own wooden one, small and shut. */
+const cacheGeo = (): BufferGeometry => {
+  const g = chestGeo('wood')
+  return merge([g.base, g.lid.translate(...CHEST_HINGE)]).scale(0.8, 0.8, 0.8)
+}
 
 interface Balloon { g: Group; t: number; len: number; from: { x: number; z: number }; dir: { x: number; z: number }; drop: { x: number; z: number }; dropped: boolean }
 interface Crate { g: Group; x: number; z: number; y: number; vy: number; landed: boolean; spin: number; onLand: () => void }

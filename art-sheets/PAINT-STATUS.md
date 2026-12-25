@@ -156,7 +156,7 @@ after painting or slicing anything.
 | ✓ | **Icons: equipment slots and marks (2)** | `PROMPTS-ICONS.md` | `sheet-icons-misc-2.png` (rev `9c2e63335786`) | sliced 2026-11-09 |
 | ✓ | **Icons: herbs** | `PROMPTS-ICONS.md` | `sheet-icons-herbs.png` (rev `6ef6727ecb0b`) | sliced 2026-12-14 |
 | ✓ | **Icons: ores and materials** | `PROMPTS-ICONS.md` | `sheet-icons-ores.png` (rev `214420cb781b`) | sliced 2026-12-15 |
-| ✓ | **Icons: the bosses' heads (1 of 2)** | `PROMPTS-ICONS.md` | `sheet-icons-boss-1.png` (rev `9105de9cf627`) | sliced 2026-12-02 |
+| ✓ | **Icons: the bosses' heads (1 of 2)** | `PROMPTS-ICONS.md` | `sheet-icons-boss-1.png` (rev `4f5c7435bc54`) | sliced 2026-12-25 |
 | ✓ | **Icons: the bosses' heads (2 of 2)** | `PROMPTS-ICONS.md` | `sheet-icons-boss-2.png` (rev `4db89b6f26e5`) | sliced 2026-12-02 |
 | ✓ | **Icons: the wagon chase's heads** | `PROMPTS-ICONS.md` | `sheet-icons-heads-chase.png` (rev `80ca4e9f8b07`) | sliced 2026-12-03 |
 | ✓ | **Map landmarks: the towns and the colosseum** | `PROMPTS-MAP.md` | `sheet-landmarks-towns.png` (rev `289a81aba1b7`) | sliced 2026-11-12 |

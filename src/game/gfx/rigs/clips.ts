@@ -36,7 +36,7 @@ import type { Held, OffHand } from './humanoid'
 
 export type Style =
   | 'sword' | 'dagger' | 'great' | 'heavy' | 'staff' | 'wand' | 'caster' | 'gun' | 'cannon' | 'bow' | 'sling'
-  | 'scythe' | 'flask' | 'unarmed' | 'bearer'
+  | 'scythe' | 'flask' | 'unarmed' | 'bearer' | 'folk'
 
 export type CastName =
   | 'slam' | 'dash' | 'throw' | 'throwDown' | 'channel' | 'summon' | 'shout' | 'ward' | 'buff' | 'whirl' | 'beam'
@@ -51,6 +51,8 @@ export interface ClipSet {
   style: Style
   shield: boolean
   dual: boolean
+  /** The left hand carries something on its open palm (a book, an orb). */
+  palm: boolean
 }
 
 // ─── Fragments ───────────────────────────────────────────────────────────────
@@ -99,11 +101,16 @@ const STANCE: Record<Style, Spec> = {
   // At a feast with a shield carried by its strap (the celebration's goblins, `celebrateProps.ts`): standing easy, the shield arm
   // down with the forearm forward and a little across, so the shield hangs beside the hip with its face out and to the front,
   // clear of the ground and far under the head; the other hand loose. (They stood in the boxer's guard.)
+  // Townsfolk with nothing in their hands: arms down, weight on one leg. Not a boxer's guard (the owner's look-over, 2026-12-24).
+  folk: { torRy: 0.06, headRy: -0.06, hipRz: 0.03, lLz: 0.05, lRz: 0.10, lRx: -0.05, kR: 0.06, aLx: -0.06, aLz: 0.2, eL: 0.4, aRx: 0.04, aRz: 0.22, eR: 0.45 },
   bearer: { lLz: 0.07, lRz: 0.08, aLx: -0.1, aLy: 0.5, aLz: 0.2, eL: 1.0, aRx: -0.1, aRz: 0.2, eR: 0.45 }
 }
 
 /** The shield arm: forearm across the body, the shield's face to the front. */
 const SHIELD_ARM: Spec = { aLx: -0.35, aLy: 0.95, aLz: 0.15, eL: 1.35 }
+
+/** An orb or a book is carried before the belly: the forearm level, the palm up (it hung beside the head: the owner, 2026-12-24). */
+const PALM_ARM: Spec = { aLx: -0.12, aLy: 0.35, aLz: 0.22, eL: 1.38, hLx: 0, hLy: -1.45, hLz: 0, oRx: 0, oRy: 0, oRz: 0 }
 
 // ─── Builders ────────────────────────────────────────────────────────────────
 
@@ -133,6 +140,8 @@ const clip = (keys: Key[], m: Meta = {}): Clip => ({
 })
 
 interface Beats {
+  /** On the way to the coil: what brings the weapon round the body and the head, not through them. */
+  rise?: Spec
   /** The coil: weight back, the weapon drawn away from the target. */
   antic: Spec
   /** The instant of the hit. */
@@ -144,10 +153,11 @@ interface Beats {
 }
 
 /** The standard shape: stance → coil → hold → STRIKE → overshoot → settle → stance. */
-const swing = (st: Pose, b: Beats, m: Meta = {}): Clip => clip([
+export const swing = (st: Pose, b: Beats, m: Meta = {}): Clip => clip([
   { at: 0, p: st, e: lin },
+  ...(b.rise ? [{ at: 0.3, p: mk(st, b.rise), e: inOut }] : []),
   { at: 0.62, p: mk(st, b.antic), e: easeOut },
-  { at: 0.999, p: mk(st, b.antic, 1.08), e: inOut },
+  { at: 0.999, p: mk(st, b.antic, b.rise ? 1.03 : 1.08), e: inOut },
   { at: 1, p: mk(st, b.hit), e: snap },
   { at: 1.2, p: mk(st, b.over), e: easeOut3 },
   { at: 1.62, p: b.settle ? mk(st, b.settle) : mk(st, b.over, 0.22), e: inOut },
@@ -157,6 +167,7 @@ const swing = (st: Pose, b: Beats, m: Meta = {}): Clip => clip([
 /** A cast that is HELD after it lands (a breath, a beam, a shout that carries). */
 const held = (st: Pose, b: Beats, m: Meta = {}): Clip => clip([
   { at: 0, p: st, e: lin },
+  ...(b.rise ? [{ at: 0.3, p: mk(st, b.rise), e: inOut }] : []),
   { at: 0.62, p: mk(st, b.antic), e: easeOut },
   { at: 0.999, p: mk(st, b.antic, 1.08), e: inOut },
   { at: 1, p: mk(st, b.hit), e: snap },
@@ -173,9 +184,22 @@ const L0: Spec = { aLx: 0, aLy: 0 }
 
 /** A level sweep from the weapon side across the front (the one-handed half of a cleave). */
 const sweep = (extra: Spec = {}): Beats => ({
+  rise: { torRy: 0.4, headRy: -0.3, ...R0, aRz: 1.2, eR: 0.5, wRx: 1.5, wRy: 0 },
   antic: { ...BACK, ...GRIM, torRy: 0.95, hipRy: 0.35, headRy: -0.75, ...R0, aRz: 1.5, aRy: -0.6, eR: 0.3, wRx: 1.9, wRy: 0, aLx: -0.9, aLz: 0.3, eL: 0.4, ...extra },
-  hit: { ...STEP, ...SHOUT, torRy: -0.55, hipRy: -0.28, headRy: 0.35, ...R0, aRz: 1.42, aRy: 1.3, eR: 0.1, wRx: 1.9, wRy: 0, aLx: 0.6, aLz: 0.6, eL: 0.6 },
-  over: { ...STEP_OVER, brow: -1, mouth: 0.7, torRy: -1.05, hipRy: -0.4, headRy: 0.6, ...R0, aRz: 1.3, aRy: 2.3, eR: 0.3, wRx: 2.0, wRy: 0, aLx: 0.8, aLz: 0.7, eL: 0.7 }
+  hit: { ...STEP, ...SHOUT, torRy: -0.55, hipRy: -0.28, headRy: 0.35, ...R0, aRz: 1.42, aRy: 1.2, eR: 0.1, wRx: 1.9, wRy: 0, aLx: 0.6, aLz: 0.6, eL: 0.6 },
+  over: { ...STEP_OVER, brow: -1, mouth: 0.7, torRy: -0.8, hipRy: -0.4, headRy: 0.55, ...R0, aRz: 1.3, aRy: 1.58, eR: 0.08, wRx: 1.8, wRy: 0, aLx: 0.8, aLz: 0.7, eL: 0.7 }
+})
+
+/**
+ * A backhand: the fist brought in front of the off shoulder with the blade standing up beside the head, then a falling cut out to
+ * the weapon side. (It was wound up low behind the body, and every blade, axe and scythe went through its owner on the way there
+ * and back: the owner, 2026-12-24. `tests/ui/weaponClip.test.ts` measures it.) `rise` lifts the weapon over in front of the face.
+ */
+const backhand = (rise: Spec, antic: Spec, hit: Spec = {}, over: Spec = {}): Beats => ({
+  rise: { torRy: -0.15, headRy: 0.1, wRy: 0, ...rise },
+  antic: { ...BACK, ...GRIM, torRy: -0.6, hipRy: -0.2, headRy: 0.45, aLx: 0.3, aLz: 0.5, eL: 0.5, ...antic },
+  hit: { ...STEP, ...SHOUT, torRy: 0.5, hipRy: 0.2, headRy: -0.35, ...R0, aRz: 1.4, aRy: 1.25, eR: 0.1, wRx: 1.9, wRy: 0, aLx: -0.6, aLz: 0.6, eL: 0.5, ...hit },
+  over: { ...STEP_OVER, brow: -1, mouth: 0.6, torRy: 0.85, hipRy: 0.3, headRy: -0.5, ...R0, aRz: 1.55, aRy: 0.1, eR: 0.25, wRx: 2.0, wRy: 0, aLx: -0.9, aLz: 0.7, eL: 0.4, ...over }
 })
 
 /** One arm, a long way up, the whole weight down. */
@@ -191,16 +215,13 @@ const ATTACKS: Record<Style, (st: Pose, dual: boolean) => Clip[]> = {
     // the one a body hides when it faces away from the camera).
     // A forehand cut: from high behind the weapon shoulder, across and down.
     swing(st, {
-      antic: { ...BACK, ...GRIM, torRy: 0.6, hipRy: 0.22, headRy: -0.5, ...R0, aRz: 2.1, aRy: -0.45, eR: 0.35, wRx: 2.5, wRy: 0, aLx: -1.1, aLz: 0.2, eL: 0.3 },
+      rise: { torRy: 0.4, ...R0, aRz: 1.5, aRy: -0.2, eR: 0.6, wRx: 1.6, wRy: 0 },
+      antic: { ...BACK, ...GRIM, torRy: 0.6, hipRy: 0.22, headRy: -0.5, aRx: 0.58, aRz: 1.96, aRy: -0.83, eR: 0.4, wRx: 2.5, wRy: 0.17, aLx: -1.1, aLz: 0.2, eL: 0.3 },
       hit: { ...STEP, ...SHOUT, torRy: -0.6, hipRy: -0.25, headRy: 0.3, torRx: 0.1, ...R0, aRz: 1.15, aRy: 1.5, eR: 0.1, wRx: 1.7, wRy: 0, aLx: 0.7, aLz: 0.5, eL: 0.7 },
-      over: { ...STEP_OVER, brow: -1, mouth: 0.6, torRy: -0.9, hipRy: -0.33, headRy: 0.45, torRx: 0.14, ...R0, aRz: 0.8, aRy: 2.3, eR: 0.35, wRx: 1.9, wRy: 0, aLx: 0.85, aLz: 0.55, eL: 0.8 }
+      over: { ...STEP_OVER, brow: -1, mouth: 0.6, torRy: -0.9, hipRy: -0.33, headRy: 0.45, torRx: 0.14, aRx: -0.19, aRz: 1.17, aRy: 1.7, eR: 0.08, wRx: 1.75, wRy: 0, aLx: 0.85, aLz: 0.55, eL: 0.8 }
     }),
-    // A backhand: from low across the body, out and up to the weapon side.
-    swing(st, {
-      antic: { ...BACK, ...GRIM, torRy: -0.7, hipRy: -0.2, headRy: 0.5, ...R0, aRz: 0.95, aRy: 2.5, eR: 0.9, wRx: 1.3, wRy: 0, aLx: 0.3, aLz: 0.5, eL: 0.5 },
-      hit: { ...STEP, ...SHOUT, torRy: 0.5, hipRy: 0.2, headRy: -0.35, ...R0, aRz: 1.4, aRy: 1.25, eR: 0.1, wRx: 1.9, wRy: 0, aLx: -0.6, aLz: 0.6, eL: 0.5 },
-      over: { ...STEP_OVER, brow: -1, mouth: 0.6, torRy: 0.85, hipRy: 0.3, headRy: -0.5, ...R0, aRz: 1.75, aRy: 0.0, eR: 0.25, wRx: 2.1, wRy: 0, aLx: -0.9, aLz: 0.7, eL: 0.4 }
-    }),
+    // A backhand: from the off shoulder, down and out to the weapon side.
+    swing(st, backhand({ aRx: -1.6, aRy: -0.2, aRz: -0.3, eR: 0.2, wRx: 0.8, wRy: 0.1 }, { aRx: -0.94, aRy: 0, aRz: -0.3, eR: 0.36, wRx: 0.65, wRy: -0.4 })),
     // A thrust: the elbow drawn back, then the whole arm in a line.
     swing(st, {
       antic: { ...BACK, ...GRIM, torRy: 0.6, headRy: -0.5, aRx: 0.5, aRz: 0.3, eR: 2.0, wRx: LINE, wRy: 0, aLx: -1.2, aLz: 0.15, eL: 0.2 },
@@ -226,12 +247,9 @@ const ATTACKS: Record<Style, (st: Pose, dual: boolean) => Clip[]> = {
         { at: 1.6, p: mk(st2, { torRy: 0.75, ...L0, aLz: 1.15, aLy: 2.0, eL: 0.3, oRx: 2.0, oRy: 0, ...R0, aRz: 0.7, aRy: 0.4, eR: 1.3, rootZ: 0.12, pitch: 0.08 }), e: easeOut })
       jab.trailOff = true
     }
-    // A reverse slash across the throat, low to high.
-    const slash = swing(st, {
-      antic: { ...GRIM, torRy: -0.6, headRy: 0.45, ...R0, aRz: 1.0, aRy: 2.4, eR: 1.1, wRx: 1.4, wRy: 0, aLx: 0.2, eL: 1.0, hipZ: -0.04, rootZ: -0.04 },
-      hit: { ...STEP, mouth: 0.8, brow: -1, pitch: 0.14, torRy: 0.5, headRy: -0.3, ...R0, aRz: 1.4, aRy: 1.2, eR: 0.15, wRx: 1.9, wRy: 0, aLx: -0.7, eL: 1.2 },
-      over: { ...STEP, mouth: 0.4, pitch: 0.16, torRy: 0.8, headRy: -0.45, ...R0, aRz: 1.8, aRy: 0.1, eR: 0.3, wRx: 2.1, wRy: 0, aLx: -0.9, eL: 1.2 }
-    }, { strike: 0.06 })
+    // A reverse slash across the throat.
+    const slash = swing(st, backhand({ aRx: -1.08, aRy: 1.62, aRz: -0.78, eR: 0.15, wRx: 1.14, wRy: 1.14 }, { aRx: -0.93, aRy: -0.28, aRz: -0.33, eR: 0, wRx: 0.84, wRy: -0.53, aLx: 0.2, eL: 1.0 },
+      { aLx: -0.7, eL: 1.2 }, { rootZ: 0.24, aLx: -0.9, eL: 1.2 }), { strike: 0.06 })
     return [jab, slash]
   },
 
@@ -242,28 +260,31 @@ const ATTACKS: Record<Style, (st: Pose, dual: boolean) => Clip[]> = {
       hit: { ...STEP, ...SHOUT, pitch: 0.2, torRx: 0.25, torRy: -0.1, aRx: -1.15, aRy: 0, aRz: 0.25, eR: 0.1, wRx: 1.9, wRy: 0, aLx: -1.15, aLy: 0, aLz: 0.25, eL: 0.1, hipY: -0.04 },
       over: { ...STEP_OVER, brow: -1, mouth: 0.7, pitch: 0.26, torRx: 0.32, kL: 1.05, aRx: -0.75, aRy: 0, aRz: 0.2, eR: 0.12, wRx: 2.25, wRy: 0, aLx: -0.75, aLy: 0, aLz: 0.2, eL: 0.12, hipY: -0.06 }
     }, { heavy: true, tail: 0.5, tense: 0.4, trail: [1.14, 1.34] }),
-    // A level sweep, right to left, with the whole back in it.
-    swing(st, sweep({ aLx: -1.1, aLz: -0.5, aLy: 0.2, eL: 1.0 }), { heavy: true, tail: 0.5, tense: 0.4, trail: [1.16, 1.36] })
+    // Back from the off shoulder, both hands on it, the whole back in it.
+    swing(st, backhand({ aRx: -1.2, aRz: 0.1, eR: 0.9, wRx: 0.2 }, { aRx: -1.2, aRy: 0.44, aRz: -0.21, eR: 0, wRx: 0.75, wRy: 0.29, aLx: -1.1, aLz: 0.1, aLy: 0.2, eL: 0.6 },
+      { aLx: -1.1, aLz: 0.2, eL: 0.6 }, { aRx: 0.1, aRy: 0.15, aRz: 1.16, eR: 0.1, wRy: -0.17 }), { heavy: true, tail: 0.5, tense: 0.4, trail: [1.16, 1.36] })
   ],
 
   heavy: st => [
     swing(st, smash(), { heavy: true, tail: 0.48, tense: 0.35, trail: [1.14, 1.34] }),
-    // A side swing at the ribs.
-    swing(st, sweep(), { heavy: true, tail: 0.48, tense: 0.35, trail: [1.16, 1.36] })
+    // Back from the off shoulder, at the ribs.
+    swing(st, backhand({ aRx: -0.58, aRz: 0.56, eR: 0.16, wRx: -0.14, wRy: 0.54 }, { aRx: -0.94, aRy: 0.44, aRz: -0.03, eR: 0.36, wRx: 0.75, wRy: 0.29 }), { heavy: true, tail: 0.48, tense: 0.35, trail: [1.16, 1.36] })
   ],
 
   staff: st => [
     // The staff raised, then its head thrust at the target.
     swing(st, {
-      antic: { ...BACK, torRy: 0.4, headRy: -0.3, torRx: -0.08, ...R0, aRz: 2.45, aRy: 0.2, eR: 0.25, wRx: 3.0, aLx: -1.4, aLz: 0.2, eL: 0.6, brow: -0.6 },
-      hit: { rootZ: 0.1, pitch: 0.08, lLx: -0.4, kL: 0.5, lRx: 0.3, torRy: -0.3, headRy: 0.2, torRx: 0.06, aRx: -1.35, aRy: 0, aRz: 0.3, eR: 0.15, wRx: 2.6, aLx: -1.3, aLz: 0.2, eL: 0.2, mouth: 0.9, brow: -0.8 },
-      over: { rootZ: 0.02, pitch: 0.0, torRy: -0.2, torRx: -0.04, aRx: -1.1, aRy: 0, aRz: 0.35, eR: 0.5, wRx: 2.1, aLx: -1.0, aLz: 0.5, eL: 0.4, mouth: 0.4 }
+      rise: { torRy: 0.2, headRy: -0.1, ...R0, aRz: 1.2, eR: 0.5, wRx: 1.2 },
+      antic: { ...BACK, torRy: 0.4, headRy: -0.3, torRx: -0.08, aRx: -0.75, aRy: 0.64, aRz: 1.82, eR: 0.62, wRx: 3.0, wRy: 0.53, aLx: -1.4, aLz: 0.2, eL: 0.6, brow: -0.6 },
+      hit: { rootZ: 0.1, pitch: 0.08, lLx: -0.4, kL: 0.5, lRx: 0.3, torRy: -0.3, headRy: 0.2, torRx: 0.06, aRx: -1.35, aRy: 0, aRz: 0.3, eR: 0.15, wRx: 2.0, aLx: -1.3, aLz: 0.2, eL: 0.2, mouth: 0.9, brow: -0.8 },
+      over: { rootZ: 0.02, pitch: 0.0, torRy: -0.2, torRx: -0.04, aRx: -1.1, aRy: 0, aRz: 0.35, eR: 0.5, wRx: 1.7, aLx: -1.0, aLz: 0.5, eL: 0.4, mouth: 0.4 }
     }, { trail: null, strike: 0.09 }),
-    // A flourish: the staff swept round overhead and brought down pointing.
+    // Drawn back at the side, then swung in and levelled at the target. (Swept overhead, its foot went through him.)
     swing(st, {
-      antic: { torRy: -0.35, headRy: 0.25, torRx: -0.1, ...R0, aRz: 2.3, aRy: 1.2, eR: 0.2, wRx: 3.4, aLx: -0.4, aLz: 1.0, eL: 0.3, brow: -0.6, hipY: 0.02 },
-      hit: { rootZ: 0.08, pitch: 0.07, lLx: -0.4, kL: 0.5, lRx: 0.3, torRy: 0.3, headRy: -0.2, torRx: 0.06, aRx: -1.25, aRy: 0, aRz: 0.4, eR: 0.2, wRx: 2.5, aLx: -1.4, aLz: 0.1, eL: 0.1, mouth: 0.9, brow: -0.8 },
-      over: { torRy: 0.2, aRx: -1.0, aRy: 0, aRz: 0.4, eR: 0.5, wRx: 2.0, aLx: -1.1, aLz: 0.4, eL: 0.3, mouth: 0.4 }
+      rise: { torRy: 0.2, headRy: -0.1, ...R0, aRz: 1.0, eR: 0.5, wRx: 1.2 },
+      antic: { ...BACK, torRy: 0.6, headRy: -0.45, aRx: 0.35, aRy: 0.05, aRz: 0.6, eR: 1.4, wRx: 1.61, wRy: 0.62, aLx: -1.2, aLz: 0.3, eL: 0.4, brow: -0.6 },
+      hit: { rootZ: 0.08, pitch: 0.07, lLx: -0.4, kL: 0.5, lRx: 0.3, torRy: -0.2, headRy: 0.1, torRx: 0.06, aRx: -1.29, aRy: 0, aRz: 0.4, eR: 0.2, wRx: 2.0, aLx: -1.4, aLz: 0.1, eL: 0.1, mouth: 0.9, brow: -0.8 },
+      over: { torRy: -0.3, aRx: -1.0, aRy: 0, aRz: 0.4, eR: 0.5, wRx: 1.8, aLx: -1.1, aLz: 0.4, eL: 0.3, mouth: 0.4 }
     }, { trail: [1.1, 1.35], strike: 0.1 })
   ],
 
@@ -276,7 +297,8 @@ const ATTACKS: Record<Style, (st: Pose, dual: boolean) => Clip[]> = {
     }, { trail: [1.1, 1.3], strike: 0.07 }),
     // Swept in from the side, then the point.
     swing(st, {
-      antic: { torRy: -0.3, headRy: 0.2, ...R0, aRz: 1.3, aRy: 2.2, eR: 1.0, wRx: 1.5, wRy: 0, aLx: -0.9, aLz: 0.3, eL: 1.2, brow: -0.5 },
+      rise: { torRy: -0.15, headRy: 0.1, aRx: -1.2, aRy: 0, aRz: 0.1, eR: 0.6, wRx: 0.4, wRy: 0 },
+      antic: { torRy: -0.3, headRy: 0.2, aRx: -0.93, aRy: -0.28, aRz: -0.33, eR: 0, wRx: 0.84, wRy: -0.4, aLx: -0.4, aLz: 0.4, eL: 1.2, brow: -0.5 },
       hit: { rootZ: 0.06, pitch: 0.06, torRy: 0.25, headRy: -0.15, aRx: -1.45, aRy: 0, aRz: 0.3, eR: 0.1, wRx: 1.9, wRy: 0, aLx: -0.3, aLz: 0.6, eL: 0.5, mouth: 0.7, brow: -0.7 },
       over: { torRy: 0.35, aRx: -1.2, aRy: 0, aRz: 0.4, eR: 0.3, wRx: 2.2, wRy: 0, mouth: 0.3 }
     }, { trail: [1.1, 1.3], strike: 0.07 })
@@ -363,13 +385,20 @@ const ATTACKS: Record<Style, (st: Pose, dual: boolean) => Clip[]> = {
 
   scythe: st => [
     // The reap: low, wide, right to left.
-    swing(st, sweep({ pitch: 0.04, wRx: 3.0, aLx: -1.1, aLz: -0.5, aLy: 0.2, eL: 0.9 }), { heavy: true, tail: 0.5, tense: 0.3, trail: [1.16, 1.38] }),
-    // Back the other way, rising.
     swing(st, {
-      antic: { ...BACK, ...GRIM, pitch: 0.08, torRy: -0.9, hipRy: -0.3, headRy: 0.7, ...R0, aRz: 1.1, aRy: 2.4, eR: 0.6, wRx: 2.6, aLx: -0.9, aLz: 0.3, aLy: 0.7, eL: 0.8 },
-      hit: { ...STEP, ...SHOUT, torRy: 0.55, hipRy: 0.25, headRy: -0.4, ...R0, aRz: 1.45, aRy: 1.2, eR: 0.1, wRx: 2.4, aLx: -1.3, aLz: -0.3, aLy: 0.3, eL: 0.5 },
-      over: { ...STEP_OVER, brow: -1, mouth: 0.6, pitch: 0.06, torRy: 0.95, hipRy: 0.35, headRy: -0.6, ...R0, aRz: 1.9, aRy: 0.0, eR: 0.3, wRx: 2.4, aLx: -1.5, aLz: -0.5, eL: 0.7 }
-    }, { heavy: true, tail: 0.5, tense: 0.3, trail: [1.16, 1.38] })
+      ...sweep({ pitch: 0.04, torRy: 0.8, headRy: -0.7, aRx: 0.03, aRy: 0.54, aRz: 0.95, eR: 0.42, wRx: 2.95, wRy: 0.81, aLx: -1.1, aLz: -0.1, aLy: 0.2, eL: 0.9 }),
+      rise: { torRy: 0.4, headRy: -0.3, ...R0, aRz: 1.0, eR: 0.4, wRx: 1.6, wRy: 0 },
+      settle: { torRy: 0.1, ...R0, aRz: 1.0, eR: 0.45, wRx: 1.5, wRy: 0 }
+    }, { heavy: true, tail: 0.5, tense: 0.3, trail: [1.16, 1.38] }),
+    // Up over the shoulder, and the point of it brought down before him. (No way back across the body: the snath is longer than he
+    // is wide, and it went through him.)
+    swing(st, {
+      rise: { torRy: 0.25, headRy: -0.2, ...R0, aRz: 1.7, aRy: 0.1, eR: 0.5, wRx: 1.6, wRy: 0 },
+      antic: { ...BACK, ...GRIM, torRx: -0.12, pitch: -0.08, torRy: 0.3, headRy: -0.25, aRx: -0.59, aRy: -0.45, aRz: 2.62, eR: 0.74, wRx: 2.9, wRy: 0.52, aLx: -0.6, aLz: 0.9, eL: 0.4, hipY: 0.03 },
+      hit: { ...STEP, ...SHOUT, pitch: 0.2, torRx: 0.2, torRy: -0.2, aRx: -1.25, aRy: 0, aRz: 0.45, eR: 0.1, wRx: 1.8, wRy: 0, aLx: -1.0, aLy: 0.3, aLz: 0.1, eL: 0.5, hipY: -0.04 },
+      over: { ...STEP_OVER, brow: -1, mouth: 0.6, pitch: 0.24, torRx: 0.26, torRy: -0.3, aRx: -0.95, aRy: 0, aRz: 0.45, eR: 0.12, wRx: 1.9, wRy: 0, aLx: -0.7, aLy: 0.3, aLz: 0.1, eL: 0.5, hipY: -0.05 },
+      settle: { torRy: 0.1, ...R0, aRz: 1.0, eR: 0.45, wRx: 1.5, wRy: 0 }
+    }, { heavy: true, tail: 0.5, tense: 0.3, trail: [1.14, 1.36] })
   ],
 
   flask: st => [
@@ -382,6 +411,7 @@ const ATTACKS: Record<Style, (st: Pose, dual: boolean) => Clip[]> = {
   ],
 
   bearer: (st, dual) => ATTACKS.unarmed(st, dual),
+  folk: (st, dual) => ATTACKS.unarmed(st, dual),
 
   unarmed: st => [
     // A jab off the front hand.
@@ -413,7 +443,7 @@ const CASTS: Record<CastName, (st: Pose) => Clip> = {
   dash: st => swing(st, {
     antic: { ...SQUAT, ...GRIM, pitch: 0.22, torRy: 0.4, headRx: -0.3, ...R0, aRz: 1.3, aRy: -0.8, eR: 0.9, wRx: 1.6, wRy: 0, aLx: -0.9, eL: 1.1, rootZ: -0.08 },
     hit: { ...STEP_OVER, ...SHOUT, pitch: 0.24, rootZ: 0.45, torRy: -0.6, headRy: 0.3, ...R0, aRz: 1.2, aRy: 1.5, eR: 0.1, wRx: 1.8, wRy: 0, aLx: 0.95, aLz: 0.5, eL: 0.6 },
-    over: { ...STEP_OVER, brow: -1, mouth: 0.5, pitch: 0.26, rootZ: 0.5, torRy: -0.95, headRy: 0.45, ...R0, aRz: 0.9, aRy: 2.3, eR: 0.3, wRx: 1.9, wRy: 0, aLx: 1.0, aLz: 0.6, eL: 0.7 }
+    over: { ...STEP_OVER, brow: -1, mouth: 0.5, pitch: 0.26, rootZ: 0.5, torRy: -0.8, headRy: 0.45, ...R0, aRz: 1.25, aRy: 1.58, eR: 0.08, wRx: 1.8, wRy: 0, aLx: 1.0, aLz: 0.6, eL: 0.7 }
   }, { tail: 0.36, strike: 0.06 }),
 
   // The dodge roll (#74, D79): down into a tuck, over once, and onto his feet
@@ -625,17 +655,25 @@ const L_ARM = ['aLx', 'aLy', 'aLz', 'eL'] as const
 
 const sets = new Map<string, ClipSet>()
 
-/** The stance, attacks and casts of one way of carrying a weapon. */
-export const clipSet = (style: Style, shield: boolean, dual: boolean): ClipSet => {
-  const key = `${style}|${shield ? 1 : 0}|${dual ? 1 : 0}`
+const LEG_CH = ['lLx', 'lLz', 'kL', 'fL', 'lRx', 'lRz', 'kR', 'fR'] as const
+/** The stance, attacks and casts of one way of carrying a weapon. `robe`: feet together, or the boots come through the cloth. */
+export const clipSet = (style: Style, shield: boolean, dual: boolean, palm = false, robe = false): ClipSet => {
+  const key = `${style}|${shield ? 1 : 0}|${dual ? 1 : 0}|${palm ? 1 : 0}|${robe ? 1 : 0}`
   let s = sets.get(key)
   if (s) return s
-  const stance = mk(mk(null, REST), { ...STANCE[style], ...(shield ? SHIELD_ARM : {}) })
+  const stance = mk(mk(null, REST), { ...STANCE[style], ...(shield ? SHIELD_ARM : palm ? PALM_ARM : {}) })
+  if (robe) for (const ch of LEG_CH) stance[I[ch]] = stance[I[ch]]! * 0.3
   const attacks = ATTACKS[style](stance, dual)
   if (shield) for (const c of attacks) guard(c, stance)
-  s = { stance, attacks, casts: {}, style, shield, dual }
+  s = { stance, attacks, casts: {}, style, shield, dual, palm }
   sets.set(key, s)
   return s
+}
+
+const PALM_CH = ['aLx', 'aLy', 'aLz', 'eL', 'hLx', 'hLy', 'hLz', 'oRx', 'oRy', 'oRz'] as const
+/** Whatever the body does (a blow, a cast, a walk, a townsman's work), what lies on the palm stays on it. */
+export const steadyPalm = (set: ClipSet, out: Pose): void => {
+  for (const ch of PALM_CH) out[I[ch]] = out[I[ch]]! + (set.stance[I[ch]]! - out[I[ch]]!) * 0.86
 }
 
 /** A shield stays between its bearer and the enemy: the left arm keeps most of its guard through a swing. */
@@ -648,10 +686,53 @@ const guard = (c: Clip, st: Pose): void => {
   }
 }
 
+const R_ARM = ['aRx', 'aRy', 'aRz', 'eR', 'wRx', 'wRy', 'wRz'] as const
+/** Casts a staff's bearer makes with it standing on the ground (a scythe's: held as he stands). */
+const PLANTED: ReadonlySet<CastName> = new Set<CastName>(['shout', 'drain', 'open', 'ward', 'buff', 'bash'])
+/** The staff beside him, raised at the side; and its head levelled at the target. */
+const AT_SIDE: Spec = { aRx: 0.35, aRy: 0.05, aRz: 0.6, eR: 1.4, wRx: 1.61, wRy: 0.62 }
+const LEVELLED: Spec = { aRx: -1.29, aRy: 0, aRz: 0.4, eR: 0.2, wRx: 2.0, wRy: 0 }
+const LOWERED: Spec = { aRx: -1.0, aRy: 0, aRz: 0.4, eR: 0.5, wRx: 1.8, wRy: 0 }
+const WOUND: Spec = { torRy: 0.8, aRx: 0.03, aRy: 0.55, aRz: 0.95, eR: 0.42, wRx: 2.9, wRy: 0.8 }
+const RAISED: Spec = { aRx: -0.75, aRy: 0.64, aRz: 1.82, eR: 0.62, wRx: 3.0, wRy: 0.53 }
+const HOME: Spec = { aRx: 0, aRy: 0, aRz: 1.0, eR: 0.45, wRx: 1.5, wRy: 0 }
+const LONG_CAST: Partial<Record<CastName, { rise: Spec; antic: Spec; hit?: Spec; over?: Spec; settle?: Spec }>> = {
+  beam: { rise: { aRx: 0, aRy: 0, aRz: 1.0, eR: 0.5, wRx: 1.2 }, antic: AT_SIDE, hit: LEVELLED, over: LOWERED },
+  line: { rise: { aRx: 0, aRy: 0, aRz: 1.0, eR: 0.5, wRx: 1.2 }, antic: AT_SIDE, hit: LEVELLED, over: LEVELLED },
+  cleave: { rise: { aRx: 0, aRy: 0, aRz: 1.2, eR: 0.5, wRx: 1.5 }, antic: WOUND, settle: HOME },
+  dash: { rise: { aRx: 0, aRy: 0, aRz: 1.2, eR: 0.5, wRx: 1.5 }, antic: WOUND, settle: HOME },
+  plant: { rise: HOME, antic: RAISED }
+}
+/**
+ * A cast for a weapon longer than its bearer. The casts were posed for a blade: a staff has as much below the fist as above it, and
+ * went through the chest and the chin of whoever crossed his arms or drew the fist back to his shoulder.
+ */
+const longCast = (c: Clip, name: CastName, st: Pose): void => {
+  if (PLANTED.has(name)) {
+    const hold: Spec = {}
+    for (const ch of R_ARM) hold[ch] = st[I[ch]]!
+    for (const k of c.keys) if (k.p !== st) k.p = mk(k.p, hold)
+    c.planted = true
+  }
+  const own: Spec = {}
+  for (const ch of R_ARM) own[ch] = st[I[ch]]!
+  // Driven upright into the ground beside him; and in a tumble held out to the side, clear of the tuck.
+  if (name === 'plant') for (const k of c.keys) if (k.p !== st && k.at >= 1) k.p = mk(k.p, own)
+  if (name === 'roll') for (const k of c.keys) if (k.p !== st) k.p = mk(k.p, { aRx: 0.1, aRy: 0, aRz: 1.1, eR: 0.2, wRx: 1.9, wRy: 0 })
+  const l = LONG_CAST[name]
+  if (!l) return
+  for (const k of c.keys) {
+    const spec = k.p === st ? undefined : k.at < 0.5 ? l.rise : k.at < 1 ? l.antic : k.at === 1 ? l.hit : k.at < 1.5 || name === 'line' ? l.over : l.settle
+    if (spec) k.p = mk(k.p, spec)
+  }
+  if (c.keys[1]!.at > 0.5) c.keys.splice(1, 0, { at: 0.3, p: mk(st, l.rise), e: inOut })
+}
+
 export const castClip = (set: ClipSet, name: CastName): Clip => {
   let c = set.casts[name]
   if (!c) {
     c = CASTS[name](set.stance)
+    if (set.style === 'staff' || set.style === 'scythe') longCast(c, name, set.stance)
     // (The cheer with the shield up is its own shield arm: `hail` is not drawn back into the guard.)
     if (set.shield && name !== 'bash' && name !== 'ward' && name !== 'hail') guard(c, set.stance)
     set.casts[name] = c
@@ -676,7 +757,8 @@ export const styleOf = (held: Held, off: OffHand, atk: 'melee' | 'ranged' | 'mag
     case 'sling': return 'sling'
     case 'scythe': return atk === 'melee' ? 'scythe' : 'staff'
     case 'flask': return 'flask'
-    default: return atk === 'melee' ? 'unarmed' : off === 'gun' ? 'gun' : 'caster'
+    // Hands full of a book or an orb are no boxer's.
+    default: return atk === 'melee' && off !== 'tome' && off !== 'orb' ? 'unarmed' : off === 'gun' ? 'gun' : 'caster'
   }
 }
 

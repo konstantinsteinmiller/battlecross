@@ -45,7 +45,7 @@ import { piecePalette, setPiece, wagonBase, type PieceGeo, type PiecePalette } f
 import { BODY_H, GROUND_H, LEVEL_PROP_ROLE, SOLID_TOL, type LevelPropKind, type PropRole } from './propRoles'
 import { footOf, footPoints, spillOf } from './footprint'
 import { DRESS_ROLE, type DressKind, type DressPlan } from '../sim/dressing'
-import { MIMIC_TELL_R, mimicWaits } from '../sim/mimic'
+import { CHEST_HINGE, CHEST_LOOK, chestGeo, type ChestGeo } from './chest'
 
 /** Side of a tile of the merged props and the water, metres. */
 const PROP_TILE = 30
@@ -201,12 +201,6 @@ void main() {
 
 // ─── Chests ──────────────────────────────────────────────────────────────────
 
-interface ChestLook { body: string; body2: string; trim: string; lock: string; gem: string; glow: string; scale: number }
-const CHEST_LOOK: Record<ChestTier, ChestLook> = {
-  wood: { body: '#7a4424', body2: '#925428', trim: '#ffc83a', lock: '#fff0a0', gem: '', glow: '#ffe27a', scale: 1.25 },
-  iron: { body: '#46566a', body2: '#5a6e88', trim: '#e6edf6', lock: '#ffd24a', gem: '#5fd8ff', glow: '#c8ecff', scale: 1.32 },
-  gold: { body: '#d48a14', body2: '#f0a81e', trim: '#fff6c0', lock: '#ffffff', gem: '#ff3a5a', glow: '#fff2a8', scale: 1.42 }
-}
 const CHEST_RING: Record<ChestTier, string> = { wood: '#ffd84a', iron: '#9fdcff', gold: '#ffe9a8' }
 
 /** An ore outcrop (#99): the rock, and the vein that is gone once mined. */
@@ -265,31 +259,9 @@ export const CHEST_BADGE_Y = 1.75
 export const GLOW_HOLD = 1.9
 export const GLOW_FADE = 0.8
 
-interface ChestGeo { base: BufferGeometry; lid: BufferGeometry; glow: BufferGeometry }
-const chestGeo = (tier: ChestTier): ChestGeo => {
-  const k = CHEST_LOOK[tier]
-  const base = [
-    P(rbox(1.0, 0.5, 0.66, 0.34, 10, 8), k.body, [0, 0.29, 0]),
-    // Corner straps and a base rail.
-    P(rbox(0.13, 0.54, 0.7, 0.4, 8, 6), k.trim, [-0.36, 0.29, 0]),
-    P(rbox(0.13, 0.54, 0.7, 0.4, 8, 6), k.trim, [0.36, 0.29, 0]),
-    P(rbox(1.04, 0.1, 0.7, 0.4, 10, 6), k.trim, [0, 0.52, 0]),
-    // Stubby feet.
-    P(sph(0.1, 7, 5), k.body2, [-0.4, 0.07, 0.25]), P(sph(0.1, 7, 5), k.body2, [0.4, 0.07, 0.25]),
-    P(sph(0.1, 7, 5), k.body2, [-0.4, 0.07, -0.25]), P(sph(0.1, 7, 5), k.body2, [0.4, 0.07, -0.25])
-  ]
-  // The lid is authored round its hinge (the back edge): it swings about X.
-  const lid = [
-    P(rbox(1.02, 0.4, 0.68, 0.62, 10, 8), k.body2, [0, 0.14, 0.33]),
-    P(rbox(0.13, 0.44, 0.72, 0.62, 8, 6), k.trim, [-0.36, 0.14, 0.33]),
-    P(rbox(0.13, 0.44, 0.72, 0.62, 8, 6), k.trim, [0.36, 0.14, 0.33]),
-    P(rbox(0.2, 0.26, 0.1, 0.5, 8, 6), k.lock, [0, 0.02, 0.68])
-  ]
-  if (k.gem) lid.push(P(sph(0.075, 8, 6), k.gem, [0, 0.05, 0.74]))
-  // What shows when the lid lifts: a heap of light.
-  const glowG = [P(dome(0.36, Math.PI / 2, 10, 5), k.glow, [0, 0.42, 0], [0, 0, 0], [1.15, 0.5, 0.72])]
-  return { base: merge(base), lid: merge(lid), glow: merge(glowG) }
-}
+/** The chest (`chest.ts`), and what shows when its lid lifts: a heap of light. */
+const chestSet = (tier: ChestTier): ChestGeo & { glow: BufferGeometry } =>
+  ({ ...chestGeo(tier), glow: merge([P(dome(0.36, Math.PI / 2, 10, 5), CHEST_LOOK[tier].glow, [0, 0.40, 0], [0, 0, 0], [1.08, 0.5, 0.70])]) })
 
 interface ChestView {
   id: number
@@ -1672,14 +1644,14 @@ export class LevelProps {
   }
 
   private buildChests(): void {
-    const geos = new Map<ChestTier, ChestGeo>()
+    const geos = new Map<ChestTier, ReturnType<typeof chestSet>>()
     for (const c of this.sim.chests) {
       if (c.role === 'cage' || c.role === 'kingCage') { this.buildCage(c); continue }
       let g = geos.get(c.tier)
       if (!g) {
-        g = chestGeo(c.tier)
+        g = chestSet(c.tier)
         geos.set(c.tier, g)
-        this.owned.push(g.base, g.lid, g.glow)
+        this.owned.push(g.base, g.baseInk, g.lid, g.lidInk, g.glow)
       }
       const look = CHEST_LOOK[c.tier]
       const root = new Group()
@@ -1689,12 +1661,12 @@ export class LevelProps {
       root.rotation.y = Math.atan2(c.sx - c.x, c.sz - c.z)
       root.scale.setScalar(look.scale)
       const base = new Mesh(g.base, celVC())
-      const bo = new Mesh(g.base, outlineMat())
+      const bo = new Mesh(g.baseInk, outlineMat())
       bo.renderOrder = -1
       const lid = new Group()
-      lid.position.set(0, 0.56, -0.33)
+      lid.position.set(...CHEST_HINGE)
       lid.add(new Mesh(g.lid, celVC()))
-      const lo = new Mesh(g.lid, outlineMat())
+      const lo = new Mesh(g.lidInk, outlineMat())
       lo.renderOrder = -1
       lid.add(lo)
       const glow = new Mesh(g.glow, glowVC())
@@ -2210,16 +2182,16 @@ export class LevelProps {
         }
         break
       case 'victory': {
-        // The finale's chest is the last thing to do: a light stands on it.
+        // The finale's chest is the last thing to do: a light stands on it, faint enough to leave the chest its colours (owner, 2026-12-24).
         const c = this.sim.chests.find(x => x.role === 'finale')
-        if (c && c.state === 'closed') this.vfx.pillar(c.x, c.z, 0.9, 7, '#ffe9a8', 3)
+        if (c && c.state === 'closed') this.vfx.pillar(c.x, c.z, 0.9, 7, '#ffe9a8', 3, 0.3)
         break
       }
       default: break
     }
   }
 
-  /** A chest that was a mimic (#225): its own body is drawn by the mimic's rig from the moment it wakes, so the chest is hidden for good. */
+  /** A chest that was a mimic (#225): the mimic's rig is that very chest (`chest.ts`), so it takes the chest's place in the same frame. */
   private onMimic(e: Extract<SimEvent, { t: 'mimic' }>): void {
     const v = this.chests.find(c => c.id === e.chest)
     if (!v) return
@@ -2245,18 +2217,16 @@ export class LevelProps {
   }
 
   /**
-   * The chest the mimic hid in comes apart (#225): its own planks, straps, lid halves and lock, in the chest's own colours, thrown
-   * out from where it stood, tumbling to the ground, and sinking into it.
+   * The mimic tears its lid open (#225): splinters of the chest's own wood and steel fly out, tumble to the ground and sink into it.
+   * (Splinters only: the chest itself goes on, with teeth.)
    */
   private burstChest(x: number, z: number, tier: ChestTier): void {
     const k = CHEST_LOOK[tier]
     const y0 = groundAt(x, z)
-    const parts: Array<[BufferGeometry, string, number]> = [
-      [rbox(0.46, 0.2, 0.16, 0.3, 4, 3), k.body, 0.4], [rbox(0.4, 0.18, 0.16, 0.3, 4, 3), k.body, 0.35], [rbox(0.34, 0.2, 0.16, 0.3, 4, 3), k.body2, 0.3],
-      [rbox(0.5, 0.16, 0.16, 0.3, 4, 3), k.body2, 0.5], [rbox(0.3, 0.22, 0.18, 0.3, 4, 3), k.body, 0.3], [rbox(0.44, 0.2, 0.16, 0.3, 4, 3), k.body2, 0.45],
-      [rbox(0.6, 0.1, 0.12, 0.4, 4, 3), k.trim, 0.55], [rbox(0.1, 0.5, 0.12, 0.4, 3, 3), k.trim, 0.6],
-      [rbox(0.52, 0.24, 0.62, 0.34, 6, 5), k.body, 0.7], [rbox(0.5, 0.22, 0.6, 0.34, 6, 5), k.body2, 0.65],
-      [sph(0.1, 6, 5), k.lock, 0.3]
+    const chip = (w: number, h: number, hex: string, big: number): [BufferGeometry, string, number] => [rbox(w, h, 0.05, 0.3, 4, 3), hex, big]
+    const parts = [
+      chip(0.26, 0.07, k.plank, 0.4), chip(0.20, 0.06, k.plank2, 0.35), chip(0.30, 0.08, k.frame, 0.3), chip(0.16, 0.06, k.plank, 0.5),
+      chip(0.22, 0.07, k.plank2, 0.3), chip(0.14, 0.05, k.band, 0.45), chip(0.24, 0.06, k.plank, 0.55), chip(0.18, 0.05, k.frame, 0.6), chip(0.12, 0.05, k.band, 0.3)
     ]
     const n = this.low ? 6 : parts.length
     for (let q = 0; q < n; q++) {
@@ -2609,14 +2579,8 @@ export class LevelProps {
           this.vfx.particles.emit({ x: v.x + Math.cos(a) * 0.34, y: 0.62, z: v.z + Math.sin(a) * 0.22, vx: Math.cos(a) * 0.3, vy: 1.1 + k * 1.6 + Math.random() * 0.6, vz: Math.sin(a) * 0.3, color: Math.random() < 0.3 ? '#ffffff' : CHEST_RING[v.tier], size: 0.16 + k * 0.1, sizeEnd: 0.02, life: 0.45 + Math.random() * 0.25 })
         }
       } else {
-        // The mimic's tell (#playtest-weakspots #7): the chest that would bite breathes, and its lid twitches open a crack, once he is near.
-        const sc = this.sim.chests[v.id]
-        if (sc && Math.hypot(v.x - heroX, v.z - heroZ) < MIMIC_TELL_R && mimicWaits(this.sim, sc)) {
-          const beat = (this.time * 1.4) % 1
-          angle -= beat < 0.18 ? Math.sin((beat / 0.18) * Math.PI) * 0.22 : 0
-          squash = 1 + Math.sin(this.time * 5.5) * 0.035
-        }
-        // Shut and waiting: a glint now and then, so it catches the eye.
+        // Shut and waiting: a glint now and then, so it catches the eye. A mimic does the same and nothing else: it cannot be told
+        // from a chest until its lid lifts (owner, 2026-12-24; its old tell, a breath and a twitch of the lid, is gone).
         v.glint -= dt
         if (v.glint <= 0) {
           v.glint = 2.2 + Math.random() * 2.6

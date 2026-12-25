@@ -86,12 +86,20 @@ describe('the bow is drawn', () => {
     let time = 0
     const frame = (): void => { time += DT; animate(v, u, u.x, u.z, time, DT) }
     for (let i = 0; i < 20; i++) frame()
-    // At rest: the string braced, the arrow on it.
-    expect(b.nock!.position.z).toBeCloseTo(BOW_BRACE, 3)
+    // At rest: the string braced, the arrow in the other hand (owner, 2026-12-24), not on the string.
+    v.rig.root.updateMatrixWorld(true)
+    // (Its halves meet where it lies on the arm, not in the middle; pushed aside by it, it is hardly longer than straight.)
+    const length = (b.strU!.scale.y + b.strL!.scale.y) / 2
+    expect(length).toBeGreaterThan(0.999)
+    expect(length).toBeLessThan(1.03)
+    expect(b.nock!.position.distanceTo(new Vector3(0, 0, BOW_BRACE))).toBeGreaterThan(0.15)
+    expect(at(b.handL!).distanceTo(at(b.nock!))).toBeLessThan(0.3)
     expect(b.nock!.scale.x).toBe(1)
     // A draw of 0.5 s, the way the chase times it (`sim/chase.ts`): an attack the sim only times.
     u.action = { id: 'attack', t: 0, hitAt: 0.5, end: 0.7, done: true, targetId: 0, x: u.x, z: u.z + 10, sx: u.x, sz: u.z, a: 0, ability: -1, slot: -1 }
     u.anim = 'attack'
+    // The loose sends the arrow off from the string, not from the hand (`chaseProps.ts` reads the nock for it).
+    const loosed = (): number => Math.hypot(b.nock!.position.x, b.nock!.position.y)
     let full = 0
     let reach = 1
     while (u.action.t < 0.48) {
@@ -100,10 +108,10 @@ describe('the bow is drawn', () => {
       if (u.action.t > 0.4) {
         v.rig.root.updateMatrixWorld(true)
         full = Math.max(full, BOW_BRACE - b.nock!.position.z)
-        reach = Math.min(reach, at(b.handL!).distanceTo(at(b.nock!)))
+        reach = Math.min(reach, b.handL!.localToWorld(new Vector3(0, -0.05, 0.015)).distanceTo(at(b.nock!)))
       }
     }
-    // Drawn back at least 25 cm past the brace, and the string is in the hand (the wrist within a few cm of the nock).
+    // Drawn back at least 25 cm past the brace, and the string is in the hand (the middle of the fist within a few cm of the nock).
     expect(full).toBeGreaterThan(0.25)
     expect(reach).toBeLessThan(0.04)
     expect(b.nock!.scale.x).toBe(1)
@@ -111,5 +119,7 @@ describe('the bow is drawn', () => {
     u.action.t = 0.56
     frame()
     expect(b.nock!.scale.x).toBeLessThan(0.01)
+    // (The string is back at rest by then, pushed a few centimetres aside by the arm.)
+    expect(loosed()).toBeLessThan(0.1)
   })
 })

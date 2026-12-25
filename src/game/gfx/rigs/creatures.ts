@@ -1,4 +1,6 @@
 import { Euler, ExtrudeGeometry, Quaternion, Shape, Vector3, type BufferGeometry } from 'three'
+import type { ChestTier } from '../../data/loot'
+import { CHEST_HINGE, chestParts, mawParts, TONGUE_ROOT } from '../chest'
 import {
   RigBuilder, board, cap, ell, gradY, lathe, lens, limb, mixHex, paintBy, rbox, rcone, rcyl, rock, rod, sph, spike, stripUv, tone, torus, tube,
   type Rig, type V3
@@ -26,6 +28,8 @@ import {
 const FIST: V3 = [Math.PI / 2, 0, 0]
 
 const DARK = '#1b1626'
+const MOUTH_RED = '#7a2030'
+const TONGUE = '#d8707a'
 const BONE_WHITE = '#f4ecd8'
 
 const clamp01 = (x: number): number => (x < 0 ? 0 : x > 1 ? 1 : x)
@@ -200,6 +204,24 @@ const serpentTail = (b: RigBuilder): void => {
   for (const s of [-1, 1] as const) b.part('tail', spike(0.006, 0.07, 3), '#d8283a', { p: [s * 0.012, h[1] - 0.115, h[2] + 0.17], r: [1.2, 0, s * -0.3], outline: false })
 }
 
+/**
+ * A lower jaw that opens (owner, 2026-12-24: wolves, bears and rats bite, they do not only swing their feet): a `jaw` bone at the hinge,
+ * the jaw on it, and inside a dark red mouth with a tongue and lower fangs, all of it hidden in the muzzle while the mouth is shut.
+ * `at` the hinge, `c` the jaw's middle and `r` its half sizes (both from the head bone), `tip` how far it slopes up to the front.
+ */
+const bitingJaw = (b: RigBuilder, at: V3, c: V3, r: V3, fur: string, o: { roof: V3, tip?: number, fang?: number }): void => {
+  b.bone('jaw', 'head', at)
+  const from = (x: number, y: number, z: number): V3 => [x - at[0], y - at[1], z - at[2]]
+  const rot: V3 = [-(o.tip ?? 0), 0, 0]
+  b.painted('jaw', shade(ell(r[0], r[1], r[2], 8, 5), fur, 0.75, 0.95), { p: from(...c), r: rot })
+  b.part('jaw', ell(r[0] * 0.78, r[1] * 0.5, r[2] * 0.82, 6, 3), MOUTH_RED, { p: from(c[0], c[1] + r[1] * 0.68, c[2]), r: rot, outline: false })
+  b.part('jaw', ell(r[0] * 0.42, r[1] * 0.36, r[2] * 0.62, 5, 3), TONGUE, { p: from(c[0], c[1] + r[1] * 1.08, c[2] + r[2] * 0.12), r: rot, outline: false })
+  // The roof of the mouth: seen only while it is open.
+  b.part('head', ell(r[0] * 0.8, r[1] * 0.45, r[2] * 0.75, 6, 3), MOUTH_RED, { p: o.roof, outline: false })
+  const f = o.fang ?? r[0] * 0.2
+  b.mirror((s) => { b.part('jaw', spike(f, f * 3.4, 4), BONE_WHITE, { p: from(s * r[0] * 0.5, c[1] + r[1] * 1.1 + (o.tip ?? 0) * r[2] * 0.6, c[2] + r[2] * 0.62), outline: false }) })
+}
+
 export const buildBeast = (variant: BeastVariant): Rig => {
   if (variant === 'rat') return buildRat()
   if (variant === 'spiritBear' || variant === 'brownBear' || variant === 'bearCub') return buildBear(variant)
@@ -245,7 +267,7 @@ export const buildBeast = (variant: BeastVariant): Rig => {
   b.painted('head', coat(sph(0.2, 12, 9), P.belly, P.fur, P.back), { p: [0, 0.08, 0.04] })
   b.painted('head', coat(ell(0.1, 0.085, 0.18, 10, 6), P.belly, P.fur, P.back), { p: [0, 0.01, 0.25] })
   b.part('head', ell(0.045, 0.035, 0.035, 8, 5), P.nose, { p: [0, 0.055, 0.42] })
-  b.painted('head', shade(ell(0.085, 0.045, 0.14, 8, 5), P.belly, 0.75, 0.95), { p: [0, -0.075, 0.22] })
+  bitingJaw(b, [0, -0.04, 0.08], [0, -0.075, 0.22], [0.085, 0.045, 0.14], P.belly, { roof: [0, -0.062, 0.24] })
   b.part('head', lens(0.07, 0.016, 0.03, 8, 3), DARK, { p: [0, -0.04, 0.35], outline: false })
   b.mirror((s) => {
     b.part('head', spike(0.02, 0.08, 4), BONE_WHITE, { p: [s * 0.045, -0.06, 0.34], r: [Math.PI, 0, 0], outline: false })
@@ -326,8 +348,9 @@ const buildMole = (): Rig => {
     for (let k = 0; k < 3; k++) b.part('head', spike(0.006, 0.12, 3), '#e8dccc', { p: [s * 0.07, -0.01 - k * 0.012, 0.42], r: [1.5, 0, s * (1.3 + k * 0.18)], outline: false })
     b.part('head', rcone(0.05, 0.012, 0.07, 0.01, 5), P.fur, { p: [s * 0.13, 0.15, -0.02], r: [-0.3, 0, -s * 0.5] })
   })
-  b.part('head', lens(0.07, 0.016, 0.03, 8, 3), DARK, { p: [0, -0.07, 0.4], outline: false })
-  b.mirror((s) => { b.part('head', spike(0.014, 0.05, 4), BONE_WHITE, { p: [s * 0.03, -0.07, 0.42], r: [Math.PI, 0, 0], outline: false }) })
+  // It bites like every other beast (owner, 2026-12-24): a small mouth under the root of the snout, two front teeth over it.
+  bitingJaw(b, [0, -0.07, 0.1], [0, -0.09, 0.2], [0.062, 0.03, 0.1], P.belly, { roof: [0, -0.072, 0.2] })
+  b.mirror((s) => { b.part('head', spike(0.014, 0.06, 4), BONE_WHITE, { p: [s * 0.018, -0.085, 0.268], r: [Math.PI, 0, 0], outline: false }) })
   b.painted('tail', shade(rcone(0.05, 0.025, 0.2, 0.012, 6), '#c89a98'), { p: [0, 0.03, -0.14], r: [-1.2, 0, 0] })
   return b.build({ height: 0.6 })
 }
@@ -364,6 +387,7 @@ const buildRat = (): Rig => {
     for (let k = 0; k < 3; k++) b.part('head', spike(0.005, 0.12, 3), '#e8dccc', { p: [s * 0.04, -0.005 - k * 0.012, 0.27], r: [1.5, 0, s * (1.3 + k * 0.18)], outline: false })
     b.part('head', rbox(0.018, 0.04, 0.012, 0.3, 3, 2), '#f4d870', { p: [s * 0.011, -0.055, 0.27], outline: false })
   })
+  bitingJaw(b, [0, -0.05, 0.07], [0, -0.076, 0.175], [0.056, 0.026, 0.1], P.belly, { roof: [0, -0.062, 0.18], tip: 0.24 })
   // The bare tail: three cones in a line, curving down and back.
   b.painted('tail', shade(rcone(0.035, 0.024, 0.22, 0.008, 6), P.tail), { p: [0, -0.02, -0.1], r: [-1.75, 0, 0] })
   b.painted('tail', shade(rcone(0.024, 0.014, 0.22, 0.006, 6), P.tail), { p: [0, -0.06, -0.31], r: [-1.85, 0, 0] })
@@ -560,6 +584,7 @@ const buildBear = (variant: 'spiritBear' | 'brownBear' | 'bearCub' = 'spiritBear
   // ── The head: round, a short broad muzzle, small round ears ──
   b.painted('head', coat(sph(0.23, 12, 9), P.belly, P.fur, P.back), { p: [0, 0.06, 0.02] })
   b.painted('head', coat(ell(0.13, 0.1, 0.14, 10, 7), P.belly, tone(P.belly, 0.92), P.fur), { p: [0, -0.03, 0.22] })
+  bitingJaw(b, [0, -0.08, 0.07], [0, -0.118, 0.205], [0.105, 0.05, 0.13], tone(P.belly, 0.92), { roof: [0, -0.108, 0.22] })
   b.part('head', ell(0.06, 0.045, 0.04, 8, 5), P.nose, { p: [0, 0.03, 0.35] })
   b.part('head', lens(0.08, 0.016, 0.03, 8, 3), DARK, { p: [0, -0.08, 0.31], outline: false })
   b.mirror((s) => {
@@ -1056,6 +1081,7 @@ const WYVERN_TONES: Record<WyvernVariant, [string, string, string, string]> = {
   hatchling: ['#c9782a', '#ffe0a8', '#8a3a1a', '#ff4a2a']
 }
 
+/** Every flier here is one mesh on one rig (owner, 2026-12-24): the pack hawk is the Wyvern Matriarch in browns, and small. */
 export const buildWyvern = (variant: WyvernVariant = 'wyvern'): Rig => {
   const [hide, belly, skin, eye] = WYVERN_TONES[variant]
   const horn = '#f4e8d0'
@@ -1121,6 +1147,10 @@ const curl = (b: RigBuilder, bone: string, pts: V3[], r0: number, r1: number, ba
   }
 }
 
+/**
+ * The dragons are ONE mesh on one rig in colours of their own (owner, 2026-12-24): the Void Dragon, the ally, the Elder Dragon and
+ * the intro's drake; the foes' `scale` makes them bigger or smaller. Only the Hydra is built without wings.
+ */
 export const buildDragon = (variant: DragonVariant): Rig => {
   const P = DRAGON[variant]
   const b = new RigBuilder()
@@ -1202,15 +1232,10 @@ export const buildDragon = (variant: DragonVariant): Rig => {
   b.mirror((s) => {
     b.painted('head', shade(rbox(0.15, 0.07, 0.24, 0.5, 8, 6), P.hide, 0.7, 1.2), { p: [s * 0.13, 0.22, 0.12], r: [0.2, s * 0.2, s * 0.32] })
     b.part('head', sph(0.03, 5, 4), DARK, { p: [s * 0.06, 0.12, 0.7], outline: false })
-    if (variant === 'drake') {
-      // A drake's horns: two straight blades swept back, no crown.
-      curl(b, 'head', [[s * 0.14, 0.24, -0.06], [s * 0.2, 0.36, -0.3], [s * 0.22, 0.38, -0.52]], 0.065, 0.01, P.hornBase, P.horn)
-    } else {
-      // The great horns: three segments curling back and up.
-      curl(b, 'head', [[s * 0.15, 0.24, -0.06], [s * 0.22, 0.42, -0.26], [s * 0.25, 0.5, -0.5], [s * 0.22, 0.46, -0.7]], 0.085, 0.012, P.hornBase, P.horn)
-      // A lesser horn below each.
-      curl(b, 'head', [[s * 0.22, 0.1, -0.08], [s * 0.34, 0.14, -0.26], [s * 0.38, 0.12, -0.4]], 0.05, 0.01, P.hornBase, P.horn)
-    }
+    // The great horns: three segments curling back and up.
+    curl(b, 'head', [[s * 0.15, 0.24, -0.06], [s * 0.22, 0.42, -0.26], [s * 0.25, 0.5, -0.5], [s * 0.22, 0.46, -0.7]], 0.085, 0.012, P.hornBase, P.horn)
+    // A lesser horn below each.
+    curl(b, 'head', [[s * 0.22, 0.1, -0.08], [s * 0.34, 0.14, -0.26], [s * 0.38, 0.12, -0.4]], 0.05, 0.01, P.hornBase, P.horn)
     // A frill of spines at the cheek.
     for (let k = 0; k < 3; k++) b.part('head', spike(0.04, 0.2 - k * 0.03, 4), P.skin, { p: [s * 0.24, 0.0 - k * 0.06, -0.02 - k * 0.04], r: [0.4, 0, s * (1.6 + k * 0.25)] })
     // Teeth along the upper jaw.
@@ -1503,41 +1528,26 @@ export const CREATURE_BUILDS: Record<string, () => Rig> = {
 }
 
 /**
- * The mimic (roadmap #225): a treasure chest that bites. Facing +Z, about a metre wide. Bones: `body` (the chest, it hops and
- * squashes), `lid` (hinged at the back: it snaps open and shut like a jaw; thrown off when the mimic dies), `tongue` (it lolls).
- * Teeth ring both rims, two yellow eyes glare from under the lid, and the lock is its nose.
+ * The mimic (roadmap #225): the game's own treasure chest (`gfx/chest.ts`), part for part, with a monster shut inside (owner,
+ * 2026-12-24: nobody may tell it from a real one). Facing +Z, about a metre wide. Bones: `body` (the box, it hops and squashes),
+ * `lid` (hinged where the chest's is: it snaps open and shut like a jaw; thrown off when the mimic dies), `tongue` (drawn in to
+ * nothing while the lid is shut). `plain`: the same rig without the monster, a real chest (the 3D lab's).
  */
-export const MIMIC_TIERS: Record<string, { body: string; body2: string; trim: string; lock: string; scale: number }> = {
-  wood: { body: '#7a4424', body2: '#925428', trim: '#ffc83a', lock: '#fff0a0', scale: 1.25 },
-  iron: { body: '#46566a', body2: '#5a6e88', trim: '#e6edf6', lock: '#ffd24a', scale: 1.32 },
-  gold: { body: '#d48a14', body2: '#f0a81e', trim: '#fff6c0', lock: '#ffffff', scale: 1.42 }
-}
-export const buildMimic = (tier = 'iron'): Rig => {
-  const k = MIMIC_TIERS[tier] ?? MIMIC_TIERS.iron!
-  const wood = k.body
-  const wood2 = k.body2
-  const iron = k.trim
-  const gold = k.lock
+export const buildMimic = (tier = 'iron', plain = false): Rig => {
+  const kind: ChestTier = tier === 'wood' || tier === 'gold' ? tier : 'iron'
   const b = new RigBuilder()
+  const at = { base: [0, 0.1, 0], lid: CHEST_HINGE, tongue: TONGUE_ROOT } as const
   b.bone('root', null, [0, 0, 0])
   b.bone('body', 'root', [0, 0.1, 0])
-  b.bone('lid', 'body', [0, 0.52, -0.34])
-  b.bone('tongue', 'body', [0, 0.46, -0.1])
-  b.part('body', rbox(1.0, 0.5, 0.72, 0.18, 10, 6), wood, { p: [0, 0.25, 0] })
-  for (const s of [-1, 1]) b.part('body', rbox(0.1, 0.52, 0.76, 0.3, 4, 4), iron, { p: [s * 0.34, 0.25, 0] })
-  for (const s of [-1, 1]) for (const t of [-1, 1]) b.part('body', rcyl(0.1, 0.14, 0.03, 8, 1), wood2, { p: [s * 0.38, -0.02, t * 0.24] })
-  // The dark inside, set a little proud of the rim so no two faces share a plane.
-  b.part('body', rbox(0.86, 0.04, 0.58, 0.3, 6, 4), '#2a0f18', { p: [0, 0.515, 0] })
-  b.part('tongue', rbox(0.3, 0.05, 0.5, 0.4, 6, 4), '#d8607a', { p: [0, 0.03, 0.26] })
-  for (let k = 0; k < 6; k++) b.part('body', rcone(0.07, 0.01, 0.2, 0.01, 6), BONE_WHITE, { p: [-0.4 + k * 0.16, 0.6, 0.3] })
-  for (const s of [-1, 1]) for (let k = 0; k < 2; k++) b.part('body', rcone(0.06, 0.01, 0.16, 0.01, 6), BONE_WHITE, { p: [s * 0.46, 0.58, -0.1 + k * 0.3] })
-  b.part('lid', rbox(1.0, 0.28, 0.72, 0.3, 10, 6), wood, { p: [0, 0.14, 0.34] })
-  for (const s of [-1, 1]) b.part('lid', rbox(0.1, 0.3, 0.76, 0.3, 4, 4), iron, { p: [s * 0.34, 0.14, 0.34] })
-  b.part('lid', rbox(0.2, 0.22, 0.06, 0.3, 4, 4), gold, { p: [0, 0.1, 0.72] })
-  for (let k = 0; k < 6; k++) b.part('lid', rcone(0.07, 0.01, 0.2, 0.01, 6), BONE_WHITE, { p: [-0.4 + k * 0.16, -0.08, 0.62], r: [Math.PI, 0, 0] })
-  for (const s of [-1, 1]) {
-    b.part('lid', sph(0.075, 8, 6), '#ffe04a', { p: [s * 0.22, 0.02, 0.5], glow: true, outline: false })
-    b.part('lid', rbox(0.22, 0.05, 0.08, 0.4, 4, 3), '#1b1626', { p: [s * 0.22, 0.09, 0.52], r: [0, 0, s * -0.4] })
+  b.bone('lid', 'body', [0, CHEST_HINGE[1] - 0.1, CHEST_HINGE[2]])
+  b.bone('tongue', 'body', [0, TONGUE_ROOT[1] - 0.1, TONGUE_ROOT[2]])
+  // The monster hangs on bones of its own: the sculpted chest is the sculpted mimic without them (`sculpt/partGeo.ts`).
+  b.bone('maw', 'body', [0, 0, 0])
+  b.bone('fangs', 'lid', [0, 0, 0])
+  for (const q of [...chestParts(kind), ...(plain ? [] : mawParts())]) {
+    const o = at[q.on]
+    const on = q.on === 'tongue' ? 'tongue' : q.on === 'lid' ? (q.maw ? 'fangs' : 'lid') : q.maw ? 'maw' : 'body'
+    b.painted(on, q.solid, { p: [-o[0], -o[1], -o[2]], glow: !!q.glow, outline: !q.bare, hull: q.hull })
   }
   return b.build({ height: 0.95 })
 }

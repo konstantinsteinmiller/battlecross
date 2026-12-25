@@ -87,6 +87,8 @@ export interface Clip {
   trail: [number, number] | null
   /** The off hand cuts too (a dual-wielder's follow-up). */
   trailOff?: boolean
+  /** A staff stays planted on the ground through it: the other hand and the body do the work. */
+  planted?: boolean
   /** A big blow: a heavier, longer trail and a squash on landing. */
   heavy: boolean
   /** The wind-up trembles with held strength (0 = none). */

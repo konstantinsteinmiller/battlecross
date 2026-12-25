@@ -83,7 +83,7 @@ const basic = (additive: boolean, map = false): MeshBasicMaterial => new MeshBas
 
 interface Ring extends Pooled { r0: number; r1: number }
 interface Arc extends Pooled { r: number; half: number; breath: boolean }
-interface Disc extends Pooled { r: number; kind: 'field' | 'flash' | 'tele'; fill: Mesh | null; pulse: number; fx: string }
+interface Disc extends Pooled { r: number; kind: 'field' | 'flash' | 'tele'; fill: Mesh | null; pulse: number; fx: string; light: number }
 interface Beam extends Pooled { w: number; seed: number }
 interface Orb extends Pooled { x0: number; y0: number; z0: number; x1: number; y1: number; z1: number; trail: string; size: number; arc: number; kind: string; px: number; py: number; pz: number }
 
@@ -231,7 +231,7 @@ export class Vfx {
       disc.renderOrder = 2
       disc.visible = false
       this.root.add(disc)
-      this.discs.push({ mesh: disc, mat, t: 0, dur: 1, active: false, r: 1, kind: 'flash', fill: null, pulse: 0, fx: '' })
+      this.discs.push({ mesh: disc, mat, t: 0, dur: 1, active: false, r: 1, kind: 'flash', fill: null, pulse: 0, fx: '', light: 1 })
     }
   }
 
@@ -345,7 +345,7 @@ export class Vfx {
       mesh.rotation.x = -Math.PI / 2
       mesh.renderOrder = 2
       this.root.add(mesh)
-      p = { mesh, mat, t: 0, dur, active: false, r, kind, fill: null, pulse: 0, fx: '' }
+      p = { mesh, mat, t: 0, dur, active: false, r, kind, fill: null, pulse: 0, fx: '', light: 1 }
       this.discs.push(p)
     }
     p.active = true
@@ -354,6 +354,7 @@ export class Vfx {
     p.r = r
     p.kind = kind
     p.fx = ''
+    p.light = 1
     p.mat.map = kind === 'field' ? fieldTexture() : additive ? glowTexture() : softDisc()
     p.mat.color.set(color)
     this.lay(p.mesh, x, z, r, 0.04)
@@ -503,8 +504,8 @@ export class Vfx {
     }
   }
 
-  /** A column of light standing on the ground for `dur` seconds. */
-  pillar(x: number, z: number, r: number, h: number, color: string, dur: number): void {
+  /** A column of light standing on the ground for `dur` seconds. `light` (0 to 1): how strong it is, for one with something to see inside. */
+  pillar(x: number, z: number, r: number, h: number, color: string, dur: number, light = 1): void {
     // It strikes: a flash where it lands, light streaming up, a ring at its foot.
     this.particles.flash(x, 0.6, z, '#ffffff', r * 2, 0.12)
     this.sprites.emit({ x, y: 0.15, z, color, size: r * 0.6, sizeEnd: r * 2.4, life: 0.3, shape: SHAPE.ring })
@@ -515,6 +516,7 @@ export class Vfx {
     }
     this.sprites.emit({ x, y: h, z, color: '#ffffff', size: r * 1.6, sizeEnd: r * 0.4, life: 0.25, shape: SHAPE.star, hold: 0.2 })
     const d = this.disc(x, z, r, color, dur, 'field')
+    d.light = light
     if (!d.fill) {
       const m = basic(true)
       m.map = pillarTexture()
@@ -1902,9 +1904,9 @@ export class Vfx {
       else {
         // A standing field breathes, and fades in and out at its ends.
         const edge = Math.min(1, p.t / 0.25, (p.dur - p.t) / 0.4)
-        p.mat.opacity = (0.4 + 0.1 * Math.sin(this.time * 6)) * Math.max(0, edge)
+        p.mat.opacity = (0.4 + 0.1 * Math.sin(this.time * 6)) * p.light * Math.max(0, edge)
         if (p.fill && p.pulse > 0) {
-          ;(p.fill.material as MeshBasicMaterial).opacity = (0.55 + 0.15 * Math.sin(this.time * 14)) * Math.max(0, edge)
+          ;(p.fill.material as MeshBasicMaterial).opacity = (0.55 + 0.15 * Math.sin(this.time * 14)) * p.light * Math.max(0, edge)
           p.fill.rotation.y += dt * 2.5
         }
         this.fieldLife(p, dt)

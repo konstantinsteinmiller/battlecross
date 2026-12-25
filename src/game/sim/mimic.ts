@@ -46,10 +46,8 @@ export const rollMimics = (sim: Sim, zone: string, none = false): void => {
 
 export const mimicable = (c: ChestState): boolean => !NEVER.has(c.role) && !c.special
 
-/** How near (m) a shield brute, an elite or a boss may stand to a chest for the owed mimic to hide in it, and how near the hero comes
- *  before the chest gives itself away (it breathes and its lid twitches: `gfx/levelProps.ts`). */
+/** How near (m) a shield brute, an elite or a boss may stand to a chest for the owed mimic to hide in it. */
 export const MIMIC_CLEAR_R = 11
-export const MIMIC_TELL_R = 3.2
 
 /** Would this chest be the mimic, were it opened now? One is owed, it may hide in it, and no brute, elite or boss stands near. */
 export const mimicWaits = (sim: Sim, c: ChestState): boolean => {

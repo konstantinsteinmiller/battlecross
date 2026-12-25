@@ -11,7 +11,9 @@ const routes: RouteRecordRaw[] = [
         { path: '/models', name: 'models', component: () => import('@/views/ModelLab.vue') },
         { path: '/art-sheets', name: 'art-sheets', component: () => import('@/views/ArtSheets.vue') },
         // Every character and every animation it has, and the first Tripo3D models (#265, #266).
-        { path: '/3d-lab', name: '3d-lab', component: () => import('@/views/ThreeLab.vue') }
+        { path: '/3d-lab', name: '3d-lab', component: () => import('@/views/ThreeLab.vue') },
+        // The drawn rig and its sculpted models (low and high poly) side by side (#300).
+        { path: '/lab', name: 'lab', component: () => import('@/views/SculptLab.vue') }
       ]
     : []),
   { path: '/:pathMatch(.*)*', redirect: '/' }

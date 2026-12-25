@@ -284,9 +284,17 @@ void main() {
   base *= texture2D(uMap, vCelUv).rgb;
   #endif
   float ndl = dot(normalize(vViewNormal), uLightDir) * 0.5 + 0.5;
+  #ifdef CEL_SOFT
+  // A painted figure (\`softenCel\`): its light and dark are in its vertex colours, so the light only rolls over the form.
+  float lit = smoothstep(0.12, 0.88, ndl);
+  // Its darks are mixed already: the world's cool shadow over them would turn skin grey, so most of the cool is taken out.
+  vec3 shadowTint = mix(uShadowTint, vec3(1.16, 1.0, 0.96) * dot(uShadowTint, vec3(0.3334)), 0.65);
+  #else
+  vec3 shadowTint = uShadowTint;
   // The ramp is a hard step; the 1.2 % shoulder only anti-aliases the edge.
   float lit = smoothstep(uThreshold - 0.012, uThreshold + 0.012, ndl);
-  vec3 col = mix(base * uShadowTint, min(base * uLight, vec3(1.0)), lit) * uAmbient;
+  #endif
+  vec3 col = mix(base * shadowTint, min(base * uLight, vec3(1.0)), lit) * uAmbient;
   // A rim of light round the silhouette (a boss's presence, #74): a hard band
   // where the surface turns away from the camera, cel like the rest.
   float rim = 1.0 - max(0.0, normalize(vViewNormal).z);
@@ -359,6 +367,16 @@ const makeCel = (o: CelOptions = {}): CelMaterial => {
   if (o.map) m.defines.USE_CEL_MAP = ''
   if (o.ink !== false) m.defines.CEL_INK = ''
   return m
+}
+
+/**
+ * Turn a figure's own cel material into the soft one the sculpted characters wear (#300, `art-style.md`): the same uniforms
+ * (hit flash, tint, rim, fade), but a light that rolls over the form instead of the two-tone step, and no inner ink.
+ */
+export const softenCel = (m: CelMaterial): void => {
+  m.defines.CEL_SOFT = ''
+  delete m.defines.CEL_INK
+  m.needsUpdate = true
 }
 
 let vcShared: CelMaterial | null = null
@@ -455,7 +473,7 @@ export const setCelOpacity = (m: Material, opacity: number): void => {
   const t = opacity < 0.999
   if (m.transparent !== t) {
     m.transparent = t
-    m.depthWrite = !t
+    m.depthWrite = !t || !!m.userData.ownDepth
     m.needsUpdate = true
   }
 }
@@ -492,6 +510,7 @@ const OUTLINE_VERT = /* glsl */`
 #include <skinning_pars_vertex>
 #include <fog_pars_vertex>
 uniform float uThickness;
+uniform float uBack;
 uniform float uRefDepth;
 #ifdef SEE_THROUGH
 varying vec4 vSeeClip;
@@ -554,6 +573,11 @@ void main() {
   float celK = smoothstep(0.04, 0.3, length(celV.xy));
   vec2 celDir = celD / max(length(celD), 1e-6);
   gl_Position.xy += vec2(celDir.x / celAspect, celDir.y) * (uThickness * celScale * projectionMatrix[1][1] / uRefDepth) * gl_Position.w * celK;
+  // Drawn a little behind itself, on the same spot of the screen (outlineMat, back).
+  if (uBack > 0.0) {
+    vec4 celB = projectionMatrix * vec4(mvPosition.xyz * (1.0 + uBack * celScale / length(mvPosition.xyz)), 1.0);
+    gl_Position.z = celB.z / celB.w * gl_Position.w;
+  }
 }
 `
 const OUTLINE_FRAG = /* glsl */`
@@ -609,9 +633,11 @@ export const setSceneryOutlines = (on: boolean): void => {
   for (const m of sceneryOutlines) m.visible = on
 }
 /** Outline material of a given nominal thickness. Cached per thickness (and
- *  per use: `instanced` for instanced meshes, see `celVCInst`). */
-export const outlineMat = (thickness = OUTLINE_WIDTH, color: Color = OUTLINE_COLOR, instanced = false): ShaderMaterial => {
-  const key = `${thickness.toFixed(4)}|${color.getHexString()}${instanced ? '|i' : ''}`
+ *  per use: `instanced` for instanced meshes, see `celVCInst`). `back`: how far behind its own surface the hull is drawn, in
+ *  metres: only what stands clear of the body by more gets a line, so a head of hair or a fist is ringed once, not lock by
+ *  lock and finger by finger. */
+export const outlineMat = (thickness = OUTLINE_WIDTH, color: Color = OUTLINE_COLOR, instanced = false, back = 0): ShaderMaterial => {
+  const key = `${thickness.toFixed(4)}|${color.getHexString()}${instanced ? '|i' : ''}${back ? `|b${back.toFixed(3)}` : ''}`
   const hit = outlineCache.get(key)
   if (hit) return hit
   const m = new ShaderMaterial({
@@ -619,6 +645,7 @@ export const outlineMat = (thickness = OUTLINE_WIDTH, color: Color = OUTLINE_COL
       UniformsLib.fog,
       {
         uThickness: { value: thickness },
+        uBack: { value: back },
         uColor: { value: color.clone() },
         uOpacity: { value: 1 }
       }

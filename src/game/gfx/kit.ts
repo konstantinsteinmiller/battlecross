@@ -451,6 +451,8 @@ interface PartSpec {
   geo: BufferGeometry
   glow: boolean
   outline: boolean
+  /** Another surface for the ink hull: one normal a corner, where the part's own faces are flat (`gfx/chest.ts`). */
+  hull?: BufferGeometry
 }
 
 export interface Rig {
@@ -487,17 +489,18 @@ export class RigBuilder {
   }
 
   /** Add a part (geometry in bone space) painted one colour. */
-  part(bone: string, geo: BufferGeometry, hex: string, opts: { p?: V3; r?: V3; s?: V3 | number; glow?: boolean; outline?: boolean } = {}): this {
+  part(bone: string, geo: BufferGeometry, hex: string, opts: { p?: V3; r?: V3; s?: V3 | number; glow?: boolean; outline?: boolean; hull?: BufferGeometry } = {}): this {
     const bi = this.byName.get(bone)
     if (bi === undefined) throw new Error(`[rig] unknown bone ${bone}`)
     xform(geo, opts.p, opts.r, opts.s ?? 1)
     if (!geo.attributes.color) paint(geo, hex)
-    this.parts.push({ bone: bi, geo, glow: !!opts.glow, outline: opts.outline !== false })
+    if (opts.hull) xform(opts.hull, opts.p, opts.r, opts.s ?? 1)
+    this.parts.push({ bone: bi, geo, glow: !!opts.glow, outline: opts.outline !== false, ...(opts.hull ? { hull: opts.hull } : {}) })
     return this
   }
 
   /** Add a pre-painted geometry (use `paintBy` for gradients / stripes). */
-  painted(bone: string, geo: BufferGeometry, opts: { p?: V3; r?: V3; s?: V3 | number; glow?: boolean; outline?: boolean } = {}): this {
+  painted(bone: string, geo: BufferGeometry, opts: { p?: V3; r?: V3; s?: V3 | number; glow?: boolean; outline?: boolean; hull?: BufferGeometry } = {}): this {
     return this.part(bone, geo, '#ffffff', opts)
   }
 
@@ -516,20 +519,23 @@ export class RigBuilder {
     const toonGeos: BufferGeometry[] = []
     const glowGeos: BufferGeometry[] = []
     const outlineGeos: BufferGeometry[] = []
-    for (const part of this.parts) {
-      const g = part.geo
-      g.applyMatrix4(this.bones[part.bone]!.matrixWorld)
+    const bind = (g: BufferGeometry, bone: number): BufferGeometry => {
+      g.applyMatrix4(this.bones[bone]!.matrixWorld)
       const n = g.attributes.position!.count
       const idx = new Uint16Array(n * 4)
       const w = new Float32Array(n * 4)
       for (let i = 0; i < n; i++) {
-        idx[i * 4] = part.bone
+        idx[i * 4] = bone
         w[i * 4] = 1
       }
       g.setAttribute('skinIndex', new Uint16BufferAttribute(idx, 4))
       g.setAttribute('skinWeight', new Float32BufferAttribute(w, 4))
+      return g
+    }
+    for (const part of this.parts) {
+      const g = bind(part.geo, part.bone)
       ;(part.glow ? glowGeos : toonGeos).push(g)
-      if (part.outline) outlineGeos.push(g)
+      if (part.outline) outlineGeos.push(part.hull ? bind(part.hull, part.bone) : g)
     }
 
     const material = rigToon()
@@ -556,7 +562,7 @@ export class RigBuilder {
     let outline: SkinnedMesh | null = null
     const thickness = opts.outline ?? OUTLINE_WIDTH
     if (thickness > 0 && outlineGeos.length > 0) {
-      const og = outlineGeos.length === this.parts.length && glowGeos.length === 0
+      const og = outlineGeos.length === this.parts.length && glowGeos.length === 0 && !this.parts.some(p => p.hull)
         ? geometry
         : merge(outlineGeos)
       outline = new SkinnedMesh(og, outlineMat(thickness))

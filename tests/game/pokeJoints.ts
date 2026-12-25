@@ -12,8 +12,6 @@ export const JOINTS: Joint[] = [
   { box: 'hintStoneParts@levelProps.ts', part: 'hintStoneParts@levelProps.ts', rule: 'deep', partSize: '58x55x52', why: 'a propping stone at one end of the slab\'s foot' },
   { box: 'hintStoneParts@levelProps.ts', part: 'hintStoneParts@levelProps.ts', rule: 'deep', partSize: '51x45x49', why: 'a propping stone at the other end of the slab\'s foot' },
   { box: 'hintStoneParts@levelProps.ts', part: 'hintStoneParts@levelProps.ts', rule: 'deep', partSize: '*x14x24', why: 'the coping along the slab\'s top edge' },
-  { box: 'chestGeo@levelProps.ts', part: 'chestGeo@levelProps.ts', why: 'the straps, the rim rail and the lock wrap round the chest\'s body and lid; its feet sit under the corner straps' },
-  { box: 'chestGeo@levelProps.ts', part: 'LevelProps.treasureGeo@levelProps.ts', why: 'a buried chest stands in its heap of earth' },
   { box: 'LevelProps.buildBridge@levelProps.ts', part: 'LevelProps.buildBridge@levelProps.ts', rule: 'through', boxSize: '*x10x*', partSize: '16x90x15', why: 'the rail posts go down through the outer ends of the planks' },
   // ── The colosseum's wave props ──
   { box: 'chariotBody@arenaWaveProps.ts', part: 'chariotBody@arenaWaveProps.ts', rule: 'deep', boxSize: '150x14x200', partSize: '13x22x182', why: 'the yoke pole is pegged into the deck front edge' },
@@ -23,7 +21,6 @@ export const JOINTS: Joint[] = [
   { box: 'wagon@setPieces.ts', part: 'arrow@setPieces.ts', rule: 'deep', why: 'the intro film\'s arrows are stuck a few centimetres into the broken-down wagon\'s boards' },
   { box: 'mill@setPieces.ts', part: 'mill@setPieces.ts', rule: 'deep', boxSize: '430x22x430', why: 'the mill\'s tower and its foot ring stand in the cobbled yard' },
   { box: 'Object.wheatClump@terrain.ts', part: 'Object.wheatClump@terrain.ts', rule: 'through', why: 'a wheat clump is two crossed cards' },
-  { box: 'buildChest@terrain.ts', part: 'buildChest@terrain.ts', rule: 'deep', boxSize: '94x12x64', why: 'the reward chest\'s gold band round the top of its body' },
   // ── Town props ──
   { box: 'draw@townProps.ts', part: 'draw@townProps.ts', rule: 'deep', boxSize: '156x12x110', partSize: '18x146x14', why: 'a hay cart\'s shafts are fixed under its bed' },
   { box: 'draw@townProps.ts', part: 'crate@townProps.ts', rule: 'through', boxSize: '135x2x50', why: 'the stall\'s cloth over its counter of crates, the top crate standing on it' },

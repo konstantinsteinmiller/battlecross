@@ -4,7 +4,8 @@ import { SPIRIT_COLOR } from '../../sim/spawn'
 import { setCelRim, setCelTint } from '../cel'
 import { INFERNAL_RIM, INFERNAL_TINT } from '../corruption'
 import { cloneRig, type Rig } from '../kit'
-import { buildBeast, buildBoar, buildPetDog, buildCart, buildWagon, buildDragon, buildElemental, buildGolem, buildMimic, buildNaga, MIMIC_TIERS, buildSpider, buildTreant, buildTurret, buildWyvern } from './creatures'
+import { CHEST_LOOK } from '../chest'
+import { buildBeast, buildBoar, buildPetDog, buildCart, buildWagon, buildDragon, buildElemental, buildGolem, buildMimic, buildNaga, buildSpider, buildTreant, buildTurret, buildWyvern } from './creatures'
 import { clipSet, styleOf, type ClipSet, type Style } from './clips'
 import { buildHumanoid, WEAPON_EDGE, WEAPON_REACH, type Held, type Look, type OffHand } from './humanoid'
 import { LOOKS, lookKey } from './looks'
@@ -38,6 +39,8 @@ export interface RigView {
   /** The caravan's mule (#254): how far its head is bowed to the grass (rad). */
   mulePitch?: number
   held: Held
+  /** A hat as wide as his shoulders: a staff is held out past its brim. */
+  brim: boolean
   off: OffHand
   /** How it carries its weapon: the stance, the attacks and the casts (`clips.ts`). */
   set: ClipSet
@@ -130,6 +133,13 @@ export interface RigView {
   offReach: number
   /** Root offsets of the pose: a lunge along the heading, a hop, a lean, a spin. */
   rootZ: number
+  /** Half the distance between the hip joints; and how far the footwork of a blow (`footwork.ts`) has the legs, 0..1. */
+  hx: number
+  /** A stiff robe to the ground: no stride shows under it. */
+  robe: boolean
+  stepK: number
+  /** How far a staff stands planted at his side, 0..1 (`anim.ts`, `holdStaff`). */
+  staffK: number
   rootY: number
   hopY: number
   hopFrom: number
@@ -169,11 +179,11 @@ const VOID_LORD: Look = {
   held: 'staff', off: 'orb', eyeGlow: '#f0c8ff', cape: '#4a1c8a', bulk: 1.3, pauldrons: true, glow: '#e0a8ff', ears: 'none'
 }
 
-interface Spec { key: string; family: Family; build: () => Rig; float: number; held: Held; ghost: boolean; off?: OffHand; robe?: boolean }
+interface Spec { key: string; family: Family; build: () => Rig; float: number; held: Held; ghost: boolean; off?: OffHand; robe?: boolean; brim?: boolean }
 
 const humanoid = (look: Look): Spec => ({
   key: 'h:' + lookKey(look), family: 'humanoid', build: () => buildHumanoid(look), float: 0, held: look.held, ghost: !!look.ghost,
-  off: look.off, robe: look.outfit === 'robe'
+  off: look.off, robe: look.outfit === 'robe', brim: look.head === 'wizard'
 })
 
 /** How far a creature's jaws (or a fist with nothing in it) reach, for its trail. */
@@ -275,11 +285,16 @@ export const makeRigView = (u: Unit, heroLook?: Look): RigView => {
     // A hero of another league (the intro's, the cameo's gunslinger) shoots and swings in their own light.
     if (look.hero && look.glow) color = look.glow
   } else if (u.kind === 'mimic') {
-    // The mimic wears the chest it hid in (#225): the same colours, a touch bigger than the chest was.
-    const tier = u.variant ?? 'iron'
+    // The mimic IS the chest it hid in (#225; owner, 2026-12-24): the same shape, colours and size, so nothing changes until its lid lifts.
+    const tier = u.variant === 'wood' || u.variant === 'gold' ? u.variant : 'iron'
     spec = specFor('mimic', tier, true)
-    scale = (MIMIC_TIERS[tier] ?? MIMIC_TIERS.iron!).scale * 1.1
+    scale = CHEST_LOOK[tier].scale
     color = ENEMY_BY_ID.mimic!.color
+  } else if (u.kind === 'chest') {
+    // A real chest on the mimic's bones (the 3D lab's: the level's chests are `levelProps.ts`).
+    const tier = u.variant === 'wood' || u.variant === 'gold' ? u.variant : 'iron'
+    spec = { key: 'chest:' + tier, family: 'mimic', build: () => buildMimic(tier, true), float: 0, held: 'none', ghost: false }
+    scale = CHEST_LOOK[tier].scale
   } else if (u.kind === 'caravan') {
     // The escort's cart (#85).
     spec = { key: 'cart', family: 'cart', build: buildCart, float: 0, held: 'none', ghost: false }
@@ -312,7 +327,10 @@ export const makeRigView = (u: Unit, heroLook?: Look): RigView => {
     if (u.rank !== 'boss') setCelRim(rig.material, INFERNAL_RIM, u.rank === 'elite' ? 0.4 : 0.28)
   }
   const off = spec.off ?? 'none'
-  const set = clipSet(NPC_STYLE[u.kind] ?? styleOf(spec.held, off, u.s.atkStyle), off === 'shield', u.s.dual > 0 || off === 'dagger' || off === 'gun')
+  // A townsman with a staff or a wand has no attack of his own to tell it by: he carries it as a mage does, not as a club.
+  const atk = u.rank === 'npc' && (spec.held === 'staff' || spec.held === 'wand') ? 'magic' : u.s.atkStyle
+  const own = NPC_STYLE[u.kind] ?? styleOf(spec.held, off, atk)
+  const set = clipSet(u.rank === 'npc' && own === 'unarmed' && !BOXERS.has(u.kind) ? 'folk' : own, off === 'shield', u.s.dual > 0 || off === 'dagger' || off === 'gun', off === 'tome' || off === 'orb', !!spec.robe)
   const posed = spec.family === 'humanoid' || spec.family === 'naga'
   const rest = rig.rest
   const pose = new Float32Array(N)
@@ -336,6 +354,7 @@ export const makeRigView = (u: Unit, heroLook?: Look): RigView => {
     scale,
     float: spec.float,
     held: spec.held,
+    brim: !!spec.brim,
     off,
     set,
     ghost: spec.ghost,
@@ -383,6 +402,10 @@ export const makeRigView = (u: Unit, heroLook?: Look): RigView => {
     jaw: !!mouth && mouth.scale.y > 0.99,
     mouthRest: mouth ? mouth.scale.y : 1,
     l1: posed && rest.legL ? (rest.shinL ? Math.abs(rest.shinL.p.y) : rest.hips ? rest.hips.p.y : 0) : 0,
+    hx: rest.legR ? Math.abs(rest.legR.p.x) : 0,
+    robe: !!spec.robe,
+    stepK: 0,
+    staffK: 1,
     l2: posed && rest.footL ? Math.abs(rest.footL.p.y) : 0,
     trail: 0,
     trailOff: 0,
@@ -416,6 +439,8 @@ export const makeRigView = (u: Unit, heroLook?: Look): RigView => {
 const NPC_SCALE: Readonly<Record<string, number>> = { celebGoblin: 0.85 }
 /** Scene pieces that stand their own way, whatever they hold: the celebration's goblins carry a crest on the shield arm (`celebrateProps.ts`). */
 const NPC_STYLE: Readonly<Record<string, Style>> = { celebGoblin: 'bearer' }
+/** Townsfolk whose bare hands are their weapon: they keep the guard. */
+const BOXERS: ReadonlySet<string> = new Set(['sbMasterIronmonk'])
 /** A boss beast seen as a scene piece (#210's chimera) is drawn a little under its fight size: a glimpse, not the stage. */
 const NPC_BEAST_SCALE = 0.8
 

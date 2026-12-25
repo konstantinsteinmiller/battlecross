@@ -23,15 +23,15 @@ import type { RigView } from './index'
  * Pure data and one driver (`driveAnim`): the test plays every animation of every character without a renderer.
  */
 
-export type LabGroup = 'Heroes' | 'People' | 'Enemies' | 'Bosses' | 'Minions'
+export type LabGroup = 'Heroes' | 'People' | 'Enemies' | 'Bosses' | 'Minions' | 'Things'
 
 export interface LabChar {
   /** Unique in the catalogue: 'hero-m', 'look:miner', 'enemy:goblin', 'minion:wolf'. */
   id: string
   name: string
   group: LabGroup
-  /** What builds it: a hero gender, a look id, an enemy id or a minion id. */
-  kind: 'hero' | 'look' | 'enemy' | 'minion'
+  /** What builds it: a hero gender, a look id, an enemy id, a minion id, or a thing (a chest, by its tier). */
+  kind: 'hero' | 'look' | 'enemy' | 'minion' | 'prop'
   ref: string
 }
 
@@ -59,6 +59,8 @@ export const labCharacters = (): LabChar[] => {
     out.push({ id: `enemy:${e.id}`, name: words(e.id), group: e.rank === 'boss' ? 'Bosses' : 'Enemies', kind: 'enemy', ref: e.id })
   }
   for (const id of Object.keys(MINIONS).sort()) out.push({ id: `minion:${id}`, name: words(id), group: 'Minions', kind: 'minion', ref: id })
+  // The mimic stands beside the real thing: with its lid shut nobody may tell them apart.
+  for (const [tier, name] of [['wood', 'Wooden chest'], ['iron', 'Iron chest'], ['gold', 'Golden chest']] as const) out.push({ id: `prop:${tier}Chest`, name, group: 'Things', kind: 'prop', ref: tier })
   return out
 }
 
@@ -68,7 +70,7 @@ export const labUnit = (c: LabChar, style: 'melee' | 'ranged' | 'magic' = 'melee
   const m = c.kind === 'minion' ? MINIONS[c.ref] : undefined
   const atk = e?.style ?? m?.style ?? style
   return {
-    id: 1, kind: c.kind === 'hero' ? 'hero' : c.ref, team: c.kind === 'enemy' || c.kind === 'minion' ? 1 : 0,
+    id: 1, kind: c.kind === 'hero' ? 'hero' : c.kind === 'prop' ? 'chest' : c.ref, ...(c.kind === 'prop' ? { variant: c.ref } : {}), team: c.kind === 'enemy' ? 1 : 0,
     rank: c.kind === 'hero' ? 'hero' : c.kind === 'look' ? 'npc' : c.kind === 'minion' ? 'minion' : e?.rank ?? 'normal',
     level: 1, x: 0, z: 0, px: 0, pz: 0, vx: 0, vz: 0, facing: 0.5, aim: 0, walkAtk: false, r: 0.45, h: 1.45,
     hp: 10, mana: 0, shield: 0, shieldT: 0, alive: true, deadT: 0,
@@ -110,11 +112,13 @@ const CAST: Timing = { hitAt: 0.45, end: 1.05 }
 
 /** What the character can do, after its rig is built (its clip set says how many attacks and which casts). */
 export const labAnims = (c: LabChar, v: RigView): LabAnim[] => {
+  if (c.kind === 'prop') return [{ id: 'idle', name: 'Shut', kind: 'move', period: 4 }, { id: 'open', name: 'Opened', kind: 'move', period: 3 }]
   const out: LabAnim[] = [
     { id: 'idle', name: 'Idle', kind: 'move', period: 4 },
     { id: 'walk', name: 'Walk', kind: 'move', period: 4 },
     { id: 'run', name: 'Run', kind: 'move', period: 4 }
   ]
+  if (v.family === 'mimic') out.push({ id: 'disguise', name: 'Disguised (a shut chest)', kind: 'move', period: 4 })
   const humanoid = v.family === 'humanoid' || v.family === 'naga'
   const n = humanoid ? v.set.attacks.length : 1
   for (let i = 0; i < n; i++) out.push({ id: `attack:${i}`, name: n > 1 ? `Attack ${i + 1}` : 'Attack', kind: 'attack', period: ATTACK.end + 0.7 })
@@ -163,6 +167,7 @@ const rounds = new WeakMap<RigView, { a: Action; t: number }>()
  */
 export const driveAnim = (c: LabChar, v: RigView, u: Unit, anim: LabAnim, t: number): void => {
   // Back to a plain stance first: nothing of the last animation is left on.
+  u.awake = anim.id !== 'disguise'
   u.vx = u.vz = 0
   u.anim = 'idle'
   u.action = null
@@ -175,6 +180,7 @@ export const driveAnim = (c: LabChar, v: RigView, u: Unit, anim: LabAnim, t: num
   const fwd = (sp: number): void => { u.anim = 'walk'; u.vx = Math.sin(u.facing) * sp; u.vz = Math.cos(u.facing) * sp }
   switch (kind) {
     case 'walk': fwd(2.2); break
+    case 'open': u.action = roundAction(v, 'open', t, { hitAt: 0.6, end: 2.6 }); break
     case 'run': fwd(5.2); break
     case 'attack': {
       if (t > ATTACK.end) { rounds.delete(v); break }

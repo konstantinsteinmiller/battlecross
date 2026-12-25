@@ -86,6 +86,7 @@ const worldGeos = (root: Object3D): BufferGeometry[] => {
  */
 const MODULES: Record<string, string> = {
   'gfx/levelProps.ts': 'audited: level props of every zone',
+  'gfx/chest.ts': 'audited: the treasure chest, in the level props and as the reward chest',
   'gfx/setPieces.ts': 'audited: set pieces',
   'gfx/terrain.ts': 'audited: scenery shapes, the reward chest and the temporary walls (boss arena props)',
   'gfx/townProps.ts': 'audited: town props, fences and town stones',
@@ -119,6 +120,12 @@ const MODULES: Record<string, string> = {
   'gfx/rigs/handProps.ts': 'held by animated rigs',
   'gfx/rigs/humanoid.ts': 'animated rigs',
   'gfx/rigs/index.ts': 'animated rigs',
+  'gfx/sculpt/assemble.ts': 'sculpted characters on the drawn rigs (#300): checked for fights, closed shells and every animation in sculptFine.test.ts',
+  'gfx/sculpt/grips.ts': 'the sculpts\' grip bones: no geometry',
+  'gfx/sculpt/kit.ts': 'people put together from sculpted parts (#300): checked for fights, loose pieces and every animation in sculptKit*.test.ts',
+  'gfx/sculpt/todo.ts': 'counts the sculpts\' triangles for sculpt-todo.md: no geometry of its own',
+  'gfx/sculpt/proportions.ts': 'where a sculpt\'s face sits on the rig: no geometry',
+  'gfx/sculpt/roles.ts': 'the sculpts\' colours: no geometry',
   'gfx/rigs/wounds.ts': 'a spear and a knife stuck into an animated rig (#255): meant to go into the body'
 }
 

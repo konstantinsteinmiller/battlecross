@@ -101,6 +101,9 @@ export interface Look {
   bootCol?: string
   /** A badge on the chest: Sunford's sun, in this colour (the caravan's guards, #254 / #259). */
   emblem?: string
+  /** The Void Warden's gear (owner, 2026-12-24): a crystal in the breastplate with glowing cracks, brass borders, a wine-red skirt, a chain
+   *  across the chest, a ring of keys. */
+  jailer?: boolean
 }
 
 /** 0 = a weak device, 1 = everybody, 2 = the hero. */
@@ -109,6 +112,9 @@ export type Detail = 0 | 1 | 2
 const DARK = '#1b1626'
 const LEATHER = '#4a3528'
 const GOLD = '#d8ae4a'
+const BRASS = '#a8823f'
+const WINE = '#7a3044'
+const VOID_LIGHT = '#c56bff'
 const WOOD = '#8a5a34'
 
 // Proportions at scale 1 (total height ~1.42 m).
@@ -139,7 +145,7 @@ export const LEG = { thigh: THIGH, shin: SHIN } as const
 const WEAPON_REST: Record<Held, V3> = {
   none: [Math.PI / 2, 0, 0], sword: [-0.5, 0, 0], dagger: [-0.35, 0, 0], greatsword: [-0.62, 0, 0], axe: [-0.5, 0, 0],
   hammer: [-0.5, 0, 0], club: [-0.5, 0, 0], staff: [-1.45, 0, 0], wand: [-0.6, 0, 0], scythe: [-1.45, 0, 0],
-  gun: [1.2, 0, 0], cannon: [1.2, 0, 0], bow: [1.35, -Math.PI / 2, 0], sling: [0.3, 0, 0], flask: [-0.4, 0, 0]
+  gun: [1.2, 0, 0], cannon: [1.2, 0, 0], bow: [1.3, 0.3, -0.1], sling: [0.3, 0, 0], flask: [0.05, 0, 0]
 }
 
 const OFF_REST: Record<OffHand, V3> = {
@@ -171,6 +177,13 @@ export const headGeo = (ws: number, hs: number): BufferGeometry => {
   return stripUv(g)
 }
 
+/**
+ * A blade is built flat, its width along X, and held turned a quarter round its own length: edge and guard lie along the weapon's
+ * Y, in the plane of the forearm, as a hand closes round a hilt (the owner, 2026-12-24; they lay across it). So the edge leads
+ * a cut as the axe's does, whose head was always on −Y.
+ */
+const EDGE_ON: V3 = [0, 0, Math.PI / 2]
+
 const weaponParts = (b: RigBuilder, held: Held, metal: string, glowHex: string, q: Detail, edge = 0): void => {
   const w = 'weapon'
   const hi = q === 2
@@ -183,21 +196,21 @@ const weaponParts = (b: RigBuilder, held: Held, metal: string, glowHex: string, 
       const up = edge >= 2 ? Math.min(edge, 5) - 1 : 0
       const len = 0.5 * (1 + 0.16 * up)
       const wide = 0.085 * (1 + 0.1 * up)
-      b.painted(w, steel(blade(len, wide, 0.03, 0.72, hi ? 8 : 6)), { p: [0, 0, 0.07] })
-      if (up) b.part(w, rbox(wide * 0.26, 0.052, len * 0.66, 0.6, 6, 4), glowHex, { p: [0, 0, 0.07 + len * 0.4], glow: true, outline: false })
-      b.part(w, rbox(0.2, 0.05, 0.05, 0.6, 5, 3), GOLD, { p: [0, 0, 0.06] })
+      b.painted(w, steel(blade(len, wide, 0.03, 0.72, hi ? 8 : 6)), { p: [0, 0, 0.07], r: EDGE_ON })
+      if (up) b.part(w, rbox(wide * 0.26, 0.052, len * 0.66, 0.6, 6, 4), glowHex, { p: [0, 0, 0.07 + len * 0.4], r: EDGE_ON, glow: true, outline: false })
+      b.part(w, rbox(0.2, 0.05, 0.05, 0.6, 5, 3), GOLD, { p: [0, 0, 0.06], r: EDGE_ON })
       b.part(w, rod(0.024, 0.13), WOOD, { p: [0, 0, 0], r: along })
       b.part(w, sph(0.034, 5, 3), GOLD, { p: [0, 0, -0.07] })
       break
     }
     case 'dagger':
-      b.painted(w, steel(blade(0.27, 0.07, 0.026, 0.6, 6)), { p: [0, 0, 0.05] })
-      b.part(w, rbox(0.12, 0.04, 0.04, 0.6, 4, 3), GOLD, { p: [0, 0, 0.045] })
+      b.painted(w, steel(blade(0.27, 0.07, 0.026, 0.6, 6)), { p: [0, 0, 0.05], r: EDGE_ON })
+      b.part(w, rbox(0.12, 0.04, 0.04, 0.6, 4, 3), GOLD, { p: [0, 0, 0.045], r: EDGE_ON })
       b.part(w, rod(0.022, 0.1), LEATHER, { p: [0, 0, 0], r: along })
       break
     case 'greatsword':
-      b.painted(w, steel(blade(0.84, 0.135, 0.04, 0.78, hi ? 8 : 6)), { p: [0, 0, 0.1] })
-      b.part(w, rbox(0.34, 0.065, 0.065, 0.6, 5, 3), GOLD, { p: [0, 0, 0.09] })
+      b.painted(w, steel(blade(0.84, 0.135, 0.04, 0.78, hi ? 8 : 6)), { p: [0, 0, 0.1], r: EDGE_ON })
+      b.part(w, rbox(0.34, 0.065, 0.065, 0.6, 5, 3), GOLD, { p: [0, 0, 0.09], r: EDGE_ON })
       b.part(w, rod(0.028, 0.25), LEATHER, { p: [0, 0, -0.03], r: along })
       b.part(w, sph(0.045, 5, 3), GOLD, { p: [0, 0, -0.16] })
       break
@@ -221,7 +234,8 @@ const weaponParts = (b: RigBuilder, held: Held, metal: string, glowHex: string, 
       }
       break
     case 'staff':
-      b.part(w, rod(0.024, 1.08), WOOD, { p: [0, 0, 0.22], r: along })
+      // Its foot stands on the ground when the fist holds it at the chest (`anim.ts`, `holdStaff`).
+      b.part(w, rod(0.024, STAFF_FOOT + 0.76), WOOD, { p: [0, 0, (0.76 - STAFF_FOOT) / 2], r: along })
       b.part(w, torus(0.085, 0.022, 3, 7), GOLD, { p: [0, 0, 0.8] })
       b.part(w, sph(0.07, 7, 5), glowHex, { p: [0, 0, 0.8], glow: true, outline: false })
       b.part(w, spike(0.04, 0.1, 4), GOLD, { p: [0, 0, 0.92], r: along })
@@ -276,9 +290,11 @@ const weaponParts = (b: RigBuilder, held: Held, metal: string, glowHex: string, 
       b.part(w, sph(0.065, 6, 5), '#9a9a9a', { p: [0, 0, 0.2] })
       break
     case 'flask':
-      b.part(w, sph(0.085, 8, 6), glowHex, { p: [0, 0, 0.11], glow: true })
-      b.part(w, rod(0.03, 0.09), '#d8e2ee', { p: [0, 0, 0.2], r: along })
-      b.part(w, rod(0.036, 0.04), WOOD, { p: [0, 0, 0.25], r: along })
+      // Held by its throat (the owner, 2026-12-24): the neck runs through the fist, the cork stands over the thumb and the belly
+      // hangs below the hand, a little away from the wrist so a wide sleeve does not go into it.
+      b.part(w, sph(0.085, 8, 6), glowHex, { p: [0, -0.025, -0.135], glow: true })
+      b.part(w, rod(0.027, 0.17), '#d8e2ee', { p: [0, -0.004, 0.005], r: along })
+      b.part(w, rod(0.034, 0.045), WOOD, { p: [0, 0, 0.105], r: along })
       break
     default:
       break
@@ -297,14 +313,16 @@ const offParts = (b: RigBuilder, off: OffHand, metal: string, trim: string, glow
       b.part(o, lathe([[0, -0.04], [0.17, -0.02], [0.17, 0.02], [0, 0.04]], 8), trim, { p: [-0.09, 0.04, 0.02], r: flatX })
       b.part(o, sph(0.065, 5, 4), '#ffe9a8', { p: [-0.135, 0.04, 0.02] })
       break
+    // A book lies on the open palm and an orb floats over it (+X here is up from the palm: `PALM_ARM` in `clips.ts`).
     case 'tome':
-      b.part(o, rbox(0.07, 0.26, 0.2, 0.5, 6, 4), trim, { p: [0, 0.02, 0.1] })
-      b.part(o, rbox(0.08, 0.22, 0.16, 0.5, 6, 4), '#f4ead2', { p: [0, 0.02, 0.105] })
-      b.part(o, rbox(0.085, 0.07, 0.07, 0.6, 5, 4), GOLD, { p: [0, 0.02, 0.1] })
+      b.part(o, rbox(0.07, 0.26, 0.2, 0.5, 6, 4), trim, { p: [0.09, -0.05, 0.01] })
+      // The pages show towards his right, the spine is on his left: it opens for reading from left to right.
+      b.part(o, rbox(0.08, 0.22, 0.16, 0.5, 6, 4), '#f4ead2', { p: [0.09, -0.05, -0.02] })
+      b.part(o, rbox(0.085, 0.07, 0.07, 0.6, 5, 4), GOLD, { p: [0.09, -0.05, 0.01] })
       break
     case 'orb':
-      b.part(o, sph(0.1, 8, 6), glowHex, { p: [0, 0.07, 0.13], glow: true })
-      b.part(o, torus(0.125, 0.016, 3, 8), GOLD, { p: [0, 0.07, 0.13], r: [Math.PI / 2, 0, 0] })
+      b.part(o, sph(0.1, 8, 6), glowHex, { p: [0.17, -0.03, 0], glow: true })
+      b.part(o, torus(0.125, 0.016, 3, 8), GOLD, { p: [0.17, -0.03, 0], r: [0, Math.PI / 2, 0.25] })
       break
     case 'syringe':
       b.part(o, rod(0.04, 0.26, 6), '#d8e2ee', { p: [0, 0, 0.14], r: along })
@@ -316,8 +334,8 @@ const offParts = (b: RigBuilder, off: OffHand, metal: string, trim: string, glow
       b.part(o, rcyl(0.055, 0.1, 0.02, 7, 1), glowHex, { p: [0, 0.04, 0.1], glow: true, outline: false })
       break
     case 'dagger':
-      b.painted(o, gradY(blade(0.25, 0.065, 0.026, 0.6, 6), tone(metal, 0.86), tone(metal, 1.1)), { p: [0, 0, 0.05] })
-      b.part(o, rbox(0.11, 0.04, 0.04, 0.6, 4, 3), GOLD, { p: [0, 0, 0.045] })
+      b.painted(o, gradY(blade(0.25, 0.065, 0.026, 0.6, 6), tone(metal, 0.86), tone(metal, 1.1)), { p: [0, 0, 0.05], r: EDGE_ON })
+      b.part(o, rbox(0.11, 0.04, 0.04, 0.6, 4, 3), GOLD, { p: [0, 0, 0.045], r: EDGE_ON })
       b.part(o, rod(0.022, 0.1), LEATHER, { p: [0, 0, 0], r: along })
       break
     case 'gun':
@@ -509,10 +527,11 @@ const headGear = (b: RigBuilder, l: Look, q: Detail): void => {
       b.part(bone, rbox(0.42, 0.07, 0.08, 0.6, 7, 4), DARK, { p: [0, cy + 0.02, 0.3], outline: false })
       b.part(bone, rbox(0.06, 0.26, 0.07, 0.6, 5, 4), hi, { p: [0, cy - 0.1, 0.325] })
       b.mirror((s) => {
-        b.part(bone, spike(0.055, 0.3, 5), trim, { p: [s * 0.2, cy + 0.36, 0], r: [0, 0, -s * 0.5] })
+        b.part(bone, spike(0.055, 0.3, 5), l.jailer ? hi : trim, { p: [s * 0.2, cy + 0.36, 0], r: [0, 0, -s * 0.5] })
         if (l.eyeGlow) b.part(bone, sph(0.032, 5, 4), l.eyeGlow, { p: [s * 0.1, cy + 0.02, 0.325], glow: true, outline: false })
       })
-      b.painted('hairB', gradY(ell(0.04, 0.2, 0.16, 6, 5), tone(trim, 0.8), tone(trim, 1.15)), { p: [0, 0.06, -0.08] })
+      if (l.jailer) b.part(bone, rbox(0.41, 0.06, 0.09, 0.5, 5, 3), trim, { p: [0, cy + 0.09, 0.305] })
+      b.painted('hairB', gradY(ell(0.04, 0.2, 0.16, 6, 5), tone(l.jailer ? hi : trim, 0.8), tone(l.jailer ? hi : trim, 1.15)), { p: [0, 0.06, -0.08] })
       break
     case 'crown':
       // A bald head (hair the skin's colour: the Goblin King) gets no hair: its dome stood up inside the ring, and from the high
@@ -788,7 +807,7 @@ export const buildHumanoid = (l: Look, detail?: Detail): Rig => {
       b.painted('torso', gradY(ell(0.2 * k, 0.17, 0.125, 8, 5), tone(l.trim, 0.9), tone(l.trim, 1.18)), { p: [0, 0.225, 0.075] })
       if (q === 2) b.part('torso', ell(0.035, 0.1, 0.02, 4, 3), tone(l.trim, 1.3), { p: [0, 0.24, 0.195] })
       b.part('torso', tube(0.105, 0.135, 0.06, 8), l.trim, { p: [0, 0.378, 0] })
-      b.painted('hips', gradY(lathe([[0.215 * k, -0.105], [0.19 * k, -0.02], [0.16 * k, 0.07]], 10), tone(l.trim, 0.8), l.trim), { s: [1, 1, 0.84] })
+      b.painted('hips', gradY(lathe([[0.215 * k, -0.105], [0.19 * k, -0.02], [0.16 * k, 0.07]], 10), tone(l.jailer ? WINE : l.trim, 0.8), l.jailer ? WINE : l.trim), { s: [1, 1, 0.84] })
       b.part('hips', tube(0.168 * k, 0.164 * k, 0.05, 10), LEATHER, { p: [0, 0.055, 0], s: [1, 1, 0.83] })
       b.part('hips', rbox(0.065, 0.06, 0.03, 0.6, 4, 3), GOLD, { p: [0, 0.055, 0.137 * k] })
       break
@@ -833,6 +852,31 @@ export const buildHumanoid = (l: Look, detail?: Detail): Rig => {
       break
     }
   }
+  if (l.jailer) {
+    // The breastplate's ellipsoid, a little proud of it: what lies on it follows it.
+    const on = (x: number, y: number, up = 0.004): [number, number, number] =>
+      [x, y, 0.075 + 0.125 * Math.sqrt(Math.max(0.05, 1 - (x / (0.2 * k)) ** 2 - ((y - 0.225) / 0.17) ** 2)) + up]
+    b.part('torso', torus(0.036, 0.011, 4, 8), BRASS, { p: on(0, 0.255) })
+    b.part('torso', ell(0.028, 0.028, 0.022, 6, 4), VOID_LIGHT, { p: on(0, 0.255, 0.008), glow: true, outline: false })
+    for (const [x0, y0, x1, y1] of [[0.034, 0.275, 0.075, 0.312], [0.075, 0.312, 0.098, 0.302], [-0.036, 0.27, -0.085, 0.292], [0.026, 0.226, 0.07, 0.186], [0.07, 0.186, 0.1, 0.18], [-0.02, 0.22, -0.034, 0.17]] as const) {
+      const p = on((x0 + x1) / 2, (y0 + y1) / 2, 0.003)
+      const slope = (on(x1, y1)[2] - on(x0, y0)[2])
+      const len = Math.hypot(x1 - x0, y1 - y0)
+      b.part('torso', rbox(len * 1.12, 0.011, 0.012, 0.3, 3, 2), VOID_LIGHT, { p, r: [0, -Math.atan2(slope, len), Math.atan2(y1 - y0, x1 - x0)], glow: true, outline: false })
+    }
+    // The chain, from his right shoulder to his left side; the keys on their ring at the hip.
+    for (let i = 0; i < 7; i++) {
+      const x = 0.13 - i * 0.044, y = 0.318 - i * 0.029 - Math.sin((i / 6) * Math.PI) * 0.028
+      b.part('torso', torus(0.024, 0.008, 3, 5), i % 2 ? tone(l.trim, 0.72) : tone(l.trim, 0.9), { p: on(x, y, i % 2 ? 0.012 : 0.007), r: [0, i % 2 ? 1.1 : 0, -0.6], s: [1.4, 0.8, 1], outline: false })
+    }
+    b.part('hips', lathe([[0.224 * k, -0.118], [0.224 * k, -0.092], [0.205 * k, -0.092]], 10), BRASS, { s: [1, 1, 0.84] })
+    b.part('hips', torus(0.034, 0.007, 3, 6), BRASS, { p: [-0.135 * k, -0.005, 0.128 * k], r: [0, -0.5, 0] })
+    for (const s of [-1, 0, 1]) {
+      b.part('hips', rbox(0.012, 0.075, 0.012, 0.3, 3, 2), tone(BRASS, 1.1), { p: [(-0.135 + s * 0.022) * k, -0.07, 0.142 * k], r: [0, 0, s * 0.3], outline: false })
+      b.part('hips', rbox(0.026, 0.012, 0.011, 0.3, 3, 2), tone(BRASS, 1.1), { p: [(-0.135 + s * 0.034) * k + 0.008, -0.1, 0.143 * k], r: [0, 0, s * 0.3], outline: false })
+    }
+    b.part('torso', lathe([[0.176 * k, -0.012], [0.186 * k, 0.012], [0.17 * k, 0.014]], 10), BRASS, { p: [0, 0.112, 0.03], s: [1, 1, 0.8] })
+  }
   if (l.emblem && !skeletal) {
     // Sunford's sun on the left of the chest (the strap crosses the other side): a disc and eight rays, proud of the coat.
     const ex = 0.085 * k
@@ -847,6 +891,7 @@ export const buildHumanoid = (l: Look, detail?: Detail): Rig => {
   if (l.pauldrons) {
     b.mirror((s) => {
       b.painted('torso', gradY(dome(0.155 * k, 1.5, 8, 3), tone(l.trim, 0.9), tone(l.trim, 1.2)), { p: [s * 0.25 * k, 0.33, 0], r: [0, 0, -s * 0.5] })
+      if (l.jailer) b.part('torso', torus(0.156 * k, 0.014, 3, 8), BRASS, { p: [s * 0.25 * k, 0.33, 0], r: [Math.PI / 2, s * 0.5, 0] })
       if (q === 2) b.part('torso', spike(0.035, 0.08, 4), tone(l.trim, 1.25), { p: [s * 0.3 * k, 0.43, 0], r: [0, 0, -s * 0.5] })
     })
   }
@@ -1027,5 +1072,8 @@ export const WEAPON_EDGE: Record<Held, number> = {
   none: 0, sword: 0.22, dagger: 0.2, greatsword: 0.2, axe: 0.42, hammer: 0.45, staff: 0.7, wand: 0.6, gun: 0.8,
   cannon: 0.8, club: 0.4, bow: 0, sling: 0.6, scythe: 0.5, flask: 0.3
 }
+
+/** How far a staff reaches down from the fist that holds it: to the ground, from chest height. */
+export const STAFF_FOOT = 0.62
 
 export type { V3 }

@@ -3,13 +3,15 @@ import { setCelFlash, setCelOpacity, setCelTint } from '../cel'
 import { INFERNAL_TINT } from '../corruption'
 import { nudge, pose, scaleBone, type Rig } from '../kit'
 import { ENEMY_BY_ID } from '../../data/enemies'
+import { TONGUE_OUT } from '../chest'
 import { SKILL_BY_ID } from '../../data/skills'
 import { findStatus, hasStatus } from '../../sim/world'
 import type { Action, Unit } from '../../sim/types'
 import { groundAt } from '../ground'
-import { ABILITY_CAST, SKILL_CAST, castClip, type CastName } from './clips'
-import { BOW_BRACE, BOW_TIP, LID_FLAT, LID_OPEN } from './humanoid'
+import { ABILITY_CAST, SKILL_CAST, castClip, steadyPalm, type CastName } from './clips'
+import { BOW_BRACE, BOW_TIP, LID_FLAT, LID_OPEN, STAFF_FOOT } from './humanoid'
 import { I, N, inOut, lerpPose, sample, snap, type Clip, type Pose } from './pose'
+import { footwork } from './footwork'
 import type { RigView } from './index'
 import { sampleLoop } from './townClips'
 import { pickaxeMesh } from './handProps'
@@ -267,6 +269,9 @@ const humanoid = (v: RigView, u: Unit, time: number, dt: number, speed: number):
   const onRun = !!clip && s >= 0 && u.walkAtk && moving && clip === v.clip && v.clipSrc?.id === 'attack'
   if (clip && s >= 0) {
     sample(clip, s, v.clipS, T)
+    // Standing, the whole body goes into the blow: the back leg loads, a foot steps in and lands with it, the knee takes it.
+    v.stepK += ((onRun || speed > 1 ? 0 : 1) - v.stepK) * (s < 0.02 ? 1 : Math.min(1, dt * 14))
+    if (v.stepK > 0.01 && footwork(clip, s, v.clipS, set.stance, v, T, W)) lerpPose(T, W, v.stepK, T)
     if (onRun) {
       walkPose(v, speed, W)
       for (const c of RUN_LOWER) T[c] = W[c]!
@@ -287,6 +292,8 @@ const humanoid = (v: RigView, u: Unit, time: number, dt: number, speed: number):
       lerpPose(T, W, v.walkK, T)
     }
   }
+
+  if (set.palm && !(clip && clip === set.casts.roll)) steadyPalm(set, T)
 
   // ── 3. Crossfade when the clip changes ──
   const blendKey = clip ?? v.loop ?? null
@@ -490,6 +497,13 @@ const humanoid = (v: RigView, u: Unit, time: number, dt: number, speed: number):
   apply(v, r, O)
   // A bow's string comes back with the drawing hand; the arrow on it leaves on the loose (#261).
   if (v.held === 'bow') drawBow(v, bowS)
+  // A staff at rest stands on the ground beside him; a cast or a swing takes it up, and it comes back after.
+  if (v.held === 'staff') {
+    const calm = (s < 0 || v.clip?.planted) && !u.seated && !u.wounded && O[kR]! < 1 ? 1 - dazed : 0
+    v.staffK += (calm - v.staffK) * Math.min(1, dt * (calm < v.staffK ? 18 : 9))
+    if (v.staffK > 0.002) holdStaff(v, inOut(clamp01(v.staffK)))
+    slideStaff(r)
+  }
 
   // ── 5. Secondary motion ──
   const lunge = dt > 1e-4 ? (O[rootZ]! - v.lastRootZ) / dt : 0
@@ -611,6 +625,9 @@ const BEAST_SIT = { pitch: -0.5, drop: -0.11, back: -0.03, head: 0.4, hind: -0.8
  *  front along the ground, the hind legs tucked under (asleep) or thrown out behind (`sprawl`: a dead one), its roll on its side. */
 const BEAST_LIE = { pitch: 0.06, drop: -0.22, head: 0.38, fore: -1.38, hind: -1.3, sprawl: 1.25, roll: 0.32 } as const
 
+/** How wide a wolf, a bear or a rat opens its mouth to bite (rad). */
+const BITE_GAPE = 0.85
+
 const beast = (v: RigView, u: Unit, time: number, speed: number): void => {
   const r = v.rig
   const walking = u.anim === 'walk' && speed > 0.3
@@ -636,6 +653,8 @@ const beast = (v: RigView, u: Unit, time: number, speed: number): void => {
   let bodyZ = 0
   let bodyY = Math.abs(s) * 0.05 * amp
   let headX = Math.sin(time * 1.8 + v.phase) * 0.06
+  let headY = 0
+  let gape = 0
   let fl = s * 0.9 * amp
   let bl = 0
   let lift = 0
@@ -664,8 +683,15 @@ const beast = (v: RigView, u: Unit, time: number, speed: number): void => {
       bodyZ += beat(b, -0.24, 0.5)
       bodyY += beat(b, -0.07, 0.04)
       headX += beat(b, -0.5, 0.45)
-      fl += beat(b, 0.45, -0.75)
       bl += beat(b, -0.45, 0.6)
+      if (r.bones.jaw) {
+        // It bites with its mouth (owner, 2026-12-24): the jaws wide on the coil and all through the lunge, shut on the hit, the head
+        // tearing from side to side with what they hold. The front feet only take the weight.
+        gape = b.coil * (1 - smooth(0.55, 0.98, b.hit)) * (1 - b.out)
+        headX -= 0.12 * gape
+        if (a && a.t >= a.hitAt) headY = Math.sin((a.t - a.hitAt) * 34) * 0.3 * (1 - b.out)
+        fl += beat(b, 0.4, -0.3)
+      } else fl += beat(b, 0.45, -0.75)
     }
     // Held strength shakes.
     bodyZ += Math.sin(time * 44) * 0.012 * b.hold
@@ -709,10 +735,10 @@ const beast = (v: RigView, u: Unit, time: number, speed: number): void => {
   pose(r, 'legBR', paired ? bl : fl, 0, 0)
   pose(r, 'body', bodyX, 0, 0)
   nudge(r, 'body', 0, bodyY, bodyZ)
-  pose(r, 'head', headX, 0, headZ)
-  // The jaw (where a rig has one): wide on the coil of a bite and snapped shut on it,
+  pose(r, 'head', headX, headY, headZ)
+  // The jaw (where a rig has one): wide through a bite's lunge and snapped shut on it,
   // held open through a breath or a roar, at rest just parted.
-  const jaw = breathing ? beat(b, 0.35, 0.62) : roar || slam ? beat(b, 0.55, 0.3) : b.on ? beat(b, 0.6, 0.02) : still ? (dead ? 0.12 : 0.02) : 0.05 + Math.sin(time * 1.1 + v.phase) * 0.025
+  const jaw = breathing ? beat(b, 0.35, 0.62) : roar || slam ? beat(b, 0.55, 0.3) : b.on ? lash ? 0.05 : 0.02 + BITE_GAPE * gape : still ? (dead ? 0.12 : 0.02) : 0.05 + Math.sin(time * 1.1 + v.phase) * 0.025
   pose(r, 'jaw', jaw, 0, 0)
   if (lash) pose(r, 'tail', beat(b, -0.75, 1.35), beat(b, 0.7, -0.5), 0)
   else if (still) pose(r, 'tail', 0.15, dead ? 0.5 : 0.25, 0)
@@ -1124,25 +1150,39 @@ const wagon = (v: RigView, u: Unit, time: number): void => {
 }
 
 /**
- * The mimic (#225): it keeps its lid shut and trembles until it strikes. Walking is a hop (the body squashes and leaps, the lid
- * clacks open and shut with each landing); a bite throws the lid wide, then SLAMS it; a leap tucks the lid open for the whole flight.
+ * The mimic (#225). Asleep (`awake` false) it is a chest and does nothing at all. Awake its mouth hangs open and trembles; walking is
+ * a hop (the body squashes and leaps, the lid clacks open and shut with each landing); a bite throws the lid wide, then SLAMS it; a
+ * leap tucks the lid open for the whole flight. The tongue comes out with the lid and is gone when it shuts (`chest.ts`).
  */
 const mimic = (v: RigView, u: Unit, time: number): void => {
   const r = v.rig
   const a = u.action
   const air = !!a && (a.id === 'leap' || a.id === 'jump')
   const hunting = u.anim === 'walk' || air
+  // Shut: a chest. A real one (the lab's) lifts its lid when it is opened, and that is all it does.
+  if (!u.awake || u.kind === 'chest') {
+    const k = a?.id === 'open' ? easeOut(clamp01(a.t / Math.max(0.05, a.hitAt))) * (1 - clamp01((a.t - a.end + 0.3) / 0.3)) : 0
+    pose(r, 'lid', -1.75 * k, 0, 0)
+    pose(r, 'tongue', 0, 0, 0)
+    r.bones.tongue?.scale.setScalar(0.001)
+    pose(r, 'body', 0, 0, 0)
+    v.rootZ = v.hopY = v.leapK = v.pitch = v.roll = v.trail = v.trailOff = 0
+    return
+  }
   // The hop: a short cycle of crouch and spring.
   const hop = hunting ? Math.abs(Math.sin(time * 9 + v.phase)) : 0
   const lunge = a ? clamp01(a.t / Math.max(0.05, a.hitAt)) : 0
   const bite = a && !air ? (a.t < a.hitAt ? lunge : 1 - clamp01((a.t - a.hitAt) / 0.18)) : 0
   const leaping = air ? (a!.t < a!.hitAt ? lunge : 1) : 0
-  // Jaws: clack on the hop, wide before a bite, held open in a leap, a tremble when still.
+  // Jaws: clack on the hop, wide before a bite, held open in a leap, ajar and trembling when still; flung open as it bursts out.
+  const burst = u.anim === 'spawn' ? Math.sin(clamp01(u.animT / 0.55) * Math.PI) * 1.5 : 0
   const clack = hunting ? Math.max(0, Math.sin(time * 20 + v.phase)) * 0.95 : 0
-  const still = !hunting && !a ? 0.03 + Math.max(0, Math.sin(time * 31)) * 0.04 : 0
-  const open = Math.min(1.9, clack + bite * 1.5 + leaping * 1.4 + still + (u.flinch > 0 ? u.flinch * 0.5 : 0))
+  const still = !hunting && !a ? 0.50 + Math.max(0, Math.sin(time * 31)) * 0.05 + Math.sin(time * 2.3) * 0.05 : 0
+  const open = Math.min(1.9, Math.max(burst, clack + bite * 1.5 + leaping * 1.4 + still) + (u.flinch > 0 ? u.flinch * 0.5 : 0))
   pose(r, 'lid', -open, 0, 0)
-  pose(r, 'tongue', -open * 0.3 + Math.sin(time * 11) * 0.12, 0, 0)
+  const out = clamp01((open - TONGUE_OUT[0]) / (TONGUE_OUT[1] - TONGUE_OUT[0]))
+  pose(r, 'tongue', -out * 0.04 - Math.max(0, Math.sin(time * 11)) * out * 0.10, Math.sin(time * 5.3) * out * 0.10, 0)
+  r.bones.tongue?.scale.setScalar(Math.max(0.001, out * out * (3 - 2 * out)))
   pose(r, 'body', hunting ? -0.12 + hop * 0.2 : 0, Math.sin(time * 40 + v.phase) * 0.02 * (still > 0 ? 1 : 0), Math.sin(time * 9 + v.phase) * 0.05 * (hunting ? 1 : 0))
   v.rootZ = bite * 0.25 - lunge * (a && a.id === 'leap' ? 0.0 : 0)
   v.hopY = hunting ? hop * 0.28 : 0
@@ -1161,7 +1201,8 @@ const mimicDeath = (v: RigView, u: Unit): void => {
   // Off its hinge: up, back and away from the blow, turning over as it goes.
   nudge(r, 'lid', Math.sin(v.hitYaw - v.yaw) * 1.3 * k, 1.6 * Math.sin(clamp01(t / 0.9) * Math.PI) + 0.3 * k, -1.6 * k)
   pose(r, 'lid', -1.9 - 3.2 * k, 0.9 * k, 0.6 * k)
-  pose(r, 'tongue', 0.5, 0, 0)
+  pose(r, 'tongue', 0, 0, 0)
+  r.bones.tongue?.scale.setScalar(1)
   pose(r, 'body', 0, 0, 0)
   v.hopY = 0
   v.leapK = 0
@@ -1338,13 +1379,15 @@ export const animate = (v: RigView, u: Unit, x: number, z: number, time: number,
 
   // ── Squash and stretch ──
   // A wagon or a cart does not breathe (#261: a parked wagon swelled and shrank like a chest).
-  const idle = u.alive && u.anim === 'idle' && !u.action && !held && v.family !== 'cart' && (!wd || wd.pose === 'sit') ? 1 : 0
+  // (Nor does a chest, or a mimic that plays one.)
+  const idle = u.alive && u.anim === 'idle' && !u.action && !held && v.family !== 'cart' && !(v.family === 'mimic' && (!u.awake || u.kind === 'chest')) && (!wd || wd.pose === 'sit') ? 1 : 0
   const b = breath(time + v.phase) * idle
   let sy = (1 + 0.05 * b) * squashCurve(v.squashT, v.squashDepth)
   let sxz = (1 - 0.03 * b) * (1 + (1 - squashCurve(v.squashT, v.squashDepth)) * 0.5)
   let opacity = v.ghost ? 0.62 : 1
 
-  if (u.anim === 'spawn') {
+  // (The mimic does not grow out of nothing: it stood there all along.)
+  if (u.anim === 'spawn' && v.family !== 'mimic') {
     const e = elasticOut(clamp01(u.animT / 0.5))
     sy *= e
     sxz *= e
@@ -1439,6 +1482,17 @@ const ANCHOR_FWD = 0.06
 const ANCHOR_SIDE = 0.05
 /** The grip's distance out in front of the anchor while the arrow is nocked (the bow arm bent); a full draw pushes it to FULL_DRAW. */
 const GRIP_NOCK = 0.2
+/** The arrow is put on the string low before the chest, the bow lying over; it comes up as the string is drawn. */
+const NOCK_LOW = 0.17
+const NOCK_AIM_DOWN = 0.5
+const NOCK_CANT = 0.85
+/** The arrow in the drawing hand: where the fist holds it, which way it points (the hand's own frame), how far up its shaft. */
+const FIST: [number, number, number] = [0, -0.05, 0.015]
+export const ARROW_DIR: [number, number, number] = [-0.12, -0.75, 0.65]
+const ARROW_HOLD = 0.17
+/** For the next arrow: the hand at the quiver's mouth behind the shoulder, then out past the shoulder with it (the body's frame). */
+const QUIVER: [number, number, number] = [-0.17, 0.9, -0.17]
+const QUIVER_OUT: [number, number, number] = [-0.36, 0.93, 0]
 /** The arrow's line below level (the bow is aimed down at men on the ground), and the bow's cant off upright. */
 const AIM_DOWN = 0.12
 const CANT = 0.35
@@ -1478,12 +1532,16 @@ const _ql = new Quaternion()
 const _qw = new Quaternion()
 const _qp = new Quaternion()
 const _q = new Quaternion()
+const _held = new Vector3()
+const _t1 = new Vector3()
+const _goal = new Vector3()
 
 /**
  * Two-bone IK: the upper and lower arm turned so the wrist is at `target` (world), the elbow out toward `pole` (a world direction),
  * blended over the clip's own pose by `w`. The elbow folds about its own X (`apply`), so the arm's plane is its YZ plane.
+ * With `inv` (the inverse of a frame's world matrix) target and pole are in that frame.
  */
-const reach = (r: Rig, up: string, lo: string, end: string, target: Vector3, pole: Vector3, w: number): void => {
+const reach = (r: Rig, up: string, lo: string, end: string, target: Vector3, pole: Vector3, w: number, inv?: Matrix4): void => {
   const U = r.bones[up]
   const L = r.bones[lo]
   const E = r.bones[end]
@@ -1492,6 +1550,7 @@ const reach = (r: Rig, up: string, lo: string, end: string, target: Vector3, pol
   U.getWorldPosition(_s0)
   L.getWorldPosition(_e0)
   E.getWorldPosition(_h0)
+  if (inv) { _s0.applyMatrix4(inv); _e0.applyMatrix4(inv); _h0.applyMatrix4(inv) }
   const l1 = _s0.distanceTo(_e0)
   const l2 = _e0.distanceTo(_h0)
   _t0.copy(target).sub(_s0)
@@ -1508,16 +1567,18 @@ const reach = (r: Rig, up: string, lo: string, end: string, target: Vector3, pol
   _B.normalize()
   _C.crossVectors(_A, _B)
   _m1.makeBasis(_A, _B, _C).multiply(_m2.makeBasis(_a, _b, X_AXIS).transpose())
-  _qw.setFromRotationMatrix(_m1).premultiply(U.parent.getWorldQuaternion(_qp).invert())
+  if (inv) _qp.setFromRotationMatrix(_m2.extractRotation(_rel.multiplyMatrices(inv, U.parent.matrixWorld)))
+  else U.parent.getWorldQuaternion(_qp)
+  _qw.setFromRotationMatrix(_m1).premultiply(_qp.invert())
   U.quaternion.slerp(_qw, w)
   L.quaternion.slerp(_ql, w)
   U.updateMatrixWorld(true)
 }
 
 /** The bow turned onto the arrow's line: its belly down the aim, its limbs up, canted a little off upright. */
-const aimBow = (wb: Bone, aim: Vector3, w: number): void => {
+const aimBow = (wb: Bone, aim: Vector3, w: number, cant = CANT): void => {
   if (!wb.parent) return
-  _y0.copy(UP).addScaledVector(aim, -aim.y).normalize().applyAxisAngle(aim, CANT)
+  _y0.copy(UP).addScaledVector(aim, -aim.y).normalize().applyAxisAngle(aim, cant)
   _x0.crossVectors(_y0, aim)
   _qw.setFromRotationMatrix(_m1.makeBasis(_x0, _y0, aim)).premultiply(wb.parent.getWorldQuaternion(_qp).invert())
   wb.quaternion.slerp(_qw, w)
@@ -1532,12 +1593,56 @@ const halfString = (b: Bone, tipY: number, rest: Vector3, nx: number, ny: number
   b.scale.set(1, len / BOW_TIP, 1)
 }
 
+/** How far the resting string keeps from the middle of the lower arm (m, the rig's scale): the drawn glove's cuff, the sculpted one's. */
+const STRING_ARM = { drawn: 0.08, sculpted: 0.07 } as const
+const _lie = new Vector3()
 /**
- * A bow's draw, from where its clip is (0..1 the draw, 1..2 the follow-through, −1 none). The clip has the body (the turn, the
- * stance, the head on the mark); the arms are solved: the bow hand pushes the grip out along the arrow's line while the string
- * hand, on the string from the nock (0.3 of the clip), pulls it back to the anchor by the chin (full at 0.82, held to the loose).
- * On the loose (1) the string snaps back and shivers and the arms let go to the clip's follow-through. The arrow lies on the
- * string through the grip, but for the beat after a loose until the next is nocked.
+ * Where the string lies while nobody draws it (into `_lie`, the bow's own space): against the INSIDE of the bow arm, as it does when a
+ * bow is carried (owner, 2026-12-24: it ran through the arm). The bow's rest is turned a little so it nearly passes the arm by itself;
+ * what is left, and all of it while the bow is held out straight on from the arm, the arm pushes the string aside.
+ */
+const lieString = (r: Rig, wb: Bone): void => {
+  _lie.set(0, 0, BOW_BRACE)
+  const { handR, foreR, armR } = r.bones
+  if (!handR || !foreR || !armR) return
+  const far = r.bones.gripR ? STRING_ARM.sculpted : STRING_ARM.drawn
+  wb.worldToLocal(handR.getWorldPosition(_a))
+  wb.worldToLocal(foreR.getWorldPosition(_b))
+  // Where the arm crosses the string's depth: on the lower arm, or past the elbow on the upper one.
+  if (_b.z > BOW_BRACE) { _a.copy(_b); wb.worldToLocal(armR.getWorldPosition(_b)) }
+  const t = clamp01((BOW_BRACE - _a.z) / Math.min(-1e-4, _b.z - _a.z))
+  _a.lerp(_b, t)
+  // Its own +X is the outside in every pose (a bow is canted less than a quarter turn). Above or below the string there is no arm.
+  const near = 1 - smooth(BOW_TIP * 0.7, BOW_TIP, Math.abs(_a.y))
+  _lie.x = Math.min(0, _a.x - far) * near
+  _lie.y = _a.y * near
+}
+
+/** The drawing hand brought so that its FIST, not its wrist, is at `goal` (world, or in the frame `inv` is the inverse of). */
+const fistTo = (r: Rig, hl: Bone, goal: Vector3, pole: Vector3, w: number, inv?: Matrix4): void => {
+  const arm = r.bones.armL
+  const fore = r.bones.foreL
+  if (!arm || !fore) return
+  _armQ.copy(arm.quaternion)
+  _foreQ.copy(fore.quaternion)
+  _aimAt.copy(goal)
+  for (let i = 0; i < 3; i++) {
+    reach(r, 'armL', 'foreL', 'handL', _aimAt, pole, 1, inv)
+    _at.set(...FIST).applyMatrix4(hl.matrixWorld)
+    if (inv) _at.applyMatrix4(inv)
+    _aimAt.add(goal).sub(_at)
+  }
+  arm.quaternion.copy(_armQ.slerp(arm.quaternion, w))
+  fore.quaternion.copy(_foreQ.slerp(fore.quaternion, w))
+  arm.updateMatrixWorld(true)
+}
+
+/**
+ * An archer's shot, from where its clip is (0..1 the draw, 1..2 the follow-through, −1 none), as archers do it (owner, 2026-12-24):
+ * at rest the bow hangs in the left hand, its aim along the forearm, and the arrow is in the right. Then: the arrow is brought to
+ * the string low before the chest (nocked at 0.3), the bow comes up as the string is drawn to the anchor by the chin (full at
+ * 0.82, held to the loose), the string snaps back and shivers (1), and the right hand goes over the shoulder to the quiver for the
+ * next arrow. The clip has the body (the turn, the stance, the head on the mark); the arms are solved.
  */
 const drawBow = (v: RigView, s: number): void => {
   const r = v.rig
@@ -1548,38 +1653,48 @@ const drawBow = (v: RigView, s: number): void => {
   const sl = bn.strL
   const nk = bn.nock
   const neck = bn.neck
-  if (!wb || !hl || !su || !sl || !nk || !neck) return
+  const space = bn.root?.parent
+  if (!wb || !hl || !su || !sl || !nk || !neck || !space) return
   const w = drawWeight(s)
-  const k = s < 0 || s >= 1 ? 0 : inOut(clamp01((s - 0.32) / 0.5))
+  const k = s < 0 || s >= 1 ? 0 : inOut(clamp01((s - 0.4) / 0.42))
+  /** 0: the arrow in the hand, 1: on the string (after the loose too, unseen: the wagon chase's arrow flies off from there). */
+  const on = s < 0 || s >= 1.5 ? 0 : inOut(clamp01((s - 0.12) / 0.18))
   let nx = 0
   let ny = 0
   let nz = BOW_BRACE
-  if (w > 0.001) {
+  let held = false
+  r.root.updateMatrixWorld(true)
+  if (w <= 0.001) lieString(r, wb)
+  else {
     // The body's frame in the world (a frame old, the same for every bone of it, so nothing is out of step).
-    r.root.updateMatrixWorld(true)
     r.root.matrixWorld.extractBasis(_x0, _y0, _z0)
     const sc = _x0.length()
+    const up = s >= 1 ? 1 : inOut(clamp01((s - 0.34) / 0.3))
     _side.copy(_x0).setY(0).normalize()
-    _aim.copy(_z0).setY(0).normalize().setY(-AIM_DOWN).normalize()
+    _aim.copy(_z0).setY(0).normalize()
     neck.getWorldPosition(_anchor)
-    _anchor.addScaledVector(UP, ANCHOR_UP * sc).addScaledVector(_aim, ANCHOR_FWD * sc).addScaledVector(_side, -ANCHOR_SIDE * sc)
+    _anchor.addScaledVector(UP, (ANCHOR_UP - NOCK_LOW * (1 - up)) * sc).addScaledVector(_side, -ANCHOR_SIDE * sc)
+    _aim.setY(-lerp(NOCK_AIM_DOWN, AIM_DOWN, up)).normalize()
+    _anchor.addScaledVector(_aim, ANCHOR_FWD * sc)
     // The bow hand: out along the line, the elbow out and down.
     _grip.copy(_anchor).addScaledVector(_aim, lerp(GRIP_NOCK, FULL_DRAW, k) * sc)
     _pole.copy(_side).addScaledVector(UP, -0.7)
     reach(r, 'armR', 'foreR', 'handR', _grip, _pole, w)
-    aimBow(wb, _aim, w)
+    aimBow(wb, _aim, w, lerp(NOCK_CANT, CANT, up))
     // The string hand: on the string, as far back as the draw has come; the elbow back, out and up.
-    _nockW.set(0, 0, -lerp(-BOW_BRACE, FULL_DRAW, k))
+    lieString(r, wb)
+    _nockW.set(_lie.x * (1 - k), _lie.y * (1 - k), -lerp(-BOW_BRACE, FULL_DRAW, k))
     wb.localToWorld(_nockW)
     _pole.copy(_aim).multiplyScalar(-1).addScaledVector(_side, -0.6).addScaledVector(UP, 0.3)
-    reach(r, 'armL', 'foreL', 'handL', _nockW, _pole, w)
-    if (s >= 0.28 && s < 1) {
+    fistTo(r, hl, _nockW, _pole, w)
+    if (s >= 0.3 && s < 1) {
       // The string goes where the hand has it.
-      _hand.setFromMatrixPosition(hl.matrixWorld)
+      _hand.set(...FIST).applyMatrix4(hl.matrixWorld)
       wb.worldToLocal(_hand)
-      const hold = clamp01((s - 0.28) / 0.06)
-      nx = _hand.x * hold
-      ny = _hand.y * hold
+      const hold = clamp01((s - 0.3) / 0.05)
+      held = true
+      nx = lerp(_lie.x, _hand.x, hold)
+      ny = lerp(_lie.y, _hand.y, hold)
       nz = lerp(BOW_BRACE, clamp(_hand.z, -FULL_DRAW - 0.06, BOW_BRACE), hold)
     }
   }
@@ -1588,13 +1703,110 @@ const drawBow = (v: RigView, s: number): void => {
     const t = (s - 1) / 0.35
     nz = BOW_BRACE + Math.sin(t * 28) * 0.04 * (1 - t)
   }
+  if (!held) { nx = _lie.x; ny = _lie.y }
   halfString(su, BOW_TIP, DOWN, nx, ny, nz)
   halfString(sl, -BOW_TIP, UP, nx, ny, nz)
-  nk.position.set(nx, ny, nz)
-  // The arrow lies from the nock through the grip.
-  _dir.set(-nx, -ny, 0.02 - nz)
-  if (_dir.lengthSq() > 1e-8) nk.quaternion.copy(_q.setFromUnitVectors(FWD, _dir.normalize()))
-  nk.scale.setScalar(s < 0 || (s >= 0.24 && s < 1) ? 1 : 0.001)
+  // The next arrow: over the shoulder to the quiver, out past the shoulder with it, and down.
+  const fetch = s < 1.2 ? 0 : inOut(clamp01((s - 1.2) / 0.25)) * (1 - inOut(clamp01((s - 1.72) / 0.28)))
+  const out = inOut(clamp01((s - 1.56) / 0.18))
+  if (fetch > 0.001) {
+    _inv.copy(space.matrixWorld).invert()
+    _goal.set(...QUIVER).lerp(_t1.set(...QUIVER_OUT), out)
+    _pole.set(-0.8, 0.5, 0.35)
+    fistTo(r, hl, _goal, _pole, fetch, _inv)
+  }
+  nk.scale.setScalar(s >= 1 && s < 1.54 ? 0.001 : 1)
+  // The arrow: in the fist, its point down and forward; on the string, from the nock through the grip; out of the quiver, point down.
+  _held.set(...ARROW_DIR).transformDirection(hl.matrixWorld)
+  if (fetch > 0.001) _held.lerp(_t1.set(-0.5 * out, -0.8 + 0.5 * out, -0.6 * out).transformDirection(space.matrixWorld), fetch * (1 - out * 0.4)).normalize()
+  _hand.set(...FIST).applyMatrix4(hl.matrixWorld)
+  _goal.copy(_hand).add(_held)
+  wb.worldToLocal(_hand)
+  wb.worldToLocal(_goal).sub(_hand).normalize()
+  _dir.set(-nx, -ny, 0.02 - nz).normalize()
+  _goal.lerp(_dir, on).normalize()
+  nk.position.copy(_hand).addScaledVector(_goal, -ARROW_HOLD * (1 - on))
+  if (on > 0) nk.position.lerp(_t1.set(nx, ny, nz), on * on)
+  nk.quaternion.copy(_q.setFromUnitVectors(FWD, _goal))
+}
+
+// ─── A staff at rest ─────────────────────────────────────────────────────────
+
+/** Where the fist holds a planted staff: out from the shoulder's side, in front of the body (m, the rig's own scale). */
+const STAFF_OUT = 0.13
+const STAFF_FWD = 0.18
+const _inv = new Matrix4()
+const _rel = new Matrix4()
+const _want = new Vector3()
+const _aimAt = new Vector3()
+const _at = new Vector3()
+const _armQ = new Quaternion()
+const _foreQ = new Quaternion()
+
+/**
+ * A mage stands with the staff upright beside him, its foot on the ground, the fist closed round it at the chest, thumb up (owner,
+ * 2026-12-24: it lay back over the shoulder, its foot in the air). The arm is solved onto that place, whatever the body does, and
+ * the staff is turned upright in the hand; on the walk it is carried a hand's breadth off the ground and swings a little with the
+ * stride. Worked out in the body's own frame (the group its bones hang in), so a mirrored rig and a tilted one hold it alike.
+ */
+const holdStaff = (v: RigView, w: number): void => {
+  const r = v.rig
+  const wb = r.bones.weapon
+  const hand = r.bones.handR
+  const arm = r.bones.armR
+  const fore = r.bones.foreR
+  const space = r.bones.root?.parent
+  const shoulder = r.rest.armR
+  const wrist = r.rest.handR
+  if (!wb || !hand || !arm || !fore || !space || !shoulder || !wrist) return
+  r.root.updateMatrixWorld(true)
+  _inv.copy(space.matrixWorld).invert()
+  const stride = v.walkK * Math.min(1, v.stride)
+  const lean = 0.1 * Math.sin(v.phase) * stride
+  // Past a wide brim, or a head that sways with the stride: a little further out, and leaning away from it.
+  const out = v.brim ? 0.16 : 0.05 * v.walkK
+  _want.set(shoulder.p.x + STAFF_OUT + out * 0.25, STAFF_FOOT + 0.07 * v.walkK, STAFF_FWD + out * 0.4)
+  _pole.set(0.7, -0.6, -0.35)
+  hand.quaternion.slerp(wrist.q, w)
+  // The staff goes through the fist, a little off the wrist: solved for the wrist, and again by what it missed.
+  _armQ.copy(arm.quaternion)
+  _foreQ.copy(fore.quaternion)
+  _aimAt.copy(_want)
+  for (let i = 0; i < 3; i++) {
+    reach(r, 'armR', 'foreR', 'handR', _aimAt, _pole, 1, _inv)
+    _aimAt.add(_want).sub(_at.setFromMatrixPosition(wb.matrixWorld).applyMatrix4(_inv))
+  }
+  arm.quaternion.copy(_armQ.slerp(arm.quaternion, w))
+  fore.quaternion.copy(_foreQ.slerp(fore.quaternion, w))
+  arm.updateMatrixWorld(true)
+  // Upright, its edge to the forearm (`weaponHold.test.ts`).
+  _z0.set(out * 0.8, 1, lean + out * 0.5).normalize()
+  _h0.setFromMatrixPosition(hand.matrixWorld).applyMatrix4(_inv)
+  _y0.setFromMatrixPosition(fore.matrixWorld).applyMatrix4(_inv).sub(_h0)
+  _y0.addScaledVector(_z0, -_y0.dot(_z0))
+  if (_y0.lengthSq() < 1e-6) _y0.set(0, 0, -1)
+  _y0.normalize()
+  _x0.crossVectors(_y0, _z0)
+  _qw.setFromRotationMatrix(_m1.makeBasis(_x0, _y0, _z0)).premultiply(_qp.setFromRotationMatrix(_m2.extractRotation(_rel.multiplyMatrices(_inv, hand.matrixWorld))).invert())
+  wb.quaternion.slerp(_qw, w)
+  wb.updateMatrixWorld(true)
+}
+
+/** Swung low, the long staff slides up through the fist, just as far as keeps its foot out of the ground. */
+const slideStaff = (r: Rig): void => {
+  const wb = r.bones.weapon
+  const space = r.bones.root?.parent
+  const rest = r.rest.weapon
+  if (!wb || !wb.parent || !space || !rest) return
+  wb.position.copy(rest.p)
+  wb.parent.updateWorldMatrix(true, false)
+  _rel.multiplyMatrices(_inv.copy(space.matrixWorld).invert(), wb.parent.matrixWorld)
+  _dir.copy(FWD).applyQuaternion(wb.quaternion)
+  // Its fist's height and how steeply it stands, in the body's frame, whose ground is 0.
+  const y = _at.copy(rest.p).applyMatrix4(_rel).y
+  const steep = _aimAt.copy(_dir).transformDirection(_rel).y
+  const deep = steep * STAFF_FOOT - y
+  if (deep > 0) wb.position.addScaledVector(_dir, Math.min(deep / steep, STAFF_FOOT * 0.7))
 }
 
 // ─── The chase's trader on his bench (#261) ──────────────────────────────────

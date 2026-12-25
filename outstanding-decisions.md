@@ -1239,7 +1239,7 @@ The guide to reading the rows is `docs/poki-play-stats.md`.
 - **The boss goal pill hides while the boss plate shows (#5).** The set pieces' one-line banners (the Undercroft, the siege hint) fade to 40 % after 2 s, and each new line comes in whole.
 - **The pressure plate is a cracked stone slab with a red rune ring (#5)**, seen from the start. It glows red while it gives, then it is a hole.
 - **The shield brute's guard (#7):** 4 blows from the front, none more than 3 s apart, break it. Shield Slam breaks it at once. A broken guard staggers the brute for 1.5 s, says "Guard broken!" and leaves it open from the front for 3 s. After the third blocked blow on a brute a one-time tip explains it. The report asked for a 3 s stagger; I split that into 1.5 s stagger plus 3 s open.
-- **The mimic (#7):** its bites take at most 15 % of max health. It never springs from a chest within 11 m of a shield brute, an elite, a champion or a boss, so it waits for the next chest. Within 3.2 m, a chest that would bite twitches its lid and breathes.
+- **The mimic (#7):** its bites take at most 15 % of max health. It never springs from a chest within 11 m of a shield brute, an elite, a champion or a boss, so it waits for the next chest. ~~Within 3.2 m, a chest that would bite twitches its lid and breathes.~~ Gone on 2026-12-24, on your word that a mimic must not be detectable.
 - **"Just like in town" (#9)** shows only once Sunford has been cleared. Before that the bag hint is just "Open your bag and loadout from your portrait!".
 - **Names (#9):** the descent and the Undercroft are badged "The Undercroft". The mole's hoard is "The Smugglers' Hoard". "Choose your first skill" is now "Choose a free lesson", retranslated in all 39 languages.
 - **Tusker's rotten pillars (#9)** show an amber ring and falling dust every 1.7 s while Tusker fights.
@@ -2028,3 +2028,63 @@ Built to the owner's answers: two choices, 750 gold, all four sold (the knight t
 
 - **The cage cut (#297):** at least 5.5 s on the cage, up to 16 s while the three cries and the roar are said; the Bandit Chief
   on the grass before the cage, right of it; his roar is the generic `roar` (he has no recorded one).
+
+## #300 (2026-12-23): the sculpt kit, first round: defaults chosen, change freely
+
+*(The kit of low-poly parts was removed on 2026-12-24; what is still open from it stands here.)*
+
+- **The sculpts stay in the lab.** Only `/lab` (dev server) loads them. **Recommended:** switch the tutorial level's cast over at once, behind
+  a flag, low poly on the low render tier, after you have looked at them there.
+- **Answered 2026-12-24: parts, put together in the game.** Every humanoid without a sculpt of its own is assembled from one kit.
+  The 27 sculpted whole stay whole. **Recommended when the sculpts go into the game:** load the low kit everywhere (3.4 MB before
+  compression) and the high kit (17 MB) not at all, except for close-ups.
+- **Gear recolouring:** a sculpt carries its sheet's colours, not the look's. Items that recolour the hero need the look's colours wired in.
+
+## #300 (2026-12-24): the sculpt kit, second round in the new style: defaults chosen, change freely
+
+- **Answered 2026-12-24: a toon outline half as wide as the drawn cast's, never on the face.** It draws most triangles a second time.
+- **Answered 2026-12-24: every sculpt stands exactly as tall as the drawn figure, on the same rig.** The whole figure is scaled, so
+  the hands reach about a tenth to a quarter further than the drawn ones; hit ranges are the sim's and do not change.
+- **The hero's hands stay bare**, though his sheet shows gloves: gloves are an item he finds, and they get their own part.
+- **The hero keeps his blue eyes** (the sheet has brown ones), as in the drawn game.
+- **Default leather is lighter** than the drawn rig's (`#7d4c2a`, was `#4a3528`): creases are painted into it. An item's own leather
+  colour is untouched.
+- **A fist turns with what it holds** on a bone of its own. Guns, bows and slings cross the fist, so their hands come with those
+  weapons' parts.
+
+### Third round (2026-12-24): the high-poly sculpts
+
+- **Open: which sculpt goes into the game?** The high-poly figures are a lab trial: 15,000 and 10,000 triangles against the 5,000 and
+  3,000 you set for the kit, about twice that with the outline, one model per character and no weak-device version. They cannot
+  share parts with the kit yet. **In effect:** lab only. **Recommended:** the hero alone in high poly for everyone but weak devices
+  (he is always on screen, once), the kit for the many, its parts sculpted again with the new tool.
+  **Since the low-poly versions (same day):** they cost about what the drawn figures do (2,886 and 1,754 triangles) and keep the
+  high-poly look. **Recommended now:** these for the game, on every device, and the high-poly hero only for close-ups.
+- **An attack on the run keeps the run's legs** (the hero moving while he swings): the new step is for a blow struck standing.
+- **The high-poly figures wear their sheets' colours**, not the look's (brown eyes, leather gloves, a duller blue): gear would not
+  recolour them until that is decided.
+- **The kit's high-poly people have up to 18,500 triangles**, over the 15,000 of the figures sculpted whole: a rich person wears up to
+  fifteen parts. Only the lab shows them.
+- **Some people changed their face for the kit's**: which face, hat and coat each look gets is my pick (`PICKS` in `recipes.ts`), and children
+  are grown people made smaller, as in the drawn game. Name anyone who looks wrong in `/lab`.
+- **The rebel gnome holds the gnome's dagger now**, not a hammer: he is the gnome in other clothes.
+- **The Void Drake lost its own horns**: it shares the dragons' model. The Hydra keeps its own.
+- **The naga's trident is left as it was**: its prongs lie across the arm, which is right for a thrust.
+- **Bare-handed townsfolk stand at ease now**, in the game too; they stood in a boxer's guard. Only the Iron Monk keeps it.
+- **The new swings are the game's as well**: the second attack of every weapon, the scythe's first, the staff's casts. Timing and hits are
+  unchanged.
+- **Open: the drawn figures' big heads still touch long weapons** (a scythe and a greatsword at rest, staffs and blades in some casts), as
+  they did before. The sculpts, with smaller heads, are clear. **Recommended:** leave it; it goes when the sculpts replace them.
+- **Decided (owner, 2026-12-24): the Centaur Warchief is a true centaur**, a warrior's torso on a horse's body. The drawn one is still the
+  rider on a wolf-headed mount. The reference sheet is painted as the centaur.
+- **Decided (owner, 2026-12-24), done 2026-12-25: the Void Warden's painted head is repainted** in the steel, brass and violet light of his new figure.
+- **Decided (owner, 2026-12-24): a mimic cannot be told from a chest.** All treasure chests and the mimic are one new model now, and the lid's
+  twitch (the only warning) is gone. What stays fair: the mimic's bites are capped, and it keeps away from bosses, elites and brutes.
+  **To watch in the next playtest:** whether players stop opening chests.
+- **Decided (owner, 2026-12-24), painted 2026-12-25: the mimic's own new reference sheet.** Its mouth is still the one sculpted from the old sheet;
+  sculpting it again after the new one is on `ui-todo.md`.
+- **Decided (owner, 2026-12-24): the light on the finale's chest is weaker** (30 % of what it was), so the chest keeps its colours.
+- **Open: the woods are just over their triangle guard** (`stillBake.test.ts`, found 2026-12-24, already so in the last commit, not from the chests).
+  With full scenery the worst view draws 109,740 triangles after the bake, 107,768 before (+1.8 %; the guard allows none). It went unseen because
+  the test takes the weak device's scenery whenever it runs with 2 workers, and passes there.
+  **Recommended:** test both sceneries on purpose, and thin the woods a little at that spot rather than loosen the guard.

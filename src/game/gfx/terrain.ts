@@ -16,6 +16,7 @@ import { EDGE_FOG_K, celVC, celVCInst, celVCMap, clearEdgeFog, edgeFog, glowVC, 
 import { EDGE_FROM, EDGE_MAX, EDGE_STRENGTH, EDGE_TO, edgeColour, edgeField, edgeTexture } from './edgeFog'
 import { cap, dome, ell, merge, paint, rbox, rcone, rcyl, rock, sph, xform } from './kit'
 import { groundDetail } from './textures'
+import { CHEST_HINGE, chestGeo } from './chest'
 import { markStill, splitByTile } from './cull'
 import { COVER_TOL, FootIndex, cellSamples, footOf, footPoints, footedDist, spillOf, type Foot } from './footprint'
 import { BODY_H, GROUND_H, SOLID_TOL, type SceneryKind } from './propRoles'
@@ -2024,19 +2025,13 @@ export class WallRocks {
 /** The zone's reward chest. */
 export const buildChest = (): { root: Group; lid: Object3D; dispose(): void } => {
   const root = new Group()
-  const base = merge([P(rbox(0.9, 0.5, 0.6, 0.4, 10, 8), '#8a5a34', [0, 0.25, 0]), P(rbox(0.94, 0.12, 0.64, 0.4, 10, 6), '#ffd24a', [0, 0.46, 0])])
-  const lidG = merge([P(rbox(0.92, 0.36, 0.62, 0.6, 10, 8), '#a06a3a', [0, 0.16, -0.3]), P(rbox(0.16, 0.2, 0.08, 0.5, 8, 6), '#ffd24a', [0, 0.06, -0.62])])
+  const g = chestGeo('gold')
   const lid = new Group()
-  lid.position.set(0, 0.5, 0.3)
-  lid.add(new Mesh(lidG, celVC()))
-  const lo = new Mesh(lidG, outlineMat())
-  lo.renderOrder = -1
-  lid.add(lo)
-  root.add(new Mesh(base, celVC()))
-  const bo = new Mesh(base, outlineMat())
-  bo.renderOrder = -1
-  root.add(bo, lid)
-  return { root, lid, dispose: () => { base.dispose(); lidG.dispose() } }
+  lid.position.set(...CHEST_HINGE)
+  const ink = (q: BufferGeometry): Mesh => { const m = new Mesh(q, outlineMat()); m.renderOrder = -1; return m }
+  lid.add(new Mesh(g.lid, celVC()), ink(g.lidInk))
+  root.add(new Mesh(g.base, celVC()), ink(g.baseInk), lid)
+  return { root, lid, dispose: () => { for (const q of Object.values(g)) q.dispose() } }
 }
 
 export { DynamicDrawUsage, ell }

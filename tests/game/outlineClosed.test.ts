@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { BufferGeometry } from 'three'
+import { openEdges } from './outlineTools'
 import { cap, dome, ell, limb, lathe, rbox, rcone, rcyl, rock, rod, sph, spike, torus, blade } from '@/game/gfx/kit'
 import { plantGeometry } from '@/game/gfx/plants'
 import { PLANTS } from '@/game/data/plants'
@@ -13,29 +14,6 @@ import { merge } from '@/game/gfx/kit'
  * missing, from some angles and not others. So every shape the builders make is WATERTIGHT: each edge (vertices welded by
  * position) belongs to exactly two triangles. The lathe's pole rings (a radius of 0.002) are a hole too small to see and pass.
  */
-
-/** Boundary edges of a geometry after welding positions: the edges that belong to an odd number of triangles. */
-export const openEdges = (g: BufferGeometry, weld = 1e3): number => {
-  const p = g.attributes.position!
-  const idx = g.index
-  const key = (i: number): string => `${Math.round(p.getX(i) * weld)},${Math.round(p.getY(i) * weld)},${Math.round(p.getZ(i) * weld)}`
-  const n = idx ? idx.count : p.count
-  const at = (k: number): number => (idx ? idx.getX(k) : k)
-  const edges = new Map<string, number>()
-  for (let t = 0; t < n; t += 3) {
-    const v = [key(at(t)), key(at(t + 1)), key(at(t + 2))]
-    if (v[0] === v[1] || v[1] === v[2] || v[0] === v[2]) continue
-    for (let e = 0; e < 3; e++) {
-      const a = v[e]!
-      const b = v[(e + 1) % 3]!
-      const k = a < b ? `${a}|${b}` : `${b}|${a}`
-      edges.set(k, (edges.get(k) ?? 0) + 1)
-    }
-  }
-  let open = 0
-  for (const c of edges.values()) if (c % 2 === 1) open++
-  return open
-}
 
 describe('every shape the builders make is watertight, so its outline has no gap', () => {
   it('the kit\'s primitives (a dome is closed by a fan across its rim)', () => {

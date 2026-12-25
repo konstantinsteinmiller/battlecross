@@ -88,7 +88,7 @@ const groups = computed(() => {
   // The characters with a 3D model first, then the game's groups.
   const titles: Array<[string, (c: LabChar) => boolean]> = [
     ['Tripo3D models', c => modelsOf(c.id).length > 0],
-    ...(['Heroes', 'People', 'Enemies', 'Bosses', 'Minions'] as const).map(g => [g, (c: LabChar) => c.group === g] as [string, (c: LabChar) => boolean])
+    ...(['Heroes', 'People', 'Enemies', 'Bosses', 'Minions', 'Things'] as const).map(g => [g, (c: LabChar) => c.group === g] as [string, (c: LabChar) => boolean])
   ]
   return titles.map(([title, fn]) => ({ title, items: list.filter(fn) })).filter(g => g.items.length)
 })
