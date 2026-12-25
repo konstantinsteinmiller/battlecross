@@ -12,7 +12,7 @@ import { groundAt } from '../ground'
 import { ABILITY_CAST, SKILL_CAST, castClip, steadyPalm, type CastName } from './clips'
 import { BOW_BRACE, BOW_TIP, LID_FLAT, LID_OPEN, STAFF_FOOT, WEAPON_REACH } from './humanoid'
 import { I, N, inOut, lerpPose, sample, snap, type Clip, type Pose } from './pose'
-import { footwork } from './footwork'
+import { footwork, standOn } from './footwork'
 import { gait, pace, stepStaff, strideTurn, type Load } from './gait'
 import type { RigView } from './index'
 import { BACK_AT, BACK_WAY, backZ } from './townHold'
@@ -266,7 +266,7 @@ const humanoid = (v: RigView, u: Unit, time: number, dt: number, speed: number):
     }
   } else {
     // A townsperson at work plays their loop in place of the plain stance (`townClips.ts`).
-    if (v.loop) sampleLoop(v.loop, v.loopT, T)
+    if (v.loop) { sampleLoop(v.loop, v.loopT, T); if (v.loop.feet) standOn(T, v, v.loop.feet) }
     else T.set(set.stance)
     if (v.walkK > 0.01) {
       walkPose(v, W)

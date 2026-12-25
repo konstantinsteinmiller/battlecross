@@ -7,7 +7,7 @@ import { generateTown } from '@/game/sim/townGen'
 import { CELL, cellOf, createGrid, findPath, isSolidAt, type Grid } from '@/game/sim/grid'
 import { TOWNS, townNpcs, type TownId } from '@/game/data/zones'
 import { QUESTS } from '@/game/data/quests'
-import { TC_DOOR, TC_FLOOR, TC_PROP, TC_WALL, townLane, townRoomAt, type TownPlan } from '@/game/sim/town'
+import { gardenRows, HOE_STAND, TC_DOOR, TC_FLOOR, TC_PROP, TC_WALL, townLane, townRoomAt, type TownPlan } from '@/game/sim/town'
 import { Sim } from '@/game/sim/world'
 import { applyPlan, populateTown } from '@/game/sim/director'
 import { createHero, orderAttack } from '@/game/sim/hero'
@@ -192,6 +192,22 @@ describe('town life', () => {
     expect(snapshot(c.sim)).not.toEqual(snapshot(a.sim))
   })
 
+  it('a field is hoed from its edge: the place to stand faces a strip of it, a hoe\'s reach off', () => {
+    let beds = 0
+    for (const town of TOWN_IDS) for (const seed of SEEDS) {
+      const t = generateTown(TOWNS[town], new Set(), seed).town!
+      for (const s of t.spots) {
+        if (s.kind !== 'bed') continue
+        beds++
+        const p = t.props[s.prop]!
+        expect(p.kind, town).toBe('garden')
+        expect((p.z - s.z) * Math.cos(s.facing), `${town}#${seed}`).toBeCloseTo(HOE_STAND)
+        expect(gardenRows(p.w).some(r => Math.abs(p.x + r - s.x) < 1e-6), `${town}#${seed}: before a strip`).toBe(true)
+      }
+    }
+    expect(beds).toBeGreaterThan(0)
+  })
+
   it('people go about their day: they move, they change what they do, and they keep out of walls and doorways', () => {
     for (const town of TOWN_IDS) {
       for (const flags of [[], ['oakhavenFallen']]) {
@@ -210,6 +226,8 @@ describe('town life', () => {
             const v = townPose(sim, u.id)!
             ;(poses.get(u.id) ?? poses.set(u.id, new Set()).get(u.id)!).add(v.pose)
             // Anywhere but at a spot (a seat, a wall to lean on), a body stands on open ground.
+            // Beds are hoed, and nothing else is (owner, 2026-12-25: he hoed the grass; a laundry line would do, too).
+            if (v.prop === 'hoe') expect(life.plan.spots[p.spot]?.kind, `${town}: ${p.def.id} hoes`).toBe('bed')
             const atSpot = p.spot >= 0 && Math.hypot(u.x - life.plan.spots[p.spot]!.x, u.z - life.plan.spots[p.spot]!.z) < 0.9
             if (!atSpot) expect(g.solid[cellOf(u.z) * plan.w + cellOf(u.x)], `${town}: ${p.def.id} in a wall at ${s / 30}s`).toBe(0)
           }
@@ -277,7 +295,8 @@ describe('town life', () => {
       const before = snapshot(sim)
       run(sim, plan, 25)
       expect(snapshot(sim)).not.toEqual(before)
-      expect(townPose(sim, npc.id)!.pose).not.toBe('listen')
+      // (Not held by the hero any more; he may well be listening to a neighbour by now.)
+      expect(p.held, `${id}: let go`).toBe(0)
     }
   })
 

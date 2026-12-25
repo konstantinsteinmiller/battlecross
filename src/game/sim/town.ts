@@ -192,8 +192,20 @@ export interface TownProp {
   cells: number[]
 }
 
-/** What a body does at a spot. */
-export type SpotKind = 'work' | 'seat' | 'lean' | 'look' | 'dummy' | 'spar' | 'fire'
+/** The strips of earth of a garden `w` wide: where each lies from its middle. */
+export const gardenRows = (w: number): number[] => {
+  const span = Math.max(CELL, w) - 0.3
+  const n = Math.max(2, Math.round(span / 0.5))
+  return Array.from({ length: n }, (_, i) => -span / 2 + (i + 0.5) * (span / n))
+}
+/** How far a field's strips reach from its middle (bare earth at both ends, for the hoe), and how high they are (m). */
+export const FIELD_HALF = 0.9
+export const BED_TOP = 0.1
+/** From a field's middle to the feet of whoever hoes it: the blade comes down in the bare end of a strip. */
+export const HOE_STAND = 1.46
+
+/** What a body does at a spot (`bed`: a field's strip to hoe). */
+export type SpotKind = 'work' | 'bed' | 'seat' | 'lean' | 'look' | 'dummy' | 'spar' | 'fire'
 
 export interface TownSpot {
   kind: SpotKind
@@ -1058,6 +1070,8 @@ const dress = (def: TownDef, flags: ReadonlySet<string>, L: TownLayout, rng: Rng
       const cells = [K(G.ROAD.i0 - 1, gjj), K(G.ROAD.i1 + 1, gjj)]
       if (free(G.ROAD.i0 - 1, gjj) && free(G.ROAD.i1 + 1, gjj)) addProp('gate', C(G.CX), C(gjj), 0, cells, CELL * 4)
     }
+    /** The strip of a field nearest to `x`. */
+    const stripAt = (k: number, x: number): number => gardenRows(props[k]!.w).map(r => props[k]!.x + r).reduce((a, b) => (Math.abs(b - x) < Math.abs(a - x) ? b : a))
     // A field each side of the road.
     for (const [fi, fw] of [[G.ROAD.i1 + 3, 5], [G.ROAD.i0 - 8, 5]] as const) {
       const fj = gj + 3
@@ -1067,7 +1081,7 @@ const dress = (def: TownDef, flags: ReadonlySet<string>, L: TownLayout, rng: Rng
       const cells: number[] = []
       for (let j = fj; j <= fj + 1; j++) for (let i = fi; i < fi + fw; i++) cells.push(K(i, j))
       const p = addProp('garden', C(fi) + (CELL * (fw - 1)) / 2, C(fj) + CELL / 2, 0, cells, CELL * fw)
-      if (free(fi + 1, fj - 1)) addSpot({ kind: 'work', x: C(fi + 1), z: C(fj - 1) + 0.3, facing: 0, ax: C(fi + 1), az: C(fj - 1), room: -1, owner: '', prop: p })
+      if (free(fi + 1, fj - 1)) addSpot({ kind: 'bed', x: stripAt(p, C(fi + 1)), z: props[p]!.z - HOE_STAND, facing: 0, ax: C(fi + 1), az: C(fj - 1), room: -1, owner: '', prop: p })
     }
     for (const [i, j, k] of [[G.ROAD.i0 - 4, gj + 1, 'cart'], [G.ROAD.i1 + 5, gj + 2, 'hay'], [G.ROAD.i0 - 8, gj + 3, 'hay']] as const) {
       if (free(i, j)) addProp(k, C(i), C(j), rng() * 0.6 - 0.3, [K(i, j)])
@@ -1088,7 +1102,7 @@ const dress = (def: TownDef, flags: ReadonlySet<string>, L: TownLayout, rng: Rng
         const cells: number[] = []
         for (let j = gjj; j <= gjj + 1; j++) for (let i = gi; i <= gi + 3; i++) cells.push(K(i, j))
         const p = addProp('garden', C(gi) + CELL * 1.5, C(gjj) + CELL / 2, 0, cells, CELL * 4)
-        if (free(gi + 1, gjj + 2)) addSpot({ kind: 'work', x: C(gi + 1), z: C(gjj + 2) - 0.25, facing: Math.PI, ax: C(gi + 1), az: C(gjj + 2), room: -1, owner: '', prop: p })
+        if (free(gi + 1, gjj + 2)) addSpot({ kind: 'bed', x: stripAt(p, C(gi + 1)), z: props[p]!.z + HOE_STAND, facing: Math.PI, ax: C(gi + 1), az: C(gjj + 2), room: -1, owner: '', prop: p })
       }
     }
   }

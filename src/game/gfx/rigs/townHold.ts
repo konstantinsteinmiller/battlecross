@@ -2,7 +2,7 @@ import { Matrix4, Quaternion, Vector3, type Bone, type Mesh } from 'three'
 import type { HandProp } from '../../sim/townLife'
 import { reach } from './anim'
 import type { RigView } from './index'
-import { BREAD, HOE_LEN, MUG, PIPE_TIP } from './handProps'
+import { BREAD, HOE_LEN, HOE_TOP, MUG, PIPE_TIP } from './handProps'
 
 /**
  * ─── How a townsperson holds a thing ────────────────────────────────────────
@@ -96,17 +96,23 @@ const LIFT: Readonly<Record<string, readonly [number, number, number, number]>> 
   drink: [0.55, 0.68, 0.88, 1], sitDrink: [0.5, 0.66, 0.86, 1],
   eat: [0.45, 0.58, 0.7, 0.82], sitEat: [0.4, 0.55, 0.68, 0.8],
   smoke: [0.5, 0.62, 0.78, 0.88], sitSmoke: [0.45, 0.58, 0.75, 0.85], leanSmoke: [0.45, 0.58, 0.76, 0.86],
-  hoe: [0, 0.35, 0.78, 1]
+  hoe: [0.32, 0.68, 0.8, 1]
 }
 /** How far up the hand is (0: resting, 1: at the mouth; a hoe: raised), `f` into the loop (0..1). */
 export const lifted = (pose: string, f: number): number => {
   const l = LIFT[pose]
+  // (A hoe falls: slow at first, fastest as it lands.)
+  if (pose === 'hoe' && f > l![2]) return f >= l![3] ? 0 : 1 - ((f - l![2]) / (l![3] - l![2])) ** 2.4
   return !l || f < l[0] || f > l[3] ? 0 : f < l[1] ? ease((f - l[0]) / (l[1] - l[0])) : f <= l[2] ? 1 : ease((l[3] - f) / (l[3] - l[2]))
 }
 
 /** How steeply a hoe's shaft is raised before the stroke (rad over level), and how high its end stays over the ground on it. */
-const HOE_UP = 1.05
+const HOE_UP = 0.72
 const HOE_EDGE = 0.07
+/** The other hand on it, above the first. */
+const HOE_GRIP = HOE_TOP - 0.06
+/** How far into the loop the blade is drawn through the earth, from and to. */
+const DRAW: readonly [number, number] = [0, 0.32]
 
 /** Two-handed work: whoever does it with a weapon in the hand slings that on the back first (`stowWeapon`). */
 export const TWO_HANDED: ReadonlySet<string> = new Set<HandProp>(['hoe', 'broom'])
@@ -178,9 +184,9 @@ const mix = (a: Vector3, b: Vector3, k: number): Vector3 => a.lerp(b, k)
 
 /**
  * Put what is in the hand where it belongs and the arm on it. Call after `animate`.
- * `f`: how far into its loop (0..1); `w`: how much of the hold there is (it comes and goes with the loop, 0..1).
+ * `soil`: how high the ground worked on is over his feet (m). `f`: how far into its loop (0..1); `w`: how much of the hold there is (it comes and goes with the loop, 0..1).
  */
-export const holdThing = (v: RigView, thing: Mesh, kind: HandProp, pose: string, f: number, left: boolean, w: number): void => {
+export const holdThing = (v: RigView, thing: Mesh, kind: HandProp, pose: string, f: number, left: boolean, w: number, soil = 0): void => {
   const b = v.rig.bones
   const T = left ? 'L' : 'R'
   const O = left ? 'R' : 'L'
@@ -259,15 +265,17 @@ export const holdThing = (v: RigView, thing: Mesh, kind: HandProp, pose: string,
       break
     }
     case 'hoe': {
-      // One swing in the plane before him: the shaft's far end from the earth in front (the blade's edge in it) up over head height.
+      // One swing in the plane before him: the blade's edge into the earth in front of him, drawn through it toward his feet by both
+      // arms, and up over head height.
       // The blade hangs from that end toward the holder all the way: on the stroke it is what goes into the ground.
-      mix(place(_fist, 0.04, -0.17, 0.17), place(_w, 0.06, -0.03, 0.2), up)
-      const over = (_fist.y - v.rig.root.getWorldPosition(_w).y) / K
-      const down = -Math.asin(Math.min(0.94, Math.max(0.3, (over - HOE_EDGE) / HOE_LEN)))
+      const drawn = ease((f - DRAW[0]) / (DRAW[1] - DRAW[0]))
+      mix(place(_fist, 0.05, -0.13, 0.17 - 0.09 * drawn), place(_w, 0.06, 0, 0.21), up)
+      const over = (_fist.y - v.rig.root.getWorldPosition(_w).y - soil) / K
+      const down = -Math.asin(Math.min(0.94, Math.max(0.1, (over - HOE_EDGE) / HOE_LEN)))
       const a = down + (HOE_UP - down) * up
       way(_y, 0, -Math.sin(a), -Math.cos(a))
       way(_z, 0, Math.cos(a), -Math.sin(a))
-      _fist2.copy(_fist).addScaledVector(_y, 0.12 * K)
+      _fist2.copy(_fist).addScaledVector(_y, HOE_GRIP * K)
       second = two
       break
     }
@@ -288,7 +296,7 @@ export const holdThing = (v: RigView, thing: Mesh, kind: HandProp, pose: string,
     // (A book's edge is held between thumb and fingers: they close along it.)
     grab(v, T, _fist, kind === 'book' ? (two ? _z : _x) : _y, w, 1)
     // (The second fist goes on the shaft where the first one really has it.)
-    if (kind === 'broom' || kind === 'hoe') fistOf(hand, _fist2).addScaledVector(_y, 0.12 * K)
+    if (kind === 'broom' || kind === 'hoe') fistOf(hand, _fist2).addScaledVector(_y, (kind === 'hoe' ? HOE_GRIP : 0.12) * K)
     if (second) grab(v, O, _fist2, kind === 'book' ? _z : _y, w, -1)
   }
   // The thing itself: in the fist, wherever that got to (a book between the two).

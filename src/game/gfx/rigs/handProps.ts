@@ -29,7 +29,9 @@ export const PIPE_TIP = [0, 0.1, -0.165] as const
 /** A heel of bread: how thick, and how high over the fist. */
 export const BREAD = { r: 0.046, y: 0.05 } as const
 /** From the fist down to a hoe's blade, and to a broom's foot. */
-export const HOE_LEN = 0.68
+export const HOE_LEN = 0.6
+/** How far a hoe's shaft goes on above the fist: the other hand holds it there. */
+export const HOE_TOP = 0.3
 const BROOM_LEN = 0.62
 
 const WOOD = '#8a5a34'
@@ -83,7 +85,7 @@ const build = (kind: HandProp): { lit: BufferGeometry; hull: BufferGeometry } =>
       m.cyl(0, -BROOM_LEN + 0.125, 0, 0.048, 0.043, 0.026, 9, '#8a4a2e')
       break
     case 'hoe':
-      m.beam(0, -HOE_LEN, 0, 0, 0.24, 0, 0.022, WOOD, 0.022)
+      m.beam(0, -HOE_LEN, 0, 0, HOE_TOP, 0, 0.022, WOOD, 0.022)
       m.cyl(0, -HOE_LEN - 0.012, 0, 0.02, 0.02, 0.05, 8, '#6d717c')
       m.beam(0, -HOE_LEN + 0.004, -0.012, 0, -HOE_LEN - 0.03, -0.105, 0.105, STEEL, 0.014)
       break

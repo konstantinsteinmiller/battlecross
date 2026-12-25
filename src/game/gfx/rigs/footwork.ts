@@ -92,6 +92,26 @@ const BALL = 0.1
 const SOLE = 0.055
 
 /**
+ * Standing work with the feet on their spots (`LoopClip.feet`): the legs of `p` turned so each foot stays put while the hips go
+ * forward by `rootZ` and down by `hipY`. The back heel lifts as the weight leaves it.
+ */
+export const standOn = (p: Pose, g: Legs, f: { front: number; back: number; right: boolean }): void => {
+  if (g.robe || !(g.l1 > 0 && g.l2 > 0)) return
+  const len = g.l1 + g.l2
+  const body = p[rootZ]!
+  const wide = g.hx + len * 0.07
+  const heel = 0.5 * ramp(0, 0.12, body)
+  const rise = BALL * Math.sin(heel) - SOLE * (1 - Math.cos(heel))
+  const tall = (z: number): number => Math.sqrt(Math.max(0.2 * len * len, len * len * 0.975 - z * z))
+  const h = Math.min(tall(f.front - body), tall(f.back - body) + rise) + p[hipY]!
+  p[hipY] = 0
+  p[hipZ] = 0
+  const lead: 1 | -1 = f.right ? 1 : -1
+  reach(p, g, lead, lead * wide, f.front - body, h, 0)
+  reach(p, g, lead > 0 ? -1 : 1, -lead * wide, f.back - body, h - rise, heel)
+}
+
+/**
  * The pose `src` of a blow at clip time `s` (0..1 the wind-up, the strike from `S`; 1..2 after it) with its legs, hips and lean
  * from the feet up, written to `out`. False: this clip has no step.
  */

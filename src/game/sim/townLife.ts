@@ -79,7 +79,7 @@ const DAYS: Readonly<Record<TownJob, ActDef[]>> = {
   squire: [A('spar', 5, 'spar', [9, 14]), A('spot', 4, 'forms', [8, 12], 'dummy'), A('spot', 1, 'lean', [5, 8], 'lean'), A('wander', 1, 'stand', [2, 4])],
   guard: [A('patrol', 4, 'stand', [2, 3]), A('spar', 3, 'spar', [9, 14]), A('spot', 2, 'lean', [6, 10], 'lean'), A('chat', 1, 'talk', [6, 9])],
   villager: [A('wander', 3, 'look', [2, 5]), A('chat', 3, 'talk', [7, 10]), A('spot', 2, 'sitDrink', [7, 11], 'seat', 'mug'), A('spot', 2, 'look', [4, 7], 'look'), A('spot', 2, 'hang', [7, 11], 'work'), A('treat', 1, 'sweep', [7, 10], undefined, 'broom')],
-  farmer: [A('spot', 5, 'hoe', [9, 14], 'work', 'hoe'), A('wander', 1, 'stand', [2, 4]), A('treat', 1, 'drink', [4, 6], undefined, 'mug'), A('spot', 1, 'sitEat', [6, 9], 'seat', 'bread'), A('chat', 1, 'talk', [6, 9])],
+  farmer: [A('spot', 5, 'hoe', [11, 18], 'bed', 'hoe'), A('wander', 1, 'stand', [2, 4]), A('treat', 1, 'drink', [4, 6], undefined, 'mug'), A('spot', 1, 'sitEat', [6, 9], 'seat', 'bread'), A('chat', 1, 'talk', [6, 9])],
   child: [A('play', 7, 'play', [1.5, 3]), A('chat', 1, 'talk', [4, 6]), A('wander', 1, 'look', [1.5, 3])],
   // (Now and then one nods off over his mug.)
   drinker: [A('spot', 6, 'sitDrink', [10, 16], 'seat', 'mug'), A('chat', 2, 'talk', [6, 9]), A('spot', 1, 'sitEat', [7, 10], 'seat', 'bread'), A('spot', 1, 'doze', [14, 22], 'seat', 'mug'), A('wander', 1, 'stand', [2, 4])],
@@ -362,7 +362,8 @@ export const stepTownLife = (sim: Sim, dt: number): void => {
         const step = dt * 1.4
         if (d <= step) { u.x = p.sx; u.z = p.sz; p.phase = Phase.Do; p.t = 0 } else { u.x += ((p.sx - u.x) / d) * step; u.z += ((p.sz - u.z) / d) * step }
         u.facing = turnToward(u.facing, p.sf, dt * 8)
-        u.anim = 'idle'
+        // (Up to a bed is a step or two, not a shuffle.)
+        u.anim = p.pose === 'hoe' && p.phase === Phase.Settle ? 'walk' : 'idle'
         break
       }
       case Phase.Do:
@@ -371,8 +372,10 @@ export const stepTownLife = (sim: Sim, dt: number): void => {
       case Phase.Leave: {
         const d = Math.hypot(p.sx - u.x, p.sz - u.z)
         const step = dt * 1.4
+        const walks = p.pose === 'hoe' && d > step
+        if (walks) u.facing = turnToward(u.facing, Math.atan2(p.sx - u.x, p.sz - u.z), dt * 8)
+        u.anim = walks ? 'walk' : 'idle'
         if (d <= step) { u.x = p.sx; u.z = p.sz; release(life, p); idle(p, 0.6 + p.rng() * 2) } else { u.x += ((p.sx - u.x) / d) * step; u.z += ((p.sz - u.z) / d) * step }
-        u.anim = 'idle'
         break
       }
     }

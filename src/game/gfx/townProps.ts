@@ -1,7 +1,7 @@
 import { Float32BufferAttribute, Matrix4, type Color } from 'three'
 import type { TownStyle } from '../data/zones'
 import { CELL } from '../sim/grid'
-import { TC_FENCE, TC_GRASS, TC_GROUND, TC_PARAPET, TC_SQUARE, TC_STREET, TC_TOWNWALL, TC_YARD, type TownPlan, type TownProp } from '../sim/town'
+import { BED_TOP, FIELD_HALF, gardenRows, TC_FENCE, TC_GRASS, TC_GROUND, TC_PARAPET, TC_SQUARE, TC_STREET, TC_TOWNWALL, TC_YARD, type TownPlan, type TownProp } from '../sim/town'
 import { Mesher, cage, lc, seeded, shade, under, type Kit } from './archKit'
 import { rock } from './kit'
 import { armourStand, laundryBasket, pack } from './interiors'
@@ -371,11 +371,9 @@ const draw = (k: Kit, p: TownProp, c: PropCtx, r: () => number): void => {
     }
     case 'garden': {
       // Beds of soil, rows of greens; a pumpkin or two.
-      const w = Math.max(CELL, p.w) - 0.3
-      const rows = Math.max(2, Math.round(w / 0.5))
-      for (let i = 0; i < rows; i++) {
-        const x = -w / 2 + (i + 0.5) * (w / rows)
-        d.box(x - 0.16, 0, -0.55, x + 0.16, 0.1, 0.55, { top: '#6a4a30', side: '#5a3e28' }, 'b')
+      const half = p.cells.length ? FIELD_HALF : 0.55
+      for (const [i, x] of gardenRows(p.w).entries()) {
+        d.box(x - 0.16, 0, -half, x + 0.16, BED_TOP, half, { top: '#6a4a30', side: '#5a3e28' }, 'b')
         if (ruined) continue
         if (c.low) continue
         for (let j = 0; j < 2; j++) {

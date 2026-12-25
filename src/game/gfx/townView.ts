@@ -2,7 +2,7 @@ import { Group, Mesh, MeshBasicMaterial, type BufferGeometry, type Material, typ
 import type { Slice } from '../engine/slicer'
 import { sceneQuality } from '../engine/quality'
 import { CELL, SOLID_THIN, setBlocks, type Block } from '../sim/grid'
-import { TC_DOOR, thinBlocks, townRoomAt, type TownPlan } from '../sim/town'
+import { BED_TOP, FIELD_HALF, HOE_STAND, TC_DOOR, thinBlocks, townRoomAt, type TownPlan } from '../sim/town'
 import { clearOfFurniture, townLife, townPose, type TownPoseView } from '../sim/townLife'
 import type { ZonePlan } from '../sim/zoneGen'
 import type { Sim } from '../sim/world'
@@ -45,6 +45,8 @@ import { TownAnimals } from './townAnimals'
 const CHUNK = 20
 
 /** How long a hand takes to take a thing up or put it away (s). */
+/** Where a hoe comes down, before the feet of whoever swings it (m): just inside the end of the field's strip. */
+const HOE_AT = HOE_STAND - FIELD_HALF + 0.36
 const HOLD_S = 0.3
 
 interface Cut {
@@ -335,7 +337,7 @@ export class TownView {
     if (p.held && p.held.userData.kind !== p.kind) { p.held.removeFromParent(); p.held = null }
     if (!p.held) { p.held = handProp(p.kind); p.held.userData.kind = p.kind }
     if (on && p.loop) p.f = (p.t / p.loop.period) % 1
-    holdThing(v, p.held, p.kind, p.pose, p.f, p.left, p.w * p.w * (3 - 2 * p.w))
+    holdThing(v, p.held, p.kind, p.pose, p.f, p.left, p.w * p.w * (3 - 2 * p.w), p.kind === 'hoe' ? BED_TOP : 0)
     stowWeapon(v)
   }
 
@@ -376,7 +378,18 @@ export class TownView {
         ps.emit({ x: v.x + fx * 0.55, y: 1.0, z: v.z + fz * 0.55, vy: 1, color: '#4ff0c8', size: 0.14, sizeEnd: 0.02, life: 0.3 })
         break
       case 'hoe':
-        if (!this.low) this.puffs.emit(v.x + fx * 0.8, groundAt(v.x, v.z) + 0.1, v.z + fz * 0.8, 0, 0.4, 0, 0.25, 0.35, 0.6, 0.72, 0.6, 0.45)
+        // The blade in the bed's bare end: a little dust, and crumbs of earth thrown toward him.
+        if (!this.low) {
+          const x = v.x + fx * HOE_AT
+          const z = v.z + fz * HOE_AT
+          const y = groundAt(v.x, v.z) + BED_TOP
+          this.puffs.emit(x, y + 0.03, z, 0, 0.3, 0, 0.13, 0.24, 0.5, 0.5, 0.37, 0.25)
+          for (let i = 0; i < 6; i++) {
+            const s = 0.3 + Math.random() * 0.7
+            const a = (Math.random() - 0.5) * 1.1
+            ps.emit({ x: x + fz * a * 0.1, y: y + 0.03, z: z - fx * a * 0.1, vx: -fx * s + fz * a, vy: 0.9 + Math.random() * 0.9, vz: -fz * s - fx * a, color: i % 2 ? '#6a4a30' : '#4f3622', size: 0.07, sizeEnd: 0.045, life: 0.32 + Math.random() * 0.12, gravity: 7 })
+          }
+        }
         break
       default:
         // A puff of the pipe.

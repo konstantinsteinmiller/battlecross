@@ -1,5 +1,5 @@
 import { castClip, type ClipSet } from './clips'
-import { I, N, easeOut, inOut, lerpPose, mk, snap, type Ch, type Clip, type Ease, type Pose, type Spec } from './pose'
+import { I, N, easeIn, easeOut, inOut, lerpPose, mk, snap, type Ch, type Clip, type Ease, type Pose, type Spec } from './pose'
 
 /**
  * ─── Town life: the loops of a day's work (roadmap #42) ──────────────────────
@@ -27,6 +27,11 @@ export interface LoopClip {
   period: number
   /** Moments of the cycle (0..1) something lands. */
   beats: number[]
+  /**
+   * Work done with the whole body: the feet stay where they are (the front one this far ahead, the other this far behind) and the
+   * hips move over them, forward by `rootZ`, down by `hipY` (`standOn`, footwork.ts). `right`: the right foot is the front one.
+   */
+  feet?: { front: number; back: number; right: boolean }
 }
 
 const SQUAT: Spec = { lLx: -0.8, kL: 1.6, lRx: -0.7, kR: 1.5, lLz: 0.22, lRz: 0.22 }
@@ -40,6 +45,9 @@ const AT_LAP: Spec = { aRx: -0.65, aRz: 0.05, eR: 1.35, wRx: 0.35 }
 /** A mug held up in front of the chest between sips: above a table's top, where it is seen. */
 const AT_CHEST: Spec = { aRx: -1.0, aRz: 0.12, eR: 1.75, wRx: 0.25 }
 const LEFT_IDLE: Spec = { aLx: -0.5, aLz: -0.5, eL: 1.9 }
+/** Both hands on a hoe, low and raised (what the arms come from and go back to: on it, they are solved). */
+const HOE_LOW: Spec = { aRx: -0.9, aRz: 0.1, eR: 0.3, aLx: -0.85, aLz: 0, eL: 0.4, wRx: 1, pitch: 0 }
+const HOE_HIGH: Spec = { aRx: -1.7, aRz: 0.2, eR: 0.8, aLx: -1.6, aLz: 0.1, eL: 0.9, wRx: 0.4, pitch: 0 }
 const LEAN: Spec = { rootZ: -0.06, pitch: -0.07 }
 
 const loop = (st: Pose, period: number, keys: Array<[number, Spec, Ease?]>, beats: number[] = []): LoopClip => ({
@@ -154,11 +162,17 @@ const LOOPS: Record<string, (st: Pose, set: ClipSet) => LoopClip> = {
     [0, { aRx: -0.85, aRz: -0.45, eR: 1.85, aLx: -0.85, aLz: -0.45, eL: 1.85, headRx: 0.32, lid: 1 }],
     [0.5, { aRx: -0.85, aRz: -0.45, eR: 1.85, aLx: -0.85, aLz: -0.45, eL: 1.85, headRx: 0.36, lid: 1, torRx: 0.05 }]
   ]),
-  hoe: st => loop(st, 1.6, [
-    [0, { aRx: -0.9, aRz: 0.1, eR: 0.3, aLx: -0.85, aLz: 0.0, eL: 0.4, torRx: 0.25, pitch: 0.1, headRx: 0.2, wRx: 1.0 }, snap],
-    [0.35, { aRx: -1.9, aRz: 0.2, eR: 0.3, aLx: -1.8, eL: 0.4, torRx: -0.05, pitch: -0.02, headRx: 0.05, wRx: 0.4 }, easeOut],
-    [0.75, { aRx: -2.0, aRz: 0.2, eR: 0.35, aLx: -1.9, eL: 0.45, torRx: -0.08, headRx: 0.05, wRx: 0.35 }, inOut]
-  ], [0]),
+  // The blow, the blade biting in, the earth drawn toward the feet, out of it, up with the weight on the back foot, a breath, and
+  // down again: the hips first, the chest after them, the hoe last (its own path: `townHold.ts`; the times are the same).
+  hoe: st => ({ ...loop(st, 2.3, [
+    [0, { ...HOE_LOW, rootZ: 0.1, hipY: -0.07, torRx: 0.4, torRy: -0.16, headRx: 0.06 }, easeIn],
+    [0.07, { ...HOE_LOW, rootZ: 0.1, hipY: -0.085, torRx: 0.44, torRy: -0.18, headRx: 0.04 }, easeOut],
+    [0.32, { ...HOE_LOW, rootZ: -0.06, hipY: -0.045, torRx: 0.26, torRy: 0.02, headRx: 0.14, eR: 0.9, eL: 0.9 }, inOut],
+    [0.42, { ...HOE_LOW, rootZ: -0.075, hipY: -0.025, torRx: 0.17, torRy: 0.06, headRx: 0.16, eR: 0.9, eL: 0.9 }, inOut],
+    [0.68, { ...HOE_HIGH, rootZ: -0.085, hipY: -0.01, torRx: -0.1, torRy: 0.14, headRx: 0.2 }, inOut],
+    [0.78, { ...HOE_HIGH, rootZ: -0.07, hipY: -0.015, torRx: -0.13, torRy: 0.15, headRx: 0.22 }, inOut],
+    [0.9, { ...HOE_HIGH, rootZ: 0.03, hipY: -0.035, torRx: 0.05, torRy: 0.04, headRx: 0.16 }, easeIn]
+  ], [0]), feet: { front: 0.13, back: -0.15, right: false } }),
   hang: st => loop(st, 3.2, [
     [0, { aRx: -0.6, eR: 0.9, aLx: -0.6, eL: 0.9, torRx: 0.15, headRx: 0.25 }],
     [0.3, { aRx: 0, aRz: 2.2, eR: 0.5, aLx: 0, aLz: 2.1, eL: 0.5, headRx: -0.35 }],
@@ -192,6 +206,7 @@ export const townLoop = (set: ClipSet, name: string, left = false): LoopClip => 
     if (left) {
       const base = c
       c = { ...base, keys: base.keys.map(k => ({ ...k, p: mirrorPose(k.p, set.stance) })) }
+      if (base.feet) c.feet = { ...base.feet, right: !base.feet.right }
     }
     m.set(key, c)
   }

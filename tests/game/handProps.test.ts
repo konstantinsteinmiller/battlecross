@@ -3,12 +3,13 @@ import { BackSide, Matrix4, Vector3, type Mesh, type ShaderMaterial } from 'thre
 import { LOOKS } from '@/game/gfx/rigs/looks'
 import { animate } from '@/game/gfx/rigs/anim'
 import { makeRigView, type RigView } from '@/game/gfx/rigs'
-import { BREAD, handProp, MUG, PIPE_TIP } from '@/game/gfx/rigs/handProps'
+import { BREAD, handProp, HOE_LEN, MUG, PIPE_TIP } from '@/game/gfx/rigs/handProps'
 import { holdThing, lifted, stowWeapon, unstow } from '@/game/gfx/rigs/townHold'
 import { townLoop } from '@/game/gfx/rigs/townClips'
 import { applyPlan } from '@/game/sim/director'
 import { plainStats } from '@/game/sim/stats'
 import { Sim } from '@/game/sim/world'
+import { BED_TOP, FIELD_HALF, HOE_STAND } from '@/game/sim/town'
 import { generateArena } from '@/game/sim/zoneGen'
 import type { HandProp } from '@/game/sim/townLife'
 
@@ -41,7 +42,7 @@ const plan = generateArena(7)
 const sim = new Sim({ seed: 7, w: plan.w, h: plan.h, level: 5, difficulty: 1, mode: 'zone', zone: 'plains' })
 applyPlan(sim, plan)
 /** A look, posed `f` into a loop, with the thing in one hand; where the thing is. */
-const holding = (look: string, pose: string, kind: HandProp, f: number, left: boolean, yaw = 0.6): { v: RigView; m: Matrix4; k: number; at: (x: number, y: number, z: number) => Vector3 } => {
+const holding = (look: string, pose: string, kind: HandProp, f: number, left: boolean, yaw = 0.6, soil = 0): { v: RigView; m: Matrix4; k: number; at: (x: number, y: number, z: number) => Vector3 } => {
   const u = sim.addUnit({ kind: look, team: 0, rank: 'npc', level: 1, x: 4, z: 4, r: 0.4, h: 1.4, s: plainStats({ hp: 100, dmg: 0, speed: 3 }), facing: yaw })
   u.anim = 'idle'
   const v = makeRigView(u)
@@ -49,7 +50,7 @@ const holding = (look: string, pose: string, kind: HandProp, f: number, left: bo
   const loop = townLoop(v.set, pose, left)
   for (let i = 0; i < 40; i++) { v.loop = loop; v.loopT = f * loop.period; animate(v, u, u.x, u.z, 1 + i / 30, 1 / 30) }
   const thing = handProp(kind)
-  holdThing(v, thing, kind, pose, f, left, 1)
+  holdThing(v, thing, kind, pose, f, left, 1, soil)
   v.rig.root.updateMatrixWorld(true)
   const m = thing.matrixWorld
   return { v, m, k: new Vector3().setFromMatrixColumn(m, 1).length(), at: (x, y, z) => new Vector3(x, y, z).applyMatrix4(m) }
@@ -105,17 +106,43 @@ describe('how the townsfolk hold it', () => {
   })
 
   it('a hoe is down in the earth on the stroke and up in the air before it', () => {
-    const y = (f: number): number => { const p = holding('farmer', 'hoe', 'hoe', f, false); return (p.at(0, -0.68, 0).y - p.v.rig.root.getWorldPosition(new Vector3()).y) / p.k }
+    const y = (f: number): number => { const p = holding('farmer', 'hoe', 'hoe', f, false); return (p.at(0, -HOE_LEN, 0).y - p.v.rig.root.getWorldPosition(new Vector3()).y) / p.k }
     expect(Math.abs(y(0))).toBeLessThan(0.08)
-    expect(y(0.5)).toBeGreaterThan(0.9)
+    expect(y(0.74)).toBeGreaterThan(0.9)
+  })
+
+  // Owner, 2026-12-25: he hoed the grass before the bed, with his arms only.
+  it('whoever hoes brings the blade down in the bare end of the bed, draws it to its edge, and stands on both feet all the while', () => {
+    for (const look of ['farmer', 'freedFarmers', 'sbMasterBeastcaller']) {
+      const cycle = Array.from({ length: 24 }, (_, i) => {
+        const p = holding(look, 'hoe', 'hoe', i / 24, false, 0, BED_TOP)
+        // (Where he stands: the figure's own lunge taken off.)
+        const from = new Vector3(p.v.x, p.v.rig.root.getWorldPosition(new Vector3()).y, p.v.z - p.v.rootZ * p.v.scale)
+        const at = (v: Vector3): Vector3 => v.sub(from)
+        return { edge: at(p.at(0, -HOE_LEN - 0.03, -0.105)), head: at(p.at(0, -HOE_LEN, 0)), L: at(bone(p.v, 'footL')), R: at(bone(p.v, 'footR')), chest: at(bone(p.v, 'torso')), k: p.k }
+      })
+      // In the earth from the blow to the end of the pull: under its top, between the plants and the strip's end.
+      for (const [i, c] of cycle.slice(0, 8).entries()) {
+        expect(c.edge.y, `${look} ${i}: in the earth`).toBeLessThan(BED_TOP)
+        expect(c.edge.y, `${look} ${i}: not buried`).toBeGreaterThan(0)
+        expect(HOE_STAND - c.head.z, `${look} ${i}: short of the plants`).toBeGreaterThan(0.37)
+        expect(HOE_STAND - c.edge.z, `${look} ${i}: on the strip`).toBeLessThan(FIELD_HALF + 0.02)
+      }
+      expect(cycle[0]!.edge.z - cycle[7]!.edge.z, `${look}: drawn toward him`).toBeGreaterThan(0.2)
+      // The feet stay (the back heel lifts); the body goes back and forth over them.
+      const span = (get: (c: typeof cycle[number]) => number): number => Math.max(...cycle.map(get)) - Math.min(...cycle.map(get))
+      expect(span(c => c.L.z), `${look}: front foot`).toBeLessThan(0.05)
+      expect(span(c => c.R.z), `${look}: back foot`).toBeLessThan(0.07)
+      expect(span(c => c.chest.z), `${look}: weight`).toBeGreaterThan(0.12)
+    }
   })
 
   it('a hoe\'s blade hangs toward the holder and down, all the way through the swing, and goes into the earth edge first', () => {
     for (const [look, left] of FOLK) for (let i = 0; i <= 20; i++) {
       const p = holding(look, 'hoe', 'hoe', i / 20, left)
       const fwd = new Vector3(Math.sin(p.v.yaw), 0, Math.cos(p.v.yaw))
-      const end = p.at(0, -0.68, 0)
-      const edge = p.at(0, -0.71, -0.105)
+      const end = p.at(0, -HOE_LEN, 0)
+      const edge = p.at(0, -HOE_LEN - 0.03, -0.105)
       // Owner, 2026-12-25: "the hoe is the wrong way round": the blade pointed away from him, or up.
       expect(edge.y, `${look} ${left} ${i}: down`).toBeLessThan(end.y)
       if (lifted('hoe', i / 20) < 0.3) expect(edge.clone().sub(end).dot(fwd), `${look} ${left} ${i}: toward him`).toBeLessThan(0)
