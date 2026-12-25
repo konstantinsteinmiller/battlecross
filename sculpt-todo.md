@@ -6,9 +6,9 @@ high-poly figure side by side in every animation.
 
 Budgets: high poly about 15,000 triangles; low poly about as many as the drawn figure, at most 1.25 times.
 
-Done: 143 of 185 models, 33 sculpted whole and 110 put together from the kit.
+Done: 185 of 185 models, 75 sculpted whole and 110 put together from the kit.
 
-## Sculpted whole (33)
+## Sculpted whole (75)
 
 | Character | Drawn | Low poly | High poly |
 |---|---|---|---|
@@ -32,27 +32,69 @@ Done: 143 of 185 models, 33 sculpted whole and 110 put together from the kit.
 | Sf Shadow (`look:sfShadow`) | 2,150 | 2,626 | 16,926 |
 | Trainer Aegis (`look:trainerAegis`) | 2,246 | 2,758 | 15,876 |
 | Trainer Pyro (`look:trainerPyro`) | 1,976 | 2,458 | 13,590 |
-| Mimic (`enemy:mimic`) | 2,648 | 2,882 | 10,488 |
+| Mimic (`enemy:mimic`) | 2,648 | 3,068 | 10,758 |
 | Wolf (`enemy:wolf`) | 3,754 | 2,820 | 9,986 |
 | Wolf Sire (`enemy:wolfSire`) | 3,754 | 2,820 | 9,986 |
 | Wolf Pup (`enemy:wolfPup`) | 3,754 | 2,522 | 7,382 |
+| Tusker, Tusker Cameo (`enemy:tusker`, `enemy:tuskerCameo`) | 4,010 | 2,680 | 12,434 |
 | Crag Mole (`enemy:cragMole`) | 2,348 | 2,750 | 9,970 |
 | Stray Rat (`enemy:strayRat`) | 1,958 | 2,232 | 8,782 |
 | Den Bear (`enemy:denBear`) | 3,400 | 3,072 | 10,014 |
 | Bear Cub (`enemy:bearCub`) | 3,400 | 3,072 | 10,014 |
+| Bore Mole (`enemy:boreMole`) | 3,168 | 3,098 | 11,668 |
+| Treant (`enemy:treant`) | 4,066 | 2,348 | 9,794 |
+| Spider (`enemy:spider`) | 2,380 | 1,522 | 6,624 |
+| Brood Spider (`enemy:broodSpider`) | 2,500 | 2,078 | 8,734 |
+| Elder Treant (`enemy:elderTreant`) | 4,494 | 2,566 | 9,772 |
+| Grove Shaman (`enemy:groveShaman`) | 4,066 | 2,504 | 9,764 |
+| Fire Elemental (`enemy:fireElemental`) | 2,116 | 1,510 | 6,356 |
+| Iron Golem (`enemy:ironGolem`) | 2,584 | 2,494 | 9,820 |
+| Ember Lord (`enemy:emberLord`) | 2,648 | 2,480 | 9,804 |
+| Iron Colossus (`enemy:ironColossus`) | 2,930 | 3,192 | 14,066 |
+| Naga (`enemy:naga`) | 3,318 | 3,192 | 10,172 |
+| Naga Oracle (`enemy:nagaOracle`) | 3,338 | 3,228 | 9,798 |
+| Void Stalker (`enemy:voidStalker`) | 3,778 | 2,722 | 9,812 |
+| Wyvern, Harpy, Drake Hatchling, Wyvern Matriarch, Pack Hawk (`enemy:wyvern`, `enemy:harpy`, `enemy:drakeHatchling`, `enemy:wyvernMatriarch`, `minion:packHawk`) | 2,574 | 1,734 | 8,754 |
+| Void Dragon, Void Drake, Elder Dragon, Dragon Ally (`enemy:voidDragon`, `enemy:voidDrake`, `enemy:elderDragon`, `minion:dragonAlly`) | 6,852 | 4,132 | 14,690 |
+| Voidling (`enemy:voidling`) | 2,116 | 1,052 | 4,068 |
+| Void Lord (`enemy:voidLord`) | 2,080 | 2,546 | 15,094 |
+| Hellhound (`enemy:hellhound`) | 3,904 | 3,166 | 9,772 |
+| Frost Hellhound (`enemy:frostHellhound`) | 3,904 | 3,166 | 9,772 |
+| Gargoyle (`enemy:gargoyle`) | 2,584 | 2,846 | 9,818 |
+| Corrupted Treant (`enemy:corruptedTreant`) | 4,066 | 2,504 | 9,764 |
+| Sphinx Acolyte (`enemy:sphinxAcolyte`) | 3,754 | 2,480 | 9,760 |
+| Sea Demon (`enemy:seaDemon`) | 3,318 | 3,298 | 10,162 |
+| Hydra Spawn (`enemy:hydraSpawn`) | 3,318 | 3,202 | 10,176 |
+| Chimera (`enemy:chimera`) | 4,780 | 2,726 | 9,808 |
+| Chimera Tail (`enemy:chimeraTail`) | 3,318 | 3,202 | 10,176 |
+| Centaur Warchief (`enemy:centaurWarchief`) | 3,702 | 1,724 | 7,540 |
+| Cyclops (`enemy:cyclops`) | 2,804 | 3,456 | 14,860 |
+| Sphinx (`enemy:sphinx`) | 3,848 | 3,558 | 14,712 |
+| Leviathan (`enemy:leviathan`) | 3,318 | 3,448 | 13,268 |
+| Hydra (`enemy:hydra`) | 6,392 | 4,954 | 14,672 |
+| Thornfather (`enemy:thornfather`) | 4,306 | 2,726 | 12,874 |
+| Broodling (`enemy:broodling`) | 2,380 | 1,522 | 6,624 |
+| Brood Mother (`enemy:broodMother`) | 2,500 | 2,078 | 8,734 |
+| Cinder Golem (`enemy:cinderGolem`) | 2,776 | 2,234 | 14,674 |
+| Frost Howler (`enemy:frostHowler`) | 3,964 | 3,014 | 9,768 |
+| Tide Serpent (`enemy:tideSerpent`) | 3,318 | 3,262 | 12,404 |
+| Homunculus (`minion:homunculus`) | 2,116 | 1,150 | 4,312 |
 | Pack Bear (`minion:packBear`) | 3,400 | 3,072 | 10,014 |
 | Pack Wolf (`minion:packWolf`) | 3,754 | 2,820 | 9,986 |
+| Rocket Turret (`minion:rocketTurret`) | 1,036 | 1,228 | 5,944 |
+| Stray Dog (`minion:strayDog`) | 2,092 | 1,946 | 7,932 |
+| Turret (`minion:turret`) | 932 | 1,098 | 5,316 |
 | Wooden chest (`prop:woodChest`) | 2,176 | 2,380 | 8,516 |
 | Iron chest (`prop:ironChest`) | 2,176 | 2,380 | 8,516 |
 | Golden chest (`prop:goldChest`) | 2,176 | 2,380 | 8,516 |
 
 ## Put together from the kit (110)
 
-144 parts, loaded once (`art-3d/sculpt/kit/high.glb`, `low.glb`); `src/game/gfx/sculpt/recipes.ts` says who wears what. High poly up to 18,500.
+151 parts, loaded once (`art-3d/sculpt/kit/high.glb`, `low.glb`); `src/game/gfx/sculpt/recipes.ts` says who wears what. High poly up to 18,500.
 
 | Character | Drawn | Low poly | High poly | Parts |
 |---|---|---|---|---|
-| Hero (girl) (`hero-f`) | 2,626 | 2,106 | 12,034 | face_f, eyes_f, hair_ponytail, body_tunic, legs, boots_cuffed, cape_roll, hand_r, hand_l, held_sword |
+| Hero (girl) (`hero-f`) | 2,626 | 2,598 | 13,904 | face_f, eyes_f, hair_ponytail, body_hero, legs_hero, boots_hero, cape_roll, gauntlets_hero, hand_r, hand_l, held_sword |
 | Arch Demon (`look:archDemon`, `enemy:archDemon`) | 2,084 | 2,330 | 16,692 | face_demon, glow_demon, horns, body_dread, legs, boots_plate, pads_dread, cape_drape, bracers_dread, hand_r, hand_l, wings, tail_demon, held_greatsword |
 | Bandit Baron (`look:banditBaron`, `enemy:banditBaron`) | 2,282 | 2,432 | 15,954 | face_bearded, eyes_bearded, under_short, hat_felt, beard_short, body_coat, legs, boots_cuffed, pads_leather, cape_drape, gauntlets, hand_r, fist_l, held_sabre, off_dagger |
 | Bomb Goblin (`look:bombGoblin`, `enemy:bombGoblin`) | 2,204 | 1,828 | 11,304 | face_goblin, eyes_goblin, goggles, body_tinker, legs, boots_plain, hand_r, hand_l, held_flask |
@@ -168,49 +210,7 @@ Done: 143 of 185 models, 33 sculpted whole and 110 put together from the kit.
 | Character | Drawn | Low poly up to |
 |---|---|---|
 
-## To sculpt: animals and other monsters (42)
+## To sculpt: animals and other monsters (0)
 
 | Character | Drawn | Low poly up to |
 |---|---|---|
-| Tusker, Tusker Cameo (`enemy:tusker`, `enemy:tuskerCameo`) | 4,010 | 5,010 |
-| Bore Mole (`enemy:boreMole`) | 3,168 | 3,960 |
-| Treant (`enemy:treant`) | 4,066 | 5,080 |
-| Spider (`enemy:spider`) | 2,380 | 2,980 |
-| Brood Spider (`enemy:broodSpider`) | 2,500 | 3,130 |
-| Elder Treant (`enemy:elderTreant`) | 4,494 | 5,620 |
-| Grove Shaman (`enemy:groveShaman`) | 4,066 | 5,080 |
-| Fire Elemental (`enemy:fireElemental`) | 2,116 | 2,650 |
-| Iron Golem (`enemy:ironGolem`) | 2,584 | 3,230 |
-| Ember Lord (`enemy:emberLord`) | 2,648 | 3,310 |
-| Iron Colossus (`enemy:ironColossus`) | 2,930 | 3,660 |
-| Naga (`enemy:naga`) | 3,318 | 4,150 |
-| Naga Oracle (`enemy:nagaOracle`) | 3,338 | 4,170 |
-| Void Stalker (`enemy:voidStalker`) | 3,778 | 4,720 |
-| Wyvern, Harpy, Drake Hatchling, Wyvern Matriarch, Pack Hawk (`enemy:wyvern`, `enemy:harpy`, `enemy:drakeHatchling`, `enemy:wyvernMatriarch`, `minion:packHawk`) | 2,574 | 3,220 |
-| Void Dragon, Void Drake, Elder Dragon, Dragon Ally (`enemy:voidDragon`, `enemy:voidDrake`, `enemy:elderDragon`, `minion:dragonAlly`) | 6,852 | 8,570 |
-| Voidling (`enemy:voidling`) | 2,116 | 2,650 |
-| Void Lord (`enemy:voidLord`) | 2,080 | 2,600 |
-| Hellhound (`enemy:hellhound`) | 3,904 | 4,880 |
-| Frost Hellhound (`enemy:frostHellhound`) | 3,904 | 4,880 |
-| Gargoyle (`enemy:gargoyle`) | 2,584 | 3,230 |
-| Corrupted Treant (`enemy:corruptedTreant`) | 4,066 | 5,080 |
-| Sphinx Acolyte (`enemy:sphinxAcolyte`) | 3,754 | 4,690 |
-| Sea Demon (`enemy:seaDemon`) | 3,318 | 4,150 |
-| Hydra Spawn (`enemy:hydraSpawn`) | 3,318 | 4,150 |
-| Chimera (`enemy:chimera`) | 4,780 | 5,980 |
-| Chimera Tail (`enemy:chimeraTail`) | 3,318 | 4,150 |
-| Centaur Warchief (`enemy:centaurWarchief`) | 3,972 | 4,970 |
-| Cyclops (`enemy:cyclops`) | 2,804 | 3,510 |
-| Sphinx (`enemy:sphinx`) | 3,848 | 4,810 |
-| Leviathan (`enemy:leviathan`) | 3,318 | 4,150 |
-| Hydra (`enemy:hydra`) | 6,392 | 7,990 |
-| Thornfather (`enemy:thornfather`) | 4,306 | 5,380 |
-| Broodling (`enemy:broodling`) | 2,380 | 2,980 |
-| Brood Mother (`enemy:broodMother`) | 2,500 | 3,130 |
-| Cinder Golem (`enemy:cinderGolem`) | 2,776 | 3,470 |
-| Frost Howler (`enemy:frostHowler`) | 3,964 | 4,960 |
-| Tide Serpent (`enemy:tideSerpent`) | 3,318 | 4,150 |
-| Homunculus (`minion:homunculus`) | 2,116 | 2,650 |
-| Rocket Turret (`minion:rocketTurret`) | 1,036 | 1,300 |
-| Stray Dog (`minion:strayDog`) | 2,092 | 2,620 |
-| Turret (`minion:turret`) | 932 | 1,170 |

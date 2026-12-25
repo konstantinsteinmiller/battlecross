@@ -2033,12 +2033,11 @@ Built to the owner's answers: two choices, 750 gold, all four sold (the knight t
 
 *(The kit of low-poly parts was removed on 2026-12-24; what is still open from it stands here.)*
 
-- **The sculpts stay in the lab.** Only `/lab` (dev server) loads them. **Recommended:** switch the tutorial level's cast over at once, behind
-  a flag, low poly on the low render tier, after you have looked at them there.
+- **Answered 2026-12-24: the low-poly sculpts are in the game**, on every device and in every level, behind `VITE_APP_HD_MODELS` (on).
 - **Answered 2026-12-24: parts, put together in the game.** Every humanoid without a sculpt of its own is assembled from one kit.
-  The 27 sculpted whole stay whole. **Recommended when the sculpts go into the game:** load the low kit everywhere (3.4 MB before
-  compression) and the high kit (17 MB) not at all, except for close-ups.
-- **Gear recolouring:** a sculpt carries its sheet's colours, not the look's. Items that recolour the hero need the look's colours wired in.
+  The figures sculpted whole stay whole. The game loads the low-poly parts; of the high-poly ones only the hero's, for close-ups.
+- **Answered 2026-12-24: gear still recolours the hero.** A sculpt's vertex paint is stored by role (cloth, armour, leather, …), and the look's
+  colours are painted over it.
 
 ## #300 (2026-12-24): the sculpt kit, second round in the new style: defaults chosen, change freely
 
@@ -2054,15 +2053,8 @@ Built to the owner's answers: two choices, 750 gold, all four sold (the knight t
 
 ### Third round (2026-12-24): the high-poly sculpts
 
-- **Open: which sculpt goes into the game?** The high-poly figures are a lab trial: 15,000 and 10,000 triangles against the 5,000 and
-  3,000 you set for the kit, about twice that with the outline, one model per character and no weak-device version. They cannot
-  share parts with the kit yet. **In effect:** lab only. **Recommended:** the hero alone in high poly for everyone but weak devices
-  (he is always on screen, once), the kit for the many, its parts sculpted again with the new tool.
-  **Since the low-poly versions (same day):** they cost about what the drawn figures do (2,886 and 1,754 triangles) and keep the
-  high-poly look. **Recommended now:** these for the game, on every device, and the high-poly hero only for close-ups.
+- **Answered 2026-12-24: low poly on every device, the high-poly hero for close-ups only** (the hero page).
 - **An attack on the run keeps the run's legs** (the hero moving while he swings): the new step is for a blow struck standing.
-- **The high-poly figures wear their sheets' colours**, not the look's (brown eyes, leather gloves, a duller blue): gear would not
-  recolour them until that is decided.
 - **The kit's high-poly people have up to 18,500 triangles**, over the 15,000 of the figures sculpted whole: a rich person wears up to
   fifteen parts. Only the lab shows them.
 - **Some people changed their face for the kit's**: which face, hat and coat each look gets is my pick (`PICKS` in `recipes.ts`), and children
@@ -2075,16 +2067,29 @@ Built to the owner's answers: two choices, 750 gold, all four sold (the knight t
   unchanged.
 - **Open: the drawn figures' big heads still touch long weapons** (a scythe and a greatsword at rest, staffs and blades in some casts), as
   they did before. The sculpts, with smaller heads, are clear. **Recommended:** leave it; it goes when the sculpts replace them.
-- **Decided (owner, 2026-12-24): the Centaur Warchief is a true centaur**, a warrior's torso on a horse's body. The drawn one is still the
-  rider on a wolf-headed mount. The reference sheet is painted as the centaur.
+- **Decided (owner, 2026-12-24): the Centaur Warchief is a true centaur**, a warrior's torso on a horse's body. Done 2026-12-25, drawn and
+  sculpted: he runs on the horse's gait and shoots with the archers' own arms.
 - **Decided (owner, 2026-12-24), done 2026-12-25: the Void Warden's painted head is repainted** in the steel, brass and violet light of his new figure.
 - **Decided (owner, 2026-12-24): a mimic cannot be told from a chest.** All treasure chests and the mimic are one new model now, and the lid's
   twitch (the only warning) is gone. What stays fair: the mimic's bites are capped, and it keeps away from bosses, elites and brutes.
   **To watch in the next playtest:** whether players stop opening chests.
-- **Decided (owner, 2026-12-24), painted 2026-12-25: the mimic's own new reference sheet.** Its mouth is still the one sculpted from the old sheet;
-  sculpting it again after the new one is on `ui-todo.md`.
+- **Decided (owner, 2026-12-24), painted 2026-12-25: the mimic's own new reference sheet.** Its mouth is sculpted again
+  after it, and stays inside the chest's lip while the lid is shut.
 - **Decided (owner, 2026-12-24): the light on the finale's chest is weaker** (30 % of what it was), so the chest keeps its colours.
 - **Open: the woods are just over their triangle guard** (`stillBake.test.ts`, found 2026-12-24, already so in the last commit, not from the chests).
   With full scenery the worst view draws 109,740 triangles after the bake, 107,768 before (+1.8 %; the guard allows none). It went unseen because
   the test takes the weak device's scenery whenever it runs with 2 workers, and passes there.
   **Recommended:** test both sceneries on purpose, and thin the woods a little at that spot rather than loosen the guard.
+
+### Fourth round (2026-12-25): every monster sculpted, the sculpts in the game
+
+- **Open: the chests and the mimic are still the drawn ones in the game.** They must change together or the mimic is told from a chest, and the
+  chests are baked into the level's scenery, which the sculpts are not part of yet. Both sculpts are done and stand in `/lab`.
+  **Recommended:** swap both in one step, together with the next scenery work.
+- **Open: the mule and the wagons are still drawn**: they are scenery to the code, not characters, and were not on the sculpt list.
+  **Recommended:** sculpt the mule (it stands beside sculpted traders), leave the wagons.
+- **The Centaur Warchief's bow, helmet and coat are the kit's parts**, so his human half matches the bandits he leads.
+- **Animals that are one model in other colours stay one sculpt**, as in the drawn game: spider and broodling, Brood Mother and her spiders, both
+  hellhounds, Corrupted Treant and Grove Shaman, the Chimera's snake and the Hydra's spawn. Name any that should look different.
+- **The load is a little longer:** 2.2 MB more to fetch once, and on a CPU slowed four times about 0.7 s more before the first level (figures in
+  `PERF-LEDGER.md`). The hero page fetches 0.7 MB more when it is opened. **Watch** the first-load time in the next Poki playtest.

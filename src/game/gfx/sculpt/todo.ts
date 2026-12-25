@@ -2,6 +2,7 @@ import { ENEMY_BY_ID, MINIONS } from '../../data/enemies'
 import { makeRigView, disposeRigView } from '../rigs/index'
 import { labCharacters, labUnit, type LabChar } from '../rigs/labCatalogue'
 import { sculptLook } from './reference'
+import { CREATURE_MODEL } from './fine'
 import type { SculptGeo } from './partGeo'
 import { kitGeo, KIT_HIGH_TRIS, type KitParts } from './kit'
 import { recipeOf } from './recipes'
@@ -17,13 +18,6 @@ import { recipeOf } from './recipes'
 export const HIGH_TRIS = 15000
 export const LOW_OVER_DRAWN = 1.25
 
-/** Creatures that are one mesh and one rig in other colours and sizes (owner, 2026-12-24): sculpted once. */
-export const CREATURE_MODEL: Readonly<Record<string, string>> = {
-  // The Goblin King's second phase calls Tusker back for one charge: the same boar with another script.
-  'enemy:tuskerCameo': 'enemy:tusker',
-  'minion:dragonAlly': 'enemy:voidDragon', 'enemy:elderDragon': 'enemy:voidDragon', 'enemy:voidDrake': 'enemy:voidDragon',
-  'minion:packHawk': 'enemy:wyvernMatriarch', 'enemy:wyvern': 'enemy:wyvernMatriarch', 'enemy:harpy': 'enemy:wyvernMatriarch', 'enemy:drakeHatchling': 'enemy:wyvernMatriarch'
-}
 
 /** Characters that are one model: a foe, a companion and the townsperson of the same look, whatever they are called. */
 export const lookModel = (c: LabChar): string => {
@@ -42,7 +36,7 @@ export const todoMarkdown = (high: ReadonlyMap<string, SculptGeo>, low: Readonly
   const rows = [...models.values()].map((cs) => {
     const c = cs.find(x => high.has(x.id)) ?? cs[0]!
     const look = sculptLook(c.id)
-    const v = look ? makeRigView(labUnit(c), look) : makeRigView(labUnit(c))
+    const v = makeRigView(labUnit(c), look ?? undefined, null)
     const drawn = v.rig.tris
     const tris = (g?: SculptGeo): number => (g?.index.length ?? 0) / 3
     let h = tris(high.get(c.id))

@@ -22,7 +22,11 @@ def _face(name, fig, more='', glow=False):
 KIT = {}
 _face('stern', 'kit:villager', glow=True); _face('calm', 'kit:farmer'); _face('broad', 'look:bandit', glow=True); _face('old', 'kit:bald', glow=True); _face('bearded', 'kit:smith')
 _face('f', 'kit:villagerF'); _face('fStern', 'kit:ponytail'); _face('goblin', 'enemy:goblin', ' ear tusk', glow=True); _face('demon', 'kit:demon', ' ear fang', glow=True); del KIT['eyes_demon']         # (every demon's eyes glow)
+_face('hero', 'hero-m')
 KIT.update({
+    # ── The hero's own clothes: his gear changes any of them (recipes.ts, heroRecipe) ──
+    'body_hero': [('hero-m', 'tunic shirt collar sleeve arm belt beltTail buckle hole skirt underskirt strap strapBuckle pad rivet', {})],
+    'legs_hero': [('hero-m', 'trousers', {})], 'boots_hero': [('hero-m', 'boot sole cuff', {})], 'gauntlets_hero': [('hero-m', 'gauntlet', {})],
     'face_skull': [('kit:skeleton', 'head jaw socket tooth', {})], 'glow_skull': [('kit:skeleton', 'spark', {}, {'mat': 'glow'})],
     # ── Hair ──
     'hair_short': [('hero-m', 'hair', {})], 'hair_neat': [('look:caravanGuardC', 'hair', {})], 'hair_long': [('kit:long', 'hair', {})], 'hair_smooth': [('kit:trainerSovereign', 'hair', {})], 'hair_spiky': [('kit:spiky', 'hair', {})],
@@ -76,7 +80,7 @@ KIT.update({
     'cape_roll': [('hero-m', 'hood drape', {})], 'cape_torn': [('kit:warden', 'hood drape', {})], 'cape_drape': [('look:trainerAegis', 'hood drape clasp', {})], 'cape_cowl': [('look:sfShadow', 'cowl drape brooch', {})], 'cape_fur': [('look:sbMasterBeastcaller', 'drape furCollar', {})], 'cape_royal': [('kit:trainerSovereign', 'drape furCollar clasp', {})],
     'ears_pointy': [('kit:demon', 'ear', {})], 'wings': [('kit:demon', 'wing wingBone', {})], 'tail_demon': [('kit:demon', 'tail tailTip', {})],
 })
-KIT_HELD = ('sword', 'sabre', 'dagger', 'knife', 'greatsword', 'axe', 'hammer', 'club', 'staff', 'wand', 'scythe', 'bow', 'gun', 'sling', 'flask')
+KIT_HELD = ('sword', 'sabre', 'dagger', 'knife', 'greatsword', 'axe', 'hammer', 'club', 'staff', 'wand', 'scythe', 'bow', 'gun', 'cannon', 'sling', 'flask')
 KIT_OFF = {'shield': 'shield', 'dagger': 'dagger', 'tome': 'tome', 'orb': 'orb', 'syringe': 'syringe', 'battery': 'battery', 'gun': 'gun'}
 
 def kit_figures(): return sorted({s[0] for v in KIT.values() for s in v if s[0] in FIGURES})

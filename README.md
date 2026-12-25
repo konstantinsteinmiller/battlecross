@@ -61,6 +61,21 @@ on. "Watch the intro" in the options plays it again.
   The other voiced languages go through the usual `pnpm voice:gen --engine
   chatterbox` pipeline.
 
+### The sculpted characters (`VITE_APP_HD_MODELS`)
+
+The characters are sculpted in Blender and put on the drawn figures' own rigs
+(#300). The flag is `true` in `.env`; a portal's `.env.<mode>` can override it.
+
+- **On:** a level fetches `public/models/cast.bin` (everybody, low poly) while
+  its ground is built, and the hero page fetches `hero.bin` (the hero, high
+  poly). If a file fails to load, the drawn figures are shown.
+- **Off:** neither file is fetched, and the drawn figures play.
+- **To compare on the dev server:** `?sculpt=0` and `?sculpt=1`, or `/lab`,
+  which shows drawn, low and high poly side by side.
+- **After changing a sculpt**, pack the files again:
+  `SCULPT_PACK_WRITE=1 pnpm vitest run tests/ui/sculptPack.test.ts`.
+  The guide is [sculpt-3d-models.md](sculpt-3d-models.md).
+
 ## How it is built
 
 - **A pure simulation.** `src/game/sim` knows nothing of three.js or Vue: a

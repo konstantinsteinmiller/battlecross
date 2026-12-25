@@ -28,7 +28,7 @@ const setup = (id: string) => {
   /** Null for a beast: no clothes, no hands. */
   const look = sculptLook(id) ?? null
   const v = look ? makeRigView(labUnit(c), look) : makeRigView(labUnit(c))
-  return { c, look, v, bones: v.rig.mesh.skeleton.bones.map(b => b.name), names: (n: string[]) => look ? withGrips(n) : n, fine: { palette: FINE_PALETTE[id], pivots: FINE_PIVOTS[id] } }
+  return { c, look, v, bones: v.rig.mesh.skeleton.bones.map(b => b.name), names: (n: string[]) => look || n.includes('handR') ? withGrips(n) : n, fine: { palette: FINE_PALETTE[id], pivots: FINE_PIVOTS[id] } }
 }
 const both = async (id: string): Promise<Array<[string, Assembled, SculptGeo]>> => {
   const { look, bones, fine } = setup(id)
@@ -64,7 +64,7 @@ describe('the high-poly sculpts (#300)', () => {
 
   it.each(IDS)('%s: every sculpt stands exactly as tall as the drawn figure, on the same bones', async (id) => {
     const drawn = topOf(setup(id).v.rig.mesh)
-    expect(drawn).toBeGreaterThan(id === 'enemy:strayRat' || id === 'enemy:cragMole' ? 0.4 : 0.5)
+    expect(drawn).toBeGreaterThan(/strayRat|cragMole|broodling/.test(id) ? 0.4 : 0.5)
     for (const [name, a] of await both(id)) {
       const { v, bones, names } = setup(id)
       dressRig(v.rig, a, { line: 'thin' })

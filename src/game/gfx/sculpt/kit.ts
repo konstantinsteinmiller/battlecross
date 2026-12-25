@@ -1,5 +1,4 @@
 import { Matrix4, Vector3, type Object3D } from 'three'
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import type { Rig } from '../kit'
 import type { Look } from '../rigs/humanoid'
 import { FINE_PIVOTS } from './fine'
@@ -33,13 +32,6 @@ export const readKit = (scene: Object3D): Map<string, SculptGeo> => {
   return out
 }
 
-const FILES = import.meta.glob('/art-3d/sculpt/kit/*.glb', { query: '?url', import: 'default', eager: true }) as Record<string, string>
-
-export const loadKit = async (level: 'high' | 'low'): Promise<Map<string, SculptGeo>> => {
-  const url = FILES[`/art-3d/sculpt/kit/${level}.glb`]
-  return url ? readKit((await new GLTFLoader().loadAsync(`${url}?t=${Date.now()}`)).scene) : new Map()
-}
-
 const HEAD = new Set(['head', 'browL', 'browR', 'lids', 'mouth', 'hairF', 'hairB'])
 const BACK = new Set(['wingL', 'wingR', 'tail'])
 const IN_HAND = new Set(['weapon', 'offhand', 'strU', 'strL', 'nock'])
@@ -64,12 +56,39 @@ export const SKULL_AT = [0, SKULL.y, 0] as const
 
 const _p = new Vector3()
 
+/** Where the sword's blade leaves its guard, along the weapon's Z, and how long it is. */
+const BLADE = { from: 0.114, len: 0.511 }
+/** A better sword is longer and broader, as the drawn one is (#277: the first chest's blade must show). */
+const longer = (p: SculptGeo, edge: number): SculptGeo => {
+  const up = Math.min(edge, 5) - 1
+  const pos = p.pos.slice()
+  for (let i = 0; i < pos.length; i += 3) if (pos[i + 2]! > BLADE.from + 0.005) {
+    pos[i + 1]! *= 1 + 0.1 * up
+    pos[i + 2] = BLADE.from + (pos[i + 2]! - BLADE.from) * (1 + 0.16 * up)
+  }
+  return { ...p, pos }
+}
+/** … and the light in its fuller: a six-sided bar through the blade, thicker than it, so it shares no face with it. */
+const fuller = (edge: number): SculptGeo => {
+  const up = Math.min(edge, 5) - 1
+  const z0 = BLADE.from + 0.02, z1 = z0 + BLADE.len * (1 + 0.16 * up) * 0.66
+  const x = 0.026, y = 0.0125 * (1 + 0.1 * up)
+  const ring = [[x, y * 0.6], [0, y], [-x, y * 0.6], [-x, -y * 0.6], [0, -y], [x, -y * 0.6]]
+  const pos = [...[z0, z1].flatMap(z => ring.flatMap(([a, b]) => [a!, b!, z])), 0, 0, z1 + 0.03]
+  const index = ring.flatMap((_, i) => { const j = (i + 1) % 6; return [i, j, 6 + j, i, 6 + j, 6 + i, 6 + i, 6 + j, 12, ...(i > 0 && i < 5 ? [0, i + 1, i] : [])] })
+  const n = pos.length / 3
+  return {
+    id: 'held_fuller', pos: new Float32Array(pos), role: new Float32Array(n).fill(ROLES.indexOf('glow')), shade: new Float32Array(n).fill(1), col: new Float32Array(n * 3).fill(1),
+    joint: new Uint16Array(n * 4), weight: new Float32Array(n * 4).map((_, i) => i % 4 ? 0 : 1), joints: ['weapon'], index: new Uint32Array(index), mat: new Uint8Array(index.length / 3).fill(2)
+  }
+}
+
 export interface KitSpan { id: string; /** First vertex, how many. */ v: number; n: number; /** First index, how many. */ i: number; m: number }
 
 /** The figure of a look, joined on its rig (bind pose): one geometry in the kit's roles. Parts the kit has not are listed in `missing`. */
 export const kitGeo = (id: string, look: Look, kit: KitParts, rig: Rig, recipe: Recipe = recipeOf(id, look)): { geo: SculptGeo; missing: string[]; /** Where each part lies in it. */ spans: KitSpan[] } => {
   const missing = recipe.parts.filter(p => !kit.has(p))
-  const parts = recipe.parts.flatMap(p => kit.get(p) ?? [])
+  const parts = recipe.parts.flatMap(p => kit.get(p) ?? []).flatMap(p => p.id === 'held_sword' && (look.edge ?? 0) >= 2 ? [longer(p, look.edge!), fuller(look.edge!)] : [p])
   const nv = parts.reduce((s, p) => s + p.pos.length / 3, 0)
   const ni = parts.reduce((s, p) => s + p.index.length, 0)
   const out: SculptGeo = {
@@ -139,7 +158,14 @@ export const kitGeo = (id: string, look: Look, kit: KitParts, rig: Rig, recipe: 
 
 /** Hats over heads, pads over capes. */
 const layered = (g: SculptGeo, spans: KitSpan[], goblin: boolean, shoulder: number): void => {
-  const layer = (re: RegExp) => { const s = spans.filter(p => re.test(p.id)); return { pos: g.pos, tris: s.flatMap(p => Array.from(g.index.subarray(p.i, p.i + p.m))), verts: s.flatMap(p => Array.from({ length: p.n }, (_, k) => p.v + k)) } }
+  const layer = (re: RegExp): { pos: Float32Array; tris: number[]; verts: number[] } => {
+    const tris: number[] = [], verts: number[] = []
+    for (const p of spans) if (re.test(p.id)) {
+      for (let k = p.i; k < p.i + p.m; k++) tris.push(g.index[k]!)
+      for (let k = p.v; k < p.v + p.n; k++) verts.push(k)
+    }
+    return { pos: g.pos, tris, verts }
+  }
   const hat = layer(goblin ? new RegExp(`${HAT.source}|${RING.source}`) : HAT)
   // Thinned hair over another figure's skull first: the scalp came through it.
   const hair = layer(/^hair_/)

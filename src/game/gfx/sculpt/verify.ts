@@ -1,4 +1,4 @@
-import { Triangle, Vector3, type BufferAttribute, type SkinnedMesh } from 'three'
+import { Matrix4, Triangle, Vector3, type BufferAttribute, type BufferGeometry, type SkinnedMesh } from 'three'
 import { animate } from '../rigs/anim'
 import { disposeRigView, makeRigView } from '../rigs/index'
 import { driveAnim, labAnims, labUnit, type LabChar } from '../rigs/labCatalogue'
@@ -67,6 +67,30 @@ const meshChecks = (L: SculptGeo, boneNames: readonly string[]): Check[] => {
   return out
 }
 
+/** What `mesh.applyBoneTransform` does, with every bone's matrix worked out once a pose and not once a vertex. */
+const skinner = (mesh: SkinnedMesh, g: BufferGeometry): { /** False for a body of no size (the first frame of a spawn): nothing to measure. */ pose(): boolean; at(i: number, out: Vector3): void } => {
+  const pos = g.attributes.position!.array, si = g.attributes.skinIndex!.array, sw = g.attributes.skinWeight!.array
+  const { bones, boneInverses } = mesh.skeleton
+  const M = bones.map(() => new Matrix4())
+  return {
+    pose: () => {
+      bones.forEach((b, k) => M[k]!.multiplyMatrices(b.matrixWorld, boneInverses[k]!).multiply(mesh.bindMatrix).premultiply(mesh.bindMatrixInverse))
+      return M[0]!.elements[15] !== 0
+    },
+    at: (i, out) => {
+      const x = pos[i * 3]!, y = pos[i * 3 + 1]!, z = pos[i * 3 + 2]!
+      let X = 0, Y = 0, Z = 0
+      for (let k = 0; k < 4; k++) {
+        const w = sw[i * 4 + k]!
+        if (!w) continue
+        const e = M[si[i * 4 + k]!]!.elements
+        X += w * (e[0]! * x + e[4]! * y + e[8]! * z + e[12]!); Y += w * (e[1]! * x + e[5]! * y + e[9]! * z + e[13]!); Z += w * (e[2]! * x + e[6]! * y + e[10]! * z + e[14]!)
+      }
+      out.set(X, Y, Z)
+    }
+  }
+}
+
 /** Bones a stretch is not counted on: the face's, which the animator squashes on purpose (blinks, a mouth). */
 const SQUASHED = new Set(['lids', 'mouth', 'browL', 'browR'])
 
@@ -85,7 +109,7 @@ export interface Stretch { max: number; min: number; worstMax: string; worstMin:
  */
 export const motionStretch = (c: LabChar, look: Look | null, a: Assembled, dt = 1 / 15): { joint: Stretch; body: Stretch; frames: number } => {
   const u = labUnit(c)
-  const v = makeRigView(u, look ?? undefined)
+  const v = makeRigView(u, look ?? undefined, null)
   dressRig(v.rig, a)
   const mesh = v.rig.mesh as SkinnedMesh
   const g = a.geometry
@@ -124,6 +148,8 @@ export const motionStretch = (c: LabChar, look: Look | null, a: Assembled, dt = 
       if (d > 0.004) edges.push([i, j, d, isJoint(i, j)])
     }
   }
+  const used = [...new Set(edges.flatMap(e => [e[0], e[1]]))]
+  const skin = skinner(mesh, g)
   const p = new Vector3(), qv = new Vector3()
   const skinned = new Float32Array(pos.count * 3)
   const joint: Stretch = { max: 1, min: 1, worstMax: '', worstMin: '' }
@@ -138,12 +164,9 @@ export const motionStretch = (c: LabChar, look: Look | null, a: Assembled, dt = 
       if (an.id === 'react:death' && t > 1.2) break
       v.rig.root.updateMatrixWorld(true)
       // (The skinned point comes back in the mesh's own space: its scale and the root's, the unit's size or a squash, are not in it.)
-      for (let i = 0; i < pos.count; i++) {
-        p.fromBufferAttribute(pos, i)
-        mesh.applyBoneTransform(i, p)
-        skinned[i * 3] = p.x; skinned[i * 3 + 1] = p.y; skinned[i * 3 + 2] = p.z
-      }
       frames++
+      if (!skin.pose()) continue
+      for (const i of used) { skin.at(i, p); skinned[i * 3] = p.x; skinned[i * 3 + 1] = p.y; skinned[i * 3 + 2] = p.z }
       for (const [i, j, d, jt] of edges) {
         p.fromArray(skinned, i * 3); qv.fromArray(skinned, j * 3)
         const r = p.distanceTo(qv) / d
@@ -170,7 +193,7 @@ const TRUNK = new Set(['torso', 'hips', 'neck', 'armL', 'armR'])
  */
 export const armsSunk = (c: LabChar, look: Look, a: Assembled, only?: readonly string[], dt = 1 / 10): Sunk[] => {
   const u = labUnit(c)
-  const v = makeRigView(u, look ?? undefined)
+  const v = makeRigView(u, look ?? undefined, null)
   dressRig(v.rig, a)
   const mesh = v.rig.mesh as SkinnedMesh
   const g = a.geometry
@@ -197,6 +220,7 @@ export const armsSunk = (c: LabChar, look: Look, a: Assembled, only?: readonly s
   const P = new Float32Array(pos.count * 3)
   const q = new Vector3()
   const need = [...new Set([...walls, ...pick])]
+  const skin = skinner(mesh, g)
   const out: Sunk[] = []
   let time = 0
   const tri = [new Vector3(), new Vector3(), new Vector3()] as const
@@ -209,7 +233,8 @@ export const armsSunk = (c: LabChar, look: Look, a: Assembled, only?: readonly s
       time += dt
       animate(v, u, 0, 0, time, dt)
       v.rig.root.updateMatrixWorld(true)
-      for (const i of need) { mesh.applyBoneTransform(i, q.fromBufferAttribute(pos, i)); q.toArray(P, i * 3) }
+      if (!skin.pose()) continue
+      for (const i of need) { skin.at(i, q); q.toArray(P, i * 3) }
       let sunk = 0
       for (const i of pick) {
         const x = P[i * 3]!, y = P[i * 3 + 1]!, z = P[i * 3 + 2]!

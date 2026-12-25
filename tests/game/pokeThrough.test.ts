@@ -121,6 +121,8 @@ const MODULES: Record<string, string> = {
   'gfx/rigs/humanoid.ts': 'animated rigs',
   'gfx/rigs/index.ts': 'animated rigs',
   'gfx/sculpt/assemble.ts': 'sculpted characters on the drawn rigs (#300): checked for fights, closed shells and every animation in sculptFine.test.ts',
+  'gfx/sculpt/live.ts': 'puts the packed sculpts on the game\'s rigs (#300): no geometry of its own, sculptPack.test.ts',
+  'gfx/sculpt/glb.ts': 'reads the lab\'s sculpt files: no geometry of its own',
   'gfx/sculpt/grips.ts': 'the sculpts\' grip bones: no geometry',
   'gfx/sculpt/kit.ts': 'people put together from sculpted parts (#300): checked for fights, loose pieces and every animation in sculptKit*.test.ts',
   'gfx/sculpt/todo.ts': 'counts the sculpts\' triangles for sculpt-todo.md: no geometry of its own',

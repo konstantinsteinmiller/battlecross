@@ -130,7 +130,8 @@ const BEAST: Record<BeastVariant, { fur: string; back: string; belly: string; ey
   // The Breaking's bosses (afterplay §5), placeholder looks: a tawny lion with a fiery mane (its goat head and
   // serpent tail are parts of their own), a chestnut horse body for the Centaur Warchief to sit in.
   chimera: { fur: '#c88a3a', back: '#8a5420', belly: '#ecd2a0', eye: '#ffd24a', accent: '#ff7a1a', nose: '#2a1810' },
-  centaur: { fur: '#8a5a34', back: '#4e3020', belly: '#c89a6a', eye: '#ffb04a', accent: '#e0a04a', nose: '#24160e' },
+  // (No head: `eye` is its hooves, `accent` its tail, `nose` the fur at the waist and round the hooves.)
+  centaur: { fur: '#8a5230', back: '#6a3e24', belly: '#a06a40', eye: '#3a322c', accent: '#3a2a22', nose: '#8a7050' },
   // The Sphinx (afterplay §5.4): the lion's colours; its own body is `buildSphinx`.
   sphinx: { fur: '#e0b868', back: '#a8823a', belly: '#f6e6c0', eye: '#7fe8d0', accent: '#2a5ab8', nose: '#3a2a1a' }
 }
@@ -227,6 +228,7 @@ export const buildBeast = (variant: BeastVariant): Rig => {
   if (variant === 'spiritBear' || variant === 'brownBear' || variant === 'bearCub') return buildBear(variant)
   if (variant === 'sphinx') return buildSphinx()
   if (variant === 'mole') return buildMole()
+  if (variant === 'centaur') return buildCentaur()
   if (variant === 'boreMole') return buildBoreMole()
   const P = BEAST[variant]
   const b = new RigBuilder()
@@ -234,8 +236,6 @@ export const buildBeast = (variant: BeastVariant): Rig => {
   b.bone('body', 'root', [0, 0.46, 0])
   b.bone('head', 'body', [0, 0.12, 0.36])
   b.bone('tail', 'body', [0, 0.1, -0.4])
-  // The Warchief's man's half sits here (`gfx/rigs/index.ts` seats the rider).
-  if (variant === 'centaur') b.bone('saddle', 'body', [0, 0.26, 0.12])
   const big = variant === 'howler' ? 1.12 : 1
   // ── The body: a deep chest, lean haunches, a ruff at the neck ──
   b.painted('body', coat(ell(0.25 * big, 0.27 * big, 0.3, 12, 8), P.belly, P.fur, P.back), { p: [0, 0.03, 0.12] })
@@ -299,15 +299,62 @@ export const buildBeast = (variant: BeastVariant): Rig => {
       const a = -1.6 + (3.2 * k) / 6
       b.part('head', spike(0.08, 0.26, 5), k % 2 ? P.accent : tone(P.accent, 0.8), { p: [Math.sin(a) * 0.2, 0.1 + Math.cos(a) * 0.16, -0.1], r: [-1.1, 0, -a] })
     }
-  } else if (variant === 'centaur') {
-    // A dark mane down the neck and a horse's long tail.
-    for (let k = 0; k < 4; k++) b.part('body', spike(0.06, 0.2, 5), P.back, { p: [0, 0.27, 0.34 - k * 0.07], r: [-0.9, 0, 0] })
-    b.part('tail', rcone(0.06, 0.02, 0.45, 0.012, 7), P.back, { p: [0, -0.1, -0.12], r: [-2.6, 0, 0] })
   } else if (variant === 'hellhound' || variant === 'frostHound') {
     // The hellhounds' mane: the howler's row of points, burning (or frozen) and lit from within.
     for (let k = 0; k < 5; k++) b.part('body', spike(0.06, 0.32 - Math.abs(k - 2) * 0.05, 5), k % 2 ? P.accent : P.eye, { p: [(k % 2 ? 0.06 : -0.06), 0.3, 0.2 - k * 0.12], r: [-0.5, 0, (k % 2 ? -0.3 : 0.3)], glow: true })
   }
   return b.build({ height: 0.95 * big })
+}
+
+// ─── The centaur ─────────────────────────────────────────────────────────────
+
+/**
+ * The Centaur Warchief's lower half (owner, 2026-12-24: a true centaur, not a man on a horse): a chestnut horse as far as the
+ * withers and no further, no neck and no head. The warrior, a humanoid rig of his own, grows out of it at the bone `waist`
+ * (`gfx/rigs/index.ts`). The beasts' bone names, so their gait drives the four legs.
+ */
+const buildCentaur = (): Rig => {
+  const TAU = Math.PI * 2
+  const P = BEAST.centaur
+  const b = new RigBuilder()
+  b.bone('root', null, [0, 0, 0])
+  b.bone('body', 'root', [0, 0.46, 0])
+  b.bone('tail', 'body', [0, 0.2, -0.42])
+  b.bone('waist', 'body', [0, 0.335, 0.212])
+  // ── The body: a deep chest, a lean barrel, round quarters, and the shoulders rising to the man's waist ──
+  b.painted('body', coat(ell(0.2, 0.215, 0.21, 12, 9), P.belly, P.fur, P.back), { p: [0, 0.115, 0.15] })
+  b.painted('body', coat(ell(0.18, 0.17, 0.3, 12, 8), P.belly, P.fur, P.back), { p: [0, 0.13, -0.08] })
+  b.painted('body', coat(ell(0.19, 0.19, 0.2, 12, 9), P.belly, P.fur, P.back), { p: [0, 0.14, -0.3] })
+  b.painted('body', shade(limb(0.155, 0.118, 0.2, 12, 2), P.fur, 0.9, 1.05), { p: [0, 0.325, 0.212] })
+  // ── A belt of fur where man and horse meet: two rows of tufts ──
+  for (const [n, y, r, l, sh] of [[12, 0.265, 0.128, 0.17, 0.92], [12, 0.31, 0.115, 0.14, 1.08]] as const) for (let k = 0; k < n; k++) {
+    const a = TAU * (k + (sh > 1 ? 0.5 : 0)) / n
+    b.part('body', spike(0.05, l, 5), tone(P.nose, sh), { p: [Math.sin(a) * r, y + 0.03, 0.212 + Math.cos(a) * r], r: [2.75 * Math.cos(a), 0, -2.75 * Math.sin(a)] })
+  }
+  // ── Legs: long, a knee in front and a hock behind, feathered over dark hooves ──
+  for (const [n, x, z] of [['legFL', -0.14, 0.24], ['legFR', 0.14, 0.24], ['legBL', -0.14, -0.29], ['legBR', 0.14, -0.29]] as const) {
+    b.bone(n, 'body', [x, -0.1, z])
+    const hind = n[3] === 'B'
+    if (hind) {
+      b.painted(n, coat(ell(0.095, 0.17, 0.14, 10, 7), P.belly, P.fur, P.back), { p: [0, 0.09, -0.01] })
+      b.painted(n, shade(limb(0.075, 0.048, 0.18, 8, 2), P.fur, 0.8, 1), { p: [0, 0.04, 0.01], r: [0.5, 0, 0] })
+      b.painted(n, shade(limb(0.048, 0.04, 0.2, 8, 2), P.back, 0.85, 1.1), { p: [0, -0.09, -0.07], r: [-0.25, 0, 0] })
+    } else {
+      b.painted(n, shade(limb(0.088, 0.056, 0.24, 8, 2), P.fur, 0.8, 1.05), { p: [0, 0.14, 0] })
+      b.painted(n, shade(limb(0.052, 0.04, 0.2, 8, 2), P.back, 0.85, 1.1), { p: [0, -0.07, 0.005] })
+    }
+    const fz = hind ? -0.01 : 0.005
+    for (let k = 0; k < 6; k++) {
+      const a = TAU * k / 6
+      b.part(n, spike(0.045, 0.13, 5), tone(P.nose, k % 2 ? 0.95 : 1.08), { p: [Math.sin(a) * 0.045, -0.24, fz + Math.cos(a) * 0.045], r: [2.8 * Math.cos(a), 0, -2.8 * Math.sin(a)] })
+    }
+    b.part(n, rcone(0.066, 0.05, 0.075, 0.008, 9), P.eye, { p: [0, -0.3225, fz + 0.01] })
+  }
+  // ── The tail: long dark hair, thrown back and falling ──
+  b.part('tail', rcone(0.05, 0.06, 0.18, 0.012, 7), P.accent, { p: [0, 0.0, -0.06], r: [-1.9, 0, 0] })
+  // (Each strand starts at its own height: level tops lay in one plane.)
+  for (const [x, l, y, z] of [[0, 0.44, -0.02, -0.15], [0.04, 0.33, -0.05, -0.13], [-0.04, 0.32, -0.08, -0.13]] as const) b.part('tail', spike(0.065, l, 6), tone(P.accent, x ? 0.85 : 1), { p: [x, y - l / 2, z], r: [Math.PI, 0, 0] })
+  return b.build({ height: 0.84 })
 }
 
 // ─── The mole ─────────────────────────────────────────────────────────────────

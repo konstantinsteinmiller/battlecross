@@ -6,6 +6,7 @@ import { resolve } from 'node:path'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { buildHumanoid } from '@/game/gfx/rigs/humanoid'
 import { driveAnim, labAnims, labCharacters, labHeroLook, labUnit } from '@/game/gfx/rigs/labCatalogue'
+import { townLoop } from '@/game/gfx/rigs/townClips'
 import { animate } from '@/game/gfx/rigs/anim'
 import { groundAt } from '@/game/gfx/ground'
 import { makeRigView } from '@/game/gfx/rigs/index'
@@ -147,6 +148,48 @@ describe('a staff at rest is planted beside the body', () => {
         deep = Math.min(deep, (foot.y - groundAt(v.rig.root.position.x, v.rig.root.position.z)) / v.scale)
       }
       expect(deep, `${a.id}: its foot in the ground`).toBeGreaterThan(-0.08)
+    }
+  }, 30_000)
+})
+
+// The owner, 2026-12-25: on a bench the staff went through the lap and the head.
+describe('a staff beside somebody who sits', () => {
+  // (Goblins sit on no bench: by a fire they squat or huddle.)
+  const mages = labCharacters().filter(c => sculptLook(c.id)?.held === 'staff' && sculptLook(c.id)?.ears !== 'goblin')
+  it.each(mages.map(c => [c.id, c] as const))('%s', (_id, c) => {
+    const u = labUnit(c), v = makeRigView(u, sculptLook(c.id)!)
+    const m = v.rig.mesh, p = m.geometry.attributes.position as BufferAttribute, j = m.geometry.attributes.skinIndex as BufferAttribute
+    const names = m.skeleton.bones.map(b => b.name)
+    // Everything of him but the arm that holds it and what is in his hands.
+    const body: number[] = []
+    for (let k = 0; k < p.count; k++) if (!/^(weapon|offhand|armR|foreR|handR|gripR|cape2?)$/.test(names[j.getX(k)]!)) body.push(k)
+    const foot = new Vector3(), top = new Vector3(), q = new Vector3()
+    for (const id of ['town:sit', 'town:sitDrink', 'town:sitSmoke', 'town:sitEat', 'town:doze']) {
+      const a = labAnims(c, v).find(x => x.id === id)!
+      for (let t = 0, time = 0; t < 2.4; t += 1 / 10) {
+        // (A town's staff-bearer has the mug in the left hand: the loop mirrored.)
+        driveAnim(c, v, u, a, t); v.loop = townLoop(v.set, id.slice(5), id !== 'town:sit')
+        for (let i = 0; i < 6; i++, time += 1 / 60) animate(v, u, 0, 0, time, 1 / 60)
+        if (t < 0.8) continue
+        v.rig.root.updateMatrixWorld(true)
+        const wb = v.rig.bones.weapon!, sc = v.scale
+        wb.localToWorld(foot.set(0, 0, -0.62)); wb.localToWorld(top.set(0, 0, 0.8))
+        const at = `${id} ${t.toFixed(1)}`, off = (foot.y - groundAt(0, 0)) / sc
+        expect(Math.abs(off), `${at}: its foot on the ground`).toBeLessThan(0.06)
+        // In front of the bench's plank (`townProps.ts`), or at its side.
+        const local = v.rig.root.worldToLocal(foot.clone())
+        expect(local.z, `${at}: in front of the bench`).toBeGreaterThan(0.24)
+        const len = top.distanceTo(foot), axis = top.sub(foot).normalize()
+        let near = Infinity, who = ''
+        for (const h of body) {
+          m.getVertexPosition(h, q); m.localToWorld(q).sub(foot)
+          const along = q.dot(axis)
+          if (along < 0 || along > len) continue
+          const d = q.addScaledVector(axis, -along).length() / sc
+          if (d < near) { near = d; who = names[j.getX(h)]! }
+        }
+        expect(near, `${at}: clear of ${who}`).toBeGreaterThan(0.03)
+      }
     }
   }, 30_000)
 })

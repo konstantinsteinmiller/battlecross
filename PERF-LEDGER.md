@@ -984,3 +984,17 @@ stays until three frames in a row come under 50 ms (cap 3 s); the film's far sce
 
 Kept. The loader is ~0.6 s longer by design (the owner's call: the loader stays until the film can run smoothly). Mali GPU cost
 is not visible on this rig: the next Poki playtest's `perf_sample` and the `intro:shown*` step rows are the real-device answer.
+
+## 2026-12-25: the sculpted cast (#300) against the drawn one
+
+`scripts/sculpt-level-probe.mjs`, first level on a fresh save, phone size, CPU slowed 4×, headed Chrome, dev server, A/B/A/B, one at a time.
+
+| 4× CPU | Drawn (`sculpt=0`) | Sculpted |
+| --- | --- | --- |
+| Waiting for the cast after the ground (first load) | 0 ms | 331 / 338 ms |
+| Building the rigs (first load) | 238 / 242 ms | 600 / 571 ms |
+| Building the rigs (the level) | 384 / 310 ms | 635 / 527 ms |
+| Frame time in the level, median (95th percentile) | 16.7 (17.4 / 16.9) ms | 16.7 (32.5 / 16.9) ms |
+
+Kept (the owner's call). About 0.7 s more on the first load, 0.2 s in the level; one of two sculpted runs had a 95th percentile of 32.5 ms.
+A network's own time comes on top: 2.2 MB, once. A real phone was not measured.

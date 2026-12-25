@@ -1,4 +1,4 @@
-import { BufferGeometry, Color, type BufferAttribute, type ShaderMaterial, Float32BufferAttribute, Uint16BufferAttribute, Uint32BufferAttribute } from 'three'
+import { BufferAttribute, BufferGeometry, Color, type ShaderMaterial } from 'three'
 import { outlineMat, OUTLINE_WIDTH, softenCel } from '../cel'
 import type { Rig } from '../kit'
 import type { Look } from '../rigs/humanoid'
@@ -53,12 +53,18 @@ const HELD_BONES = new Set(['weapon', 'offhand', 'gripR', 'gripL', 'strU', 'strL
 
 /** The height of a body in its bind pose: its highest vertex, nothing it holds counted. */
 export const bodyHeight = (g: BufferGeometry, bones: readonly string[]): number => {
+  const known = heights.get(g)
+  if (known !== undefined) return known
   const p = g.attributes.position as BufferAttribute
   const j = g.attributes.skinIndex as BufferAttribute
+  const held = bones.map(b => HELD_BONES.has(b))
   let top = 0
-  for (let i = 0; i < p.count; i++) if (p.getY(i) > top && !HELD_BONES.has(bones[j.getX(i)] ?? '')) top = p.getY(i)
+  for (let i = 0; i < p.count; i++) if (p.getY(i) > top && !held[j.getX(i)]) top = p.getY(i)
+  heights.set(g, top)
   return top
 }
+/** (Every clone of a rig asks: the geometry is the template's, and stays as it is.) */
+const heights = new WeakMap<BufferGeometry, number>()
 
 export interface AssembleOptions {
   /** The colours of the figure's painted sheet, in place of the look's. */
@@ -69,6 +75,14 @@ export interface AssembleOptions {
   covered?: boolean
 }
 
+/** Every vector of a list to length one. */
+const unit = (a: Float32Array): void => {
+  for (let i = 0; i < a.length; i += 3) {
+    const l = Math.sqrt(a[i]! * a[i]! + a[i + 1]! * a[i + 1]! + a[i + 2]! * a[i + 2]!) || 1
+    a[i]! /= l; a[i + 1]! /= l; a[i + 2]! /= l
+  }
+}
+
 export const assemble = (L: SculptGeo, look: Look | null, boneNames: readonly string[], opts: AssembleOptions = {}): Assembled => {
   const rc = { ...roleColors(look ?? PLAIN_LOOK), ...opts.palette }
   /** A creature has no hands to turn with what they hold. */
@@ -77,95 +91,95 @@ export const assemble = (L: SculptGeo, look: Look | null, boneNames: readonly st
   const boneIx = new Map(bones.map((n, i) => [n, i]))
   const missing = new Set<string>()
 
-  const pos: number[] = []
-  const col: number[] = []
-  const si: number[] = []
-  const sw: number[] = []
-  const tri: Array<[number, number, number, number]> = []
-  /** Per vertex: whether it is a feature of the face, which never gets ink. */
-  const face: boolean[] = []
   const pivots = opts.pivots ?? FACE_PIVOTS
-
   const nv = L.pos.length / 3
+  const nt = L.index.length / 3
+  // (Typed arrays throughout: a level dresses some thirty characters while it loads, on a phone.)
+  const pos = L.pos.slice()
+  const col = new Float32Array(nv * 3)
+  const si = new Uint16Array(nv * 4)
+  const sw = new Float32Array(nv * 4)
+  /** Per vertex: whether it is a feature of the face, which never gets ink. */
+  const face = new Uint8Array(nv)
+  const at = L.joints.map(n => boneIx.get(n) ?? -1)
   for (let i = 0; i < nv; i++) {
-    const x = L.pos[i * 3]!, y = L.pos[i * 3 + 1]!, z = L.pos[i * 3 + 2]!
     const r = L.role[i]!
     const base = r > 0 && r < roleLin.length ? roleLin[r]! : [L.col[i * 3]!, L.col[i * 3 + 1]!, L.col[i * 3 + 2]!] as const
-    pos.push(x, y, z)
-    col.push(...paintTone(base, L.shade[i]!))
-    face.push(onFace(x, y, z, L.joints[L.joint[i * 4]!]!, pivots, ROLES[r] === 'skin' && !opts.covered))
-    for (let k = 0; k < 4; k++) {
-      const w = L.weight[i * 4 + k]!
-      const name = L.joints[L.joint[i * 4 + k]!]!
-      let b = 0
-      if (w > 0) {
-        const bi = boneIx.get(name)
-        if (bi === undefined) missing.add(name)
-        else b = bi
-      }
-      si.push(b)
-      sw.push(w > 0 ? w : 0)
+    col.set(paintTone(base, L.shade[i]!), i * 3)
+    if (onFace(pos[i * 3]!, pos[i * 3 + 1]!, pos[i * 3 + 2]!, L.joints[L.joint[i * 4]!]!, pivots, ROLES[r] === 'skin' && !opts.covered)) face[i] = 1
+    for (let k = i * 4; k < i * 4 + 4; k++) {
+      const w = L.weight[k]!
+      if (!(w > 0)) continue
+      const b = at[L.joint[k]!]!
+      if (b < 0) missing.add(L.joints[L.joint[k]!]!)
+      else si[k] = b
+      sw[k] = w
     }
   }
-  for (let t = 0; t < L.index.length; t += 3) tri.push([L.index[t]!, L.index[t + 1]!, L.index[t + 2]!, L.mat[t / 3]!])
 
   // Normals: area-weighted (a hard edge has its vertices split already).
   const nor = new Float32Array(nv * 3)
-  for (const [a, b, c] of tri) {
-    const ax = pos[a * 3]!, ay = pos[a * 3 + 1]!, az = pos[a * 3 + 2]!
-    const ux = pos[b * 3]! - ax, uy = pos[b * 3 + 1]! - ay, uz = pos[b * 3 + 2]! - az
-    const vx = pos[c * 3]! - ax, vy = pos[c * 3 + 1]! - ay, vz = pos[c * 3 + 2]! - az
+  const ix = L.index
+  for (let t = 0; t < nt * 3; t += 3) {
+    const a = ix[t]! * 3, b = ix[t + 1]! * 3, c = ix[t + 2]! * 3
+    const ax = pos[a]!, ay = pos[a + 1]!, az = pos[a + 2]!
+    const ux = pos[b]! - ax, uy = pos[b + 1]! - ay, uz = pos[b + 2]! - az
+    const vx = pos[c]! - ax, vy = pos[c + 1]! - ay, vz = pos[c + 2]! - az
     const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx
-    for (const v of [a, b, c]) { nor[v * 3]! += nx; nor[v * 3 + 1]! += ny; nor[v * 3 + 2]! += nz }
+    nor[a]! += nx; nor[a + 1]! += ny; nor[a + 2]! += nz
+    nor[b]! += nx; nor[b + 1]! += ny; nor[b + 2]! += nz
+    nor[c]! += nx; nor[c + 1]! += ny; nor[c + 2]! += nz
   }
-  for (let v = 0; v < nv; v++) {
-    const l = Math.hypot(nor[v * 3]!, nor[v * 3 + 1]!, nor[v * 3 + 2]!) || 1
-    nor[v * 3]! /= l; nor[v * 3 + 1]! /= l; nor[v * 3 + 2]! /= l
-  }
+  unit(nor)
 
-  // Triangles in material order: toon (ink outline), flat (no outline), glow.
-  const order = [0, 1, 2].flatMap(m => tri.filter(t => t[3] === m))
-  const index = new Uint32Array(order.length * 3)
-  order.forEach((t, i) => { index[i * 3] = t[0]; index[i * 3 + 1] = t[1]; index[i * 3 + 2] = t[2] })
-  const nCel = tri.filter(t => t[3] < 2).length * 3
+  // Triangles in material order: toon (ink outline), flat (no outline), glow. Round the basic head, and never on the face (owner,
+  // 2026-12-24), the toon ones are inked: no line round a nose, an eye, a brow, a lip or a tusk.
+  const index = new Uint32Array(nt * 3)
+  const inked = new Uint32Array(nt * 3)
+  let n = 0, nCel = 0, nInk = 0
+  for (let m = 0; m < 3; m++) {
+    for (let t = 0; t < nt; t++) {
+      if (L.mat[t] !== m) continue
+      const a = ix[t * 3]!, b = ix[t * 3 + 1]!, c = ix[t * 3 + 2]!
+      index[n++] = a; index[n++] = b; index[n++] = c
+      if (m === 0 && !(face[a] || face[b] || face[c])) { inked[nInk++] = a; inked[nInk++] = b; inked[nInk++] = c }
+    }
+    if (m === 1) nCel = n
+  }
 
   const geometry = new BufferGeometry()
-  geometry.setAttribute('position', new Float32BufferAttribute(pos, 3))
-  geometry.setAttribute('normal', new Float32BufferAttribute(nor, 3))
-  geometry.setAttribute('color', new Float32BufferAttribute(col, 3))
-  geometry.setAttribute('skinIndex', new Uint16BufferAttribute(si, 4))
-  geometry.setAttribute('skinWeight', new Float32BufferAttribute(sw, 4))
-  geometry.setIndex(new Uint32BufferAttribute(index, 1))
+  geometry.setAttribute('position', new BufferAttribute(pos, 3))
+  geometry.setAttribute('normal', new BufferAttribute(nor, 3))
+  geometry.setAttribute('color', new BufferAttribute(col, 3))
+  geometry.setAttribute('skinIndex', new BufferAttribute(si, 4))
+  geometry.setAttribute('skinWeight', new BufferAttribute(sw, 4))
+  geometry.setIndex(new BufferAttribute(nv > 65535 ? index : new Uint16Array(index), 1))
   geometry.addGroup(0, nCel, 0)
-  if (index.length > nCel) geometry.addGroup(nCel, index.length - nCel, 1)
+  if (n > nCel) geometry.addGroup(nCel, n - nCel, 1)
   geometry.computeBoundingSphere()
 
   const outline = new BufferGeometry()
   for (const k of ['position', 'skinIndex', 'skinWeight'] as const) outline.setAttribute(k, geometry.attributes[k]!)
   // The hull steps out along its normals: at a hard edge, whose vertices are split, each side would go its own way and the line
   // would break there. So every vertex on one point gets one normal.
-  const sum = new Map<string, [number, number, number]>()
-  const at = (v: number): string => `${Math.round(pos[v * 3]! * 2e4)},${Math.round(pos[v * 3 + 1]! * 2e4)},${Math.round(pos[v * 3 + 2]! * 2e4)}`
-  const keys = Array.from({ length: nv }, (_, v) => at(v))
-  for (let v = 0; v < nv; v++) {
-    const a = sum.get(keys[v]!) ?? [0, 0, 0]
-    a[0] += nor[v * 3]!; a[1] += nor[v * 3 + 1]!; a[2] += nor[v * 3 + 2]!
-    sum.set(keys[v]!, a)
-  }
+  const first = new Map<number, number>()
+  const twin = new Uint32Array(nv)
   const hull = new Float32Array(nv * 3)
   for (let v = 0; v < nv; v++) {
-    const a = sum.get(keys[v]!)!
-    const l = Math.hypot(a[0], a[1], a[2]) || 1
-    hull[v * 3] = a[0] / l; hull[v * 3 + 1] = a[1] / l; hull[v * 3 + 2] = a[2] / l
+    const key = ((Math.round(pos[v * 3]! * 2e4) + 65536) * 131072 + Math.round(pos[v * 3 + 1]! * 2e4) + 65536) * 131072 + Math.round(pos[v * 3 + 2]! * 2e4) + 65536
+    let f = first.get(key)
+    if (f === undefined) first.set(key, f = v)
+    twin[v] = f
+    for (let k = 0; k < 3; k++) hull[f * 3 + k]! += nor[v * 3 + k]!
   }
-  outline.setAttribute('normal', new Float32BufferAttribute(hull, 3))
-  // Round the basic head, and never on the face (owner, 2026-12-24): no line round a nose, an eye, a brow, a lip or a tusk.
-  const inked = tri.filter(t => t[3] === 0 && !(face[t[0]] || face[t[1]] || face[t[2]]))
-  outline.setIndex(new Uint32BufferAttribute(new Uint32Array(inked.flatMap(t => [t[0], t[1], t[2]])), 1))
+  unit(hull)
+  for (let v = 0; v < nv; v++) if (twin[v] !== v) for (let k = 0; k < 3; k++) hull[v * 3 + k] = hull[twin[v]! * 3 + k]!
+  outline.setAttribute('normal', new BufferAttribute(hull, 3))
+  outline.setIndex(new BufferAttribute(nv > 65535 ? inked.slice(0, nInk) : new Uint16Array(inked.subarray(0, nInk)), 1))
   outline.boundingSphere = geometry.boundingSphere
 
   return {
-    geometry, outline, tris: order.length, missingBones: [...missing], grips: gripsOf(look ?? PLAIN_LOOK),
+    geometry, outline, tris: n / 3, missingBones: [...missing], grips: gripsOf(look ?? PLAIN_LOOK),
     height: bodyHeight(geometry, bones), ...(opts.pivots ? { pivots: opts.pivots } : {})
   }
 }

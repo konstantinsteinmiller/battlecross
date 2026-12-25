@@ -11,8 +11,8 @@ import { roleColors, type Role } from './roles'
  */
 export interface Recipe { parts: string[]; palette: Partial<Record<Role, string>> }
 
-type Face = 'stern' | 'calm' | 'broad' | 'old' | 'bearded' | 'f' | 'fStern' | 'goblin' | 'demon' | 'skull'
-type Body = 'shirt' | 'vest' | 'tunic' | 'dress' | 'robe' | 'mage' | 'royal' | 'shaman' | 'leather' | 'coat' | 'scout' | 'hunter' | 'plate' | 'guard' | 'dread' | 'warden'
+type Face = 'hero' | 'stern' | 'calm' | 'broad' | 'old' | 'bearded' | 'f' | 'fStern' | 'goblin' | 'demon' | 'skull'
+type Body = 'hero' | 'shirt' | 'vest' | 'tunic' | 'dress' | 'robe' | 'mage' | 'royal' | 'shaman' | 'leather' | 'coat' | 'scout' | 'hunter' | 'plate' | 'guard' | 'dread' | 'warden'
   | 'smith' | 'farmer' | 'tinker' | 'rags' | 'goblin' | 'bare' | 'bone' | 'king'
 
 interface Pick {
@@ -35,8 +35,6 @@ const LEATHER_BROWN = '#74492f'
 const APRON = { trim: '#7b5138' } as const
 
 const PICKS: Readonly<Record<string, Pick>> = {
-  // ── The hero's sister ──
-  'hero-f': { face: 'f', head: 'hair_ponytail', body: 'tunic', cape: 'roll' },
   // ── The townsfolk ──
   villager: { face: 'stern', head: 'hair_neat', body: 'shirt' },
   villagerF: { face: 'f', head: 'hair_bun', body: 'dress' },
@@ -239,10 +237,38 @@ const bodyOf = (l: Look, id: string): Body => {
   }
 }
 
+/** The hero in the gear worn: every slot's kind picks its part, the starter's tunic, boots and gauntlets being the painted sheet's own. */
+const heroPick = (l: Look, girl: boolean): Pick => {
+  const tunic = l.outfit !== 'plate' && l.outfit !== 'robe' && l.outfit !== 'leather'
+  const steel = l.outfit === 'plate'
+  const hair = girl ? 'hair_ponytail' : 'hair_short'
+  const boots = l.boots === 'plate' ? 'boots_plate' : l.boots === 'cloth' ? 'boots_plain' : l.boots === 'leather' ? 'boots_cuffed' : undefined
+  const arms = l.gloves === 'plate' ? 'bracers' : l.gloves === 'cloth' || l.outfit === 'robe' ? '' : l.gloves === 'leather' || !steel ? tunic ? 'gauntlets_hero' : 'gauntlets' : 'bracers'
+  return {
+    ...(l.head === 'greathelm' ? {} : { face: girl ? 'f' : 'hero' }), ...(has(l) ? { head: hair } : l.head === 'circlet' ? { head: `${hair} circlet` } : {}),
+    body: tunic ? 'hero' : steel ? 'plate' : l.outfit === 'robe' ? 'mage' : 'leather', ...(tunic ? { legs: 'legs_hero' } : {}),
+    boots: boots ?? (tunic ? 'boots_hero' : steel ? 'boots_plate' : l.outfit === 'robe' ? 'boots_plain' : 'boots_cuffed'),
+    pads: steel ? 'plate' : '', cape: steel ? 'drape' : 'roll', arms, paint: heroPaint(l, girl)
+  }
+}
+/** The hero's skin, hair and leather are the painted sheet's; what an item colours is the item's (its icon's palette, `rigs/looks.ts`). */
+const heroPaint = (l: Look, girl: boolean): Partial<Record<Role, string>> => {
+  const leather = (own?: string, sheet = '#7d553a'): string => own ? mixed(own, 0.84, 0.93, 0.88) : sheet
+  const plate = l.outfit === 'plate'
+  const steelOf = (hex: string): string => mixed(hex, 0.7, 0.86, 0.72)
+  return {
+    skin: '#e8b28c', blush: '#dc9470', lid: '#cf9670', skinLo: '#cf9670', mouth: girl ? '#a34a4c' : '#7c4433', ...(girl ? {} : { hair: '#774729', brow: '#5b3722' }),
+    ...(l.gloves || plate || l.outfit === 'robe' ? {} : { fore: '#e0a980' }),
+    boot: l.boots === 'plate' ? steelOf(l.bootTrim ?? l.trim) : l.boots === 'cloth' ? mixed(l.bottom, 0.84, 0.6) : leather(l.bootCol), shin: l.boots === 'cloth' ? mixed(l.bottom, 0.84, 0.72) : leather(l.bootCol, '#8a5e3d'),
+    hand: l.gloves === 'plate' ? '#623f2c' : l.gloves ? leather(l.gloveCol, '#8d5c3d') : l.outfit === 'robe' ? '#e8b28c' : plate ? '#623f2c' : '#8d5c3d',
+    belt: '#70482f', leather: '#8d6140', gold: '#e0ab42', ...(plate ? { armor: steelOf(l.trim), trim: mixed(l.top, 0.8, 0.7) } : {})
+  }
+}
+
 /** The kit's parts and paints for a look (`id`: a lab id, or the look's own). */
 export const recipeOf = (id: string, l: Look): Recipe => {
   const key = id.replace(/^look:/, '')
-  const k = PICKS[key] ?? {}
+  const k = key === 'hero-m' || key === 'hero-f' ? heroPick(l, key === 'hero-f') : PICKS[key] ?? {}
   const goblin = l.ears === 'goblin'
   const face = k.face ?? faceOf(l, key)
   const body = k.body ?? bodyOf(l, key)

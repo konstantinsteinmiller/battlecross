@@ -48,6 +48,18 @@ SIZE = {'arm': 0.90, 'linen': 1.12, 'sash': 1.05, 'belt': 1.01, 'rope': 1.12}   
 EYES = ('eye', 'iris', 'pupil', 'glint', 'lash', 'lid')
 
 OWN = {m for f in ('people.py', 'rogues.py', 'townsfolk.py') for m in re.findall(r'^def (\w+)', open(os.path.join(KIT_ROOT, 'tools', 'sculpt', 'blender', f), encoding='utf8').read(), re.M)}
+CREATURES = set()                                            # everybody made with `creature` (monsters.py)
+class Made:
+    """A low piece laid out corner by corner: `make()` returns its (corners, triangles); only its paint comes from the high one."""
+    def __init__(self, make): self.make = make
+_BUILT = {}                                              # a high poly built in this same run (`fine.py --both`): not sculpted twice
+def _parted(P):
+    out = []
+    for q in P.pieces:
+        a, b = q['at']
+        f = [(tuple(i - a for i in t)) for t in P.faces if a <= t[0] < b]
+        out.append(dict(name=q['name'], p=P.p[a:b], faces=f, role=P.role[a:b], shade=P.shade[a:b], col=P.col[a:b]))
+    return out
 def _high(char):
     """The painted high-poly figure, piece by piece (kept in the temp folder until the sculpt or its paint changes)."""
     h = _hashlib.sha1()
@@ -70,17 +82,14 @@ def _high(char):
         else: h.update(repr(o).encode())
     if FIGURES[char].__name__ != '<lambda>': eat(FIGURES[char].__code__)
     else:                                                # (a creature: whatever its file, a change of it counts)
-        for f in ('beasts.py', 'critters.py'): h.update(open(os.path.join(KIT_ROOT, 'tools', 'sculpt', 'blender', f), 'rb').read())
+        for f in ('monsters.py', *np.atleast_1d(CREATURE_FILE[char])) if char in CREATURE_FILE else ('beasts.py', 'critters.py'): h.update(open(os.path.join(KIT_ROOT, 'tools', 'sculpt', 'blender', f), 'rb').read())
     path = os.path.join(_tempfile.gettempdir(), 'bc-high-%s-%s.pickle' % (char.replace(':', '-'), h.hexdigest()[:12]))
+    if char in _BUILT: _pickle.dump(_BUILT[char], open(path, 'wb')); return _BUILT[char]
     if os.path.exists(path): return _pickle.load(open(path, 'rb'))
     P, counts = sculpt(char)
     occ = [Part('x', 0, P.ref)]; occ[0].merge(P)
     paint(P, occ, crease=0.85, **PAINT.get(char, PAINT['hero-m']))
-    out = []
-    for q in P.pieces:
-        a, b = q['at']
-        f = [(tuple(i - a for i in t)) for t in P.faces if a <= t[0] < b]
-        out.append(dict(name=q['name'], p=P.p[a:b], faces=f, role=P.role[a:b], shade=P.shade[a:b], col=P.col[a:b]))
+    out = _parted(P)
     _pickle.dump(out, open(path, 'wb'))
     return out
 
@@ -419,18 +428,19 @@ def low(char, only=None):
         spec = LOW[char].get(n)
         if not spec or spec == 'inlay' or (only and n not in only and n != 'head'): continue
         tube = isinstance(spec, Tube)
-        tris, crease = (0, 12.0) if isinstance(spec, Links) else (0, 40.0) if tube else spec if isinstance(spec, tuple) else (spec, 30.0)
+        tris, crease = (0, 12.0) if isinstance(spec, Links) else (0, 40.0) if tube or isinstance(spec, Made) else spec if isinstance(spec, tuple) else (spec, 30.0)
         P, T = _welded(hi['p'], hi['faces'])
         if q['mirror']:                                  # thinned once, then mirrored, as it was made
             half = len(hi['p']) // 2
             P, T = _welded(hi['p'][:half], [f for f in hi['faces'] if f[0] < half])
-        if tube: V3, A = _tube(P, T, spec)
+        if isinstance(spec, Made): V3, A = spec.make()
+        elif tube: V3, A = _tube(P, T, spec)
         elif isinstance(spec, Links): V3, A = _studs(spec.at())
         elif n in ('buckle', 'strapBuckle') and _hollow(P, T): V3, A = _frame(P, T, n == 'buckle')
         elif n in HALVED: V3, A = _thinned(*_whole(*_half(P, T)), tris, KEEP.get(n), even=True)
         else: V3, A = _thinned(P, T, tris, KEEP.get(n))
         if n == 'head': face.append(_BVH.FromPolygons([Vector(p) for p in V3], A.tolist()))
-        if n in SIZE:
+        if n in SIZE and char not in CREATURES:                # (people's proportions: a creature's arm is as thick as it is)
             mid = (V3.min(0) + V3.max(0)) / 2; mid[1] = 0
             V3 = (V3 - mid) * (SIZE[n], 1, SIZE[n]) + mid
             # An arm inside a long sleeve shows at the wrist alone: above that it is only there to carry the hand.

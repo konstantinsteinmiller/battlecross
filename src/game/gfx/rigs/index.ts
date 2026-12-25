@@ -65,6 +65,8 @@ export interface RigView {
   color: string
   /** A mount's rider (#74), seated in its `saddle` bone until it leaps off (`anim.ts` poses it). */
   rider?: Rig
+  /** A centaur's upper half (#300): a humanoid view on the horse's `waist`, whose stance, bow and face `anim.ts` drives with the horse. */
+  man?: RigView
   /** The pickaxe while the hero mines (#99, `anim.ts`). */
   pick?: Object3D | null
 
@@ -179,9 +181,18 @@ const VOID_LORD: Look = {
   held: 'staff', off: 'orb', eyeGlow: '#f0c8ff', cape: '#4a1c8a', bulk: 1.3, pauldrons: true, glow: '#e0a8ff', ears: 'none'
 }
 
-interface Spec { key: string; family: Family; build: () => Rig; float: number; held: Held; ghost: boolean; off?: OffHand; robe?: boolean; brim?: boolean }
+/** Who a rig is for: its character in the lab's catalogue (`labCatalogue.ts`), the template's key, and its look if it is a humanoid. */
+export interface RigWho { id: string; key: string; look: Look | null }
+/** What puts another body on the drawn rigs (the sculpted cast, `sculpt/live.ts`); null: the drawn cast as built. */
+export interface RigDresser { prewarm(template: Rig, who: RigWho): void; dress(clone: Rig, who: RigWho): void }
+let dresser: RigDresser | null = null
+/** Set by a level before it builds its rigs, so nobody changes while it is on screen. */
+export const setRigDresser = (d: RigDresser | null): void => { dresser = d }
 
-const humanoid = (look: Look): Spec => ({
+interface Spec { look?: Look; id?: string; key: string; family: Family; build: () => Rig; float: number; held: Held; ghost: boolean; off?: OffHand; robe?: boolean; brim?: boolean }
+
+const humanoid = (look: Look, id?: string): Spec => ({
+  look, id,
   key: 'h:' + lookKey(look), family: 'humanoid', build: () => buildHumanoid(look), float: 0, held: look.held, ghost: !!look.ghost,
   off: look.off, robe: look.outfit === 'robe', brim: look.head === 'wizard'
 })
@@ -239,7 +250,7 @@ const specFor = (rig: string, look: string, foe = false): Spec => {
     }
     default: {
       const l = LOOKS[look] ?? LOOKS.bandit!
-      return humanoid(foe ? { ...l, fierce: true } : l)
+      return humanoid(foe ? { ...l, fierce: true } : l, `look:${LOOKS[look] ? look : 'bandit'}`)
     }
   }
 }
@@ -252,16 +263,28 @@ const specFor = (rig: string, look: string, foe = false): Spec => {
 export const disposeRigView = (v: RigView): void => {
   v.rig.material.dispose()
   v.rider?.material.dispose()
+  v.man?.rig.material.dispose()
   for (const root of [v.rig.root, v.rider?.root]) root?.traverse((o) => { (o as Object3D & { skeleton?: Skeleton }).skeleton?.dispose() })
 }
 
-/** The rig for a unit. `heroLook` is the hero's gear-derived look. */
-export const makeRigView = (u: Unit, heroLook?: Look): RigView => {
+const whoOf = (s: Spec, kind: string): RigWho => ({ id: s.id ?? `${ENEMY_BY_ID[kind] ? 'enemy' : 'minion'}:${kind}`, key: s.key, look: s.look ?? null })
+
+/** How large a centaur's man is beside his horse, and how high his waist is above his feet, which nobody sees. */
+const MAN = { scale: 0.94, waist: 0.374 }
+
+/**
+ * The rig for a unit. `heroLook` is the hero's gear-derived look; `by`: who dresses it, if not the level's own (`setRigDresser`);
+ * `man`: the look of a centaur's upper half (a view of its own on the horse's, `RigView.man`).
+ */
+export const makeRigView = (u: Unit, heroLook?: Look, by: RigDresser | null = dresser, man?: string): RigView => {
   let spec: Spec
   let scale = 1
   let color = '#ffffff'
-  if (u.rank === 'hero' && heroLook) {
-    spec = humanoid(heroLook)
+  if (man) {
+    spec = humanoid({ ...LOOKS[man]!, fierce: true }, `look:${man}`)
+    color = ENEMY_BY_ID[u.kind]?.color ?? color
+  } else if (u.rank === 'hero' && heroLook) {
+    spec = humanoid(heroLook, heroLook.fem ? 'hero-f' : 'hero-m')
     // His weapon's own light (its tier's colour) is what his swings are drawn in.
     color = heroLook.glow ?? '#7ff4ff'
   } else if (u.kind === 'traderWagon') {
@@ -279,7 +302,7 @@ export const makeRigView = (u: Unit, heroLook?: Look): RigView => {
     color = e ? e.color : m!.color
   } else if (u.rank === 'npc') {
     const look = LOOKS[u.kind] ?? LOOKS.peddler!
-    spec = humanoid(look)
+    spec = humanoid(look, `look:${LOOKS[u.kind] ? u.kind : 'peddler'}`)
     // A digger of the chain gang (#205) is a small one, chained or running.
     scale = NPC_SCALE[u.kind] ?? MINIONS[u.kind]?.scale ?? 1
     // A hero of another league (the intro's, the cameo's gunslinger) shoots and swings in their own light.
@@ -308,12 +331,13 @@ export const makeRigView = (u: Unit, heroLook?: Look): RigView => {
     } else if (e && u.variant === 'skull' && LOOKS.banditArcherSkull) {
       // The second archer over the first level's bridge: a skull mask over fair hair, so the pair are not twins.
       spec = specFor('humanoid', 'banditArcherSkull', true); scale = e.scale; color = e.color
-    } else if (e) { spec = specFor(e.rig, e.look ?? e.id, true); scale = e.scale; color = e.color } else if (m) { spec = specFor(m.rig, m.look, u.team !== 0); scale = m.scale; color = m.color } else spec = humanoid(LOOKS.bandit!)
+    } else if (e) { spec = specFor(e.rig, e.look ?? e.id, true); scale = e.scale; color = e.color } else if (m) { spec = specFor(m.rig, m.look, u.team !== 0); scale = m.scale; color = m.color } else spec = humanoid(LOOKS.bandit!, 'look:bandit')
   }
   const rig = cloneRig(template(spec.key, spec.build))
+  by?.dress(rig, whoOf(spec, u.kind))
   rig.root.scale.setScalar(scale)
   // A robbed caravan's guard (#255): the spear in his back, the knife in his belly.
-  if (u.wounded) stickWound(rig, u.variant)
+  if (u.wounded && !man) stickWound(rig, u.variant)
   // A boss (and, less, an elite) is lit round its edge in its own colour: it reads as the one that matters.
   if (u.rank === 'boss') setCelRim(rig.material, color, 0.55)
   else if (spec.ghost && u.team === 0 && ENEMY_BY_ID[u.kind]) setCelRim(rig.material, SPIRIT_COLOR, 0.45)
@@ -343,13 +367,26 @@ export const makeRigView = (u: Unit, heroLook?: Look): RigView => {
   const saddle = rig.bones.saddle
   if (riderLook && saddle) {
     const look: Look = { ...(LOOKS[riderLook] ?? LOOKS.goblin!), fierce: true }
-    rider = cloneRig(template('rider:' + lookKey(look), () => buildHumanoid(look)))
+    const key = 'rider:' + lookKey(look)
+    rider = cloneRig(template(key, () => buildHumanoid(look)))
+    by?.dress(rider, { id: `look:${LOOKS[riderLook] ? riderLook : 'goblin'}`, key, look })
     rider.root.scale.setScalar(0.6)
     saddle.add(rider.root)
+  }
+  // A centaur's man (#300): out of the horse's shoulders, his own legs gone; he stands, aims and shoots as any archer does.
+  let half: RigView | undefined
+  if (riderLook && rig.bones.waist && !man) {
+    half = makeRigView(u, undefined, by, riderLook)
+    const root = half.rig.root
+    root.scale.setScalar(MAN.scale)
+    root.position.y = -MAN.waist * MAN.scale
+    for (const l of ['legL', 'legR']) half.rig.bones[l]?.scale.setScalar(0.001)
+    rig.bones.waist.add(root)
   }
   return {
     rig,
     rider,
+    man: half,
     family: spec.family,
     scale,
     float: spec.float,
@@ -451,16 +488,24 @@ export const prewarmKinds = (kinds: Iterable<string>): Array<() => void> => {
   for (const kind of kinds) {
     const e = ENEMY_BY_ID[kind]
     const m = MINIONS[kind]
-    const spec = e ? specFor(e.rig, e.look ?? e.id, true) : m ? specFor(m.rig, m.look, true) : LOOKS[kind] ? humanoid(LOOKS[kind]!) : null
+    const spec = e ? specFor(e.rig, e.look ?? e.id, true) : m ? specFor(m.rig, m.look, true) : LOOKS[kind] ? humanoid(LOOKS[kind]!, `look:${kind}`) : null
     if (!spec || seen.has(spec.key)) continue
     seen.add(spec.key)
     jobs.push(() => { template(spec.key, spec.build) })
+    if (dresser) jobs.push(() => dresser?.prewarm(template(spec.key, spec.build), whoOf(spec, kind)))
+    if (e?.rider && LOOKS[e.rider]) {
+      // (A mount's rider, a centaur's man.)
+      const id = `look:${e.rider}`, r = humanoid({ ...LOOKS[e.rider]!, fierce: true }, id)
+      jobs.push(() => { template(r.key, r.build) })
+      if (dresser) jobs.push(() => dresser?.prewarm(template(r.key, r.build), whoOf(r, id)))
+    }
   }
   return jobs
 }
 
 export const prewarmLook = (look: Look): void => {
-  const s = humanoid(look)
+  const s = humanoid(look, look.fem ? 'hero-f' : 'hero-m')
+  dresser?.prewarm(template(s.key, s.build), whoOf(s, 'hero'))
   template(s.key, s.build)
 }
 

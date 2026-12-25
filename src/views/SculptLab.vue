@@ -74,8 +74,9 @@ import { ENEMY_BY_ID } from '@/game/data/enemies'
 import { checkSculpt, type Check } from '@/game/gfx/sculpt/verify'
 import { sculptLook } from '@/game/gfx/sculpt/reference'
 import { lookModel, LOW_OVER_DRAWN } from '@/game/gfx/sculpt/todo'
-import { FINE_BUDGET, FINE_PALETTE, FINE_PIVOTS, loadFine, LOW_BUDGET, lowFile, sheetOf } from '@/game/gfx/sculpt/fine'
-import { kitGeo, kitOptions, KIT_HIGH_TRIS, loadKit, type KitParts } from '@/game/gfx/sculpt/kit'
+import { FINE_BUDGET, FINE_PALETTE, FINE_PIVOTS, LOW_BUDGET, sheetOf } from '@/game/gfx/sculpt/fine'
+import { loadFine, loadKit, lowFile } from '@/game/gfx/sculpt/glb'
+import { kitGeo, kitOptions, KIT_HIGH_TRIS, type KitParts } from '@/game/gfx/sculpt/kit'
 import { recipeOf } from '@/game/gfx/sculpt/recipes'
 import type { SculptLine } from '@/game/gfx/sculpt/assemble'
 import type { SculptGeo } from '@/game/gfx/sculpt/partGeo'
@@ -153,7 +154,7 @@ const motionBusy = ref(false)
 
 const boneNamesOf = (c: LabChar): string[] => {
   const l = sculptLook(c.id)
-  const v = l ? makeRigView(labUnit(c), l) : makeRigView(labUnit(c))
+  const v = makeRigView(labUnit(c), l ?? undefined, null)
   const names = v.rig.mesh.skeleton.bones.map(b => b.name)
   drawnTris.value = v.rig.tris
   disposeRigView(v)
@@ -168,7 +169,7 @@ const recheck = (motion: boolean): void => {
   const bones = boneNamesOf(c)
   if (!id) {
     const kid = kitId(c)
-    const v = makeRigView(labUnit(c), l!)
+    const v = makeRigView(labUnit(c), l!, null)
     const row = (title: string, k: KitParts, budget: number): { title: string; list: Check[] } => {
       const r = kitGeo(kid, l!, k, v.rig)
       return { title, list: [{ id: 'parts', ok: !r.missing.length, note: r.missing.length ? `the kit has no ${r.missing.join(', ')}` : 'every part is in the kit' }, ...checkSculpt(c, l, r.geo, bones, budget, kitOptions(kid, l!), motion)] }
@@ -200,7 +201,7 @@ const rebuild = (): void => {
   const id = fineId(current.value)
   const l = sculptLook(current.value.id)
   const whole = !!id || !l || !kit.value.high.size
-  const r = lab.show(current.value, l, whole ? low.value.get(id) : kit.value.low, whole ? fine.value.get(id) : kit.value.high)
+  const r = lab.show(current.value, l, whole ? low.value.get(id) : kit.value.low, whole ? fine.value.get(id) : kit.value.high, kit.value)
   lab.close(near.value)
   anims.value = r.anims
   fineTris.value = r.high?.tris ?? 0

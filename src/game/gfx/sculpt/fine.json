@@ -508,6 +508,513 @@
       "metal": "#d9c8b4",
       "gold": "#e22c26",
       "blush": "#dd9196"
+    },
+    "minion:strayDog": {
+      "top": "#cf9150",
+      "bottom": "#9a5f33",
+      "trim": "#f1e4cf",
+      "leather": "#2c2222",
+      "ribbon": "#a8332c",
+      "gold": "#d9a63c",
+      "iris": "#3a2114",
+      "metal": "#4a3a34",
+      "blush": "#c98a6a"
+    },
+    "enemy:hellhound": {
+      "top": "#5f2f26",
+      "bottom": "#472420",
+      "trim": "#7a4030",
+      "leather": "#241616",
+      "metal": "#8b8078",
+      "gold": "#ffc23a",
+      "blush": "#8a3b2a",
+      "glow": "#ff7a1c",
+      "eyeGlow": "#ffd04a",
+      "dark": "#3a3638"
+    },
+    "enemy:frostHellhound": {
+      "top": "#3f5f8c",
+      "bottom": "#2f4668",
+      "trim": "#6f93bd",
+      "leather": "#1c2433",
+      "metal": "#a9bccd",
+      "gold": "#bff4ff",
+      "blush": "#5a7ba6",
+      "glow": "#4fc3ff",
+      "eyeGlow": "#d3f8ff",
+      "dark": "#33404f"
+    },
+    "enemy:frostHowler": {
+      "top": "#c3d9ef",
+      "bottom": "#a3bfdf",
+      "trim": "#eef6fd",
+      "leather": "#27303f",
+      "metal": "#a5d3f2",
+      "gold": "#8fe0f5",
+      "blush": "#8fa9c9"
+    },
+    "enemy:voidStalker": {
+      "top": "#4a3585",
+      "bottom": "#392868",
+      "trim": "#5e479c",
+      "leather": "#1c1430",
+      "metal": "#a58ad0",
+      "gold": "#e58cff",
+      "blush": "#8a4fb8",
+      "glow": "#9a5ae0",
+      "eyeGlow": "#c79aff"
+    },
+    "minion:turret": {
+      "top": "#3f77a6",
+      "trim": "#a8803e",
+      "metal": "#7e8896",
+      "leather": "#6b4430",
+      "glow": "#4fe0b8",
+      "gold": "#c99a48",
+      "dark": "#23262e",
+      "ribbon": "#c23a2a"
+    },
+    "minion:rocketTurret": {
+      "top": "#d4742a",
+      "trim": "#a8803e",
+      "metal": "#8d97a6",
+      "leather": "#6b3f2c",
+      "glow": "#ffb52e",
+      "gold": "#b98a42",
+      "dark": "#2a2a32",
+      "ribbon": "#c8352c"
+    },
+    "enemy:chimera": {
+      "top": "#d28a36",
+      "bottom": "#a8431f",
+      "ribbon": "#d9602a",
+      "trim": "#ecd9b4",
+      "leather": "#3a241c",
+      "metal": "#54463c",
+      "gold": "#f2c22c",
+      "skin": "#e6dfd2",
+      "blush": "#c79a8c",
+      "wood": "#8a7b66",
+      "cape": "#4f9e3c"
+    },
+    "enemy:naga": {
+      "leather": "#6b4632",
+      "gold": "#d9a23e",
+      "metal": "#9fb4b6",
+      "wood": "#7a5232",
+      "top": "#2f7f86",
+      "bottom": "#246068",
+      "trim": "#e6dfc4",
+      "cape": "#79b7b4",
+      "glow": "#3fb4d8"
+    },
+    "enemy:nagaOracle": {
+      "leather": "#6b4632",
+      "gold": "#d9a23e",
+      "metal": "#c9ced6",
+      "wood": "#7a5232",
+      "top": "#2fa9ac",
+      "bottom": "#25888f",
+      "trim": "#e6e0d0",
+      "cape": "#7a4bb0",
+      "ribbon": "#7d4fb4",
+      "glow": "#8fe6ff",
+      "eyeGlow": "#bdf2ff"
+    },
+    "enemy:seaDemon": {
+      "leather": "#a58a5a",
+      "gold": "#c9b698",
+      "metal": "#c9ced6",
+      "wood": "#7a5232",
+      "top": "#2f4a52",
+      "bottom": "#243a42",
+      "trim": "#6d7276",
+      "cape": "#8a2c36",
+      "ribbon": "#c8342e",
+      "wing": "#4f7a3a",
+      "eyeGlow": "#ff4a3a"
+    },
+    "enemy:hydraSpawn": {
+      "leather": "#6b4632",
+      "gold": "#f2c22c",
+      "metal": "#c9ced6",
+      "wood": "#7a5232",
+      "top": "#5f8a3c",
+      "bottom": "#476c2f",
+      "trim": "#b9c48c",
+      "cape": "#8a3030"
+    },
+    "enemy:leviathan": {
+      "leather": "#6b4632",
+      "gold": "#d9a23e",
+      "metal": "#c9ced6",
+      "wood": "#7a5232",
+      "top": "#2f5a92",
+      "bottom": "#25487a",
+      "trim": "#a6d3de",
+      "cape": "#cf4a44",
+      "glow": "#7fe6ff",
+      "eyeGlow": "#8ff0ff"
+    },
+    "enemy:tideSerpent": {
+      "leather": "#6b4632",
+      "gold": "#d9a23e",
+      "metal": "#c9ced6",
+      "wood": "#7a5232",
+      "top": "#2f86c0",
+      "bottom": "#256c9e",
+      "trim": "#d8ecdf",
+      "cape": "#5fd0cf",
+      "ribbon": "#e6c0a4",
+      "glow": "#3fd69a",
+      "eyeGlow": "#a6fff0"
+    },
+    "enemy:chimeraTail": {
+      "leather": "#6b4632",
+      "gold": "#f2c22c",
+      "metal": "#c9ced6",
+      "wood": "#7a5232",
+      "top": "#4f9e3c",
+      "bottom": "#3d7e30",
+      "trim": "#c9d08c",
+      "cape": "#a8431f"
+    },
+    "enemy:ironGolem": {
+      "top": "#64789a",
+      "bottom": "#4c5d7a",
+      "metal": "#4c5d7a",
+      "leather": "#6b4632",
+      "glow": "#ffb02e",
+      "eyeGlow": "#ffc24a",
+      "dark": "#2c3340"
+    },
+    "enemy:ironColossus": {
+      "top": "#8ba6b8",
+      "bottom": "#6c8798",
+      "metal": "#4b5462",
+      "leather": "#6b4632",
+      "glow": "#5fe0f5",
+      "eyeGlow": "#7fecff",
+      "dark": "#2c333d"
+    },
+    "enemy:gargoyle": {
+      "top": "#5f5a70",
+      "bottom": "#4c485c",
+      "metal": "#8f8a9a",
+      "leather": "#6b4632",
+      "glow": "#b45cf0",
+      "eyeGlow": "#d38cff",
+      "gold": "#d8c49a",
+      "dark": "#2a2834"
+    },
+    "enemy:cinderGolem": {
+      "top": "#4a3a38",
+      "bottom": "#3a2c2b",
+      "metal": "#3a2c2b",
+      "leather": "#6b4632",
+      "glow": "#ff7a1c",
+      "eyeGlow": "#ffb23c",
+      "dark": "#221a1a"
+    },
+    "enemy:cyclops": {
+      "skin": "#c98a62",
+      "top": "#c98a62",
+      "bottom": "#a56d4a",
+      "hair": "#8a5e3c",
+      "leather": "#5e3a28",
+      "metal": "#8f96a2",
+      "wood": "#6e4a32",
+      "gold": "#e2d2ac",
+      "dark": "#2a211c"
+    },
+    "enemy:spider": {
+      "leather": "#5a3a2c",
+      "metal": "#e8dcc4",
+      "top": "#5d3aa6",
+      "bottom": "#452a80",
+      "trim": "#8f66d6",
+      "eyeGlow": "#ff3f7a"
+    },
+    "enemy:broodling": {
+      "leather": "#5a3a2c",
+      "metal": "#e8dcc4",
+      "top": "#6a4a9c",
+      "bottom": "#4c3476",
+      "trim": "#9a78cc",
+      "eyeGlow": "#ff8a3a"
+    },
+    "enemy:broodSpider": {
+      "leather": "#5a3a2c",
+      "metal": "#e8dcc4",
+      "top": "#4e3570",
+      "bottom": "#392652",
+      "ribbon": "#d42c66",
+      "eyeGlow": "#ffc53a",
+      "gold": "#e2d6c4",
+      "trim": "#a03a7a"
+    },
+    "enemy:broodMother": {
+      "leather": "#5a3a2c",
+      "metal": "#e8dcc4",
+      "top": "#50305e",
+      "bottom": "#3a2348",
+      "ribbon": "#d42c66",
+      "eyeGlow": "#ffc53a",
+      "gold": "#e2d6c4"
+    },
+    "enemy:treant": {
+      "wood": "#94602f",
+      "dark": "#2e1a10",
+      "hair": "#5cb83a",
+      "eyeGlow": "#fff0a8"
+    },
+    "enemy:groveShaman": {
+      "wood": "#7f6a48",
+      "dark": "#2a2016",
+      "hair": "#3fae8a",
+      "glow": "#4fe0a0",
+      "eyeGlow": "#b4ffd8"
+    },
+    "enemy:corruptedTreant": {
+      "wood": "#6a4a4c",
+      "dark": "#1e1218",
+      "hair": "#84479c",
+      "glow": "#a63cf5",
+      "eyeGlow": "#d070ff"
+    },
+    "enemy:elderTreant": {
+      "wood": "#7c5c3c",
+      "dark": "#2a1c12",
+      "hair": "#55852f",
+      "headTrim": "#d9a02c",
+      "beard": "#6e9038",
+      "gold": "#c9a071",
+      "eyeGlow": "#ffe98a"
+    },
+    "enemy:thornfather": {
+      "wood": "#4a413c",
+      "dark": "#17110f",
+      "hair": "#8f2c42",
+      "ribbon": "#d02c28",
+      "leather": "#6b4c38",
+      "eyeGlow": "#ff3a24"
+    },
+    "enemy:fireElemental": {
+      "top": "#ff8a24",
+      "bottom": "#d8381c",
+      "dark": "#4a2c26",
+      "leather": "#5e382a",
+      "glow": "#ffd84a",
+      "gold": "#ff8a24",
+      "eyeGlow": "#ffe26a"
+    },
+    "enemy:voidling": {
+      "top": "#7a42c4",
+      "bottom": "#5a2ca0",
+      "dark": "#3a3050",
+      "ribbon": "#a878e6",
+      "glow": "#c79cff",
+      "eyeGlow": "#f0dcff"
+    },
+    "minion:homunculus": {
+      "top": "#e02a1c",
+      "trim": "#ef7a70",
+      "gold": "#b98440",
+      "leather": "#d9a860",
+      "wood": "#c79a62",
+      "dark": "#5e3c34",
+      "glow": "#f0402a",
+      "eyeGlow": "#ffe68a",
+      "ribbon": "#ffa62c"
+    },
+    "enemy:emberLord": {
+      "top": "#f58a26",
+      "bottom": "#e0581e",
+      "dark": "#474040",
+      "metal": "#3c3636",
+      "glow": "#ff9a28",
+      "gold": "#ffbe3c",
+      "eyeGlow": "#ffe26a"
+    },
+    "enemy:voidLord": {
+      "skin": "#4a3f66",
+      "top": "#3a3558",
+      "trim": "#5b3a7c",
+      "cape": "#6c4490",
+      "ribbon": "#8e4fc4",
+      "leather": "#6b4a3a",
+      "gold": "#b08a58",
+      "dark": "#2f2b42",
+      "glow": "#c65cff",
+      "eyeGlow": "#f2dcff",
+      "armor": "#5a4c94"
+    },
+    "enemy:voidDragon": {
+      "top": "#4a3688",
+      "bottom": "#3a2a6e",
+      "trim": "#6a567c",
+      "metal": "#b9ab9e",
+      "wing": "#5e4470",
+      "cape": "#3a2a6e",
+      "glow": "#c06cff",
+      "eyeGlow": "#d78cff",
+      "gold": "#f2c22c"
+    },
+    "enemy:hydra": {
+      "top": "#3f8a3a",
+      "bottom": "#33722f",
+      "trim": "#b9bf94",
+      "metal": "#a8987c",
+      "cape": "#8a2a32",
+      "glow": "#b4f03c",
+      "gold": "#f2d02c"
+    },
+    "enemy:wyvern": {
+      "top": "#d8582a",
+      "bottom": "#bd4720",
+      "trim": "#eec9a0",
+      "metal": "#eee6da",
+      "wing": "#a83e22",
+      "cape": "#a83a1c",
+      "gold": "#f7b52c"
+    },
+    "enemy:sphinx": {
+      "top": "#d3a552",
+      "bottom": "#b98a3e",
+      "trim": "#ecd8a6",
+      "metal": "#cfc4b0",
+      "skin": "#d3a058",
+      "blush": "#c98f4c",
+      "gold": "#e0ab3a",
+      "ribbon": "#3463a8",
+      "glow": "#3f7fd8",
+      "dark": "#4a3a30",
+      "lid": "#a87a3c",
+      "brow": "#6a4a28",
+      "mouth": "#a8743c"
+    },
+    "enemy:sphinxAcolyte": {
+      "top": "#b98f5a",
+      "bottom": "#9c7646",
+      "trim": "#dcc49a",
+      "metal": "#cfc4b0",
+      "skin": "#d3a058",
+      "blush": "#c98f4c",
+      "gold": "#e0ab3a",
+      "ribbon": "#7a4a9c",
+      "glow": "#a45fd8",
+      "dark": "#4a3a30",
+      "lid": "#a87a3c",
+      "brow": "#6a4a28",
+      "mouth": "#a8743c"
+    },
+    "enemy:tusker": {
+      "top": "#7d4c36",
+      "bottom": "#5e3626",
+      "blush": "#d98a80",
+      "gold": "#e0a634",
+      "metal": "#8b8f98",
+      "ribbon": "#a8281e",
+      "leather": "#6e4224",
+      "dark": "#2e2320",
+      "trim": "#efe2c2"
+    },
+    "enemy:boreMole": {
+      "top": "#66626a",
+      "bottom": "#7e8490",
+      "trim": "#8a7c80",
+      "blush": "#8f7a80",
+      "metal": "#9aa6b8",
+      "leather": "#6a4530",
+      "gold": "#ff9a2c",
+      "dark": "#2a2830"
+    },
+    "enemy:centaurWarchief": {
+      "top": "#8a4d2b",
+      "bottom": "#6c3f24",
+      "trim": "#8a7050",
+      "hair": "#3a2c26",
+      "dark": "#3a332e"
+    },
+    "enemy:tuskerCameo": {
+      "top": "#7d4c36",
+      "bottom": "#5e3626",
+      "blush": "#d98a80",
+      "gold": "#e0a634",
+      "metal": "#8b8f98",
+      "ribbon": "#a8281e",
+      "leather": "#6e4224",
+      "dark": "#2e2320",
+      "trim": "#efe2c2"
+    },
+    "minion:dragonAlly": {
+      "top": "#7a62cc",
+      "bottom": "#6450b0",
+      "trim": "#c4b4e4",
+      "metal": "#efe6f6",
+      "wing": "#8a70c8",
+      "cape": "#5a46a0",
+      "glow": "#e0a8ff",
+      "eyeGlow": "#f0d0ff",
+      "gold": "#f2c22c"
+    },
+    "enemy:elderDragon": {
+      "top": "#8c3020",
+      "bottom": "#6c2418",
+      "trim": "#c08a5a",
+      "metal": "#e4d6bc",
+      "wing": "#a8482a",
+      "cape": "#5a1c12",
+      "glow": "#ffb03a",
+      "eyeGlow": "#ffd86a",
+      "gold": "#f2c22c"
+    },
+    "enemy:voidDrake": {
+      "top": "#2f7476",
+      "bottom": "#245a60",
+      "trim": "#86b8a8",
+      "metal": "#d4e4dc",
+      "wing": "#3a8a88",
+      "cape": "#1c464c",
+      "glow": "#5ff0e0",
+      "eyeGlow": "#b0fff4",
+      "gold": "#f2c22c"
+    },
+    "enemy:wyvernMatriarch": {
+      "top": "#8a3a6a",
+      "bottom": "#6e2c56",
+      "trim": "#e4b8d0",
+      "metal": "#eee6da",
+      "wing": "#6a2456",
+      "cape": "#5a1a4a",
+      "gold": "#ff8ad8"
+    },
+    "minion:packHawk": {
+      "top": "#a87a44",
+      "bottom": "#8a6236",
+      "trim": "#ecd8b0",
+      "metal": "#eee6da",
+      "wing": "#7a5a34",
+      "cape": "#6a4c2c",
+      "gold": "#ffd45a"
+    },
+    "enemy:harpy": {
+      "top": "#74488a",
+      "bottom": "#5c386e",
+      "trim": "#d8c0d4",
+      "metal": "#eee6da",
+      "wing": "#54305f",
+      "cape": "#4a2a5a",
+      "gold": "#ffe07a"
+    },
+    "enemy:drakeHatchling": {
+      "top": "#c9782a",
+      "bottom": "#a86222",
+      "trim": "#f4d49c",
+      "metal": "#eee6da",
+      "wing": "#9a4620",
+      "cape": "#8a3a1a",
+      "gold": "#ff5a2a"
     }
   },
   "pivots": {

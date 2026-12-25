@@ -63,7 +63,8 @@ import { clearGround, groundAt, setGround } from '../gfx/ground'
 import type { HeightField } from '../sim/ground'
 import { blowOf, trackUnit } from '../gfx/combatFx'
 import { animate, squash, struck } from '../gfx/rigs/anim'
-import { disposeRigView, makeRigView, prewarmKinds, prewarmLook, type RigView } from '../gfx/rigs'
+import { hdModels } from '../gfx/sculpt/flag'
+import { disposeRigView, makeRigView, prewarmKinds, prewarmLook, setRigDresser, type RigView } from '../gfx/rigs'
 import { townLoop } from '../gfx/rigs/townClips'
 import { heroLook } from '../gfx/rigs/looks'
 import { WallRocks, buildChest, buildTerrain, setZoneFog, type Terrain } from '../gfx/terrain'
@@ -304,6 +305,8 @@ export interface ZoneCallbacks {
 /** An enemy's name key: a returning boss of an invaded zone is its Reborn self (§5.8). */
 const foeKey = (invaded: boolean, kind: string): string => (invaded && REBORN.has(kind) ? 'invasion.reborn.' + kind : 'enemy.' + kind)
 
+/** How long a load waits for the sculpted cast's file once everything before it is built (ms). */
+const CAST_WAIT_MS = 5000
 const HIT_STOP_SCALE = 0.01
 const HIT_STOP_LIGHT = 0.04
 const HIT_STOP_HEAVY = 0.08
@@ -884,6 +887,9 @@ export class ZoneMode implements GameMode {
     setup.carve?.(plan)
     const m = new ZoneMode(setup, plan, input, cb)
     const sim = m.sim
+    // The sculpted cast (#300; `VITE_APP_HD_MODELS`): its file is fetched while the ground is built.
+    const sculpted = hdModels()
+      ? import('../gfx/sculpt/live').then(async (l) => { const c = await l.loadCast(); return c && l.makeDresser(c) }).catch(() => null) : null
     if (setup.arenaMod) sim.arenaMod = setup.arenaMod
     // Enemy blows take their minimum share of the hero's health (#233).
     sim.damageFloors = true
@@ -1080,6 +1086,9 @@ export class ZoneMode implements GameMode {
     if (setup.kind === 'zone' && setup.undercroft) { kinds.add('boreMole'); kinds.add('cragMole') }
     if (setup.siege) for (const id of [...siegeKinds(setup.siege.tier), 'guard']) kinds.add(id)
     else if (setup.kind === 'arena') for (const id of arenaKinds(setup.level)) kinds.add(id)
+    // The sculpted cast, if its file came while the ground was built (or comes soon): or everybody stays drawn for the visit.
+    setRigDresser(sculpted && await Promise.race([sculpted, new Promise<null>((r) => { setTimeout(() => r(null), CAST_WAIT_MS) })]))
+    performance.mark('zone:cast-ready')
     const jobs = prewarmKinds(kinds)
     performance.mark('zone:rigs-start')
     // The hero is a job of its own too (his rig is the richest: ~0.1 s at 4× CPU).

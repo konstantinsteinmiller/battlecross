@@ -25,6 +25,8 @@ describe('the kit dresses every humanoid', () => {
   it('has no part nobody wears, and the same parts in both files', () => {
     // (Whoever is sculpted whole has a recipe too: the kit can dress everybody.)
     const worn = new Set(labCharacters().flatMap((c) => { const l = sculptLook(c.id); return l ? recipeOf(c.kind === 'hero' ? c.id : lookModel(c), l).parts : [] }))
+    // (And what only the hero carries, once he has found it.)
+    for (const p of recipeOf('hero-m', { ...sculptLook('hero-m')!, held: 'cannon' }).parts) worn.add(p)
     expect([...kit.high.keys()].filter(p => !worn.has(p))).toEqual([])
     expect([...kit.low.keys()].sort()).toEqual([...kit.high.keys()].sort())
   })

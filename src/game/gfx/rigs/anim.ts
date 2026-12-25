@@ -499,9 +499,11 @@ const humanoid = (v: RigView, u: Unit, time: number, dt: number, speed: number):
   if (v.held === 'bow') drawBow(v, bowS)
   // A staff at rest stands on the ground beside him; a cast or a swing takes it up, and it comes back after.
   if (v.held === 'staff') {
-    const calm = (s < 0 || v.clip?.planted) && !u.seated && !u.wounded && O[kR]! < 1 ? 1 - dazed : 0
+    // (Knees up on the ground, by a fire, the arms are round them: there it stays in the hand.)
+    const seat = !!v.loop && O[lRx]! < -1.3 && O[kR]! > 1.2 && O[kR]! < 1.7
+    const calm = (s < 0 || v.clip?.planted) && !u.seated && !u.wounded && (seat || O[kR]! < 1) ? 1 - dazed : 0
     v.staffK += (calm - v.staffK) * Math.min(1, dt * (calm < v.staffK ? 18 : 9))
-    if (v.staffK > 0.002) holdStaff(v, inOut(clamp01(v.staffK)))
+    if (v.staffK > 0.002) holdStaff(v, inOut(clamp01(v.staffK)), seat)
     slideStaff(r)
   }
 
@@ -1324,12 +1326,19 @@ export const animate = (v: RigView, u: Unit, x: number, z: number, time: number,
         humanoid(v, u, time, dt, speed)
     }
     if (v.rider) poseRider(v, u, time)
+    if (v.man) {
+      // A centaur: the horse has the gait, the man over it stands and shoots.
+      v.man.yawRate = v.yawRate
+      v.man.fwd = v.fwd
+      humanoid(v.man, u, time, dt, 0)
+    }
   } else if (!u.alive && !held) {
     v.trail = v.trailOff = 0
     if (v.rider) v.rider.root.visible = false
     v.hopY = 0
     v.leapK = 0
     if (v.family === 'humanoid' || v.family === 'naga') limp(v, u)
+    if (v.man) limp(v.man, u)
     if (v.family === 'mimic') mimicDeath(v, u)
   } else {
     v.trail = v.trailOff = 0
@@ -1429,10 +1438,20 @@ export const animate = (v: RigView, u: Unit, x: number, z: number, time: number,
 
   // ── Surface ──
   const dying = u.alive ? 0 : Math.max(0, 0.8 - u.deadT * 4)
-  setCelFlash(rig.material, u.alive ? Math.max(u.flinch * 0.8, v.flash) : dying, v.flash > u.flinch * 0.8 ? v.flashHex : '#ffffff')
+  const man = v.man?.rig
+  const flash = u.alive ? Math.max(u.flinch * 0.8, v.flash) : dying
+  const flashHex = v.flash > u.flinch * 0.8 ? v.flashHex : '#ffffff'
+  setCelFlash(rig.material, flash, flashHex)
   if (v.flash > 0) v.flash = Math.max(0, v.flash - dt * 7)
-  setCelTint(rig.material, stone ? '#a39d92' : ice ? '#a8dcff' : stasis ? '#9fb4ff' : hasStatus(u, 'poison') ? '#c8f0a8' : hasStatus(u, 'enrage') ? '#ffc8b8' : u.infernal ? INFERNAL_TINT : '#ffffff')
+  const tint = stone ? '#a39d92' : ice ? '#a8dcff' : stasis ? '#9fb4ff' : hasStatus(u, 'poison') ? '#c8f0a8' : hasStatus(u, 'enrage') ? '#ffc8b8' : u.infernal ? INFERNAL_TINT : '#ffffff'
+  setCelTint(rig.material, tint)
   setCelOpacity(rig.material, opacity)
+  if (man) {
+    setCelFlash(man.material, flash, flashHex)
+    setCelTint(man.material, tint)
+    setCelOpacity(man.material, opacity)
+    if (man.outline) man.outline.visible = opacity > 0.6
+  }
   // The shared outline cannot fade per rig: it simply leaves with the body.
   if (rig.outline) rig.outline.visible = opacity > 0.6
   // Right down under the floor (the Bore Mole's dive): nothing of it shows through the ground.
@@ -1735,6 +1754,11 @@ const drawBow = (v: RigView, s: number): void => {
 /** Where the fist holds a planted staff: out from the shoulder's side, in front of the body (m, the rig's own scale). */
 const STAFF_OUT = 0.13
 const STAFF_FWD = 0.18
+/**
+ * On a bench (owner, 2026-12-25: it went through the lap and the head): its foot on the ground in front of the plank, beside the
+ * right knee, the fist round it over the thigh, the top leaning back past the shoulder and away from the head.
+ */
+const SEAT_STAFF = { out: 0.24, up: 0.47, fwd: 0.22, lean: 0.27, back: -0.3 } as const
 const _inv = new Matrix4()
 const _rel = new Matrix4()
 const _want = new Vector3()
@@ -1749,7 +1773,7 @@ const _foreQ = new Quaternion()
  * the staff is turned upright in the hand; on the walk it is carried a hand's breadth off the ground and swings a little with the
  * stride. Worked out in the body's own frame (the group its bones hang in), so a mirrored rig and a tilted one hold it alike.
  */
-const holdStaff = (v: RigView, w: number): void => {
+const holdStaff = (v: RigView, w: number, seat = false): void => {
   const r = v.rig
   const wb = r.bones.weapon
   const hand = r.bones.handR
@@ -1766,6 +1790,7 @@ const holdStaff = (v: RigView, w: number): void => {
   // Past a wide brim, or a head that sways with the stride: a little further out, and leaning away from it.
   const out = v.brim ? 0.16 : 0.05 * v.walkK
   _want.set(shoulder.p.x + STAFF_OUT + out * 0.25, STAFF_FOOT + 0.07 * v.walkK, STAFF_FWD + out * 0.4)
+  if (seat) _want.set(shoulder.p.x + SEAT_STAFF.out, SEAT_STAFF.up, SEAT_STAFF.fwd)
   _pole.set(0.7, -0.6, -0.35)
   hand.quaternion.slerp(wrist.q, w)
   // The staff goes through the fist, a little off the wrist: solved for the wrist, and again by what it missed.
@@ -1780,7 +1805,8 @@ const holdStaff = (v: RigView, w: number): void => {
   fore.quaternion.copy(_foreQ.slerp(fore.quaternion, w))
   arm.updateMatrixWorld(true)
   // Upright, its edge to the forearm (`weaponHold.test.ts`).
-  _z0.set(out * 0.8, 1, lean + out * 0.5).normalize()
+  if (seat) _z0.set(SEAT_STAFF.lean, 1, SEAT_STAFF.back).normalize()
+  else _z0.set(out * 0.8, 1, lean + out * 0.5).normalize()
   _h0.setFromMatrixPosition(hand.matrixWorld).applyMatrix4(_inv)
   _y0.setFromMatrixPosition(fore.matrixWorld).applyMatrix4(_inv).sub(_h0)
   _y0.addScaledVector(_z0, -_y0.dot(_z0))

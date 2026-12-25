@@ -372,6 +372,7 @@ def build_fine(char, only=None):
     P, counts = sculpt(char, only)
     occ = [Part('x', 0, P.ref)]; occ[0].merge(P)
     paint(P, occ, crease=0.85, **PAINT.get(char, PAINT['hero-m']))
+    if not only and DRAFT_H == 1.0: _BUILT[char] = _parted(P)
     if not only:
         w = held(HELD_FINE.get(char), 0, char)
         P.merge(w); counts['held'] = w.tris()
@@ -398,7 +399,7 @@ def posed(P, spread=26.0):
             a = sum(w.get(b + s, 0) for b in ('arm', 'fore', 'hand', 'grip')) + (w.get('weapon', 0) if s == 'R' else 0)
             if a > 0:
                 sg = 1 if s == 'R' else -1
-                c = np.array([0.225 * sg, 0.745, 0]); t = math.radians(spread * sg)
+                b_ = P.ref.bones.get('arm' + s); c = np.array(b_['p'] if b_ and P.name in CREATURE_FILE else [0.225 * sg, 0.745, 0]); t = math.radians(spread * sg)
                 R = np.array([[math.cos(t), -math.sin(t), 0], [math.sin(t), math.cos(t), 0], [0, 0, 1]])
                 p = p * (1 - a) + (c + R @ (p - c)) * a
         Q.p[i] = tuple(p)

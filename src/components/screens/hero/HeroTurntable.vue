@@ -9,7 +9,8 @@
  * The paper-doll's centre: the hero's own 3D rig — built by the game's rig
  * factory from the gear he wears (`heroLook`), animated by the game's own
  * idle — turning slowly on a small renderer of its own. A drag turns him by
- * hand. What is put on in a socket shows on him at once (the rig is rebuilt
+ * hand. With the sculpted cast on (`VITE_APP_HD_MODELS`) he is the high-poly one:
+ * this is the one place he is looked at closely. What is put on in a socket shows on him at once (the rig is rebuilt
  * when the look changes) and he squashes and springs as it lands.
  *
  * It is a guest on the device: a few hundred pixels, at most 1.5× density,
@@ -21,7 +22,8 @@ import { onMounted, onUnmounted, ref, watch } from 'vue'
 import { Box3, PerspectiveCamera, Scene, SRGBColorSpace, WebGLRenderer } from 'three'
 import { setCelViewLight, updateCelFrame } from '@/game/gfx/cel'
 import { makeBlobShadow } from '@/game/gfx/markers'
-import { disposeRigView, makeRigView, type RigView } from '@/game/gfx/rigs'
+import { disposeRigView, makeRigView, type RigDresser, type RigView } from '@/game/gfx/rigs'
+import { hdModels } from '@/game/gfx/sculpt/flag'
 import { animate, squash } from '@/game/gfx/rigs/anim'
 import { groundAt } from '@/game/gfx/ground'
 import { heroLook, lookKey } from '@/game/gfx/rigs/looks'
@@ -64,6 +66,15 @@ let fitReach = 0.5
 const box = new Box3()
 
 const FRAME = 1 / 30
+/** What puts the high-poly sculpt on him; null: he is drawn. */
+let dresser: RigDresser | null = null
+/** How long the page waits for his models (ms) before it shows the drawn hero, who changes once they are there. */
+const MODEL_WAIT_MS = 1500
+const sculpt = async (): Promise<void> => {
+  const l = await import('@/game/gfx/sculpt/live')
+  const c = await l.loadHeroCast()
+  if (c) dresser = l.makeDresser(c)
+}
 
 /**
  * Proof that he is really on screen. Some GPU / driver pairs give a second
@@ -127,7 +138,7 @@ const build = (): void => {
   if (view) { scene.remove(view.rig.root); disposeRigView(view) }
   unit = standIn()
   unit.facing = yaw
-  view = makeRigView(unit, heroLook(profile.inv.equipped, profile.hero.gender))
+  view = makeRigView(unit, heroLook(profile.inv.equipped, profile.hero.gender), dresser)
   view.yaw = yaw
   scene.add(view.rig.root)
   // A breath of standing first, so the springs are settled when he appears.
@@ -229,6 +240,20 @@ const stop = (): void => {
   camera = null
 }
 
+const start = (): void => {
+  try {
+    build()
+  } catch (e) {
+    console.warn('[turntable] the hero rig could not be built', e)
+    stop()
+    emit('fail')
+    return
+  }
+  draw()
+  raf = requestAnimationFrame(tick)
+}
+const rebuild = (): void => { try { build() } catch { /* the old rig stays */ } }
+
 onMounted(() => {
   const el = host.value
   if (!el) return
@@ -246,24 +271,21 @@ onMounted(() => {
   scene = new Scene()
   camera = new PerspectiveCamera(26, 1, 0.1, 40)
   scene.add(makeBlobShadow(0.5))
-  try {
-    build()
-  } catch (e) {
-    console.warn('[turntable] the hero rig could not be built', e)
-    stop()
-    emit('fail')
-    return
-  }
-  draw()
-  raf = requestAnimationFrame(tick)
+  if (!hdModels()) { start(); return }
+  const models = sculpt().catch(() => {})
+  void Promise.race([models, new Promise((r) => { window.setTimeout(r, MODEL_WAIT_MS) })]).then(() => {
+    if (!scene) return
+    const late = !dresser
+    start()
+    // They came after all: he changes into them.
+    if (late) void models.then(() => { if (scene && dresser) rebuild() })
+  })
 })
 onUnmounted(stop)
 
 // New gear, or the other hero picked on the character page: a new rig (built
 // from the same look the fight would use).
-watch(() => lookKey(heroLook(profile.inv.equipped, profile.hero.gender)), () => {
-  try { build() } catch { /* the old rig stays */ }
-})
+watch(() => lookKey(heroLook(profile.inv.equipped, profile.hero.gender)), () => { if (view) rebuild() })
 
 /** Something was put on: he squashes and springs back. */
 let castTimer = 0

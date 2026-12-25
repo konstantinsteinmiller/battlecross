@@ -107,17 +107,31 @@ def mimic_figure(char):
     F.add('gem', plate([(0.032 * math.cos(a), 0.676 + 0.032 * math.sin(a)) for a in (math.pi * i / 3 for i in range(6))], (0, 0, front), X, Y, 0.020, 0.012), 60, L, 'ribbon', h=0.0036, smooth=16)
 
     # ═══ The monster ═══
-    # Gums all round, wavy on top, over a dark throat.
-    gum = where(span(-HX + WALL - 0.004, HX - WALL + 0.004, 0.400, 0.505, -DZ + WALL - 0.004, DZ - WALL + 0.004, 0.010), lambda P: P[:, 1] - 0.470 - 0.014 * np.sin(P[:, 0] * 31 + 1) * np.sin(P[:, 2] * 27) - 0.10 * np.clip(np.maximum(np.abs(P[:, 0]) - 0.30, np.abs(P[:, 2]) - 0.18), 0, 0.3), k=0.004)
-    F.add('gum', gum, 300, M, 'mouth', h=0.0085, smooth=24, tone=lambda p, n: 1.8)
-    lo = [tooth((x, 0.455, z), (x * 0.97, RIM + h, z * 0.97), r, turn) for x, z, h, r, turn in ((-0.345, 0.205, 0.095, 0.046, 0.5), (-0.205, 0.222, 0.070, 0.039, 0), (0.200, 0.222, 0.078, 0.041, 0), (0.345, 0.205, 0.090, 0.046, -0.5), (-0.364, 0.040, 0.120, 0.043, 1.57), (0.364, 0.055, 0.110, 0.043, 1.57), (-0.364, -0.130, 0.095, 0.038, 1.57), (0.364, -0.115, 0.100, 0.038, 1.57))]
-    F.add('toothLo', where(U(*lo), lambda P: 0.462 - P[:, 1]), 440, M, 'fixed', h=0.0062, col=BONE_F, smooth=16, tone=lambda p, n: 2.4)
-    up = [tooth((x, 0.700, z), (x * 0.98, LID - h, z * 0.96), r, turn) for x, z, h, r, turn in ((-0.275, 0.224, 0.110, 0.042, 0.2), (-0.130, 0.232, 0.080, 0.035, 0), (0.128, 0.232, 0.084, 0.036, 0), (0.272, 0.224, 0.105, 0.042, -0.2), (-0.368, 0.122, 0.090, 0.036, 1.57), (0.368, 0.135, 0.090, 0.036, 1.57))]
-    F.add('toothUp', where(U(*up), lambda P: P[:, 1] - 0.690), 320, G, 'fixed', h=0.0062, col=BONE_F, smooth=16, tone=lambda p, n: 2.4)
-    # The tongue: up out of the throat, over the rim, down the front, a fold down its middle. Drawn in to nothing while the lid is shut.
-    tg = U(ball((0, 0.560, 0.080), (0.092, 0.026, 0.130), rot=(-32, 0, 0)), ball((0, 0.628, 0.260), (0.108, 0.024, 0.140)), k=0.040)
-    tg = U(tg, ball((0, 0.578, 0.405), (0.106, 0.074, 0.021), rot=(-8, 0, 0)), ball((0, 0.478, 0.420), (0.084, 0.082, 0.018)), k=0.034)
-    F.add('tongue', bent(tg, lambda P: -0.0085 * np.exp(-(P[:, 0] / 0.016) ** 2), 0.005), 400, bone('tongue'), 'blush', h=0.0055, smooth=24, plane=0.04)
+    # A dark throat; over it, all round both rims, a thick wet gum drawn up round every fang (the sheet of 2026-12-25).
+    IX, IZ = HX - 0.112, DZ - 0.112      # inside the lip that hides the lid's slit (`collar`)
+    gum = where(span(-HX + WALL - 0.004, HX - WALL + 0.004, 0.400, 0.505, -DZ + WALL - 0.004, DZ - WALL + 0.004, 0.010), lambda P: P[:, 1] - 0.462 - 0.10 * np.clip(np.maximum(np.abs(P[:, 0]) - 0.30, np.abs(P[:, 2]) - 0.18), 0, 0.3), k=0.004)
+    F.add('gum', gum, 110, M, 'mouth', h=0.0085, smooth=24, tone=lambda p, n: 1.5)
+    #   Fangs: (x, z, length, thickness): close together, long at the corners, short beside the tongue and towards the back.
+    LO = [(q * x, z, h, r) for q in (1, -1) for x, z, h, r in ((IX - 0.016, IZ - 0.016, 0.128, 0.048), (0.238, IZ, 0.078, 0.042), (0.160, IZ, 0.060, 0.037), (IX, 0.100, 0.082, 0.038), (IX, 0.020, 0.070, 0.036), (IX, -0.060, 0.076, 0.036), (IX, -0.135, 0.058, 0.032))]
+    UP = [(q * x, z, h, r) for q in (1, -1) for x, z, h, r in ((IX - 0.016, IZ - 0.016, 0.150, 0.048), (0.238, IZ, 0.092, 0.042), (0.150, IZ, 0.084, 0.039), (0.052, IZ, 0.090, 0.040), (IX, 0.095, 0.086, 0.037), (IX, 0.015, 0.070, 0.034), (IX, -0.065, 0.058, 0.031))]
+    def rim_gum(T, y, up):
+        n = 40; R = []
+        for a in 2 * math.pi * np.arange(n + 1) / n:
+            c, d = math.cos(a), math.sin(a); k = max(abs(c), abs(d)) ** 0.86; x, z = IX * max(-1, min(1, c / k)), IZ * max(-1, min(1, d / k))
+            g = min(math.hypot(x - t[0], z - t[1]) for t in T); w = max(0.0, 1 - g / 0.050)
+            R.append((x, y + up * 0.012 * w, z, 0.025 + 0.007 * w))
+        return chain(R, k=0.006)
+    def fangs(T, y, up):
+        return U(*[tooth((x, y, z), (x * 0.95, y + up * (h + 0.020), z * 0.94), r, 1.57 if abs(x) > IX - 0.005 else 0.5 * np.sign(x) if abs(x) > 0.3 else 0) for x, z, h, r in T])
+    yl, yu = RIM - 0.026, LID + 0.034
+    F.add('gumLo', rim_gum(LO, yl, 1), 260, M, 'mouth', h=0.0080, smooth=30, tone=lambda p, n: 2.3)
+    F.add('gumUp', rim_gum(UP, yu, -1), 260, G, 'mouth', h=0.0080, smooth=30, tone=lambda p, n: 2.3)
+    F.add('toothLo', fangs(LO, yl, 1), 330, M, 'fixed', h=0.0062, col=BONE_F, smooth=20, tone=lambda p, n: 1.5 + 0.9 * ramp(p[1], yl, yl + 0.05))
+    F.add('toothUp', fangs(UP, yu, -1), 330, G, 'fixed', h=0.0062, col=BONE_F, smooth=20, tone=lambda p, n: 1.5 + 0.9 * ramp(yu - p[1], 0.0, 0.05))
+    # The tongue: broad and soft, up out of the throat, over the rim, down the front, a fold down its middle. Drawn in to nothing while the lid is shut.
+    tg = U(ball((0, 0.560, 0.080), (0.100, 0.036, 0.130), rot=(-32, 0, 0)), ball((0, 0.630, 0.260), (0.118, 0.034, 0.140)), k=0.050)
+    tg = U(tg, ball((0, 0.578, 0.410), (0.112, 0.078, 0.030), rot=(-8, 0, 0)), ball((0.012, 0.462, 0.428), (0.086, 0.088, 0.027)), k=0.042)
+    F.add('tongue', bent(tg, lambda P: -0.0110 * np.exp(-(P[:, 0] / 0.020) ** 2), 0.006), 440, bone('tongue'), 'blush', h=0.0055, smooth=40, tone=lambda p, n: 0.86 + 0.22 * ramp(p[1], 0.40, 0.62))
     # The eyes, glaring up out of the throat (the game looks down on it: under the lid nobody would see them), a scowl over each.
     ec = (0.165, 0.592, 0.085)
     F.add('eye', ball(ec, (0.068, 0.056, 0.056)), 110, M, 'glow', h=0.0058, mirror=True, smooth=40, mat='glow')
@@ -290,6 +304,6 @@ def rat_figure(char):
 FIGURES['enemy:strayRat'] = lambda: rat_figure('enemy:strayRat')
 PAINT['enemy:strayRat'] = dict(grad=(0.76, 1.12), sky=0.40, edge=0.38, facet=0.024)
 
-LOW['enemy:mimic'] = dict(chest=440, post=80, foot=64, collar=40, bands=400, stud=Links(chest_studs), ringR=56, ringL=56, lid=440, arch=100, lidBand=330, lidStud=Links(lid_studs), lockLid=32, lock=32, keyhole=40, gem=20, toothLo=112, toothUp=84, tongue=100, eye=36, pupil=8, scowl=24, gum=70)
+LOW['enemy:mimic'] = dict(chest=440, post=80, foot=64, collar=40, bands=400, stud=Links(chest_studs), ringR=56, ringL=56, lid=440, arch=100, lidBand=330, lidStud=Links(lid_studs), lockLid=32, lock=32, keyhole=40, gem=20, gumLo=96, gumUp=96, toothLo=112, toothUp=112, tongue=100, eye=36, pupil=8, scowl=24, gum=36)
 LOW['enemy:cragMole'] = dict(trunk=960, head=400, snout=200, jaw=44, gum=8, palate=10, tongue=14, fang=10, fangLow=6, rim=14, eye=20, glint=4, ear=48, earIn=14, whisker=18, legF=130, handF=130, clawF=30, legB=60, footB=44, clawB=16, tail=36)
 LOW['enemy:strayRat'] = dict(trunk=680, head=380, nose=30, jaw=40, gum=8, palate=10, tongue=14, fang=10, fangLow=6, rim=14, eye=20, glint=4, whisker=18, earR=84, earL=96, earInR=18, earInL=20, legF=60, footF=48, clawF=16, legB=60, footB=48, clawB=16, tail=220)

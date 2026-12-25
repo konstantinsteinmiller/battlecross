@@ -11,27 +11,41 @@ const at = (a: number, e: number): number => Math.min(EL - 1, Math.max(0, e)) * 
 
 export interface Layer { pos: Float32Array; /** Triangles as vertex numbers. */ tris: number[] }
 
+const TAU = Math.PI * 2
+const far2 = (p: Float32Array, a: number, b: number): number => { const x = p[a]! - p[b]!, y = p[a + 1]! - p[b + 1]!, z = p[a + 2]! - p[b + 2]!; return x * x + y * y + z * z }
+/** `Math.atan2` to a thousandth of a degree, in a third of the time: a level asks a few hundred thousand times while it loads. */
+const turn = (y: number, x: number): number => {
+  const ax = Math.abs(x), ay = Math.abs(y), hi = Math.max(ax, ay)
+  if (hi === 0) return 0
+  const q = Math.min(ax, ay) / hi, s = q * q
+  let r = ((((((-0.0040540580 * s + 0.0218612288) * s - 0.0559098861) * s + 0.0964200441) * s - 0.1390853351) * s + 0.1994653599) * s - 0.3332985605) * s * q + 0.9999993329 * q
+  if (ay > ax) r = Math.PI / 2 - r
+  if (x < 0) r = Math.PI - r
+  return y < 0 ? -r : r
+}
+
 /** How far out a layer reaches in every direction from `c` (0: it is not there). */
 export const reachOf = (l: Layer, c: readonly number[], skip: (x: number, y: number, z: number) => boolean = () => false): Float32Array => {
   const out = new Float32Array(AZ * EL)
   const p = l.pos
   for (let t = 0; t < l.tris.length; t += 3) {
     const a = l.tris[t]! * 3, b = l.tris[t + 1]! * 3, d = l.tris[t + 2]! * 3
-    const long = Math.max(Math.hypot(p[a]! - p[b]!, p[a + 1]! - p[b + 1]!, p[a + 2]! - p[b + 2]!), Math.hypot(p[b]! - p[d]!, p[b + 1]! - p[d + 1]!, p[b + 2]! - p[d + 2]!), Math.hypot(p[d]! - p[a]!, p[d + 1]! - p[a + 1]!, p[d + 2]! - p[a + 2]!))
+    const long = Math.sqrt(Math.max(far2(p, a, b), far2(p, b, d), far2(p, d, a)))
     const n = Math.min(24, Math.max(1, Math.ceil(long / 0.008)))
     for (let i = 0; i <= n; i++) for (let j = 0; j <= n - i; j++) {
       const u = i / n, v = j / n, w = 1 - u - v
       const x = p[a]! * w + p[b]! * u + p[d]! * v, y = p[a + 1]! * w + p[b + 1]! * u + p[d + 1]! * v, z = p[a + 2]! * w + p[b + 2]! * u + p[d + 2]! * v
       if (skip(x, y, z)) continue
       const dx = x - c[0]!, dy = y - c[1]!, dz = z - c[2]!
-      const r = Math.hypot(dx, dy, dz)
-      const k = cell(dx, dy, dz, r)
+      const flat = dx * dx + dz * dz
+      const r = Math.sqrt(flat + dy * dy)
+      const k = at(Math.floor((turn(dx, dz) / TAU + 0.5) * AZ), Math.floor((turn(dy, Math.sqrt(flat)) / Math.PI + 0.5) * EL))
       if (r > out[k]!) out[k] = r
     }
   }
   return out
 }
-const cell = (x: number, y: number, z: number, r: number): number => at(Math.floor((Math.atan2(x, z) / (2 * Math.PI) + 0.5) * AZ), Math.floor((Math.asin(Math.max(-1, Math.min(1, y / (r || 1)))) / Math.PI + 0.5) * EL))
+const cell = (x: number, y: number, z: number): number => at(Math.floor((turn(x, z) / TAU + 0.5) * AZ), Math.floor((turn(y, Math.sqrt(x * x + z * z)) / Math.PI + 0.5) * EL))
 
 /** The factors spread over their neighbours and smoothed, so no step shows: `pick` keeps the strongest of them. */
 const eased = (s: Float32Array, pick: (a: number, b: number) => number): Float32Array => {
@@ -53,8 +67,8 @@ const eased = (s: Float32Array, pick: (a: number, b: number) => number): Float32
 const scaled = (pos: Float32Array, verts: Iterable<number>, c: readonly number[], s: Float32Array, free: (r: number, k: number) => boolean = () => false, level = false): void => {
   for (const v of verts) {
     const x = pos[v * 3]! - c[0]!, y = pos[v * 3 + 1]! - c[1]!, z = pos[v * 3 + 2]! - c[2]!
-    const r = Math.hypot(x, y, z)
-    if (r < 1e-4 || free(r, cell(x, y, z, r))) continue
+    const r = Math.sqrt(x * x + y * y + z * z)
+    if (r < 1e-4 || free(r, cell(x, y, z))) continue
     const a = (Math.atan2(x, z) / (2 * Math.PI) + 0.5) * AZ - 0.5, e = (Math.asin(y / r) / Math.PI + 0.5) * EL - 0.5
     const a0 = Math.floor(a), e0 = Math.floor(e), fa = a - a0, fe = e - e0
     const k = (s[at(a0, e0)]! * (1 - fa) + s[at(a0 + 1, e0)]! * fa) * (1 - fe) + (s[at(a0, e0 + 1)]! * (1 - fa) + s[at(a0 + 1, e0 + 1)]! * fa) * fe

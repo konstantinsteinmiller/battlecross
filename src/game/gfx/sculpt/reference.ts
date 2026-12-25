@@ -53,7 +53,7 @@ export const rigReference = (id: string): RigRef => {
   if (!c) throw new Error(`[sculpt] no character ${id}`)
   const look = labLook(c)
   const u = labUnit(c)
-  const v = look ? makeRigView(u, look) : makeRigView(u)
+  const v = makeRigView(u, look ?? undefined, null)
   // The bones a sculpt is bound to: the drawn rig's, the face's pivots on the sculpted head (`proportions.ts`).
   rebindFace(v.rig)
   addGrips(v.rig, { gripR: false, gripL: false })

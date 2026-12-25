@@ -11,15 +11,16 @@ model**, and add to [What went wrong](#what-went-wrong-and-the-rule-it-left) whe
 3. **Thin it to low**: about as many triangles as the drawn figure. This is the version for weak devices.
 4. **Compare** drawn, low and high side by side in `/lab`, in motion.
 5. **Check** with the tests, write the todo list, show the owner.
+6. **Pack** it for the game (below, step 6), or the levels keep the old one.
 
 Never sculpt a low-poly figure by hand. The first round did (a kit of low-poly parts, 2026-12-23), the owner found it no better than
 the drawn figures, and it was removed on 2026-12-24.
 
 | Version | Triangles | File | For |
 |---|---|---|---|
-| Drawn | 1,500 to 3,400 | code (`rigs/humanoid.ts`, `rigs/creatures.ts`) | the game today |
-| Low poly | as the drawn figure, at most 1.25 times | `art-3d/sculpt/low/<id>.glb` | weak devices |
-| High poly | about 15,000 (small monsters 10,000) | `art-3d/sculpt/fine/<id>.glb` | everyone else, once the owner says so |
+| Drawn | 1,500 to 3,400 | code (`rigs/humanoid.ts`, `rigs/creatures.ts`) | where a model has no sculpt, or `VITE_APP_HD_MODELS` is off |
+| Low poly | as the drawn figure, at most 1.25 times | `art-3d/sculpt/low/<id>.glb` | **every level, on every device** (owner, 2026-12-25) |
+| High poly | up to 15,000 (a monster 10,000, a boss 15,000) | `art-3d/sculpt/fine/<id>.glb` | the lab, and the hero on the hero screen |
 
 The outline hull draws most triangles a second time: count it when judging cost.
 
@@ -44,11 +45,26 @@ CHARS=look:miner ANIMS=idle,run,attack:0 OUT=<dir> node scripts/sculpt-lab-probe
 # 5. Tests and the list
 npx vitest run tests/ui/sculptFine.test.ts tests/ui/sculptGrip.test.ts tests/ui/weaponHold.test.ts
 SCULPT_TODO_WRITE=1 npx vitest run tests/ui/sculptTodo.test.ts
+
+# 6. The game's own files: public/models/cast.bin (everybody, low poly) and hero.bin (the hero's parts, high poly)
+SCULPT_PACK_WRITE=1 npx vitest run tests/ui/sculptPack.test.ts   # then once more without the variable
 ```
+
+`--both` instead of `--low` builds the high and the low version in one run, without sculpting twice.
+
+## In the game
+
+`VITE_APP_HD_MODELS=true` (`src/game/gfx/sculpt/flag.ts`; on a dev server `?sculpt=0` or `?sculpt=1` for one visit) puts the low-poly cast
+into every level. `live.ts` fetches `cast.bin` while the ground is built and dresses each rig as it is made (`setRigDresser`). If the file
+does not come, the whole level stays drawn, never half of it. Gear recolours a sculpt through its colour roles, as it does the drawn hero.
+The chests and the mimic stay drawn, both of them, because they must be one shape.
+
 
 ## Where a new model is entered
 
 - `tools/art-desk/sculpt-300.mjs`: `CHARACTERS` (who it is, in words; `beast: true` for an animal).
+- A monster: `creature('enemy:<id>', '<file>.py', <function>, cap, low)` at the end of its file. `cap` is the owner's most for the high poly:
+  what is over it is thinned evenly. `low` does the same for the weak version.
 - `tools/sculpt/blender/people.py` (teachers), `rogues.py` (bandits, goblins, gnome, guards, miner) or `beasts.py` (animals): a function
   that adds its pieces, and its line in `FIGURES`, `HELD_FINE` (what it holds) and `PAINT`. The hero and the goblin are in `fine.py`.
 - `LOW` in the same file: triangles per piece of the low version (`low.py` thins them).
@@ -69,6 +85,10 @@ Look here before modelling anything: most of a new figure exists already.
 | `held.py` | staff, sabre, axe, hammer, bow with string and arrow, shield |
 | `beasts.py` | the wolf's body, mane, head and legs, with numbers for the pup; the bears |
 | `critters.py` | the treasure chest with the Mimic in it, the Crag Mole, the Stray Rat |
+| `monsters.py` | what monsters are made of: `spike`, `boulder`, `web` (fins, wing skin), `studs`, `scutes`, `cracks`, `plates_gap` with `plates_low` (stone with light in its joints), `monster_fist`, `Made` (a low piece laid out corner by corner) |
+| `hounds.py`, `bigbeasts.py` | hounds, the stalker, the Frost Howler; the chimera, both sphinxes, Tusker, the Bore Mole, the centaur's horse |
+| `drakes.py` | dragons, the hydra, the wyvern: `Spine` (a body along a line, with its belly, plates and crest), wings, heads, feet |
+| `serpents.py`, `spiders.py`, `golems.py`, `trees.py`, `spirits.py`, `machines.py` | nagas and sea serpents; spiders; golems, the gargoyle, the cyclops; treants; elementals, voidlings, the Void Lord; turrets |
 | `townsfolk.py` | shirts, dresses, robes, aprons, straw and felt hats, crown, goggles, plate armour, closed helmet, demon, skeleton, rags, the Void Warden's plate, chain and keys |
 
 - **`inlay=(piece, form)`**: a trim or strap that is only a colour in the low version is painted onto the piece under it there.
@@ -77,8 +97,10 @@ Look here before modelling anything: most of a new figure exists already.
 - **Archers are the one rig the game does not mirror**: their +X is their LEFT side. The bow is on the weapon bone (left hand), the arrow
   in the other fist, the quiver at -X. The Blender render shows them the wrong way round; judge them in the lab.
 
+- **The Centaur Warchief is two figures**: a horse without a head (`enemy:centaurWarchief`) and a man from the kit (`look:centaurWarchief`)
+  growing out of its `waist` bone. The man has a rig view of his own (`RigView.man`), so he shoots with the archers' clips.
 - **One model, several names**: creatures that are the same animal in another colour or size are one mesh and one rig, drawn and sculpted.
-  `FINE_SHARED` in `fine.ts` and `CREATURE_MODEL` in `todo.ts` name them: the den bear, its cub and the pack bear; the pack wolf; the
+  `FINE_SHARED` in `fine.ts` and `CREATURE_MODEL` beside it name them: the den bear, its cub and the pack bear; the pack wolf; the
   gnomes; the bandit archer and the archer companion; the Void Dragon, Elder Dragon, dragon ally and the intro's drake; the Wyvern
   Matriarch, wyvern, harpy, hatchling and pack hawk. `tests/game/sharedModels.test.ts` holds them to it.
 
@@ -273,3 +295,17 @@ Tools:
 - **Hidden faces count too**: planks, posts and frames of a built thing meet at the corners in one plane. Give every layer its own depth, 5 mm
   or more before scaling, and let the z-fight check list them all at once.
 - **A keyhole stands 4 mm out of its lock**, no more: from the side anything thicker is a peg.
+
+### The last monsters (2026-12-25)
+
+| What happened | Rule |
+|---|---|
+| Arms, shoulders and dragon necks tore in wide poses | A weight must change over 10 cm or more, and never jump at a line (`if y > 0.7`). Blend by one number that runs on round the corner: `x + max(0, y0 - y)` |
+| Blender stopped with a division by zero | An `inside` test that can never be below zero leaves an empty piece. Add only limits that some of the form meets |
+| Glowing cracks stuck out as long spikes | A ray that misses has no point: drop it before the offset is added |
+| Thinned stone plates and a striped headdress broke up | Many thin borders do not survive thinning. Lay the low piece out along them (`Made`), light and stone on the same corners, and close it at the back |
+| The light in a golem's arm did not meet its plates | `SIZE` in `low.py` slims people's arms. Creatures are left out of it (`CREATURES`) |
+| Eyes sank into an uneven rock head on one side | Mirrored eyes need an even head: `even(form)` |
+| Rust-red dragons came to 25,000 triangles | `cap` in `creature` holds every monster to its budget |
+| "Drawn" in the lab was a sculpt | The game's own dresser is on once a level has loaded. Whatever measures the drawn rig passes `null` as the dresser |
+| The animation check took a minute a monster | It moved every corner of the mesh. Now only those at joints, 30 times faster, same numbers |

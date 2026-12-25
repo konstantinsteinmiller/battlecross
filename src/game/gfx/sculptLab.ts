@@ -14,6 +14,7 @@ import type { Unit } from '../sim/types'
 import { assemble, dressRig, type Assembled, type SculptLine } from './sculpt/assemble'
 import { FINE_PALETTE, FINE_PIVOTS } from './sculpt/fine'
 import { kitGeo, kitOptions, type KitParts } from './sculpt/kit'
+import { makeDresser } from './sculpt/live'
 import type { SculptGeo } from './sculpt/partGeo'
 import { lookModel } from './sculpt/todo'
 
@@ -29,8 +30,8 @@ import { lookModel } from './sculpt/todo'
  */
 
 export interface SculptLab {
-  /** Show a character: the drawn rig, and beside it each sculpt given (a whole figure, or the kit's parts to put it together from). */
-  show(c: LabChar, look: Look | null, low?: SculptGeo | KitParts, high?: SculptGeo | KitParts): { anims: LabAnim[]; low: Assembled | null; high: Assembled | null }
+  /** Show a character: the drawn rig, and beside it each sculpt given (a whole figure, or the kit's parts to put it together from). `kit`: for whoever sits on it, or grows out of it. */
+  show(c: LabChar, look: Look | null, low?: SculptGeo | KitParts, high?: SculptGeo | KitParts, kit?: { low: KitParts; high: KitParts }): { anims: LabAnim[]; low: Assembled | null; high: Assembled | null }
   play(anim: LabAnim): void
   speed: number
   paused: boolean
@@ -100,6 +101,7 @@ export const mountSculptLab = (host: HTMLElement): SculptLab => {
   let aside = false
   let turned = 0
   let near = false
+  let kits: { low: KitParts; high: KitParts } | null = null
   /** How much bigger than a person the character is: the camera stands back and the row spreads by as much. */
   let size = 1
 
@@ -114,10 +116,12 @@ export const mountSculptLab = (host: HTMLElement): SculptLab => {
   }
 
   const actor = (x: number, dress: Assembled | null): Actor => {
+    // A mount's rider and a centaur's man are put together from the same kit as the sculpt they are on.
+    const riders = dress && !look && kits ? makeDresser({ whole: new Map(), kit: dress === high ? kits.high : kits.low }) : null
     const u = labUnit(char!)
     if (aside) u.facing = Math.PI / 2
     u.facing += turned
-    const v = look ? makeRigView(u, look) : makeRigView(u)
+    const v = makeRigView(u, look ?? undefined, riders)
     if (dress) dressRig(v.rig, dress, { line })
     v.yaw = u.facing
     const shadow = makeBlobShadow(0.45 * v.scale)
@@ -145,6 +149,7 @@ export const mountSculptLab = (host: HTMLElement): SculptLab => {
       const { mesh, root } = actors[0].v.rig
       const b = new Box3().setFromBufferAttribute(mesh.geometry.attributes.position as BufferAttribute)
       const k = root.scale.y
+      if (actors[0].v.man || actors[0].v.rider) b.max.y = 1.55       // (as high as whoever is on it)
       size = Math.max(0.6, (root.position.y + b.max.y * k) / 1.5, ((b.max.z - b.min.z) * k) / 1.9, ((b.max.x - b.min.x) * k) / (boxy() ? 0.75 : 1.9))
     }
     if (Math.abs(size - was) < 0.01) return
@@ -199,13 +204,14 @@ export const mountSculptLab = (host: HTMLElement): SculptLab => {
   const api: SculptLab = {
     speed: 1,
     paused: false,
-    show(c, l, lowGeo, highGeo) {
+    show(c, l, lowGeo, highGeo, kit) {
+      kits = kit?.high.size ? kit : null
       char = c
       look = l
       const old = [low, high]
       low = high = null
       if (lowGeo || highGeo) {
-        const probe = makeRigView(labUnit(c), look ?? undefined)
+        const probe = makeRigView(labUnit(c), look ?? undefined, null)
         const bones = probe.rig.mesh.skeleton.bones.map(b => b.name)
         // A foe and a companion wear their look's recipe.
         const kid = c.kind === 'hero' ? c.id : lookModel(c)
