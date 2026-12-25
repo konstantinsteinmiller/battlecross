@@ -1,5 +1,8 @@
 import { BufferAttribute, BufferGeometry, Color, type ShaderMaterial } from 'three'
 import { OUTLINE_WIDTH, sculptLine, softenCel } from '../cel'
+import { fitBody, type Lump } from '../cloth/bodyFit'
+import { CLOTH_BONES, clothCape, type CapeNet } from '../cloth/capeGeo'
+import { addCape } from '../cloth/capeSim'
 import type { Rig } from '../kit'
 import type { Look } from '../rigs/humanoid'
 import { addGrips, gripsOf, withGrips, type Grips } from './grips'
@@ -31,6 +34,8 @@ export interface Assembled {
   height: number
   /** The face's pivots on this figure's head. */
   pivots?: FacePivots
+  /** Its cape's net (#302), and the body it lies on, measured on the first rig that wears it (the bones' places are the rig's). */
+  cape?: { net: CapeNet; bones: number; body: (rig: Rig) => readonly Lump[] }
 }
 
 const _c = new Color()
@@ -73,6 +78,8 @@ export interface AssembleOptions {
   pivots?: FacePivots
   /** Something is worn over the skull: its bare front gets no ink, which would come through the cloth onto the forehead. */
   covered?: boolean
+  /** Its cape is cloth (`cloth/flag.ts` says whether, in the game); else it hangs on the rig's two cape bones. */
+  cape?: boolean
 }
 
 /** Every vector of a list to length one. */
@@ -83,10 +90,15 @@ const unit = (a: Float32Array): void => {
   }
 }
 
-export const assemble = (L: SculptGeo, look: Look | null, boneNames: readonly string[], opts: AssembleOptions = {}): Assembled => {
+export const assemble = (src: SculptGeo, look: Look | null, boneNames: readonly string[], opts: AssembleOptions = {}): Assembled => {
   const rc = { ...roleColors(look ?? PLAIN_LOOK), ...opts.palette }
   /** A creature has no hands to turn with what they hold. */
   const bones = look ? withGrips(boneNames) : [...boneNames]
+  // A cape of cloth is bound to a net of its own bones, after all the others.
+  const cloth = look && opts.cape ? clothCape(src) : null
+  const L = cloth?.geo ?? src
+  const capeAt = bones.length
+  if (cloth) bones.push(...CLOTH_BONES)
   const roleLin = ROLES.map(r => { _c.set(rc[r]); return [_c.r, _c.g, _c.b] as const })
   const boneIx = new Map(bones.map((n, i) => [n, i]))
   const missing = new Set<string>()
@@ -178,7 +190,14 @@ export const assemble = (L: SculptGeo, look: Look | null, boneNames: readonly st
   outline.setIndex(new BufferAttribute(nv > 65535 ? inked.slice(0, nInk) : new Uint16Array(inked.subarray(0, nInk)), 1))
   outline.boundingSphere = geometry.boundingSphere
 
+  let lumps: readonly Lump[] | null = null
+  const cape = cloth && {
+    net: cloth.net, bones: capeAt,
+    body: (rig: Rig) => lumps ??= fitBody(src, new Map(rig.mesh.skeleton.bones.map((b, i) => [b.name, rig.mesh.skeleton.boneInverses[i]!])), look?.off === 'shield')
+  }
+
   return {
+    ...(cape ? { cape } : {}),
     geometry, outline, tris: n / 3, missingBones: [...missing], grips: gripsOf(look ?? PLAIN_LOOK),
     height: bodyHeight(geometry, bones), ...(opts.pivots ? { pivots: opts.pivots } : {})
   }
@@ -202,6 +221,10 @@ export const dressRig = (rig: Rig, a: Assembled, style: DressStyle = {}): void =
   const drawn = bodyHeight(rig.mesh.geometry, rig.mesh.skeleton.bones.map(b => b.name))
   rebindFace(rig, a.pivots)
   addGrips(rig, a.grips)
+  if (a.cape) {
+    if (rig.mesh.skeleton.bones.length !== a.cape.bones) throw new Error('[sculpt] a cape on another skeleton than it was bound to')
+    addCape(rig, a.cape.net, a.cape.body(rig))
+  }
   rig.mesh.geometry = a.geometry
   rig.mesh.material = [rig.material, rig.glowMaterial]
   const fit = drawn / a.height

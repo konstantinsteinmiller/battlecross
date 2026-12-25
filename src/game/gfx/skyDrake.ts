@@ -1,4 +1,6 @@
-import { DoubleSide, Group, Mesh, MeshBasicMaterial, Shape, ShapeGeometry, type BufferGeometry, type Object3D } from 'three'
+import { DoubleSide, Group, Mesh, MeshBasicMaterial, type Object3D } from 'three'
+import { sceneQuality } from '../engine/quality'
+import { bendDrake, drakeSheet, drakeTexture } from './drakeShadow'
 import { groundAt } from './ground'
 import type { Vfx } from './vfx'
 
@@ -14,6 +16,7 @@ import type { Vfx } from './vfx'
  *  - the swoop at about 0:08 of play (`fly`): across the field, a roar, a fireball from above into a tree, which burns on;
  *  - the strafe over the wolf pack (`strafe`): fire falls on each of its three doomed wolves as the shadow comes over them;
  *  - the farewell at the victory (`farewell`): up the screen over the cage, a roar, off toward the Goblin Hollows.
+ * The outline itself, an old western dragon in curves (owner, 2026-12-25: the first was "too rough, too edgy"), is `drakeShadow.ts`.
  * A view-only set piece, never a unit of the sim; the strafe's three wolves are the scene's to burn (`onHit`).
  */
 
@@ -25,8 +28,8 @@ export const SKY_SPEED = 7
 export const SKY_HALF = 18
 /** The silhouette's size: a wingspan of about 10 m. */
 export const SHADOW_SCALE = 1.1
-/** How dark the shadow is (0…1), and how long it fades in and out at the ends of a glide (s). */
-export const SHADOW_OPACITY = 0.34
+/** How dark the shadow is (0…1; the wings' skin three quarters of it), and how long it fades in and out at the ends of a glide (s). */
+export const SHADOW_OPACITY = 0.5
 export const SHADOW_FADE_S = 0.7
 /** A wingbeat (s), and how much of each glide is beating rather than gliding. */
 export const FLAP_S = 1.6
@@ -60,41 +63,12 @@ interface Breath { id: number; x: number; z: number; t: number }
 /** How much of a fire is left (1…`low`) `t` seconds into its `dur`: it shrinks evenly all the way. */
 export const burnLeft = (t: number, dur: number, low = 0): number => 1 - Math.min(1, Math.max(0, t) / dur) * (1 - low)
 
-/** The body, neck, head and tail as one flat outline (shape units: x across, y forward). */
-const bodyShape = (): Shape => {
-  const right: Array<[number, number]> = [
-    [0, 3.7], [0.22, 3.45], [0.34, 3.1], [0.62, 3.5], [0.3, 2.85], [0.22, 2.3], [0.42, 1.6], [0.72, 1.0], [0.8, 0.2],
-    [0.62, -0.8], [0.34, -1.7], [0.2, -2.8], [0.12, -3.6], [0.42, -3.9], [0, -4.6]
-  ]
-  const s = new Shape()
-  s.moveTo(0, 3.7)
-  for (const [x, y] of right.slice(1)) s.lineTo(x, y)
-  for (const [x, y] of right.slice(1, -1).reverse()) s.lineTo(-x, y)
-  s.closePath()
-  return s
-}
-
-/** One wing, its root at the origin, its span along +x: a bat's wing, the trailing edge scalloped between its fingers. */
-const wingShape = (): Shape => {
-  const s = new Shape()
-  const pts: Array<[number, number]> = [
-    [0, 0.35], [1.4, 1.15], [2.9, 1.5], [4.3, 0.7], [3.7, 0.1], [3.2, -0.55], [2.75, -0.15], [2.1, -0.95], [1.6, -0.45], [0.9, -1.2], [0, -0.85]
-  ]
-  s.moveTo(pts[0]![0], pts[0]![1])
-  for (const [x, y] of pts.slice(1)) s.lineTo(x, y)
-  s.closePath()
-  return s
-}
-
-/** Flat on the ground, the outline's forward (+y) along +z. */
-const flat = (g: BufferGeometry): BufferGeometry => g.rotateX(-Math.PI / 2).rotateY(Math.PI)
-
 export class SkyDrake {
   private readonly group = new Group()
   private readonly mat = new MeshBasicMaterial({
     color: '#0a0f1c', transparent: true, opacity: 0, depthWrite: false, depthTest: false, side: DoubleSide, toneMapped: false
   })
-  private readonly wings: Mesh[] = []
+  private readonly sheet = drakeSheet()
   private passing = false
   private t = 0
   private len = 0
@@ -119,18 +93,8 @@ export class SkyDrake {
     private readonly vfx: Vfx,
     private readonly say: (what: 'roar' | 'breath', x: number) => void
   ) {
-    const body = new Mesh(flat(new ShapeGeometry(bodyShape())), this.mat)
-    this.group.add(body)
-    for (const side of [1, -1]) {
-      // A pivot at the shoulder, so a beat foreshortens the wing from its root.
-      const pivot = new Group()
-      pivot.position.set(-0.72 * side, 0, 0.55)
-      const wing = new Mesh(flat(new ShapeGeometry(wingShape())), this.mat)
-      wing.scale.x = side
-      pivot.add(wing)
-      this.group.add(pivot)
-      this.wings.push(wing)
-    }
+    this.mat.map = drakeTexture(sceneQuality() === 'low' ? 512 : 1024)
+    this.group.add(new Mesh(this.sheet, this.mat))
     this.group.scale.setScalar(SHADOW_SCALE)
     // Drawn over the ground, the trees and the people it passes over, like the shadow of a thing far above.
     this.group.renderOrder = 3
@@ -240,10 +204,9 @@ export class SkyDrake {
     const hz = this.dir.z + nz * slope
     this.group.position.set(x, groundAt(x, z) + 0.05, z)
     this.group.rotation.set(0, Math.atan2(hx, hz), 0)
-    // Two slow beats, then a glide, over and over: the span foreshortens as the wings rise.
-    const ph = (this.t / FLAP_S) % 3
-    const beat = ph < 2 ? 0.5 - 0.5 * Math.cos(ph * Math.PI * 2) : 0
-    for (const w of this.wings) w.scale.set(Math.sign(w.scale.x) * (1 - beat * 0.32), 1, 1 - beat * 0.08)
+    // Two slow beats, then a glide, over and over; the wings' tips come a little after the arms.
+    const beat = (t: number): number => { const ph = (Math.max(0, t) / FLAP_S) % 3; return ph < 2 ? 0.5 - 0.5 * Math.cos(ph * Math.PI * 2) : 0 }
+    bendDrake(this.sheet, beat(this.t), beat(this.t - 0.22), this.t)
     // In and out softly at the ends of the glide (it starts and ends off the picture anyway).
     const ends = Math.min(this.t, this.len / SKY_SPEED - this.t)
     this.mat.opacity = SHADOW_OPACITY * Math.max(0, Math.min(1, ends / SHADOW_FADE_S))
@@ -292,6 +255,7 @@ export class SkyDrake {
     this.breaths = []
     this.root.remove(this.group)
     this.group.traverse(o => { if ((o as Mesh).isMesh) (o as Mesh).geometry.dispose() })
+    this.mat.map?.dispose()
     this.mat.dispose()
   }
 }

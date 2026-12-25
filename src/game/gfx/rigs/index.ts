@@ -164,6 +164,9 @@ export interface RigView {
   /** Where the body was drawn (lunge and leap included). */
   x: number
   z: number
+  /** Where he stood when his cape last moved (#302; NaN: not yet). */
+  capeX: number
+  capeZ: number
 
   // ── The effects' own bookkeeping (`combatFx.ts`) ──
   /** The action last seen, whether its release has been drawn, and whether it hit anything. */
@@ -501,6 +504,8 @@ export const makeRigView = (u: Unit, heroLook?: Look, by: RigDresser | null = dr
     spin: 0,
     x: u.x,
     z: u.z,
+    capeX: NaN,
+    capeZ: NaN,
     fxAct: null,
     fxDone: false,
     fxHit: false,

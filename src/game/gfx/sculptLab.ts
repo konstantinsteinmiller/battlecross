@@ -3,6 +3,7 @@ import {
 } from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { updateCelFrame } from './cel'
+import { capePhysics } from './cloth/flag'
 import { groundAt } from './ground'
 import { makeBlobShadow } from './markers'
 import { Trails } from './trails'
@@ -217,8 +218,8 @@ export const mountSculptLab = (host: HTMLElement): SculptLab => {
         const kid = c.kind === 'hero' ? c.id : lookModel(c)
         const dress = (g?: SculptGeo | KitParts): Assembled | null => {
           if (!g) return null
-          if ('pos' in g) return assemble(g, look, bones, { palette: FINE_PALETTE[g.id], pivots: FINE_PIVOTS[g.id] })
-          return look ? assemble(kitGeo(kid, look, g, probe.rig).geo, look, bones, kitOptions(kid, look)) : null
+          if ('pos' in g) return assemble(g, look, bones, { palette: FINE_PALETTE[g.id], pivots: FINE_PIVOTS[g.id], cape: capePhysics() })
+          return look ? assemble(kitGeo(kid, look, g, probe.rig).geo, look, bones, { ...kitOptions(kid, look), cape: capePhysics() }) : null
         }
         low = dress(lowGeo)
         high = dress(highGeo)

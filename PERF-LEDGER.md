@@ -999,6 +999,26 @@ is not visible on this rig: the next Poki playtest's `perf_sample` and the `intr
 Kept (the owner's call). About 0.7 s more on the first load, 0.2 s in the level; one of two sculpted runs had a 95th percentile of 32.5 ms.
 A network's own time comes on top: 2.2 MB, once. A real phone was not measured.
 
+## 2026-12-25: capes as cloth (#302)
+
+First level on a fresh save, 1280 × 720 at 2×, headed Chrome, dev server; CPU profile over 8 s, everything under `drape` (`rigs/anim.ts`), one
+cape in the picture. The bench is the bundled code in Node.
+
+| | Cost of one cape |
+| --- | --- |
+| Bench: `animate` with and without | 40 to 54 µs against 6 to 10 µs a frame |
+| In the level | 0.14 ms of 4.4 ms script a frame |
+| In the level, CPU slowed 4× (24 frames a second) | 1.3 ms of 31.7 ms |
+| Building a figure, once | about 13 ms (net and body table) |
+| Triangles | 188 to 280 more, no draw call |
+
+- Flat number arrays for the threads, no quaternions, four passes for five: 210 µs down to about 120 µs on a busy machine.
+- Halving only cape edges over 20 cm (10 cm before) clips no more and adds a third of the triangles.
+- A slow frame ran up to four steps of cloth. It is two at the most now; the 4× figure above is from before that.
+- Off on the low tier: no net, no triangles, no step. A real phone was not measured.
+- Could not be measured: frame times with capes switched on and off in one page. The tab crashed at random, with and without cloth capes; the
+  machine's display driver had logged errors that evening.
+
 ## 2026-12-25: every ground mark in the previews' one draw
 
 Rings, sweeps, breaths, burning fields and a boss's presence were a mesh each; they are now instances of the attack previews' mesh (`telegraphs.ts`, `stamp`).

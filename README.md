@@ -75,6 +75,8 @@ The characters are sculpted in Blender and put on the drawn figures' own rigs
 - **After changing a sculpt**, pack the files again:
   `SCULPT_PACK_WRITE=1 pnpm vitest run tests/ui/sculptPack.test.ts`.
   The guide is [sculpt-3d-models.md](sculpt-3d-models.md).
+- **Capes as cloth:** `VITE_APP_USE_CAPE_PHYSICS=true`. A weak device always
+  gets the stiff cape. To compare on the dev server: `?cape=0` and `?cape=1`.
 
 ## How it is built
 

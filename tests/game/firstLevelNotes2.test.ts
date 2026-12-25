@@ -11,6 +11,7 @@ import { startAttrs } from '@/game/data/attributes'
 import { armMentor, mentorBeside, mentorUnit, stepMentor } from '@/game/coach/mentor'
 import { CAMP_GIFT_TIP, lesson, profile, skillCost, skillFullCost } from '@/game/state/profile'
 import { campCards, campCardsCost } from '@/game/coach/campLesson'
+import { bendDrake, drakeSheet } from '@/game/gfx/drakeShadow'
 import { SkyDrake, WOLF_BURN_S, burnLeft } from '@/game/gfx/skyDrake'
 import type { Vfx } from '@/game/gfx/vfx'
 
@@ -24,6 +25,19 @@ const DT = 1 / 30
 describe('the drake: a shadow passing over, nothing more', () => {
   const vfx = { fireJet: () => {}, fireBloom: () => {}, flames: () => {} } as unknown as Vfx
   const shadowOf = (root: Group): Group => root.children[0] as Group
+
+  it('beats its wings from the shoulder outward: the span shortens, the body keeps its width, both sides alike', () => {
+    const g = drakeSheet(), p = g.attributes.position!, span = (): number => { g.computeBoundingBox(); return g.boundingBox!.max.x - g.boundingBox!.min.x }
+    bendDrake(g, 0, 0, 0)
+    const spread = span()
+    const rest = Array.from({ length: p.count }, (_, i) => p.getX(i))
+    bendDrake(g, 1, 1, 0)
+    expect(span()).toBeLessThan(spread * 0.75)
+    expect(span()).toBeGreaterThan(spread * 0.5)
+    expect(g.boundingBox!.max.x).toBeCloseTo(-g.boundingBox!.min.x, 5)
+    for (let i = 0; i < p.count; i++) { expect(Number.isFinite(p.getX(i) + p.getZ(i))).toBe(true); expect(p.getY(i)).toBe(0); if (Math.abs(rest[i]!) > 1.7) expect(Math.sign(p.getX(i))).toBe(Math.sign(rest[i]!)) }
+    g.dispose()
+  })
 
   it('is not in the picture until it comes by, then glides over and is gone; the tree it struck burns', () => {
     const root = new Group()

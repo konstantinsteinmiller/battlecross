@@ -3,6 +3,7 @@ import { prependBaseUrl } from '@/utils/function'
 import type { ChestTier } from '../../data/loot'
 import { CHEST_HINGE, drawnChest, type ChestGeo } from '../chest'
 import type { Rig } from '../kit'
+import { capePhysics } from '../cloth/flag'
 import type { RigDresser, RigWho } from '../rigs/index'
 import { assemble, dressRig, type Assembled } from './assemble'
 import { CREATURE_MODEL, FINE_BUDGET, FINE_PALETTE, FINE_PIVOTS, modelOf } from './fine'
@@ -107,6 +108,7 @@ export const sculptedChest = (mimic: SculptGeo, tier: ChestTier): ChestGeo => {
 
 export const makeDresser = (c: Cast): RigDresser => {
   const done = new Map<string, Assembled | null>()
+  const cape = capePhysics()
   const of = (rig: Rig, who: RigWho): Assembled | null => {
     const key = `${who.id}|${who.key}`
     const hit = done.get(key)
@@ -115,10 +117,10 @@ export const makeDresser = (c: Cast): RigDresser => {
     const own = wholeOf(who.id)
     const geo = own ? c.whole.get(modelOf(own)) : undefined
     let a: Assembled | null = null
-    if (own && geo) a = assemble(geo, who.look, bones, { palette: FINE_PALETTE[paletteOf(who, own)], pivots: FINE_PIVOTS[own] })
+    if (own && geo) a = assemble(geo, who.look, bones, { palette: FINE_PALETTE[paletteOf(who, own)], pivots: FINE_PIVOTS[own], cape })
     else if (who.look) {
       const k = kitGeo(who.id, who.look, c.kit, rig)
-      if (!k.missing.length) a = assemble(k.geo, who.look, bones, kitOptions(who.id, who.look))
+      if (!k.missing.length) a = assemble(k.geo, who.look, bones, { ...kitOptions(who.id, who.look), cape })
     }
     // A sculpt that names a bone this rig has not is not its sculpt.
     if (a?.missingBones.length) { a.geometry.dispose(); a.outline.dispose(); a = null }

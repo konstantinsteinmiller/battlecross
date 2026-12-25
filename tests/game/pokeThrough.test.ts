@@ -115,6 +115,7 @@ const MODULES: Record<string, string> = {
   'gfx/townView.ts': 'composes houses and props it does not shape (audited as built)',
   'gfx/archKit.ts': 'the building mesher itself',
   'gfx/townAnimals.ts': 'animated rigs (zfight covers every pose)',
+  'gfx/cloth/capeSim.ts': 'moves the cape of an animated rig and builds nothing; what it goes through is tested in tests/ui/sculptCape.test.ts',
   'gfx/rigs/anim.ts': 'animated rigs',
   'gfx/rigs/creatures.ts': 'animated rigs',
   'gfx/rigs/handProps.ts': 'held by animated rigs',

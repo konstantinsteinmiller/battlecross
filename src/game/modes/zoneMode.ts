@@ -59,6 +59,8 @@ import { Xray } from '../gfx/xray'
 import { setCelMood, updateCelFrame, updateSeeThrough } from '../gfx/cel'
 import { fxLevel } from '../engine/effectsLadder'
 import { BAR_RANK, HealthBars, Markers, barBadge, makeBlobShadow, placeBlobShadow, type BarRank } from '../gfx/markers'
+import { setCapeWorld, type CapeBody } from '../gfx/cloth/capeSim'
+import { capePhysics } from '../gfx/cloth/flag'
 import { clearGround, groundAt, setGround } from '../gfx/ground'
 import type { HeightField } from '../sim/ground'
 import { blowOf, trackUnit } from '../gfx/combatFx'
@@ -611,6 +613,9 @@ export class ZoneMode implements GameMode {
   private descentZoom = 1
   private assaultFired = false
   private assaultZoom = 1
+  /** Everybody in the way of a cape, this frame. */
+  private readonly inWay: CapeBody[] = []
+  private readonly capes = capePhysics()
   private chest: { root: Group; lid: Object3D; dispose(): void } | null = null
   private chestOpen = 0
   private views = new Map<number, View>()
@@ -3893,6 +3898,15 @@ export class ZoneMode implements GameMode {
     this.still.update(frustum)
     this.bars.begin(dt)
     this.town?.begin()
+    // Capes hang in this place: off its walls, its furniture and whoever stands about (#302).
+    let n = 0
+    if (this.capes) for (const u of sim.units) if (u.alive && !u.stunt) {
+      const b = this.inWay[n] ?? (this.inWay[n] = { x: 0, z: 0, r: 0, h: 0 })
+      b.x = u.x; b.z = u.z; b.r = u.r * 0.6; b.h = u.h
+      n++
+    }
+    this.inWay.length = n
+    setCapeWorld(sim.grid, this.inWay)
     for (const [id, w] of this.views) {
       const u = sim.get(id)
       if (!u || w.v.gone) { this.dropView(id); continue }
@@ -3953,6 +3967,7 @@ export class ZoneMode implements GameMode {
       }
     }
     this.bars.end()
+    setCapeWorld(null)
     this.town?.update(fxDt, hx, hz, sim.get(this.talkNpc), this.cam.target.x, this.cam.target.z)
     // DEV: the recorder's textless cut hides what the renderer itself paints.
     if (PREVIEW_FEED === 'pure') { this.bars.mesh.visible = false; this.markers.root.visible = false }

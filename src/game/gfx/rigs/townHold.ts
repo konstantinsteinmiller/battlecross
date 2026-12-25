@@ -114,8 +114,10 @@ export const TWO_HANDED: ReadonlySet<string> = new Set<HandProp>(['hoe', 'broom'
 export const STOW_S = 0.55
 
 /** On the back, from the chest's bone: where the weapon's grip lies and which way its head points (up over the shoulder it came from). */
-const BACK_AT = new Vector3(0.03, 0.12, -0.2)
-const BACK_WAY = new Vector3(0.42, 0.9, -0.06).normalize()
+export const BACK_AT = new Vector3(0.03, 0.12, -0.2)
+export const BACK_WAY = new Vector3(0.42, 0.9, -0.06).normalize()
+/** How far back it lies: a hand's breadth further on whoever wears a cape of cloth, which hangs between it and the back. */
+export const backZ = (v: RigView): number => BACK_AT.z - (v.rig.cape ? 0.06 : 0)
 const _bm = new Matrix4()
 const _bq = new Quaternion()
 const _wq = new Quaternion()
@@ -142,7 +144,7 @@ export const stowWeapon = (v: RigView): void => {
   _x.crossVectors(_y, _t)
   _bq.setFromRotationMatrix(_m.makeBasis(_x, _y, _t))
   _wq.slerp(_bq, k)
-  _w.lerp(_at.set(BACK_AT.x * side, BACK_AT.y, BACK_AT.z), k)
+  _w.lerp(_at.set(BACK_AT.x * side, BACK_AT.y, backZ(v)), k)
   // Round the outside of the shoulder, not through it.
   const arc = Math.sin(Math.PI * k)
   _w.x += side * 0.2 * arc

@@ -38,7 +38,7 @@ export const openEdges = (pos: ArrayLike<number>, index: ArrayLike<number>): Arr
   return [...count].filter(([, n]) => n === 1).map(([e]) => e.split('|') as [string, string])
 }
 
-const meshChecks = (L: SculptGeo, boneNames: readonly string[]): Check[] => {
+export const meshChecks = (L: SculptGeo, boneNames: readonly string[]): Check[] => {
   const out: Check[] = []
   const n = L.pos.length / 3
   // Weights.

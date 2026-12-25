@@ -7,6 +7,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js'
 import { rigToon, rigGlow, outlineMat, OUTLINE_WIDTH, type CelMaterial } from './cel'
 import type { MeshBasicMaterial } from 'three'
+import type { Cape } from './cloth/capeSim'
 
 /**
  * ─── Rounded low-poly kit ────────────────────────────────────────────────────
@@ -466,6 +467,8 @@ export interface Rig {
   height: number
   /** Triangles in the body mesh (the outline hull draws about as many again). */
   tris: number
+  /** A sculpted cape hanging as cloth (#302, `cloth/capeSim.ts`); the drawn cast's swings on its two bones. */
+  cape?: Cape
 }
 
 export class RigBuilder {

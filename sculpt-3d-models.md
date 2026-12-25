@@ -62,6 +62,17 @@ The chests and the mimic change together: the dresser that sculpts the mimic als
 The mule is a figure of its own (`buildMule`), harnessed to the escort's cart, the robbed caravan and the chase wagon, so it is dressed like
 any other. The carts and wagons stay drawn (owner, 2026-12-25).
 
+### Capes as cloth (#302)
+
+`VITE_APP_USE_CAPE_PHYSICS=true` (`src/game/gfx/cloth/flag.ts`; on a dev server `?cape=0` or `?cape=1` for one visit) hangs every sculpted
+cape as cloth, in the levels, on the hero page and in `/lab`. Never on a weak device (`sceneQuality() === 'low'`): there, and with the flag
+off, the cape stays on the rig's two cape bones.
+
+- **Nothing to do for a new sculpt.** Weight its cape to `cape` and `cape2` as before. `capeGeo.ts` lays a net of 5 × 7 points over it and
+  rebinds it to them; `bodyFit.ts` measures the figure's own body for what the cloth must keep off; `capeSim.ts` moves it.
+- **Rigs are drawn mirrored.** A bone made by hand has to keep that (`nodeFrame`, `hand`), or the cape is inside out.
+- **The test** is `tests/ui/sculptCape.test.ts`: closed, right side out, out of the body, off walls, furniture and people.
+
 
 ## Where a new model is entered
 

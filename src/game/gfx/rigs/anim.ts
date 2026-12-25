@@ -7,13 +7,15 @@ import { TONGUE_OUT } from '../chest'
 import { SKILL_BY_ID } from '../../data/skills'
 import { findStatus, hasStatus } from '../../sim/world'
 import type { Action, Unit } from '../../sim/types'
+import { stepCape, type CapeAir } from '../cloth/capeSim'
 import { groundAt } from '../ground'
 import { ABILITY_CAST, SKILL_CAST, castClip, steadyPalm, type CastName } from './clips'
-import { BOW_BRACE, BOW_TIP, LID_FLAT, LID_OPEN, STAFF_FOOT } from './humanoid'
+import { BOW_BRACE, BOW_TIP, LID_FLAT, LID_OPEN, STAFF_FOOT, WEAPON_REACH } from './humanoid'
 import { I, N, inOut, lerpPose, sample, snap, type Clip, type Pose } from './pose'
 import { footwork } from './footwork'
 import { gait, pace, stepStaff, strideTurn, type Load } from './gait'
 import type { RigView } from './index'
+import { BACK_AT, BACK_WAY, backZ } from './townHold'
 import { sampleLoop } from './townClips'
 import { pickaxeMesh } from './handProps'
 import { DYING_FALL_S, TWITCH_S, WAVE_S } from '../../sim/fallen'
@@ -1477,6 +1479,42 @@ export const animate = (v: RigView, u: Unit, x: number, z: number, time: number,
   // Right down under the floor (the Bore Mole's dive): nothing of it shows through the ground.
   const deep = (u.boss && u.boss.alt < -3) || (u.stunt && u.stunt.lift < -2.5)
   rig.root.visible = !v.gone && !deep
+  // Last, on the pose as it is drawn: a cape hangs, blows and lies on whoever wears it (#302). Frozen, it holds still with him.
+  if (!held && rig.root.visible && (rig.cape || v.man?.rig.cape)) drape(v, u, x, z, time, dt)
+}
+
+/** Blades, hafts and staffs reach a cape; a bow, a flask or a bare hand does not. */
+const LONG_ARMS: ReadonlySet<string> = new Set(['sword', 'greatsword', 'axe', 'hammer', 'club', 'staff', 'scythe', 'dagger'])
+/** The horse under a centaur's man, along its back: from the rump to the withers, how high its middle is and how thick it is (`creatures.ts`). */
+const HORSE = [-0.32, 0.08, 0.135, 0.2] as const
+const air: { -readonly [K in keyof CapeAir]: CapeAir[K] } = { x: 0, z: 0, ground: 0, vx: 0, vz: 0, time: 0, dt: 0, weapon: null, sling: null }
+const arm: [number, number] = [0, 0]
+const sling: [number, number, number, number, number, number] = [0, 0, 0, 0, 0, 0]
+
+const drape = (v: RigView, u: Unit, x: number, z: number, time: number, dt: number): void => {
+  const w = v.man ?? v
+  // His speed: what the sim says, or what he really covered when something else moves him (a dash, a shove).
+  let vx = u.vx, vz = u.vz
+  if (dt > 1e-4) {
+    const mx = (x - v.capeX) / dt, mz = (z - v.capeZ) / dt, m = Math.hypot(mx, mz)
+    if (m > Math.hypot(vx, vz) + 1.5 && m < 22) { vx = mx; vz = mz }
+  }
+  v.capeX = x
+  v.capeZ = z
+  if (!u.alive) vx = vz = 0
+  air.x = x; air.z = z; air.ground = groundAt(v.x, v.z); air.vx = vx; air.vz = vz; air.time = time; air.dt = dt
+  arm[0] = w.held === 'staff' ? -STAFF_FOOT : 0.05
+  arm[1] = WEAPON_REACH[w.held]
+  const long = LONG_ARMS.has(w.held)
+  air.weapon = long && w.stow <= 0 ? arm : null
+  // Slung on the back for two-handed work: it lies over the cape.
+  air.sling = long && w.stow > 0.6 ? sling : null
+  if (air.sling) {
+    const side = Math.sign(w.rig.rest.armR?.p.x ?? 1) || 1
+    for (let i = 0; i < 2; i++) { sling[i * 3] = (BACK_AT.x + BACK_WAY.x * arm[i]!) * side; sling[i * 3 + 1] = BACK_AT.y + BACK_WAY.y * arm[i]!; sling[i * 3 + 2] = backZ(w) + BACK_WAY.z * arm[i]! }
+  }
+  air.mount = v.man ? { rig: v.rig, body: HORSE } : undefined
+  stepCape(w.rig, air)
 }
 
 /** A body with nobody in it: arms out, head back, the weapon let go. */
