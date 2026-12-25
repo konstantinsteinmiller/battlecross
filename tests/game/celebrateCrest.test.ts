@@ -50,7 +50,7 @@ const measure = (sim: Sim, b: Bearer) => {
   const headR = HEAD_R * 1.1 * s
   const centre = new Vector3().setFromMatrixPosition(b.g.matrixWorld)
   const normal = new Vector3(0, 0, 1).transformDirection(b.g.matrixWorld)
-  const fist = new Vector3().setFromMatrixPosition(r.bones.handL!.matrixWorld)
+  const fist = new Vector3().setFromMatrixPosition((r.bones.offhand ?? r.bones.handL)!.matrixWorld)
   // The disc: its middle, a ring at half its radius and its rim.
   let headGap = Infinity
   let earGap = Infinity
@@ -98,8 +98,8 @@ describe('the crest is a shield on the goblin\'s own arm', () => {
     const grips = new Map<number, number[]>()
     play(f, CHEER_EVERY * 2, (b, m) => { (grips.get(b.id) ?? grips.set(b.id, []).get(b.id)!).push(m.grip) })
     for (const [id, g] of grips) {
-      // The fist is inside the disc, and by the same amount in every frame (a rigid hold).
-      expect(Math.max(...g) / f.bearers[0]!.v.rig.root.scale.x, `#${id}`).toBeLessThan(CREST_R * 1.12)
+      // The fist is on the grip behind the disc's middle (owner, 2026-12-25), and by the same amount in every frame (a rigid hold).
+      expect(Math.max(...g) / f.bearers[0]!.v.rig.root.scale.x, `#${id}`).toBeLessThan(CREST_R * 0.45)
       // (The cheer's squash and stretch scales the whole rig by a few percent.)
       expect(Math.max(...g) - Math.min(...g), `#${id} rigid`).toBeLessThan(0.03)
     }

@@ -442,6 +442,12 @@ bracers, big bare green feet with three toes and cloth wraps round the ankles`
     ref: 'art-3d/sculpt/looks/minion-strayDog.png',
     who: `a stray dog, a friendly town mutt: a light sandy-brown short-haired body with a cream chest, belly and paws, floppy darker brown ears, a black nose, a white blaze on the muzzle, warm brown eyes, a cheerful face, a worn red cloth collar, a curved tail with a cream tip`, beast: true,
     pose: 'standing square and still on four straight legs, mouth almost closed'
+  },
+  {
+    id: 'prop-mule',
+    ref: 'art-3d/sculpt/looks/prop-mule.png',
+    who: `a trader's pack mule that pulls his cart, patient and stubborn: a sturdy barrel-shaped body in warm grey-brown, a cream belly and a big cream muzzle with dark nostrils, a long heavy head with very tall upright ears (dark tips, pale pink inside), sleepy half-closed dark eyes, a short stiff upright dark brown mane, four strong straight legs darkening to big dark brown hooves, a thin tail with a dark tuft at its end; it wears a thick stitched brown leather horse collar round the neck base with two iron rings, a simple brown leather bridle without reins, and a small brown leather harness pad on the back with a strap round the belly`, beast: true,
+    pose: 'standing square and still on four straight legs, head level, mouth closed'
   }
 ]
 

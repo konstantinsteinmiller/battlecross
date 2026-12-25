@@ -1,4 +1,4 @@
-import { Color, Matrix4, Mesh, type BufferGeometry, type Object3D } from 'three'
+import { Matrix4, Mesh, type BufferGeometry } from 'three'
 import type { HandProp } from '../../sim/townLife'
 import { Mesher } from '../archKit'
 import { celVC, outlineMat } from '../cel'
@@ -6,82 +6,96 @@ import { celVC, outlineMat } from '../cel'
 /**
  * ─── Things in a townsperson's hand (roadmap #42) ───────────────────────────
  *
- * A mug, a heel of bread, a pipe, a book, a broom, a hoe, a ladle, a wrench:
- * a tiny static mesh hung on the hand's bone (`weapon` or `offhand`) while the
- * activity lasts. Rig templates are cached by look (`lookKey`); giving every
- * activity its own template would multiply them, so the prop is a separate
+ * A mug, a heel of bread, a pipe, a book, a broom, a hoe, a ladle, a wrench: a tiny static mesh held while the activity lasts. Rig
+ * templates are cached by look (`lookKey`); giving every activity its own template would multiply them, so the prop is a separate
  * mesh instead: one shared geometry per kind, one draw while it is held.
  *
- * Authored in the bone's frame: +Z runs from the grip along the forearm's
- * line when the hand hangs (the `weapon` bone of an empty hand), so "up" in
- * the hand is −Z.
+ * Authored in the figure's own units (a head is 0.4 high) round the middle of the fist that holds it: +Y up, or along the shaft away
+ * from the working end; +Z the way the holder faces; +X toward the side of that hand. Where it goes: `townHold.ts`.
  *
- * Seen from the camera's height a true-size mug is a speck: every prop is
- * drawn a good deal bigger than life (the small ones most), in brighter
- * colours than the clothes behind them, and ringed in white inside a thin dark
- * edge, so a drinker or a pipe smoker reads at a glance, on a phone too.
+ * Its size is a figure's own, a little generous like the figures' hands and heads, and its line is the figures' thin dark one. (They
+ * were drawn 2.5 times too big in a white ring to be seen from afar, and looked like planks and barrels: owner, 2026-12-25.)
  */
 
 const geos = new Map<HandProp, { lit: BufferGeometry; hull: BufferGeometry }>()
 
-/** How much bigger than life each is drawn (the small ones most). */
-const SIZE: Partial<Record<HandProp, number>> = { mug: 2.2, bread: 2.4, pipe: 2.6, book: 2.4, wrench: 2.4, ladle: 2.2, stone: 2.0, cloth: 2.0, broom: 1.8, hoe: 1.8 }
-/** The white rim and the dark edge round it (object space, before the size). */
-const RIM = 0.012
-const EDGE = 0.019
-const WHITE = new Color('#ffffff')
+/** The line round a thing: as thin as a sculpted figure's. */
+const LINE = 0.006
+
+/** A mug: how wide and high, and how far its middle is from the fist on its handle. */
+export const MUG = { r: 0.056, h: 0.125, off: 0.1 } as const
+/** The end of a pipe's stem, from the fist round its bowl. */
+export const PIPE_TIP = [0, 0.1, -0.165] as const
+/** A heel of bread: how thick, and how high over the fist. */
+export const BREAD = { r: 0.046, y: 0.05 } as const
+/** From the fist down to a hoe's blade, and to a broom's foot. */
+export const HOE_LEN = 0.68
+const BROOM_LEN = 0.62
+
+const WOOD = '#8a5a34'
+const WOOD_DARK = '#5f3b22'
+const STEEL = '#aeb6c2'
 
 const build = (kind: HandProp): { lit: BufferGeometry; hull: BufferGeometry } => {
   const m = new Mesher()
   switch (kind) {
-    case 'mug':
-      // A wooden tankard, foam on top (the cup's axis along −Z: up in the hand).
-      m.push(0, 0, -0.02, 0)
-      m.pushMatrix(UPRIGHT)
-      m.cyl(0, -0.05, 0, 0.075, 0.08, 0.17, 7, '#e8a648', '#fff4d8')
-      m.cyl(0, 0.0, 0, 0.083, 0.083, 0.03, 7, '#8a5a30')
-      m.cyl(0, 0.08, 0, 0.083, 0.083, 0.03, 7, '#8a5a30')
-      m.ball(0, 0.12, 0, 0.07, '#ffffff', 6, 3, 0.55)
-      m.box(0.07, -0.02, -0.02, 0.12, 0.09, 0.02, '#c8843a', '')
-      m.pop()
-      m.pop()
+    case 'mug': {
+      // A wooden tankard with two iron hoops and foam over its rim; the handle toward the fist.
+      const { r, h, off } = MUG
+      m.cyl(-off, -h / 2, 0, r * 1.06, r, h, 10, '#a86c3a', '#fff4d8')
+      m.cyl(-off, -h * 0.36, 0, r * 1.12, r * 1.1, h * 0.13, 10, '#6d717c')
+      m.cyl(-off, h * 0.2, 0, r * 1.09, r * 1.07, h * 0.13, 10, '#6d717c')
+      m.ball(-off, h * 0.5, 0, r * 0.95, '#fff6e2', 8, 4, 0.42)
+      m.beam(-off + r * 0.9, h * 0.28, 0, 0.006, h * 0.24, 0, 0.018, WOOD_DARK, 0.018)
+      m.beam(0, h * 0.27, 0, 0, -h * 0.27, 0, 0.018, WOOD_DARK, 0.018)
+      m.beam(-off + r * 0.9, -h * 0.28, 0, 0.006, -h * 0.24, 0, 0.018, WOOD_DARK, 0.018)
       break
+    }
     case 'bread':
-      m.ball(0, 0.02, -0.06, 0.08, '#f0b458', 6, 4, 0.7)
-      m.ball(0, 0.04, -0.12, 0.065, '#ffd078', 5, 3, 0.7)
+      // A torn heel: a brown crust, the light crumb toward the mouth.
+      m.ball(0, BREAD.y, 0.012, BREAD.r, '#b87434', 8, 5, 0.86)
+      m.ball(0, BREAD.y + 0.004, -0.014, BREAD.r * 0.84, '#f3d9a2', 7, 5, 0.86)
       break
     case 'pipe':
-      // A curved stem and a bowl, glowing a little.
-      m.beam(0, 0, 0.02, 0, 0.02, -0.16, 0.025, '#9a6a3c', 0.025)
-      m.cyl(0, 0.0, -0.17, 0.035, 0.04, 0.08, 6, '#b07440', '#ffa040')
+      // A bowl standing in the fist, tobacco aglow in it, and a bent stem back to the mouth.
+      m.cyl(0, 0.02, 0, 0.022, 0.031, 0.078, 9, WOOD_DARK, '#e8762c')
+      m.cyl(0, 0.088, 0, 0.034, 0.034, 0.014, 9, WOOD, '#e8762c')
+      m.beam(0, 0.036, -0.012, 0, 0.05, -0.075, 0.017, WOOD_DARK, 0.017)
+      m.beam(0, 0.049, -0.07, 0, PIPE_TIP[1] - 0.012, -0.135, 0.013, '#3a2a26', 0.013)
+      m.beam(0, PIPE_TIP[1] - 0.014, -0.13, PIPE_TIP[0], PIPE_TIP[1], PIPE_TIP[2], 0.012, '#3a2a26', 0.012)
       break
-    case 'book':
-      m.box(-0.11, -0.02, -0.16, 0.11, 0.03, 0.0, { top: '#fff6e0', side: '#ec5a3a', front: '#ec5a3a', back: '#ec5a3a', bottom: '#ec5a3a' }, '')
-      m.box(-0.012, -0.025, -0.165, 0.012, 0.035, 0.005, '#d8b04a', '')
+    case 'book': {
+      // Open, its two halves falling a little to the sides of the spine.
+      for (const q of [-1, 1]) {
+        m.pushMatrix(new Matrix4().makeRotationZ(q * 0.16))
+        const x = (a: number, c: number): [number, number] => q > 0 ? [a, c] : [-c, -a]
+        const [c0, c1] = x(0.002, 0.13)
+        const [p0, p1] = x(0.006, 0.12)
+        m.box(c0, -0.018, -0.088, c1, -0.008, 0.088, '#8c3a2c', '')
+        m.box(p0, -0.004, -0.079, p1, 0.012, 0.079, { top: '#f6ead0', side: '#dccba4', front: '#dccba4', back: '#dccba4', bottom: '#dccba4' }, '')
+        m.pop()
+      }
       break
+    }
     case 'broom':
-      m.beam(0, 0, 0.35, 0, 0, -0.55, 0.035, '#a07848', 0.035)
-      m.push(0, 0, 0.42, 0)
-      m.cyl(0, -0.02, 0, 0.05, 0.13, 0.22, 7, '#d8b060')
-      m.pop()
+      m.beam(0, -BROOM_LEN + 0.14, 0, 0, 0.24, 0, 0.022, WOOD, 0.022)
+      m.cyl(0, -BROOM_LEN, 0, 0.078, 0.034, 0.17, 9, '#d0a24e')
+      m.cyl(0, -BROOM_LEN + 0.125, 0, 0.048, 0.043, 0.026, 9, '#8a4a2e')
       break
     case 'hoe':
-      m.beam(0, 0, 0.45, 0, 0, -0.5, 0.035, '#a07848', 0.035)
-      m.box(-0.12, -0.02, 0.42, 0.12, 0.02, 0.52, '#c0c8d4', '')
+      m.beam(0, -HOE_LEN, 0, 0, 0.24, 0, 0.022, WOOD, 0.022)
+      m.cyl(0, -HOE_LEN - 0.012, 0, 0.02, 0.02, 0.05, 8, '#6d717c')
+      m.beam(0, -HOE_LEN + 0.004, -0.012, 0, -HOE_LEN - 0.03, -0.105, 0.105, STEEL, 0.014)
       break
     case 'ladle':
-      m.beam(0, 0, 0.32, 0, 0, -0.05, 0.025, '#a07848', 0.025)
-      m.ball(0, 0, 0.36, 0.06, '#c0c8d4', 5, 3, 0.6)
+      m.beam(0, -0.26, 0, 0, 0.09, 0, 0.018, WOOD, 0.018)
+      m.ball(0, -0.28, 0.012, 0.042, STEEL, 8, 5, 0.75)
       break
     case 'wrench':
-      m.beam(0, 0, 0.18, 0, 0, -0.02, 0.03, '#c0c8d4', 0.03)
-      m.box(-0.05, -0.02, 0.17, 0.05, 0.02, 0.24, '#c0c8d4', '')
-      break
-    case 'stone':
-      m.ball(0, 0, 0.06, 0.09, '#9a8a74', 5, 4, 0.8)
-      break
-    case 'cloth':
-      m.box(-0.12, -0.01, -0.02, 0.12, 0.01, 0.2, '#ffffff', '')
+      m.beam(0, -0.13, 0, 0, 0.06, 0, 0.022, STEEL, 0.014)
+      m.box(-0.03, -0.165, -0.01, 0.03, -0.125, 0.01, STEEL, '')
+      m.box(-0.032, -0.195, -0.0085, -0.012, -0.15, 0.0085, '#8f97a4', '')
+      m.box(0.012, -0.195, -0.0085, 0.032, -0.15, 0.0085, '#8f97a4', '')
       break
     default:
       break
@@ -89,39 +103,28 @@ const build = (kind: HandProp): { lit: BufferGeometry; hull: BufferGeometry } =>
   return { lit: m.build(), hull: m.welded() }
 }
 
+/** A thing with its line round it. */
+const lined = (g: { lit: BufferGeometry; hull: BufferGeometry }, line = LINE): Mesh => {
+  const mesh = new Mesh(g.lit, celVC())
+  mesh.frustumCulled = false
+  const o = new Mesh(g.hull, outlineMat(line))
+  o.frustumCulled = false
+  o.renderOrder = -1
+  mesh.add(o)
+  return mesh
+}
+
 /** The prop mesh for a kind (shared geometry, shared material). */
 export const handProp = (kind: HandProp): Mesh => {
   let g = geos.get(kind)
   if (!g) { g = build(kind); geos.set(kind, g) }
-  const mesh = new Mesh(g.lit, celVC())
-  mesh.frustumCulled = false
-  mesh.scale.setScalar(SIZE[kind] ?? 1.8)
-  // The white rim, and the dark edge round it (inverted hulls, drawn behind).
-  for (const mat of [outlineMat(RIM, WHITE), outlineMat(EDGE)]) {
-    const o = new Mesh(g.hull, mat)
-    o.frustumCulled = false
-    o.renderOrder = -1
-    mesh.add(o)
-  }
-  return mesh
-}
-
-/** Put a prop on a bone (or take it off: `kind` ''). Returns the mesh now held. */
-export const holdProp = (bone: Object3D | undefined, held: Mesh | null, kind: HandProp, cache: Map<HandProp, Mesh>): Mesh | null => {
-  if (held && held.userData.kind === kind && held.parent === bone) return held
-  if (held) held.removeFromParent()
-  if (!kind || !bone) return null
-  let m = cache.get(kind)
-  if (!m) { m = handProp(kind); m.userData.kind = kind; cache.set(kind, m) }
-  bone.add(m)
-  return m
+  return lined(g)
 }
 
 let pickGeo: { lit: BufferGeometry; hull: BufferGeometry } | null = null
 /**
  * The hero's pickaxe (mining, #99), authored like a weapon: along +Z from the
- * grip, the point toward −Y (the way the arm chops). Life size; the rim and
- * edge like any hand prop.
+ * grip, the point toward −Y (the way the arm chops). Life size.
  */
 export const pickaxeMesh = (): Mesh => {
   if (!pickGeo) {
@@ -133,16 +136,5 @@ export const pickaxeMesh = (): Mesh => {
     m.beam(0, 0.04, 0.67, 0, 0.24, 0.6, 0.055, '#9aa0a8', 0.045)
     pickGeo = { lit: m.build(), hull: m.welded() }
   }
-  const mesh = new Mesh(pickGeo.lit, celVC())
-  mesh.frustumCulled = false
-  for (const mat of [outlineMat(RIM, WHITE), outlineMat(EDGE)]) {
-    const o = new Mesh(pickGeo.hull, mat)
-    o.frustumCulled = false
-    o.renderOrder = -1
-    mesh.add(o)
-  }
-  return mesh
+  return lined(pickGeo, 0.012)
 }
-
-/** A cup standing on Y turned to stand along −Z (up in a hanging hand). */
-const UPRIGHT = new Matrix4().makeRotationX(-Math.PI / 2)

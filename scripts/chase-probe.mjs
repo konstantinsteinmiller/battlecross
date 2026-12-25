@@ -79,9 +79,9 @@ try {
   await page.goto(URL, { waitUntil: 'load', timeout: 600000 })
   log('title', await page.title())
   await page.waitForFunction(() => window.__game && window.__game.app.mode && window.__game.hud.phase !== 'boot', null, { timeout: 600000 })
-  await page.waitForSelector('.hero-choice .hero-choice__card', { timeout: 120000 })
+  await page.waitForSelector('.hero-choice', { timeout: 120000 })
   await wait(1000)
-  await page.locator('.hero-choice [data-hero="m"]').click({ force: true })
+  await page.locator('.hero-choice').click({ force: true })
   // The intro film, skipped; the first level up.
   for (let i = 0; i < 240; i++) {
     const s = await page.evaluate(() => ({ film: !!document.querySelector('.intro'), sim: !!window.__game.zone()?.sim?.hero }))

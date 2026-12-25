@@ -379,6 +379,13 @@ export const softenCel = (m: CelMaterial): void => {
   m.needsUpdate = true
 }
 
+let softShared: CelMaterial | null = null
+/** Shared, for sculpted things that stand still (#300: the chests): the light a sculpted figure has. */
+export const celSoftVC = (): CelMaterial => {
+  if (!softShared) softenCel(softShared = makeCel())
+  return softShared
+}
+
 let vcShared: CelMaterial | null = null
 /** Shared vertex-coloured cel material (terrain, props: nothing that flashes). */
 export const celVC = (): CelMaterial => (vcShared ??= makeCel())
@@ -473,9 +480,10 @@ export const setCelOpacity = (m: Material, opacity: number): void => {
   const t = opacity < 0.999
   if (m.transparent !== t) {
     m.transparent = t
-    m.depthWrite = !t || !!m.userData.ownDepth
     m.needsUpdate = true
   }
+  // (A body all but faded hides nothing any more: writing its depth on, it cut a hole of its own shape into every mark on the ground.)
+  m.depthWrite = !t || (!!m.userData.ownDepth && opacity > 0.3)
 }
 
 /** Multiply the surface colour (petrified grey, frozen blue, a recolour). */
@@ -664,6 +672,11 @@ export const outlineMat = (thickness = OUTLINE_WIDTH, color: Color = OUTLINE_COL
   outlineCache.set(key, m)
   return m
 }
+
+/** How far behind the body a sculpt's line is drawn (metres): outer contours only, not every lock of hair and finger. */
+const INK_BACK = 0.05
+/** The line round a sculpt, by the width the drawn cast's would have: half of it (the owner's pick, 2026-12-24), or `full`. */
+export const sculptLine = (width = OUTLINE_WIDTH, full = false): ShaderMaterial => outlineMat(full ? width : width / 2, undefined, false, INK_BACK)
 
 // ─── Baked still meshes (`gfx/stillBake.ts`) ─────────────────────────────────
 

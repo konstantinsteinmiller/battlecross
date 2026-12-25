@@ -1,62 +1,64 @@
 import {
-  BufferAttribute, DoubleSide, DynamicDrawUsage, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, ShaderMaterial,
+  BufferAttribute, Color, DoubleSide, DynamicDrawUsage, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, ShaderMaterial,
   type Scene
 } from 'three'
 import type { Action, Telegraph, Unit } from '../sim/types'
 import { CHARGED_TELE } from '../data/enemies'
 import { GROUND_GLSL, withGround } from './ground'
+import { PEN_GLSL, calmMarks } from './tellPen'
 
 const vec3 = (c: readonly number[]): string => `vec3(${c.map(n => n.toFixed(2)).join(', ')})`
 
 /**
- * ─── Ground attack previews ──────────────────────────────────────────────────
+ * ─── Ground attack previews, and every other flat mark ───────────────────────
  *
- * The warning under an attack before it lands (roadmap #43). Two questions,
- * and the drawing answers each with a different part of itself:
+ * The warning under an attack before it lands (roadmap #43), in the language of `tellPen.ts`. Two questions, and the drawing
+ * answers each with a different part of itself:
  *
- *   WHERE   a crisp bright rim on a dark hairline: the exact edge of the hit,
- *           readable on grass, snow, lava and the void alike;
- *   WHEN    an inner fill that sweeps from where the blow starts to that rim
- *           and arrives on the frame it lands, with a bright leading edge;
- *           the last fifth of the wait pulses, and the landing is a flash that
- *           hands over to the hit effect.
+ *   WHERE   the rim on its ink line: the exact edge of the hit. An enemy's has teeth pointing in; the hero's side strikes inside
+ *           smooth blue guards, so nobody dodges their own meteor;
+ *   WHEN    a fuller wash that sweeps from where the blow starts to that rim and meets it on the frame it lands; the last fifth of
+ *           the wait beats, and the landing is a short flash that hands over to the hit effect.
  *
- * Lines and cones carry chevrons that run the way the blow will; a boss's
- * abilities are hatched; the enemy's are red and the hero's side's are blue
- * with a gold rim, so nobody dodges their own meteor.
+ * Lanes carry arrows that run the way the blow will; so does a blast out of its own middle.
  *
- * A preview is CANCELLED (it fades without a flash) when its caster dies, is
- * stunned or otherwise loses the action: the sim says nothing when that
- * happens, so the caster's action is polled.
+ * A preview is CANCELLED (it fades without a flash) when its caster dies, is stunned or otherwise loses the action: the sim says
+ * nothing when that happens, so the caster's action is polled.
  *
- * Every preview on screen is one instance of one quad: ONE draw call, the
- * shape cut out in the fragment shader. The quad is a fine grid whose every
- * vertex is set down on the ground's height (`gfx/ground.ts`), so a slam on
- * a hillside lies on the hill instead of cutting into it.
+ * The same mesh draws what the effects lay on the ground (`stamp`, written anew each frame by `vfx.ts`): rings that run out,
+ * standing fields, a boss's presence, the crescent of a sweep. All of it is ONE draw call: instances of one quad, the shape cut
+ * out in the fragment shader. The quad is a fine grid whose every vertex is set down on the ground's height (`gfx/ground.ts`), so
+ * a slam on a hillside lies on the hill instead of cutting into it.
  */
+
+/** Shapes past the four previews: what `stamp` can lay down. */
+export const MARK = { ring: 4, field: 5, presence: 6, crescent: 7, breath: 8 } as const
 
 const VERT = /* glsl */`
 ${GROUND_GLSL}
 attribute vec4 iA;   // x, z, heading, lift
-attribute vec4 iB;   // shape (0 circle, 1 cone, 2 line, 3 frame), radius / length / half the outer width, half-angle / half-width / band, seed
-attribute vec4 iC;   // progress 0..1, flash 0..1, alpha, flags (1 hero's side, 2 boss, 4 charged)
+attribute vec4 iB;   // shape (0 circle, 1 cone, 2 line, 3 frame, 4 ring, 5 field, 6 presence, 7 crescent, 8 breath), radius / length / half the outer width, half-angle / half-width / band, spare
+attribute vec4 iC;   // progress 0..1, flash 0..1, alpha, flags (1 hero's side, 2 boss, 4 charged, 8 out of its own middle)
+attribute vec3 iD;   // colour (shapes from 4 on)
 varying vec2 vP;
 varying vec4 vB;
 varying vec4 vC;
+varying vec3 vD;
 void main() {
   vB = iB;
   vC = iC;
+  vD = iD;
   float r = iB.y;
   float m = 0.35;
   vec2 half_ = vec2(r + m);
   vec2 mid = vec2(0.0);
-  if (iB.x > 2.5) {
-    // A frame: the square it stands in, like a circle's.
-  } else if (iB.x > 1.5) {
+  if (iB.x > 2.5 && iB.x < 6.5) {
+    // A frame, a ring, a field: the square it stands in, like a circle's.
+  } else if (iB.x > 1.5 && iB.x < 2.5) {
     half_ = vec2(iB.z + m, r * 0.5 + m);
     mid = vec2(0.0, r * 0.5);
-  } else if (iB.x > 0.5) {
-    half_ = vec2((iB.z > 1.5 ? r : r * sin(iB.z)) + m, r * 0.5 + m);
+  } else if (iB.x > 0.5 && iB.z < 1.5) {
+    half_ = vec2(r * sin(iB.z) + m, r * 0.5 + m);
     mid = vec2(0.0, r * 0.5);
   }
   vec2 p = mid + position.xy * half_;
@@ -72,104 +74,159 @@ void main() {
 
 export const FRAG = /* glsl */`
 uniform float uTime;
+uniform float uCalm;
 varying vec2 vP;
 varying vec4 vB;
 varying vec4 vC;
+varying vec3 vD;
+${PEN_GLSL}
+
+// What has landed or stands there: a ring running out, a field, a boss's presence, a sweep.
+vec4 laid(float shape, float l, float a, float px, float time) {
+  float r = vB.y;
+  float k = vC.x;
+  float ink = inkW(px);
+  if (shape < 4.5) {
+    // A ring that runs out: it thins and breaks up as it spends itself. (Its ink thins with it: a spark's ring is no wheel.)
+    float wide = max((0.05 + 0.055 * r) * (1.0 - 0.75 * k), px * 1.5);
+    float d = max(l - r, r - wide - l);
+    float n = floor(5.0 + 1.5 * r);
+    float x = abs(fract(a / TAU * n + vB.w) - 0.5) * 2.0;
+    d = max(d, (x - 1.15 + 0.75 * k) * l * 3.14159 / n);
+    float body = cover(d - px * 0.35, px);
+    float i = cover(d - min(ink, 0.02 + wide * 0.45) - px * 0.5, px) * 0.72;
+    return vec4(mix(PEN_INK, mix(vD, vec3(1.0), 0.06), body), max(i, body * 0.96) * (1.0 - k * k * k));
+  }
+  if (shape < 5.5) {
+    // A standing field: an enemy's keeps its teeth out for as long as it burns, the hero's is three long smooth arcs.
+    float d = l - r;
+    float rim = penRim(r);
+    float s = max(d, -d - rim);
+    if (vB.z > 0.5) s = min(s, max(d, penTeeth(l, a / TAU + time * 0.012, floor(6.0 + 2.6 * r), r, rim, 0.12 + 0.08 * min(r, 4.0))));
+    else s = max(s, (abs(fract(a / TAU * 3.0 + time * 0.05) - 0.5) * 2.0 - 0.8) * l * TAU / 6.0);
+    // Three waves of it wash slowly out to the rim.
+    float w = fract(l / r * 1.5 - time * 0.35);
+    float inside = cover(d, px);
+    float f = inside * (0.17 + 0.10 * step(0.55, w));
+    return penPaint(vD, f, 0.0, cover(s - ink - px * 0.5, px), cover(s - px * 0.35, px), 0.0);
+  }
+  if (shape < 6.5) {
+    // A boss stands here: two thin broken rings that turn against each other. No teeth: it is no blow.
+    float o = max(abs(l - r) - 0.035, (abs(fract(a / TAU * 4.0 + time * 0.03) - 0.5) * 2.0 - 0.72) * l * TAU / 8.0);
+    float q = r * 0.84;
+    float in_ = max(abs(l - q) - 0.02, (abs(fract(a / TAU * 12.0 - time * 0.06) - 0.5) * 2.0 - 0.5) * l * TAU / 24.0);
+    // A small diamond in each gap of the outer one.
+    float g = (fract(a / TAU * 4.0 + time * 0.03 + 0.5) - 0.5) * TAU / 4.0;
+    float dia = abs(l * cos(g) - r) + abs(l * sin(g)) - 0.13;
+    float s = min(min(o, in_), dia);
+    return penPaint(vD, 0.12 * cover(l - r, px), 0.0, cover(s - ink * 0.75 - px * 0.5, px), cover(s - px * 0.35, px), 0.0);
+  }
+  if (shape < 7.5) {
+    // The crescent a sweep cuts: thick in its middle, drawn out to nothing at both ends, its edge white.
+    float t = clamp(abs(a) / vB.z, 0.0, 1.0);
+    float thick = r * 0.34 * cos(t * 1.5708) * (1.0 - 0.55 * k);
+    float d = max(max(l - r, r - thick - l), (abs(a) - vB.z) * l);
+    float body = cover(d - px * 0.35, px);
+    float i = cover(d - ink - px * 0.5, px) * 0.7;
+    float edge = cover(r - thick * 0.32 - l, px);
+    return vec4(mix(PEN_INK, mix(vD, vec3(1.0), 0.15 + 0.7 * edge), body), max(i, body * 0.95) * (1.0 - k * k));
+  }
+  // A breath's ground, under the flames: a flat wash, no line.
+  float d = max(l - r, l * sin(clamp(abs(a) - vB.z, -1.5, 1.5)));
+  return vec4(vD, 0.32 * cover(d, max(px, 0.05)) * (1.0 - k));
+}
+
 void main() {
   vec2 p = vP;
-  float shape = vB.x;
+  float shape = floor(vB.x + 0.5);
   float r = vB.y;
   float w = vB.z;
-  // d: metres to the edge (negative inside). along: 0 where the blow starts, 1 at its far edge.
-  float d;
-  float along;
-  if (shape > 2.5) {
-    // A square frame, its inside cut out: the band a wall rises on. It fills from its inner edge outward.
-    float c = max(abs(p.x), abs(p.y));
-    d = max(c - r, (r - w) - c);
-    along = clamp((c - (r - w)) / w, 0.0, 1.0);
-  } else if (shape < 0.5) {
-    float l = length(p);
-    d = l - r;
-    along = l / r;
-  } else if (shape < 1.5) {
-    float l = length(p);
-    float ang = atan(abs(p.x), p.y);
-    d = max(l - r, (ang - w) * max(l, 0.05));
-    along = l / r;
+  float l = length(p);
+  float a = atan(p.x, p.y);
+  // Half a pixel, in metres. (Off the plain position: a derivative across an angle's or a fract's jump draws a seam.)
+  float px = max(max(fwidth(p.x), fwidth(p.y)), 0.0005) * 0.6;
+  float time = uCalm > 0.5 ? 0.0 : uTime;
+  vec4 c;
+  if (shape > 3.5) {
+    c = laid(shape, l, a, px, time);
   } else {
-    vec2 q = abs(vec2(p.x, p.y - r * 0.5)) - vec2(w, r * 0.5);
-    d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);
-    along = clamp(p.y / r, 0.0, 1.0);
+    // The flags arrive interpolated: round before reading the bits (a bare mod() of 2.0 ± an epsilon flips between the two sides'
+    // colours line by line).
+    float flags = floor(vC.w + 0.5);
+    bool ally = mod(flags, 2.0) > 0.5;
+    bool boss = mod(floor(flags / 2.0), 2.0) > 0.5;
+    // A boss's charged blow (#147): dark red at the caster, violet at the far edge.
+    bool charged = mod(floor(flags / 4.0), 2.0) > 0.5;
+    bool blast = flags > 7.5;
+    float k = vC.x;
+    // The last fifth of the wait beats.
+    float hot = k > 0.8 && k < 1.0 && uCalm < 0.5 ? 0.5 + 0.5 * sin(uTime * 26.0) : 0.0;
+    float rim = penRim(min(r, shape > 1.5 && shape < 2.5 ? w * 2.0 : r)) * (boss ? 1.2 : 1.0);
+    float bite = (0.14 + 0.10 * min(r, 4.0)) * (0.7 + 0.3 * k) * (boss ? 1.3 : 1.0);
+    float d;     // metres outside the area: its zero is the edge of the hit
+    float s;     // metres outside what is drawn
+    float run;   // metres past the front that comes
+    float along; // 0 where the blow starts, 1 at its far edge
+    float arrows = 1.0;
+    if (shape > 2.5) {
+      // A square frame, its inside cut out: the band a wall rises on. It fills from its inner edge outward.
+      float m = max(abs(p.x), abs(p.y));
+      d = max(m - r, (r - w) - m);
+      s = max(d, -d - rim);
+      along = clamp((m - (r - w)) / w, 0.0, 1.0);
+      run = m - (r - w) - k * w;
+      float side = abs(p.x) > abs(p.y) ? p.y : p.x;
+      if (!ally) s = min(s, max(d, (r - rim - min(bite, w * 0.45) * max(0.0, 1.0 - abs(fract(side * 1.3) - 0.5) * 3.8) - m) * 0.72));
+    } else if (shape > 1.5) {
+      // A lane: arrows the way it comes, short teeth along both sides of an enemy's.
+      vec2 e = vec2(abs(p.x) - w, abs(p.y - r * 0.5) - r * 0.5) + 0.1;
+      d = length(max(e, 0.0)) + min(max(e.x, e.y), 0.0) - 0.1;
+      s = max(d, -d - rim);
+      along = clamp(p.y / r, 0.0, 1.0);
+      run = p.y - k * r;
+      if (!ally) s = min(s, max(d, (w - rim - min(0.2, w * 0.3) * smoothstep(0.4, 0.6, w) * max(0.0, 1.0 - abs(fract(p.y * 1.25) - 0.5) * 3.8) - abs(p.x)) * 0.72));
+      arrows = penArrows(abs(p.x), p.y, w, rim, r - rim, time);
+    } else {
+      d = l - r;
+      if (shape > 0.5) d = max(d, l * sin(clamp(abs(a) - w, -1.5, 1.5)));
+      s = max(d, -d - rim);
+      along = l / r;
+      run = l - k * r;
+      float n = floor(6.0 + 2.6 * r);
+      if (!ally) s = min(s, max(d, penTeeth(l, a / TAU + (shape < 0.5 ? time * 0.02 : 0.5 / n), n, r, rim, bite)));
+      else if (shape < 0.5) s = max(s, (abs(fract(a / TAU * 4.0 + time * 0.05) - 0.5) * 2.0 - 0.86) * l * TAU / 8.0);
+      if (blast) {
+        // Rows of arrows run out of the middle, two to a row; a cone's stand evenly between its sides.
+        float open = shape > 0.5 ? 2.0 * w : TAU;
+        float m = max(1.0, floor(open / TAU * (5.0 + r) + 0.5));
+        float x = abs(fract(a / open * m + (shape > 0.5 && mod(m, 2.0) > 0.5 ? 0.5 : 0.0)) - 0.5) / m * open * l;
+        // (A big one gets more arrows, not bigger ones.)
+        float ar = min(r, 5.0);
+        float gap = 0.42 * ar;
+        float v = (fract((l + x * 0.8) / gap - time * (0.5 + 0.4 * r / max(r, 3.0))) - 0.5) * gap;
+        arrows = max(max(abs(v) - 0.032 * ar, x - 0.075 * ar), max(l - 0.76 * r, 0.24 * ar - l));
+        if (shape > 0.5) arrows = max(arrows, l * sin(clamp(abs(a) - w, -1.5, 1.5)) + 0.1);
+      }
+    }
+    vec3 col = ally ? PEN_ALLY : PEN_FOE;
+    if (charged) {
+      col = mix(${vec3(CHARGED_TELE.near)}, ${vec3(CHARGED_TELE.far)}, clamp(along, 0.0, 1.0));
+      col = mix(col, ${vec3(CHARGED_TELE.rim)}, 0.18 * cover(s, px));
+    }
+    float ink = inkW(px);
+    float inside = cover(d, px);
+    float line = cover(abs(run + 0.035) - 0.035, px) * step(k, 0.985) * step(0.015, k) * inside;
+    float b = max(cover(s - px * 0.35, px), cover(arrows, px) * 0.88);
+    float i = max(cover(s - ink - px * 0.5, px), cover(arrows - ink * 0.7, px) * 0.8);
+    c = penPaint(col, inside * penFill(cover(run, px), hot), line, i, b, hot);
+    // The landing: the whole shape goes pale for a beat.
+    float flash = vC.y * inside;
+    c.rgb = mix(c.rgb, vec3(1.0), flash * 0.8);
+    c.a = max(c.a, flash * 0.72);
   }
-  float aa = fwidth(d) * 1.2 + 0.004;
-  float inside = 1.0 - smoothstep(-aa, aa, d);
-  // The flags arrive interpolated: round before reading the bits (a bare mod()
-  // of 2.0 ± an epsilon flips between the two sides' colours line by line).
-  float flags = floor(vC.w + 0.5);
-  bool ally = fract(flags * 0.5) > 0.25;
-  // A boss's charged blow (#147): dark red at the caster, violet at the far edge.
-  bool charged = flags > 3.5;
-  bool boss = flags > 1.5;
-  vec3 fillCol = ally ? vec3(0.16, 0.56, 1.0) : vec3(1.0, 0.1, 0.18);
-  vec3 rimCol = ally ? vec3(1.0, 0.88, 0.5) : vec3(1.0, 0.72, 0.62);
-  vec3 dark = ally ? vec3(0.02, 0.07, 0.24) : vec3(0.26, 0.0, 0.05);
-  if (charged) {
-    fillCol = mix(${vec3(CHARGED_TELE.near)}, ${vec3(CHARGED_TELE.far)}, clamp(along, 0.0, 1.0));
-    rimCol = ${vec3(CHARGED_TELE.rim)};
-    dark = ${vec3(CHARGED_TELE.dark)};
-  }
-
-  float prog = vC.x;
-  // The last fifth of the wait pulses.
-  float late = smoothstep(0.8, 1.0, prog);
-  float pulse = late * (0.5 + 0.5 * sin(uTime * 26.0));
-
-  // The base: soft, a little fuller toward the edge.
-  float base = (0.32 + 0.16 * along * along) * inside;
-  vec3 col = fillCol;
-  float a = base;
-  if (boss) {
-    // Danger hatch.
-    float h = step(0.5, fract((p.x + p.y) * 1.1 + uTime * 0.35));
-    a += 0.12 * h * inside;
-    col = mix(col, dark, 0.45 * h);
-  }
-  // The sweep: eased, arriving on the edge as the blow lands.
-  float f = pow(prog, 1.35);
-  float swept = (1.0 - smoothstep(f - 0.012, f + 0.012, along)) * inside;
-  a = mix(a, 0.58 + 0.14 * pulse, swept);
-  col = mix(col, mix(fillCol, rimCol, 0.12 + 0.35 * pulse), swept);
-  // Its leading edge.
-  float lead = (1.0 - smoothstep(0.0, 0.035, abs(along - f))) * inside * step(0.02, prog);
-  col = mix(col, rimCol, lead);
-  a = max(a, lead * 0.9);
-  if (shape > 0.5 && shape < 2.5) {
-    // Chevrons running the way the blow will go.
-    float v = fract(p.y * 0.9 - uTime * 1.5 + abs(p.x) * 0.9);
-    float chev = smoothstep(0.0, 0.05, v) * (1.0 - smoothstep(0.13, 0.2, v)) * inside;
-    col = mix(col, rimCol, chev * 0.5);
-    a += chev * 0.16;
-  }
-  // The rim, just inside the edge: a band of the side's own colour at full
-  // strength (it is what reads on snow), a bright line down its middle (it is
-  // what reads on the void), and a dark hairline outside both.
-  float rw = min(0.1, 0.045 + r * 0.012);
-  float band = (1.0 - smoothstep(rw - aa, rw + aa, abs(d + rw))) * inside;
-  col = mix(col, fillCol, band);
-  a = max(a, band);
-  float hi = (1.0 - smoothstep(rw * 0.32 - aa, rw * 0.32 + aa, abs(d + rw))) * inside;
-  col = mix(col, rimCol * (1.0 + 0.5 * pulse), hi);
-  float halo = smoothstep(-aa, aa, d) * (1.0 - smoothstep(0.05, 0.08, d));
-  col = mix(col, dark, halo);
-  a = max(a, halo * 0.75);
-  // The landing: the whole shape goes white-hot for a beat.
-  float flash = vC.y;
-  col = mix(col, vec3(1.0), flash * 0.85 * inside);
-  a = max(a, flash * 0.8 * inside);
-  a *= vC.z;
-  if (a < 0.004) discard;
-  gl_FragColor = vec4(col, a);
+  c.a *= vC.z;
+  if (c.a < 0.004) discard;
+  gl_FragColor = c;
   #include <colorspace_fragment>
 }
 `
@@ -211,7 +268,10 @@ const upload = (at: InstancedBufferAttribute, n: number): void => {
 }
 
 const FLASH = 0.16
-const FADE = 0.14
+const FADE = 0.18
+const _c = new Color()
+/** Numbers a stamped mark is kept in. */
+const STAMP = 14
 /** Grid steps across a preview (a 10 m slam: a vertex every 1.4 m). */
 const TESS = 16
 
@@ -223,6 +283,10 @@ export class Telegraphs {
   private a!: InstancedBufferAttribute
   private b!: InstancedBufferAttribute
   private c!: InstancedBufferAttribute
+  private d!: InstancedBufferAttribute
+  /** This frame's stamped marks, `STAMP` numbers each: x, z, heading, lift, shape, r, w, spare, progress, alpha, r, g, b, –. */
+  private marks = new Float32Array(48 * STAMP)
+  private nMarks = 0
   private cap = 0
   private time = 0
 
@@ -244,7 +308,7 @@ export class Telegraphs {
     this.geo = g
     this.grow(24)
     this.mat = new ShaderMaterial({
-      uniforms: withGround({ uTime: { value: 0 } }), vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, side: DoubleSide,
+      uniforms: withGround({ uTime: { value: 0 }, uCalm: { value: calmMarks() ? 1 : 0 } }), vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, side: DoubleSide,
       // A nudge toward the camera: ground decals a few centimetres up must not cut through it.
       polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3
     })
@@ -259,17 +323,19 @@ export class Telegraphs {
   /** More room (a boss's barrage on top of a meteor shower): never drop one. */
   private grow(cap: number): void {
     this.cap = cap
-    const mk = (): InstancedBufferAttribute => {
-      const at = new InstancedBufferAttribute(new Float32Array(cap * 4), 4)
+    const mk = (size = 4): InstancedBufferAttribute => {
+      const at = new InstancedBufferAttribute(new Float32Array(cap * size), size)
       at.setUsage(DynamicDrawUsage)
       return at
     }
     this.a = mk()
     this.b = mk()
     this.c = mk()
+    this.d = mk(3)
     this.geo.setAttribute('iA', this.a)
     this.geo.setAttribute('iB', this.b)
     this.geo.setAttribute('iC', this.c)
+    this.geo.setAttribute('iD', this.d)
   }
 
   /**
@@ -291,7 +357,9 @@ export class Telegraphs {
     e.a = t.a
     e.r = t.r
     e.w = t.w
-    e.flags = (t.team === 0 ? 1 : 0) + (t.charged ? 6 : caster && caster.rank === 'boss' ? 2 : 0)
+    // Out of its own middle: a slam's circle stands under whoever slams (never one thrown at a mark elsewhere), a charged cone.
+    const blast = t.team !== 0 && ((t.shape === 'circle' && !!caster && Math.hypot(caster.x - t.x, caster.z - t.z) < 0.5) || (t.shape === 'cone' && !!t.charged))
+    e.flags = (t.team === 0 ? 1 : 0) + (t.charged ? 6 : caster && caster.rank === 'boss' ? 2 : 0) + (blast ? 8 : 0)
     e.t0 = now
     e.t = 0
     e.dur = Math.max(0.05, t.dur)
@@ -306,17 +374,48 @@ export class Telegraphs {
     e.over = over
   }
 
+  /**
+   * Lay a mark down for THIS frame (call it again in the next): a ring, a field, a presence, a crescent, a breath's ground
+   * (`MARK`). `w` and `spare` are the shape's own (see the shader), `k` how far through its life it is.
+   */
+  stamp(shape: number, x: number, z: number, a: number, lift: number, r: number, w: number, spare: number, k: number, alpha: number, color: Color | string): void {
+    const o = this.nMarks * STAMP
+    if (o + STAMP > this.marks.length) {
+      const more = new Float32Array(this.marks.length * 2)
+      more.set(this.marks)
+      this.marks = more
+    }
+    const m = this.marks
+    const c = typeof color === 'string' ? _c.set(color) : color
+    m[o] = x; m[o + 1] = z; m[o + 2] = a; m[o + 3] = lift
+    m[o + 4] = shape; m[o + 5] = r; m[o + 6] = w; m[o + 7] = spare
+    m[o + 8] = k; m[o + 9] = alpha; m[o + 10] = c.r; m[o + 11] = c.g; m[o + 12] = c.b
+    this.nMarks++
+  }
+
   /** `dt` is the frame's effect time (pulses, fades); `now` the sim's clock (the fill). */
   update(dt: number, now: number): void {
     this.time += dt
     this.mat.uniforms.uTime!.value = this.time
-    let n = 0
+    let n = this.nMarks
     for (const e of this.list) if (e.live) n++
     if (n > this.cap) this.grow(Math.max(n, this.cap * 2))
     const a = this.a.array as Float32Array
     const b = this.b.array as Float32Array
     const c = this.c.array as Float32Array
+    const col = this.d.array as Float32Array
     let i = 0
+    // What lies on the ground first, the warnings over it.
+    for (let q = 0; q < this.nMarks; q++, i++) {
+      const m = this.marks
+      const f = q * STAMP
+      const o = i * 4
+      a[o] = m[f]!; a[o + 1] = m[f + 1]!; a[o + 2] = m[f + 2]!; a[o + 3] = m[f + 3]!
+      b[o] = m[f + 4]!; b[o + 1] = m[f + 5]!; b[o + 2] = m[f + 6]!; b[o + 3] = m[f + 7]!
+      c[o] = m[f + 8]!; c[o + 1] = 0; c[o + 2] = m[f + 9]!; c[o + 3] = 0
+      col[i * 3] = m[f + 10]!; col[i * 3 + 1] = m[f + 11]!; col[i * 3 + 2] = m[f + 12]!
+    }
+    this.nMarks = 0
     for (const e of this.list) {
       if (!e.live) continue
       if (e.cancelled >= 0) {
@@ -374,9 +473,11 @@ export class Telegraphs {
     upload(this.a, i * 4)
     upload(this.b, i * 4)
     upload(this.c, i * 4)
+    upload(this.d, i * 3)
   }
 
   clear(): void {
+    this.nMarks = 0
     for (const e of this.list) e.live = false
     this.geo.instanceCount = 0
     this.mesh.visible = false

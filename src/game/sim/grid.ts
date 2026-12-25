@@ -19,6 +19,9 @@
  *       `ROUND_R` round the cell's middle — the prop's drawn footprint — not
  *       by the whole square (whose corners were thin air). Paths and looks
  *       still treat the cell as blocked.
+ *  32 = THIN: with LOW alone, something much thinner than its cell (a lantern's
+ *       post, a rail fence). Its true footprint is among the `blocks`, and that
+ *       is what stops a body; paths still go round the cell.
  * Any bit stops a walking body. Only 1, 2 and 8 stop a line of sight or a
  * shot (`SIGHT_MASK`).
  *
@@ -35,6 +38,7 @@ export const SOLID_TEMP = 2
 export const SOLID_LOW = 4
 export const SOLID_SEALED = 8
 export const SOLID_ROUND = 16
+export const SOLID_THIN = 32
 /** The radius (m) of a ROUND cell's collider: what a chest, a post or an ore rock covers. */
 export const ROUND_R = 0.6
 /** What a look or a shot cannot pass. */
@@ -264,6 +268,8 @@ export const resolveCircle = (g: Grid, x: number, z: number, r: number, out: [nu
   for (let j = j0; j <= j1; j++) {
     for (let i = i0; i <= i1; i++) {
       if (!isSolidCell(g, i, j)) continue
+      // Stopped by its own footprint, below.
+      if (blocks && g.blockCells && i >= 0 && j >= 0 && i < g.w && j < g.h && g.solid[j * g.w + i] === (SOLID_LOW | SOLID_THIN)) continue
       if (g.solid[j * g.w + i] === (SOLID_LOW | SOLID_ROUND) && i >= 0 && j >= 0 && i < g.w && j < g.h) {
         // A prop smaller than its cell: a disc round its middle.
         const dx = px - (i + 0.5) * CELL

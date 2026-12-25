@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { resolve } from 'node:path'
 import { gunzipSync, gzipSync } from 'node:zlib'
+import type { BufferGeometry, ShaderMaterial } from 'three'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { EQUIP_SLOTS, ITEMS, type EquipSlot } from '@/game/data/items'
 import { bodyHeight } from '@/game/gfx/sculpt/assemble'
@@ -14,6 +15,8 @@ import { recipeOf } from '@/game/gfx/sculpt/recipes'
 import { disposeRigView, makeRigView, setRigDresser } from '@/game/gfx/rigs/index'
 import { labCharacters, labUnit } from '@/game/gfx/rigs/labCatalogue'
 import { heroLook } from '@/game/gfx/rigs/looks'
+import { CHEST_HINGE, CHEST_LOOK, chestGeo, chestMats, drawnChest } from '@/game/gfx/chest'
+import { OUTLINE_WIDTH } from '@/game/gfx/cel'
 import { readKitFile } from './sculptKitCast'
 import { readGlb } from './sculptTools'
 
@@ -90,9 +93,42 @@ describe('in the game', () => {
       disposeRigView(a); disposeRigView(b)
     }
     expect(wrong).toEqual([])
-    // What is not sculpted yet, and the mimic, which is the drawn chest.
     expect(drawn.filter(id => wholeOf(id) || id.startsWith('look:'))).toEqual([])
   }, 60_000)
+
+  it.each(['wood', 'iron', 'gold'] as const)('a level\'s %s chest is the mimic that hides as one, corner for corner and colour for colour', (tier) => {
+    // Every triangle as nine places and nine colours, to the tenth of a millimetre.
+    const list = (g: BufferGeometry, keep: (i: number) => boolean, k: number, o: readonly number[], col: boolean): string[] => {
+      const out: string[] = [], ix = g.index!.array, p = g.attributes.position!, c = g.attributes.color!, n = g.attributes.normal!
+      for (let t = 0; t < ix.length; t += 3) if (keep(ix[t]!)) out.push([0, 1, 2].map((q) => {
+        const i = ix[t + q]!
+        const at = [0, 1, 2].map(x => (p.getComponent(i, x) * k + o[x]!).toFixed(3)).join()
+        return `${at}/${[0, 1, 2].map(x => n.getComponent(i, x).toFixed(2)).join()}${col ? '/' + [0, 1, 2].map(x => c.getComponent(i, x).toFixed(3)).join() : ''}`
+      }).join(' ').replace(/-0\.0+(?=[,/ ]|$)/g, m => m.slice(1)))
+      return out.sort()
+    }
+    setRigDresser(makeDresser(cast))
+    const chest = chestGeo(tier), mats = chestMats(chest)
+    const v = makeRigView({ ...labUnit(labCharacters().find(c => c.id === 'enemy:mimic')!), variant: tier })
+    setRigDresser(null)
+    expect(chest.soft).toBe(true)
+    expect(chestGeo(tier).soft, 'the drawn chest is back with the drawn mimic').toBeUndefined()
+    const { mesh, outline } = v.rig, names = mesh.skeleton.bones.map(b => b.name), j = mesh.geometry.attributes.skinIndex!
+    const of = (bone: string) => (i: number): boolean => names[j.getX(i)] === bone
+    const all = (): boolean => true, zero = [0, 0, 0]
+    for (const [part, ink, bone, o] of [[chest.base, chest.baseInk, 'body', zero], [chest.lid, chest.lidInk, 'lid', CHEST_HINGE]] as const) {
+      expect(list(part, all, 1, o, true)).toEqual(list(mesh.geometry, of(bone), mesh.scale.y, zero, true))
+      expect(list(ink, all, 1, o, false)).toEqual(list(outline!.geometry, of(bone), mesh.scale.y, zero, false))
+    }
+    // The same line, the same light, the same size; and as large as the drawn one.
+    expect(mats.ink).toBe(outline!.material)
+    expect((mats.ink as ShaderMaterial).uniforms.uThickness!.value).toBeCloseTo(OUTLINE_WIDTH / 2, 6)
+    expect(Object.keys(mats.body.defines).sort()).toEqual(Object.keys(v.rig.material.defines).sort())
+    expect(v.rig.root.scale.y).toBe(CHEST_LOOK[tier].scale)
+    const top = (g: BufferGeometry): number => { g.computeBoundingBox(); return g.boundingBox!.max.y }
+    expect(top(chest.lid)).toBeCloseTo(top(drawnChest(tier).lid), 3)
+    disposeRigView(v)
+  })
 
   it('the hero wears whatever is worn', () => {
     const parts = [...heroParts()]

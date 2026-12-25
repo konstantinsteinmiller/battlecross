@@ -1,4 +1,7 @@
+import { BufferAttribute, BufferGeometry } from 'three'
 import { prependBaseUrl } from '@/utils/function'
+import type { ChestTier } from '../../data/loot'
+import { CHEST_HINGE, drawnChest, type ChestGeo } from '../chest'
 import type { Rig } from '../kit'
 import type { RigDresser, RigWho } from '../rigs/index'
 import { assemble, dressRig, type Assembled } from './assemble'
@@ -16,7 +19,7 @@ import type { SculptGeo } from './partGeo'
  * other humanoid, and the hero in whatever gear is worn, is put together from the kit; what is not sculpted yet stays drawn. If the
  * file does not come, everybody stays drawn: never half of a level's cast, and never a change once the level is on screen.
  *
- * The chests and the mimic stay drawn: they are one shape on purpose (`gfx/chest.ts`), and the level's chests are props.
+ * The chests and the mimic are one sculpt (`sculptedChest`): a level's chests are props, not rigs, so they are cut out of the mimic's.
  */
 export interface Cast { whole: ReadonlyMap<string, SculptGeo>; kit: KitParts }
 
@@ -55,9 +58,51 @@ export const loadHeroCast = (): Promise<Cast | null> => load(`hero.bin?v=${versi
 
 /** The whole sculpt of a character, by lab id (`labCatalogue.ts`); none for one that is put together, or not sculpted. */
 export const wholeOf = (id: string): string | null => {
-  if (id === 'enemy:mimic' || id.startsWith('hero-')) return null
+  if (id.startsWith('hero-')) return null
   const own = id === 'look:goblin' ? 'enemy:goblin' : CREATURE_MODEL[id] ?? id
   return FINE_BUDGET[own] ? own : null
+}
+
+/** Whose colours a figure wears: its own, or its model's; a mimic, those of the chest it hides as (`mimic:gold`). */
+const paletteOf = (who: RigWho, own: string): string =>
+  who.id === 'enemy:mimic' ? `prop:${/(wood|gold)$/.exec(who.key)?.[1] ?? 'iron'}Chest` : FINE_PALETTE[who.id] ? who.id : own
+
+/** The mimic's bones, in its rig's order, and what is the chest of them. */
+const MIMIC_BONES = ['root', 'body', 'lid', 'tongue', 'maw', 'fangs']
+
+/**
+ * The sculpted mimic with its lid shut, and nobody in it: the level's chest (box and lid apart, the lid about its hinge), as large as
+ * the drawn one. Owner, 2026-12-24: nobody may tell the two apart, so there is no other source for it.
+ */
+export const sculptedChest = (mimic: SculptGeo, tier: ChestTier): ChestGeo => {
+  const a = assemble(mimic, null, MIMIC_BONES, { palette: FINE_PALETTE[`prop:${tier}Chest`] })
+  const drawn = drawnChest(tier)
+  let top = 0
+  for (let i = 1, p = drawn.lid.attributes.position!.array; i < p.length; i += 3) top = Math.max(top, p[i]! + CHEST_HINGE[1])
+  for (const g of [drawn.base, drawn.baseInk, drawn.lid, drawn.lidInk]) g.dispose()
+  const k = top / a.height
+  const joint = a.geometry.attributes.skinIndex!
+  const cut = (from: BufferGeometry, bone: number, o: readonly number[]): BufferGeometry => {
+    const at = new Map<number, number>(), index: number[] = []
+    for (const i of from.index!.array) if (joint.getX(i) === bone) { if (!at.has(i)) at.set(i, at.size); index.push(at.get(i)!) }
+    const pick = (name: string, move = false): BufferAttribute => {
+      const src = (from.attributes[name] ?? a.geometry.attributes[name])!, to = new Float32Array(at.size * 3)
+      for (const [i, n] of at) for (let q = 0; q < 3; q++) to[n * 3 + q] = src.getComponent(i, q) * (move ? k : 1) - (move ? o[q]! : 0)
+      return new BufferAttribute(to, 3)
+    }
+    const g = new BufferGeometry()
+    g.setAttribute('position', pick('position', true))
+    g.setAttribute('normal', pick('normal'))
+    g.setAttribute('color', pick('color'))
+    g.setIndex(new BufferAttribute(new Uint16Array(index), 1))
+    return g
+  }
+  const out: ChestGeo = {
+    base: cut(a.geometry, 1, [0, 0, 0]), baseInk: cut(a.outline, 1, [0, 0, 0]), lid: cut(a.geometry, 2, CHEST_HINGE), lidInk: cut(a.outline, 2, CHEST_HINGE), soft: true
+  }
+  a.geometry.dispose()
+  a.outline.dispose()
+  return out
 }
 
 export const makeDresser = (c: Cast): RigDresser => {
@@ -70,7 +115,7 @@ export const makeDresser = (c: Cast): RigDresser => {
     const own = wholeOf(who.id)
     const geo = own ? c.whole.get(modelOf(own)) : undefined
     let a: Assembled | null = null
-    if (own && geo) a = assemble(geo, who.look, bones, { palette: FINE_PALETTE[FINE_PALETTE[who.id] ? who.id : own], pivots: FINE_PIVOTS[own] })
+    if (own && geo) a = assemble(geo, who.look, bones, { palette: FINE_PALETTE[paletteOf(who, own)], pivots: FINE_PIVOTS[own] })
     else if (who.look) {
       const k = kitGeo(who.id, who.look, c.kit, rig)
       if (!k.missing.length) a = assemble(k.geo, who.look, bones, kitOptions(who.id, who.look))
@@ -80,7 +125,9 @@ export const makeDresser = (c: Cast): RigDresser => {
     done.set(key, a)
     return a
   }
+  const chest = c.whole.get('enemy-mimic')
   return {
+    chest: tier => chest ? sculptedChest(chest, tier) : null,
     prewarm: (rig, who) => { of(rig, who) },
     dress: (rig, who) => { const a = of(rig, who); if (a) dressRig(rig, a, { line: 'thin' }) }
   }

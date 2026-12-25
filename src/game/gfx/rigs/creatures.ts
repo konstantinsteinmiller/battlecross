@@ -1337,42 +1337,62 @@ export const buildTurret = (variant: 'gatling' | 'rocket'): Rig => {
 }
 
 /**
- * The caravan of the road to Oakhaven (roadmap #85): a mule hitched to a
- * covered cart, the goods stacked under its canvas. Facing +Z (the mule in
- * front), about 2.6 m long; the unit's circle is its middle. Bones: `body`
- * (the mule), `head` (it nods as it walks), `wheelL` / `wheelR` (they turn).
+ * The mule (#300; owner, 2026-12-26): one animal for the escort's cart, the robbed caravan and the trader's wagon, a rig of its own that
+ * walks in their shafts (`RigView.mule`). Facing +Z, its feet on the ground under the origin. Bones: `body`, `head` (it nods, grazes, looks up), `tail`,
+ * four legs. `hat`: the robbed caravan's (#254), a bandit's hat left on it.
  */
-/** The escort's cart (#85); `mule`: the robbed caravan's, left on the first level's road (#254), a bandit's hat on its mule. */
-export const buildCart = (mule = false): Rig => {
-  const coat = '#8a6a4e'
-  const wood = '#9a6a3a'
-  const canvas = '#d8c08a'
+export const buildMule = (hat = false): Rig => {
+  const coat = '#7a5e46', strap = '#5a3e28', dark = '#3e2c1e', pale = '#d8c4a6'
   const b = new RigBuilder()
   b.bone('root', null, [0, 0, 0])
-  b.bone('body', 'root', [0, 0.78, 0.55])
+  b.bone('body', 'root', [0, 0.8, 0])
   b.bone('head', 'body', [0, 0.22, 0.48])
-  b.bone('wheelL', 'root', [-0.66, 0.42, -0.62])
-  b.bone('wheelR', 'root', [0.66, 0.42, -0.62])
-  // The mule: a round barrel of a body, a long head with tall ears, four legs.
+  b.bone('tail', 'body', [0, 0.12, -0.46])
+  // A round barrel of a body, a long head with tall ears, a bristly mane.
   b.painted('body', shade(ell(0.3, 0.27, 0.52, 14, 10), coat), {})
-  b.part('body', ell(0.22, 0.13, 0.36, 10, 6), '#d8c4a6', { p: [0, -0.15, 0] })
+  b.part('body', ell(0.22, 0.13, 0.36, 10, 6), pale, { p: [0, -0.15, 0] })
+  b.part('body', ell(0.05, 0.12, 0.3, 6, 4), dark, { p: [0, 0.27, 0.32], r: [0.5, 0, 0] })
   b.painted('head', shade(ell(0.14, 0.17, 0.3, 12, 8), coat), { p: [0, 0.02, 0.16], r: [0.5, 0, 0] })
-  b.part('head', ell(0.11, 0.09, 0.09, 10, 6), '#d8c4a6', { p: [0, -0.1, 0.38] })
+  b.part('head', ell(0.11, 0.09, 0.09, 10, 6), pale, { p: [0, -0.1, 0.38] })
   b.mirror((s) => {
     b.part('head', ell(0.05, 0.16, 0.03, 8, 6), coat, { p: [s * 0.08, 0.2, 0.02], r: [-0.3, 0, s * 0.3] })
     b.part('head', sph(0.025, 6, 4), DARK, { p: [s * 0.1, 0.06, 0.24] })
-    for (const z of [0.32, -0.32]) b.part('body', limb(0.07, 0.05, 0.62, 8, 2), tone(coat, 0.85), { p: [s * 0.17, -0.12, z] })
-    // The shafts from the cart to the harness.
-    b.part('root', rod(0.035, 1.25, 6), wood, { p: [s * 0.36, 0.72, -0.05], r: [Math.PI / 2, 0, 0] })
   })
-  if (mule) {
+  for (const [n, x, z] of [['legFL', -0.17, 0.3], ['legFR', 0.17, 0.3], ['legBL', -0.17, -0.3], ['legBR', 0.17, -0.3]] as const) {
+    b.bone(n, 'body', [x, -0.12, z])
+    b.part(n, limb(0.07, 0.05, 0.56, 8, 2), tone(coat, 0.85), {})
+    b.part(n, ell(0.066, 0.058, 0.074, 7, 4), dark, { p: [0, -0.62, 0.01] })
+  }
+  if (hat) {
     // The hat the raiders left on it: a slouched brim and a dented crown, a red band (theirs), cocked over one ear.
     b.part('head', rcyl(0.2, 0.025, 0.01, 10, 1), '#4a3a2c', { p: [0.02, 0.2, 0.08], r: [0.15, 0, 0.18] })
     b.part('head', rcone(0.11, 0.08, 0.14, 0.03, 8), '#5a4634', { p: [0.035, 0.28, 0.08], r: [0.15, 0, 0.18] })
     b.part('head', tube(0.112, 0.105, 0.035, 8), '#b3211c', { p: [0.025, 0.235, 0.08], r: [0.15, 0, 0.18] })
   }
-  b.part('body', ell(0.06, 0.06, 0.2, 8, 5), '#5a3e28', { p: [0, 0.18, -0.02] })
-  b.part('body', limb(0.03, 0.02, 0.32, 6, 2), '#5a3e28', { p: [0, 0.05, -0.5], r: [-0.5, 0, 0] })
+  // The harness: a collar (the reins run from its sides) and a pad on the back.
+  b.part('body', torus(0.24, 0.04, 6, 14), strap, { p: [0, 0.06, 0.4], r: [0.25, 0, 0] })
+  b.part('body', ell(0.06, 0.06, 0.2, 8, 5), strap, { p: [0, 0.21, -0.04] })
+  // The tail, a tuft at its end. (It hung forward, into the belly.)
+  b.part('tail', limb(0.03, 0.02, 0.34, 6, 2), coat, { p: [0, 0.02, 0.0], r: [0.3, 0, 0] })
+  b.part('tail', ell(0.045, 0.1, 0.045, 7, 5), dark, { p: [0, -0.36, -0.115], r: [0.2, 0, 0] })
+  return b.build({ height: 1.3 })
+}
+
+/**
+ * The caravan of the road to Oakhaven (roadmap #85), and the robbed one on the first level's road (#254): a covered cart, the goods
+ * stacked under its canvas. Facing +Z, about 2.6 m long with the mule (`buildMule`) in its shafts, `CART_MULE_Z` ahead of the middle,
+ * which is the unit's. Bones: `wheelL` / `wheelR` (they turn).
+ */
+export const CART_MULE_Z = 0.55
+export const buildCart = (): Rig => {
+  const wood = '#9a6a3a'
+  const canvas = '#d8c08a'
+  const b = new RigBuilder()
+  b.bone('root', null, [0, 0, 0])
+  b.bone('wheelL', 'root', [-0.66, 0.42, -0.62])
+  b.bone('wheelR', 'root', [0.66, 0.42, -0.62])
+  // The shafts from the cart to the harness.
+  b.mirror((s) => { b.part('root', rod(0.035, 1.25, 6), wood, { p: [s * 0.36, 0.72, -0.05], r: [Math.PI / 2, 0, 0] }) })
   // The cart: a bed of planks with a board along each side and at each end, its goods, a canvas over hoops.
   b.part('root', rbox(1.12, 0.32, 1.25, 0.25, 10, 6), wood, { p: [0, 0.72, -0.82] })
   b.mirror((s) => {
@@ -1400,49 +1420,29 @@ export const REIN_LEN = 1
 
 /**
  * The trader's wagon of the chase at the Whispering Woods (#260): an open wagon the hero stands in, a bench for the trader, his goods
- * stacked behind the bench, and the mule in its shafts out front, on four legs of its own (it trots: `anim.ts`). Forward is +Z.
+ * stacked behind the bench, and room in its shafts for the mule (`buildMule`, `WAGON_MULE_Z` ahead). Forward is +Z.
  */
+export const WAGON_MULE_Z = 1.85
 export const buildWagon = (): Rig => {
-  const coat = '#7a5e46'
   const wood = '#9a6a3a'
   const dark = '#6a4a2e'
   const b = new RigBuilder()
   b.bone('root', null, [0, 0, 0])
-  b.bone('body', 'root', [0, 0.8, 1.85])
-  b.bone('head', 'body', [0, 0.22, 0.48])
   b.bone('wheelL', 'root', [-0.74, 0.44, -1.02])
   b.bone('wheelR', 'root', [0.74, 0.44, -1.02])
   b.bone('wheelFL', 'root', [-0.7, 0.36, 0.32])
   b.bone('wheelFR', 'root', [0.7, 0.36, 0.32])
-  for (const [n, x, z] of [['legFL', -0.17, 0.3], ['legFR', 0.17, 0.3], ['legBL', -0.17, -0.3], ['legBR', 0.17, -0.3]] as const) b.bone(n, 'body', [x, -0.12, z])
-  // The mule: a round barrel of a body, a long head with tall ears, a bristly mane.
-  b.painted('body', shade(ell(0.3, 0.27, 0.52, 12, 8), coat), {})
-  b.part('body', ell(0.22, 0.13, 0.36, 8, 5), '#d8c4a6', { p: [0, -0.15, 0] })
-  b.part('body', ell(0.05, 0.12, 0.3, 6, 4), '#3e2c1e', { p: [0, 0.27, 0.32], r: [0.5, 0, 0] })
-  b.painted('head', shade(ell(0.14, 0.17, 0.3, 10, 7), coat), { p: [0, 0.02, 0.16], r: [0.5, 0, 0] })
-  b.part('head', ell(0.11, 0.09, 0.09, 8, 5), '#d8c4a6', { p: [0, -0.1, 0.38] })
-  b.mirror((s) => {
-    b.part('head', ell(0.05, 0.16, 0.03, 6, 4), coat, { p: [s * 0.08, 0.2, 0.02], r: [-0.3, 0, s * 0.3] })
-    b.part('head', sph(0.025, 6, 4), DARK, { p: [s * 0.1, 0.06, 0.24] })
-    // The shafts from the wagon to the harness.
-    b.part('root', rod(0.035, 1.55, 6), wood, { p: [s * 0.36, 0.74, 1.32], r: [Math.PI / 2, 0, 0] })
-  })
-  for (const n of ['legFL', 'legFR', 'legBL', 'legBR'] as const) {
-    b.part(n, limb(0.07, 0.05, 0.62, 7, 2), tone(coat, 0.85), {})
-    b.part(n, ell(0.06, 0.04, 0.07, 6, 3), '#3e2c1e', { p: [0, -0.6, 0.02] })
-  }
-  // The harness: a collar and a strap over the back.
-  b.part('body', torus(0.24, 0.04, 6, 14), '#5a3e28', { p: [0, 0.06, 0.4], r: [0.25, 0, 0] })
+  // The shafts from the wagon to the harness.
+  b.mirror((s) => { b.part('root', rod(0.035, 1.55, 6), wood, { p: [s * 0.36, 0.74, 1.32], r: [Math.PI / 2, 0, 0] }) })
   // The reins (#261), from the collar's sides to the trader's hands: a strap of `REIN_LEN` along each bone's +Y, which
   // `chaseProps.ts` turns onto his hand and stretches to it every frame. At rest they reach back to the bench.
   b.mirror((s, t) => {
-    const from = new Vector3(s * 0.2, 0.96, 2.2)
+    const from = new Vector3(s * 0.25, 0.86, WAGON_MULE_Z + 0.385)
     const dir = new Vector3(s * 0.12, 1.12, 0.86).sub(from).normalize()
     const e = new Euler().setFromQuaternion(new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), dir))
     b.bone('rein' + t, 'root', [from.x, from.y, from.z], [e.x, e.y, e.z])
     b.part('rein' + t, rbox(0.03, REIN_LEN, 0.008, 0.004, 1, 1), '#4a3222', { p: [0, REIN_LEN / 2, 0], outline: false })
   })
-  b.part('body', limb(0.03, 0.02, 0.32, 5, 2), '#5a3e28', { p: [0, 0.05, -0.5], r: [-0.5, 0, 0] })
   // The bed: a floor of planks, low sides, a tailboard; open at the back, where he stands.
   // (Boards, `kit.ts` `board`: the floor was a diamond from above and the sides were wedges.) The floor is solid from side to
   // side; a board runs along each side, two high, on three posts; the tailboard is low, for him to step over.
@@ -1536,7 +1536,8 @@ export const CREATURE_BUILDS: Record<string, () => Rig> = {
   bearCub: () => buildBeast('bearCub'),
   boar: buildBoar,
   cart: () => buildCart(),
-  mule: () => buildCart(true),
+  mule: () => buildMule(),
+  raidersMule: () => buildMule(true),
   traderWagon: buildWagon,
   spider: () => buildSpider('spider'),
   brood: () => buildSpider('brood'),

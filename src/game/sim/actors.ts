@@ -543,7 +543,7 @@ export const addField = (sim: Sim, o: FieldOpts): Field => {
   f.v = o.v ?? 0
   f.skill = o.skill ?? ''
   f.color = o.color
-  sim.emit({ t: 'fx', id: 'field:' + o.fx, x: o.x, z: o.z, r: o.r, dur: o.dur, color: o.color })
+  sim.emit({ t: 'fx', id: 'field:' + o.fx, x: o.x, z: o.z, r: o.r, dur: o.dur, color: o.color, foe: o.src.team === 1 && ((o.dmg ?? 0) > 0 || o.kind === 'web') })
   return f
 }
 

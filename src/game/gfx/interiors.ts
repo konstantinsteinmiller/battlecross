@@ -555,6 +555,41 @@ const curtains = (L: Mesher, wx: number, side: -1 | 1, z: number, col: Col, seed
   }
 }
 
+/**
+ * A side wall's window from the inside (owner, 2026-12-25: behind the curtains was bare wall): the pane with the sky's light in it and
+ * two slanting glints, the frame with its cross, and the sill. As high and wide as the one outside (`houses.ts`).
+ */
+const pane = (m: Mesher, wx: number, side: -1 | 1, z: number, ruined: boolean): void => {
+  const Y = WIN.y
+  const X = (d: number): number => wx - side * d
+  const w = WIN.w / 2
+  // A quad on the wall, facing into the room: (z, y) corners, anticlockwise as the room sees it.
+  const face = (d: number, pts: Array<[number, number]>, col: Col | [Col, Col, Col, Col]): void => {
+    const p = pts.map(([a, y]) => [X(d), Y + y, z + side * a] as const)
+    const [a, b, c, e] = p as [typeof p[0], typeof p[0], typeof p[0], typeof p[0]]
+    m.quad(...a, ...b, ...c, ...e, col)
+  }
+  const lo = ruined ? '#4a5866' : '#8fc6e6'
+  const hi = ruined ? '#5e6e7c' : '#d6f0fb'
+  face(0.015, [[-w, 0], [w, 0], [w, WIN.h], [-w, WIN.h]], [lo, lo, hi, hi])
+  const glint = ruined ? '#76848f' : '#f4fcff'
+  face(0.027, [[-w + 0.05, 0.07], [-w + 0.13, 0.07], [-w + 0.27, 0.33], [-w + 0.19, 0.33]], glint)
+  face(0.027, [[0.09, WIN.h - 0.25], [0.13, WIN.h - 0.25], [0.24, WIN.h - 0.05], [0.2, WIN.h - 0.05]], glint)
+  const fr = ruined ? '#3e3230' : '#7a5236'
+  const t = 0.06
+  const winBar = (z0: number, z1: number, y0: number, y1: number, d: number, col: Col): void => {
+    m.box(Math.min(X(0), X(d)), Y + y0, z + z0, Math.max(X(0), X(d)), Y + y1, z + z1, col, side < 0 ? 'w' : 'e')
+  }
+  winBar(-w - t, w + t, WIN.h, WIN.h + t, 0.05, fr)
+  winBar(-w - t, -w, 0, WIN.h, 0.05, fr)
+  winBar(w, w + t, 0, WIN.h, 0.05, fr)
+  winBar(-0.02, 0.02, 0, WIN.h, 0.036, fr)
+  winBar(-w, w, WIN.h * 0.55 - 0.02, WIN.h * 0.55 + 0.02, 0.043, fr)
+  winBar(-w - t - 0.05, w + t + 0.05, -0.06, 0, 0.075, shade(fr, 1.2))
+}
+/** A house's window (`houses.ts`): as high and wide, its sill a hand higher in here, over the desks that stand under it. */
+const WIN = { y: 1.03, h: 0.62, w: 0.62 } as const
+
 /** Planks nailed across a window from the inside (a ruin). */
 const boarded = (L: Mesher, wx: number, side: -1 | 1, z: number): void => {
   const x = wx - side * 0.05
@@ -978,98 +1013,123 @@ const hangOn = (f: Fit, kit: Kit | null, label: string, wall: Wall, len: number,
   })
 }
 
+/** The floor kept clear on the room's side of a stair's first step. */
+const FOOT = 0.7
+/** The floor kept clear ahead of the first step, to walk up on to it (owner, 2026-12-25: it began against the side wall). In a small room less. */
+export const STAIR_LEAD = [1.1, 0.86, 0.75] as const
+/** A small town house's stair is a little steeper, and its landing shorter: the bed has to fit beside it. */
+const SMALL = 5
+
 /**
- * A staircase up to the floor above: against a wall, a run of equal steps
- * (rise and tread the same all the way), a railing on its open side, and
- * where it arrives the edge of the floor above round the stairwell (the floor
- * itself is lifted away with the front). The way to its foot is kept clear.
+ * A staircase up to the floor above: along a wall, a run of equal steps (rise and tread the same all the way) up to a landing, with
+ * room to walk up to its first step; a slanting board down its open side, a baluster on every step and a rail from post to post. The
+ * floor above is lifted away with the front.
  */
 const staircase = (f: Fit): void => {
   const { lay } = f
   const top = f.top
   const n = Math.max(8, Math.round(top / 0.24))
   const rise = top / n
-  const run = 0.25
-  const width = 0.8
-  const len = n * run
+  const small = lay.room.x1 - lay.room.x0 < SMALL
+  const run = small ? 0.22 : 0.25
+  const landing = small ? 0.28 : 0.42
+  const depth = 0.85
+  const len = (n - 1) * run + landing
   // Try the back wall first (rising from either end), then the side walls, last the front.
   const tries: Array<[Wall, 1 | -1]> = [['back', 1], ['back', -1], [f.far, -1], [f.work, -1], [f.far, 1], [f.work, 1], ['front', 1], ['front', -1]]
-  for (const [wall, dir] of tries) {
-    for (const pref of [dir > 0 ? 0 : 1, 0.5, dir > 0 ? 1 : 0]) {
-      const s = lay.onWall(wall, len, width + 0.05, top, pref, { path: false })
-      if (!s) continue
+  for (const lead of small ? STAIR_LEAD.slice(1) : STAIR_LEAD) for (const [wall, dir] of tries) {
+    const along = wall === 'back' || wall === 'front'
+    const [w0, w1] = along ? [lay.room.x0, lay.room.x1] : [lay.room.z0, lay.room.z1]
+    // As near to the end it climbs away from as the lead allows, then on along the wall.
+    const from = dir > 0 ? w0 + lead + len / 2 : w1 - lead - len / 2
+    const room = w1 - w0 - lead - len - 0.02
+    for (let d = 0; d <= room; d += 0.05) {
+      const s = lay.spotOn(wall, from + dir * d, len, depth, depth / 2)
       const sr = s.rect
-      const along = wall === 'back' || wall === 'front'
-      // The low end of the run, and the floor before its first step (on the room side).
+      if (!lay.free(sr, top, { path: false })) continue
       const lo = along ? (dir > 0 ? sr.x0 : sr.x1) : (dir > 0 ? sr.z0 : sr.z1)
       const into = wall === 'back' || wall === 'west' ? 1 : -1
       const face = wall === 'back' ? sr.z1 : wall === 'front' ? sr.z0 : wall === 'west' ? sr.x1 : sr.x0
-      const a = Math.min(lo, lo + dir * 0.75)
-      const b = Math.max(lo, lo + dir * 0.75)
-      const fr: Rect = along
-        ? { x0: a, x1: b, z0: Math.min(face, face + into * FOOT), z1: Math.max(face, face + into * FOOT) }
-        : { z0: a, z1: b, x0: Math.min(face, face + into * FOOT), x1: Math.max(face, face + into * FOOT) }
-      if (!lay.free(fr, 2, { path: false })) continue
-      const fx = (fr.x0 + fr.x1) / 2
-      const fz = (fr.z0 + fr.z1) / 2
-      lay.target('the stair', fx, fz)
-      lay.zone('the foot of the stair', fr)
+      const rect = (a: number, b: number, c: number, e: number): Rect => along
+        ? { x0: Math.min(a, b), x1: Math.max(a, b), z0: Math.min(c, e), z1: Math.max(c, e) }
+        : { z0: Math.min(a, b), z1: Math.max(a, b), x0: Math.min(c, e), x1: Math.max(c, e) }
+      // Before the first step the whole width of the stair, and on the room's side of it to turn on.
+      const ahead = rect(lo - dir * lead, lo, face, face - into * depth)
+      const beside = rect(lo - dir * lead, lo + dir * run, face, face + into * FOOT)
+      if (!lay.free(ahead, 0.9, { path: false }) || !lay.free(beside, 0.9, { path: false })) continue
+      lay.target('the stair', (beside.x0 + beside.x1) / 2, (beside.z0 + beside.z1) / 2)
+      lay.zone('the foot of the stair', ahead)
+      lay.zone('the way to the stair', beside)
       if (lay.unreached([sr]).some(t => t === 'the stair') || !lay.free(sr, top)) {
         lay.targets.pop()
-        lay.zones.pop()
+        lay.zones.length -= 2
         continue
       }
       lay.fixed('the stair', sr, top, { wall })
-      drawStair(f, sr, wall, dir, n, rise, run)
+      drawStair(f, sr, wall, dir, n, rise, run, landing)
       return
     }
   }
 }
 
-/** The floor kept clear before a stair's first step (to step on to it). */
-const FOOT = 0.7
-
-/** The stair itself in its rectangle: steps, a stringer, posts and a rail, the stairwell's edge at the top. */
-const drawStair = (f: Fit, sr: Rect, wall: Wall, dir: 1 | -1, n: number, rise: number, run: number): void => {
+/** The stair itself in its rectangle, worked out along the run (`u`, from the first step) and across it (`v`, from the wall). */
+const drawStair = (f: Fit, sr: Rect, wall: Wall, dir: 1 | -1, n: number, rise: number, run: number, landing: number): void => {
   const { c } = f
-  const B = c.B
+  const { hull, detail } = c.B
   const fy = c.fy
   const wood = ash('#8a5a34', c.ruined)
-  const dark = ash('#6a4428', c.ruined)
+  const tread = ash('#b98350', c.ruined)
+  const dark = ash('#5f3b22', c.ruined)
   const along = wall === 'back' || wall === 'front'
-  // The open side (towards the room) and the wall side, across the run.
-  const openAt = wall === 'back' ? sr.z1 : wall === 'west' ? sr.x1 : wall === 'east' ? sr.x0 : sr.z0
+  const a0 = along ? (dir > 0 ? sr.x0 : sr.x1) : (dir > 0 ? sr.z0 : sr.z1)
   const inward = wall === 'back' || wall === 'west' ? 1 : -1
+  const b0 = wall === 'back' ? sr.z0 : wall === 'front' ? sr.z1 : wall === 'west' ? sr.x0 : sr.x1
+  const width = along ? sr.z1 - sr.z0 : sr.x1 - sr.x0
+  const at = (u: number, v: number): [number, number] => { const a = a0 + dir * u; const b = b0 + inward * v; return along ? [a, b] : [b, a] }
+  const stairBox = (m: Mesher, u0: number, u1: number, v0: number, v1: number, y0: number, y1: number, col: Parameters<Mesher['box']>[6], skip: string): void => {
+    const [x0, z0] = at(u0, v0)
+    const [x1, z1] = at(u1, v1)
+    m.box(Math.min(x0, x1), fy + y0, Math.min(z0, z1), Math.max(x0, x1), fy + y1, Math.max(z0, z1), col, skip)
+  }
+  // The faces nobody sees: a step's back (the next one stands there) and the side to the wall.
+  const behind = along ? (dir > 0 ? 'e' : 'w') : (dir > 0 ? 's' : 'n')
+  const wallSide = wall === 'back' ? 'n' : wall === 'front' ? 's' : wall === 'west' ? 'w' : 'e'
+  const T = 0.045
+  const side = width - 0.07
   for (let i = 0; i < n; i++) {
-    const a = (dir > 0 ? (along ? sr.x0 : sr.z0) : (along ? sr.x1 : sr.z1)) + dir * i * run
-    const b = a + dir * run
-    const lo = Math.min(a, b)
-    const hi = Math.max(a, b)
-    const y = fy + rise * (i + 1)
-    if (along) B.hull.box(lo, fy, sr.z0, hi, y, sr.z1 - 0.06, { top: shade(wood, 1.15), side: wood, front: shade(wood, 0.92) }, 'b')
-    else B.hull.box(sr.x0 + (inward < 0 ? 0.06 : 0), fy, lo, sr.x1 - (inward > 0 ? 0.06 : 0), y, hi, { top: shade(wood, 1.15), side: wood, front: shade(wood, 0.92) }, 'b')
+    const last = i === n - 1
+    const u0 = i * run
+    const u1 = last ? u0 + landing : u0 + run
+    const y = rise * (i + 1)
+    // The riser and the panelling under it, then the tread: a lighter board that sticks out in front and at the open side.
+    stairBox(hull, u0, u1, 0, side, 0, y - T, { side: shade(wood, i % 2 ? 0.94 : 1), top: wood }, 'bt' + wallSide + (last ? '' : behind))
+    stairBox(hull, u0 - 0.035, last ? u1 : u1 + 0.01, 0, width, y - T, y, { top: shade(tread, i % 2 ? 0.96 : 1.04), side: shade(tread, 0.82), bottom: dark }, wallSide)
   }
-  // Posts on the open side every other step, and the hand rail along their tops.
-  const p = (i: number): [number, number] => {
-    const a = (dir > 0 ? (along ? sr.x0 : sr.z0) : (along ? sr.x1 : sr.z1)) + dir * (i + 0.5) * run
-    const q = openAt - inward * 0.04
-    return along ? [a, q] : [q, a]
+  // The slanting board under the treads' ends, from the floor to the landing.
+  const slope = (u: number): number => (u / run) * rise
+  const [sx, sz] = at(0.12, side + 0.018)
+  const [ex, ez] = at((n - 1) * run + 0.02, side + 0.018)
+  detail.beam(sx, fy + slope(0.12) - 0.02, sz, ex, fy + slope((n - 1) * run + 0.02) - 0.02, ez, 0.034, dark, 0.15)
+  // The posts at the foot and at the landing, square with a cap; between them a baluster on every step and the rail over all.
+  const v = width - 0.055
+  const H = 0.78
+  const post = (u: number, y0: number, y1: number): void => {
+    stairBox(hull, u - 0.05, u + 0.05, v - 0.05, v + 0.05, y0, y1, { side: dark, top: dark }, 'b')
+    stairBox(hull, u - 0.07, u + 0.07, v - 0.07, v + 0.07, y1, y1 + 0.05, { side: tread, top: shade(tread, 1.1), bottom: dark }, '')
   }
-  for (let i = 0; i < n; i += 2) {
-    const [x, z] = p(i)
-    B.detail.beam(x, fy + rise * (i + 1), z, x, fy + rise * (i + 1) + 0.8, z, 0.045, dark)
+  const uA = -0.1
+  const uB = (n - 1) * run + 0.1
+  post(uA, 0, rise + H + 0.02)
+  post(uB, rise * n, rise * n + H + 0.1)
+  const rail = (u: number): number => slope(u) + rise + H - 0.1
+  for (let i = 0; i < n - 1; i++) {
+    const u = (i + 0.5) * run
+    const [x, z] = at(u, v)
+    detail.beam(x, fy + rise * (i + 1), z, x, fy + rail(u), z, 0.036, wood, 0.036)
   }
-  const [ax, az] = p(0)
-  const [bx, bz] = p(n - 1)
-  B.detail.beam(ax, fy + rise + 0.8, az, bx, fy + rise * n + 0.8 - 0.25, bz, 0.06, shade(wood, 1.2))
-  // The newel at the foot, a ball on it.
-  B.detail.cyl(ax, fy, az, 0.06, 0.06, rise + 0.95, 6, dark)
-  B.detail.ball(ax, fy + rise + 1.0, az, 0.07, shade(wood, 1.2), 6, 4)
-  // Where it arrives: the edge of the floor above round the stairwell (a joist across the room side).
-  const y = fy + f.top - 0.14
-  const [cx, cz] = p(Math.floor(n * 0.55))
-  const [dx, dz] = p(n - 1)
-  B.detail.box(Math.min(cx, dx) - (along ? 0 : 0.05), y, Math.min(cz, dz) - (along ? 0.05 : 0), Math.max(cx, dx) + (along ? 0 : 0.05), y + 0.12, Math.max(cz, dz) + (along ? 0.05 : 0), dark, '')
+  const [px, pz] = at(uA + 0.03, v)
+  const [qx, qz] = at(uB - 0.03, v)
+  hull.beam(px, fy + rail(uA + 0.03), pz, qx, fy + rail(uB - 0.03), qz, 0.07, shade(tread, 0.95), 0.06)
 }
 
 /** Furnish a room, and leave in it the story of who lives (or lodges, or learns) there. Returns its layout and its hearth. */
@@ -1103,8 +1163,10 @@ export const furnishRoom = (c: RoomCtx): { layout: RoomLayout; hearth: { x: numb
   }
   // Windows: curtains (a ruin's now and then boarded up). Not on the work wall of a room with fixtures there.
   const cur = CURTAINS[Math.floor(r() * CURTAINS.length)]!
-  if (L) for (const [i, w] of c.wins.entries()) {
+  for (const [i, w] of c.wins.entries()) {
     const wallX = w.side < 0 ? x0 : x1
+    pane(c.B.detail, wallX, w.side, w.z, ruined)
+    if (!L) continue
     if (c.story !== 'home' && (w.side < 0) === c.west) continue
     if (ruined && i % 2 === 0) boarded(L.detail, wallX, w.side, w.z)
     else curtains(L.detail, wallX, w.side, w.z, c.story === 'school' && c.cls === 'shadow' ? '#2a2440' : cur, i + 1, ruined)

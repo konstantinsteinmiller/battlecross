@@ -2083,11 +2083,9 @@ Built to the owner's answers: two choices, 750 gold, all four sold (the knight t
 
 ### Fourth round (2026-12-25): every monster sculpted, the sculpts in the game
 
-- **Open: the chests and the mimic are still the drawn ones in the game.** They must change together or the mimic is told from a chest, and the
-  chests are baked into the level's scenery, which the sculpts are not part of yet. Both sculpts are done and stand in `/lab`.
-  **Recommended:** swap both in one step, together with the next scenery work.
-- **Open: the mule and the wagons are still drawn**: they are scenery to the code, not characters, and were not on the sculpt list.
-  **Recommended:** sculpt the mule (it stands beside sculpted traders), leave the wagons.
+- **Decided (owner, 2026-12-25), done: the chests and the mimic are the sculpts in the game**, swapped in one step.
+- **Decided (owner, 2026-12-25), done: the mule is sculpted; the carts and wagons stay drawn.** Chosen by default, say if you want it otherwise:
+  one mule for all three carts, grey-brown as on its sheet (the drawn one was brown), and the escort's mule moves its legs now.
 - **The Centaur Warchief's bow, helmet and coat are the kit's parts**, so his human half matches the bandits he leads.
 - **Animals that are one model in other colours stay one sculpt**, as in the drawn game: spider and broodling, Brood Mother and her spiders, both
   hellhounds, Corrupted Treant and Grove Shaman, the Chimera's snake and the Hydra's spawn. Name any that should look different.

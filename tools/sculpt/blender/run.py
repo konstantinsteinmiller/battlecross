@@ -6,5 +6,5 @@ Load the sculpting tools into the calling namespace (each Blender MCP call start
 """
 import os as _os, time
 _R = _os.path.join(globals().get('KIT_ROOT') or r'C:\Users\konst\Documents\__p\battlecross', 'tools', 'sculpt', 'blender')
-for _f in ('kit.py', 'paint.py', 'held.py', 'props.py', 'solid.py', 'parts.py', 'fine.py', 'people.py', 'beasts.py', 'low.py', 'rogues.py', 'townsfolk.py', 'assembly.py', 'critters.py', 'monsters.py', 'hounds.py', 'serpents.py', 'trees.py', 'golems.py', 'spiders.py', 'spirits.py', 'drakes.py', 'bigbeasts.py', 'machines.py'):
+for _f in ('kit.py', 'paint.py', 'held.py', 'props.py', 'solid.py', 'parts.py', 'fine.py', 'people.py', 'beasts.py', 'low.py', 'rogues.py', 'townsfolk.py', 'assembly.py', 'critters.py', 'monsters.py', 'hounds.py', 'serpents.py', 'trees.py', 'golems.py', 'spiders.py', 'spirits.py', 'drakes.py', 'bigbeasts.py', 'mule.py', 'machines.py'):
     if _os.path.exists(_os.path.join(_R, _f)): exec(open(_os.path.join(_R, _f), encoding='utf8').read(), globals())

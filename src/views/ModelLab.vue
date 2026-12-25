@@ -67,6 +67,8 @@
         button(type="button" @click="fxBench?.impacts()") Impacts
         button(type="button" @click="fxBench?.death(1)") Death
         button(type="button" @click="fxBench?.death(2.2)") Boss death
+        button(type="button" @click="fxBench?.marks(0)") Warnings
+        button(type="button" @click="fxBench?.marks(1)") Marks
         button(type="button" @click="fxBench?.ground('grass')") Grass
         button(type="button" @click="fxBench?.ground('snow')") Snow
         button(type="button" @click="fxBench?.ground('night')") Night

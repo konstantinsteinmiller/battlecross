@@ -998,3 +998,18 @@ is not visible on this rig: the next Poki playtest's `perf_sample` and the `intr
 
 Kept (the owner's call). About 0.7 s more on the first load, 0.2 s in the level; one of two sculpted runs had a 95th percentile of 32.5 ms.
 A network's own time comes on top: 2.2 MB, once. A real phone was not measured.
+
+## 2026-12-25: every ground mark in the previews' one draw
+
+Rings, sweeps, breaths, burning fields and a boss's presence were a mesh each; they are now instances of the attack previews' mesh (`telegraphs.ts`, `stamp`).
+First level on a fresh save, 844 × 390, CPU slowed 4×, headed Chrome, dev server, no frame cap; 96 rings and 6 fields in full view, off and on in turn, 140 frames each.
+
+| 4× CPU | Draw calls | In `render()`, median | Frame, median |
+| --- | --- | --- | --- |
+| No marks (first run, still warming up) | 60 | 13.3 ms | 37.0 ms |
+| 102 marks | 61 | 7.8 ms | 24.1 ms |
+| No marks | 53 | 7.4 ms | 24.4 ms |
+| 102 marks | 55 | 7.7 ms | 24.9 ms |
+
+Kept. Within the noise on this machine's GPU: one or two draws for 102 marks (drawn the old way, a mesh each, they would have been 102).
+The old code was not run beside it, and a weak phone's fill rate was not measured.

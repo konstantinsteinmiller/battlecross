@@ -42,7 +42,8 @@ export const JOINTS: Joint[] = [
   { box: 'belfry@houses.ts', part: 'belfry@houses.ts', rule: 'through', why: 'the bell hangs half out of its dark niche' },
   { box: 'forgeMouth@houses.ts', part: 'forgeMouth@houses.ts', rule: 'through', why: 'the forge mouth\'s posts stand through the ends of its floor' },
   // ── Rooms ──
-  { box: 'drawStair@interiors.ts', part: 'room@houses.ts', rule: 'through', why: 'the skirting runs on behind the stair, against the wall' },
-  { box: 'drawStair@interiors.ts', part: 'drawStair@interiors.ts', rule: 'deep', why: 'the landing\'s joist rests on the top steps' },
+  { box: 'stairBox@interiors.ts', part: 'room@houses.ts', rule: 'through', why: 'the skirting and the wall beam run on behind the stair, against the wall' },
+  { box: 'stairBox@interiors.ts', part: 'drawStair@interiors.ts', rule: 'through', why: 'the treads\' ends stand out through the stair\'s slanting board' },
+  { box: 'body@houses.ts', part: 'stairBox@interiors.ts', rule: 'swallowed', partSize: '14x5x14', why: 'the post at the stair\'s head stands in the floor above, which is lifted away while the room is open' },
   { box: 'washstand@interiors.ts', part: 'washstand@interiors.ts', rule: 'through', why: 'a washstand\'s legs go through its low shelf' }
 ]

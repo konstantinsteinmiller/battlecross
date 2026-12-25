@@ -8,7 +8,8 @@ import { newKit } from '@/game/gfx/archKit'
 import { AGENT, furnitureBlocks } from '@/game/gfx/roomLayout'
 import { type ZonePlan } from '@/game/sim/zoneGen'
 import { generateTown } from '@/game/sim/townGen'
-import { CELL, FURNITURE_R, createGrid, moveCircle, setBlocks, type Block } from '@/game/sim/grid'
+import { CELL, FURNITURE_R, SOLID_THIN, createGrid, moveCircle, resolveCircle, setBlocks, type Block } from '@/game/sim/grid'
+import { TC_FENCE, thinBlocks } from '@/game/sim/town'
 import { TOWNS, type TownId } from '@/game/data/zones'
 import { Sim } from '@/game/sim/world'
 import { applyPlan, populateTown } from '@/game/sim/director'
@@ -105,4 +106,35 @@ describe('furniture', () => {
       }
     })
   }
+
+  it('a body fits between a lantern and the fence beside it, and through neither (owner, 2026-12-25)', () => {
+    let gaps = 0
+    for (const id of Object.keys(TOWNS) as TownId[]) {
+      const t = generateTown(TOWNS[id], new Set(), 7)
+      const sim = new Sim({ seed: 7, w: t.w, h: t.h, level: 1, difficulty: 1, mode: 'town', zone: id })
+      applyPlan(sim, t)
+      const g = sim.grid
+      const thin = thinBlocks(t.town!)
+      setBlocks(g, thin.blocks)
+      for (const k of thin.cells) g.solid[k]! |= SOLID_THIN
+      const posts = thin.cells.filter(k => t.town!.cell[k] === TC_FENCE).map(k => ({ x: (k % t.w + 0.5) * CELL, z: (Math.floor(k / t.w) + 0.5) * CELL }))
+      for (const l of t.town!.props) {
+        if (l.kind !== 'lamp') continue
+        for (const f of posts) {
+          // A fence post straight above or below the lantern, about a cell off.
+          const d = Math.abs(f.z - l.z)
+          if (Math.abs(f.x - l.x) > 0.1 || d < 0.9 || d > 1.6) continue
+          gaps++
+          const mid = (f.z + l.z) / 2
+          const out: [number, number] = [0, 0]
+          // Standing in the gap, he is not pushed out of it; standing in the post, he is.
+          resolveCircle(g, l.x, mid, FURNITURE_R, out, true)
+          expect(Math.hypot(out[0] - l.x, out[1] - mid), `${id}: the gap by the lantern at ${l.x}, ${l.z}`).toBeLessThan(0.02)
+          resolveCircle(g, l.x + 0.02, l.z, FURNITURE_R, out, true)
+          expect(Math.hypot(out[0] - l.x, out[1] - l.z), `${id}: the lantern at ${l.x}, ${l.z}`).toBeGreaterThan(0.12)
+        }
+      }
+    }
+    expect(gaps).toBeGreaterThan(0)
+  })
 })

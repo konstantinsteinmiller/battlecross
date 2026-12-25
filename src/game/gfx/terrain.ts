@@ -16,7 +16,7 @@ import { EDGE_FOG_K, celVC, celVCInst, celVCMap, clearEdgeFog, edgeFog, glowVC, 
 import { EDGE_FROM, EDGE_MAX, EDGE_STRENGTH, EDGE_TO, edgeColour, edgeField, edgeTexture } from './edgeFog'
 import { cap, dome, ell, merge, paint, rbox, rcone, rcyl, rock, sph, xform } from './kit'
 import { groundDetail } from './textures'
-import { CHEST_HINGE, chestGeo } from './chest'
+import { CHEST_HINGE, chestGeo, chestMats } from './chest'
 import { markStill, splitByTile } from './cull'
 import { COVER_TOL, FootIndex, cellSamples, footOf, footPoints, footedDist, spillOf, type Foot } from './footprint'
 import { BODY_H, GROUND_H, SOLID_TOL, type SceneryKind } from './propRoles'
@@ -2028,10 +2028,11 @@ export const buildChest = (): { root: Group; lid: Object3D; dispose(): void } =>
   const g = chestGeo('gold')
   const lid = new Group()
   lid.position.set(...CHEST_HINGE)
-  const ink = (q: BufferGeometry): Mesh => { const m = new Mesh(q, outlineMat()); m.renderOrder = -1; return m }
-  lid.add(new Mesh(g.lid, celVC()), ink(g.lidInk))
-  root.add(new Mesh(g.base, celVC()), ink(g.baseInk), lid)
-  return { root, lid, dispose: () => { for (const q of Object.values(g)) q.dispose() } }
+  const mats = chestMats(g)
+  const ink = (q: BufferGeometry): Mesh => { const m = new Mesh(q, mats.ink); m.renderOrder = -1; return m }
+  lid.add(new Mesh(g.lid, mats.body), ink(g.lidInk))
+  root.add(new Mesh(g.base, mats.body), ink(g.baseInk), lid)
+  return { root, lid, dispose: () => { for (const q of [g.base, g.baseInk, g.lid, g.lidInk]) q.dispose() } }
 }
 
 export { DynamicDrawUsage, ell }

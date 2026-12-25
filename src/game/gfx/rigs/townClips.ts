@@ -89,7 +89,7 @@ const LOOPS: Record<string, (st: Pose, set: ClipSet) => LoopClip> = {
   sit: st => loop(st, 5, [[0, { ...SIT }], [0.5, { ...SIT, torRx: 0.1, headRy: 0.25, headRx: 0.08 }]]),
   // Asleep over his mug: head down, slow breaths, the mug held loosely on the table.
   doze: st => loop(st, 4.4, [[0, { ...SIT, ...AT_CHEST, aRx: -0.85, eR: 1.3, headRx: 0.55, headRz: 0.1, lid: 1, torRx: 0.22, rootY: -0.01 }], [0.5, { ...SIT, ...AT_CHEST, aRx: -0.85, eR: 1.3, headRx: 0.48, headRz: 0.12, lid: 1, torRx: 0.18, rootY: 0.01, mouth: 0.3 }]]),
-  sitDrink: st => loop(st, 5.5, [[0, { ...SIT, ...AT_CHEST }], [0.5, { ...SIT, ...AT_CHEST, headRy: 0.2 }], [0.66, { ...SIT, ...TO_MOUTH, headRx: -0.28 }], [0.86, { ...SIT, ...TO_MOUTH, headRx: -0.3, lid: 0.7 }]], [0.7]),
+  sitDrink: st => loop(st, 5.5, [[0, { ...SIT, ...AT_CHEST }], [0.5, { ...SIT, ...AT_CHEST, headRy: 0.2 }], [0.66, { ...SIT, ...TO_MOUTH, headRx: -0.02 }], [0.86, { ...SIT, ...TO_MOUTH, headRx: -0.14, lid: 0.7 }]], [0.7]),
   sitEat: st => loop(st, 4.2, [[0, { ...SIT, ...AT_LAP }], [0.4, { ...SIT, ...AT_LAP, headRy: -0.2 }], [0.55, { ...SIT, ...TO_MOUTH, mouth: 0.8 }], [0.68, { ...SIT, ...TO_MOUTH, mouth: 0 }], [0.8, { ...SIT, ...AT_LAP, mouth: 0.4 }], [0.9, { ...SIT, ...AT_LAP, mouth: 0 }]]),
   sitSmoke: st => loop(st, 6, [[0, { ...SIT, ...AT_LAP }], [0.45, { ...SIT, ...AT_LAP, headRy: 0.3 }], [0.58, { ...SIT, ...TO_MOUTH, lid: 0.5 }], [0.75, { ...SIT, ...TO_MOUTH, lid: 0.6 }], [0.85, { ...SIT, ...AT_LAP, headRx: -0.15, mouth: 0.35 }]], [0.86]),
   lean: st => loop(st, 6, [[0, { ...CROSSED, ...LEAN, lLz: -0.06, kL: 0.15, lRx: 0.12, headRy: 0.2 }], [0.5, { ...CROSSED, ...LEAN, lLz: -0.06, kL: 0.18, lRx: 0.12, headRy: -0.25, headRx: 0.06 }]]),
@@ -97,7 +97,7 @@ const LOOPS: Record<string, (st: Pose, set: ClipSet) => LoopClip> = {
     [0, { ...LEFT_IDLE, ...AT_LAP, ...LEAN }], [0.45, { ...LEFT_IDLE, ...AT_LAP, ...LEAN, headRy: 0.2 }], [0.58, { ...LEFT_IDLE, ...TO_MOUTH, ...LEAN, lid: 0.5 }],
     [0.76, { ...LEFT_IDLE, ...TO_MOUTH, ...LEAN }], [0.86, { ...LEFT_IDLE, ...AT_LAP, ...LEAN, headRx: -0.15, mouth: 0.35 }]
   ], [0.87]),
-  drink: st => loop(st, 5, [[0, { ...AT_CHEST }], [0.55, { ...AT_CHEST, headRy: 0.2 }], [0.68, { ...TO_MOUTH, headRx: -0.3 }], [0.88, { ...TO_MOUTH, headRx: -0.32, lid: 0.7 }]], [0.7]),
+  drink: st => loop(st, 5, [[0, { ...AT_CHEST }], [0.55, { ...AT_CHEST, headRy: 0.2 }], [0.68, { ...TO_MOUTH, headRx: -0.02 }], [0.88, { ...TO_MOUTH, headRx: -0.14, lid: 0.7 }]], [0.7]),
   eat: st => loop(st, 4, [[0, { ...AT_LAP }], [0.45, { ...AT_LAP }], [0.58, { ...TO_MOUTH, mouth: 0.8 }], [0.7, { ...TO_MOUTH, mouth: 0 }], [0.82, { ...AT_LAP, mouth: 0.4 }], [0.92, { ...AT_LAP, mouth: 0 }]]),
   smoke: st => loop(st, 6, [[0, { ...AT_LAP, aLx: 0.3, aLz: 0.1, eL: 0.6 }], [0.5, { ...AT_LAP, aLx: 0.3, eL: 0.6, headRy: 0.25 }], [0.62, { ...TO_MOUTH, aLx: 0.3, eL: 0.6, lid: 0.5 }], [0.78, { ...TO_MOUTH, aLx: 0.3, eL: 0.6, lid: 0.55 }], [0.88, { ...AT_LAP, aLx: 0.3, eL: 0.6, headRx: -0.18, mouth: 0.35 }]], [0.89]),
   // The smith at the anvil: up, a hold, down on it.

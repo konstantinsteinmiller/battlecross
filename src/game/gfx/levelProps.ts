@@ -45,7 +45,7 @@ import { piecePalette, setPiece, wagonBase, type PieceGeo, type PiecePalette } f
 import { BODY_H, GROUND_H, LEVEL_PROP_ROLE, SOLID_TOL, type LevelPropKind, type PropRole } from './propRoles'
 import { footOf, footPoints, spillOf } from './footprint'
 import { DRESS_ROLE, type DressKind, type DressPlan } from '../sim/dressing'
-import { CHEST_HINGE, CHEST_LOOK, chestGeo, type ChestGeo } from './chest'
+import { CHEST_HINGE, CHEST_LOOK, chestGeo, chestMats, type ChestGeo } from './chest'
 
 /** Side of a tile of the merged props and the water, metres. */
 const PROP_TILE = 30
@@ -1660,13 +1660,14 @@ export class LevelProps {
       // Its front faces where the hero will stand.
       root.rotation.y = Math.atan2(c.sx - c.x, c.sz - c.z)
       root.scale.setScalar(look.scale)
-      const base = new Mesh(g.base, celVC())
-      const bo = new Mesh(g.baseInk, outlineMat())
+      const mats = chestMats(g)
+      const base = new Mesh(g.base, mats.body)
+      const bo = new Mesh(g.baseInk, mats.ink)
       bo.renderOrder = -1
       const lid = new Group()
       lid.position.set(...CHEST_HINGE)
-      lid.add(new Mesh(g.lid, celVC()))
-      const lo = new Mesh(g.lidInk, outlineMat())
+      lid.add(new Mesh(g.lid, mats.body))
+      const lo = new Mesh(g.lidInk, mats.ink)
       lo.renderOrder = -1
       lid.add(lo)
       const glow = new Mesh(g.glow, glowVC())

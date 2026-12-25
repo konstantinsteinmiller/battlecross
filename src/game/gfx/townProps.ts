@@ -332,7 +332,20 @@ const draw = (k: Kit, p: TownProp, c: PropCtx, r: () => number): void => {
           d.pop()
         }
       }
-      if (!c.low) h.quad(-0.75, 1.05, 0.55, 0.75, 1.05, 0.55, 0.75, 1.25, -0.55, -0.75, 1.25, -0.55, '#7a5a3a')
+      // The roof stands on four posts (owner, 2026-12-25: "a brown plane hanging in the air"): boards a hand thick, sloping to the front.
+      if (!c.low) {
+        for (const s of [-1, 1]) {
+          h.box(s * 0.68 - 0.045, 0, 0.4, s * 0.68 + 0.045, 1.03, 0.49, WOOD_D, 'b')
+          h.box(s * 0.68 - 0.045, 0, -0.49, s * 0.68 + 0.045, 1.19, -0.4, WOOD_D, 'b')
+        }
+        for (let i = 0; i < 4; i++) {
+          const x = -0.585 + i * 0.39
+          // (Every second board a little higher and longer: no two ends in one plane.)
+          const lift = i % 2 ? 0.015 : 0
+          const over = i % 2 ? 0.04 : 0
+          h.beam(x, 1.05 + lift - over * 0.18, 0.6 + over, x, 1.27 + lift + over * 0.18, -0.58 - over, 0.37, i % 2 ? '#8a6540' : '#7a5636', 0.06)
+        }
+      }
       break
     }
     case 'laundry': {

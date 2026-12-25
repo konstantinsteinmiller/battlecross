@@ -130,6 +130,7 @@ import { loadTownSim } from '../sim/townSimLoader'
 import { loadTalk } from '../talkLoader'
 import { POTION_CD, ROLL_CD, ROLL_DIST, cycleElixir, readyDodge, refreshHeroStats, rollHero, useElixir, useManaPotion } from '../sim/hero'
 import { nearChest, orderOpen, pickChest } from '../sim/interact'
+import { mimicable } from '../sim/mimic'
 import { nearOre, orderMine, pickOre } from '../sim/ores'
 import { barkQueued, barksWaiting, clearBarks, hud, hudLive, pushHud, sayBark, tickHud, type SkillSlotView, type TextKind } from '../state/hud'
 import { onboard } from '../coach/state'
@@ -1077,6 +1078,7 @@ export class ZoneMode implements GameMode {
     const kinds = new Set<string>()
     for (const u of sim.units) if (u.rank !== 'hero' && !far?.has(u.id)) kinds.add(u.kind)
     for (const k of [...kinds]) for (const a of ENEMY_BY_ID[k]?.abilities ?? []) if (a.spawn) kinds.add(a.spawn)
+    if (sim.mimicLeft > 0) for (const c of sim.chests) if (mimicable(c)) kinds.add(`mimic:${c.tier}`)
     const skills = sim.hero.skills
     if (skills.includes('royalGuard') || skills.includes('armyOfTheRealm')) { kinds.add('guard'); kinds.add('archer'); kinds.add('mage') }
     if (skills.includes('deployTurret')) { kinds.add('turret'); kinds.add('rocketTurret') }
@@ -2014,7 +2016,7 @@ export class ZoneMode implements GameMode {
             const hard = isHardHit(e.amount, hero.s.maxHp, e.heavy && sim.get(e.src)?.rank === 'boss')
             const hv = this.views.get(e.tgt)?.v
             if (hv) hv.kick = flinchKick(hitStrength(e.amount, hero.s.maxHp, hard))
-            pushHud({ t: 'hurt', strength: Math.min(1, e.amount / Math.max(1, hero.s.maxHp) * 4), cry: hero.alive, hard })
+            pushHud({ t: 'hurt', strength: Math.min(1, e.amount / Math.max(1, hero.s.maxHp) * 4), cry: hero.alive, hard, from: from && from.id !== hero.id ? { x: from.x, z: from.z } : undefined })
             this.cam.addTrauma(e.heavy ? TRAUMA_HEAVY * 0.7 : TRAUMA_LIGHT)
             sfx('hurt', this.pan(e.x))
           } else if (mine) {
@@ -3916,6 +3918,7 @@ export class ZoneMode implements GameMode {
       else if (this.helpScene?.chief === u.id) this.chiefPose(w.v)
       else if (this.fires.length && u.team === 1) this.restPose(w.v, u, fxDt)
       animate(w.v, u, x, z, this.time, fxDt)
+      if (u.rank === 'npc') this.town?.hold(w.v, u, fxDt)
       // Swing trails, muzzle flashes and the like are read off the pose just made.
       trackUnit(this.vfx, w.v, u)
       placeBlobShadow(w.shadow, w.v.x, w.v.z)
@@ -4265,7 +4268,7 @@ export class ZoneMode implements GameMode {
     for (const u of this.sim.units) {
       if (u.alive && (u.statuses.length || u.shield > 0)) this.vfx.statusTells(u, dt)
       // A boss stands in its own light.
-      if (u.alive && u.rank === 'boss' && u.team === 1) this.vfx.aura(u.id, u.x, u.z, u.r * 2.6, ENEMY_BY_ID[u.kind]?.color ?? '#ff5a5a', dt)
+      if (u.alive && u.rank === 'boss' && u.team === 1) this.vfx.aura(u.x, u.z, u.r * 2.6, ENEMY_BY_ID[u.kind]?.color ?? '#ff5a5a', dt)
     }
     // The hero's footfalls.
     const hero = this.sim.hero.unit

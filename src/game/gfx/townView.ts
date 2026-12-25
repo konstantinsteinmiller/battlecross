@@ -1,8 +1,8 @@
 import { Group, Mesh, MeshBasicMaterial, type BufferGeometry, type Material, type Object3D, type Scene, type ShaderMaterial } from 'three'
 import type { Slice } from '../engine/slicer'
 import { sceneQuality } from '../engine/quality'
-import { CELL, setBlocks, type Block } from '../sim/grid'
-import { TC_DOOR, townRoomAt, type TownPlan } from '../sim/town'
+import { CELL, SOLID_THIN, setBlocks, type Block } from '../sim/grid'
+import { TC_DOOR, thinBlocks, townRoomAt, type TownPlan } from '../sim/town'
 import { clearOfFurniture, townLife, townPose, type TownPoseView } from '../sim/townLife'
 import type { ZonePlan } from '../sim/zoneGen'
 import type { Sim } from '../sim/world'
@@ -12,7 +12,8 @@ import { celVC, glowVC, outlineMat, rigOutline, rigToon, setCelOpacity, setOutli
 import { groundAt } from './ground'
 import { buildHouse, roomPropsOf, type HouseOut } from './houses'
 import { furnitureBlocks } from './roomLayout'
-import { holdProp } from './rigs/handProps'
+import { handProp } from './rigs/handProps'
+import { STOW_S, TWO_HANDED, holdThing, stowWeapon, unstow } from './rigs/townHold'
 import { loopBeat, townLoop, type LoopClip } from './rigs/townClips'
 import type { RigView } from './rigs'
 import { Bubbles, Puffs } from './townFx'
@@ -43,6 +44,9 @@ import { TownAnimals } from './townAnimals'
 /** Side of a merged quarter of the town, metres: an instanced or merged mesh is culled as a whole. */
 const CHUNK = 20
 
+/** How long a hand takes to take a thing up or put it away (s). */
+const HOLD_S = 0.3
+
 interface Cut {
   house: number
   group: Group
@@ -60,7 +64,18 @@ interface Cut {
 
 interface Person {
   held: Mesh | null
-  props: Map<HandProp, Mesh>
+  /** What it is, how it is held (the loop's name, the hand), and how far the arm is on it (0..1: it comes and goes smoothly). */
+  kind: HandProp
+  pose: string
+  left: boolean
+  /** How far into the loop it was last held (put away, it stays there). */
+  f: number
+  w: number
+  /** What it should be holding now ('': nothing), and in which hand. */
+  want: HandProp
+  wantLeft: boolean
+  /** At work that takes both hands, with a weapon to put on the back for it. */
+  away: boolean
   loop: LoopClip | null
   t: number
   scaled: boolean
@@ -126,7 +141,11 @@ export class TownView {
       if ((hi & 1) === 1) await slice()
     }
     // The furniture stops the hero (roadmap #84): the room layout keeps its ways open.
+    // (And what is thinner than its cell stops a body only where it stands: lanterns, rail fences.)
+    const thin = thinBlocks(t)
+    blocks.push(...thin.blocks)
     setBlocks(sim.grid, blocks)
+    for (const k of thin.cells) sim.grid.solid[k]! |= SOLID_THIN
     clearOfFurniture(sim)
     // ── Props, fences, the yards' dummies ──
     for (const p of t.props) {
@@ -276,13 +295,16 @@ export class TownView {
     const tp = townPose(this.sim, u.id)
     if (!tp) return
     let p = this.people.get(u.id)
-    if (!p) { p = { held: null, props: new Map(), loop: null, t: 0, scaled: false }; this.people.set(u.id, p) }
+    if (!p) { p = { held: null, kind: '', pose: 'stand', left: false, f: 0, w: 0, want: '', wantLeft: false, away: false, loop: null, t: 0, scaled: false }; this.people.set(u.id, p) }
     if (!p.scaled) { v.scale = tp.scale; p.scaled = true }
     const walking = u.anim === 'walk'
     // Which hand is free: the right unless it holds a weapon. An empty-handed
     // one turned east would hold a prop in the hand away from the camera (the
     // body hides it): it goes in the other hand then, the loop mirrored.
-    const armed = v.held !== 'none'
+    // Work that takes both (a hoe, a broom): a staff goes on the back first, and comes back when it is done (`hold`).
+    p.away = !walking && v.held !== 'none' && v.off === 'none' && TWO_HANDED.has(tp.prop)
+    if (v.stow > 0) unstow(v)
+    const armed = v.held !== 'none' && !p.away
     const left = armed || (tp.prop !== '' && v.off === 'none' && Math.sin(u.facing) > 0.35)
     const free = !armed || v.off === 'none'
     const loop = walking ? null : townLoop(v.set, tp.pose, left && free && tp.prop !== '')
@@ -293,12 +315,28 @@ export class TownView {
     v.loopT = t1
     p.loop = loop
     p.t = t1
-    // The prop goes in the free hand.
-    const bone = left ? v.rig.bones.offhand : v.rig.bones.weapon
-    p.held = holdProp(bone, p.held, walking || !free ? '' : tp.prop, p.props)
+    // What goes in the free hand (`hold`, after the pose).
+    p.want = walking || !free || (p.away && v.stow < 1) ? '' : tp.prop
+    p.wantLeft = left
+    if (p.want && (!p.held || p.kind === p.want && p.left === left)) { p.kind = p.want; p.left = left; p.pose = tp.pose }
     if (loop && !walking && t1 > t0 && t1 - t0 < 0.5) this.beat(v, u, tp, loop, t0, t1)
     if (tp.emote) this.bubbles.add(v.x, groundAt(v.x, v.z) + u.h * tp.scale + 0.85, v.z, tp.emote, tp.emoteT, tp.scale < 1 ? 0.85 : 1)
     void dt
+  }
+
+  /** AFTER `animate`: the thing in its place and the arm on it; put away, the arm goes back to the pose first. */
+  hold(v: RigView, u: Unit, dt: number): void {
+    const p = this.people.get(u.id)
+    if (!p) return
+    const on = p.want !== '' && p.want === p.kind && p.wantLeft === p.left
+    p.w = Math.min(1, Math.max(0, p.w + (on ? dt : -dt) / HOLD_S))
+    if (v.held !== 'none') v.stow = Math.min(1, Math.max(0, v.stow + (p.away ? dt : p.w > 0 ? 0 : -dt) / STOW_S))
+    if (p.w <= 0) { p.held?.removeFromParent(); p.held = null; stowWeapon(v); return }
+    if (p.held && p.held.userData.kind !== p.kind) { p.held.removeFromParent(); p.held = null }
+    if (!p.held) { p.held = handProp(p.kind); p.held.userData.kind = p.kind }
+    if (on && p.loop) p.f = (p.t / p.loop.period) % 1
+    holdThing(v, p.held, p.kind, p.pose, p.f, p.left, p.w * p.w * (3 - 2 * p.w))
+    stowWeapon(v)
   }
 
   /** What lands on a beat of a loop. */

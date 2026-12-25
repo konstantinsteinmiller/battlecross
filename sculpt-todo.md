@@ -6,9 +6,9 @@ high-poly figure side by side in every animation.
 
 Budgets: high poly about 15,000 triangles; low poly about as many as the drawn figure, at most 1.25 times.
 
-Done: 185 of 185 models, 75 sculpted whole and 110 put together from the kit.
+Done: 187 of 187 models, 77 sculpted whole and 110 put together from the kit.
 
-## Sculpted whole (75)
+## Sculpted whole (77)
 
 | Character | Drawn | Low poly | High poly |
 |---|---|---|---|
@@ -87,6 +87,8 @@ Done: 185 of 185 models, 75 sculpted whole and 110 put together from the kit.
 | Wooden chest (`prop:woodChest`) | 2,176 | 2,380 | 8,516 |
 | Iron chest (`prop:ironChest`) | 2,176 | 2,380 | 8,516 |
 | Golden chest (`prop:goldChest`) | 2,176 | 2,380 | 8,516 |
+| Mule (`prop:mule`) | 1,724 | 2,124 | 9,812 |
+| Mule with a hat (`prop:raidersMule`) | 1,952 | 2,318 | 9,812 |
 
 ## Put together from the kit (110)
 

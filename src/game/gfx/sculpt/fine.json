@@ -929,6 +929,30 @@
       "gold": "#ff9a2c",
       "dark": "#2a2830"
     },
+    "prop:mule": {
+      "top": "#8f7d6c",
+      "bottom": "#5d4d44",
+      "trim": "#d9c9b0",
+      "hair": "#40322c",
+      "dark": "#2b211f",
+      "blush": "#c98d84",
+      "leather": "#6d4029",
+      "belt": "#472a1f",
+      "metal": "#777f8a"
+    },
+    "prop:raidersMule": {
+      "top": "#8f7d6c",
+      "bottom": "#5d4d44",
+      "trim": "#d9c9b0",
+      "hair": "#40322c",
+      "dark": "#2b211f",
+      "blush": "#c98d84",
+      "leather": "#6d4029",
+      "belt": "#472a1f",
+      "metal": "#777f8a",
+      "headCol": "#5b4634",
+      "ribbon": "#b3211c"
+    },
     "enemy:centaurWarchief": {
       "top": "#8a4d2b",
       "bottom": "#6c3f24",

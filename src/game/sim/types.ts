@@ -456,8 +456,8 @@ export type SimEvent =
   | { t: 'status'; tgt: number; id: StatusId; x: number; z: number; h: number }
   | { t: 'swing'; src: number; style: 'melee' | 'ranged' | 'magic'; heavy: boolean }
   | { t: 'cast'; src: number; skill: string; x: number; z: number; tx: number; tz: number; sfx?: string }
-  /** A one-shot visual: `id` names the effect, the rest place it. */
-  | { t: 'fx'; id: string; x: number; z: number; x2?: number; z2?: number; r?: number; dur?: number; a?: number; color?: string; unit?: number; sfx?: string }
+  /** A one-shot visual: `id` names the effect, the rest place it (`foe`: an enemy's field that harms the hero, so it shows its teeth). */
+  | { t: 'fx'; id: string; x: number; z: number; x2?: number; z2?: number; r?: number; dur?: number; a?: number; color?: string; unit?: number; sfx?: string; foe?: boolean }
   /** A boss attack's recorded sound (#249, `tools/boss-sfx-lab`), by attack id: wind-ups and blows that have no visual of their own. */
   | { t: 'bossSfx'; id: string; x: number; z: number }
   | { t: 'tele'; tele: Telegraph }

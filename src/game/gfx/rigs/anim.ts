@@ -12,6 +12,7 @@ import { ABILITY_CAST, SKILL_CAST, castClip, steadyPalm, type CastName } from '.
 import { BOW_BRACE, BOW_TIP, LID_FLAT, LID_OPEN, STAFF_FOOT } from './humanoid'
 import { I, N, inOut, lerpPose, sample, snap, type Clip, type Pose } from './pose'
 import { footwork } from './footwork'
+import { gait, pace, stepStaff, strideTurn, type Load } from './gait'
 import type { RigView } from './index'
 import { sampleLoop } from './townClips'
 import { pickaxeMesh } from './handProps'
@@ -118,9 +119,9 @@ const spring = (s: Float32Array, i: number, target: number, stiff: number, damp:
 
 // Channel indices used below (see `pose.ts`).
 const {
-  hipY, hipZ, hipRx, hipRy, hipRz, torRx, torRy, torRz, neckRx, headRx, headRy, headRz,
+  hipX, hipY, hipZ, hipRx, hipRy, hipRz, torRx, torRy, torRz, neckRx, headRx, headRy, headRz,
   aLx, aLy, aLz, eL, hLx, hLy, hLz, aRx, aRy, aRz, eR, hRx, hRy, hRz, wRx, wRy, wRz, oRx, oRy, oRz,
-  lLx, lLz, kL, fL, lRx, lRz, kR, fR, rootZ, rootY, pitch, roll, spin, brow, lid, mouth
+  lLx, lLz, kL, fL, lRx, lRz, kR, fR, fY, rootZ, rootY, pitch, roll, spin, brow, lid, mouth
 } = I
 
 // Spring slots (`RigView.sec`): value + speed each.
@@ -136,7 +137,7 @@ const W = new Float32Array(N)
 const O = new Float32Array(N)
 
 /** The channels a swing on the run takes from the walk cycle: the pelvis and the legs run on whatever the arms are doing. */
-const RUN_LOWER = [hipY, hipZ, hipRx, hipRy, hipRz, lLx, lLz, kL, fL, lRx, lRz, kR, fR] as const
+const RUN_LOWER = [hipX, hipY, hipZ, hipRx, hipRy, hipRz, lLx, lLz, kL, fL, lRx, lRz, kR, fR, fY] as const
 /** The most the chest turns away from the legs (radians): past it the upper body is as round as it goes. */
 const CHEST_TWIST_MAX = 1.35
 const angleDiff = (to: number, from: number): number => {
@@ -217,38 +218,15 @@ const clipTime = (v: RigView, u: Unit, dt: number, moving: boolean): number => {
 
 // ─── The humanoid ────────────────────────────────────────────────────────────
 
-const walkPose = (v: RigView, speed: number, out: Pose): void => {
+const load: Load = { armed: false, shield: false, both: false }
+const walkPose = (v: RigView, out: Pose): void => {
   const st = v.set.stance
   out.set(st)
-  const amp = Math.min(1, speed / 3.2) * v.stride
-  const s = Math.sin(v.phase)
-  const c = Math.cos(v.phase)
-  out[lLx] = -0.72 * amp * s
-  out[lRx] = 0.72 * amp * s
-  // The knee folds while its leg swings forward.
-  out[kL] = 0.12 + 0.95 * amp * Math.max(0, c)
-  out[kR] = 0.12 + 0.95 * amp * Math.max(0, -c)
-  // Toe-off behind.
-  out[fL] = 0.45 * amp * Math.max(0, -s)
-  out[fR] = 0.45 * amp * Math.max(0, s)
-  out[lLz] = 0.04
-  out[lRz] = 0.04
-  const twoHands = v.set.style === 'great' || v.set.style === 'cannon' || v.set.style === 'scythe'
-  const armed = v.held !== 'none'
-  if (!twoHands) {
-    if (!v.set.shield) {
-      out[aLx] = st[aLx]! * 0.4 + 0.6 * amp * s
-      out[eL] = 0.5 + 0.3 * amp * Math.max(0, -s)
-    }
-    out[aRx] = st[aRx]! * (armed ? 1 : 0.4) - 0.6 * amp * s * (armed ? 0.3 : 1)
-    if (!armed) out[eR] = 0.5 + 0.3 * amp * Math.max(0, s)
-  }
-  out[torRy] = st[torRy]! * 0.5 + 0.16 * amp * s
-  out[hipRy] = -0.12 * amp * s
-  out[headRy] = -out[torRy]! * 0.7
-  out[torRx] = 0.07 * amp
-  out[pitch] = 0.1 * amp
-  out[hipRz] = 0.04 * amp * c
+  load.armed = v.held !== 'none' && v.stow <= 0
+  // (A book or an orb on the palm goes along level, as a shield does.)
+  load.shield = !!v.set.shield || !!v.set.palm
+  load.both = v.set.style === 'great' || v.set.style === 'cannon' || v.set.style === 'scythe'
+  gait(v, v.phase, pace(v, v.gaitV), Math.min(1, v.stride), st, load, v.push, out)
 }
 
 const humanoid = (v: RigView, u: Unit, time: number, dt: number, speed: number): void => {
@@ -273,10 +251,11 @@ const humanoid = (v: RigView, u: Unit, time: number, dt: number, speed: number):
     v.stepK += ((onRun || speed > 1 ? 0 : 1) - v.stepK) * (s < 0.02 ? 1 : Math.min(1, dt * 14))
     if (v.stepK > 0.01 && footwork(clip, s, v.clipS, set.stance, v, T, W)) lerpPose(T, W, v.stepK, T)
     if (onRun) {
-      walkPose(v, speed, W)
+      walkPose(v, W)
       for (const c of RUN_LOWER) T[c] = W[c]!
       // The body keeps the run's lean and bob; the swing's own lunge is a fraction of what it is standing.
       T[pitch] = W[pitch]! + T[pitch]! * 0.4
+      T[torRx] = T[torRx]! + W[torRx]! * 0.5
       T[rootZ] = T[rootZ]! * 0.35
       T[rootY] = T[rootY]! * 0.5
       // The chest rides the stride's counter-turn a little, so the swing breathes with the steps.
@@ -288,7 +267,7 @@ const humanoid = (v: RigView, u: Unit, time: number, dt: number, speed: number):
     if (v.loop) sampleLoop(v.loop, v.loopT, T)
     else T.set(set.stance)
     if (v.walkK > 0.01) {
-      walkPose(v, speed, W)
+      walkPose(v, W)
       lerpPose(T, W, v.walkK, T)
     }
   }
@@ -501,10 +480,11 @@ const humanoid = (v: RigView, u: Unit, time: number, dt: number, speed: number):
   if (v.held === 'staff') {
     // (Knees up on the ground, by a fire, the arms are round them: there it stays in the hand.)
     const seat = !!v.loop && O[lRx]! < -1.3 && O[kR]! > 1.2 && O[kR]! < 1.7
-    const calm = (s < 0 || v.clip?.planted) && !u.seated && !u.wounded && (seat || O[kR]! < 1) ? 1 - dazed : 0
+    // (A knee folded in the stride is no knee folded to sit.)
+    const calm = v.stow <= 0 && (s < 0 || v.clip?.planted) && !u.seated && !u.wounded && (seat || O[kR]! < 1 || v.walkK > 0.2) ? 1 - dazed : 0
     v.staffK += (calm - v.staffK) * Math.min(1, dt * (calm < v.staffK ? 18 : 9))
     if (v.staffK > 0.002) holdStaff(v, inOut(clamp01(v.staffK)), seat)
-    slideStaff(r)
+    if (v.stow <= 0) slideStaff(r)
   }
 
   // ── 5. Secondary motion ──
@@ -548,7 +528,7 @@ const apply = (v: RigView, r: Rig, P: Pose): void => {
     drop = Math.min(liftL, liftR)
   }
   pose(r, 'hips', P[hipRx], P[hipRy], P[hipRz])
-  nudge(r, 'hips', 0, P[hipY]! - drop, P[hipZ])
+  nudge(r, 'hips', P[hipX]!, P[hipY]! - drop, P[hipZ])
   pose(r, 'torso', P[torRx], P[torRy], P[torRz])
   if (v.neck) {
     pose(r, 'neck', P[neckRx]! + P[headRx]! * 0.4, P[headRy]! * 0.4, 0)
@@ -568,9 +548,9 @@ const apply = (v: RigView, r: Rig, P: Pose): void => {
   pose(r, 'legR', P[lRx], 0, P[lRz])
   pose(r, 'shinL', P[kL], 0, 0)
   pose(r, 'shinR', P[kR], 0, 0)
-  // Soles flat on the ground whatever the leg is doing, plus the heel's lift.
-  pose(r, 'footL', -(P[lLx]! + P[kL]!) * 0.9 + P[fL]!, 0, 0)
-  pose(r, 'footR', -(P[lRx]! + P[kR]!) * 0.9 + P[fR]!, 0, 0)
+  // Soles flat on the ground whatever the leg is doing (sideways as well), plus the heel's lift.
+  pose(r, 'footL', -(P[lLx]! + P[kL]!) * 0.9 + P[fL]!, P[fY], P[lLz]! - P[hipRz]!)
+  pose(r, 'footR', -(P[lRx]! + P[kR]!) * 0.9 + P[fR]!, P[fY], -P[lRz]! - P[hipRz]!)
   if (v.face) {
     const b = P[brow]!
     pose(r, 'browL', 0, 0, b * 0.42)
@@ -1095,18 +1075,51 @@ const spider = (v: RigView, u: Unit, time: number, speed: number): void => {
   v.trailHeavy = false
 }
 
-/** The caravan (#85): the mule nods as it walks, the wheels turn with the road. */
+/** A mule's trot covers this much road a stride (m). */
+const MULE_STRIDE = 1.1
+
+/**
+ * A mule (`buildMule`), in a cart's shafts or by itself: `ph` where it is in its trot (diagonal pairs together), `go` how much it
+ * trots, `down` how far it has fallen on its side (each 0 to 1), its head's nod and turn (rad). The tail swings, and flicks at flies.
+ */
+const mulePose = (m: Rig, ph: number, go: number, down: number, nod: number, turnY: number, time: number): void => {
+  const sw = 0.42 * go * (1 - down), s = Math.sin(ph) * sw
+  pose(m, 'legFL', s + down * 1.2, 0, 0)
+  pose(m, 'legBR', s - down * 0.9, 0, 0)
+  pose(m, 'legFR', -s + down * 1.2, 0, 0)
+  pose(m, 'legBL', -s - down * 0.9, 0, 0)
+  pose(m, 'body', Math.sin(ph * 2) * 0.03 * go, 0, down * 1.3)
+  pose(m, 'head', nod + down * 0.7, turnY, 0)
+  const flick = Math.max(0, Math.sin(time * 0.7)) ** 12 * Math.sin(time * 14)
+  pose(m, 'tail', -0.06 * go, 0, (1 - down) * (Math.sin(time * 1.3) * 0.10 + flick * 0.35))
+}
+
+/** The mule by itself (the 3D lab's): it stands, trots, falls; the robbed caravan's grazes, and looks up. */
+const muleAlone = (v: RigView, u: Unit, time: number, speed: number): void => {
+  const graze = u.variant === 'raidersMule', down = u.anim === 'stun', go = u.anim === 'walk' ? 1 : 0
+  v.muleDown = (v.muleDown ?? 0) + ((down ? 1 : 0) - (v.muleDown ?? 0)) * 0.08
+  if (graze) grazing(v, v.rig, u.anim === 'cast', time)
+  else mulePose(v.rig, time * speed / Math.max(MULE_STRIDE, speed * 0.4) * TAU, go, v.muleDown, go ? Math.sin(time * 6) * 0.1 : Math.sin(time * 0.9 + v.phase) * 0.05, 0, time)
+  v.rootZ = v.hopY = v.leapK = v.pitch = v.roll = v.trail = v.trailOff = 0
+}
+
+/** The robbed caravan's mule (#254) grazes, head down, chewing; the hero near, its head comes up and turns a little, ears and all. */
+const grazing = (v: RigView, m: Rig, up: boolean, time: number): void => {
+  v.mulePitch = (v.mulePitch ?? 0.62) + ((up ? -0.2 : 0.62) - (v.mulePitch ?? 0.62)) * 0.12
+  mulePose(m, 0, 0, 0, v.mulePitch + (up ? Math.sin(time * 9) * 0.03 : Math.sin(time * 7 + v.phase) * 0.04), up ? Math.sin(time * 1.7) * 0.25 : 0, time)
+}
+
+/** The caravan (#85): the mule trots and nods, the wheels turn with the road. */
 const cart = (v: RigView, u: Unit, time: number): void => {
   const r = v.rig
   if (u.kind === 'traderWagon') { wagon(v, u, time); return }
   const going = u.anim === 'walk'
-  // The caravan's mule (#254) grazes, head down, chewing; the hero near, its head comes up and turns a little, ears and all.
-  if (u.kind === 'mule') {
-    const up = u.anim === 'cast'
-    v.mulePitch = (v.mulePitch ?? 0.62) + ((up ? -0.2 : 0.62) - (v.mulePitch ?? 0.62)) * 0.12
-    pose(r, 'head', v.mulePitch + (up ? Math.sin(time * 9) * 0.03 : Math.sin(time * 7 + v.phase) * 0.04), up ? Math.sin(time * 1.7) * 0.25 : 0, 0)
-  } else pose(r, 'head', going ? Math.sin(time * 6) * 0.12 : Math.sin(time * 0.9 + v.phase) * 0.05, 0, 0)
   const turn = going ? time * 3.7 : 0
+  // (As fast as the wheels roll: 0.42 m of radius.)
+  if (v.mule) {
+    if (u.kind === 'mule') grazing(v, v.mule, u.anim === 'cast', time)
+    else mulePose(v.mule, turn * 0.42 / MULE_STRIDE * TAU, going ? 1 : 0, 0, going ? Math.sin(time * 6) * 0.12 : Math.sin(time * 0.9 + v.phase) * 0.05, 0, time)
+  }
   pose(r, 'wheelL', turn, 0, 0)
   pose(r, 'wheelR', turn, 0, 0)
   v.rootZ = 0
@@ -1130,18 +1143,10 @@ const wagon = (v: RigView, u: Unit, time: number): void => {
   pose(r, 'wheelFL', run / 0.34, 0, 0)
   pose(r, 'wheelFR', run / 0.34, 0, 0)
   const down = u.anim === 'stun'
-  v.mulePitch = (v.mulePitch ?? 0) + ((down ? 1 : 0) - (v.mulePitch ?? 0)) * 0.08
-  const k = v.mulePitch
+  v.muleDown = (v.muleDown ?? 0) + ((down ? 1 : 0) - (v.muleDown ?? 0)) * 0.08
   const going = u.anim === 'walk'
-  // A trot: diagonal pairs together, a stride every 1.1 m.
-  const ph = (run / 1.1) * Math.PI * 2
-  const sw = going ? 0.42 * (1 - k) : 0
-  pose(r, 'legFL', Math.sin(ph) * sw + k * 1.2, 0, 0)
-  pose(r, 'legBR', Math.sin(ph) * sw - k * 0.9, 0, 0)
-  pose(r, 'legFR', -Math.sin(ph) * sw + k * 1.2, 0, 0)
-  pose(r, 'legBL', -Math.sin(ph) * sw - k * 0.9, 0, 0)
-  pose(r, 'body', going ? Math.sin(ph * 2) * 0.03 : 0, 0, k * 1.3)
-  pose(r, 'head', (going ? Math.sin(ph * 2) * 0.1 : Math.sin(time * 0.9 + v.phase) * 0.05) + k * 0.7, 0, 0)
+  const ph = (run / MULE_STRIDE) * TAU
+  if (v.mule) mulePose(v.mule, ph, going ? 1 : 0, v.muleDown, going ? Math.sin(ph * 2) * 0.1 : Math.sin(time * 0.9 + v.phase) * 0.05, 0, time)
   v.rootZ = 0
   v.hopY = going ? Math.abs(Math.sin(ph)) * 0.012 : 0
   v.leapK = 0
@@ -1258,7 +1263,18 @@ export const animate = (v: RigView, u: Unit, x: number, z: number, time: number,
   const rig = v.rig
   const root = rig.root
   const speed = Math.hypot(u.vx, u.vz)
-  if (u.alive) v.phase += speed * dt * (v.family === 'beast' ? 3.4 : 4.2) / Math.max(0.6, v.scale)
+  if (u.alive && v.l2 > 0) {
+    // A body on two legs: its stride follows from its speed, so that no foot slides (`gait.ts`).
+    const was = v.gaitV
+    if (speed > 0.05) v.gaitV = was < 0.05 || v.walkK < 0.05 ? speed : was + (speed - was) * Math.min(1, dt * 10)
+    const want = clamp((speed - v.lastSpeed) * 0.5, -0.6, 1)
+    v.lastSpeed += (speed - v.lastSpeed) * Math.min(1, dt * 5)
+    v.push += (want - v.push) * Math.min(1, dt * 12)
+    // Setting off: from the nearer foot's middle of the stride, with the other one on its way.
+    if (v.walkK < 0.02 && speed > 0.3 && was !== v.gaitV) v.phase = (Math.round(v.phase / Math.PI - 0.1) + 0.1) * Math.PI
+    const back = u.vx * Math.sin(v.yaw) + u.vz * Math.cos(v.yaw) < -0.3 * speed ? -1 : 1
+    v.phase += back * strideTurn(v, speed * dt, pace(v, v.gaitV))
+  } else if (u.alive) v.phase += speed * dt * (v.family === 'beast' ? 3.4 : 4.2) / Math.max(0.6, v.scale)
 
   // Frozen in place: no pose update at all (the last pose holds, tinted).
   const stasis = hasStatus(u, 'stasis')
@@ -1318,6 +1334,9 @@ export const animate = (v: RigView, u: Unit, x: number, z: number, time: number,
         break
       case 'cart':
         cart(v, u, time)
+        break
+      case 'mule':
+        muleAlone(v, u, time, speed)
         break
       case 'mimic':
         mimic(v, u, time)
@@ -1389,7 +1408,7 @@ export const animate = (v: RigView, u: Unit, x: number, z: number, time: number,
   // ── Squash and stretch ──
   // A wagon or a cart does not breathe (#261: a parked wagon swelled and shrank like a chest).
   // (Nor does a chest, or a mimic that plays one.)
-  const idle = u.alive && u.anim === 'idle' && !u.action && !held && v.family !== 'cart' && !(v.family === 'mimic' && (!u.awake || u.kind === 'chest')) && (!wd || wd.pose === 'sit') ? 1 : 0
+  const idle = u.alive && u.anim === 'idle' && !u.action && !held && v.family !== 'cart' && v.family !== 'mule' && !(v.family === 'mimic' && (!u.awake || u.kind === 'chest')) && (!wd || wd.pose === 'sit') ? 1 : 0
   const b = breath(time + v.phase) * idle
   let sy = (1 + 0.05 * b) * squashCurve(v.squashT, v.squashDepth)
   let sxz = (1 - 0.03 * b) * (1 + (1 - squashCurve(v.squashT, v.squashDepth)) * 0.5)
@@ -1438,7 +1457,6 @@ export const animate = (v: RigView, u: Unit, x: number, z: number, time: number,
 
   // ── Surface ──
   const dying = u.alive ? 0 : Math.max(0, 0.8 - u.deadT * 4)
-  const man = v.man?.rig
   const flash = u.alive ? Math.max(u.flinch * 0.8, v.flash) : dying
   const flashHex = v.flash > u.flinch * 0.8 ? v.flashHex : '#ffffff'
   setCelFlash(rig.material, flash, flashHex)
@@ -1446,11 +1464,13 @@ export const animate = (v: RigView, u: Unit, x: number, z: number, time: number,
   const tint = stone ? '#a39d92' : ice ? '#a8dcff' : stasis ? '#9fb4ff' : hasStatus(u, 'poison') ? '#c8f0a8' : hasStatus(u, 'enrage') ? '#ffc8b8' : u.infernal ? INFERNAL_TINT : '#ffffff'
   setCelTint(rig.material, tint)
   setCelOpacity(rig.material, opacity)
-  if (man) {
-    setCelFlash(man.material, flash, flashHex)
-    setCelTint(man.material, tint)
-    setCelOpacity(man.material, opacity)
-    if (man.outline) man.outline.visible = opacity > 0.6
+  // (A centaur's man and a cart's mule are struck with the rest.)
+  for (const on of [v.man?.rig, v.mule]) {
+    if (!on) continue
+    setCelFlash(on.material, flash, flashHex)
+    setCelTint(on.material, tint)
+    setCelOpacity(on.material, opacity)
+    if (on.outline) on.outline.visible = opacity > 0.6
   }
   // The shared outline cannot fade per rig: it simply leaves with the body.
   if (rig.outline) rig.outline.visible = opacity > 0.6
@@ -1560,7 +1580,7 @@ const _goal = new Vector3()
  * blended over the clip's own pose by `w`. The elbow folds about its own X (`apply`), so the arm's plane is its YZ plane.
  * With `inv` (the inverse of a frame's world matrix) target and pole are in that frame.
  */
-const reach = (r: Rig, up: string, lo: string, end: string, target: Vector3, pole: Vector3, w: number, inv?: Matrix4): void => {
+export const reach = (r: Rig, up: string, lo: string, end: string, target: Vector3, pole: Vector3, w: number, inv?: Matrix4): void => {
   const U = r.bones[up]
   const L = r.bones[lo]
   const E = r.bones[end]
@@ -1785,11 +1805,13 @@ const holdStaff = (v: RigView, w: number, seat = false): void => {
   if (!wb || !hand || !arm || !fore || !space || !shoulder || !wrist) return
   r.root.updateMatrixWorld(true)
   _inv.copy(space.matrixWorld).invert()
-  const stride = v.walkK * Math.min(1, v.stride)
-  const lean = 0.1 * Math.sin(v.phase) * stride
+  // On the way it is a walking staff: its foot stands on the road while he passes it (`gait.ts`).
+  const step = stepStaff(v.phase, pace(v, v.gaitV), STAFF_FWD, v.robe)
+  const fist = lerp(STAFF_FWD, step.fist, v.walkK)
+  const lean = v.walkK * (step.fist - step.foot) / STAFF_FOOT
   // Past a wide brim, or a head that sways with the stride: a little further out, and leaning away from it.
   const out = v.brim ? 0.16 : 0.05 * v.walkK
-  _want.set(shoulder.p.x + STAFF_OUT + out * 0.25, STAFF_FOOT + 0.07 * v.walkK, STAFF_FWD + out * 0.4)
+  _want.set(shoulder.p.x + STAFF_OUT + out * 0.25, STAFF_FOOT / Math.hypot(1, lean) + step.lift * v.walkK, fist + out * 0.4)
   if (seat) _want.set(shoulder.p.x + SEAT_STAFF.out, SEAT_STAFF.up, SEAT_STAFF.fwd)
   _pole.set(0.7, -0.6, -0.35)
   hand.quaternion.slerp(wrist.q, w)

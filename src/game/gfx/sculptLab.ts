@@ -8,7 +8,7 @@ import { makeBlobShadow } from './markers'
 import { Trails } from './trails'
 import { animate } from './rigs/anim'
 import { disposeRigView, makeRigView, type RigView } from './rigs/index'
-import { driveAnim, labAnims, labUnit, type LabAnim, type LabChar } from './rigs/labCatalogue'
+import { driveAnim, isMule, labAnims, labUnit, type LabAnim, type LabChar } from './rigs/labCatalogue'
 import type { Look } from './rigs/humanoid'
 import type { Unit } from '../sim/types'
 import { assemble, dressRig, type Assembled, type SculptLine } from './sculpt/assemble'
@@ -131,13 +131,13 @@ export const mountSculptLab = (host: HTMLElement): SculptLab => {
   }
 
   /** A chest is as wide as it is tall: the row stands closer for its size, or the outer two leave the picture. */
-  const boxy = (): boolean => char!.kind === 'prop' || char!.id === 'enemy:mimic'
+  const boxy = (): boolean => (char!.kind === 'prop' && !isMule(char!)) || char!.id === 'enemy:mimic'
 
   const build = (): void => {
     drop()
     if (!char) return
     const row = [null, low, high].filter((a, i) => i === 0 || a)
-    row.forEach((a, i) => actors.push(actor((i - (row.length - 1) / 2) * GAP * size * (boxy() ? 0.78 : 1), a)))
+    row.forEach((a, i) => actors.push(actor((i - (row.length - 1) / 2) * GAP * size * (boxy() ? 0.78 : isMule(char!) ? 1.4 : 1), a)))
     setWire()
   }
 

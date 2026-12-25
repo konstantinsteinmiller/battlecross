@@ -39,7 +39,7 @@ export type TownPose =
   | 'tinker' | 'pray' | 'hoe' | 'hang' | 'play' | 'inspect' | 'sing' | 'polish' | 'doze'
 
 /** What is in a person's hand (a small mesh on the hand's bone). */
-export type HandProp = '' | 'mug' | 'bread' | 'pipe' | 'book' | 'broom' | 'hoe' | 'ladle' | 'stone' | 'cloth' | 'wrench'
+export type HandProp = '' | 'mug' | 'bread' | 'pipe' | 'book' | 'broom' | 'hoe' | 'ladle' | 'wrench'
 
 /** A wordless bubble over a head. */
 export type Emote = '' | 'dots' | 'note' | 'bang' | 'ask' | 'heart' | 'sweat' | 'zzz' | 'star'

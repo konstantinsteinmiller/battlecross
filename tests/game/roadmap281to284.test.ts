@@ -75,7 +75,7 @@ describe('#284 · the cries: which, how often, never over one another', () => {
     const z = src('src/game/modes/zoneMode.ts')
     expect(z).toContain("const hard = isHardHit(e.amount, hero.s.maxHp, e.heavy && sim.get(e.src)?.rank === 'boss')")
     expect(z).toContain('if (hv) hv.kick = flinchKick(hitStrength(e.amount, hero.s.maxHp, hard))')
-    expect(z).toMatch(/pushHud\(\{ t: 'hurt', strength: [^\n]*, cry: hero\.alive, hard \}\)/)
+    expect(z).toMatch(/pushHud\(\{ t: 'hurt', strength: [^\n]*, cry: hero\.alive, hard, from: /)
     expect(src('src/game/gfx/rigs/anim.ts')).toContain('v.sec[S_HURT + 1] = v.sec[S_HURT + 1]! + 9 * v.kick')
     expect(src('src/game/gfx/rigs/index.ts')).toMatch(/kick: 1,/)
   })

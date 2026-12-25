@@ -1,5 +1,6 @@
-import { BufferGeometry, Color, Float32BufferAttribute, Uint16BufferAttribute } from 'three'
+import { BufferGeometry, Color, Float32BufferAttribute, Uint16BufferAttribute, type ShaderMaterial } from 'three'
 import type { ChestTier } from '../data/loot'
+import { celSoftVC, celVC, outlineMat, sculptLine, type CelMaterial } from './cel'
 import { merge } from './kit'
 
 /**
@@ -12,6 +13,9 @@ import { merge } from './kit'
  * Built after its sheet (`art-3d/sculpt/concepts/prop-chest.png`): four rows of planks between wooden corner posts, a steel frame at
  * the foot and one at the rim with corner plates, two riveted straps up the front, over the domed lid and down the back, a brass lock
  * in two halves (the gem on the lid, the keyhole on the box), a ring on either side, four square wooden feet. Hollow, with a floor.
+ *
+ * With the sculpted cast (#300) both are the sculpted chest instead, again the same one: `chestGeo` and the mimic's rig take it from the
+ * same dresser (`rigs/index.ts` `setRigDresser`), so there is never a level with one of them drawn and the other sculpted.
  *
  * Chest space: +Z the front, y 0 the ground, metres before `CHEST_LOOK.scale`. The lid turns about `CHEST_HINGE`.
  */
@@ -246,9 +250,27 @@ export const chestParts = (tier: ChestTier): ChestPart[] => {
   return out
 }
 
-/** The chest as the level draws it: box and lid, each with its ink hull; the lid about its hinge. */
-export interface ChestGeo { base: BufferGeometry; baseInk: BufferGeometry; lid: BufferGeometry; lidInk: BufferGeometry }
-export const chestGeo = (tier: ChestTier): ChestGeo => {
+/** Box and lid, each with its ink hull; the lid about its hinge. */
+export interface ChestGeo {
+  base: BufferGeometry
+  baseInk: BufferGeometry
+  lid: BufferGeometry
+  lidInk: BufferGeometry
+  /** Sculpted: lit softly, with half the line (`chestMats`). */
+  soft?: boolean
+}
+/** What makes the chests in place of the drawn one, or null. */
+export type ChestSculptor = (tier: ChestTier) => ChestGeo | null
+let sculptor: ChestSculptor | null = null
+/** Set with the level's dresser, never by itself (`setRigDresser`): the mimic must be the same chest. */
+export const setChestSculptor = (s: ChestSculptor | null): void => { sculptor = s }
+
+/** The chest as the level draws it now; the caller disposes of it. */
+export const chestGeo = (tier: ChestTier): ChestGeo => sculptor?.(tier) ?? drawnChest(tier)
+/** What a chest's body and its line are drawn with. */
+export const chestMats = (g: ChestGeo): { body: CelMaterial; ink: ShaderMaterial } => g.soft ? { body: celSoftVC(), ink: sculptLine() } : { body: celVC(), ink: outlineMat() }
+
+export const drawnChest = (tier: ChestTier): ChestGeo => {
   const parts = chestParts(tier)
   const of = (on: ChestPart['on'], k: 'solid' | 'hull'): BufferGeometry => merge(parts.filter(p => p.on === on && (k === 'solid' || !p.bare)).map(p => p[k]))
   const back = (g: BufferGeometry): BufferGeometry => g.translate(-CHEST_HINGE[0], -CHEST_HINGE[1], -CHEST_HINGE[2])

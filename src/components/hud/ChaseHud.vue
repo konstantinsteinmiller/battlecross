@@ -52,9 +52,10 @@
       //- The bow's mark: a ring that pulses over the nearest bandit until one is tapped, then a red crosshair on him.
       div.chase__aim(v-if="v.aim" :class="{ 'is-locked': v.locked }" :style="{ left: v.aimX + 'px', top: v.aimY + 'px' }" aria-hidden="true" data-chase-aim)
         svg(viewBox="0 0 48 48")
-          circle(cx="24" cy="24" r="17")
-          path(v-if="v.locked" d="M24 2v10M24 36v10M2 24h10M36 24h10")
-          path(v-else d="M24 9v6M24 33v6M9 24h6M33 24h6")
+          //- Four arcs and four heads pointing in, like the target's frame on the ground; locked, the heads close in on him.
+          g.chase__aim-ink(v-for="ink in [true, false]" :key="String(ink)" :class="{ 'is-ink': ink }")
+            circle(cx="24" cy="24" r="18" pathLength="8" stroke-dasharray="1.24 0.76" stroke-dashoffset="-0.38")
+            path(v-for="a in [0, 90, 180, 270]" :key="a" :transform="`rotate(${a} 24 24)`" :d="v.locked ? 'M24 17.5L19.4 7.5L28.6 7.5Z' : 'M24 11.5L19.8 2.5L28.2 2.5Z'")
     //- The black: the "…later" card, and the fades to the woods.
     div.chase__veil(v-if="v.veil > 0" :style="{ opacity: v.veil }" aria-hidden="true")
       Transition(name="chase-fade")
@@ -389,15 +390,24 @@ const headOf = (leader: boolean): string => (leader ? chiefHead || banditHead : 
     width: 100%
     height: 100%
     overflow: visible
-    fill: none
-    stroke: var(--bc-gold-hi)
-    stroke-width: 3
-    stroke-linecap: round
-    filter: drop-shadow(0 0 2px var(--bc-ink)) drop-shadow(0 0 6px rgba(255, 200, 80, 0.6))
+    color: var(--bc-gold)
     animation: chase-pulse 0.9s ease-in-out infinite
+  circle
+    fill: none
+    stroke: currentColor
+    stroke-width: 3.4
+  path
+    fill: currentColor
+  .is-ink
+    color: var(--bc-ink)
+    circle
+      stroke-width: 7
+    path
+      stroke: var(--bc-ink)
+      stroke-width: 3.6
+      stroke-linejoin: round
   &.is-locked svg
-    stroke: var(--bc-red)
-    filter: drop-shadow(0 0 2px var(--bc-ink)) drop-shadow(0 0 6px rgba(255, 80, 60, 0.7))
+    color: var(--bc-foe)
     animation: chase-spin 2.4s linear infinite
 .chase__veil
   position: fixed

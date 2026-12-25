@@ -4,8 +4,8 @@ import { SPIRIT_COLOR } from '../../sim/spawn'
 import { setCelRim, setCelTint } from '../cel'
 import { INFERNAL_RIM, INFERNAL_TINT } from '../corruption'
 import { cloneRig, type Rig } from '../kit'
-import { CHEST_LOOK } from '../chest'
-import { buildBeast, buildBoar, buildPetDog, buildCart, buildWagon, buildDragon, buildElemental, buildGolem, buildMimic, buildNaga, buildSpider, buildTreant, buildTurret, buildWyvern } from './creatures'
+import { CHEST_LOOK, setChestSculptor, type ChestSculptor } from '../chest'
+import { buildBeast, buildBoar, buildPetDog, buildCart, buildMule, buildWagon, CART_MULE_Z, WAGON_MULE_Z, buildDragon, buildElemental, buildGolem, buildMimic, buildNaga, buildSpider, buildTreant, buildTurret, buildWyvern } from './creatures'
 import { clipSet, styleOf, type ClipSet, type Style } from './clips'
 import { buildHumanoid, WEAPON_EDGE, WEAPON_REACH, type Held, type Look, type OffHand } from './humanoid'
 import { LOOKS, lookKey } from './looks'
@@ -27,7 +27,7 @@ const TREANT_RIM = '#ffb347'
  * two skeletons mid-fight.
  */
 
-export type Family = 'humanoid' | 'beast' | 'spider' | 'naga' | 'wyvern' | 'dragon' | 'turret' | 'cart' | 'mimic'
+export type Family = 'humanoid' | 'beast' | 'spider' | 'naga' | 'wyvern' | 'dragon' | 'turret' | 'cart' | 'mule' | 'mimic'
 
 export interface RigView {
   rig: Rig
@@ -38,6 +38,8 @@ export interface RigView {
   float: number
   /** The caravan's mule (#254): how far its head is bowed to the grass (rad). */
   mulePitch?: number
+  /** How far a mule has fallen on its side (0 to 1). */
+  muleDown?: number
   held: Held
   /** A hat as wide as his shoulders: a staff is held out past its brim. */
   brim: boolean
@@ -57,6 +59,10 @@ export interface RigView {
   /** Smoothed heading, radians, and how fast it is turning. */
   yaw: number
   yawRate: number
+  /** The speed the stride is made for (eased), the speed a moment ago, and how hard he is setting off or pulling up (`gait.ts`). */
+  gaitV: number
+  lastSpeed: number
+  push: number
   /** Speed along its own heading, m/s. */
   fwd: number
   /** Death: the body has finished fading. */
@@ -67,6 +73,8 @@ export interface RigView {
   rider?: Rig
   /** A centaur's upper half (#300): a humanoid view on the horse's `waist`, whose stance, bow and face `anim.ts` drives with the horse. */
   man?: RigView
+  /** The mule in a cart's or a wagon's shafts (#300): a rig of its own on the cart's root, posed with it (`anim.ts`). */
+  mule?: Rig
   /** The pickaxe while the hero mines (#99, `anim.ts`). */
   pick?: Object3D | null
 
@@ -139,9 +147,13 @@ export interface RigView {
   hx: number
   /** A stiff robe to the ground: no stride shows under it. */
   robe: boolean
+  /** Feet that are roots (a treant's), which only stride (`gait.ts`). */
+  roots: boolean
   stepK: number
   /** How far a staff stands planted at his side, 0..1 (`anim.ts`, `holdStaff`). */
   staffK: number
+  /** How far the weapon is slung on the back for two-handed work, 0..1 (`townHold.ts`, `stowWeapon`). */
+  stow: number
   rootY: number
   hopY: number
   hopFrom: number
@@ -184,12 +196,17 @@ const VOID_LORD: Look = {
 /** Who a rig is for: its character in the lab's catalogue (`labCatalogue.ts`), the template's key, and its look if it is a humanoid. */
 export interface RigWho { id: string; key: string; look: Look | null }
 /** What puts another body on the drawn rigs (the sculpted cast, `sculpt/live.ts`); null: the drawn cast as built. */
-export interface RigDresser { prewarm(template: Rig, who: RigWho): void; dress(clone: Rig, who: RigWho): void }
+export interface RigDresser {
+  prewarm(template: Rig, who: RigWho): void
+  dress(clone: Rig, who: RigWho): void
+  /** The level's chests, in the same sculpt as its mimics; left out: both are drawn. */
+  chest?: ChestSculptor
+}
 let dresser: RigDresser | null = null
 /** Set by a level before it builds its rigs, so nobody changes while it is on screen. */
-export const setRigDresser = (d: RigDresser | null): void => { dresser = d }
+export const setRigDresser = (d: RigDresser | null): void => { dresser = d; setChestSculptor(d?.chest ?? null) }
 
-interface Spec { look?: Look; id?: string; key: string; family: Family; build: () => Rig; float: number; held: Held; ghost: boolean; off?: OffHand; robe?: boolean; brim?: boolean }
+interface Spec { look?: Look; id?: string; key: string; family: Family; build: () => Rig; float: number; held: Held; ghost: boolean; off?: OffHand; robe?: boolean; roots?: boolean; brim?: boolean; mule?: { hat: boolean; z: number } }
 
 const humanoid = (look: Look, id?: string): Spec => ({
   look, id,
@@ -218,7 +235,7 @@ const specFor = (rig: string, look: string, foe = false): Spec => {
     }
     case 'treant': {
       const v = look === 'elder' ? 'elder' : look === 'thorn' ? 'thorn' : look === 'blight' ? 'blight' : 'treant'
-      return { key: 'treant:' + v, family: 'humanoid', build: () => buildTreant(v), float: 0, held: 'club', ghost: false }
+      return { key: 'treant:' + v, family: 'humanoid', build: () => buildTreant(v), float: 0, held: 'club', ghost: false, roots: true }
     }
     case 'golem': {
       const v = look === 'colossus' ? 'colossus' : look === 'cinder' ? 'cinder' : look === 'gargoyle' ? 'gargoyle' : look === 'cyclops' ? 'cyclops' : 'iron'
@@ -264,8 +281,12 @@ export const disposeRigView = (v: RigView): void => {
   v.rig.material.dispose()
   v.rider?.material.dispose()
   v.man?.rig.material.dispose()
+  v.mule?.material.dispose()
   for (const root of [v.rig.root, v.rider?.root]) root?.traverse((o) => { (o as Object3D & { skeleton?: Skeleton }).skeleton?.dispose() })
 }
+
+const muleSpec = (hat: boolean): { id: string; key: string; build: () => Rig } =>
+  hat ? { id: 'prop:raidersMule', key: 'mule:hat', build: () => buildMule(true) } : { id: 'prop:mule', key: 'mule', build: () => buildMule() }
 
 const whoOf = (s: Spec, kind: string): RigWho => ({ id: s.id ?? `${ENEMY_BY_ID[kind] ? 'enemy' : 'minion'}:${kind}`, key: s.key, look: s.look ?? null })
 
@@ -289,10 +310,13 @@ export const makeRigView = (u: Unit, heroLook?: Look, by: RigDresser | null = dr
     color = heroLook.glow ?? '#7ff4ff'
   } else if (u.kind === 'traderWagon') {
     // The trader's wagon of the chase at the Whispering Woods (#260), its mule in the shafts.
-    spec = { key: 'cart:wagon', family: 'cart', build: buildWagon, float: 0, held: 'none', ghost: false }
+    spec = { key: 'cart:wagon', family: 'cart', build: buildWagon, float: 0, held: 'none', ghost: false, mule: { hat: false, z: WAGON_MULE_Z } }
   } else if (u.kind === 'mule') {
     // The robbed caravan's mule on the first level's road (#254): the escort's cart, a bandit's hat on its head.
-    spec = { key: 'cart:mule', family: 'cart', build: () => buildCart(true), float: 0, held: 'none', ghost: false }
+    spec = { key: 'cart', family: 'cart', build: buildCart, float: 0, held: 'none', ghost: false, mule: { hat: true, z: CART_MULE_Z } }
+  } else if (u.kind === 'muleAlone') {
+    // The mule out of its shafts (the 3D lab's).
+    spec = { ...muleSpec(u.variant === 'raidersMule'), family: 'mule', float: 0, held: 'none', ghost: false }
   } else if (u.rank === 'npc' && !LOOKS[u.kind] && (ENEMY_BY_ID[u.kind] || MINIONS[u.kind])) {
     // A beast or a machine that is a scene piece (the chimera and the turret of #210's cameo): its own rig, not a ghost.
     const e = ENEMY_BY_ID[u.kind]
@@ -320,7 +344,7 @@ export const makeRigView = (u: Unit, heroLook?: Look, by: RigDresser | null = dr
     scale = CHEST_LOOK[tier].scale
   } else if (u.kind === 'caravan') {
     // The escort's cart (#85).
-    spec = { key: 'cart', family: 'cart', build: buildCart, float: 0, held: 'none', ghost: false }
+    spec = { key: 'cart', family: 'cart', build: buildCart, float: 0, held: 'none', ghost: false, mule: { hat: false, z: CART_MULE_Z } }
   } else {
     const e = ENEMY_BY_ID[u.kind]
     const m = MINIONS[u.kind]
@@ -383,10 +407,20 @@ export const makeRigView = (u: Unit, heroLook?: Look, by: RigDresser | null = dr
     for (const l of ['legL', 'legR']) half.rig.bones[l]?.scale.setScalar(0.001)
     rig.bones.waist.add(root)
   }
+  // The mule in the shafts.
+  let mule: Rig | undefined
+  if (spec.mule) {
+    const m = muleSpec(spec.mule.hat)
+    mule = cloneRig(template(m.key, m.build))
+    by?.dress(mule, { id: m.id, key: m.key, look: null })
+    mule.root.position.z = spec.mule.z
+    rig.root.add(mule.root)
+  }
   return {
     rig,
     rider,
     man: half,
+    mule,
     family: spec.family,
     scale,
     float: spec.float,
@@ -402,6 +436,9 @@ export const makeRigView = (u: Unit, heroLook?: Look, by: RigDresser | null = dr
     lastAction: null,
     yaw: u.facing,
     yawRate: 0,
+    gaitV: 0,
+    lastSpeed: 0,
+    push: 0,
     fwd: 0,
     gone: false,
     color,
@@ -441,8 +478,10 @@ export const makeRigView = (u: Unit, heroLook?: Look, by: RigDresser | null = dr
     l1: posed && rest.legL ? (rest.shinL ? Math.abs(rest.shinL.p.y) : rest.hips ? rest.hips.p.y : 0) : 0,
     hx: rest.legR ? Math.abs(rest.legR.p.x) : 0,
     robe: !!spec.robe,
+    roots: !!spec.roots,
     stepK: 0,
     staffK: 1,
+    stow: 0,
     l2: posed && rest.footL ? Math.abs(rest.footL.p.y) : 0,
     trail: 0,
     trailOff: 0,
@@ -486,6 +525,13 @@ export const prewarmKinds = (kinds: Iterable<string>): Array<() => void> => {
   const jobs: Array<() => void> = []
   const seen = new Set<string>()
   for (const kind of kinds) {
+    if (kind.startsWith('mimic:')) {
+      // The mimic a chest may turn out to be, by the chest's tier (`makeRigView`): ready before its lid lifts.
+      const spec = specFor('mimic', kind.slice(6), true)
+      jobs.push(() => { template(spec.key, spec.build) })
+      if (dresser) jobs.push(() => dresser?.prewarm(template(spec.key, spec.build), whoOf(spec, 'mimic')))
+      continue
+    }
     const e = ENEMY_BY_ID[kind]
     const m = MINIONS[kind]
     const spec = e ? specFor(e.rig, e.look ?? e.id, true) : m ? specFor(m.rig, m.look, true) : LOOKS[kind] ? humanoid(LOOKS[kind]!, `look:${kind}`) : null

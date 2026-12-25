@@ -17,10 +17,8 @@ import { TEXTURE_FILES } from '../assets/overrides'
 
 let groundTex: Texture | null = null
 let glowTex: Texture | null = null
-let ringTex: Texture | null = null
 let softTex: Texture | null = null
 let glyphTex: Texture | null = null
-let fieldTex: Texture | null = null
 let pillarTex: Texture | null = null
 let beamTex: Texture | null = null
 
@@ -182,40 +180,6 @@ export const softDisc = (): Texture => {
   return softTex
 }
 
-/** Thin ring (shockwaves, target rings). White, additive. */
-export const ringTexture = (): Texture => {
-  if (ringTex) return ringTex
-  ringTex = make(128, 128, (g) => {
-    g.clearRect(0, 0, 128, 128)
-    g.beginPath()
-    g.arc(64, 64, 54, 0, Math.PI * 2)
-    g.lineWidth = 10
-    g.strokeStyle = 'rgba(255,255,255,1)'
-    g.shadowColor = 'rgba(255,255,255,0.9)'
-    g.shadowBlur = 8
-    g.stroke()
-  })
-  ringTex.wrapS = ringTex.wrapT = ClampToEdgeWrapping
-  return ringTex
-}
-
-/** A standing field on the ground: a faint fill and a bright rim, soft at the very edge. */
-export const fieldTexture = (): Texture => {
-  if (fieldTex) return fieldTex
-  fieldTex = make(128, 128, (g) => {
-    const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64)
-    grad.addColorStop(0, 'rgba(255,255,255,0.22)')
-    grad.addColorStop(0.62, 'rgba(255,255,255,0.3)')
-    grad.addColorStop(0.84, 'rgba(255,255,255,0.75)')
-    grad.addColorStop(0.92, 'rgba(255,255,255,1)')
-    grad.addColorStop(1, 'rgba(255,255,255,0)')
-    g.fillStyle = grad
-    g.fillRect(0, 0, 128, 128)
-  })
-  fieldTex.wrapS = fieldTex.wrapT = ClampToEdgeWrapping
-  return fieldTex
-}
-
 /** A column of light round a cylinder: strongest at its foot, gone at its top, with brighter streaks up it. */
 export const pillarTexture = (): Texture => {
   if (pillarTex) return pillarTex
@@ -296,8 +260,6 @@ export const bakeTextures = (): void => {
   groundDetail()
   glowTexture()
   softDisc()
-  ringTexture()
-  fieldTexture()
   pillarTexture()
   barGlyphs()
 }

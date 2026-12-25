@@ -120,9 +120,11 @@ describe('5 · the Bore Mole\'s cage is shown as a square frame, its inside cut 
     const t = src('src/game/gfx/telegraphs.ts')
     expect(t).toMatch(/t\.shape === 'frame' \? 3 : 2/)
     // A square band: the larger of the two axis distances against the outer and the inner edge.
-    expect(t).toMatch(/float c = max\(abs\(p\.x\), abs\(p\.y\)\);\n\s+d = max\(c - r, \(r - w\) - c\);/)
-    // No chevrons on it: nothing travels along a wall.
-    expect(t).toMatch(/if \(shape > 0\.5 && shape < 2\.5\) \{/)
+    expect(t).toMatch(/float m = max\(abs\(p\.x\), abs\(p\.y\)\);\n\s+d = max\(m - r, \(r - w\) - m\);/)
+    // No arrows on it: nothing travels along a wall.
+    const frame = t.slice(t.indexOf('if (shape > 2.5) {'), t.indexOf('} else if (shape > 1.5) {'))
+    expect(frame).toContain('float side')
+    expect(frame).not.toContain('arrows')
     expect(src('src/game/sim/bot.ts')).toMatch(/if \(t\.shape === 'frame'\) return Math\.max\(Math\.abs\(dx\), Math\.abs\(dz\)\) < t\.r \+ pr/)
   })
 })

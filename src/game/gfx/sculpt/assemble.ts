@@ -1,5 +1,5 @@
 import { BufferAttribute, BufferGeometry, Color, type ShaderMaterial } from 'three'
-import { outlineMat, OUTLINE_WIDTH, softenCel } from '../cel'
+import { OUTLINE_WIDTH, sculptLine, softenCel } from '../cel'
 import type { Rig } from '../kit'
 import type { Look } from '../rigs/humanoid'
 import { addGrips, gripsOf, withGrips, type Grips } from './grips'
@@ -184,9 +184,6 @@ export const assemble = (L: SculptGeo, look: Look | null, boneNames: readonly st
   }
 }
 
-/** How far behind the body its line is drawn (metres): outer contours only, not every lock of hair and finger. */
-const INK_BACK = 0.05
-
 /** The ink line round a sculpt: none, half as wide as the drawn cast's (the owner's pick, 2026-12-24), or as wide as theirs. */
 export type SculptLine = 'none' | 'thin' | 'full'
 export interface DressStyle { line?: SculptLine }
@@ -216,7 +213,7 @@ export const dressRig = (rig: Rig, a: Assembled, style: DressStyle = {}): void =
   if (rig.outline && line !== 'none') {
     rig.outline.geometry = a.outline
     const w = ((rig.outline.material as ShaderMaterial).uniforms.uThickness?.value as number | undefined) ?? OUTLINE_WIDTH
-    rig.outline.material = outlineMat(line === 'thin' ? w / 2 : w, undefined, false, INK_BACK)
+    rig.outline.material = sculptLine(w, line === 'full')
   } else if (rig.outline) {
     // Gone, not hidden: the animator shows the hull again every frame a body is solid.
     if (rig.outline.skeleton !== rig.mesh.skeleton) rig.outline.skeleton.dispose()

@@ -827,7 +827,9 @@ onUnmounted(() => window.clearTimeout(shakeTimer))
 // The cooldown clock: a dark sweep that shrinks as the skill comes back.
 .slot__cd
   opacity: 0
-  background: conic-gradient(rgba(var(--bc-ink-rgb), 0) calc((1 - var(--cd, 0)) * 360deg), rgba(var(--bc-ink-rgb), 0.8) 0)
+  // (The gold hand at its front: a soft-edged wash alone did not say which way it runs, nor how fast.)
+  --at: calc((1 - var(--cd, 0)) * 360deg)
+  background: conic-gradient(rgba(var(--bc-ink-rgb), 0) calc(var(--at) - 7deg), var(--bc-ink) 0 calc(var(--at) - 5deg), var(--bc-gold) 0 calc(var(--at) + 3deg), var(--bc-ink) 0 calc(var(--at) + 5deg), rgba(var(--bc-ink-rgb), 0.78) 0)
   pointer-events: none
 .slot__num
   display: flex

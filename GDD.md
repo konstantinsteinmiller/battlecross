@@ -106,6 +106,22 @@ Every action must provide immediate visual and auditory feedback.
    * Idle animation: Breathing scale modulation Y-axis `1.0 -> 1.05`, X-axis `1.0 -> 0.97` over 1.2s ping-pong.
    * Landing / Skill Cast: Squash Y-axis down to `0.8` scale for 0.08s before snapping back to `1.0` with overshooting elastic movement (`Elastic Out` easing).
 
+5. **The Language of the Marks (2026-12-25):** shape and colour both carry the meaning; a flat colour on a dark ink line, never a glow. Every new attack, trap or skill follows this table (one pen: `tellPen.ts`).
+
+   | Meaning | Shape | Colour |
+   |---|---|---|
+   | An enemy's blow lands here: get out | A rim with **teeth pointing in**; a boss has longer teeth and a thicker rim; a slam round itself has arrows out of the middle | Red; a charged blow goes from dark red to violet; a lasting field keeps its element's colour |
+   | The hero's side strikes here | Three **smooth guards**, no teeth | Blue, or the skill's own colour |
+   | It comes this way | A lane with **running arrows** | As above |
+   | Look here (hero, allies, a tap) | Thin **turning arcs, no fill** | Cyan for the hero, green for allies |
+   | This is the target | Four **ticks pointing in**; elites have studs, a boss a crown of spikes | Gold or silver |
+   | A skill may be aimed here, or not | Smooth guards, or teeth when out of range | The skill's colour, or red |
+   | That was the blow | A ring that runs out and breaks up | The attack's colour |
+   | You were hit from there | An arc with an arrow head round the hero, larger for a heavier hit | Red |
+   | The hero is weak, frozen, poisoned, burning | A painted frame at the screen's edge: teeth, icicles, drops, tongues | Red, ice blue, green, orange |
+
+   The rim is the real hit area, it is full exactly at the strike, and a cancelled blow's mark fades in 0.18 s. With reduced motion the marks do not pulse or turn. `tests/game/indicators.test.ts` plays real attacks against it.
+
 ---
 
 ## 3. Game Structure & Narrative Engine

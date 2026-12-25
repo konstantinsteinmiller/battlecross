@@ -3,6 +3,9 @@ import {
 } from 'three'
 import type { DamageType, Projectile, SimEvent, StatusId, Unit } from '../sim/types'
 import { CAM_FOV, CAM_PITCH } from '../engine/camera'
+import { setGround as layGround } from './ground'
+import { Markers } from './markers'
+import { MARK } from './telegraphs'
 import { SHOT_KINDS, Vfx, type Blow, type ImpactOpts } from './vfx'
 
 /**
@@ -16,6 +19,7 @@ import { SHOT_KINDS, Vfx, type Blow, type ImpactOpts } from './vfx'
  *   shots     every projectile kind, one lane each, flying left to right
  *   impacts   every damage type (and the three physical blows), landing in a grid
  *   statuses  a row of stand-in bodies, each under one status, as the body shows it
+ *   marks     every mark on the ground at four moments of its wait: the attack previews, fields, rings, sweeps, the hero's marks
  *   play      any sim `fx` event (a burst, a breath, a beam, a pillar …)
  *   pause / step   stop the clock and advance it by hand (screenshots)
  *   ground    grass, snow or night: an effect must read on all three
@@ -26,19 +30,21 @@ export interface FxBench {
   impacts(crit?: boolean): void
   /** A row of stand-in bodies, each under one status (or a shield). */
   statuses(ids?: Array<StatusId | 'shield'>): void
+  /** The contact sheet of the ground's marks (`part` 0: what warns, 1: what lies there and what points). */
+  marks(part?: 0 | 1): void
   play(e: Omit<Extract<SimEvent, { t: 'fx' }>, 't'>): void
   impact(o: Partial<ImpactOpts>): void
   death(big: number, color?: string): void
   pause(on: boolean): void
   step(dt: number, frames?: number): void
-  ground(kind: 'grass' | 'snow' | 'night'): void
+  ground(kind: keyof typeof GROUNDS): void
   /** Look at a patch of ground `w` metres wide round (x, z). */
   frame(x: number, z: number, w: number): void
   clear(): void
   dispose(): void
 }
 
-const GROUNDS = { grass: '#6fae5a', snow: '#e8eef4', night: '#1e2430' }
+const GROUNDS = { grass: '#6fae5a', snow: '#e8eef4', night: '#1e2430', sand: '#d8b878' }
 const TYPES: DamageType[] = ['physical', 'pierce', 'fire', 'frost', 'holy', 'poison', 'acid', 'temporal', 'beam', 'shadow', 'blood']
 
 const fakeShot = (fx: string, x: number, z: number, speed: number): Projectile => ({
@@ -59,6 +65,9 @@ export const mountFxBench = (host: HTMLElement): FxBench => {
   ground.rotation.x = -Math.PI / 2
   scene.add(ground)
   const vfx = new Vfx(scene)
+  const markers: Markers[] = []
+  /** Laid down again in every frame. */
+  let laid: Array<() => void> = []
 
   let shots: Projectile[] = []
   let bodies: Array<{ u: Unit; mesh: Mesh }> = []
@@ -96,6 +105,8 @@ export const mountFxBench = (host: HTMLElement): FxBench => {
       if (p.x > lanes.x1) p.x = lanes.x0
     }
     for (const b of bodies) vfx.statusTells(b.u, dt)
+    for (const f of laid) f()
+    for (const m of markers) m.update(dt)
     vfx.syncProjectiles(shots, 0, dt)
     vfx.update(dt, 0)
     renderer.render(scene, camera)
@@ -113,6 +124,9 @@ export const mountFxBench = (host: HTMLElement): FxBench => {
     shots = []
     for (const b of bodies) scene.remove(b.mesh)
     bodies = []
+    laid = []
+    for (const m of markers) m.dispose()
+    markers.length = 0
     vfx.clear()
   }
 
@@ -150,6 +164,60 @@ export const mountFxBench = (host: HTMLElement): FxBench => {
       })
       frame(0, 0, 22)
     },
+    marks(part = 0) {
+      clear()
+      // (The app may have built a place behind this page: its hills are not the bench's.)
+      layGround(null)
+      const boss = { id: 1, alive: true, action: null, rank: 'boss' } as unknown as Unit
+      if (part === 0) {
+        // One row a shape, four moments of its wait each.
+        const at = [0.12, 0.45, 0.75, 1 - 1e-3]
+        const foe = { a: 0, w: 0, dur: 1, team: 1 as const }
+        at.forEach((k, i) => {
+          const x = -13.5 + i * 5.2
+          vfx.teles.add({ ...foe, shape: 'circle', x, z: -9, r: 2 }, null, -k)
+          vfx.teles.add({ ...foe, shape: 'circle', x, z: -3.6, r: 2.3 }, { ...boss, x, z: -3.6 } as Unit, -k)
+          vfx.teles.add({ ...foe, shape: 'cone', x: x - 1.6, z: -0.6, r: 3.6, w: 0.55, a: 0.55 }, null, -k)
+          vfx.teles.add({ ...foe, shape: 'cone', x: x - 1.6, z: 3.8, r: 4, w: 0.8, a: 0.8, charged: true }, boss, -k)
+          vfx.teles.add({ ...foe, shape: 'line', x: x - 2.2, z: 9.4, r: 4.4, w: 0.7, a: Math.PI / 2 }, null, -k)
+          const x2 = 8.2 + i * 2.6
+          vfx.teles.add({ ...foe, team: 0, shape: 'circle', x: x2, z: -9, r: 1.15 }, null, -k)
+          vfx.teles.add({ ...foe, shape: 'circle', x: x2, z: -6, r: 0.8 }, null, -k)
+          vfx.teles.add({ ...foe, shape: 'frame', x: x2, z: -2.6, r: 1.2, w: 0.5 }, null, -k)
+          vfx.teles.add({ ...foe, shape: 'line', x: x2, z: -0.4, r: 3.6, w: 0.35 }, null, -k)
+          vfx.teles.add({ ...foe, team: 0, shape: 'line', x: x2, z: 4.4, r: 3.6, w: 0.5 }, null, -k)
+        })
+        frame(1.6, 0.6, 32)
+        return
+      }
+      const stamp = vfx.teles.stamp.bind(vfx.teles)
+      const c = (hex: string): Color => new Color(hex)
+      const fields: Array<[string, number]> = [['#ff7a1a', 1], ['#8dff5a', 1], ['#9fdcff', 1], ['#ffd84a', 0], ['#7fd8ff', 0], ['#ff5a5a', 0]]
+      laid.push(() => {
+        fields.forEach(([hex, foe], i) => stamp(MARK.field, -13 + i * 4.4, -8, 0, 0.045, 1.8, foe, 0, 0, 1, c(hex)))
+        ;['#ffffff', '#ffd24a', '#ff7a1a', '#7fd8ff', '#c08aff', '#8dff5a'].forEach((hex, i) => stamp(MARK.ring, -13 + i * 4.4, -3.6, 0, 0.06, 0.5 + i * 0.3, 0, 0.2, i / 6, 1, c(hex)))
+        ;['#ffffff', '#ffd24a', '#ff5a5a', '#7fd8ff'].forEach((hex, i) => stamp(MARK.crescent, -13 + i * 4.4, 0.6, Math.PI, 0.2, 2.2, 1.1, 0, i * 0.2, 1, c(hex)))
+        stamp(MARK.presence, 13, -2.2, 0, 0.05, 2.4, 0, 0, 0, 0.85, c('#ff5a5a'))
+      })
+      ;([0, 1, 2, 3] as const).forEach((rank) => {
+        const m = new Markers(scene)
+        markers.push(m)
+        const x = -13 + rank * 4.4
+        m.hero(x, 7.6, 0.45, rank === 0)
+        m.target(x, 4.4, 0.5 + rank * 0.18, true, true, rank)
+        if (rank === 0) { m.tapAt(-8.6, 7.6); m.allies([{ x: -10.8, z: 7.6, r: 0.4 }]) }
+        if (rank === 1) m.drag(true, -7, 7.6, -2.5, 7.6, true)
+        if (rank === 2) m.aim(true, 6.5, 6.6, 3.6, 7.6, 5.4, 1.4, '#ffb04a', true)
+        if (rank === 3) { m.aim(true, 13, 6.6, 3.2, 14, 5.2, 1.4, '#ffb04a', false); m.drag(true, -1.6, 8.6, 1.6, 8.6, false) }
+      })
+      {
+        const m = new Markers(scene)
+        markers.push(m)
+        m.hero(0, 0, 0.45, false)
+        m.aim(true, 5, 1.6, 0, 9.4, 1.6, 0, '#7fd8ff', true)
+      }
+      frame(1, 0.4, 33)
+    },
     play(e) {
       vfx.play({ t: 'fx', ...e } as Extract<SimEvent, { t: 'fx' }>, () => 1.4)
     },
@@ -167,6 +235,7 @@ export const mountFxBench = (host: HTMLElement): FxBench => {
     frame,
     clear,
     dispose() {
+      clear()
       cancelAnimationFrame(raf)
       vfx.dispose()
       renderer.dispose()

@@ -1,13 +1,13 @@
 import {
   AdditiveBlending, CircleGeometry, Color, CylinderGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, NormalBlending,
-  PlaneGeometry, RingGeometry, SphereGeometry, Vector3, type BufferGeometry, type Scene
+  PlaneGeometry, SphereGeometry, Vector3, type Scene
 } from 'three'
 import type { DamageType, Projectile, SimEvent, Telegraph, Unit } from '../sim/types'
 import { sceneQuality } from '../engine/quality'
 import { fxLevel } from '../engine/effectsLadder'
 import { Particles, SHAPE, Sprites, type Shape } from './particles'
-import { Telegraphs } from './telegraphs'
-import { fieldTexture, glowTexture, pillarTexture, ringTexture, softDisc } from './textures'
+import { MARK, Telegraphs } from './telegraphs'
+import { glowTexture, pillarTexture, softDisc } from './textures'
 import { Trails } from './trails'
 import { groundAt } from './ground'
 import { LootBeams } from './lootBeam'
@@ -81,9 +81,12 @@ const basic = (additive: boolean, map = false): MeshBasicMaterial => new MeshBas
   blending: additive ? AdditiveBlending : NormalBlending, map: map ? glowTexture() : null
 })
 
-interface Ring extends Pooled { r0: number; r1: number }
-interface Arc extends Pooled { r: number; half: number; breath: boolean }
-interface Disc extends Pooled { r: number; kind: 'field' | 'flash' | 'tele'; fill: Mesh | null; pulse: number; fx: string; light: number }
+/** Marks drawn by `Telegraphs.stamp`: no mesh of their own. */
+interface Ring { x: number; z: number; y: number; r0: number; r1: number; t: number; dur: number; seed: number; color: Color }
+interface Arc { x: number; z: number; a: number; r: number; half: number; breath: boolean; t: number; dur: number; color: Color }
+/** Something standing on the ground for a while; `pillar`: the column of light over it, `light` how strong that is. */
+interface Field { x: number; z: number; r: number; fx: string; foe: boolean; t: number; dur: number; color: Color; hex: string; pillar: Mesh | null; light: number }
+interface Disc extends Pooled { r: number }
 interface Beam extends Pooled { w: number; seed: number }
 interface Orb extends Pooled { x0: number; y0: number; z0: number; x1: number; y1: number; z1: number; trail: string; size: number; arc: number; kind: string; px: number; py: number; pz: number }
 
@@ -178,22 +181,20 @@ export class Vfx {
   private rings: Ring[] = []
   private arcs: Arc[] = []
   private discs: Disc[] = []
+  private fields: Field[] = []
+  private pillars: Mesh[] = []
   private beams: Beam[] = []
   private orbs: Orb[] = []
   private shots = new Map<Projectile, Mesh>()
   private shotPool: Mesh[] = []
-  private ringGeo = new RingGeometry(0.82, 1, 48)
   private discGeo = new CircleGeometry(1, 40)
   private planeGeo = new PlaneGeometry(1, 1)
   private orbGeo = new SphereGeometry(1, 10, 8)
   private pillarGeo = new CylinderGeometry(1, 1, 1, 16, 1, true)
-  private arcGeos = new Map<number, BufferGeometry>()
   /** A budget device: smaller pools (fixed at boot). */
   private lowPools = sceneQuality() === 'low'
   /** Half the particles: a budget device, or the effects ladder stepped down (`engine/effectsLadder.ts`). */
   private get low(): boolean { return this.lowPools || fxLevel() >= 1 }
-  /** The ground under each boss still standing, by unit id (`aura`). */
-  private auras = new Map<number, { mesh: Mesh; mat: MeshBasicMaterial; seen: boolean }>()
   /** Beats of an effect that come a moment after its first (smoke after the fire). */
   private queue: Array<{ at: number; fn: () => void }> = []
   private time = 0
@@ -213,17 +214,11 @@ export class Vfx {
   }
 
   /**
-   * One ring and one ground mark made now, hidden: the place's shader pass (`boot.ts precompile`) compiles hidden things too, so
-   * their two programs (a plain see-through face, and one with a soft map) are ready before play. Made on first use, they
-   * compiled on the frame the first goblins burst out (~0.1-0.3 s, measured 2026-12-05 on the first level's rush).
+   * One flash of each kind made now, hidden: the place's shader pass (`boot.ts precompile`) compiles hidden things too, so their
+   * program is ready before play. Made on first use, it compiled on the frame the first goblins burst out (~0.1-0.3 s, measured
+   * 2026-12-05 on the first level's rush). (The rings, fields and sweeps are the previews' own program.)
    */
   private warmPools(): void {
-    const ring = new Mesh(this.ringGeo, basic(true))
-    ring.rotation.x = -Math.PI / 2
-    ring.renderOrder = 4
-    ring.visible = false
-    this.root.add(ring)
-    this.rings.push({ mesh: ring, mat: ring.material as MeshBasicMaterial, t: 0, dur: 1, active: false, r0: 0, r1: 1 })
     for (const additive of [true, false]) {
       const mat = basic(additive, true)
       const disc = new Mesh(this.discGeo, mat)
@@ -231,7 +226,7 @@ export class Vfx {
       disc.renderOrder = 2
       disc.visible = false
       this.root.add(disc)
-      this.discs.push({ mesh: disc, mat, t: 0, dur: 1, active: false, r: 1, kind: 'flash', fill: null, pulse: 0, fx: '', light: 1 })
+      this.discs.push({ mesh: disc, mat, t: 0, dur: 1, active: false, r: 1 })
     }
   }
 
@@ -264,80 +259,21 @@ export class Vfx {
     mesh.position.set(x, Math.max(c, (ex + wx + sz + nz) / 4) + lift, z)
   }
 
+  /** A ring running from `r0` to `r1` over the ground (`MARK.ring`): flat colour on ink, breaking up as it goes. */
   ring(x: number, z: number, r0: number, r1: number, color: string, dur = 0.45, y = 0.06): void {
-    let p = this.rings.find(q => !q.active)
-    if (!p) {
-      const mat = basic(true)
-      const mesh = new Mesh(this.ringGeo, mat)
-      mesh.rotation.x = -Math.PI / 2
-      mesh.renderOrder = 4
-      this.root.add(mesh)
-      p = { mesh, mat, t: 0, dur, active: false, r0, r1 }
-      this.rings.push(p)
-    }
-    p.active = true
-    p.t = 0
-    p.dur = dur
-    p.r0 = r0
-    p.r1 = r1
-    p.mat.color.set(color)
-    this.lay(p.mesh, x, z, r1, y)
-    p.mesh.visible = true
+    this.rings.push({ x, z, y, r0, r1, t: 0, dur, seed: (this.rings.length * 0.37) % 1, color: new Color(color) })
   }
 
-  /** A full pie slice (from the apex out): the cone telegraph. */
-  private coneGeo(half: number): BufferGeometry {
-    const key = -Math.round(half * 20) - 1
-    let g = this.arcGeos.get(key)
-    if (!g) {
-      g = new CircleGeometry(1, 24, Math.PI / 2 - half, half * 2)
-      this.arcGeos.set(key, g)
-    }
-    return g
-  }
-
-  private arcGeo(half: number): BufferGeometry {
-    const key = Math.round(half * 20)
-    let g = this.arcGeos.get(key)
-    if (!g) {
-      g = new RingGeometry(0.35, 1, 24, 1, Math.PI / 2 - half, half * 2)
-      this.arcGeos.set(key, g)
-    }
-    return g
-  }
-
-  /** A sweep on the ground plane from (x, z) along angle `a`. */
+  /** A sweep over the ground from (x, z) along angle `a`: a crescent, or (`breath`) the ground under a cone of flames. */
   arc(x: number, z: number, a: number, r: number, half: number, color: string, dur = 0.22, breath = false): void {
-    let p = this.arcs.find(q => !q.active)
-    if (!p) {
-      const mat = basic(true)
-      const mesh = new Mesh(this.arcGeo(half), mat)
-      mesh.renderOrder = 5
-      this.root.add(mesh)
-      p = { mesh, mat, t: 0, dur, active: false, r, half, breath }
-      this.arcs.push(p)
-    }
-    p.mesh.geometry = this.arcGeo(half)
-    p.active = true
-    p.t = 0
-    p.dur = dur
-    p.r = r
-    p.half = half
-    p.breath = breath
-    p.mat.color.set(color)
-    p.mesh.position.set(x, (breath ? 0.5 : 0.7) + groundAt(x, z), z)
-    // The sector is cut around +Y in the XY plane. Laid flat (X by −90°) that
-    // points at −Z, so a further half turn about Y brings it to heading 0 = +Z.
-    p.mesh.rotation.set(-Math.PI / 2, a + Math.PI, 0, 'YXZ')
-    p.mesh.visible = true
+    this.arcs.push({ x, z, a, r, half, breath, t: 0, dur, color: new Color(color) })
   }
 
   /**
-   * A flat mark on the ground. Every one is drawn through a soft map (a flash
-   * a soft glow, a field a rim-lit disc, a scar a soft stain), never a hard
-   * edged disc; none writes depth, so it is a decal, never a face of its own.
+   * A flash on the ground (or, not `additive`, a scar): drawn through a soft map, never a hard edged disc; it writes no depth, so
+   * it is a decal, never a face of its own.
    */
-  disc(x: number, z: number, r: number, color: string, dur: number, kind: Disc['kind'] = 'flash', additive = true): Disc {
+  disc(x: number, z: number, r: number, color: string, dur: number, additive = true): void {
     let p = this.discs.find(q => !q.active && (q.mat.blending === AdditiveBlending) === additive)
     if (!p) {
       const mat = basic(additive, true)
@@ -345,22 +281,25 @@ export class Vfx {
       mesh.rotation.x = -Math.PI / 2
       mesh.renderOrder = 2
       this.root.add(mesh)
-      p = { mesh, mat, t: 0, dur, active: false, r, kind, fill: null, pulse: 0, fx: '', light: 1 }
+      p = { mesh, mat, t: 0, dur, active: false, r }
       this.discs.push(p)
     }
     p.active = true
     p.t = 0
     p.dur = dur
     p.r = r
-    p.kind = kind
-    p.fx = ''
-    p.light = 1
-    p.mat.map = kind === 'field' ? fieldTexture() : additive ? glowTexture() : softDisc()
+    p.mat.map = additive ? glowTexture() : softDisc()
     p.mat.color.set(color)
     this.lay(p.mesh, x, z, r, 0.04)
     p.mesh.scale.setScalar(r)
     p.mesh.visible = true
-    return p
+  }
+
+  /** Something that stands on the ground for `dur` seconds (`MARK.field`). `foe`: it hurts the hero, so it shows its teeth. */
+  private stand(x: number, z: number, r: number, color: string, dur: number, fx: string, foe: boolean): Field {
+    const f: Field = { x, z, r, fx, foe, t: 0, dur, color: new Color(color), hex: color, pillar: null, light: 1 }
+    this.fields.push(f)
+    return f
   }
 
   beam(x0: number, z0: number, x1: number, z1: number, w: number, color: string, dur = 0.3, y = 0.9): void {
@@ -505,7 +444,7 @@ export class Vfx {
   }
 
   /** A column of light standing on the ground for `dur` seconds. `light` (0 to 1): how strong it is, for one with something to see inside. */
-  pillar(x: number, z: number, r: number, h: number, color: string, dur: number, light = 1): void {
+  pillar(x: number, z: number, r: number, h: number, color: string, dur: number, light = 1, foe = false): void {
     // It strikes: a flash where it lands, light streaming up, a ring at its foot.
     this.particles.flash(x, 0.6, z, '#ffffff', r * 2, 0.12)
     this.sprites.emit({ x, y: 0.15, z, color, size: r * 0.6, sizeEnd: r * 2.4, life: 0.3, shape: SHAPE.ring })
@@ -515,21 +454,21 @@ export class Vfx {
       this.sprites.emit({ x: x + Math.cos(a) * d, y: 0.2 + Math.random() * h * 0.3, z: z + Math.sin(a) * d, vy: h * (0.9 + Math.random() * 0.8), color: Math.random() < 0.4 ? '#ffffff' : color, size: 0.5 + Math.random() * 0.4, sizeEnd: 0.1, aspect: 0.16, align: true, stretch: 0.02, life: 0.35 + Math.random() * 0.25, drag: 1, shape: SHAPE.streak })
     }
     this.sprites.emit({ x, y: h, z, color: '#ffffff', size: r * 1.6, sizeEnd: r * 0.4, life: 0.25, shape: SHAPE.star, hold: 0.2 })
-    const d = this.disc(x, z, r, color, dur, 'field')
-    d.light = light
-    if (!d.fill) {
+    const f = this.stand(x, z, r, color, dur, '', foe)
+    f.light = light
+    let col = this.pillars.pop()
+    if (!col) {
       const m = basic(true)
       m.map = pillarTexture()
-      d.fill = new Mesh(this.pillarGeo, m)
-      d.fill.renderOrder = 5
-      this.root.add(d.fill)
+      col = new Mesh(this.pillarGeo, m)
+      col.renderOrder = 5
+      this.root.add(col)
     }
-    const m = d.fill.material as MeshBasicMaterial
-    m.color.set(color)
-    d.fill.position.set(x, h / 2 + groundAt(x, z), z)
-    d.fill.scale.set(r * 0.8, h, r * 0.8)
-    d.fill.visible = true
-    d.pulse = h
+    ;(col.material as MeshBasicMaterial).color.set(color)
+    col.position.set(x, h / 2 + groundAt(x, z), z)
+    col.scale.set(r * 0.8, h, r * 0.8)
+    col.visible = true
+    f.pillar = col
   }
 
   // ─── Telegraphs ────────────────────────────────────────────────────────────
@@ -785,7 +724,7 @@ export class Vfx {
   /** A skill begins: its colour gathers on the ground under the caster, and light spirals in. */
   castStart(x: number, z: number, color: string, big = false): void {
     this.ring(x, z, big ? 2.2 : 1.5, 0.35, color, big ? 0.34 : 0.24, 0.07)
-    this.disc(x, z, big ? 1.8 : 1.2, color, big ? 0.4 : 0.28, 'flash')
+    this.disc(x, z, big ? 1.8 : 1.2, color, big ? 0.4 : 0.28)
     for (let i = 0; i < this.n(big ? 8 : 5); i++) {
       const a = (i / (big ? 8 : 5)) * Math.PI * 2
       const r = big ? 1.4 : 1
@@ -853,7 +792,7 @@ export class Vfx {
       })
     }
     // ── shock ──
-    this.disc(x, z, r, c, 0.3, 'flash')
+    this.disc(x, z, r, c, 0.3)
     this.ring(x, z, r * 0.2, r * 1.3, c, 0.36)
     this.ring(x, z, r * 0.1, r * 0.9, '#ffffff', 0.22)
     sp.emit({ x, y: 0.8, z, color: s.spark, size: r * 0.4, sizeEnd: r * 2.6, life: 0.26, shape: SHAPE.ring })
@@ -911,7 +850,7 @@ export class Vfx {
         break
     }
     // ── scar ── where something burned or pooled (a decal: no depth write)
-    if (el === 'fire' || el === 'poison' || el === 'acid') this.disc(x, z, r * 0.9, el === 'fire' ? '#1a120c' : inkOf(c), 3, 'flash', false)
+    if (el === 'fire' || el === 'poison' || el === 'acid') this.disc(x, z, r * 0.9, el === 'fire' ? '#1a120c' : inkOf(c), 3, false)
   }
 
   /** Dust and rock kicked up by something heavy landing: rings, a cloud, stones, cracks. */
@@ -920,7 +859,7 @@ export class Vfx {
     const sp = this.sprites
     this.ring(x, z, r * 0.2, r, color, 0.38)
     this.ring(x, z, r * 0.1, r * 0.7, '#ffffff', 0.26)
-    this.disc(x, z, r, color, 0.25, 'flash')
+    this.disc(x, z, r, color, 0.25)
     ps.flash(x, 0.4, z, '#ffffff', r * 0.9, 0.08)
     // The cloud, rolling out from the edge of the blow (a wide slam: more puffs, not bigger ones).
     const rc = Math.min(r, 2.4)
@@ -999,7 +938,7 @@ export class Vfx {
       }
       // Embers that hang in the air after it.
       for (let k = 0; k < this.n(18); k++) sp.emit({ x: x + (Math.random() - 0.5) * 4 * big, y: 0.3 + Math.random() * 2, z: z + (Math.random() - 0.5) * 4 * big, vx: (Math.random() - 0.5) * 0.6, vy: 0.5 + Math.random() * 0.8, vz: (Math.random() - 0.5) * 0.6, color: Math.random() < 0.5 ? '#ffd27a' : color, size: 0.16, sizeEnd: 0.04, life: 1.6 + Math.random() * 1.2, shape: SHAPE.dot, hold: 0.4 })
-      this.disc(x, z, 1.4 * big, inkOf(color), 3, 'flash', false)
+      this.disc(x, z, 1.4 * big, inkOf(color), 3, false)
     }
   }
 
@@ -1070,7 +1009,7 @@ export class Vfx {
       this.orb(e.x, 1.2, e.z, e.x2 ?? e.x, 0.3, e.z2 ?? e.z, s.size, s.color, s.trail, e.dur ?? 0.4, 3, id.slice(4))
       return
     }
-    if (id.startsWith('field:')) { this.field(id.slice(6), e.x, e.z, e.r ?? 2, e.dur ?? 3, c); return }
+    if (id.startsWith('field:')) { this.field(id.slice(6), e.x, e.z, e.r ?? 2, e.dur ?? 3, c, e.foe); return }
     const h = e.unit ? heightOf(e.unit) : 1.2
     if (id.startsWith('cameo:')) { this.cameo(id.slice(6), e, c, h); return }
     switch (id) {
@@ -1169,7 +1108,7 @@ export class Vfx {
         // The ground gives: a wide ring, a cloud, stones and cracks (a slam the size of the field).
         const R = e.r ?? 12
         this.ring(e.x, e.z, 1, R, c, 0.8)
-        this.disc(e.x, e.z, R, c, 0.3, 'flash')
+        this.disc(e.x, e.z, R, c, 0.3)
         this.slam(e.x, e.z, Math.min(5, R * 0.4), c)
         break
       }
@@ -1526,11 +1465,13 @@ export class Vfx {
   }
 
   /** A lingering ground field's standing visual (its life is in `fieldLife`). */
-  field(fx: string, x: number, z: number, r: number, dur: number, color: string): void {
+  field(fx: string, x: number, z: number, r: number, dur: number, color: string, foe = false): void {
     this.ring(x, z, r * 0.5, r, color, 0.4)
-    if (fx === 'pillar' || fx === 'orbital') this.pillar(x, z, r, fx === 'orbital' ? 16 : 5, color, dur)
-    const d = this.disc(x, z, r, color, dur, 'field')
-    d.fx = fx
+    if (fx === 'pillar' || fx === 'orbital') {
+      // (The column stands on the field's own mark: one rim, not two.)
+      this.pillar(x, z, r, fx === 'orbital' ? 16 : 5, color, dur, 1, foe)
+      this.fields[this.fields.length - 1]!.fx = fx
+    } else this.stand(x, z, r, color, dur, fx, foe)
   }
 
   // ─── Per frame ─────────────────────────────────────────────────────────────
@@ -1600,16 +1541,10 @@ export class Vfx {
     // ── The head ──
     if (s.body === 'energy') {
       const flick = 0.9 + 0.1 * Math.sin(t * 47 + x * 3)
-      const len = size * 3.2 + speed * 0.04
-      const bx = x - ux * size * 0.5
-      const by = y - uy * size * 0.5
-      const bz = z - uz * size * 0.5
-      hd.stamp({ x, y, z, color, size: size * 3.6 * flick, life: 1, shape: SHAPE.dot }, 0.5)
-      // Ink first (drawn under), then the light over it.
-      hd.stamp({ x: bx, y: by, z: bz, dx: ux, dy: uy, dz: uz, color: inkOf(color), size: len * 1.08, aspect: 0.7, life: 1, shape: SHAPE.streak, add: 0 }, 0.7)
-      hd.stamp({ x: bx, y: by, z: bz, dx: ux, dy: uy, dz: uz, color, size: len, aspect: 0.62, life: 1, shape: SHAPE.streak, add: 0.55 })
-      if (s.spin !== undefined) hd.stamp({ x, y, z, color: s.spark, size: size * 2.3, rot: t * (s.spin === SHAPE.claw ? 9 : 4), life: 1, shape: s.spin, add: s.spin === SHAPE.bubble ? 0.6 : 1 }, 0.85)
-      hd.stamp({ x, y, z, color: '#ffffff', size: size * 1.15 * flick, life: 1, shape: SHAPE.dot })
+      const len = (size * 3.4 + speed * 0.04) * flick
+      // A dark rim, the coloured body, a white-hot eye: it holds its shape before snow and sky (light alone does not).
+      hd.stamp({ x: x - ux * len * 0.18, y: y - uy * len * 0.18, z: z - uz * len * 0.18, dx: ux, dy: uy, dz: uz, color, size: len, aspect: 0.6, life: 1, shape: SHAPE.comet })
+      if (s.spin !== undefined) hd.stamp({ x, y, z, color: s.spark, size: size * 1.9, rot: t * (s.spin === SHAPE.claw ? 9 : 4), life: 1, shape: s.spin, add: s.spin === SHAPE.bubble ? 0.6 : 1 }, 0.85)
     } else if (s.body === 'point') {
       // The shaft along the flight, the point a glint.
       hd.stamp({ x: x - ux * 0.35, y: y - uy * 0.35, z: z - uz * 0.35, dx: ux, dy: uy, dz: uz, color, size: Math.max(0.9, size * 4.2), aspect: 0.75, life: 1, shape: SHAPE.needle, add: 0.55 })
@@ -1619,8 +1554,8 @@ export class Vfx {
         hd.stamp({ x: x - ux * 0.6, y: y - uy * 0.6, z: z - uz * 0.6, dx: -ux, dy: -uy, dz: -uz, color: s.trail, size: 1.1 * (0.85 + Math.random() * 0.3), aspect: 0.45, life: 1, shape: SHAPE.streak })
       }
     } else {
-      // Matter: its mesh, and a faint halo of its trail so it reads on dark ground.
-      hd.stamp({ x, y, z, color: s.trail, size: size * 2.8, life: 1, shape: SHAPE.dot }, 0.35)
+      // Matter: its mesh, and a ring of its trail's colour round it so it reads on dark ground.
+      hd.stamp({ x, y, z, color: s.trail, size: size * 2.3, life: 1, shape: SHAPE.ring })
       if (s.wake.includes('fire')) hd.stamp({ x, y: y + size * 0.9, z, color: '#ffd27a', size: 0.5 * (0.7 + Math.random() * 0.6), rot: Math.random() * 3, life: 1, shape: SHAPE.star })
     }
     // ── The ribbon: a short streak along the way it went, fading over a few frames ──
@@ -1630,7 +1565,7 @@ export class Vfx {
     sp.emit({
       x: x - ux * seg * 0.5, y: y - uy * seg * 0.5, z: z - uz * seg * 0.5, dx: ux, dy: uy, dz: uz,
       color: plain ? '#ffffff' : s.trail, size: seg, sizeEnd: seg,
-      aspect: Math.min(1, width / seg), life: plain ? 0.12 : 0.2, hold: 0, shape: SHAPE.band, add: plain ? 0.7 : 0.6
+      aspect: Math.min(1, width / seg), life: plain ? 0.12 : 0.2, hold: 0, shape: SHAPE.band, add: plain ? 0.25 : 0
     })
     // ── The wake ──
     const r = this.low ? 0.5 : 1
@@ -1779,28 +1714,11 @@ export class Vfx {
   }
 
   /**
-   * A boss's presence on the ground (#74): a rim-lit field of its colour that
-   * breathes under it, and motes rising off it. Call every frame it stands;
-   * an aura not called for in a frame is put away.
+   * A boss's presence on the ground (#74): two broken rings of its colour that
+   * turn under it, and motes rising off it. Call every frame it stands.
    */
-  aura(id: number, x: number, z: number, r: number, color: string, dt: number): void {
-    let a = this.auras.get(id)
-    if (!a) {
-      const mat = basic(true, true)
-      mat.map = fieldTexture()
-      const mesh = new Mesh(this.discGeo, mat)
-      mesh.renderOrder = 2
-      this.root.add(mesh)
-      a = { mesh, mat, seen: true }
-      this.auras.set(id, a)
-    }
-    a.seen = true
-    a.mat.color.set(color)
-    a.mat.opacity = 0.32 + 0.1 * Math.sin(this.time * 2.4 + id)
-    const k = r * (1 + 0.04 * Math.sin(this.time * 2.4 + id))
-    this.lay(a.mesh, x, z, k, 0.05)
-    a.mesh.scale.setScalar(k)
-    a.mesh.visible = true
+  aura(x: number, z: number, r: number, color: string, dt: number): void {
+    this.teles.stamp(MARK.presence, x, z, 0, 0.05, r, 0, 0, 0, 0.85, color)
     if (Math.random() < dt * (this.low ? 4 : 9)) {
       const ang = Math.random() * Math.PI * 2
       const d = r * (0.55 + Math.random() * 0.4)
@@ -1817,18 +1735,16 @@ export class Vfx {
   }
 
   /** What a standing field does each frame, by its kind. */
-  private fieldLife(p: Disc, dt: number): void {
-    const x = p.mesh.position.x
-    const z = p.mesh.position.z
+  private fieldLife(p: Field, dt: number): void {
+    const x = p.x
+    const z = p.z
     const r = p.r
     const area = Math.min(3, 0.5 + r * 0.4)
     const rate = (this.low ? 0.5 : 1) * area
     const chance = (perSecond: number): boolean => Math.random() < dt * perSecond * rate
     const at = (): [number, number] => { const a = Math.random() * Math.PI * 2; const d = Math.sqrt(Math.random()) * r; return [x + Math.cos(a) * d, z + Math.sin(a) * d] }
-    const col = '#' + p.mat.color.getHexString()
+    const col = p.hex
     const sp = this.sprites
-    // The edge breathes out now and then.
-    if (chance(0.9)) this.ring(x, z, r * 0.85, r * 1.02, col, 0.7, 0.05)
     switch (p.fx) {
       case 'burning':
       case 'pillar':
@@ -1870,48 +1786,52 @@ export class Vfx {
         for (const q of due) q.fn()
       }
     }
+    let live = 0
     for (const p of this.rings) {
-      if (!p.active) continue
       p.t += dt
       const k = p.t / p.dur
-      if (k >= 1) { p.active = false; p.mesh.visible = false; continue }
+      if (k >= 1) continue
       const e = 1 - (1 - k) * (1 - k)
-      p.mesh.scale.setScalar(p.r0 + (p.r1 - p.r0) * e)
-      p.mat.opacity = 1 - k
+      this.teles.stamp(MARK.ring, p.x, p.z, 0, p.y, p.r0 + (p.r1 - p.r0) * e, 0, p.seed, k, 1, p.color)
+      this.rings[live++] = p
     }
+    this.rings.length = live
+    live = 0
     for (const p of this.arcs) {
-      if (!p.active) continue
       p.t += dt
       const k = p.t / p.dur
-      if (k >= 1) { p.active = false; p.mesh.visible = false; continue }
+      if (k >= 1) continue
       const e = 1 - (1 - k) * (1 - k)
-      p.mesh.scale.setScalar(p.r * (p.breath ? 0.3 + 0.7 * e : 0.7 + 0.3 * e))
-      // A breath's cone is only the shape under the flames: faint.
-      p.mat.opacity = (1 - k) * (p.breath ? 0.3 : 0.95)
+      if (p.breath) this.teles.stamp(MARK.breath, p.x, p.z, p.a, 0.05, p.r * (0.3 + 0.7 * e), p.half, 0, k, 1, p.color)
+      else this.teles.stamp(MARK.crescent, p.x, p.z, p.a, 0.7, p.r * (0.7 + 0.3 * e), p.half, 0, k, 1, p.color)
+      this.arcs[live++] = p
     }
+    this.arcs.length = live
     for (const p of this.discs) {
       if (!p.active) continue
       p.t += dt
       const k = p.t / p.dur
-      if (k >= 1) {
-        p.active = false
-        p.mesh.visible = false
-        if (p.fill) p.fill.visible = false
-        p.pulse = 0
+      if (k >= 1) { p.active = false; p.mesh.visible = false; continue }
+      p.mat.opacity = (1 - k) * (p.mat.blending === AdditiveBlending ? 0.7 : 0.5)
+    }
+    live = 0
+    for (const p of this.fields) {
+      p.t += dt
+      if (p.t >= p.dur) {
+        if (p.pillar) { p.pillar.visible = false; this.pillars.push(p.pillar) }
         continue
       }
-      if (p.kind === 'flash') p.mat.opacity = (1 - k) * (p.mat.blending === AdditiveBlending ? 0.7 : 0.5)
-      else {
-        // A standing field breathes, and fades in and out at its ends.
-        const edge = Math.min(1, p.t / 0.25, (p.dur - p.t) / 0.4)
-        p.mat.opacity = (0.4 + 0.1 * Math.sin(this.time * 6)) * p.light * Math.max(0, edge)
-        if (p.fill && p.pulse > 0) {
-          ;(p.fill.material as MeshBasicMaterial).opacity = (0.55 + 0.15 * Math.sin(this.time * 14)) * p.light * Math.max(0, edge)
-          p.fill.rotation.y += dt * 2.5
-        }
-        this.fieldLife(p, dt)
+      // It fades in and out at its ends.
+      const edge = Math.max(0, Math.min(1, p.t / 0.18, (p.dur - p.t) / 0.4))
+      this.teles.stamp(MARK.field, p.x, p.z, 0, 0.045, p.r, p.foe ? 1 : 0, 0, p.t / p.dur, edge * (0.5 + 0.5 * p.light), p.color)
+      if (p.pillar) {
+        ;(p.pillar.material as MeshBasicMaterial).opacity = (0.55 + 0.15 * Math.sin(this.time * 14)) * p.light * edge
+        p.pillar.rotation.y += dt * 2.5
       }
+      this.fieldLife(p, dt)
+      this.fields[live++] = p
     }
+    this.fields.length = live
     for (const p of this.beams) {
       if (!p.active) continue
       p.t += dt
@@ -1944,10 +1864,6 @@ export class Vfx {
     this.trails.update(dt)
     this.teles.update(dt, simTime)
     this.loot.update(dt)
-    // An aura not called for this frame: its boss has fallen or left the view.
-    for (const [id, a] of this.auras) {
-      if (!a.seen) { a.mesh.removeFromParent(); a.mat.dispose(); this.auras.delete(id) } else a.seen = false
-    }
     // Draw what was stamped since the last update, and start the next frame's list.
     this.heads.end()
     this.heads.begin()
@@ -1959,13 +1875,12 @@ export class Vfx {
   }
 
   clear(): void {
-    for (const list of [this.rings, this.arcs, this.discs, this.beams, this.orbs] as Pooled[][]) {
+    for (const list of [this.discs, this.beams, this.orbs] as Pooled[][]) {
       for (const p of list) { p.active = false; p.mesh.visible = false }
     }
-    for (const d of this.discs) if (d.fill) d.fill.visible = false
+    for (const f of this.fields) if (f.pillar) { f.pillar.visible = false; this.pillars.push(f.pillar) }
+    this.fields.length = this.rings.length = this.arcs.length = 0
     this.queue = []
-    for (const a of this.auras.values()) { a.mesh.removeFromParent(); a.mat.dispose() }
-    this.auras.clear()
     for (const [, m] of this.shots) { m.visible = false; this.shotPool.push(m) }
     this.shots.clear()
     this.particles.clear()
@@ -1977,12 +1892,10 @@ export class Vfx {
   }
 
   dispose(): void {
-    this.ringGeo.dispose()
     this.discGeo.dispose()
     this.planeGeo.dispose()
     this.orbGeo.dispose()
     this.pillarGeo.dispose()
-    for (const g of this.arcGeos.values()) g.dispose()
     this.particles.dispose()
     this.sprites.dispose()
     this.heads.dispose()
@@ -1993,5 +1906,3 @@ export class Vfx {
     this.root.removeFromParent()
   }
 }
-
-export { ringTexture }

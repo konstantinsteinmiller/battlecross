@@ -496,12 +496,12 @@ const CASTS: Record<CastName, (st: Pose) => Clip> = {
 
   // A cheer with a shield (the celebration's goblins, owner): the shield arm thrust up and OUT (the V every raised arm on this body
   // is: a goblin's fist only reaches his ear, and straight up it lies along his head with the shield in it), the shield on that
-  // arm reaching past the fist to the height of his crown with its face turned up, the head tipped away from it, the other fist
+  // fist, its face turned up and to the camera, the trunk and the head tipped away from it, the other fist
   // pumping, the chest out and the mouth wide. `tests/game/celebrateCrest.test.ts` measures the shield against the head.
   hail: st => held(st, {
     antic: { ...HALF_SQUAT, torRx: 0.12, headRx: 0.1, aLx: 0, aLy: 0, aLz: 0.55, eL: 0.25, aRx: -0.3, aRz: 0.4, eR: 1.6, brow: 0.2 },
-    hit: { torRx: -0.18, torRz: -0.1, pitch: -0.06, headRx: -0.3, headRz: -0.14, aLx: 0.3, aLy: 0.3, aLz: 2.6, eL: 0.05, oRx: 0, oRy: -0.3, oRz: 0.8, aRx: -0.7, aRz: 1.25, eR: 1.75, kL: 0.15, kR: 0.15, mouth: 1, brow: 0.6, hipY: 0.03 },
-    over: { torRx: -0.2, torRz: -0.12, pitch: -0.08, headRx: -0.34, headRz: -0.16, aLx: 0.3, aLy: 0.3, aLz: 2.66, eL: 0.05, oRx: 0, oRy: -0.3, oRz: 0.86, aRx: -0.9, aRz: 1.1, eR: 1.9, kL: 0.15, kR: 0.15, mouth: 0.8, brow: 0.6 }
+    hit: { torRx: -0.18, torRz: -0.18, pitch: -0.06, headRx: -0.3, headRz: -0.22, aLx: 0, aLy: 0.3, aLz: 2.0, eL: 0.25, oRx: 0, oRy: -0.8, oRz: 0.76, aRx: -0.7, aRz: 1.25, eR: 1.75, kL: 0.15, kR: 0.15, mouth: 1, brow: 0.6, hipY: 0.03 },
+    over: { torRx: -0.2, torRz: -0.18, pitch: -0.08, headRx: -0.32, headRz: -0.22, aLx: 0, aLy: 0.3, aLz: 2.05, eL: 0.25, oRx: 0, oRy: -0.8, oRz: 0.8, aRx: -0.9, aRz: 1.1, eR: 1.9, kL: 0.15, kR: 0.15, mouth: 0.8, brow: 0.6 }
   }, { tense: 0.3, tail: 0.5 }),
 
   // The shield up, the weapon planted: nothing passes.

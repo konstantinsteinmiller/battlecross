@@ -48,6 +48,9 @@ export interface LabAnim {
 
 const words = (id: string): string => id.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, c => c.toUpperCase())
 
+/** The mule, with or without its hat: of the things, the ones with legs. */
+export const isMule = (c: LabChar): boolean => c.kind === 'prop' && /mule$/i.test(c.ref)
+
 /** Every character, grouped. */
 export const labCharacters = (): LabChar[] => {
   const out: LabChar[] = [
@@ -61,6 +64,8 @@ export const labCharacters = (): LabChar[] => {
   for (const id of Object.keys(MINIONS).sort()) out.push({ id: `minion:${id}`, name: words(id), group: 'Minions', kind: 'minion', ref: id })
   // The mimic stands beside the real thing: with its lid shut nobody may tell them apart.
   for (const [tier, name] of [['wood', 'Wooden chest'], ['iron', 'Iron chest'], ['gold', 'Golden chest']] as const) out.push({ id: `prop:${tier}Chest`, name, group: 'Things', kind: 'prop', ref: tier })
+  // The mule of the carts and the wagon, and the robbed caravan's with a bandit's hat on.
+  out.push({ id: 'prop:mule', name: 'Mule', group: 'Things', kind: 'prop', ref: 'mule' }, { id: 'prop:raidersMule', name: 'Mule with a hat', group: 'Things', kind: 'prop', ref: 'raidersMule' })
   return out
 }
 
@@ -70,7 +75,7 @@ export const labUnit = (c: LabChar, style: 'melee' | 'ranged' | 'magic' = 'melee
   const m = c.kind === 'minion' ? MINIONS[c.ref] : undefined
   const atk = e?.style ?? m?.style ?? style
   return {
-    id: 1, kind: c.kind === 'hero' ? 'hero' : c.kind === 'prop' ? 'chest' : c.ref, ...(c.kind === 'prop' ? { variant: c.ref } : {}), team: c.kind === 'enemy' ? 1 : 0,
+    id: 1, kind: c.kind === 'hero' ? 'hero' : c.kind === 'prop' ? (isMule(c) ? 'muleAlone' : 'chest') : c.ref, ...(c.kind === 'prop' ? { variant: c.ref } : {}), team: c.kind === 'enemy' ? 1 : 0,
     rank: c.kind === 'hero' ? 'hero' : c.kind === 'look' ? 'npc' : c.kind === 'minion' ? 'minion' : e?.rank ?? 'normal',
     level: 1, x: 0, z: 0, px: 0, pz: 0, vx: 0, vz: 0, facing: 0.5, aim: 0, walkAtk: false, r: 0.45, h: 1.45,
     hp: 10, mana: 0, shield: 0, shieldT: 0, alive: true, deadT: 0,
@@ -112,6 +117,11 @@ const CAST: Timing = { hitAt: 0.45, end: 1.05 }
 
 /** What the character can do, after its rig is built (its clip set says how many attacks and which casts). */
 export const labAnims = (c: LabChar, v: RigView): LabAnim[] => {
+  if (c.ref === 'raidersMule') return [{ id: 'idle', name: 'Grazing', kind: 'move', period: 4 }, { id: 'lookup', name: 'Looks up', kind: 'move', period: 4 }]
+  if (isMule(c)) return [
+    { id: 'idle', name: 'Idle', kind: 'move', period: 4 }, { id: 'walk', name: 'Trot', kind: 'move', period: 4 }, { id: 'run', name: 'Fast trot', kind: 'move', period: 4 },
+    { id: 'down', name: 'Struck down', kind: 'react', period: 4 }
+  ]
   if (c.kind === 'prop') return [{ id: 'idle', name: 'Shut', kind: 'move', period: 4 }, { id: 'open', name: 'Opened', kind: 'move', period: 3 }]
   const out: LabAnim[] = [
     { id: 'idle', name: 'Idle', kind: 'move', period: 4 },
@@ -182,6 +192,8 @@ export const driveAnim = (c: LabChar, v: RigView, u: Unit, anim: LabAnim, t: num
     case 'walk': fwd(2.2); break
     case 'open': u.action = roundAction(v, 'open', t, { hitAt: 0.6, end: 2.6 }); break
     case 'run': fwd(5.2); break
+    case 'lookup': u.anim = t < 2.6 ? 'cast' : 'idle'; break
+    case 'down': u.anim = t < 2.6 ? 'stun' : 'idle'; break
     case 'attack': {
       if (t > ATTACK.end) { rounds.delete(v); break }
       u.anim = 'attack'

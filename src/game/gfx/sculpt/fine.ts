@@ -20,7 +20,7 @@ export const FINE_BUDGET: Readonly<Record<string, number>> = {
   'enemy:wolf': 10000, 'enemy:wolfSire': 10000, 'enemy:wolfPup': 8000, 'minion:packWolf': 10000,
   'enemy:denBear': 12000, 'enemy:bearCub': 12000, 'minion:packBear': 12000,
   // The chests are the mimic's model without the monster in it (`readSculpt`).
-  'prop:woodChest': 8700, 'prop:ironChest': 8700, 'prop:goldChest': 8700,
+  'prop:mule': 10000, 'prop:raidersMule': 10000, 'prop:woodChest': 8700, 'prop:ironChest': 8700, 'prop:goldChest': 8700,
   'enemy:mimic': 10800, 'enemy:cragMole': 10500, 'enemy:strayRat': 10000,
   // Every other monster, boss and summon (2026-12-25): 10,000, a boss 15,000 (`creature`, monsters.py).
   'enemy:naga': 10500, 'enemy:nagaOracle': 10500, 'enemy:seaDemon': 10500, 'enemy:hydraSpawn': 10500, 'enemy:leviathan': 15000, 'enemy:tideSerpent': 15000,
@@ -45,7 +45,7 @@ export const LOW_BUDGET: Readonly<Record<string, number>> = {
   'look:rebelGnome': 2280, 'look:royalArcher': 2700,
   'enemy:wolf': 3000, 'enemy:wolfSire': 3000, 'enemy:wolfPup': 3000, 'minion:packWolf': 3000,
   'enemy:denBear': 3700, 'enemy:bearCub': 3700, 'minion:packBear': 3700,
-  'prop:woodChest': 2600, 'prop:ironChest': 2600, 'prop:goldChest': 2600,
+  'prop:mule': 2150, 'prop:raidersMule': 2430, 'prop:woodChest': 2600, 'prop:ironChest': 2600, 'prop:goldChest': 2600,
   'enemy:mimic': 3100, 'enemy:cragMole': 2930, 'enemy:strayRat': 2440,
   'enemy:naga': 3250, 'enemy:nagaOracle': 3300, 'enemy:seaDemon': 3350, 'enemy:hydraSpawn': 3260, 'enemy:leviathan': 3500, 'enemy:tideSerpent': 3320,
   'enemy:ironGolem': 2560, 'enemy:ironColossus': 3260, 'enemy:gargoyle': 2920, 'enemy:cinderGolem': 2400, 'enemy:cyclops': 3500, 'enemy:spider': 1600,
@@ -75,7 +75,7 @@ export const FINE_SHARED: Readonly<Record<string, string>> = {
   'enemy:chimeraTail': 'enemy:hydraSpawn'
 }
 /** Figures painted on another's sheet: the caravan's guards wear one coat. */
-const SHEETS: Readonly<Record<string, string>> = { 'enemy:sphinxAcolyte': 'enemy:sphinx', 'prop:woodChest': 'prop-chest', 'prop:ironChest': 'prop-chest', 'prop:goldChest': 'prop-chest', 'look:caravanGuardB': 'look:caravanGuard', 'look:caravanGuardC': 'look:caravanGuard' }
+const SHEETS: Readonly<Record<string, string>> = { 'prop:raidersMule': 'prop:mule', 'enemy:sphinxAcolyte': 'enemy:sphinx', 'prop:woodChest': 'prop-chest', 'prop:ironChest': 'prop-chest', 'prop:goldChest': 'prop-chest', 'look:caravanGuardB': 'look:caravanGuard', 'look:caravanGuardC': 'look:caravanGuard' }
 export const sheetOf = (char: string): string => (SHEETS[char] ?? FINE_SHARED[char] ?? char).replace(':', '-')
 export const modelOf = (char: string): string => (FINE_SHARED[char] ?? char).replace(':', '-')
 

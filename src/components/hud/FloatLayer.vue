@@ -1,8 +1,13 @@
 <template lang="pug">
   div.float-layer(aria-hidden="true")
     div.float-layer__flash(ref="flash")
-    div.float-layer__hurt(ref="hurt")
-    div.float-layer__low(:class="{ on: low }")
+    //- The painted frame at the edge: what he is under, a life running out, a blow.
+    Transition(name="edge")
+      div.float-layer__edge(v-if="edge" :key="edge" :style="{ borderImageSource: FRAMES[edge] }" :data-edge="edge")
+    div.float-layer__edge.float-layer__low(:class="{ on: low }" :style="{ borderImageSource: FRAMES.danger }")
+    div.float-layer__edge.float-layer__hurt(ref="hurt" :style="{ borderImageSource: FRAMES.danger }")
+    //- Where the blows come from: arcs round the hero.
+    div.float-layer__hits(ref="hits")
     div.float-layer__texts(ref="host")
     TransitionGroup.toasts(name="toast" tag="div")
       div.toast(v-for="x in toasts" :key="x.id" :class="{ 'is-up': x.up }")
@@ -59,6 +64,8 @@ import { ITEM_BY_ID, TIER_COLOR } from '@/game/data/items'
 import { isUpgrade } from '@/game/data/upgrade'
 import { profile } from '@/game/state/profile'
 import { fmt } from '@/utils/format'
+import { createHitMarks, edgeFrame, edgeOf, type EdgeKind, type HitMarks } from './hudMarks'
+import { CAM_PITCH } from '@/game/engine/camera'
 import { readyCries, speakCry } from '@/game/audio/speech'
 import { HIT_CRIES, createCryGate, createCryPicker } from '@/game/audio/hitCry'
 
@@ -77,6 +84,10 @@ const cry = (hard: boolean): void => {
 const host = ref<HTMLElement | null>(null)
 const flash = ref<HTMLElement | null>(null)
 const hurt = ref<HTMLElement | null>(null)
+const hits = ref<HTMLElement | null>(null)
+/** Painted once, then only shown and hidden. */
+const FRAMES: Record<EdgeKind, string> = { danger: edgeFrame('danger'), frost: edgeFrame('frost'), venom: edgeFrame('venom'), fire: edgeFrame('fire') }
+const edge = computed(() => hud.phase === 'play' && hud.hp > 0 ? edgeOf(hud.statuses.map(s => s.id)) : '')
 const low = computed(() => hud.phase === 'play' && hud.hp > 0 && hud.hp < hud.maxHp * 0.3)
 
 interface Toast { id: number; text: string; item: string; key: string; name: string; tier: string; up: boolean; rest?: Record<string, string | number> }
@@ -271,7 +282,19 @@ onMounted(() => {
       pool.push(el)
     }
   }
+  const arcs: HitMarks | null = hits.value ? createHitMarks(hits.value) : null
+  let arcsOn = false
+  let last = performance.now()
   removeTicker = addHudTicker(() => {
+    const now = performance.now()
+    const dt = Math.min(0.1, (now - last) / 1000)
+    last = now
+    if (arcsOn && arcs) {
+      const zone = currentZone()
+      const hero = zone?.sim?.hero?.unit
+      if (zone && hero && hits.value && zone.project(hero.x, hero.h * 0.5, hero.z, p)) hits.value.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`
+      arcsOn = arcs.update(dt, hero?.x ?? 0, hero?.z ?? 0, CAM_PITCH)
+    }
     if (!hudEvents.length) return
     for (const e of hudEvents) {
       if (e.t === 'num') {
@@ -314,7 +337,15 @@ onMounted(() => {
       } else if (e.t === 'flash') {
         pulse(flash.value, e.strength, 420, e.color)
       } else if (e.t === 'hurt') {
-        pulse(hurt.value, 0.25 + e.strength * 0.6, 520)
+        pulse(hurt.value, 0.3 + e.strength * 0.65, 460)
+        if (e.from && arcs) {
+          // One who is out of the picture has to be told louder.
+          const zone = currentZone()
+          const box = host.value?.getBoundingClientRect()
+          const seen = !!zone && !!box && zone.project(e.from.x, 0.8, e.from.z, at) && at.x >= 0 && at.y >= 0 && at.x <= box.width && at.y <= box.height
+          arcs.hit(e.from.x, e.from.z, seen ? 0.2 + e.strength * 0.7 : Math.max(0.85, e.strength))
+          arcsOn = true
+        }
         if (e.cry) cry(e.hard ?? false)
       }
     }
@@ -336,7 +367,7 @@ onUnmounted(() => {
 <style scoped lang="sass">
 @use '@/assets/css/cel'
 
-.float-layer, .float-layer__texts, .float-layer__flash, .float-layer__hurt, .float-layer__low
+.float-layer, .float-layer__texts, .float-layer__flash, .float-layer__edge
   position: absolute
   inset: 0
   pointer-events: none
@@ -345,9 +376,42 @@ onUnmounted(() => {
 .float-layer__flash
   opacity: 0
   mix-blend-mode: screen
+// A painted frame (`hudMarks.ts`), one drawing repeated along the four edges: the middle stays clear, only its opacity ever moves.
+.float-layer__edge
+  box-sizing: border-box
+  border: clamp(1.1rem, 5vmin, 2.4rem) solid transparent
+  border-image-slice: 40
+  border-image-repeat: round
+  opacity: 0.92
 .float-layer__hurt, .float-layer__low
   opacity: 0
-  background: radial-gradient(ellipse at 50% 50%, transparent 52%, var(--bc-red-lo) 100%)
+.edge-enter-active, .edge-leave-active
+  transition: opacity 180ms ease-out
+.edge-enter-from, .edge-leave-to
+  opacity: 0
+// Centred on the hero by the ticker.
+.float-layer__hits
+  position: absolute
+  left: 0
+  top: 0
+  width: 0
+  height: 0
+  pointer-events: none
+  :deep(svg)
+    --d: clamp(9rem, 36vmin, 15rem)
+    position: absolute
+    left: calc(var(--d) * -0.5)
+    top: calc(var(--d) * -0.5)
+    width: var(--d)
+    height: var(--d)
+    overflow: visible
+    will-change: transform, opacity
+  :deep(path)
+    fill: var(--bc-foe)
+    stroke: var(--bc-ink)
+    stroke-width: 5
+    stroke-linejoin: round
+    paint-order: stroke
 .float-layer__low.on
   animation: low-pulse 1s ease-in-out infinite alternate
 // A chest's reward: the objective badge's own parchment (ink on paper, an ink outline, the drop), the thing gained in a disc at its end.
@@ -403,8 +467,19 @@ onUnmounted(() => {
   white-space: nowrap
   text-shadow: var(--bc-text-outline)
   will-change: transform, opacity
+// A critical: the number on a red burst with an ink edge (two flat stars, one in the other), so it reads on gold sand as on snow.
 .float-layer__texts :deep(.ft--crit)
-  color: var(--bc-gold)
+  color: var(--bc-text-gold)
+  &::before, &::after
+    content: ''
+    position: absolute
+    z-index: -1
+    inset: -0.62em -0.72em
+    background: var(--bc-ink)
+    clip-path: polygon(50% 0%, 58% 17%, 74% 4%, 74% 23%, 94% 18%, 85% 37%, 100% 50%, 85% 63%, 94% 82%, 74% 77%, 74% 96%, 58% 83%, 50% 100%, 42% 83%, 26% 96%, 26% 77%, 6% 82%, 15% 63%, 0% 50%, 15% 37%, 6% 18%, 26% 23%, 26% 4%, 42% 17%)
+  &::after
+    inset: -0.46em -0.54em
+    background: linear-gradient(180deg, var(--bc-red-lo) 0, var(--bc-red-lo) 50%, var(--bc-red-deep) 50%, var(--bc-red-deep) 100%)
 .float-layer__texts :deep(.ft--heal)
   color: var(--bc-text-good)
 .float-layer__texts :deep(.ft--mana)
@@ -498,10 +573,13 @@ onUnmounted(() => {
     transform: translateY(-0.14em)
 @keyframes low-pulse
   from
-    opacity: 0.2
+    opacity: 0.45
   to
-    opacity: 0.5
+    opacity: 0.95
 @media (prefers-reduced-motion: reduce)
+  .float-layer__low.on
+    animation: none
+    opacity: 0.8
   .toast__up
     animation: none
 </style>

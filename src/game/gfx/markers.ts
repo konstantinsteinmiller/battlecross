@@ -5,6 +5,7 @@ import {
 import { barGlyphs, softDisc } from './textures'
 import { LEVEL_TIERS, LEVEL_TIER_COLORS, type LevelTier } from '../data/zones'
 import { GROUND_GLSL, groundAt, groundSlopeAt, withGround } from './ground'
+import { PEN_GLSL, TELL_FOE, calmMarks } from './tellPen'
 import { WayMarks } from './wayMarks'
 
 /**
@@ -20,9 +21,9 @@ import { WayMarks } from './wayMarks'
  *   • a skill's aim preview (range ring + area disc) while its button is dragged;
  *   • blob shadows, and every health bar in one instanced draw.
  *
- * Rings, discs and lines share one small shader in the language of the ground
- * attack previews (`telegraphs.ts`): a crisp bright line on a dark hairline
- * over a soft fill, so each reads on grass, snow, lava and the void alike.
+ * Rings, discs and lines share one small shader, drawn with the pen and in the
+ * language of the ground attack previews (`tellPen.ts`): flat colour on an ink
+ * line, so each reads on grass, snow, lava and the void alike.
  */
 
 const MARK_VERT = /* glsl */`
@@ -46,119 +47,94 @@ uniform float uTime;
 uniform float uR;       // the ring's radius, or a line's half width
 uniform float uLen;     // a line's length
 uniform float uRank;    // 0 normal, 1 elite, 2 champion, 3 boss
+uniform float uBad;     // 1: the skill cannot go there
 varying vec2 vP;
+${PEN_GLSL}
 
-const vec3 INK = vec3(0.06, 0.05, 0.1);
-
-// A crisp line of half-width w around d = 0, and the dark hairline beside it.
-void stroke(float d, float w, float aa, vec3 line, inout vec3 col, inout float a) {
-  float ink = 1.0 - smoothstep(w + 0.018, w + 0.018 + aa, abs(d));
-  col = mix(col, INK, ink * (1.0 - a * 0.5));
-  a = max(a, ink * 0.55);
-  float l = 1.0 - smoothstep(w - aa, w + aa, abs(d));
-  col = mix(col, line, l);
-  a = max(a, l);
+// An arrow head at (x, 0) that points to the middle, on the nearest of four points. Metres outside it.
+float tick4(float r, float a, float at, float long_, float half_) {
+  float q = (fract(a / TAU * 4.0 + 0.5) - 0.5) * TAU / 4.0;
+  vec2 p = vec2(r * cos(q) - at, abs(r * sin(q)));
+  return max(p.x - long_, (p.y * long_ - p.x * half_) / length(vec2(long_, half_)));
+}
+// Arcs of a thin ring: n of them, each filling the share of its place. Metres outside them.
+float arcs(float r, float a, float R, float w, float n, float share, float turn) {
+  float x = abs(fract(a / TAU * n + turn) - 0.5) * 2.0;
+  return max(abs(r - R) - w, (x - share) * r * TAU / (2.0 * n));
 }
 
 void main() {
   vec2 p = vP;
   float r = length(p);
-  float ang = atan(p.y, p.x);
-  float aa = fwidth(r) * 1.1 + 0.003;
+  float a = atan(p.y, p.x);
+  float px = max(max(fwidth(p.x), fwidth(p.y)), 0.0005) * 0.6;
+  float ink = inkW(px);
+  float R = uR;
   vec3 col = uColor;
-  float a = 0.0;
+  float f = 0.0;    // the wash
+  float s = 1e3;    // metres outside what is drawn in uColor
+  vec3 col2 = vec3(1.0, 0.70, 0.12);
+  float s2 = 1e3;   // metres outside what is drawn in col2
   if (uKind < 0.5) {
-    // The hero's ring: a thin circle, four notches that turn, a breath of fill.
-    a = 0.1 * (1.0 - smoothstep(uR - aa, uR + aa, r));
-    float seg = step(0.14, abs(fract((ang + uTime * 0.7) / 1.5708) - 0.5));
-    stroke(r - uR, 0.028, aa, uColor, col, a);
-    a *= mix(0.25, 1.0, max(seg, step(r, uR - 0.05)));
-    float tick = (1.0 - seg) * (1.0 - smoothstep(0.02, 0.02 + aa, abs(r - uR + 0.08)));
-    col = mix(col, vec3(1.0), tick);
-    a = max(a, tick);
+    // The hero, his friends: three thin turning arcs, no fill to speak of. Look here.
+    f = 0.07 * cover(r - R, px);
+    s = arcs(r, a, R, 0.032, 3.0, 0.72, uTime * 0.11);
   } else if (uKind < 1.5) {
-    // The target's ring: brackets that turn round a soft fill; its rank adds
-    // a second ring with studs, and a boss a crown of spikes.
-    a = (0.12 + 0.05 * sin(uTime * 7.0)) * (1.0 - smoothstep(uR - aa, uR + aa, r));
-    float gap = step(0.2, abs(fract((ang - uTime * 1.2) / 1.5708) - 0.5));
-    float ring = (1.0 - gap);
-    vec3 lc = uColor;
-    float aRing = 0.0;
-    vec3 cRing = col;
-    stroke(r - uR, 0.04, aa, lc, cRing, aRing);
-    col = mix(col, cRing, ring);
-    a = max(a, aRing * ring);
+    // The target: a frame of four brackets with a head pointing in between each two; its rank adds gold (a champion's silver)
+    // studs on a second line, a boss's a crown of spikes.
+    f = 0.13 * cover(r - R, px);
+    s = arcs(r, a, R, 0.045, 4.0, 0.62, 0.0);
+    s = min(s, tick4(r, a, R - 0.17, 0.25, 0.13));
     if (uRank > 0.5) {
-      vec3 gold = uRank > 1.5 && uRank < 2.5 ? vec3(0.75, 0.92, 1.0) : vec3(1.0, 0.78, 0.25);
-      float o = uR + 0.13;
-      stroke(r - o, 0.018, aa, gold, col, a);
-      // Studs at the four points.
-      float qa = (fract(ang / 1.5708 + 0.5) - 0.5) * 1.5708;
-      vec2 q = vec2(r * cos(qa) - o, r * sin(qa));
-      float stud = abs(q.x) + abs(q.y) - 0.07;
-      stroke(stud, 0.0, aa, gold, col, a);
-      col = mix(col, gold, 1.0 - smoothstep(-aa, aa, stud));
-      a = max(a, 1.0 - smoothstep(-aa, aa, stud));
+      if (uRank > 1.5 && uRank < 2.5) col2 = vec3(0.52, 0.80, 1.0);
+      float o = R + 0.17;
+      s2 = arcs(r, a, o, 0.02, 4.0, 0.8, uTime * 0.03 + 0.5);
+      float g = (fract(a / TAU * 4.0 + uTime * 0.03) - 0.5) * TAU / 4.0;
+      s2 = min(s2, (abs(r * cos(g) - o) + abs(r * sin(g)) - 0.095) * 0.707);
       if (uRank > 2.5) {
-        // A crown of spikes, turning against the brackets.
-        float sa = (fract((ang + uTime * 0.5) / 0.7854) - 0.5) * 0.7854;
-        float sr = o + 0.03 + 0.16 * (1.0 - smoothstep(0.0, 0.2, abs(sa) * r / 0.12));
-        float spike = (1.0 - smoothstep(sr - aa, sr + aa, r)) * step(o, r);
-        col = mix(col, gold, spike);
-        a = max(a, spike);
+        float t = abs(fract(a / TAU * 12.0 + uTime * 0.09) - 0.5) * 2.0;
+        s2 = min(s2, max(o - r, (r - o - 0.2 * max(0.0, 1.0 - t * 2.2)) * 0.6));
       }
     }
   } else if (uKind < 2.5) {
-    // A move order: a ring that closes on the spot, four chevrons pointing in.
-    stroke(r - uR, 0.03, aa, uColor, col, a);
-    float qa = (fract(ang / 1.5708 + 0.5) - 0.5) * 1.5708;
-    vec2 q = vec2(r * cos(qa) - uR * 0.55, r * sin(qa));
-    float chev = abs(abs(q.y) - (0.1 - q.x) * 0.8) - 0.02;
-    float c = (1.0 - smoothstep(0.0, aa, chev)) * step(abs(q.x), 0.1);
-    col = mix(col, uColor, c);
-    a = max(a, c);
+    // A move order: a ring that closes on the spot, four heads pointing in.
+    s = min(arcs(r, a, R, 0.032, 4.0, 0.74, 0.5), tick4(r, a, R * 0.42, 0.17, 0.12));
   } else if (uKind < 3.5) {
-    // A skill's reach: a thin dashed circle.
-    float dash = step(0.35, fract(ang * uR * 1.1 - uTime * 0.6));
-    float aR = 0.0;
-    vec3 cR = col;
-    stroke(r - uR, 0.022, aa, uColor, cR, aR);
-    col = cR;
-    a = aR * mix(0.25, 0.9, dash);
+    // A skill's reach: a thin dashed line, still.
+    s = arcs(r, a, R, 0.024, floor(6.0 + R * 3.0), 0.55, 0.0);
   } else if (uKind < 4.5) {
-    // A skill's area: soft fill, a crisp rim, four ticks pointing in.
-    a = (0.16 + 0.05 * (r / uR) * (r / uR)) * (1.0 - smoothstep(uR - aa, uR + aa, r));
-    stroke(r - uR + 0.04, 0.035, aa, mix(uColor, vec3(1.0), 0.45), col, a);
-    float qa = (fract((ang + uTime * 0.4) / 1.5708 + 0.5) - 0.5) * 1.5708;
-    vec2 q = vec2(r * cos(qa) - uR + 0.2, r * sin(qa));
-    float t = max(abs(q.x) - 0.11, abs(q.y) - 0.022);
-    float tick = 1.0 - smoothstep(0.0, aa, t);
-    col = mix(col, vec3(1.0), tick);
-    a = max(a, tick * 0.9);
-    float dotc = 1.0 - smoothstep(0.05, 0.05 + aa, r);
-    col = mix(col, vec3(1.0), dotc);
-    a = max(a, dotc * 0.9);
+    // Where a skill will land, exactly as wide as it will be: smooth guards and four heads pointing in; teeth where it cannot go.
+    float d = r - R;
+    float rim = penRim(R) * 0.8;
+    f = penFill(0.0, 0.0) * cover(d, px);
+    if (uBad > 0.5) s = min(max(d, -d - rim), max(d, penTeeth(r, a / TAU, floor(6.0 + 2.6 * R), R, rim, 0.10 + 0.07 * min(R, 4.0))));
+    else {
+      s = max(max(d, -d - rim), (abs(fract(a / TAU * 4.0 + 0.5) - 0.5) * 2.0 - 0.84) * r * TAU / 8.0);
+      float big = clamp(R * 0.18, 0.1, 0.3);
+      s = min(s, tick4(r, a, R - rim - big * 1.5, big * 1.3, big * 0.62));
+      s = min(s, r - clamp(R * 0.045, 0.04, 0.09));
+    }
   } else {
-    // A line: two crisp rails, chevrons running along it, a head at the end.
+    // A line: a lane with arrows running along it, a head at its end.
     float w = uR;
     float y = p.y + uLen * 0.5;
-    float head = clamp((y - (uLen - w * 2.6)) / (w * 2.6), 0.0, 1.0);
-    float half_ = w * (1.0 + 0.8 * step(0.001, head) * (1.0 - head) - head);
-    float d = abs(p.x) - half_;
-    float inside = (1.0 - smoothstep(-aa, aa, d)) * step(0.0, y) * step(y, uLen);
-    a = 0.2 * inside;
-    float rail = (1.0 - smoothstep(0.02, 0.02 + aa, abs(d + 0.025))) * step(0.0, y) * step(y, uLen);
-    float v = fract(y * 1.2 - uTime * 2.2 + abs(p.x) * 1.4 / max(0.05, w) * 0.25);
-    float chev = smoothstep(0.0, 0.08, v) * (1.0 - smoothstep(0.26, 0.36, v)) * inside;
-    col = mix(col, mix(uColor, vec3(1.0), 0.5), max(rail, chev * 0.8));
-    a = max(a, max(rail * 0.95, chev * 0.6));
-    float ink = (1.0 - smoothstep(0.0, 0.03, abs(d - 0.02))) * step(0.0, y) * step(y, uLen);
-    col = mix(col, INK, ink * (1.0 - rail));
-    a = max(a, ink * 0.45);
+    float hl = min(w * 3.2, uLen * 0.45);
+    float shaft = max(abs(p.x) - w * 0.72, max(-y, y - (uLen - hl)));
+    vec2 h = vec2(abs(p.x), uLen - y);
+    float head = max((h.x * hl - h.y * w * 1.9) / length(vec2(hl, w * 1.9)), h.y - hl);
+    float d = min(shaft, head);
+    f = 0.30 * cover(d, px);
+    float gap = 0.42 + w;
+    float v = (fract((y + abs(p.x) * 0.9) / gap - uTime * 1.5) - 0.5) * gap;
+    float run = max(abs(v) - gap * 0.17, abs(p.x) - w * 0.42);
+    s = min(max(d, -d - max(w * 0.2, px * 1.6)), max(run, shaft + w * 0.2));
   }
-  a *= uOpacity;
-  if (a < 0.004) discard;
-  gl_FragColor = vec4(col, a);
+  vec4 c = penPaint(col, f, 0.0, max(cover(s - ink - px * 0.5, px), cover(s2 - ink * 0.8 - px * 0.5, px)), cover(s - px * 0.35, px), 0.0);
+  float over = cover(s2 - px * 0.35, px);
+  c = vec4(mix(c.rgb, col2, over), max(c.a, over * 0.97));
+  c.a *= uOpacity;
+  if (c.a < 0.004) discard;
+  gl_FragColor = c;
   #include <colorspace_fragment>
 }
 `
@@ -169,7 +145,7 @@ const mark = (geo: PlaneGeometry, kind: MarkKind, color: string, y: number): Mes
   const m = new Mesh(geo, new ShaderMaterial({
     uniforms: withGround({
       uKind: { value: kind }, uColor: { value: new Color(color) }, uOpacity: { value: 1 }, uTime: { value: 0 }, uR: { value: 1 },
-      uLen: { value: 1 }, uRank: { value: 0 }, uSize: { value: new Vector2(1, 1) }
+      uLen: { value: 1 }, uRank: { value: 0 }, uBad: { value: 0 }, uSize: { value: new Vector2(1, 1) }
     }),
     vertexShader: MARK_VERT, fragmentShader: MARK_FRAG, transparent: true, depthWrite: false, side: DoubleSide
   }))
@@ -206,13 +182,19 @@ export class Markers {
   private allyRings: Mesh[] = []
   private time = 0
   private wayMarks = new WayMarks()
+  private calm = calmMarks()
+  /** Where the target's frame is drawn against where the target stands: it glides over to a new one (`target`). */
+  private tgX = 0
+  private tgZ = 0
+  private tgOffX = 0
+  private tgOffZ = 0
 
   constructor(scene: Scene) {
     this.heroRing = mark(this.quad, 0, '#5fe8ff', 0.035)
     // Shown from the start (it is the one mark every zone has): the zone's
     // warm-up render compiles the marks' program with it.
     this.heroRing.visible = true
-    this.targetRing = mark(this.quad, 1, '#ff3d4f', 0.04)
+    this.targetRing = mark(this.quad, 1, TELL_FOE, 0.04)
     this.tap = mark(this.quad, 2, '#ffffff', 0.045)
     this.line = mark(this.quad, 5, '#ffd24a', 0.07)
     this.lineTip = mark(this.quad, 4, '#ffd24a', 0.075)
@@ -241,13 +223,20 @@ export class Markers {
 
   /** The locked target's ring; `on` false hides it. `rank` frames it. */
   target(x: number, z: number, r: number, on: boolean, hostile = true, rank: MarkRank = 0): void {
+    const was = this.targetRing.visible
     this.targetRing.visible = on
     if (!on) return
+    // Another target than in the last frame: the frame glides over instead of jumping.
+    const jx = this.tgX - x
+    const jz = this.tgZ - z
+    if (!was || this.calm) this.tgOffX = this.tgOffZ = 0
+    else if (jx * jx + jz * jz > 0.64) { this.tgOffX += jx; this.tgOffZ += jz }
+    this.tgX = x
+    this.tgZ = z
     const u = uni(this.targetRing)
-    ;(u.uColor!.value as Color).set(hostile ? '#ff3d4f' : '#7dff8a')
+    ;(u.uColor!.value as Color).set(hostile ? TELL_FOE : '#5fe07a')
     u.uRank!.value = rank
-    const pulse = 1 + Math.sin(this.time * 7) * 0.04
-    this.round(this.targetRing, x, z, (r + 0.32) * pulse, rank > 0 ? 0.42 : 0.14)
+    this.round(this.targetRing, x + this.tgOffX, z + this.tgOffZ, r + 0.32, rank > 0 ? 0.48 : 0.2)
   }
 
 /**
@@ -257,7 +246,7 @@ export class Markers {
   allies(list: ReadonlyArray<{ x: number; z: number; r: number }>): void {
     const n = Math.min(list.length, ALLY_RINGS_MAX)
     while (this.allyRings.length < n) {
-      const m = mark(this.quad, 0, '#7dff8a', 0.03)
+      const m = mark(this.quad, 0, '#5fe07a', 0.03)
       uni(m).uOpacity!.value = 0.8
       this.allyRings.push(m)
       this.root.add(m)
@@ -266,7 +255,7 @@ export class Markers {
       const m = this.allyRings[i]!
       const p = i < n ? list[i] : undefined
       m.visible = !!p
-      if (p) this.round(m, p.x, p.z, p.r * 1.35, 0.08)
+      if (p) this.round(m, p.x, p.z, p.r * 1.35, 0.14)
     }
   }
 
@@ -288,7 +277,7 @@ export class Markers {
     m.position.z = (z0 + z1) / 2
     // Laid flat (local +Y then points at −Z), and turned so it runs from A to B.
     m.rotation.set(-Math.PI / 2, 0, Math.atan2(-dx, -dz), 'XYZ')
-    const hw = w + 0.1
+    const hw = w * 2 + 0.12
     const hl = len / 2 + 0.05
     m.scale.set(hw, hl, 1)
     u.uR!.value = w
@@ -303,8 +292,9 @@ export class Markers {
     const col = onEnemy ? '#ffb02a' : '#ffffff'
     ;(uni(this.line).uColor!.value as Color).set(col)
     ;(uni(this.lineTip).uColor!.value as Color).set(col)
-    this.segment(this.line, x0, z0, x1, z1, 0.09)
-    this.round(this.lineTip, x1, z1, onEnemy ? 0.4 + Math.sin(this.time * 12) * 0.05 : 0.26)
+    this.segment(this.line, x0, z0, x1, z1, 0.13)
+    this.lineTip.visible = onEnemy
+    this.round(this.lineTip, x1, z1, 0.5)
   }
 
   /**
@@ -316,12 +306,13 @@ export class Markers {
     this.aimDisc.visible = on && radius > 0
     this.aimLine.visible = on && radius <= 0
     if (!on) return
-    const col = inRange ? color : '#ff5a5a'
+    const col = inRange ? color : TELL_FOE
+    uni(this.aimDisc).uBad!.value = inRange ? 0 : 1
     this.round(this.rangeRing, hx, hz, Math.max(0.1, range), 0.08)
     ;(uni(this.aimDisc).uColor!.value as Color).set(col)
     this.round(this.aimDisc, x, z, Math.max(0.4, radius))
     ;(uni(this.aimLine).uColor!.value as Color).set(col)
-    this.segment(this.aimLine, hx, hz, x, z, 0.16)
+    this.segment(this.aimLine, hx, hz, x, z, 0.2)
   }
 
   /** The coach's chevrons along the walked way (x, z pairs) from the hero; `on` false hides them. */
@@ -331,12 +322,16 @@ export class Markers {
 
   update(dt: number): void {
     this.time += dt
-    for (const m of this.all) uni(m).uTime!.value = this.time
+    if (!this.calm) for (const m of this.all) uni(m).uTime!.value = this.time
+    if (!this.calm) for (const m of this.allyRings) uni(m).uTime!.value = this.time
+    const ease = Math.exp(-dt * 16)
+    this.tgOffX *= ease
+    this.tgOffZ *= ease
     if (this.tapT < 1) {
       this.tapT += dt / 0.4
       const k = Math.min(1, this.tapT)
       const u = uni(this.tap)
-      const r = 0.85 - 0.5 * k
+      const r = 0.95 - 0.5 * k
       this.tap.scale.set(r + 0.12, r + 0.12, 1)
       u.uR!.value = r
       ;(u.uSize!.value as Vector2).set(r + 0.12, r + 0.12)

@@ -15,17 +15,17 @@
  *   eX   elbow bend, 0 straight
  *   wR*  the weapon against the wrist (x: positive tips the blade forward)
  *   lXx  hip swing: negative puts the leg forward; lXz spreads the legs
- *   kX   knee bend, 0 straight; fX lifts the heel
+ *   kX   knee bend, 0 straight; fX lifts the heel; fY turns both feet against the hips
  *   tor* / hip* turn the chest and the pelvis apart; head* is relative to the chest
  *   rootZ lunges the whole body along its heading (view only), pitch leans it
  *   brow −1 angry … +1 raised, lid 0 open … 1 shut, mouth 0 shut … 1 open
  */
 
 export const CH = [
-  'hipY', 'hipZ', 'hipRx', 'hipRy', 'hipRz', 'torRx', 'torRy', 'torRz', 'neckRx', 'headRx', 'headRy', 'headRz',
+  'hipX', 'hipY', 'hipZ', 'hipRx', 'hipRy', 'hipRz', 'torRx', 'torRy', 'torRz', 'neckRx', 'headRx', 'headRy', 'headRz',
   'aLx', 'aLy', 'aLz', 'eL', 'hLx', 'hLy', 'hLz', 'aRx', 'aRy', 'aRz', 'eR', 'hRx', 'hRy', 'hRz',
   'wRx', 'wRy', 'wRz', 'oRx', 'oRy', 'oRz',
-  'lLx', 'lLz', 'kL', 'fL', 'lRx', 'lRz', 'kR', 'fR',
+  'lLx', 'lLz', 'kL', 'fL', 'lRx', 'lRz', 'kR', 'fR', 'fY',
   'rootZ', 'rootY', 'pitch', 'roll', 'spin', 'brow', 'lid', 'mouth'
 ] as const
 

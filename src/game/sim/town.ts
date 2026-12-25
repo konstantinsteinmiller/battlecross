@@ -1,7 +1,7 @@
 import type { HouseKind, NpcDef, NpcPlace, TownDef, TownFolkDef, TownId, TownJob, TownStyle } from '../data/zones'
 import type { ClassId } from '../data/skills'
 import { overrunFlag } from '../data/breaking'
-import { CELL, SOLID_LOW, SOLID_TERRAIN, createGrid, findPath, type Grid } from './grid'
+import { CELL, SOLID_LOW, SOLID_TERRAIN, createGrid, findPath, type Block, type Grid } from './grid'
 import { mulberry32, type Rng } from './rng'
 import { K_BLOCK, K_WATER } from './zoneFeatures'
 import { TOWN_W, TOWN_H, TC_GRASS, TC_STREET, TC_SQUARE, TC_FLOOR, TC_DOOR, TC_WALL, TC_YARD, TC_PROP, TC_FENCE, TC_GROUND, TC_RIM, TC_WATER, TC_TOWNWALL, TC_PARAPET, type TownExit, EXIT_DEPTH, townExitClear, townExitAt } from './townCells'
@@ -1171,6 +1171,42 @@ export const townGrid = (l: { w: number; h: number; solid: Uint8Array; kind: Uin
   const g = createGrid(l.w, l.h)
   for (let k = 0; k < l.solid.length; k++) g.solid[k] = (l.solid[k] ? SOLID_TERRAIN : 0) | (l.kind[k] === K_BLOCK || l.kind[k] === K_WATER ? SOLID_LOW : 0)
   return g
+}
+
+/** Half the width of a lantern's foot, and of a rail fence's posts (m): what is drawn (`gfx/townProps.ts`). */
+const LAMP_HALF = 0.12
+const RAIL_HALF = 0.08
+
+/**
+ * What stands in a town much thinner than its cell, by its true footprint: the street lanterns and the rails round a training
+ * yard (owner, 2026-12-25: "why cant the player move between this fence and the lanterns?": a post a hand wide closed a metre and
+ * a half). `cells`: the cells a body may now stand in (`SOLID_THIN`); paths go on round them.
+ */
+export const thinBlocks = (t: TownPlan): { blocks: Block[]; cells: number[] } => {
+  const blocks: Block[] = []
+  const cells: number[] = []
+  for (const p of t.props) {
+    if (p.kind !== 'lamp') continue
+    blocks.push({ x0: p.x - LAMP_HALF, z0: p.z - LAMP_HALF, x1: p.x + LAMP_HALF, z1: p.z + LAMP_HALF })
+    cells.push(...p.cells)
+  }
+  // (A lantern's cell is no wall a rail runs up to: he walks between the two.)
+  const lamps = new Set(cells)
+  const at = (i: number, j: number): number => (i < 0 || j < 0 || i >= t.w || j * t.w + i >= t.cell.length ? TC_RIM : t.cell[j * t.w + i]!)
+  const shut = (c: number): boolean => c === TC_WALL || c === TC_YARD || c === TC_PROP || c === TC_RIM || c === TC_WATER || c === TC_TOWNWALL || c === TC_PARAPET
+  for (let k = 0; k < t.cell.length; k++) {
+    if (t.cell[k] !== TC_FENCE) continue
+    const i = k % t.w
+    const j = (k - i) / t.w
+    const x = (i + 0.5) * CELL
+    const z = (j + 0.5) * CELL
+    cells.push(k)
+    // The post, and from it to each side the rail runs on to: half way to the next post, or up to a wall beside it (no slipping in behind).
+    const reach = (di: number, dj: number): number => { const c = at(i + di, j + dj); return c === TC_FENCE || (shut(c) && !lamps.has((j + dj) * t.w + i + di)) ? CELL / 2 : RAIL_HALF }
+    blocks.push({ x0: x - reach(-1, 0), z0: z - RAIL_HALF, x1: x + reach(1, 0), z1: z + RAIL_HALF })
+    blocks.push({ x0: x - RAIL_HALF, z0: z - reach(0, -1), x1: x + RAIL_HALF, z1: z + reach(0, 1) })
+  }
+  return { blocks, cells }
 }
 
 /** Is there a walk from (ax, az) to (bx, bz) on a grid? */

@@ -57,7 +57,10 @@ SCULPT_PACK_WRITE=1 npx vitest run tests/ui/sculptPack.test.ts   # then once mor
 `VITE_APP_HD_MODELS=true` (`src/game/gfx/sculpt/flag.ts`; on a dev server `?sculpt=0` or `?sculpt=1` for one visit) puts the low-poly cast
 into every level. `live.ts` fetches `cast.bin` while the ground is built and dresses each rig as it is made (`setRigDresser`). If the file
 does not come, the whole level stays drawn, never half of it. Gear recolours a sculpt through its colour roles, as it does the drawn hero.
-The chests and the mimic stay drawn, both of them, because they must be one shape.
+The chests and the mimic change together: the dresser that sculpts the mimic also hands `gfx/chest.ts` the chest, cut out of that same mimic
+(`sculptedChest` in `live.ts`), in the level's colours. So one can never be sculpted while the other is drawn.
+The mule is a figure of its own (`buildMule`), harnessed to the escort's cart, the robbed caravan and the chase wagon, so it is dressed like
+any other. The carts and wagons stay drawn (owner, 2026-12-25).
 
 
 ## Where a new model is entered
@@ -86,6 +89,7 @@ Look here before modelling anything: most of a new figure exists already.
 | `beasts.py` | the wolf's body, mane, head and legs, with numbers for the pup; the bears |
 | `critters.py` | the treasure chest with the Mimic in it, the Crag Mole, the Stray Rat |
 | `monsters.py` | what monsters are made of: `spike`, `boulder`, `web` (fins, wing skin), `studs`, `scutes`, `cracks`, `plates_gap` with `plates_low` (stone with light in its joints), `monster_fist`, `Made` (a low piece laid out corner by corner) |
+| `mule.py` | the mule with its harness, and with the raiders' hat |
 | `hounds.py`, `bigbeasts.py` | hounds, the stalker, the Frost Howler; the chimera, both sphinxes, Tusker, the Bore Mole, the centaur's horse |
 | `drakes.py` | dragons, the hydra, the wyvern: `Spine` (a body along a line, with its belly, plates and crest), wings, heads, feet |
 | `serpents.py`, `spiders.py`, `golems.py`, `trees.py`, `spirits.py`, `machines.py` | nagas and sea serpents; spiders; golems, the gargoyle, the cyclops; treants; elementals, voidlings, the Void Lord; turrets |
@@ -273,6 +277,8 @@ Low poly:
 | A hole where two painted borders cross | Cut the mesh along every border first, then hand out the strips. `OPEN` in the output names the piece |
 | Two triangles back to back floated in the air | `no_slivers` drops every shell under four triangles |
 | Rivets and lacing ate the budget | Pieces too small to see get no triangles; the paint keeps their trace |
+| The mule's back pad came out as a box standing off the back | A pad or strap is a thin shell of the body (2 cm), cut to its outline; a thick shell takes the shape of the cut |
+| The wagon's reins crossed over the mule's back | A person's rig is mirrored, a wagon's is not: match left and right by where the hand is, never by the bone's name |
 
 Tools:
 

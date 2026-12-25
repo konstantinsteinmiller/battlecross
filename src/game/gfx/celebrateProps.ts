@@ -60,12 +60,11 @@ const crest = (r: number): BufferGeometry[] => [
  * The crest a goblin carries: a round shield on his own left arm (owner, 2026-12-14: the shields floated beside the goblins, on
  * whichever side the fist's shadow fell, and cut into their heads at the top of a cheer). It is a child of the rig's `offhand`
  * bone, so it is in his hand through every frame of every clip and from every side, as the rig's own shields are (strapped to the
- * outside of the hand, its face −X). Its middle lies past the fist (`CREST_MOUNT.p`, down the arm): a goblin's raised fist only
- * reaches his ear, and a shield centred on it would stand in his head; this far out its rim clears the head at the top of the
- * cheer (`hail`, `rigs/clips.ts`) and the ground at rest. The size is the rig's (the goblins stand at 0.85).
+ * outside of the hand, its face −X). The fist is behind its middle, on the grip (owner, 2026-12-25: it hung from the fingertips, its middle a
+ * fist and a half past the hand): the arm goes out as well as up (`hail`, `rigs/clips.ts`), so the rim clears the head all the same. The size is the rig's (the goblins stand at 0.85).
  */
-export const CREST_R = 0.28
-export const CREST_MOUNT = { p: [-0.075, -0.22, 0.02] as const, ry: -Math.PI / 2 } as const
+export const CREST_R = 0.25
+export const CREST_MOUNT = { p: [-0.085, -0.05, 0.015] as const, ry: -Math.PI / 2 } as const
 /** Up the screen, in the world (the camera looks down from the south at about 52 degrees): the crown points this way. */
 const SCREEN_UP = new Vector3(0, 0.62, -0.79).normalize()
 const _q = new Quaternion()
@@ -93,7 +92,15 @@ export const crestRoll = (g: Object3D, was = 0): number => {
   _up.copy(SCREEN_UP).applyQuaternion(_q.invert())
   return Math.hypot(_up.x, _up.y) < 0.12 ? was : Math.atan2(-_up.x, _up.y)
 }
-const heldCrest = (): PartyPieceGeo => ({ lit: crest(CREST_R), glow: [] })
+const heldCrest = (): PartyPieceGeo => ({
+  lit: [
+    ...crest(CREST_R),
+    // Behind it the grip the fist closes round, on two feet, and the strap over the wrist.
+    P(rbox(0.036, 0.17, 0.03, 0.4, 3, 4), OAK2, [0, 0, -0.085]),
+    ...[-1, 1].map(s => P(rbox(0.04, 0.03, 0.05, 0.3, 3, 3), IRON, [0, s * 0.085, -0.055]))
+  ],
+  glow: []
+})
 /** The goblin's raised arm: a unit-long stem (along Y), stretched between shoulder and grip each frame. */
 const armStem = (): BufferGeometry[] => [P(rcyl(0.075, 1, 0.03, 8, 1), '#4f8f3a')]
 

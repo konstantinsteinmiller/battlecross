@@ -1,4 +1,4 @@
-import { Mesh, Quaternion, Vector3, type BufferGeometry, type Scene } from 'three'
+import { Mesh, Quaternion, Vector3, type BufferGeometry, type Object3D, type Scene } from 'three'
 import type { Rig } from './kit'
 import { REIN_LEN } from './rigs/creatures'
 import { sfx } from '../audio/sfx'
@@ -34,6 +34,8 @@ const _q = new Quaternion()
 const _fwd = new Vector3(0, 0, 1)
 const _up = new Vector3(0, 1, 0)
 const _dir = new Vector3()
+/** The middle of a fist, below its wrist (m, the hand bone's space). */
+const FIST = -0.05
 /** Where an arrow's middle is from its nock (the flying shaft is 0.86 long). */
 const MID = 0.43
 /** The bow's height over the wagon's bed, and a bandit's chest. */
@@ -62,6 +64,15 @@ export class ChaseProps {
     return true
   }
 
+  /** The fist on side `s` of the wagon, in the wagon's space (`_v`); false: he has none. */
+  private fistOn(who: Rig, wagon: Object3D, s: number): boolean {
+    for (const n of ['handL', 'handR']) {
+      const h = who.bones[n]
+      if (h && wagon.worldToLocal(h.localToWorld(_v.set(0, FIST, 0))).x * s > 0) return true
+    }
+    return false
+  }
+
   /** The reins (#261): from the mule's collar to the trader's hands while he sits; laid back over the bench when he is down. */
   private reins(): void {
     const c = this.sim.chase
@@ -72,9 +83,9 @@ export class ChaseProps {
     for (const [t, s] of [['L', -1], ['R', 1]] as const) {
       const b = wr.bones['rein' + t]
       if (!b || !b.parent) continue
-      const h = hands?.bones['hand' + t]
-      if (h) b.parent.worldToLocal(h.getWorldPosition(_v))
-      else _v.set(s * 0.12, 1.12, 0.86)
+      // Into the fist on its own side of the mule. (By name they crossed: a person's rig is mirrored, the wagon's is not.)
+      const h = hands && this.fistOn(hands, b.parent, s)
+      if (!h) _v.set(s * 0.12, 1.12, 0.86)
       _dir.copy(_v).sub(b.position)
       const len = _dir.length()
       if (len < 1e-4) continue

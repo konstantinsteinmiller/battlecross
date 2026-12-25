@@ -218,8 +218,8 @@ export type HudEvent =
   /** Coins picked up in the world: they pop out where they lay and fly to the coins badge (`FloatLayer`). */
   | { t: 'coins'; x: number; y: number; z: number; n: number }
   | { t: 'flash'; color: string; strength: number }
-  /** A blow on the hero: `strength` for the red edge; `cry` (#284): he cries out, a hard cry for a `hard` blow (`audio/hitCry.ts`). */
-  | { t: 'hurt'; strength: number; cry?: boolean; hard?: boolean }
+  /** A blow on the hero: `strength` for the red frame, `from` whoever dealt it (the arc that points at them); `cry` (#284): he cries out, a hard cry for a `hard` blow (`audio/hitCry.ts`). */
+  | { t: 'hurt'; strength: number; cry?: boolean; hard?: boolean; from?: { x: number; z: number } }
 
 export const hudEvents: HudEvent[] = []
 

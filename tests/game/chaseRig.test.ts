@@ -4,6 +4,8 @@ import { startAttrs } from '@/game/data/attributes'
 import { animate } from '@/game/gfx/rigs/anim'
 import { makeRigView } from '@/game/gfx/rigs'
 import { BOW_BRACE } from '@/game/gfx/rigs/humanoid'
+import { REIN_LEN } from '@/game/gfx/rigs/creatures'
+import { ChaseProps } from '@/game/gfx/chaseProps'
 import { LOOKS } from '@/game/gfx/rigs/looks'
 import { createHero } from '@/game/sim/hero'
 import { applyPlan } from '@/game/sim/director'
@@ -73,6 +75,32 @@ describe('the trader on his bench', () => {
       expect(knee.y - ankle.y, s).toBeGreaterThan(0.11)
       expect(at(b['hand' + s]!).z - hip.z, s).toBeGreaterThan(0.15)
     }
+  })
+})
+
+describe('the reins', () => {
+  it('run from the collar\'s two rings into his two fists, each on its own side: they do not cross', () => {
+    const sim = field()
+    const w = npc(sim, 'traderWagon'), tr = npc(sim, 'woodsTrader')
+    tr.seated = true
+    w.anim = tr.anim = 'idle'
+    const wv = makeRigView(w), tv = makeRigView(tr)
+    // (He sits on the bench, `sim/chase.ts`: the hands need only be somewhere behind the mule.)
+    for (let t = 0; t < 1; t += DT) { animate(wv, w, w.x, w.z, t, DT); animate(tv, tr, w.x, w.z + 0.6, t, DT) }
+    for (const v of [wv, tv]) v.rig.root.updateMatrixWorld(true)
+    sim.chase = { wagon: w.id, trader: tr.id } as unknown as Sim['chase']
+    const props = new ChaseProps(sim, {} as never, () => {}, () => 0, () => {}, id => (id === w.id ? wv : id === tr.id ? tv : null)?.rig ?? null)
+    ;(props as unknown as { reins(): void }).reins()
+    wv.rig.root.updateMatrixWorld(true)
+    const root = wv.rig.root
+    const ends = (['reinL', 'reinR'] as const).map((n) => {
+      const b = wv.rig.bones[n]!
+      return { ring: root.worldToLocal(at(b)), hand: root.worldToLocal(b.localToWorld(new Vector3(0, REIN_LEN, 0))) }
+    })
+    for (const e of ends) expect(e.ring.x * e.hand.x, 'on one side of the mule').toBeGreaterThan(0)
+    expect(ends[0]!.ring.x * ends[1]!.ring.x).toBeLessThan(0)
+    const fists = ['handL', 'handR'].map(n => root.worldToLocal(at(tv.rig.bones[n]!)))
+    for (const e of ends) expect(Math.min(...fists.map(f => f.distanceTo(e.hand)))).toBeLessThan(0.07)
   })
 })
 

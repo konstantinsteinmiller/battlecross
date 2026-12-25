@@ -1,8 +1,8 @@
 import { Group, Mesh, type BufferGeometry, type Object3D } from 'three'
-import { celVC } from './cel'
+import { celVC, type CelMaterial } from './cel'
 import { groundAt } from './ground'
 import { ell, merge, paint, rbox, rcone, rcyl, sph, xform } from './kit'
-import { CHEST_HINGE, chestGeo } from './chest'
+import { CHEST_HINGE, chestGeo, chestMats } from './chest'
 import type { Vfx } from './vfx'
 
 /**
@@ -58,7 +58,9 @@ const crateGeo = (): BufferGeometry => merge([
 /** The chest at the struck tree's foot: the game's own wooden one, small and shut. */
 const cacheGeo = (): BufferGeometry => {
   const g = chestGeo('wood')
-  return merge([g.base, g.lid.translate(...CHEST_HINGE)]).scale(0.8, 0.8, 0.8)
+  const out = merge([g.base, g.lid.translate(...CHEST_HINGE)]).scale(0.8, 0.8, 0.8)
+  out.userData.mat = chestMats(g).body
+  return out
 }
 
 interface Balloon { g: Group; t: number; len: number; from: { x: number; z: number }; dir: { x: number; z: number }; drop: { x: number; z: number }; dropped: boolean }
@@ -83,7 +85,7 @@ export class Surprises {
   private mesh(key: 'balloon' | 'crate' | 'cache'): Group {
     const geo = (this.geos[key] ??= key === 'balloon' ? balloonGeo() : key === 'crate' ? crateGeo() : cacheGeo())
     const g = new Group()
-    g.add(new Mesh(geo, celVC()))
+    g.add(new Mesh(geo, (geo.userData.mat as CelMaterial | undefined) ?? celVC()))
     this.root.add(g)
     return g
   }

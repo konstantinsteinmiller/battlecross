@@ -257,7 +257,9 @@ export class Particles {
 // alpha (0: dust, dark shadow-stuff) to additive (1: light).
 
 export const SHAPE = {
-  streak: 0, star: 1, slash: 2, ring: 3, needle: 4, shard: 5, bolt: 6, bubble: 7, cross: 8, puff: 9, claw: 10, dot: 11, band: 12, flame: 13
+  streak: 0, star: 1, slash: 2, ring: 3, needle: 4, shard: 5, bolt: 6, bubble: 7, cross: 8, puff: 9, claw: 10, dot: 11, band: 12, flame: 13,
+  /** A shot's body: round at its head (+x), drawn out to a point behind, a white-hot eye in it. */
+  comet: 14
 } as const
 export type Shape = (typeof SHAPE)[keyof typeof SHAPE]
 
@@ -290,6 +292,64 @@ const SPRITE_FRAG = /* glsl */`
 varying vec2 vUv;
 varying vec4 vColor;
 varying vec3 vMisc;
+/**
+ * The shapes with an edge (a star, a cut, a ring, a needle, a shard, a bolt, a bubble, a cross, a claw). x: how much is covered,
+ * y: how much of that is the white-hot core. t: how thick it is drawn, 1 its ink line, less the body inside that line.
+ */
+vec2 edged(float shape, vec2 p, float r, float age, float t) {
+  if (shape < 1.5) {
+    // Four-point star.
+    float d = sqrt(abs(p.x)) + sqrt(abs(p.y));
+    float R = 0.7 + 0.3 * t;
+    return vec2(smoothstep(R, R - 0.05, d), smoothstep(0.62, 0.52, d));
+  } else if (shape < 2.5) {
+    // The cut a blade leaves: a thin hard-edged lens.
+    float w = max(0.2 * (1.0 - p.x * p.x), 1e-3) * t;
+    return vec2(smoothstep(w, w * 0.82, abs(p.y)) * step(abs(p.x), 1.0), smoothstep(w * 0.6, w * 0.45, abs(p.y)));
+  } else if (shape < 3.5) {
+    // A ring that thins as it ages.
+    float w = mix(0.12, 0.045, age);
+    float d = abs(r - (1.0 - w));
+    return vec2(smoothstep(w * t, w * t * 0.82, d), 0.0);
+  } else if (shape < 4.5) {
+    // Needle: a long thin diamond.
+    float d = 0.12 * t * (1.0 - abs(p.x)) - abs(p.y);
+    return vec2(smoothstep(0.0, 0.012, d), smoothstep(0.0, 0.01, 0.045 * (1.0 - abs(p.x)) - abs(p.y)));
+  } else if (shape < 5.5) {
+    // Shard: a six-armed crystal.
+    float arm = pow(abs(cos(atan(p.y, p.x) * 3.0)), 7.0);
+    float edge = (0.2 + 0.8 * arm) * (0.45 + 0.55 * t);
+    return vec2(smoothstep(edge, edge * 0.9, r), smoothstep(edge * 0.5, edge * 0.3, r));
+  } else if (shape < 6.5) {
+    // Bolt: a zigzag.
+    float z = abs(fract(p.x * 1.5 + 0.25) - 0.5) * 2.0 - 0.5;
+    float y = p.y - z * 0.5 * (1.0 - abs(p.x));
+    float w = 0.18 * (1.0 - abs(p.x) * 0.6) * t;
+    return vec2(smoothstep(w, w * 0.8, abs(y)) * step(abs(p.x), 1.0), smoothstep(w * 0.55, w * 0.3, abs(y)));
+  } else if (shape < 7.5) {
+    // Bubble: a thin ring and a highlight.
+    float hi = smoothstep(0.17, 0.13, length(p - vec2(-0.32, 0.36))) * step(t, 0.99);
+    return vec2(smoothstep(0.13 * t, 0.10 * t, abs(r - 0.85)) + hi + 0.18 * step(r, 0.85) * step(t, 0.99), hi);
+  } else if (shape < 8.5) {
+    // Cross: a plus with tapered arms.
+    float thin = min(abs(p.x), abs(p.y));
+    float len = max(abs(p.x), abs(p.y));
+    float w = 0.22 * (1.0 - len * 0.7) * t;
+    return vec2(smoothstep(w, w * 0.8, thin) * step(len, 0.8 + 0.2 * t), smoothstep(w * 0.4, w * 0.2, thin));
+  }
+  if (shape > 13.5) {
+    // Comet: a drop, round at its head (+x) and drawn out to a point.
+    vec2 q = (p - vec2(0.2, 0.0)) / (0.5 + 0.5 * t) + vec2(0.2, 0.0);
+    float u = clamp(q.x * 0.5 + 0.5, 0.0, 1.0);
+    float w = 2.15 * pow(u, 0.95) * sqrt(1.0 - u);
+    float eye = length((p - vec2(0.36, 0.0)) * vec2(1.0, 0.72));
+    return vec2(smoothstep(w, w - 0.07, abs(q.y)) * step(abs(q.x), 1.0), max(smoothstep(0.27, 0.22, eye), 0.2 * smoothstep(0.62, 0.58, eye)));
+  }
+  // Claw: a crescent.
+  float o = length(p - vec2(0.0, 0.42));
+  float g = 0.12 * (1.0 - t);
+  return vec2(smoothstep(1.0 - g, 0.96 - g, r) * smoothstep(0.84 + g, 0.88 + g, o) * step(p.y, 0.3 - g), 0.5 * smoothstep(0.98, 0.9, o));
+}
 void main() {
   vec2 p = vUv;
   float shape = vMisc.x;
@@ -303,58 +363,23 @@ void main() {
     float w = max(0.9 * (1.0 - p.x * p.x), 1e-3);
     a = smoothstep(w, w * 0.25, abs(p.y)) * step(abs(p.x), 1.0);
     core = smoothstep(w * 0.45, 0.0, abs(p.y)) * smoothstep(-0.6, 0.8, p.x);
-  } else if (shape < 1.5) {
-    // Four-point star.
-    float d = sqrt(abs(p.x)) + sqrt(abs(p.y));
-    a = smoothstep(1.0, 0.86, d);
-    core = smoothstep(0.7, 0.45, d);
-  } else if (shape < 2.5) {
-    // The cut a blade leaves: a thin hard-edged lens.
-    float w = max(0.2 * (1.0 - p.x * p.x), 1e-3);
-    a = smoothstep(w, w * 0.8, abs(p.y)) * step(abs(p.x), 1.0);
-    core = smoothstep(w * 0.5, w * 0.3, abs(p.y));
-  } else if (shape < 3.5) {
-    // A ring that thins as it ages.
-    float w = mix(0.2, 0.04, age);
-    a = smoothstep(w, w * 0.6, abs(r - (1.0 - w)));
-    core = smoothstep(w * 0.4, 0.0, abs(r - (1.0 - w)));
-  } else if (shape < 4.5) {
-    // Needle: a long thin diamond.
-    a = smoothstep(0.0, 0.03, 0.12 * (1.0 - abs(p.x)) - abs(p.y));
-    core = smoothstep(0.0, 0.02, 0.05 * (1.0 - abs(p.x)) - abs(p.y));
-  } else if (shape < 5.5) {
-    // Shard: a six-armed crystal.
-    float t = atan(p.y, p.x);
-    float arm = pow(abs(cos(t * 3.0)), 7.0);
-    float edge = 0.2 + 0.8 * arm;
-    a = smoothstep(edge, edge * 0.82, r);
-    core = smoothstep(edge * 0.5, edge * 0.2, r);
-  } else if (shape < 6.5) {
-    // Bolt: a zigzag.
-    float z = abs(fract(p.x * 1.5 + 0.25) - 0.5) * 2.0 - 0.5;
-    float y = p.y - z * 0.5 * (1.0 - abs(p.x));
-    float w = 0.16 * (1.0 - abs(p.x) * 0.6);
-    a = smoothstep(w, w * 0.6, abs(y)) * step(abs(p.x), 1.0);
-    core = smoothstep(w * 0.45, 0.0, abs(y));
-  } else if (shape < 7.5) {
-    // Bubble: a thin ring and a highlight.
-    a = smoothstep(0.14, 0.07, abs(r - 0.84)) + smoothstep(0.2, 0.1, length(p - vec2(-0.32, 0.36))) + 0.18 * step(r, 0.84);
-    core = smoothstep(0.2, 0.1, length(p - vec2(-0.32, 0.36)));
-  } else if (shape < 8.5) {
-    // Cross: a plus with tapered arms.
-    float ax2 = min(abs(p.x), abs(p.y));
-    float len = max(abs(p.x), abs(p.y));
-    float w = 0.2 * (1.0 - len * 0.7);
-    a = smoothstep(w, w * 0.7, ax2) * step(len, 1.0);
-    core = smoothstep(w * 0.5, 0.0, ax2);
+  } else if (shape < 8.5 || (shape > 9.5 && shape < 10.5) || shape > 13.5) {
+    // A shape with an edge covers what is behind it, inside an ink line: as light alone it burned out to white on snow and sand.
+    // It goes by growing thin, not by turning to glass: half-seen ink is only mud. (A bubble is glass.)
+    bool glass = shape > 6.5 && shape < 7.5;
+    float left = glass || shape > 13.5 ? 1.0 : smoothstep(0.0, 0.8, vColor.a);
+    float seen = glass ? vColor.a : smoothstep(0.0, 0.3, vColor.a);
+    vec2 ink = edged(shape, p, r, age, 0.35 + 0.65 * left);
+    vec2 body = edged(shape, p, r, age, 0.6 * (0.35 + 0.65 * left));
+    vec3 lit = mix(vColor.rgb, vec3(1.0), clamp(body.y, 0.0, 1.0) * vMisc.y);
+    float cover = clamp(max(ink.x * 0.8, body.x), 0.0, 1.0) * seen;
+    gl_FragColor = vec4(mix(vColor.rgb * 0.06 + vec3(0.008, 0.006, 0.02), lit, clamp(body.x, 0.0, 1.0)), 1.0);
+    #include <colorspace_fragment>
+    gl_FragColor = vec4(gl_FragColor.rgb * cover, cover);
+    return;
   } else if (shape < 9.5) {
     // Puff: a soft cloud, no core.
     a = smoothstep(1.0, 0.25, r) * 0.75;
-  } else if (shape < 10.5) {
-    // Claw: a crescent.
-    float o = length(p - vec2(0.0, 0.42));
-    a = smoothstep(1.0, 0.94, r) * smoothstep(0.86, 0.94, o) * step(p.y, 0.3);
-    core = a * smoothstep(0.98, 0.9, o);
   } else if (shape < 11.5) {
     // Dot: a soft glow.
     a = smoothstep(1.0, 0.0, r);
@@ -383,6 +408,13 @@ void main() {
   col *= mix(vec3(1.0), vec3(0.84, 0.42, 0.22), fl * smoothstep(0.4, 1.0, age));
   gl_FragColor = vec4(col * a, a * (1.0 - vMisc.y));
   #include <colorspace_fragment>
+  // Matter (smoke, dust, a ribbon) is weighed by its cover AFTER the colour's curve: before it, grey smoke came out white.
+  if (fl < 0.5) {
+    vec3 light = gl_FragColor.rgb;
+    gl_FragColor = vec4(col, 1.0);
+    #include <colorspace_fragment>
+    gl_FragColor = vec4(mix(gl_FragColor.rgb * a, light, vMisc.y), a * (1.0 - vMisc.y));
+  }
 }
 `
 

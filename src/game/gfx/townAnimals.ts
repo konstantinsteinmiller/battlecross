@@ -2,7 +2,7 @@ import { Group, Mesh, type BufferGeometry, type Object3D } from 'three'
 import { CELL, hasWalkLine, type Grid } from '../sim/grid'
 import { TC_GRASS, TC_GROUND, TC_SQUARE, TC_STREET, TC_YARD, type TownPlan } from '../sim/town'
 import { Mesher, newKit, type Kit } from './archKit'
-import { celVC, outlineMat } from './cel'
+import { celVC, sculptLine } from './cel'
 import { groundAt } from './ground'
 
 /**
@@ -407,7 +407,7 @@ export class TownAnimals {
     if (!k.hull.empty) {
       const line = k.hull.welded()
       this.owned.push(line)
-      const o = new Mesh(line, outlineMat())
+      const o = new Mesh(line, sculptLine())
       o.renderOrder = -1
       g.add(o)
     }

@@ -39,6 +39,8 @@ interface Run {
   v: RigView
   /** Largest one-frame change of any channel, from the sim's last roll frame on. */
   worst: number
+  /** The same for the run once it goes steadily: a knee folds fast at a run (`gait.ts`), and that is no snap. */
+  steady: number
   /** The pose on the sim's last roll frame. */
   landing: Float32Array
 }
@@ -73,7 +75,14 @@ const rollInto = (held: Held, walk: boolean): Run => {
       }
     }
   }
-  return { v, worst, landing }
+  let steady = 0
+  for (let i = 0; walk && i < 60; i++) {
+    sim.hero.stickX = 0; sim.hero.stickZ = 1
+    prev.set(v.pose)
+    frame()
+    for (let c = 0; c < N; c++) steady = Math.max(steady, Math.abs(v.pose[c]! - prev[c]!))
+  }
+  return { v, worst, landing, steady }
 }
 
 describe('dodge roll blends back into the stance', () => {
@@ -91,8 +100,9 @@ describe('dodge roll blends back into the stance', () => {
   })
 
   it.each(HELD)('moves in small steps from the last roll frame into the walk (%s)', held => {
-    const { v, worst } = rollInto(held, true)
-    expect(worst).toBeLessThan(MAX_STEP)
+    const { v, worst, steady } = rollInto(held, true)
+    expect(steady).toBeLessThan(0.6)
+    expect(worst).toBeLessThan(Math.max(MAX_STEP, steady * 1.1))
     expect(Math.abs(v.rig.root.rotation.x)).toBeLessThan(0.2)
   })
 
