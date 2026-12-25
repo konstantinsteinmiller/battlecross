@@ -5,7 +5,7 @@ import { createHero } from '@/game/sim/hero'
 import { stepSim } from '@/game/sim/step'
 import { referenceBuild } from '@/game/sim/bot'
 import { generateChase, chaseStart, CHASE_W, CHASE_H } from '@/game/sim/chaseMap'
-import { armChase, canSkipChase, chaseTap, chaseVeil, skipChase, wagonAt } from '@/game/sim/chase'
+import { armChase, canSkipChase, chaseMark, chaseTap, chaseVeil, skipChase, wagonAt } from '@/game/sim/chase'
 import { CELL } from '@/game/sim/grid'
 import { kill } from '@/game/sim/combat'
 import {
@@ -243,6 +243,22 @@ describe('the bow', () => {
     expect(fadeAt - saidAt).toBeGreaterThanOrEqual(12)
     expect(c.phase).toBe('done')
     expect(c.outcome).toBe('won')
+  })
+})
+
+describe('the mark on the ground and the crosshair', () => {
+  it('is on the bandit tapped at once, moves with a new tap, and leaves when he falls', () => {
+    const { sim, run } = scene()
+    run(HOP_AT + HOP_S + 0.2)
+    const [a, b] = foesOf(sim)
+    expect(chaseMark(sim)).toBeUndefined()
+    chaseTap(sim, b!.id)
+    expect(chaseMark(sim)?.id).toBe(b!.id)
+    chaseTap(sim, a!.id)
+    expect(chaseMark(sim)?.id).toBe(a!.id)
+    run(3.2)
+    expect(sim.chase!.foes[0]!.downT).toBeGreaterThanOrEqual(0)
+    expect(chaseMark(sim)).toBeUndefined()
   })
 })
 

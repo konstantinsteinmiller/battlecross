@@ -80,7 +80,7 @@ import { siegeActions, siegeHud } from '../state/siegeHud'
 import { AssaultProps } from '../gfx/assaultProps'
 import { ChaseProps } from '../gfx/chaseProps'
 import { chaseActions, chaseHud } from '../state/chaseHud'
-import { armChase, canSkipChase, chaseFoeNear, chaseTap, chaseVeil, skipChase } from '../sim/chase'
+import { armChase, canSkipChase, chaseFoeNear, chaseMark, chaseTap, chaseVeil, skipChase } from '../sim/chase'
 import { generateChase } from '../sim/chaseMap'
 import { BOW_RANGE, CHASE_REWARD, HOP_AT, HOP_S, MULE_HITS, SWING_S } from '../data/woodsChase'
 import { UndercroftProps } from '../gfx/undercroftProps'
@@ -3962,7 +3962,7 @@ export class ZoneMode implements GameMode {
     // ── Markers ──
     const live = hero.alive && (!sim.ended || (sim.ended === 'victory' && !sim.leaving))
     this.markers.hero(hx, hz, hero.r, live && !this.sim.descent)
-    const tgt = sim.live(sim.hero.order.targetId) ?? sim.live(this.hoverId)
+    const tgt = chaseMark(sim) ?? sim.live(sim.hero.order.targetId) ?? sim.live(this.hoverId)
     if (tgt && tgt.rank !== 'hero') this.markers.target(tgt.px + (tgt.x - tgt.px) * a, tgt.pz + (tgt.z - tgt.pz) * a, tgt.r, true, tgt.team === 1, tgt.team === 1 ? Math.max(0, barRank(tgt) - 1) as 0 | 1 | 2 | 3 : 0)
     else this.markers.target(0, 0, 1, false)
     // The siege's storming party on green rings: they look like the goblins they storm (#playtest-weakspots #10).
@@ -4728,7 +4728,7 @@ export class ZoneMode implements GameMode {
     // The sim holds the thanks' fade while a line is up or waiting (`ChaseState.voice`).
     c.voice = hud.barkUp || barksWaiting() > 0
     // The bow's mark: on the bandit it is on, or on the nearest one in reach, asking for the tap.
-    let mark = c.phase === 'shoot' ? this.sim.live(c.target) : null
+    let mark = chaseMark(this.sim) ?? null
     v.locked = !!mark
     if (!mark && c.phase === 'shoot') {
       const h = this.sim.hero.unit

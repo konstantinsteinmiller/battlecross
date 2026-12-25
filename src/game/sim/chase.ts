@@ -573,6 +573,9 @@ export const chaseTap = (sim: Sim, unitId: number): boolean => {
   return true
 }
 
+/** The bandit the bow is on (the last one tapped, while he lives and the hero shoots), or undefined: the ring on the ground and the crosshair both read this. */
+export const chaseMark = (sim: Sim): Unit | undefined => (sim.chase?.phase === 'shoot' ? sim.live(sim.chase.target) : undefined)
+
 /** The bandit the bow is on, or the nearest standing bandit to a ground point (a tap that fell a little short of one). */
 export const chaseFoeNear = (sim: Sim, x: number, z: number, r: number): number => {
   const c = sim.chase
