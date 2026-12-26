@@ -116,6 +116,8 @@ const DRAW: readonly [number, number] = [0, 0.32]
 
 /** Two-handed work: whoever does it with a weapon in the hand slings that on the back first (`stowWeapon`). */
 export const TWO_HANDED: ReadonlySet<string> = new Set<HandProp>(['hoe', 'broom'])
+/** Loops with both hands at the face or held out to a fire: a blade in the fist would stand beside the head (#306), so it is slung too. */
+export const EMPTY_HANDED: ReadonlySet<string> = new Set(['pray', 'huddle', 'warm'])
 /** How long that takes (s). */
 export const STOW_S = 0.55
 

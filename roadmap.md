@@ -561,7 +561,13 @@ Build order and the decisions taken are in `game-implementation-plan.md`
   Done: 2026-12-25, way (a). The badge tells the camera where it begins (`chaseHud.badgeTop`), the camera keeps the last bandit and his
   ring above it and goes further out only when the mule would leave the picture; the haze goes back with it, and a level gained aboard
   no longer leans the view in. Measured over whole chases on desktop, upright and sideways phone: from 35 % of the frames to none.
-- [ ] #306 overhaul absolutely all animations in the game, the criteria is: It must look realistic (animals and monsters act like animals/monsters, humans act and move like humans), in the end I want all animations look like natural movement and no shortcuts like bump forward for an attack, also there should be no clipping with accessories or other things while the character is animating. If a character or monster is attacking, it should actually move its body correctly, not just feet and hands, all should look natural, use video references to get it right. 
+- [x] #306 overhaul absolutely all animations in the game, the criteria is: It must look realistic (animals and monsters act like animals/monsters, humans act and move like humans), in the end I want all animations look like natural movement and no shortcuts like bump forward for an attack, also there should be no clipping with accessories or other things while the character is animating. If a character or monster is attacking, it should actually move its body correctly, not just feet and hands, all should look natural, use video references to get it right. 
+  Done: 2026-12-26. Every body moves with its own joints, none is pushed or tipped as one piece. Four-legged animals have knees, hocks and a back
+  that bends (Muybridge's plates as reference): they walk, trot and gallop on planted feet and bite, gore, swipe or rear with the whole trunk;
+  spiders walk on two sets of three legs and rear to strike; flyers row through the air with body and wing tips; dragons stand, step and rear on
+  planted feet. Hit, knocked down, killed or getting up, a body goes joint by joint and lies on the ground, not in it. The dodge roll is a tucked
+  somersault, a spawn stands up out of a crouch, townspeople work out of the knees and the back. Kept by `tests/ui/naturalMotion.test.ts`; film
+  strips of any figure: `scripts/anim-strip.mjs`.
 - [ ] #307 overhaul the whole ui, 
   use the texture of this image for dialogs and as background for UI badges and modals.
 - [ ] #308

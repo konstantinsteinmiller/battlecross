@@ -68,7 +68,7 @@ export const meshChecks = (L: SculptGeo, boneNames: readonly string[]): Check[] 
 }
 
 /** What `mesh.applyBoneTransform` does, with every bone's matrix worked out once a pose and not once a vertex. */
-const skinner = (mesh: SkinnedMesh, g: BufferGeometry): { /** False for a body of no size (the first frame of a spawn): nothing to measure. */ pose(): boolean; at(i: number, out: Vector3): void } => {
+export const skinner = (mesh: SkinnedMesh, g: BufferGeometry): { /** False for a body of no size (the first frame of a spawn): nothing to measure. */ pose(): boolean; at(i: number, out: Vector3): void } => {
   const pos = g.attributes.position!.array, si = g.attributes.skinIndex!.array, sw = g.attributes.skinWeight!.array
   const { bones, boneInverses } = mesh.skeleton
   const M = bones.map(() => new Matrix4())
@@ -131,6 +131,9 @@ export const motionStretch = (c: LabChar, look: Look | null, a: Assembled, dt = 
   const isJoint = (i: number, j: number): boolean => {
     const set = [...new Set([...boneSet(i), ...boneSet(j)])].map(b => bones[b]!)
     if (set.length <= 1) return true
+    // A leg folds at the hip, the knee and the hock (#306): on a low-poly one an edge goes from the thigh to the paw past both.
+    const names = set.map(b => b.name), tag = names.map(n => /^(?:leg|shin|foot)(\w+)$/.exec(n)?.[1]).filter(Boolean)
+    if (tag.length && tag.every(t => t === tag[0]) && names.every(n => /^(leg|shin|foot|rump)/.test(n) || (n === 'body' && names.includes('rump')))) return true
     // Every bone in the set is the parent or a child of another in it, and they form one chain.
     return set.every(b => set.some(o => o !== b && (o.parent === b || b.parent === o))) && set.length <= 3
   }

@@ -13,7 +13,7 @@ import { groundAt } from './ground'
 import { buildHouse, roomPropsOf, type HouseOut } from './houses'
 import { furnitureBlocks } from './roomLayout'
 import { handProp } from './rigs/handProps'
-import { STOW_S, TWO_HANDED, holdThing, stowWeapon, unstow } from './rigs/townHold'
+import { EMPTY_HANDED, STOW_S, TWO_HANDED, holdThing, stowWeapon, unstow } from './rigs/townHold'
 import { loopBeat, townLoop, type LoopClip } from './rigs/townClips'
 import type { RigView } from './rigs'
 import { Bubbles, Puffs } from './townFx'
@@ -304,7 +304,7 @@ export class TownView {
     // one turned east would hold a prop in the hand away from the camera (the
     // body hides it): it goes in the other hand then, the loop mirrored.
     // Work that takes both (a hoe, a broom): a staff goes on the back first, and comes back when it is done (`hold`).
-    p.away = !walking && v.held !== 'none' && v.off === 'none' && TWO_HANDED.has(tp.prop)
+    p.away = !walking && v.held !== 'none' && v.off === 'none' && (TWO_HANDED.has(tp.prop) || EMPTY_HANDED.has(tp.pose))
     if (v.stow > 0) unstow(v)
     const armed = v.held !== 'none' && !p.away
     const left = armed || (tp.prop !== '' && v.off === 'none' && Math.sin(u.facing) > 0.35)

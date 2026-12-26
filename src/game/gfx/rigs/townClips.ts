@@ -109,22 +109,23 @@ const LOOPS: Record<string, (st: Pose, set: ClipSet) => LoopClip> = {
   eat: st => loop(st, 4, [[0, { ...AT_LAP }], [0.45, { ...AT_LAP }], [0.58, { ...TO_MOUTH, mouth: 0.8 }], [0.7, { ...TO_MOUTH, mouth: 0 }], [0.82, { ...AT_LAP, mouth: 0.4 }], [0.92, { ...AT_LAP, mouth: 0 }]]),
   smoke: st => loop(st, 6, [[0, { ...AT_LAP, aLx: 0.3, aLz: 0.1, eL: 0.6 }], [0.5, { ...AT_LAP, aLx: 0.3, eL: 0.6, headRy: 0.25 }], [0.62, { ...TO_MOUTH, aLx: 0.3, eL: 0.6, lid: 0.5 }], [0.78, { ...TO_MOUTH, aLx: 0.3, eL: 0.6, lid: 0.55 }], [0.88, { ...AT_LAP, aLx: 0.3, eL: 0.6, headRx: -0.18, mouth: 0.35 }]], [0.89]),
   // The smith at the anvil: up, a hold, down on it.
-  hammer: st => loop(st, 1.15, [
-    [0, { aRx: -0.95, aRz: 0.32, aRy: 0, eR: 0.25, wRx: 1.85, wRy: 0, torRx: 0.18, pitch: 0.08, aLx: -0.8, eL: 0.7, headRx: 0.25, brow: -0.6 }, snap],
-    [0.12, { aRx: -1.0, aRz: 0.38, eR: 0.35, wRx: 1.95, torRx: 0.2, pitch: 0.09, aLx: -0.8, eL: 0.7, headRx: 0.25, brow: -0.5 }, easeOut],
-    [0.5, { aRx: 0, aRz: 2.25, aRy: -0.35, eR: 0.45, wRx: 2.55, wRy: 0, torRx: -0.05, torRy: 0.25, pitch: 0, aLx: -0.8, eL: 0.7, headRx: 0.1, brow: -0.5 }, easeOut],
-    [0.78, { aRx: 0, aRz: 2.35, aRy: -0.4, eR: 0.35, wRx: 2.65, wRy: 0, torRx: -0.07, torRy: 0.28, aLx: -0.8, eL: 0.7, headRx: 0.12, brow: -0.7 }, inOut]
-  ], [0]),
-  stir: st => loop(st, 2.2, [
-    [0, { aRx: -0.95, aRz: 0.1, aRy: 0.3, eR: 1.0, torRx: 0.18, headRx: 0.3, aLx: -0.4, eL: 1.2 }],
-    [0.25, { aRx: -0.75, aRz: 0.35, aRy: 0.1, eR: 0.8, torRx: 0.16, headRx: 0.3 }],
-    [0.5, { aRx: -0.9, aRz: 0.15, aRy: -0.2, eR: 0.75, torRx: 0.18, headRx: 0.32 }],
-    [0.75, { aRx: -1.1, aRz: -0.05, aRy: 0.1, eR: 1.05, torRx: 0.2, headRx: 0.3 }]
-  ]),
-  sweep: st => loop(st, 1.5, [
-    [0, { aRx: -0.4, aRz: -0.1, eR: 0.5, aLx: -0.75, aLz: -0.25, eL: 1.0, torRy: 0.35, hipRy: 0.12, torRx: 0.18, headRx: 0.25, wRx: 0.6 }],
-    [0.5, { aRx: -0.65, aRz: 0.25, eR: 0.4, aLx: -0.5, aLz: 0.1, eL: 0.9, torRy: -0.35, hipRy: -0.12, torRx: 0.18, headRx: 0.25, wRx: 0.9 }]
-  ]),
+  // (#306: work goes through the whole body over planted feet: up on the back foot, down with the knees and the back.)
+  hammer: st => ({ ...loop(st, 1.15, [
+    [0, { aRx: -0.95, aRz: 0.32, aRy: 0, eR: 0.25, wRx: 1.85, wRy: 0, torRx: 0.3, torRy: -0.2, hipRy: -0.08, hipY: -0.06, rootZ: 0.03, pitch: 0.04, aLx: -0.8, eL: 0.7, headRx: 0.25, brow: -0.6 }, snap],
+    [0.12, { aRx: -1.0, aRz: 0.38, eR: 0.35, wRx: 1.95, torRx: 0.33, torRy: -0.22, hipRy: -0.08, hipY: -0.075, rootZ: 0.035, pitch: 0.05, aLx: -0.8, eL: 0.7, headRx: 0.25, brow: -0.5 }, easeOut],
+    [0.5, { aRx: 0, aRz: 2.25, aRy: -0.35, eR: 0.45, wRx: 2.55, wRy: 0, torRx: -0.06, torRy: 0.28, hipRy: 0.1, hipY: -0.015, rootZ: -0.05, pitch: 0, aLx: -0.8, eL: 0.7, headRx: 0.1, brow: -0.5 }, easeOut],
+    [0.78, { aRx: 0, aRz: 2.35, aRy: -0.4, eR: 0.35, wRx: 2.65, wRy: 0, torRx: -0.1, torRy: 0.32, hipRy: 0.12, hipY: -0.01, rootZ: -0.06, aLx: -0.8, eL: 0.7, headRx: 0.12, brow: -0.7 }, inOut]
+  ], [0]), feet: { front: 0.1, back: -0.12, right: false } }),
+  stir: st => ({ ...loop(st, 2.2, [
+    [0, { aRx: -0.95, aRz: 0.1, aRy: 0.3, eR: 1.0, torRx: 0.22, torRy: 0.08, hipY: -0.03, rootZ: 0.0, headRx: 0.3, aLx: -0.4, eL: 1.2 }],
+    [0.25, { aRx: -0.75, aRz: 0.35, aRy: 0.1, eR: 0.8, torRx: 0.13, torRy: 0.16, hipRy: 0.05, hipY: -0.02, rootZ: -0.03, headRx: 0.3 }],
+    [0.5, { aRx: -0.9, aRz: 0.15, aRy: -0.2, eR: 0.75, torRx: 0.2, torRy: -0.06, hipY: -0.03, rootZ: 0.0, headRx: 0.32 }],
+    [0.75, { aRx: -1.1, aRz: -0.05, aRy: 0.1, eR: 1.05, torRx: 0.28, torRy: -0.14, hipRy: -0.05, hipY: -0.045, rootZ: 0.03, headRx: 0.3 }]
+  ]), feet: { front: 0.07, back: -0.09, right: false } }),
+  sweep: st => ({ ...loop(st, 1.5, [
+    [0, { aRx: -0.4, aRz: -0.1, eR: 0.5, aLx: -0.75, aLz: -0.25, eL: 1.0, torRy: 0.42, hipRy: 0.16, torRx: 0.14, hipY: -0.03, rootZ: -0.06, headRx: 0.25, wRx: 0.6 }],
+    [0.5, { aRx: -0.65, aRz: 0.25, eR: 0.4, aLx: -0.5, aLz: 0.1, eL: 0.9, torRy: -0.42, hipRy: -0.16, torRx: 0.32, hipY: -0.06, rootZ: 0.05, headRx: 0.2, wRx: 0.9 }]
+  ]), feet: { front: 0.12, back: -0.13, right: false } }),
   read: st => loop(st, 6, [
     [0, { aRx: -0.95, aRz: -0.25, eR: 1.7, aLx: -0.95, aLz: -0.25, eL: 1.7, wRx: 0.3, headRx: 0.38, lid: 0.35, torRx: 0.06 }],
     [0.7, { aRx: -0.95, aRz: -0.25, eR: 1.7, aLx: -0.95, aLz: -0.25, eL: 1.7, wRx: 0.3, headRx: 0.4, headRy: 0.12, lid: 0.35 }],
@@ -138,10 +139,10 @@ const LOOPS: Record<string, (st: Pose, set: ClipSet) => LoopClip> = {
     [0.5, { aRx: -0.85, aRz: 0.05, eR: 0.75, aLx: -0.8, eL: 0.7, torRx: 0.14, headRx: 0.2, mouth: 0.3 }],
     [0.75, { aRx: -0.95, aRz: 0.1, eR: 0.95, aLx: -0.8, eL: 0.7, torRx: 0.14, headRx: 0.12, headRy: 0.3, mouth: 0.1 }]
   ]),
-  sharpen: st => loop(st, 0.95, [
-    [0, { aRx: -0.75, aRz: -0.1, eR: 1.25, wRx: 1.5, wRy: 0.9, aLx: -0.85, aLz: 0.15, eL: 1.2, aLy: -0.3, torRx: 0.12, headRx: 0.35 }],
-    [0.5, { aRx: -0.75, aRz: -0.1, eR: 1.25, wRx: 1.5, wRy: 0.9, aLx: -0.85, aLz: -0.15, eL: 0.9, aLy: 0.4, torRx: 0.12, headRx: 0.35 }]
-  ], [0.5]),
+  sharpen: st => ({ ...loop(st, 0.95, [
+    [0, { aRx: -0.75, aRz: -0.1, eR: 1.25, wRx: 1.5, wRy: 0.9, aLx: -0.85, aLz: 0.15, eL: 1.2, aLy: -0.3, torRx: 0.1, torRy: -0.08, hipY: -0.02, rootZ: -0.015, headRx: 0.35 }],
+    [0.5, { aRx: -0.75, aRz: -0.1, eR: 1.25, wRx: 1.5, wRy: 0.9, aLx: -0.85, aLz: -0.15, eL: 0.9, aLy: 0.4, torRx: 0.2, torRy: 0.1, hipY: -0.035, rootZ: 0.02, headRx: 0.32 }]
+  ], [0.5]), feet: { front: 0.08, back: -0.08, right: true } }),
   forms: (st, set) => fromClip(st, set.attacks[0]!, 1.7, 0.85),
   spar: (st, set) => fromClip(st, set.attacks[set.attacks.length > 1 ? 1 : 0]!, 1.5, 0.78),
   cast: (st, set) => fromClip(st, castClip(set, 'beam'), 2.3, 0.8),

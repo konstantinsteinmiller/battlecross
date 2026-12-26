@@ -68,6 +68,12 @@ const HALF_SQUAT: Spec = { lLx: -0.45, kL: 0.9, lRx: -0.35, kR: 0.8, lLz: 0.16, 
 /** Down on both feet out of a tumble, knees still taking it. */
 const LANDING: Spec = { lLx: -0.6, kL: 1.2, lRx: -0.5, kR: 1.1, lLz: 0.2, lRz: 0.2 }
 const GRIM: Spec = { brow: -0.9 }
+/** Rolled up: knees to the chest, chin on it, the arms round the shins. */
+const TUCK: Spec = { lLx: -1.95, kL: 2.2, lRx: -1.85, kR: 2.1, lLz: 0.16, lRz: 0.16, torRx: 0.85, headRx: 0.8, aRx: -1.1, aRy: 0, eR: 1.2, aLx: -1.1, aLy: 0, eL: 1.2 }
+/** The ball's middle over the feet, and how far it is out to its back (rig units). */
+const BALL = { mid: 0.42, r: 0.4 }
+/** Turned over by `turn`: its middle stays at its own height, over the spot it rolls along. */
+const ball = (turn: number): Spec => ({ pitch: turn, rootY: Math.max(0, BALL.r - BALL.mid * Math.cos(turn)), rootZ: -BALL.mid * Math.sin(turn) })
 const SHOUT: Spec = { brow: -1, mouth: 1 }
 /** The blade in line with the forearm. */
 const LINE = 2.05
@@ -449,13 +455,12 @@ const CASTS: Record<CastName, (st: Pose) => Clip> = {
   // The dodge roll (#74, D79): down into a tuck, over once, and onto his feet
   // in a crouch (#139). The clip ends on that landing, not on the stance: the
   // stand-up is the eased blend out of it, into idle, the walk or a swing.
+  // (#306: over with his chin on his chest and his knees at it, a ball that turns about its own middle: `BALL` puts it on the ground.)
   roll: st => clip([
     { at: 0, p: st, e: lin },
-    { at: 1, p: mk(st, { ...SQUAT, ...GRIM, pitch: 0.45, headRx: 0.4, aRx: -1.3, aRy: 0, eR: 1.7, aLx: -1.3, aLy: 0, eL: 1.7 }), e: easeOut },
-    { at: 1.22, p: mk(st, { ...SQUAT, ...GRIM, pitch: 1.57, rootY: 0.42, headRx: 0.6, aRx: -1.5, aRy: 0, eR: 1.9, aLx: -1.5, aLy: 0, eL: 1.9 }), e: lin },
-    { at: 1.44, p: mk(st, { ...SQUAT, ...GRIM, pitch: 3.14, rootY: 0.78, headRx: 0.6, aRx: -1.5, aRy: 0, eR: 1.9, aLx: -1.5, aLy: 0, eL: 1.9 }), e: lin },
-    { at: 1.64, p: mk(st, { ...SQUAT, ...GRIM, pitch: 4.71, rootY: 0.42, headRx: 0.5, aRx: -1.4, aRy: 0, eR: 1.7, aLx: -1.4, aLy: 0, eL: 1.7 }), e: lin },
-    { at: 1.83, p: mk(st, { ...SQUAT, ...GRIM, pitch: 6.0, rootY: 0.05, headRx: 0.3, aRx: -1.1, aRy: 0, eR: 1.4, aLx: -1.1, aLy: 0, eL: 1.4 }), e: lin },
+    { at: 1, p: mk(st, { ...SQUAT, ...GRIM, ...ball(0.6), torRx: 0.6, headRx: 0.5, aRx: -1.3, aRy: 0, eR: 1.3, aLx: -1.3, aLy: 0, eL: 1.3 }), e: easeOut },
+    ...([[1.2, 1.57], [1.32, 2.36], [1.44, 3.14], [1.55, 3.93], [1.66, 4.71], [1.77, 5.5]] as const).map(([at, turn]) => ({ at, p: mk(st, { ...TUCK, ...GRIM, ...ball(turn) }), e: lin })),
+    { at: 1.88, p: mk(st, { ...SQUAT, ...GRIM, ...ball(6.0), torRx: 0.45, headRx: 0.3, aRx: -1.1, aRy: 0, eR: 1.4, aLx: -1.1, aLy: 0, eL: 1.4 }), e: lin },
     { at: 2, p: mk(st, { ...LANDING, ...GRIM, pitch: 6.283, headRx: 0.05, aRx: -0.7, aRy: 0, eR: 1.0, aLx: -0.7, aLy: 0, eL: 1.0 }), e: easeOut }
   ], { tail: 0.28, trail: null, strike: 0, blendIn: 0.09, blendOut: 0.16 }),
 
@@ -732,7 +737,7 @@ export const castClip = (set: ClipSet, name: CastName): Clip => {
   let c = set.casts[name]
   if (!c) {
     c = CASTS[name](set.stance)
-    if (set.style === 'staff' || set.style === 'scythe') longCast(c, name, set.stance)
+    if (set.style === 'staff' || set.style === 'scythe' || (set.style === 'great' && name === 'roll')) longCast(c, name, set.stance)
     // (The cheer with the shield up is its own shield arm: `hail` is not drawn back into the guard.)
     if (set.shield && name !== 'bash' && name !== 'ward' && name !== 'hail') guard(c, set.stance)
     set.casts[name] = c

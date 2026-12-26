@@ -5,6 +5,9 @@ import { CLOTH_BONES, clothCape, type CapeNet } from '../cloth/capeGeo'
 import { addCape } from '../cloth/capeSim'
 import type { Rig } from '../kit'
 import type { Look } from '../rigs/humanoid'
+import { shareOut } from '../rigs/quadRig'
+import { shareSpider } from '../rigs/spiderRig'
+import { shareFlyer } from '../rigs/flyerRig'
 import { addGrips, gripsOf, withGrips, type Grips } from './grips'
 import { FACE_PIVOTS, onFace, rebindFace, type FacePivots } from './proportions'
 import { PLAIN_LOOK, ROLES, roleColors, type Role } from './roles'
@@ -207,6 +210,9 @@ export const assemble = (src: SculptGeo, look: Look | null, boneNames: readonly 
 export type SculptLine = 'none' | 'thin' | 'full'
 export interface DressStyle { line?: SculptLine }
 
+/** The animals' sculpts whose skin is shared out among the joints already (one sculpt is worn by many rigs). */
+const jointed = new WeakSet<Assembled>()
+
 /**
  * Put an assembled body on a rig (a clone: the template's drawn geometry is shared and stays as it is). The skeleton and every
  * bone of the body stay the rig's, so the animator drives it unchanged; only the pivots on the smaller head move
@@ -224,6 +230,13 @@ export const dressRig = (rig: Rig, a: Assembled, style: DressStyle = {}): void =
   if (a.cape) {
     if (rig.mesh.skeleton.bones.length !== a.cape.bones) throw new Error('[sculpt] a cape on another skeleton than it was bound to')
     addCape(rig, a.cape.net, a.cape.body(rig))
+  }
+  // An animal's sculpt was made for legs of one bone: shared out among its joints, once (the ink hull has the same skin).
+  if ((rig.quad || rig.spider || rig.flyer) && !jointed.has(a)) {
+    jointed.add(a)
+    if (rig.quad) shareOut(a.geometry, rig.mesh.skeleton.bones, rig.quad)
+    if (rig.spider) shareSpider(a.geometry, rig.mesh.skeleton.bones, rig.spider)
+    if (rig.flyer) shareFlyer(a.geometry, rig.mesh.skeleton.bones, rig.flyer)
   }
   rig.mesh.geometry = a.geometry
   rig.mesh.material = [rig.material, rig.glowMaterial]

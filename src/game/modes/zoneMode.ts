@@ -1271,14 +1271,14 @@ export class ZoneMode implements GameMode {
     this.views.set(u.id, { v, shadow, pin: null })
   }
 
-  /** A goblin asleep by a camp fire warms its hands at it (or huddles); woken, it is up. */
+  /** A goblin asleep by a camp fire warms its hands at it (or huddles, if it holds nothing that would stand at its head); woken, it is up. */
   private restPose(v: RigView, u: Unit, dt: number): void {
     const by = !u.awake && u.alive && u.kind.startsWith('goblin') && this.fires.some(f => Math.hypot(f.x - u.x, f.z - u.z) < 3.6)
     if (!by) {
       v.loop = null
       return
     }
-    v.loop = townLoop(v.set, u.id % 3 ? 'warm' : 'huddle')
+    v.loop = townLoop(v.set, u.id % 3 || (v.held !== 'none' && v.held !== 'sling') ? 'warm' : 'huddle')
     v.loopT += dt
   }
 

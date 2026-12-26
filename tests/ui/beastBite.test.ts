@@ -1,3 +1,4 @@
+import { Vector3 } from 'three'
 import { describe, expect, it } from 'vitest'
 import { animate } from '@/game/gfx/rigs/anim'
 import { makeRigView } from '@/game/gfx/rigs/index'
@@ -20,7 +21,8 @@ describe('wolves, bears and rats bite', () => {
     expect(jaw, 'a lower jaw of its own').toBeTruthy()
     expect(jaw!.parent).toBe(head)
     const a = labAnims(c, v).find(x => x.id === 'attack:0')!
-    let wide = 0, shut = Infinity, feet = 0, time = 0
+    let wide = 0, shut = Infinity, paw = 0, muzzle = -9, time = 0
+    const p = new Vector3(), at0 = new Vector3(), H = v.rig.quad!.H * v.scale
     for (let t = 0; t < a.period; t += 1 / 60) {
       driveAnim(c, v, u, a, t); animate(v, u, 0, 0, time += 1 / 60, 1 / 60)
       const act = u.action
@@ -28,10 +30,17 @@ describe('wolves, bears and rats bite', () => {
       const open = 2 * Math.asin(jaw!.quaternion.x)
       if (act.t < act.hitAt) wide = Math.max(wide, open)
       else if (act.t < act.hitAt + 0.05) shut = Math.min(shut, open)
-      feet = Math.max(feet, Math.abs(2 * Math.asin(v.rig.bones.legFL!.quaternion.x)))
+      // How high a forepaw comes, and how far forward the head goes.
+      v.rig.root.updateMatrixWorld(true)
+      paw = Math.max(paw, v.rig.bones.footFL!.getWorldPosition(p).y)
+      head!.getWorldPosition(p)
+      if (act.t < 0.02) at0.copy(p)
+      muzzle = Math.max(muzzle, Math.hypot(p.x - at0.x, p.z - at0.z))
     }
     expect(wide).toBeGreaterThan(0.6)
     expect(shut).toBeLessThan(0.1)
-    expect(feet, 'the mouth does more than the feet').toBeLessThan(wide)
+    // It springs with its whole body (#306): the head goes to the prey, and no paw is raised to strike.
+    expect(paw, 'the paws stay low').toBeLessThan(H * 1.05)
+    expect(muzzle, 'the head goes to its prey').toBeGreaterThan(H * 0.7)
   })
 })

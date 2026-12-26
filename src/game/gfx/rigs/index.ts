@@ -121,6 +121,17 @@ export interface RigView {
   scared: number
   air: number
   down: number
+  /** A two-legged body's fall (`tumble.ts`): how far down, how far up again, onto its back or its face, to which side, and how far down it
+   *  was when it died. */
+  fallK: number
+  /** How far it is still crouched as it comes into the world, 1 … 0 (`spawn`, #306). */
+  crouch: number
+  riseK: number
+  fallBack: boolean
+  fallSide: number
+  fallFrom: number
+  /** A naga's place in its slither (rad). */
+  coil: number
   /** What the rig has: a neck, elbows, a face; leg lengths for grounding. */
   neck: boolean
   fore: boolean
@@ -473,6 +484,13 @@ export const makeRigView = (u: Unit, heroLook?: Look, by: RigDresser | null = dr
     scared: 0,
     air: 0,
     down: 0,
+    fallK: 0,
+    crouch: 0,
+    riseK: 0,
+    fallBack: true,
+    fallSide: u.id % 2 ? 1 : -1,
+    fallFrom: 0,
+    coil: (u.id * 1.7) % 6.28,
     neck: !!rig.bones.neck,
     fore: !!rig.bones.foreR,
     face: !!rig.bones.lids,

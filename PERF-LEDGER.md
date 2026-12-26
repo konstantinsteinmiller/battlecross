@@ -1033,3 +1033,19 @@ First level on a fresh save, 844 × 390, CPU slowed 4×, headed Chrome, dev serv
 
 Kept. Within the noise on this machine's GPU: one or two draws for 102 marks (drawn the old way, a mesh each, they would have been 102).
 The old code was not run beside it, and a weak phone's fill rate was not measured.
+
+## 2026-12-26: animations with joints (#306)
+
+The pose alone (`animate`), drawn rigs, Node, best of 30 rounds of 200 frames, the committed code against the new one; µs a body and frame.
+
+| | Walk | Attack | Dying |
+| --- | --- | --- | --- |
+| Wolf | 10 → 26 | 15 → 17 | 5 → 39 |
+| Spider | 8 → 17 | 9 → 14 | 3 → 14 |
+| Wyvern | 12 → 19 | 10 → 18 | 3 → 9 |
+| Dragon | 21 → 17 | 31 → 24 | 6 → 53 |
+| Goblin | 25 → 25 | 17 → 20 | 8 → 70 |
+| Archer | 26 → 45 | 43 → 65 | 11 → 67 |
+
+Kept: thirty walking animals cost about 0.5 ms more at the worst. Dying costs most because the lowest points of the skin are looked for (`contact.ts`), for the
+two seconds a body lies there. The first level ran at 60 frames a second on desktop. Other jobs ran on the machine meanwhile; no phone was measured.

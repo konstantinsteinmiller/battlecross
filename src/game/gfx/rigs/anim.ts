@@ -14,6 +14,12 @@ import { BOW_BRACE, BOW_TIP, LID_FLAT, LID_OPEN, STAFF_FOOT, WEAPON_REACH } from
 import { I, N, inOut, lerpPose, sample, snap, type Clip, type Pose } from './pose'
 import { footwork, standOn } from './footwork'
 import { gait, pace, stepStaff, strideTurn, type Load } from './gait'
+import { TAU, beat, beatsOf, clamp, clamp01, lerp, smooth } from './beats'
+import { dragonBody, dragonFall, muleStride, quad, quadDeath, quadMule } from './quad'
+import { spider, spiderDeath } from './spider'
+import { flyer, flyerDeath } from './flyer'
+import { limbsUp, lowest, TRUNK } from './contact'
+import { fallSeconds, layDown, tumble } from './tumble'
 import type { RigView } from './index'
 import { BACK_AT, BACK_WAY, backZ } from './townHold'
 import { sampleLoop } from './townClips'
@@ -46,6 +52,9 @@ import { tipSword } from './wounds'
  *   5. secondary motion on springs: the cape, the hair, a plume, a tail;
  *   6. the face: brows, a blink on its own clock, a mouth that opens to shout.
  *
+ * Since #306 no body moves as one piece: animals walk on planted feet and strike with trunk, neck and jaw (`quad.ts`, `spider.ts`,
+ * `flyer.ts`, the dragon's trunk too), and whoever is felled goes down joint by joint (`tumble.ts`) onto the ground (`contact.ts`).
+ *
  * The sim's timings are never touched: it is all read-only on `Unit`.
  *
  * The GDD's squash and stretch (§2.3.4) still lives here:
@@ -53,16 +62,8 @@ import { tipSword } from './wounds'
  *   • a cast or a landing: Y down to 0.8 in 0.08 s, then an elastic spring back.
  */
 
-const TAU = Math.PI * 2
-const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v)
-const clamp = (v: number, lo: number, hi: number): number => (v < lo ? lo : v > hi ? hi : v)
 const easeOut = (k: number): number => 1 - (1 - k) * (1 - k)
 const easeIn = (k: number): number => k * k
-const lerp = (a: number, b: number, k: number): number => a + (b - a) * k
-const smooth = (lo: number, hi: number, v: number): number => {
-  const k = clamp01((v - lo) / (hi - lo))
-  return k * k * (3 - 2 * k)
-}
 
 /** Elastic-out: overshoots 1 and settles (the GDD names the easing). */
 export const elasticOut = (k: number): number => {
@@ -368,14 +369,35 @@ const humanoid = (v: RigView, u: Unit, time: number, dt: number, speed: number):
   let hurtRoll = 0
   if (Math.abs(h) > 0.004) {
     const rel = v.hitYaw - v.yaw
-    hurtPitch = Math.cos(rel) * 0.3 * h
-    hurtRoll = -Math.sin(rel) * 0.26 * h
+    hurtPitch = Math.cos(rel) * 0.42 * h
+    hurtRoll = -Math.sin(rel) * 0.36 * h
     O[torRx] = O[torRx]! + hurtPitch * 0.9
     O[headRx] = O[headRx]! + hurtPitch * 1.1
     O[torRz] = O[torRz]! + hurtRoll * 0.6
     O[aLz] = O[aLz]! + Math.abs(h) * 0.35
     O[aRz] = O[aRz]! + Math.abs(h) * 0.35
-    O[rootZ] = O[rootZ]! + Math.cos(rel) * 0.07 * h
+    // The shoulder that was struck goes back, the hips give, the knees take it.
+    const give = Math.abs(h) * (1 - v.walkK)
+    O[torRy] = O[torRy]! + (Math.sin(rel) + 0.35 * v.fallSide) * 0.4 * h
+    O[eL] = O[eL]! + Math.abs(h) * 0.4
+    O[eR] = O[eR]! + Math.abs(h) * 0.3
+    O[lLx] = O[lLx]! - 0.3 * give
+    O[lRx] = O[lRx]! - 0.3 * give
+    O[kL] = O[kL]! + 0.55 * give
+    O[kR] = O[kR]! + 0.55 * give
+    O[rootZ] = O[rootZ]! + Math.cos(rel) * 0.11 * h
+  }
+  // It comes into the world crouched and stands up out of it.
+  if (v.crouch > 0) {
+    const k = v.crouch
+    O[lLx] = O[lLx]! - 1.0 * k
+    O[lRx] = O[lRx]! - 0.85 * k
+    O[kL] = O[kL]! + 1.85 * k
+    O[kR] = O[kR]! + 1.7 * k
+    O[torRx] = O[torRx]! + 0.55 * k
+    O[headRx] = O[headRx]! + 0.3 * k
+    O[aLx] = O[aLx]! - 0.3 * k
+    O[eL] = O[eL]! + 0.5 * k
   }
   const pained = u.flinch > 0.35 || h > 0.3
   if (pained) {
@@ -435,19 +457,17 @@ const humanoid = (v: RigView, u: Unit, time: number, dt: number, speed: number):
     O[mouth] = Math.max(O[mouth]!, k)
     O[brow] = lerp(O[brow]!, 1, k)
   }
-  // On its back: arms thrown wide.
-  if (v.down > 0.01) {
-    const k = v.down
-    O[aLz] = lerp(O[aLz]!, 1.2, k)
-    O[aRz] = lerp(O[aRz]!, 1.2, k)
-    O[aLx] = lerp(O[aLx]!, -0.3, k)
-    O[aRx] = lerp(O[aRx]!, -0.3, k)
-    O[eL] = lerp(O[eL]!, 0.3, k)
-    O[eR] = lerp(O[eR]!, 0.3, k)
-    O[lLz] = lerp(O[lLz]!, 0.3, k)
-    O[lRz] = lerp(O[lRz]!, 0.3, k)
-    O[lid] = Math.max(O[lid]!, k)
+  // Knocked down: he falls, lies there, and is getting up as it wears off.
+  const kd = findStatus(u, 'knockdown')
+  if (kd) {
+    if (v.fallK <= 0) { v.fallBack = fallsBack(v); v.fallSide = u.id % 2 ? 1 : -1 }
+    v.fallK = Math.min(1, v.fallK + dt / Math.min(fallSeconds(v.scale), kd.dur * 0.45))
+    v.riseK = v.fallK < 1 ? 0 : Math.max(v.riseK, 1 - clamp01(kd.t / Math.min(0.5, kd.dur * 0.4)))
+  } else if (v.fallK > 0) {
+    v.riseK += dt / 0.3
+    if (v.riseK >= 1) v.fallK = v.riseK = 0
   }
+  const lies = v.fallK > 0 ? tumble(v, O, v.fallK, v.riseK, v.fallBack, v.fallSide) : 0
 
   // A caravan guard on the first level's road (#255): dead on his face, sitting up dying, or fallen onto his back.
   if (u.wounded) woundedPose(u, time, O)
@@ -476,6 +496,7 @@ const humanoid = (v: RigView, u: Unit, time: number, dt: number, speed: number):
     O[headRy] = lerp(O[headRy]!, -(STANCE_HIP + STANCE_CHEST) * 0.9, bowW)
   }
   apply(v, r, O)
+  const rise = lies > 0 ? settleDown(v, lies) : 0
   // A bow's string comes back with the drawing hand; the arrow on it leaves on the loose (#261).
   if (v.held === 'bow') drawBow(v, bowS)
   // A staff at rest stands on the ground beside him; a cast or a swing takes it up, and it comes back after.
@@ -483,7 +504,7 @@ const humanoid = (v: RigView, u: Unit, time: number, dt: number, speed: number):
     // (Knees up on the ground, by a fire, the arms are round them: there it stays in the hand.)
     const seat = !!v.loop && O[lRx]! < -1.3 && O[kR]! > 1.2 && O[kR]! < 1.7
     // (A knee folded in the stride is no knee folded to sit.)
-    const calm = v.stow <= 0 && (s < 0 || v.clip?.planted) && !u.seated && !u.wounded && (seat || O[kR]! < 1 || v.walkK > 0.2) ? 1 - dazed : 0
+    const calm = v.stow <= 0 && (s < 0 || v.clip?.planted) && v.fallK <= 0 && !u.seated && !u.wounded && (seat || O[kR]! < 1 || v.walkK > 0.2) ? 1 - dazed : 0
     v.staffK += (calm - v.staffK) * Math.min(1, dt * (calm < v.staffK ? 18 : 9))
     if (v.staffK > 0.002) holdStaff(v, inOut(clamp01(v.staffK)), seat)
     if (v.stow <= 0) slideStaff(r)
@@ -508,16 +529,27 @@ const humanoid = (v: RigView, u: Unit, time: number, dt: number, speed: number):
   pose(r, 'wingR', 0, 0.35 + flap * 0.25 + trail * 0.3, 0)
   const tail = spring(v.sec, S_TAIL, clamp(0.08 * fwd, -0.3, 0.6), 36, 5, dt)
   pose(r, 'tail', Math.sin(time * 3 + v.phase) * 0.2 + tail, Math.sin(time * 2.3) * 0.4 + sway, 0)
-  const coil = Math.sin(time * 2.4 + v.phase) * (moving ? 0.5 : 0.22)
-  pose(r, 'tail1', 0, coil, 0)
-  pose(r, 'tail2', 0, -coil * 1.3, 0)
-  pose(r, 'tail3', 0, coil * 1.5, 0)
+  if (v.family === 'naga') {
+    v.coil += dt * (1.5 + (moving ? speed * 2.6 / v.scale : 0))
+    const wind = clip && s >= 0 ? s < 1 ? smooth(0, v.clipS * 0.8, s) * (1 - smooth(v.clipS, 1, s)) : 0 : 0
+    slither(v, O[hipRx]! + O[pitch]!, wind, clip && s >= 0 ? smooth(v.clipS, 1, s) * (1 - smooth(1.2, 1.9, s)) : 0, 0)
+  }
 
   v.rootZ = O[rootZ]!
-  v.rootY = O[rootY]!
+  v.rootY = O[rootY]! + rise
   v.pitch = O[pitch]!
+  // In a roll he is on the ground all the way round, with whatever of him is lowest (standing, that is his soles).
+  if (u.action?.id === 'roll' && s >= 0 && v.pitch > 0.3) v.rootY = -lowest(r, v.pitch)
   v.roll = O[roll]! + hurtRoll
   v.spin = O[spin]!
+}
+
+/** He lies: what he holds flat beside him, spikes or a pack on his back only a little in the grass, no limb under it. Returns how much he is raised. */
+const settleDown = (v: RigView, lies: number): number => {
+  layDown(v.rig, lies)
+  const rise = lies * Math.max(0, -lowest(v.rig, 0, TRUNK) - 0.08)
+  limbsUp(v.rig, lies, rise)
+  return rise
 }
 
 /** Channels → bones. The feet are grounded here: the hips drop by however
@@ -551,8 +583,10 @@ const apply = (v: RigView, r: Rig, P: Pose): void => {
   pose(r, 'shinL', P[kL], 0, 0)
   pose(r, 'shinR', P[kR], 0, 0)
   // Soles flat on the ground whatever the leg is doing (sideways as well), plus the heel's lift.
-  pose(r, 'footL', -(P[lLx]! + P[kL]!) * 0.9 + P[fL]!, P[fY], P[lLz]! - P[hipRz]!)
-  pose(r, 'footR', -(P[lRx]! + P[kR]!) * 0.9 + P[fR]!, P[fY], -P[lRz]! - P[hipRz]!)
+  // (Roots for feet are stiff at the ankle, but for the stride, which rolls over them.)
+  const least = v.roots ? -0.8 - 2 * v.walkK : -9
+  pose(r, 'footL', Math.max(least, -(P[lLx]! + P[kL]!) * 0.9 + P[fL]!), P[fY], P[lLz]! - P[hipRz]!)
+  pose(r, 'footR', Math.max(least, -(P[lRx]! + P[kR]!) * 0.9 + P[fR]!), P[fY], -P[lRz]! - P[hipRz]!)
   if (v.face) {
     const b = P[brow]!
     pose(r, 'browL', 0, 0, b * 0.42)
@@ -568,192 +602,6 @@ const apply = (v: RigView, r: Rig, P: Pose): void => {
 }
 
 // ─── Creatures ───────────────────────────────────────────────────────────────
-
-interface Beats { on: boolean; coil: number; hit: number; out: number; hold: number }
-const beats: Beats = { on: false, coil: 0, hit: 0, out: 0, hold: 0 }
-
-/**
- * A creature's attack as three numbers: `coil` 0..1 is the anticipation (drawn
- * back, held), `hit` 0..1 snaps to 1 exactly on the sim's hit time and
- * overshoots a little after it, `out` 0..1 is the way back to rest.
- */
-const beatsOf = (u: Unit, strike = 0.1): Beats => {
-  const a = u.action
-  const b = beats
-  if (!a) { b.on = false; b.coil = b.hit = b.out = b.hold = 0; return b }
-  b.on = true
-  const hitAt = Math.max(0.02, a.hitAt)
-  const S = 1 - Math.min(0.45, strike / hitAt)
-  if (a.t < a.hitAt) {
-    const w = a.t / hitAt
-    b.coil = easeOut(clamp01(w / (S * 0.7)))
-    b.hold = smooth(S * 0.5, S, w)
-    b.hit = w > S ? snap((w - S) / (1 - S)) : 0
-    b.out = 0
-  } else {
-    const f = clamp01((a.t - a.hitAt) / Math.max(0.05, a.end - a.hitAt))
-    b.coil = 1
-    b.hold = 0
-    b.hit = 1 + 0.22 * Math.sin(clamp01(f / 0.3) * Math.PI)
-    b.out = inOut(clamp01((f - 0.32) / 0.68))
-  }
-  return b
-}
-/** Rest → coiled → struck → rest, for one channel. */
-const beat = (b: Beats, coiled: number, struck: number): number => (coiled * b.coil * (1 - Math.min(1, b.hit)) + struck * b.hit) * (1 - b.out)
-
-/** A beast sitting (`Unit.sit`): the body's pitch (rad, the chest up), how far its middle sinks and shifts back (rig units), the
- *  head's counter-tilt and the hind legs' fold (rad, forward along the ground). */
-const BEAST_SIT = { pitch: -0.5, drop: -0.11, back: -0.03, head: 0.4, hind: -0.85 } as const
-/** A beast lying down (`Unit.lie`): the body's pitch and drop (rig units), the head's tilt down onto the paws, the forelegs out in
- *  front along the ground, the hind legs tucked under (asleep) or thrown out behind (`sprawl`: a dead one), its roll on its side. */
-const BEAST_LIE = { pitch: 0.06, drop: -0.22, head: 0.38, fore: -1.38, hind: -1.3, sprawl: 1.25, roll: 0.32 } as const
-
-/** How wide a wolf, a bear or a rat opens its mouth to bite (rad). */
-const BITE_GAPE = 0.85
-
-const beast = (v: RigView, u: Unit, time: number, speed: number): void => {
-  const r = v.rig
-  const walking = u.anim === 'walk' && speed > 0.3
-  const amp = walking ? Math.min(1, speed / 3) : 0
-  const s = Math.sin(v.phase)
-  const big = v.family === 'dragon' || v.family === 'wyvern'
-  const a = u.action
-  const b = beatsOf(u, big ? 0.13 : 0.09)
-  const kind = a ? a.id : ''
-  // A scene's long breath (#210's chimera, `breathe`): the boss's breath, held open the whole stream, back to rest at its end.
-  if (b.on && kind === 'breathe' && a && a.t >= a.hitAt) {
-    b.hit = 1
-    b.out = inOut(clamp01((a.t - (a.end - 0.3)) / 0.3))
-  }
-  // A breath is held open; a slam or a leap comes down from above.
-  const breathing = b.on && (kind === 'cone' || kind === 'breathe')
-  // The serpent tail's lash (#210's chimera): drawn back high over the haunches, then whipped forward over the back.
-  const lash = b.on && kind === 'lash'
-  const slam = b.on && (kind === 'slam' || kind === 'leap' || kind === 'smash' || kind === 'barrage')
-  const roar = b.on && (kind === 'enrage' || kind === 'summon' || kind === 'heal')
-
-  let bodyX = Math.cos(v.phase * 2) * 0.06 * amp + Math.sin(time * 1.3 + v.phase) * 0.015
-  let bodyZ = 0
-  let bodyY = Math.abs(s) * 0.05 * amp
-  let headX = Math.sin(time * 1.8 + v.phase) * 0.06
-  let headY = 0
-  let gape = 0
-  let fl = s * 0.9 * amp
-  let bl = 0
-  let lift = 0
-  if (b.on) {
-    if (slam || roar) {
-      // Up on the hind legs, then the whole weight down.
-      bodyX += beat(b, -0.5, 0.22)
-      bodyY += beat(b, 0.16, -0.08)
-      headX += beat(b, -0.35, 0.4)
-      fl += beat(b, -0.9, 0.35)
-      bl += beat(b, 0.35, 0.1)
-      lift = roar ? 0 : b.hold * 0.5
-    } else if (breathing) {
-      bodyX += beat(b, -0.22, 0.2)
-      bodyZ += beat(b, -0.2, 0.25)
-      headX += beat(b, -0.55, 0.3)
-    } else if (lash) {
-      // The body braces low and turns its haunch in; the tail does the work (below).
-      bodyX += beat(b, -0.12, 0.16)
-      bodyY += beat(b, -0.04, -0.06)
-      headX += beat(b, -0.2, 0.25)
-      bl += beat(b, 0.3, -0.2)
-    } else {
-      // The bite: haunches down and back, then the whole body behind the jaws.
-      bodyX += beat(b, 0.26, -0.3)
-      bodyZ += beat(b, -0.24, 0.5)
-      bodyY += beat(b, -0.07, 0.04)
-      headX += beat(b, -0.5, 0.45)
-      bl += beat(b, -0.45, 0.6)
-      if (r.bones.jaw) {
-        // It bites with its mouth (owner, 2026-12-24): the jaws wide on the coil and all through the lunge, shut on the hit, the head
-        // tearing from side to side with what they hold. The front feet only take the weight.
-        gape = b.coil * (1 - smooth(0.55, 0.98, b.hit)) * (1 - b.out)
-        headX -= 0.12 * gape
-        if (a && a.t >= a.hitAt) headY = Math.sin((a.t - a.hitAt) * 34) * 0.3 * (1 - b.out)
-        fl += beat(b, 0.4, -0.3)
-      } else fl += beat(b, 0.45, -0.75)
-    }
-    // Held strength shakes.
-    bodyZ += Math.sin(time * 44) * 0.012 * b.hold
-  }
-  if (u.flinch > 0) headX -= 0.35 * u.flinch
-  if (v.dazed > 0.01) {
-    headX += (0.3 + 0.1 * Math.sin(time * 4)) * v.dazed
-    bodyY -= 0.08 * v.dazed
-  }
-  // On its haunches (the stray dog by the camp fire): the chest up and the rump down, the front legs straight under the chest,
-  // the hind legs folded forward along the ground, the head level again.
-  const sit = !b.on && !walking ? inOut(clamp01(u.sit ?? 0)) : 0
-  if (sit > 0.001) {
-    bodyX += BEAST_SIT.pitch * sit
-    bodyY += BEAST_SIT.drop * sit
-    bodyZ += BEAST_SIT.back * sit
-    headX += BEAST_SIT.head * sit
-    fl = lerp(fl, -BEAST_SIT.pitch, sit)
-    bl = lerp(bl, BEAST_SIT.hind, sit)
-  }
-  // Lying down (the den's she-bear and cub asleep, a dead wolf): the belly on the ground, the forelegs out in front, the head down on
-  // them; asleep it breathes slowly, a dead one lies still with its hind legs thrown out behind it.
-  const lie = !b.on && !walking ? inOut(clamp01(u.lie ?? 0)) : 0
-  const dead = !!u.corpse
-  if (lie > 0.001) {
-    const breath = dead ? 0 : Math.sin(time * 1.4 + v.phase) * 0.014
-    bodyX = lerp(bodyX, BEAST_LIE.pitch, lie)
-    bodyY = lerp(bodyY, BEAST_LIE.drop + breath, lie)
-    bodyZ = lerp(bodyZ, 0, lie)
-    headX = lerp(headX, BEAST_LIE.head + (dead ? 0.1 : breath * 2), lie)
-    fl = lerp(fl, BEAST_LIE.fore, lie)
-    bl = lerp(bl, dead ? BEAST_LIE.sprawl : BEAST_LIE.hind, lie)
-  }
-  const still = lie > 0.5
-  const headZ = v.dazed > 0.01 ? Math.sin(time * 4.2 + v.phase) * 0.35 * v.dazed : 0
-  // Walking: diagonal pairs. Striking: the front pair reaches, the back pair drives.
-  pose(r, 'legFL', fl, 0, 0)
-  const paired = b.on || sit > 0.001 || lie > 0.001
-  pose(r, 'legFR', paired ? fl : -fl, 0, 0)
-  pose(r, 'legBL', paired ? bl : -fl, 0, 0)
-  pose(r, 'legBR', paired ? bl : fl, 0, 0)
-  pose(r, 'body', bodyX, 0, 0)
-  nudge(r, 'body', 0, bodyY, bodyZ)
-  pose(r, 'head', headX, headY, headZ)
-  // The jaw (where a rig has one): wide through a bite's lunge and snapped shut on it,
-  // held open through a breath or a roar, at rest just parted.
-  const jaw = breathing ? beat(b, 0.35, 0.62) : roar || slam ? beat(b, 0.55, 0.3) : b.on ? lash ? 0.05 : 0.02 + BITE_GAPE * gape : still ? (dead ? 0.12 : 0.02) : 0.05 + Math.sin(time * 1.1 + v.phase) * 0.025
-  pose(r, 'jaw', jaw, 0, 0)
-  if (lash) pose(r, 'tail', beat(b, -0.75, 1.35), beat(b, 0.7, -0.5), 0)
-  else if (still) pose(r, 'tail', 0.15, dead ? 0.5 : 0.25, 0)
-  else pose(r, 'tail', -0.3 + Math.sin(time * 5) * 0.1 - beat(b, 0.5, -0.3), Math.sin(time * 6 + v.phase) * 0.5 * (1 - b.hold), 0)
-  // The dragon shares these bones for its neck, wings and second tail.
-  pose(r, 'neck', -headX * 0.5 + Math.sin(time * 1.4) * 0.05 + (breathing ? beat(b, -0.4, 0.3) : 0), Math.sin(time * 0.9) * 0.08, 0)
-  const flap = Math.sin(time * (v.float > 0 ? 8 : 2.2) + v.phase)
-  const raise = b.on ? beat(b, 0.7, slam ? -0.25 : 0.2) + lift * 0.3 : 0
-  pose(r, 'wingL', 0, 0, -0.2 - flap * (v.float > 0 ? 0.55 : 0.12) - raise)
-  pose(r, 'wingR', 0, 0, 0.2 + flap * (v.float > 0 ? 0.55 : 0.12) + raise)
-  pose(r, 'tail1', 0, Math.sin(time * 1.6) * 0.25, 0)
-  pose(r, 'tail2', 0, Math.sin(time * 1.6 - 0.8) * 0.4, 0)
-  pose(r, 'legL', Math.sin(time * 3) * 0.1, 0, 0)
-  pose(r, 'legR', -Math.sin(time * 3) * 0.1, 0, 0)
-
-  v.rootZ = b.on && !slam && !roar && !breathing ? beat(b, -0.12, 0.34) : 0
-  v.hopY = 0
-  v.leapK = 0
-  if (b.on && kind === 'leap' && a && a.t < a.hitAt) {
-    const k = clamp01((a.t / a.hitAt - 0.45) / 0.55)
-    v.hopY = 1.6 * Math.sin(k * Math.PI) * (1 - 0.25 * k)
-    v.leapK = k * k * (3 - 2 * k)
-  }
-  v.pitch = 0
-  v.roll = v.dazed > 0.01 ? Math.sin(time * 4.2) * 0.08 * v.dazed : dead ? BEAST_LIE.roll * lie : 0
-  v.trail = b.on && !roar && !breathing && b.hit > 0 && b.out < 0.25 ? 1 - b.out * 4 : 0
-  v.trailOff = 0
-  v.trailHeavy = big || u.s.atkHeavy
-  if (b.on && b.hit >= 1 && v.hopFrom < 1 && (slam || big)) squash(v, 0.14)
-  v.hopFrom = b.on ? Math.min(1, b.hit) : 0
-}
 
 // ─── The dragon (#74) ───────────────────────────────────────────────────────
 //
@@ -789,9 +637,6 @@ const ease = (st: DragonState, k: string, to: number, rate: number, dt: number):
   st.ch[k] = v
   return v
 }
-
-/** The four legs: name suffix, front?, and where in the gait cycle (0..1) each lifts. */
-const DRAGON_LEGS = [['BL', false, 0], ['FL', true, 0.25], ['BR', false, 0.5], ['FR', true, 0.75]] as const
 
 const dragon = (v: RigView, u: Unit, time: number, speed: number): void => {
   const r = v.rig
@@ -839,7 +684,7 @@ const dragon = (v: RigView, u: Unit, time: number, speed: number): void => {
   let frontKnee = 0
   let hindHip = 0
   let hindKnee = 0
-  let rootZ = 0
+  let rear = 0
   let shake = 0
 
   // ── Flight (Skyfire): the script holds it in the air ──
@@ -871,11 +716,7 @@ const dragon = (v: RigView, u: Unit, time: number, speed: number): void => {
     tailLift = 0
   }
 
-  // The gait: the body dips on every footfall (four a cycle) and rolls over the planted shoulder.
-  if (!flying) bodyY += -0.035 * amp * (0.5 + 0.5 * Math.cos(cyc * TAU * 4))
-  bodyRoll += 0.045 * amp * Math.sin(cyc * TAU * 2)
-  bodyX += 0.02 * amp * Math.sin(cyc * TAU * 4 + 0.6)
-  // The head held steady against it: the neck takes the sway out.
+  // (Its trunk's own gait and its feet: `dragonBody`.) The head held steady against it: the neck takes the sway out.
   neckY += -0.08 * amp * Math.sin(cyc * TAU * 2)
   headY += 0.06 * amp * Math.sin(cyc * TAU * 2)
   wingBack += 0.3 * amp
@@ -888,11 +729,11 @@ const dragon = (v: RigView, u: Unit, time: number, speed: number): void => {
       neck2X += beat(b, -0.3, 0.32)
       headX += beat(b, 0.38, -0.12)
       jaw = beat(b, 0.75, 0.02) + 0.04
-      bodyX += beat(b, -0.08, 0.12)
-      rootZ = beat(b, -0.14, 0.42)
-      frontHip += beat(b, 0.1, -0.3)
-      hindHip += beat(b, -0.15, 0.3)
-      wingUp += beat(b, 0.15, -0.05)
+      // The haunches load, then drive it forward over a step of all four feet.
+      bodyX += beat(b, -0.1, 0.1)
+      bodyY += beat(b, -0.07, -0.05)
+      bodyZ += beat(b, -0.16, 0.44)
+      wingUp += beat(b, 0.3, -0.12)
       tailLift += beat(b, -0.15, 0.2)
     } else if (breathing) {
       // Rear and draw breath, then thrust the head down at the ground and sweep it across.
@@ -907,16 +748,14 @@ const dragon = (v: RigView, u: Unit, time: number, speed: number): void => {
       jaw = beat(b, 0.12, 0.85) + 0.04
       wingUp += beat(b, 0.45, 0.2)
       wingBack += beat(b, -0.25, 0)
-      frontHip += beat(b, -0.15, -0.05)
+      bodyZ += beat(b, -0.1, 0.1)
       shake += 0.6 * b.hit * (1 - b.out)
     } else if (stomp) {
       // Up onto the hind legs, forelegs folded high, wings flung wide... then the whole weight down.
       bodyX += beat(b, -0.5, 0.14)
       bodyY += beat(b, 0.3, -0.1)
-      frontHip += beat(b, -0.85, -0.22)
-      frontKnee += beat(b, 1.15, 0.05)
-      hindHip += beat(b, 0.35, -0.05)
-      hindKnee += beat(b, -0.3, 0.12)
+      rear = b.coil * (1 - Math.min(1, b.hit))
+      bodyZ += beat(b, -0.12, 0.08)
       neckX += beat(b, -0.35, 0.4)
       neck2X += beat(b, -0.2, 0.2)
       headX += beat(b, -0.25, 0.25)
@@ -936,13 +775,11 @@ const dragon = (v: RigView, u: Unit, time: number, speed: number): void => {
       wingUp += beat(b, -0.2, -0.25)
       tailLift += beat(b, 0.1, 0.2)
       jaw = beat(b, 0.3, 0.45) + 0.04
-      rootZ = beat(b, -0.1, 0.3)
+      bodyZ += beat(b, -0.1, 0.1)
     } else if (roar) {
       // Up on its haunches, wings spread, head thrown back, jaw wide, shaking with it.
       bodyX += beat(b, -0.32, -0.22)
       bodyY += beat(b, 0.16, 0.1)
-      frontHip += beat(b, -0.4, -0.25)
-      frontKnee += beat(b, 0.6, 0.35)
       neckX += beat(b, -0.45, -0.55)
       neck2X += beat(b, -0.25, -0.3)
       headX += beat(b, -0.2, -0.45)
@@ -964,8 +801,9 @@ const dragon = (v: RigView, u: Unit, time: number, speed: number): void => {
   const bx = E('bodyX', bodyX)
   const by = E('bodyY', bodyY)
   const bz = E('bodyZ', bodyZ)
-  pose(r, 'body', bx + sh, 0, E('roll', bodyRoll, 8) + sh * 0.6)
-  nudge(r, 'body', 0, by, bz)
+  const roll = E('roll', bodyRoll, 8) + sh * 0.6
+  if (flying) { pose(r, 'body', bx + sh, 0, roll); nudge(r, 'body', 0, by, bz) }
+  else dragonBody(v, u, { x: 0, y: by, z: bz, pitch: bx + sh, roll, walk: walking || charge ? speed : 0, back: v.fwd < -0.3 * speed ? -1 : 1, rear: E('rear', rear, 22), far: bite || charge ? 0.55 : 0 }, b.on ? a : walking ? 1 : 0, dt)
   // The neck and head lag the body a little: the head arrives last.
   pose(r, 'neck', E('neckX', neckX - bx * 0.4), E('neckY', neckY + st.turn * 0.06, 6), 0)
   pose(r, 'neck2', E('neck2X', neck2X, fast * 0.8), E('neck2Y', neckY * 0.6, 5), 0)
@@ -984,25 +822,17 @@ const dragon = (v: RigView, u: Unit, time: number, speed: number): void => {
     const wave = Math.sin(cyc * TAU * 2 - lag) * (0.12 + 0.06 * k) * amp + Math.sin(time * 1.3 - lag + v.phase) * 0.07 * k * (1 - amp)
     pose(r, 'tail' + k, E('tailX' + k, (tailX + tailLift) * (k === 1 ? 1 : 0.5), 6 - k), E('tailY' + k, wave + swing * k, 7 - k), 0)
   }
-  // Legs: each lifts and swings through on its beat, the knee folding as it lifts, the foot kept flat.
-  for (const [leg, front, at] of DRAGON_LEGS) {
-    let c = (cyc + at) % 1
-    if (c < 0) c += 1
-    const swingK = c < 0.32 ? c / 0.32 : -1
-    const lift = swingK >= 0 ? Math.sin(swingK * Math.PI) : 0
-    const A = flying ? 0 : 0.36 * amp
-    // Swing: from back to front. Stance: the planted foot travels back under the body.
-    const hip = swingK >= 0 ? A * (1 - 2 * (swingK * swingK * (3 - 2 * swingK))) : -A + 2 * A * ((c - 0.32) / 0.68)
-    const knee = lift * 0.95 * amp
-    const h = E('hip' + leg, hip + (front ? frontHip : hindHip), 16)
-    const kn = E('knee' + leg, knee + (front ? frontKnee : hindKnee), 16)
+  // In the air its legs hang as the flight has them.
+  if (flying) for (const leg of ['FL', 'FR', 'BL', 'BR']) {
+    const front = leg[0] === 'F'
+    const h = E('hip' + leg, front ? frontHip : hindHip, 16)
+    const kn = E('knee' + leg, front ? frontKnee : hindKnee, 16)
     pose(r, 'leg' + leg, h, 0, 0)
     pose(r, 'shin' + leg, kn, 0, 0)
-    // The foot stays level with the ground, curling a little as it leaves it.
-    pose(r, 'foot' + leg, -(h + kn) * 0.9 + lift * 0.35 * amp, 0, 0)
+    pose(r, 'foot' + leg, -(h + kn) * 0.9, 0, 0)
   }
 
-  v.rootZ = rootZ
+  v.rootZ = 0
   v.hopY = 0
   v.leapK = 0
   v.pitch = 0
@@ -1050,58 +880,39 @@ export const poseRider = (v: RigView, u: Unit, time: number): void => {
   pose(r, 'foreR', -0.5 - throwing * 0.6, 0, 0)
 }
 
-const spider = (v: RigView, u: Unit, time: number, speed: number): void => {
-  const r = v.rig
-  const amp = u.anim === 'walk' && speed > 0.3 ? 1 : 0.12
-  const b = beatsOf(u, 0.08)
-  for (let k = 0; k < 3; k++) {
-    // Tripod gait: alternate legs move together. The front pair rears with the body.
-    const a = Math.sin(v.phase * (amp === 1 ? 1 : 0) + time * (amp === 1 ? 0 : 2) + (k % 2 ? Math.PI : 0)) * 0.4 * amp
-    const rear = k === 0 ? beat(b, 0.7, -0.35) : 0
-    pose(r, `legL${k}`, 0, a + rear * 0.4, Math.abs(a) * 0.3 - rear)
-    pose(r, `legR${k}`, 0, a - rear * 0.4, -Math.abs(a) * 0.3 + rear)
-  }
-  // Rears up on its back legs, fangs high; then down on the target.
-  const bodyX = Math.sin(time * 3 + v.phase) * 0.04 + beat(b, -0.42, 0.34) + (v.dazed > 0.01 ? 0.25 * v.dazed : 0)
-  const z = beat(b, -0.16, 0.36) + Math.sin(time * 44) * 0.01 * b.hold
-  pose(r, 'body', bodyX, 0, v.dazed > 0.01 ? Math.sin(time * 4.2) * 0.2 * v.dazed : 0)
-  nudge(r, 'body', 0, Math.sin(time * 4 + v.phase) * 0.02 + beat(b, 0.08, -0.04), z)
-  pose(r, 'head', (u.flinch > 0 ? -0.3 * u.flinch : 0) + beat(b, -0.3, 0.3), 0, 0)
-  v.rootZ = beat(b, -0.1, 0.26)
-  v.hopY = 0
-  v.leapK = 0
-  v.pitch = 0
-  v.roll = 0
-  v.trail = b.on && b.hit > 0 && b.out < 0.25 ? 1 - b.out * 4 : 0
-  v.trailOff = 0
-  v.trailHeavy = false
+/** The dragon dies: a last lift of the head, then the chest and the haunches come down, the wings after them, the neck and the head last. */
+const dragonDeath = (v: RigView, u: Unit, dt: number): void => {
+  const r = v.rig, side = u.id % 2 ? 1 : -1
+  let st = dragonStates.get(v)
+  if (!st) { st = { last: 0, turn: 0, ch: {} }; dragonStates.set(v, st) }
+  const k = clamp01(u.deadT / 0.85)
+  dragonFall(v, k, side, dt)
+  const cry = Math.sin(Math.PI * smooth(0, 0.5, k)), neck = smooth(0.35, 0.92, k), lie = smooth(0.45, 1, k)
+  const E = (n: string, to: number, rate = 16): number => ease(st, n, to, rate, dt)
+  pose(r, 'neck', E('neckX', -0.35 * cry + 0.95 * neck), E('neckY', side * 0.22 * neck), 0)
+  pose(r, 'neck2', E('neck2X', -0.2 * cry + 0.5 * neck), E('neck2Y', side * 0.25 * neck), 0)
+  pose(r, 'head', E('headX', -0.25 * cry - 1.05 * neck), E('headY', side * 0.2 * neck), E('headZ', side * 0.2 * neck))
+  pose(r, 'jaw', E('jaw', 0.75 * cry + 0.14 * neck), 0, 0)
+  const wu = E('wingUp', 0.5 * cry - 0.8 * lie, 9), wb = E('wingBack', 0.25 * lie, 6)
+  pose(r, 'wingL', 0, -wb, -wu); pose(r, 'wingR', 0, wb, wu)
+  for (let n = 1; n <= 3; n++) pose(r, 'tail' + n, E('tailX' + n, n === 1 ? -0.34 * lie : 0.16 * lie, 8), E('tailY' + n, side * 0.18 * n * lie, 5), 0)
 }
-
-/** A mule's trot covers this much road a stride (m). */
-const MULE_STRIDE = 1.1
 
 /**
- * A mule (`buildMule`), in a cart's shafts or by itself: `ph` where it is in its trot (diagonal pairs together), `go` how much it
- * trots, `down` how far it has fallen on its side (each 0 to 1), its head's nod and turn (rad). The tail swings, and flicks at flies.
+ * A mule (`buildMule`), in a cart's shafts or by itself: `ph` how far it has come (in its own strides), `go` whether it moves, at a
+ * trot, `down` how far it has fallen on its side (0 to 1), its head's nod and turn (rad). (`quad.ts`.)
  */
-const mulePose = (m: Rig, ph: number, go: number, down: number, nod: number, turnY: number, time: number): void => {
-  const sw = 0.42 * go * (1 - down), s = Math.sin(ph) * sw
-  pose(m, 'legFL', s + down * 1.2, 0, 0)
-  pose(m, 'legBR', s - down * 0.9, 0, 0)
-  pose(m, 'legFR', -s + down * 1.2, 0, 0)
-  pose(m, 'legBL', -s - down * 0.9, 0, 0)
-  pose(m, 'body', Math.sin(ph * 2) * 0.03 * go, 0, down * 1.3)
-  pose(m, 'head', nod + down * 0.7, turnY, 0)
-  const flick = Math.max(0, Math.sin(time * 0.7)) ** 12 * Math.sin(time * 14)
-  pose(m, 'tail', -0.06 * go, 0, (1 - down) * (Math.sin(time * 1.3) * 0.10 + flick * 0.35))
-}
+const mulePose = (m: Rig, ph: number, go: number, down: number, nod: number, turnY: number, time: number, seed = 0): void => quadMule(m, ph, go, 1, down, nod, turnY, time, seed)
 
 /** The mule by itself (the 3D lab's): it stands, trots, falls; the robbed caravan's grazes, and looks up. */
 const muleAlone = (v: RigView, u: Unit, time: number, speed: number): void => {
   const graze = u.variant === 'raidersMule', down = u.anim === 'stun', go = u.anim === 'walk' ? 1 : 0
   v.muleDown = (v.muleDown ?? 0) + ((down ? 1 : 0) - (v.muleDown ?? 0)) * 0.08
   if (graze) grazing(v, v.rig, u.anim === 'cast', time)
-  else mulePose(v.rig, time * speed / Math.max(MULE_STRIDE, speed * 0.4) * TAU, go, v.muleDown, go ? Math.sin(time * 6) * 0.1 : Math.sin(time * 0.9 + v.phase) * 0.05, 0, time)
+  else {
+    const g = speed > 3 ? 1 : 0
+    quadMule(v.rig, time * speed / (muleStride(v.rig, g) * v.scale), go, g, v.muleDown, go ? 0 : Math.sin(time * 0.9 + v.phase) * 0.05, 0, time, v.phase)
+  }
   v.rootZ = v.hopY = v.leapK = v.pitch = v.roll = v.trail = v.trailOff = 0
 }
 
@@ -1120,7 +931,7 @@ const cart = (v: RigView, u: Unit, time: number): void => {
   // (As fast as the wheels roll: 0.42 m of radius.)
   if (v.mule) {
     if (u.kind === 'mule') grazing(v, v.mule, u.anim === 'cast', time)
-    else mulePose(v.mule, turn * 0.42 / MULE_STRIDE * TAU, going ? 1 : 0, 0, going ? Math.sin(time * 6) * 0.12 : Math.sin(time * 0.9 + v.phase) * 0.05, 0, time)
+    else quadMule(v.mule, turn * 0.42 / muleStride(v.mule, 0), going ? 1 : 0, 0, 0, going ? 0 : Math.sin(time * 0.9 + v.phase) * 0.05, 0, time, v.phase)
   }
   pose(r, 'wheelL', turn, 0, 0)
   pose(r, 'wheelR', turn, 0, 0)
@@ -1147,10 +958,10 @@ const wagon = (v: RigView, u: Unit, time: number): void => {
   const down = u.anim === 'stun'
   v.muleDown = (v.muleDown ?? 0) + ((down ? 1 : 0) - (v.muleDown ?? 0)) * 0.08
   const going = u.anim === 'walk'
-  const ph = (run / MULE_STRIDE) * TAU
-  if (v.mule) mulePose(v.mule, ph, going ? 1 : 0, v.muleDown, going ? Math.sin(ph * 2) * 0.1 : Math.sin(time * 0.9 + v.phase) * 0.05, 0, time)
+  const ph = v.mule ? run / muleStride(v.mule, 1) : 0
+  if (v.mule) mulePose(v.mule, ph, going ? 1 : 0, v.muleDown, going ? 0 : Math.sin(time * 0.9 + v.phase) * 0.05, 0, time, v.phase)
   v.rootZ = 0
-  v.hopY = going ? Math.abs(Math.sin(ph)) * 0.012 : 0
+  v.hopY = going ? Math.abs(Math.sin(ph * TAU)) * 0.012 : 0
   v.leapK = 0
   v.pitch = 0
   v.roll = 0
@@ -1188,7 +999,8 @@ const mimic = (v: RigView, u: Unit, time: number): void => {
   const clack = hunting ? Math.max(0, Math.sin(time * 20 + v.phase)) * 0.95 : 0
   const still = !hunting && !a ? 0.50 + Math.max(0, Math.sin(time * 31)) * 0.05 + Math.sin(time * 2.3) * 0.05 : 0
   const open = Math.min(1.9, Math.max(burst, clack + bite * 1.5 + leaping * 1.4 + still) + (u.flinch > 0 ? u.flinch * 0.5 : 0))
-  pose(r, 'lid', -open, 0, 0)
+  // (On its back it holds its mouth shut: the lid lies on the ground behind it.)
+  pose(r, 'lid', -open * (1 - v.down) - 0.12 * Math.abs(Math.sin(time * 9)) * v.down, 0, 0)
   const out = clamp01((open - TONGUE_OUT[0]) / (TONGUE_OUT[1] - TONGUE_OUT[0]))
   pose(r, 'tongue', -out * 0.04 - Math.max(0, Math.sin(time * 11)) * out * 0.10, Math.sin(time * 5.3) * out * 0.10, 0)
   r.bones.tongue?.scale.setScalar(Math.max(0.001, out * out * (3 - 2 * out)))
@@ -1236,10 +1048,7 @@ const turret = (v: RigView, u: Unit, time: number): void => {
 
 // ─── The frame ───────────────────────────────────────────────────────────────
 
-/**
- * Pose a rig for this frame. `x`, `z` are the interpolated position; `dt` is
- * the frame's EFFECT time (slowed, never stopped, by a hit-stop).
- */
+/** The pickaxe into both hands, the weapon away, and back. */
 const holdPick = (v: RigView, on: boolean): void => {
   const w = v.rig.bones.weapon
   const o = v.rig.bones.offhand
@@ -1261,6 +1070,16 @@ const holdPick = (v: RigView, on: boolean): void => {
   }
 }
 
+/** Half a mimic's depth, from its middle to its hind edge (rig units). */
+const MIMIC_HALF = 0.315
+
+/** Those that fall and die with their own joints: no tilting of the whole body. */
+const JOINTED: ReadonlySet<string> = new Set(['beast', 'spider', 'wyvern', 'humanoid', 'naga', 'dragon'])
+
+/**
+ * Pose a rig for this frame. `x`, `z` are the interpolated position; `dt` is
+ * the frame's EFFECT time (slowed, never stopped, by a hit-stop).
+ */
 export const animate = (v: RigView, u: Unit, x: number, z: number, time: number, dt: number): void => {
   const rig = v.rig
   const root = rig.root
@@ -1293,7 +1112,6 @@ export const animate = (v: RigView, u: Unit, x: number, z: number, time: number,
   // bones folded to nothing) and the pick is in both hands while he mines.
   const mining = u.action?.id === 'mine'
   if (mining !== !!v.pick) holdPick(v, mining)
-  if (u.anim === 'spawn' && u.animT < dt * 2) squash(v, 0.35)
   if (v.squashT >= 0) {
     v.squashT += dt
     if (v.squashT > 0.6) v.squashT = -1
@@ -1319,17 +1137,21 @@ export const animate = (v: RigView, u: Unit, x: number, z: number, time: number,
   v.yawRate = dt > 1e-4 ? clamp(dy / dt, -12, 12) : 0
   v.fwd = u.vx * Math.sin(v.yaw) + u.vz * Math.cos(v.yaw)
 
+  // (Its anim state may be taken over at once by a fight: it still stands up first.)
+  v.crouch = u.anim === 'spawn' ? 1 - smooth(0.12, 0.6, u.animT) : Math.max(0, v.crouch - dt * 3)
   if (!held && u.alive) {
     switch (v.family) {
       case 'beast':
+        quad(v, u, time, speed, dt)
+        break
       case 'wyvern':
-        beast(v, u, time, speed)
+        flyer(v, u, time, speed, dt)
         break
       case 'dragon':
         dragon(v, u, time, speed)
         break
       case 'spider':
-        spider(v, u, time, speed)
+        spider(v, u, time, speed, dt)
         break
       case 'turret':
         turret(v, u, time)
@@ -1358,9 +1180,17 @@ export const animate = (v: RigView, u: Unit, x: number, z: number, time: number,
     if (v.rider) v.rider.root.visible = false
     v.hopY = 0
     v.leapK = 0
-    if (v.family === 'humanoid' || v.family === 'naga') limp(v, u)
-    if (v.man) limp(v.man, u)
+    if (v.family === 'humanoid' || v.family === 'naga') limp(v, u, dt)
+    if (v.man) sag(v.man, u)
     if (v.family === 'mimic') mimicDeath(v, u)
+    if (v.family === 'beast') quadDeath(v, u, dt)
+    if (v.family === 'spider') spiderDeath(v, u, dt)
+    if (v.family === 'wyvern') flyerDeath(v, u, dt)
+    if (v.family === 'dragon') dragonDeath(v, u, dt)
+    if (v.family === 'beast' || v.family === 'dragon') {
+      v.rootY = Math.max(0, -lowest(v.rig, 0, TRUNK) - 0.05)
+      limbsUp(v.rig, smooth(0.15, 0.6, u.deadT), v.rootY)
+    }
   } else {
     v.trail = v.trailOff = 0
   }
@@ -1368,7 +1198,9 @@ export const animate = (v: RigView, u: Unit, x: number, z: number, time: number,
   // ── Placement ──
   let px = x
   let pz = z
-  let y = v.float > 0 ? v.float + Math.sin(time * 2.4 + v.phase) * 0.07 : 0
+  let y = v.float > 0 ? v.float + (v.family === 'wyvern' ? 0 : Math.sin(time * 2.4 + v.phase) * 0.07) : 0
+  // Whatever hovers comes down when it falls.
+  if (y > 0 && v.fallK > 0) y *= 1 - smooth(0.25, 0.85, v.fallK) * (1 - v.riseK)
   if (up) y += Math.sin(clamp01(1 - up.t / up.dur) * Math.PI) * 1.3
   y += (v.hopY + v.rootY) * v.scale
   // A boss in the air (#74): its script's height, in metres.
@@ -1376,9 +1208,11 @@ export const animate = (v: RigView, u: Unit, x: number, z: number, time: number,
   if (u.stunt) y += u.stunt.lift
   // A leap is drawn travelling: the sim moves the body at the landing.
   const a = u.action
-  if (v.leapK > 0 && a && (a.id === 'leap' || a.id === 'jump') && !a.done) {
-    px += (a.x - u.x) * v.leapK
-    pz += (a.z - u.z) * v.leapK
+  if (v.leapK > 0 && a && (a.id === 'leap' || a.id === 'jump' || a.id === 'lunge') && !a.done) {
+    // (A broodling's jump ends at its prey's side, not in it.)
+    const far = Math.hypot(a.x - u.x, a.z - u.z), k = a.id === 'lunge' ? v.leapK * Math.max(0, 1 - 0.8 / Math.max(0.8, far)) : v.leapK
+    px += (a.x - u.x) * k
+    pz += (a.z - u.z) * k
   }
   const sy0 = Math.sin(v.yaw)
   const cy0 = Math.cos(v.yaw)
@@ -1389,8 +1223,17 @@ export const animate = (v: RigView, u: Unit, x: number, z: number, time: number,
   // A mine cart's lean rolls the rider with it.
   if (u.stunt?.lean) roll += u.stunt.lean
   if (u.stunt?.pitch) tilt += u.stunt.pitch
-  if (v.air > 0.01) tilt -= 0.5 * v.air
-  if (v.down > 0.001) {
+  // Those that fall with their own joints (`quad.ts`): no tilting of the whole body.
+  const jointed = JOINTED.has(v.family)
+  if (v.air > 0.01 && (!jointed || v.family === 'humanoid' || v.family === 'naga')) tilt -= 0.5 * v.air
+  if (v.down > 0.001 && v.family === 'mimic') {
+    // Over its hind edge onto its back (that edge stays on the ground), and up onto its feet again.
+    const back = 1.53 * inOut(clamp01(v.down)), half = MIMIC_HALF * v.scale
+    tilt -= back
+    y += half * Math.sin(back)
+    px -= sy0 * half * (1 - Math.cos(back))
+    pz -= cy0 * half * (1 - Math.cos(back))
+  } else if (v.down > 0.001 && !jointed) {
     // Thrown onto its back, a small bounce, and up again.
     tilt = lerp(tilt, -1.38, easeOut(v.down))
     y += Math.sin(clamp01(v.down) * Math.PI) * 0.12 * (flat ? 1 : 0)
@@ -1418,7 +1261,8 @@ export const animate = (v: RigView, u: Unit, x: number, z: number, time: number,
 
   // (The mimic does not grow out of nothing: it stood there all along.)
   if (u.anim === 'spawn' && v.family !== 'mimic') {
-    const e = elasticOut(clamp01(u.animT / 0.5))
+    // Out of the burst it comes in, at its own size before it is up: no bounce, a body is no balloon.
+    const e = 0.2 + 0.8 * easeOut(clamp01(u.animT / 0.2))
     sy *= e
     sxz *= e
   }
@@ -1426,8 +1270,10 @@ export const animate = (v: RigView, u: Unit, x: number, z: number, time: number,
     // Thrown back by the blow that did it, a bounce, then into the ground.
     const fall = easeOut(clamp01(u.deadT / 0.34))
     const back = Math.cos(v.hitYaw - v.yaw) <= 0.2 ? -1 : 1
-    tilt = back * 1.5 * fall + Math.sin(clamp01((u.deadT - 0.34) / 0.25) * Math.PI) * 0.1 * back
-    y += Math.sin(clamp01(u.deadT / 0.34) * Math.PI) * 0.32
+    if (!jointed && v.family !== 'mimic') {
+      tilt = back * 1.5 * fall + Math.sin(clamp01((u.deadT - 0.34) / 0.25) * Math.PI) * 0.1 * back
+      y += Math.sin(clamp01(u.deadT / 0.34) * Math.PI) * 0.32
+    }
     const slide = easeOut(clamp01(u.deadT / 0.5)) * 0.5
     px += Math.sin(v.hitYaw) * slide * (v.hitYaw === 0 ? 0 : 1)
     pz += Math.cos(v.hitYaw) * slide * (v.hitYaw === 0 ? 0 : 1)
@@ -1517,34 +1363,55 @@ const drape = (v: RigView, u: Unit, x: number, z: number, time: number, dt: numb
   stepCape(w.rig, air)
 }
 
-/** A body with nobody in it: arms out, head back, the weapon let go. */
-const limp = (v: RigView, u: Unit): void => {
-  const k = easeOut(clamp01(u.deadT / 0.3))
+/** A blow from the front puts it on its back, one from behind on its face. */
+const fallsBack = (v: RigView): boolean => v.hitYaw === 0 || Math.cos(v.hitYaw - v.yaw) <= 0.2
+
+/**
+ * A naga's tail: a wave that runs from the hips to its end, flat along the ground, wide and quick when it goes somewhere. For a blow it
+ * draws its coils together (`wind`) and drives out of them (`drive`). `tipped`: how far the hips lean, which the tail does not
+ * follow; `limp`: 1 when it lies dead.
+ */
+const slither = (v: RigView, tipped: number, wind: number, drive: number, limp: number): void => {
+  const r = v.rig, c = v.coil
+  const wide = lerp(0.3, 0.62, v.walkK) * (1 - 0.6 * drive) * (1 - limp) + 0.5 * wind
+  const lag = 1.15
+  pose(r, 'tail1', -tipped, Math.sin(c) * wide * 0.8 + 0.25 * wind + 0.3 * limp, 0)
+  pose(r, 'tail2', 0.06 * wind, Math.sin(c - lag) * wide * 1.35 + 0.55 * wind - 0.7 * limp, 0)
+  pose(r, 'tail3', -0.12 * wind, Math.sin(c - lag * 2) * wide * 1.6 + 0.6 * wind + 0.9 * limp, 0)
+}
+
+/** A body with nobody in it: it falls as the blow sent it (`tumble.ts`) and lies still. */
+const limp = (v: RigView, u: Unit, dt: number): void => {
   O.set(v.pose)
-  O[aLz] = lerp(O[aLz]!, 1.1, k)
-  O[aRz] = lerp(O[aRz]!, 1.0, k)
-  O[aLx] = lerp(O[aLx]!, -0.4, k)
-  O[aRx] = lerp(O[aRx]!, -0.5, k)
-  O[eL] = lerp(O[eL]!, 0.4, k)
-  O[eR] = lerp(O[eR]!, 0.3, k)
-  O[wRx] = lerp(O[wRx]!, 1.2, k)
-  O[headRx] = lerp(O[headRx]!, -0.4, k)
-  O[torRx] = lerp(O[torRx]!, -0.15, k)
-  O[lLz] = lerp(O[lLz]!, 0.25, k)
-  O[lRz] = lerp(O[lRz]!, 0.2, k)
-  O[kL] = lerp(O[kL]!, 0.5, k)
-  O[lid] = 1
-  O[mouth] = 0.5
-  O[brow] = 0.6
-  O[rootZ] = 0
-  O[pitch] = 0
-  O[spin] = 0
+  if (u.deadT <= dt * 1.5 || v.fallK <= 0) {
+    if (v.fallK <= 0) { v.fallBack = fallsBack(v) && !(v.hitYaw !== 0 && u.id % 4 === 0); v.fallSide = u.id % 2 ? 1 : -1 }
+    // (Killed while he lay there: he stays down.)
+    v.fallFrom = v.riseK > 0.4 ? 0 : v.fallK
+    v.riseK = 0
+  }
+  // A naga has its own tail behind it: it goes forward, over nothing.
+  if (v.family === 'naga') v.fallBack = false
+  v.fallK = Math.max(0.001, v.fallFrom + (1 - v.fallFrom) * clamp01(u.deadT / fallSeconds(v.scale)))
+  const lies = tumble(v, O, v.fallK, 0, v.fallBack, v.fallSide)
+  const shut = smooth(0.25, 0.5, u.deadT)
+  O[lid] = Math.max(O[lid]!, shut)
   apply(v, v.rig, O)
-  v.rootZ = 0
-  v.rootY = 0
-  v.pitch = 0
-  v.roll = 0
-  v.spin = 0
+  const rise = settleDown(v, lies)
+  if (v.family === 'naga') slither(v, O[hipRx]!, 0, 0, smooth(0.1, 0.5, u.deadT))
+  // What trails him lies down with him.
+  for (const [b, x] of [['cape', 0.05], ['cape2', 0]] as const) pose(v.rig, b, lerp(0.15, x, shut), 0, 0)
+  v.rootZ = v.rootY = v.pitch = v.roll = v.spin = 0
+  v.rootY = rise
+}
+
+/** A centaur's man goes down with his horse: he sags out of the waist, his arms and his bow falling to the side he falls to. */
+const sag = (v: RigView, u: Unit): void => {
+  const k = smooth(0.05, 0.5, u.deadT)
+  O.set(v.pose)
+  for (const [c, to] of [[torRx, 0.35], [torRy, 0], [hipRy, 0], [headRx, 0.35], [headRy, 0], [aLx, -0.5], [aRx, -0.45], [aLz, 0.12], [aRz, 0.12], [aLy, 0], [aRy, 0], [eL, 0.5], [eR, 0.45], [rootZ, 0], [pitch, 0], [spin, 0]] as const) O[c] = lerp(O[c]!, to, k)
+  O[lid] = Math.max(O[lid]!, k); O[mouth] = 0.4
+  apply(v, v.rig, O)
+  v.rootZ = v.rootY = v.pitch = v.roll = v.spin = 0
 }
 
 // ─── A bow's draw, its string and its arrow (#261) ───────────────────────────

@@ -8,6 +8,9 @@ import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js'
 import { rigToon, rigGlow, outlineMat, OUTLINE_WIDTH, type CelMaterial } from './cel'
 import type { MeshBasicMaterial } from 'three'
 import type { Cape } from './cloth/capeSim'
+import { jointQuad, type QuadRig } from './rigs/quadRig'
+import { jointSpider, type SpiderRig } from './rigs/spiderRig'
+import { jointFlyer, type FlyerRig } from './rigs/flyerRig'
 
 /**
  * ─── Rounded low-poly kit ────────────────────────────────────────────────────
@@ -469,6 +472,12 @@ export interface Rig {
   tris: number
   /** A sculpted cape hanging as cloth (#302, `cloth/capeSim.ts`); the drawn cast's swings on its two bones. */
   cape?: Cape
+  /** A four-legged animal's joints (#306, `rigs/quadRig.ts`). */
+  quad?: QuadRig
+  /** A spider's (`rigs/spiderRig.ts`). */
+  spider?: SpiderRig
+  /** A flier's (`rigs/flyerRig.ts`). */
+  flyer?: FlyerRig
 }
 
 export class RigBuilder {
@@ -556,6 +565,15 @@ export class RigBuilder {
       mats = material
     }
 
+    // The ink hull has its own surface where a part is left out of it, or glows.
+    const og = outlineGeos.length === this.parts.length && glowGeos.length === 0 && !this.parts.some(p => p.hull)
+      ? geometry
+      : outlineGeos.length ? merge(outlineGeos) : null
+    const skins = og && og !== geometry ? [geometry, og] : [geometry]
+    const quad = jointQuad(this.bones, skins)
+    const spider = quad ? undefined : jointSpider(this.bones, skins)
+    const flyer = quad || spider ? undefined : jointFlyer(this.bones, skins)
+    root.updateMatrixWorld(true)
     const skeleton = new Skeleton(this.bones)
     const mesh = new SkinnedMesh(geometry, mats)
     mesh.add(root)
@@ -564,10 +582,7 @@ export class RigBuilder {
 
     let outline: SkinnedMesh | null = null
     const thickness = opts.outline ?? OUTLINE_WIDTH
-    if (thickness > 0 && outlineGeos.length > 0) {
-      const og = outlineGeos.length === this.parts.length && glowGeos.length === 0 && !this.parts.some(p => p.hull)
-        ? geometry
-        : merge(outlineGeos)
+    if (thickness > 0 && og) {
       outline = new SkinnedMesh(og, outlineMat(thickness))
       outline.bind(skeleton, mesh.bindMatrix)
       outline.frustumCulled = false
@@ -590,7 +605,7 @@ export class RigBuilder {
       rest[b.name] = { p: b.position.clone(), q: b.quaternion.clone() }
     }
     const tris = (geometry.index ? geometry.index.count : geometry.attributes.position!.count) / 3
-    return { root: group, mesh, outline, bones, rest, material, glowMaterial, height: opts.height ?? 1.5, tris }
+    return { root: group, mesh, outline, bones, rest, material, glowMaterial, height: opts.height ?? 1.5, tris, ...(quad ? { quad } : {}), ...(spider ? { spider } : {}), ...(flyer ? { flyer } : {}) }
   }
 }
 
@@ -616,7 +631,7 @@ export const cloneRig = (t: Rig): Rig => {
   const material = rigToon()
   if (Array.isArray(m.material)) m.material = [material, t.glowMaterial]
   else if (m.material === t.material) m.material = material
-  return { root, mesh: m, outline, bones, rest: t.rest, material, glowMaterial: t.glowMaterial, height: t.height, tris: t.tris }
+  return { root, mesh: m, outline, bones, rest: t.rest, material, glowMaterial: t.glowMaterial, height: t.height, tris: t.tris, ...(t.quad ? { quad: t.quad } : {}), ...(t.spider ? { spider: t.spider } : {}), ...(t.flyer ? { flyer: t.flyer } : {}) }
 }
 
 // ─── Pose helpers ────────────────────────────────────────────────────────────

@@ -147,9 +147,9 @@ export const labAnims = (c: LabChar, v: RigView): LabAnim[] => {
   return out
 }
 
-const status = (u: Unit, id: StatusId, t: number): void => {
+const status = (u: Unit, id: StatusId, t: number, dur: number): void => {
   u.statuses.length = 0
-  u.statuses.push({ id, t, dur: t, v: 1 } as Unit['statuses'][number])
+  u.statuses.push({ id, t, dur, v: 1 } as Unit['statuses'][number])
 }
 
 /**
@@ -218,9 +218,9 @@ export const driveAnim = (c: LabChar, v: RigView, u: Unit, anim: LabAnim, t: num
     case 'react':
       switch (arg) {
         case 'hit': if (t < 1 / 60) u.flinch = 1; u.anim = t < 0.3 ? 'hit' : 'idle'; break
-        case 'stun': if (t < 1.8) { u.anim = 'stun'; status(u, 'stun', 1.8 - t) } else u.statuses.length = 0; break
-        case 'knockdown': if (t < 1.4) status(u, 'knockdown', 1.4 - t); else u.statuses.length = 0; break
-        case 'knockup': if (t < 0.8) status(u, 'knockup', 0.8 - t); else u.statuses.length = 0; break
+        case 'stun': if (t < 1.8) { u.anim = 'stun'; status(u, 'stun', 1.8 - t, 1.8) } else u.statuses.length = 0; break
+        case 'knockdown': if (t < 1.4) status(u, 'knockdown', 1.4 - t, 1.4); else u.statuses.length = 0; break
+        case 'knockup': if (t < 0.8) status(u, 'knockup', 0.8 - t, 0.8); else u.statuses.length = 0; break
         case 'death': u.alive = false; u.anim = 'dead'; u.deadT = t; break
         case 'spawn': u.anim = t < 0.6 ? 'spawn' : 'idle'; u.animT = t; break
       }
