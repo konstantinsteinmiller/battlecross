@@ -109,6 +109,27 @@ const REACTS: Array<[string, string, number]> = [
   ['death', 'Death', 3], ['spawn', 'Spawn', 1.6]
 ]
 
+/**
+ * What a scripted boss does beside its def's abilities (`sim/bosses/`): the move's name, its wind-up, its recovery, and its `animStyle`.
+ * `tests/ui/bossWindup.test.ts` holds it to the scripts: a move missing here fails.
+ */
+export const SCRIPT_MOVES: Readonly<Record<string, ReadonlyArray<readonly [id: string, windup: number, recover: number, style: number, name: string]>>> = {
+  tusker: [['enrage', 0.9, 0.4, 1, 'War horn'], ['charge', 1.2, 0, 3, 'Gore charge']],
+  kingAfoot: [['charge', 0.8, 0, 3, 'Dash']],
+  boreMole: [['volley', 0.9, 0.6, 1, 'Drills'], ['slam', 1, 0.7, 1, 'Cage']],
+  brood: [['enrage', 1.3, 0.6, 1, 'Bounce'], ['lob', 0.85, 0.5, 1, 'Spit'], ['leap', 0.7, 0.4, 1, 'Jump']],
+  centaur: [['spears', 0.9, 0.5, 1, 'Spears'], ['charge', 1, 0, 3, 'Trample'], ['enrage', 0.8, 0.4, 1, 'Rally']],
+  chimera: [['cone', 0.8, 0.5, 1, 'Breath'], ['charge', 0.8, 0, 3, 'Pounce'], ['lob', 0.8, 0.4, 1, 'Venom']],
+  cyclops: [['beam', 1.2, 1.2, 1, 'Eye beam'], ['lob', 1, 0.4, 1, 'Boulder'], ['charge', 1.1, 0, 3, 'Stomp'], ['enrage', 1, 0.5, 1, 'Rage']],
+  elderDragon: [['slam', 0.8, 0.4, 2, 'Tail'], ['enrage', 1, 0.5, 1, 'Gust'], ['cone', 1.3, 1.6, 1, 'Breath']],
+  hellgate: [['cone', 1.05, 0.7, 1, 'Sword wave'], ['lob', 0.6, 0.6, 1, 'Pillars'], ['enrage', 1.2, 0.5, 1, 'Ring of fire'], ['slam', 2.1, 0.45, 2, 'Dive']],
+  hydra: [['slam', 0.9, 0.4, 1, 'Head slam'], ['lob', 1, 0.3, 1, 'Spit']],
+  shatterlake: [['slam', 0.9, 0.6, 1, 'Hammerfall'], ['charge', 1.1, 0, 3, 'Shoulder charge'], ['leap', 1.15, 0.5, 1, 'Hammer leap'], ['enrage', 1.1, 0.5, 1, 'Breaks the ice']],
+  skyfire: [['cone', 1.3, 2, 1, 'Sweeping breath']],
+  sphinx: [['cone', 0.8, 0.5, 1, 'Claws'], ['lob', 0.6, 0.6, 1, 'Sand']],
+  mimic: [['jump', 0.7, 0.6, 1, 'Jump']]
+}
+
 /** The action's timing: when it lands and when it ends (seconds). */
 interface Timing { hitAt: number; end: number }
 
@@ -138,6 +159,7 @@ export const labAnims = (c: LabChar, v: RigView): LabAnim[] => {
       out.push({ id: `ability:${i}`, name: `${words(a.kind)} (ability)`, kind: 'cast', period: a.windup + a.recover + 0.8 })
     })
   }
+  if (e?.script) SCRIPT_MOVES[e.script]?.forEach(([, wind, rec, , name], i) => out.push({ id: `move:${i}`, name: `${name} (boss move)`, kind: 'cast', period: wind + rec + 0.8 }))
   if (humanoid && c.kind !== 'enemy' && c.kind !== 'minion') {
     // Every cast clip (a clip set builds them as they are first asked for, so its own list is only the ones played so far).
     for (const name of Object.keys(CAST_ACTION).sort() as CastName[]) out.push({ id: `cast:${name}`, name: words(name), kind: 'cast', period: CAST.end + 0.8 })
@@ -207,6 +229,16 @@ export const driveAnim = (c: LabChar, v: RigView, u: Unit, anim: LabAnim, t: num
       if (t > tm.end) { rounds.delete(v); break }
       u.anim = 'cast'
       u.action = roundAction(v, def.kind, t, tm, Number(arg))
+      break
+    }
+    case 'move': {
+      const m = SCRIPT_MOVES[ENEMY_BY_ID[c.ref]?.script ?? '']?.[Number(arg)]
+      if (!m) break
+      const tm = { hitAt: m[1], end: m[1] + m[2] }
+      if (t > tm.end) { rounds.delete(v); break }
+      u.anim = 'cast'
+      u.animStyle = m[3]
+      u.action = roundAction(v, m[0], t, tm)
       break
     }
     case 'cast': {

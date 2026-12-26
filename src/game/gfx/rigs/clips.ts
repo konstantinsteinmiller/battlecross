@@ -41,7 +41,7 @@ export type Style =
 export type CastName =
   | 'slam' | 'dash' | 'throw' | 'throwDown' | 'channel' | 'summon' | 'shout' | 'ward' | 'buff' | 'whirl' | 'beam'
   | 'raise' | 'burst' | 'point' | 'plant' | 'drain' | 'call' | 'bash' | 'strike' | 'cleave' | 'breath' | 'charge'
-  | 'line' | 'leap' | 'open' | 'roll' | 'mine' | 'hail'
+  | 'line' | 'leap' | 'open' | 'roll' | 'mine' | 'hail' | 'rouse' | 'heave'
 
 export interface ClipSet {
   stance: Pose
@@ -498,6 +498,20 @@ const CASTS: Record<CastName, (st: Pose) => Clip> = {
     hit: { torRx: -0.3, pitch: -0.08, headRx: -0.42, torRy: 0, aRx: 0.5, aRz: 0.95, eR: 0.9, aLx: 0.5, aLy: 0, aLz: 0.95, eL: 0.9, lLz: 0.18, lRz: 0.18, kL: 0.2, kR: 0.2, mouth: 1, brow: -1, hipY: 0.02 },
     over: { torRx: -0.36, pitch: -0.1, headRx: -0.46, torRy: 0, aRx: 0.55, aRz: 1.05, eR: 0.8, aLx: 0.55, aLy: 0, aLz: 1.05, eL: 0.8, lLz: 0.18, lRz: 0.18, kL: 0.2, kR: 0.2, mouth: 1, brow: -1 }
   }, { tense: 0.4, tail: 0.5 }),
+
+  // A boss works itself up (#283): right down over its fists, shaking; then flung open to its full height.
+  rouse: st => held(st, {
+    antic: { ...SQUAT, torRx: 0.42, pitch: 0.12, headRx: 0.4, torRy: 0, aRx: 0.3, aRz: 0.2, eR: 1.7, aLx: 0.3, aLy: 0, aLz: 0.2, eL: 1.7, brow: -1, lid: 0.5 },
+    hit: { torRx: -0.36, pitch: -0.1, headRx: -0.46, torRy: 0, aRx: 0.5, aRz: 1.15, eR: 0.7, aLx: 0.5, aLy: 0, aLz: 1.15, eL: 0.7, lLz: 0.2, lRz: 0.2, kL: 0.2, kR: 0.2, mouth: 1, brow: -1, hipY: 0.03 },
+    over: { torRx: -0.4, pitch: -0.12, headRx: -0.5, torRy: 0, aRx: 0.55, aRz: 1.25, eR: 0.6, aLx: 0.55, aLy: 0, aLz: 1.25, eL: 0.6, lLz: 0.2, lRz: 0.2, kL: 0.2, kR: 0.2, mouth: 1, brow: -1 }
+  }, { tense: 1, tail: 0.5 }),
+
+  // Something heavy (#283): up over the head in both hands, the back bent under it, then thrown with all of it.
+  heave: st => swing(st, {
+    antic: { ...HALF_SQUAT, ...GRIM, torRx: -0.32, pitch: -0.12, headRx: -0.1, torRy: 0, ...R0, aRz: 2.5, eR: 0.45, wRx: 2.6, wRy: 0, ...L0, aLz: 2.5, eL: 0.45, rootZ: -0.08 },
+    hit: { ...STEP_OVER, ...SHOUT, torRx: 0.42, pitch: 0.24, headRx: -0.3, torRy: 0, aRx: -1.35, aRy: 0, aRz: 0.2, eR: 0.1, wRx: 2.0, wRy: 0, aLx: -1.35, aLy: 0, aLz: 0.2, eL: 0.1 },
+    over: { ...STEP_OVER, brow: -1, mouth: 0.6, torRx: 0.5, pitch: 0.28, headRx: -0.25, torRy: 0, aRx: -0.8, aRy: 0, aRz: 0.25, eR: 0.25, wRx: 2.3, wRy: 0, aLx: -0.8, aLy: 0, aLz: 0.25, eL: 0.25 }
+  }, { heavy: true, tense: 0.9, tail: 0.5, trail: null }),
 
   // A cheer with a shield (the celebration's goblins, owner): the shield arm thrust up and OUT (the V every raised arm on this body
   // is: a goblin's fist only reaches his ear, and straight up it lies along his head with the shield in it), the shield on that

@@ -547,7 +547,8 @@ export const quad = (v: RigView, u: Unit, time: number, speed: number, dt0: numb
   let airborne = false
   if (acting && a) {
     if (kind === 'leap' || kind === 'jump') { leap(q, u, b); airborne = true }
-    else if (SPRUNG.has(kind)) rear(q, b)
+    // (The Sphinx's sand: up on her haunches, the wings spread, and down.)
+    else if (SPRUNG.has(kind) || (kind === 'lob' && u.kind === 'sphinx')) rear(q, b)
     else if (CALLS.has(kind)) roar(q, b, time)
     else if (kind === 'cone' || kind === 'breathe') blow(q, b, time)
     else if (kind === 'lash') lash(q, b)

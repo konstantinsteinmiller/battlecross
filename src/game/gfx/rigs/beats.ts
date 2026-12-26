@@ -1,4 +1,5 @@
 import type { Unit } from '../../sim/types'
+import { DEEPER, menace } from './windup'
 import { easeOut, inOut, snap } from './pose'
 
 /** A creature's attack in numbers, shared by every creature's animator. */
@@ -12,8 +13,9 @@ export const smooth = (lo: number, hi: number, v: number): number => {
   return k * k * (3 - 2 * k)
 }
 
-export interface Beats { on: boolean; coil: number; hit: number; out: number; hold: number }
-const beats: Beats = { on: false, coil: 0, hit: 0, out: 0, hold: 0 }
+/** (`deep`: how much deeper a boss's wind-up goes, 1 for everyone else.) */
+export interface Beats { on: boolean; coil: number; hit: number; out: number; hold: number; deep: number }
+const beats: Beats = { on: false, coil: 0, hit: 0, out: 0, hold: 0, deep: 1 }
 
 /**
  * A creature's attack as three numbers: `coil` 0..1 is the anticipation (drawn
@@ -25,6 +27,7 @@ export const beatsOf = (u: Unit, strike = 0.1): Beats => {
   const b = beats
   if (!a) { b.on = false; b.coil = b.hit = b.out = b.hold = 0; return b }
   b.on = true
+  b.deep = 1 + DEEPER * menace(u)
   const hitAt = Math.max(0.02, a.hitAt)
   const S = 1 - Math.min(0.45, strike / hitAt)
   if (a.t < a.hitAt) {
@@ -43,4 +46,4 @@ export const beatsOf = (u: Unit, strike = 0.1): Beats => {
   return b
 }
 /** Rest → coiled → struck → rest, for one channel. */
-export const beat = (b: Beats, coiled: number, struck: number): number => (coiled * b.coil * (1 - Math.min(1, b.hit)) + struck * b.hit) * (1 - b.out)
+export const beat = (b: Beats, coiled: number, struck: number): number => (coiled * b.deep * b.coil * (1 - Math.min(1, b.hit)) + struck * b.hit) * (1 - b.out)

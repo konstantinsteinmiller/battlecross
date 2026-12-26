@@ -28,7 +28,7 @@ import type { SimEvent, Telegraph, Unit } from '@/game/sim/types'
 const STYLES: Style[] = ['sword', 'dagger', 'great', 'heavy', 'staff', 'wand', 'caster', 'gun', 'cannon', 'bow', 'sling', 'scythe', 'flask', 'unarmed']
 const CASTS: CastName[] = [
   'slam', 'dash', 'throw', 'throwDown', 'channel', 'summon', 'shout', 'ward', 'buff', 'whirl', 'beam', 'raise', 'burst', 'point',
-  'plant', 'drain', 'call', 'bash', 'strike', 'cleave', 'breath', 'charge', 'line', 'leap', 'open'
+  'plant', 'drain', 'call', 'bash', 'strike', 'cleave', 'breath', 'charge', 'line', 'leap', 'open', 'rouse', 'heave'
 ]
 const TAU = Math.PI * 2
 

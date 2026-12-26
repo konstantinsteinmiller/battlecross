@@ -14,6 +14,7 @@ import { BOW_BRACE, BOW_TIP, LID_FLAT, LID_OPEN, STAFF_FOOT, WEAPON_REACH } from
 import { I, N, inOut, lerpPose, sample, snap, type Clip, type Pose } from './pose'
 import { footwork, standOn } from './footwork'
 import { gait, pace, stepStaff, strideTurn, type Load } from './gait'
+import { DEEPER, bossCast, menace, windOf } from './windup'
 import { TAU, beat, beatsOf, clamp, clamp01, lerp, smooth } from './beats'
 import { dragonBody, dragonFall, muleStride, quad, quadDeath, quadMule } from './quad'
 import { spider, spiderDeath } from './spider'
@@ -167,7 +168,7 @@ const clipOf = (v: RigView, u: Unit, a: Action): Clip => {
   // A capstone (afterplay §2.3) is cast like the signature skill it raises.
   let name: CastName | undefined = SKILL_CAST[a.id] ?? SKILL_CAST[SKILL_BY_ID[a.id]?.capstone ?? '']
   if (!name) {
-    name = ABILITY_CAST[a.id]
+    name = bossCast(u, a.id) ?? ABILITY_CAST[a.id]
     // A cone of fire or frost is breathed, not swung; so is anything a caster cones.
     if (a.id === 'cone') {
       const def = ENEMY_BY_ID[u.kind]?.abilities[a.ability]
@@ -232,6 +233,15 @@ const walkPose = (v: RigView, out: Pose): void => {
   gait(v, v.phase, pace(v, v.gaitV), Math.min(1, v.stride), st, load, v.push, out)
 }
 
+/** The trunk and the legs: what a boss goes deeper into its wind-up with. (Not the arms: they carry a weapon past his own body.) */
+const DEEP = [hipX, hipZ, hipRx, hipRy, torRx, torRy, pitch, rootZ, lLx, lLz, kL, lRx, lRz, kR] as const
+const deepen = (u: Unit, s: number, S: number, st: Pose): void => {
+  const m = menace(u)
+  if (!m || s >= 1) return
+  const k = 1 + DEEPER * m * (1 - smooth(S, 1, s))
+  for (const c of DEEP) T[c] = st[c]! + (T[c]! - st[c]!) * k
+}
+
 const humanoid = (v: RigView, u: Unit, time: number, dt: number, speed: number): void => {
   const r = v.rig
   const set = v.set
@@ -250,6 +260,7 @@ const humanoid = (v: RigView, u: Unit, time: number, dt: number, speed: number):
   const onRun = !!clip && s >= 0 && u.walkAtk && moving && clip === v.clip && v.clipSrc?.id === 'attack'
   if (clip && s >= 0) {
     sample(clip, s, v.clipS, T)
+    deepen(u, s, v.clipS, set.stance)
     // Standing, the whole body goes into the blow: the back leg loads, a foot steps in and lands with it, the knee takes it.
     v.stepK += ((onRun || speed > 1 ? 0 : 1) - v.stepK) * (s < 0.02 ? 1 : Math.min(1, dt * 14))
     if (v.stepK > 0.01 && footwork(clip, s, v.clipS, set.stance, v, T, W)) lerpPose(T, W, v.stepK, T)
@@ -638,6 +649,8 @@ const ease = (st: DragonState, k: string, to: number, rate: number, dt: number):
   return v
 }
 
+const isElder = (u: Unit): boolean => u.kind === 'elderDragon'
+
 const dragon = (v: RigView, u: Unit, time: number, speed: number): void => {
   const r = v.rig
   let st = dragonStates.get(v)
@@ -649,10 +662,12 @@ const dragon = (v: RigView, u: Unit, time: number, speed: number): void => {
   const kind = a ? a.id : ''
   const b = beatsOf(u, 0.16)
   const breathing = b.on && kind === 'cone'
-  const stomp = b.on && (kind === 'slam' || kind === 'smash' || kind === 'leap')
+  // (The Elder Dragon's tail sweep behind it: `elderDragon.ts` strikes from a place, `animStyle` 2, with no one before it.)
+  const lash = b.on && kind === 'slam' && isElder(u) && u.animStyle === 2
+  const stomp = b.on && !lash && (kind === 'slam' || kind === 'smash' || kind === 'leap')
   const roar = b.on && (kind === 'enrage' || kind === 'summon' || kind === 'heal' || kind === 'barrage')
   const charge = b.on && kind === 'charge'
-  const bite = b.on && !breathing && !stomp && !roar && !charge
+  const bite = b.on && !breathing && !lash && !stomp && !roar && !charge
   const amp = ease(st, 'amp', walking || charge ? Math.min(1.25, speed / 3) : 0, 6, dt)
   const ph = v.phase * 0.5
   const cyc = ph / TAU
@@ -680,6 +695,7 @@ const dragon = (v: RigView, u: Unit, time: number, speed: number): void => {
   let wingFlap = 0
   let tailX = -0.06
   let tailLift = 0
+  let tailY = 0
   let frontHip = 0
   let frontKnee = 0
   let hindHip = 0
@@ -750,6 +766,17 @@ const dragon = (v: RigView, u: Unit, time: number, speed: number): void => {
       wingBack += beat(b, -0.25, 0)
       bodyZ += beat(b, -0.1, 0.1)
       shake += 0.6 * b.hit * (1 - b.out)
+    } else if (lash) {
+      // The tail is cocked high to one side, the head looking back over the shoulder at them; then it whips round, the body with it.
+      neckY += beat(b, -0.55, 0.3)
+      headY += beat(b, -0.6, 0.3)
+      neckX += beat(b, -0.2, 0.1)
+      jaw = beat(b, 0.4, 0.5) + 0.04
+      bodyY += beat(b, -0.14, -0.04)
+      bodyRoll += beat(b, 0.1, -0.08)
+      wingUp += beat(b, 0.5, 0.1)
+      tailLift += beat(b, -0.3, 0.05)
+      tailY = beat(b, 0.62, -0.75)
     } else if (stomp) {
       // Up onto the hind legs, forelegs folded high, wings flung wide... then the whole weight down.
       bodyX += beat(b, -0.5, 0.14)
@@ -820,7 +847,7 @@ const dragon = (v: RigView, u: Unit, time: number, speed: number): void => {
   for (let k = 1; k <= 3; k++) {
     const lag = k * 0.65
     const wave = Math.sin(cyc * TAU * 2 - lag) * (0.12 + 0.06 * k) * amp + Math.sin(time * 1.3 - lag + v.phase) * 0.07 * k * (1 - amp)
-    pose(r, 'tail' + k, E('tailX' + k, (tailX + tailLift) * (k === 1 ? 1 : 0.5), 6 - k), E('tailY' + k, wave + swing * k, 7 - k), 0)
+    pose(r, 'tail' + k, E('tailX' + k, (tailX + tailLift) * (k === 1 ? 1 : 0.5), 6 - k), E('tailY' + k, wave + swing * k + tailY * (k === 1 ? 0.7 : 1), b.on && tailY ? 16 : 7 - k), 0)
   }
   // In the air its legs hang as the flight has them.
   if (flying) for (const leg of ['FL', 'FR', 'BL', 'BR']) {
@@ -1258,6 +1285,9 @@ export const animate = (v: RigView, u: Unit, x: number, z: number, time: number,
   let sy = (1 + 0.05 * b) * squashCurve(v.squashT, v.squashDepth)
   let sxz = (1 - 0.03 * b) * (1 + (1 - squashCurve(v.squashT, v.squashDepth)) * 0.5)
   let opacity = v.ghost ? 0.62 : 1
+  // A boss gathers itself for the blow (#283).
+  const gather = !held && u.alive ? windOf(u) : null
+  if (gather) { sy *= 1 + gather.swell * 0.8; sxz *= 1 + gather.swell }
 
   // (The mimic does not grow out of nothing: it stood there all along.)
   if (u.anim === 'spawn' && v.family !== 'mimic') {
@@ -1305,8 +1335,9 @@ export const animate = (v: RigView, u: Unit, x: number, z: number, time: number,
 
   // ── Surface ──
   const dying = u.alive ? 0 : Math.max(0, 0.8 - u.deadT * 4)
-  const flash = u.alive ? Math.max(u.flinch * 0.8, v.flash) : dying
-  const flashHex = v.flash > u.flinch * 0.8 ? v.flashHex : '#ffffff'
+  const struck = Math.max(u.flinch * 0.8, v.flash), burn = gather ? gather.glow : 0
+  const flash = u.alive ? Math.max(struck, burn) : dying
+  const flashHex = gather && burn > struck ? gather.hex : v.flash > u.flinch * 0.8 ? v.flashHex : '#ffffff'
   setCelFlash(rig.material, flash, flashHex)
   if (v.flash > 0) v.flash = Math.max(0, v.flash - dt * 7)
   const tint = stone ? '#a39d92' : ice ? '#a8dcff' : stasis ? '#9fb4ff' : hasStatus(u, 'poison') ? '#c8f0a8' : hasStatus(u, 'enrage') ? '#ffc8b8' : u.infernal ? INFERNAL_TINT : '#ffffff'
