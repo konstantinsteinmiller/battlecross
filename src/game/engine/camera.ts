@@ -146,6 +146,11 @@ export class FollowCam {
     this.zoomHold = hold
   }
 
+  /** No zoom punch, not even one under way: a shot with a frame of its own keeps it. */
+  dropPunch(): void {
+    this.zoomDur = 0
+  }
+
   /** Real-time update (never slowed by hit-stop): shake, zoom, placement. */
   update(dt: number): void {
     if (this.zoomDur > 0) {
@@ -230,6 +235,34 @@ export class FollowCam {
     out.x = ox + _dir.x * hit
     out.z = oz + _dir.z * hit
     return true
+  }
+
+  /**
+   * Where the usual view must look (z on the ground) for a point at (`z`, height `y`) to stand at `ndc` in the picture (−1 the
+   * bottom edge, 1 the top) at `zoom`. Flat ground at the view's height.
+   */
+  lookFor(z: number, y: number, ndc: number, zoom: number): number {
+    const m = this.sideView(y, zoom)
+    return z - (ndc * m.d0 - m.v0) / (m.v1 - ndc * m.d1)
+  }
+
+  /** How high in the picture (−1..1) a point at (`z`, `y`) stands when the usual view looks at `lookZ` at `zoom`. */
+  ndcAt(z: number, y: number, lookZ: number, zoom: number): number {
+    const m = this.sideView(y, zoom)
+    const a = z - lookZ
+    return (m.v0 + a * m.v1) / (m.d0 + a * m.d1)
+  }
+
+  /** The usual view from the side: a point's height in the picture is `(v0 + a·v1) / (d0 + a·d1)`, `a` metres south of the look-at point. */
+  private sideView(y: number, zoom: number): { v0: number; v1: number; d0: number; d1: number } {
+    const d = this.dist * zoom * this.vista
+    const s = SIN_P * d
+    const c = COS_P * d
+    const l = Math.hypot(s - 0.6, c)
+    const down = (0.6 - s) / l
+    const back = c / l
+    const ry = y - s
+    return { v0: ry * back - c * down, v1: down, d0: (ry * down + c * back) * TAN_HALF, d1: -back * TAN_HALF }
   }
 
   /** World point → surface pixels. Returns false behind the camera. */

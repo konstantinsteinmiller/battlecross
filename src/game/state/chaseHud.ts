@@ -16,6 +16,8 @@ export const chaseHud = reactive({
   cut01: 0,
   /** The bandits, in order (the last is the leader): down or not. */
   down: [false, false, false, false] as boolean[],
+  /** Where the bandits' badge begins at the bottom of the screen while he shoots (CSS px from the top; 0: not there): the camera keeps the bandits above it (#305). */
+  badgeTop: 0,
   /** The mule's strength, 0..1, and whether it is down. */
   mule: 1,
   muleDown: false,

@@ -58,7 +58,7 @@ import { REBEL_KIND } from '../sim/rebelHurt'
 import { Xray } from '../gfx/xray'
 import { setCelMood, updateCelFrame, updateSeeThrough } from '../gfx/cel'
 import { fxLevel } from '../engine/effectsLadder'
-import { BAR_RANK, HealthBars, Markers, barBadge, makeBlobShadow, placeBlobShadow, type BarRank } from '../gfx/markers'
+import { BAR_RANK, HealthBars, Markers, barBadge, makeBlobShadow, placeBlobShadow, targetReach, type BarRank } from '../gfx/markers'
 import { setCapeWorld, type CapeBody } from '../gfx/cloth/capeSim'
 import { capePhysics } from '../gfx/cloth/flag'
 import { clearGround, groundAt, setGround } from '../gfx/ground'
@@ -432,6 +432,16 @@ const ROAR_ZOOM = 1.1
 export const ROAR_S = 1.4
 const ROAR_HOLD_S = 0.6
 const HELP_SHOT_ZOOM = 1.3
+/**
+ * The wagon chase's shooting frame (#305): the last bandit and his ring stay this far above the badge at the bottom (CSS px), the
+ * mule's ears (this far ahead of the wagon's middle, this high; m) under this height in the picture (1: the top edge), and the
+ * view goes out no further than this.
+ */
+const CHASE_BADGE_GAP = 8
+const MULE_NOSE = 2.7
+const MULE_EARS = 1.6
+const CHASE_TOP = 0.97
+const CHASE_ZOOM_MAX = 1.9
 /** The world stays still this long after the cage shot, while the view flies back to the hero. */
 const HELP_BACK_S = 1.1
 
@@ -1065,6 +1075,7 @@ export class ZoneMode implements GameMode {
     // The colosseum is drawn from a little further back: its stands, and the crowd in them, are in the picture.
     if (setup.kind === 'arena' && !setup.siege) { m.cam.distScale = ARENA_VIEW_SCALE; m.cam.setViewport(m.cam.width, m.cam.height) }
     setZoneFog(m.scene, m.terrain.theme, m.cam.dist)
+    m.fogHome = null
     onProgress(0.5)
 
     // Every rig template this visit can need, one per slice: the pack's kinds,
@@ -4659,6 +4670,7 @@ export class ZoneMode implements GameMode {
         this.chaseZoom += (1 - this.chaseZoom) * (1 - Math.exp(-dt * 3))
         if (Math.abs(this.chaseZoom - 1) < 0.004) this.chaseZoom = 1
         this.cam.zoom = this.chaseZoom
+        this.rideFog(Math.max(1, this.chaseZoom))
       }
       return null
     }
@@ -4674,13 +4686,23 @@ export class ZoneMode implements GameMode {
     // The shooting frame: the wagon near the top, every bandit still running in the picture below it. The furthest one sets how far
     // the camera looks back and how far out it goes, so the frame tightens as they close in or fall.
     let span = 2
+    // The southern edge of the last bandit's target ring: what has to stay above the badge at the bottom of the screen (#305).
+    let lastZ = -Infinity
     for (const f of c.foes) {
       const u = this.sim.live(f.id)
-      if (u && f.downT < 0) span = Math.max(span, u.z - w.z)
+      if (!u || f.downT >= 0) continue
+      span = Math.max(span, u.z - w.z)
+      lastZ = Math.max(lastZ, u.z + targetReach(u.r, f.leader ? 1 : 0))
     }
     span = Math.min(span, 16)
-    const shootZ = w.z + 0.3 + span * 0.38
-    const shootZoom = Math.min(1.55, Math.max(1.1, 0.82 + span * 0.05))
+    let shootZ = w.z + 0.3 + span * 0.38
+    let shootZoom = Math.min(1.55, Math.max(1.1, 0.82 + span * 0.05))
+    if (chaseHud.badgeTop > 0 && lastZ > -Infinity) {
+      const low = 1 - (2 * (chaseHud.badgeTop - CHASE_BADGE_GAP)) / this.cam.height
+      // Look further back until he clears the badge; further out only while that would push the mule out at the top.
+      while (shootZoom < CHASE_ZOOM_MAX && this.cam.ndcAt(w.z - MULE_NOSE, MULE_EARS, Math.max(shootZ, this.cam.lookFor(lastZ, 0, low, shootZoom)), shootZoom) > CHASE_TOP) shootZoom *= 1.02
+      shootZ = Math.max(shootZ, this.cam.lookFor(lastZ, 0, low, Math.min(this.chaseZoom, shootZoom)))
+    }
     let zoom = shootZoom
     let x = w.x
     let z = shootZ
@@ -4698,6 +4720,10 @@ export class ZoneMode implements GameMode {
       zoom = 0.78
     }
     this.chaseZoom += (zoom - this.chaseZoom) * (1 - Math.exp(-dt * 2.5))
+    // A level gained aboard leaned the picture in to 0.9 for a second: the bandits went under the badge.
+    this.cam.dropPunch()
+    // The haze goes back with the view: far out, the hero at the top of the picture was lost in it (#305).
+    this.rideFog(Math.max(1, this.chaseZoom))
     return { x, z }
   }
 
@@ -5133,6 +5159,7 @@ export class ZoneMode implements GameMode {
     this.cam.setViewport(w, h)
     this.vfx?.setViewport(h, CAM_FOV)
     if (this.terrain) setZoneFog(this.scene, this.terrain.theme, this.cam.dist)
+    this.fogHome = null
   }
 
   get isEntered(): boolean {

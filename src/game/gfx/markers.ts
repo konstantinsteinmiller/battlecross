@@ -160,6 +160,11 @@ const uni = (m: Mesh): ShaderMaterial['uniforms'] => (m.material as ShaderMateri
 
 /** A target's frame, by how special it is. */
 export type MarkRank = 0 | 1 | 2 | 3
+/** The target ring: this far outside the body, and its rim beyond that (wider for a champion or a boss). */
+const RING_OUT = 0.32
+const ringRim = (rank: MarkRank): number => (rank > 0 ? 0.48 : 0.2)
+/** How far the target ring reaches from the middle of a body of radius `r` (m). */
+export const targetReach = (r: number, rank: MarkRank): number => r + RING_OUT + ringRim(rank)
 
 /** The most ally rings drawn at once. */
 export const ALLY_RINGS_MAX = 16
@@ -236,7 +241,7 @@ export class Markers {
     const u = uni(this.targetRing)
     ;(u.uColor!.value as Color).set(hostile ? TELL_FOE : '#5fe07a')
     u.uRank!.value = rank
-    this.round(this.targetRing, x + this.tgOffX, z + this.tgOffZ, r + 0.32, rank > 0 ? 0.48 : 0.2)
+    this.round(this.targetRing, x + this.tgOffX, z + this.tgOffZ, r + RING_OUT, ringRim(rank))
   }
 
 /**

@@ -17,7 +17,7 @@
       //- A paper badge like the zone's: each bandit's painted head in a gold-rimmed slot (the Chief's the big one, last), greyed and
       //- struck through once he is down; then the mule's head and its strength.
       //- It opens like every objective badge (`GoalTracker.vue`; owner, 2026-12-14): the gold disc with the goal's icon, then the words.
-      div.chase__goal(role="status" data-chase-goal)
+      div.chase__goal(ref="goal" role="status" data-chase-goal)
         span.chase__goal-icon(aria-hidden="true")
           GameIcon(:name="v.foot ? 'sword' : 'range'")
         span.chase__goal-text {{ t('chase.goal') }}
@@ -71,7 +71,7 @@
  * how to shoot in words for the player's device, and the bow's mark over the bandit it is on (or over the nearest one, asking for
  * the tap). The black of "…later" and of the fades lies over everything.
  */
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { chaseActions, chaseHud } from '@/game/state/chaseHud'
 import { hud } from '@/game/state/hud'
@@ -102,6 +102,17 @@ const hintAt = computed(() => {
     ? { left: 'auto', right: `${Math.max(6, w - v.heroX + HINT_GAP)}px`, top: `${v.heroY}px`, bottom: 'auto', maxWidth: `${Math.max(120, v.heroX - HINT_GAP - 6)}px` }
     : { left: `${v.heroX + HINT_GAP}px`, top: `${v.heroY}px`, bottom: 'auto', maxWidth: `${Math.max(120, w - v.heroX - HINT_GAP - 6)}px` }
 })
+/** The badge's top edge, for the camera (#305): read when it comes, moves or changes its size, never per frame. */
+const goal = ref<HTMLElement | null>(null)
+const readBadge = (): void => { v.badgeTop = goal.value && !v.foot ? goal.value.getBoundingClientRect().top : 0 }
+const sized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(readBadge)
+watch([goal, () => v.foot], () => {
+  sized?.disconnect()
+  if (goal.value) sized?.observe(goal.value)
+  readBadge()
+}, { flush: 'post' })
+onMounted(() => window.addEventListener('resize', readBadge))
+onBeforeUnmount(() => { window.removeEventListener('resize', readBadge); sized?.disconnect(); v.badgeTop = 0 })
 const skip = (): void => chaseActions.skip()
 /** The painted heads (#261): a bandit's (`head-chaseBandit`), the Chief's boss head, the mule's. Missing: the drawn glyph. */
 const banditHead = ICON_ART.get('head-chaseBandit') ?? ''

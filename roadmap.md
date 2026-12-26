@@ -549,12 +549,15 @@ Build order and the decisions taken are in `game-implementation-plan.md`
   Done: 2026-12-25, with #300: nothing is left on the list.
 - [ ] #304 install Haro-4B voice model and generate 10 voices with english voice overs for the some characters in this game as a sample evaluation of the quality of the voices and dialog lines, if stage directions work with the model, give the model stage directions for the voice acting to be executed along the dialog lines spoken. each voice should record 2 dialog lines from the same dialog, so we have comparables, open a structured browser brave report where I can evaluate and rate all voices and recordings and decide if the voices and stage directed VOs are worth persuing.
 - [ ] #voice-studio Create a voice over cutting dashboard that can cut a long self spoken voice file and cut tracks of each dialog from a reference dialogs list with specific voice ids and stage directions.
-- [ ] #305 wagon chase: the bandit leader runs partly behind the "Fend off the bandits!" bar at the bottom of the screen.
+- [x] #305 wagon chase: the bandit leader runs partly behind the "Fend off the bandits!" bar at the bottom of the screen.
   Seen 2026-12-25 on desktop (1280×720), early in the shooting, while the bandits are still far back: the bar covers his
   legs and about half of the target ring round him, just when he is the one to tap. Not checked on phones yet.
   Two ways: (a) the camera keeps the bar's height free, so the last bandit always stands above it (`chaseShot` in
   `zoneMode.ts`: look further back or zoom out a little); (b) the bar goes to the top of the screen for the chase.
   Done when: on desktop and phone, no standing bandit and no target ring is behind the bar at any moment of the shooting.
+  Done: 2026-12-25, way (a). The badge tells the camera where it begins (`chaseHud.badgeTop`), the camera keeps the last bandit and his
+  ring above it and goes further out only when the mule would leave the picture; the haze goes back with it, and a level gained aboard
+  no longer leans the view in. Measured over whole chases on desktop, upright and sideways phone: from 35 % of the frames to none.
 - [ ] #306
 - [ ] #307
 - [ ] #308
