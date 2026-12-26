@@ -1074,3 +1074,17 @@ file is in it): 512–536 ms drawn, 726–786 ms sculpted. Kept, for the look. T
 
 Tried and taken out: making each part ready only when it is first asked for. The build took as long as before (726–786 against 746–768 ms).
 Not measured: draw calls per frame, and a real phone.
+
+## 2026-12-26: triangles in the first level
+
+Reported: 51,000 to 59,000 triangles round the camp, against 25,000 to 35,000 elsewhere. The overlay divided by the wrong number of frames, so the real
+count was higher still; it now shows what one frame draws. Triangles a frame, desktop 1280×720, before and after:
+
+| Spot | Before | After |
+|---|---|---|
+| The camp | 204,000 | 70,000 |
+| The ambush | 225,000 | 85,000 |
+| Beside the ambush | 261,000 | 122,000 |
+| The mule cart | 183,000 | 107,000 |
+
+Scenery is thinned out where nobody can walk, faces that are buried in the ground or in a neighbour are left out. Kept.

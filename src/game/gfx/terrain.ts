@@ -12,6 +12,7 @@ import { K_BLOCK, K_BRIDGE, K_CLIFF, K_FORD, K_GROUND, K_RAMP, K_WATER, riverRow
 import { groundAt } from './ground'
 import type { Slice } from '../engine/slicer'
 import { sceneQuality } from '../engine/quality'
+import { dropBuried } from './buried'
 import { EDGE_FOG_K, celVC, celVCInst, celVCMap, clearEdgeFog, edgeFog, glowVC, glowVCInst, outlineMat, setCelMood, setEdgeFog } from './cel'
 import { EDGE_FROM, EDGE_MAX, EDGE_STRENGTH, EDGE_TO, edgeColour, edgeField, edgeTexture } from './edgeFog'
 import { cap, dome, ell, merge, paint, rbox, rcone, rcyl, rock, sph, xform } from './kit'
@@ -821,6 +822,12 @@ const separateFlats = (groups: Array<[PropShape, Place[]]>): void => {
  *  stay the drawn shape's. `ink`: what its line is drawn round (left out: all of it). Null: drawn as it is. */
 export type SceneryDress = (shape: PropShape) => { lit: BufferGeometry[]; glow?: BufferGeometry[]; ink?: BufferGeometry } | null
 
+/** A shape's parts without the faces buried in one another (`buried.ts`). */
+const unburied = (shape: PropShape): ReturnType<PropShape['build']> => {
+  const b = shape.build()
+  return { ...b, lit: dropBuried(b.lit) }
+}
+
 const instanced = (shape: PropShape, places: Place[], outline: boolean, root: Group, owned: BufferGeometry[], dress: SceneryDress | null): void => {
   if (!places.length) return
   const tiles = new Map<number, Place[]>()
@@ -830,7 +837,7 @@ const instanced = (shape: PropShape, places: Place[], outline: boolean, root: Gr
     if (list) list.push(p)
     else tiles.set(key, [p])
   }
-  const built: NonNullable<ReturnType<SceneryDress>> = dress?.(shape) ?? shape.build()
+  const built: NonNullable<ReturnType<SceneryDress>> = dress?.(shape) ?? unburied(shape)
   if (built.ink) owned.push(built.ink)
   const add = (geos: BufferGeometry[], lit: boolean): void => {
     if (!geos.length) return
@@ -1174,6 +1181,9 @@ export const layScenery = (
         (s.s[0] + rng() * (s.s[1] - s.s[0])) * (facing ? 1 : 1.12)
       ]
       // Off the facing rings a prop stands two cells and more from open ground (`fitPlace` all the same, cheap there).
+      // One in three of the wilds' is left out again (owner, 2026-12-26: too many triangles where nobody can walk); by its cell, not by
+      // the stream, so all the others stand where they stood.
+      if (!facing && (Math.imul(i * 73856093 ^ j * 19349663, 0x5bd1e995) >>> 8) % 3 === 0) continue
       if (fitPlace(walk, s, p, i, j)) (facing ? borderPlaces : wildPlaces)[shape]!.push(p)
     }
   }
@@ -1690,7 +1700,7 @@ export const buildTerrain = async (plan: ZonePlan, themeId: ThemeId, scene: Scen
   owned.push(ground)
   // In tiles, each culled by its box: a zone-wide mesh is drawn whole however
   // little of it is on screen.
-  for (const g of splitByTile(ground, TILE * 2)) {
+  for (const g of splitByTile(ground, TILE)) {
     if (g !== ground) owned.push(g)
     const groundMesh = markStill(new Mesh(g, groundMaterial(groundDetail())))
     groundMesh.renderOrder = -2

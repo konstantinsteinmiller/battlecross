@@ -44,11 +44,12 @@ import type { Slice } from '../engine/slicer'
 import { piecePalette, setPiece, wagonBase, type PieceGeo, type PiecePalette } from './setPieces'
 import { BODY_H, GROUND_H, LEVEL_PROP_ROLE, SOLID_TOL, type LevelPropKind, type PropRole } from './propRoles'
 import { footOf, footPoints, spillOf } from './footprint'
+import { dropBuried } from './buried'
 import { DRESS_ROLE, type DressKind, type DressPlan } from '../sim/dressing'
 import { CHEST_HINGE, CHEST_LOOK, chestGeo, chestMats, type ChestGeo } from './chest'
 
-/** Side of a tile of the merged props and the water, metres. */
-const PROP_TILE = 30
+/** Side of a tile of the merged props and the water, metres: the bake's own (30 until 2026-12-26, and one sack in view drew half a level's). */
+const PROP_TILE = 7.5
 
 /**
  * ─── What stands in a zone beside its scenery (roadmap #54–#59) ──────────────
@@ -589,7 +590,7 @@ export class LevelProps {
         if (d.kind === 'wagon' && smashes.some(q => d.x === q.x && d.z === q.z)) { this.buildCart(d, g.lit, y, plan.seed + this.carts.length * 97); continue }
         const l0 = lit.length
         const g0 = glow.length
-        for (const x of g.lit) lit.push(xform(x, [d.x, y, d.z], [0, d.a, 0]))
+        for (const x of dropBuried(g.lit)) lit.push(xform(x, [d.x, y, d.z], [0, d.a, 0]))
         for (const x of g.glow) glow.push(xform(x, [d.x, y, d.z], [0, d.a, 0]))
         this.mark(d.kind, DRESS_ROLE[d.kind], lit, glow, l0, g0)
       }
@@ -1452,7 +1453,7 @@ export class LevelProps {
    */
   private buildCart(d: DressPlan, lit: BufferGeometry[], y: number, seed: number): void {
     const whole = new Group()
-    const wg = merge(lit)
+    const wg = merge(dropBuried(lit))
     this.owned.push(wg)
     const wm = new Mesh(wg, celVC())
     const wl = new Mesh(wg, outlineMat())

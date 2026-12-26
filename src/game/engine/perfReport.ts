@@ -34,7 +34,7 @@ let steadyAt = -1
 const sent = new Set<number>()
 let lastCalls = 0
 let lastTris = 0
-let lastFrames = 0
+let marked = false
 let calls = 0
 let tris = 0
 
@@ -117,7 +117,7 @@ export const notePerfFrame = (now: number): void => {
     if (perSec.length > KEEP) perSec.shift()
     played++
     if (steadyAt < 0 && perSec.length === played) steadyAt = firstSteady(perSec)
-    sampleCalls()
+    sampleCalls(inSec)
     for (const at of SAMPLE_AT) {
       if (played >= at && !sent.has(at)) {
         sent.add(at)
@@ -130,17 +130,18 @@ export const notePerfFrame = (now: number): void => {
   inSec = 0
 }
 
-/** Draws and triangles per frame over the last second (three's counters run
- *  on: `info.autoReset` is off, `engine/renderer.ts`). */
-const sampleCalls = (): void => {
+/** Draws and triangles per frame of the game over the last second (three's counters run on: `info.autoReset` is off,
+ *  `engine/renderer.ts`). three's own `frame` counts every PASS (a shadow, a portrait, an effect's target): dividing by it, as this
+ *  did until 2026-12-26, showed a quarter of a frame that has four. `frames`: the loop's, since the last sample. */
+const sampleCalls = (frames: number): void => {
   if (!hasRenderer()) return
   const info = getRenderer().info
-  const frames = info.render.frame - lastFrames
-  if (frames > 0) {
+  // (The first sample's counters hold the loading too: it only sets the mark.)
+  if (marked && frames > 0) {
     calls = Math.round((info.render.calls - lastCalls) / frames)
     tris = Math.round((info.render.triangles - lastTris) / frames)
   }
-  lastFrames = info.render.frame
+  marked = true
   lastCalls = info.render.calls
   lastTris = info.render.triangles
 }
@@ -164,5 +165,6 @@ export const __resetPerfReport = (): void => {
   played = 0
   steadyAt = -1
   sent.clear()
-  lastCalls = lastTris = lastFrames = calls = tris = 0
+  lastCalls = lastTris = calls = tris = 0
+  marked = false
 }

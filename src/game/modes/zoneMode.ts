@@ -1545,6 +1545,9 @@ export class ZoneMode implements GameMode {
     if (this.lazy.length) { window.setTimeout(() => { void this.bakeLater() }, 500); return }
     this.bakeStarted = true
     const slice = createSlicer(6)
+    // What lies off screen is hidden by the cull, and the bake leaves hidden meshes alone: until 2026-12-26 it merged only the tiles
+    // in the picture at that moment, and the rest of the level was drawn piece by piece. (It picks its meshes before it first yields.)
+    this.still.showAll()
     await this.baked.bake(this.scene, this.bakeTile, slice, async (root) => {
       try {
         const cam = this.camera
@@ -1560,7 +1563,7 @@ export class ZoneMode implements GameMode {
           await slice()
         }
       } catch { /* compiled on its first draw instead */ }
-    })
+    }, !!this.setup.chase)
     if (this.gone) { this.baked.dispose(); return }
     this.still = new StillCull()
     this.still.collect(this.scene)

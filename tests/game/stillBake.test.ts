@@ -93,7 +93,8 @@ describe('still bake', () => {
       const drawnBefore = await drawnAt(scene, spots)
 
       const bake = new StillBake()
-      await bake.bake(scene)
+      // Whole: what a film's turning camera needs; the game's own bake leaves the faces out that no view sees (`unseenFaces.test.ts`).
+      await bake.bake(scene, undefined, undefined, undefined, true)
       if (stillOpaque(scene).length) bad.push(`${z}: ${stillOpaque(scene).length} still meshes left unbaked`)
       expect(bake.replaced).toBe(sources)
 

@@ -1,5 +1,5 @@
 import type { BufferGeometry } from 'three'
-import { ell, paint, rbox, rcone, xform } from './kit'
+import { ell, paint, rbox, rcone, spike, xform } from './kit'
 
 /**
  * ─── The signs the road and the cove share (#254) ────────────────────────────
@@ -31,10 +31,10 @@ export const handPrint = (s: number, hex = '#b3211c'): BufferGeometry[] => {
 /** Sunford's sign: a gold disc with eight rays. */
 export const sunStamp = (s: number, hex = '#e8b83a'): BufferGeometry[] => {
   const k = s / 0.5
-  const out: BufferGeometry[] = [P(ell(0.13 * k, 0.13 * k, 0.016 * Math.max(0.5, k), 10, 4), hex, [0, 0, 0.004])]
+  const out: BufferGeometry[] = [P(ell(0.13 * k, 0.13 * k, 0.016 * Math.max(0.5, k), 9, 4), hex, [0, 0, 0.004])]
   for (let q = 0; q < 8; q++) {
     const a = (q / 8) * Math.PI * 2
-    out.push(P(rcone(0.045 * k, 0.004, 0.1 * k, 0.003, 4), hex, [Math.cos(a) * 0.19 * k, Math.sin(a) * 0.19 * k, 0], [0, 0, a - Math.PI / 2], [1, 1, 0.3]))
+    out.push(P(spike(0.045 * k, 0.1 * k, 4), hex, [Math.cos(a) * 0.19 * k, Math.sin(a) * 0.19 * k, 0], [0, 0, a - Math.PI / 2], [1, 1, 0.3]))
   }
   return out
 }

@@ -29,7 +29,16 @@ const PAD = 0.35
 const _p = new Vector3()
 /** The box of the vertices a geometry DRAWS: a tile of `splitByTile` shares the
  *  whole sheet's vertices, and three's own box would be the whole sheet's. */
+const boxes = new WeakMap<BufferGeometry, Box3>()
+/** A still geometry's box when its maker knows it already (the bake adds it up while it writes). */
+export const knowBox = (geo: BufferGeometry, box: Box3): void => { boxes.set(geo, box) }
 const indexedBox = (geo: BufferGeometry): Box3 => {
+  // (Still geometry: measured once. The cull is made anew after the bake, and measuring every tile again was a frame of 60 ms.)
+  let b = boxes.get(geo)
+  if (!b) boxes.set(geo, b = measure(geo))
+  return b.clone()
+}
+const measure = (geo: BufferGeometry): Box3 => {
   const index = geo.getIndex()
   if (!index) {
     if (!geo.boundingBox) geo.computeBoundingBox()
@@ -53,7 +62,7 @@ export class StillCull {
       const inst = m as InstancedMesh
       let box: Box3
       if (inst.isInstancedMesh) {
-        inst.computeBoundingBox()
+        if (!inst.boundingBox) inst.computeBoundingBox()
         box = inst.boundingBox!.clone()
       } else box = indexedBox(m.geometry)
       box.applyMatrix4(m.matrixWorld).expandByScalar(PAD)
@@ -74,6 +83,11 @@ export class StillCull {
       const it = items[i]!
       it.o.visible = frustum.intersectsBox(it.box)
     }
+  }
+
+  /** Everything shown again, until the next `update`: before a bake, which takes only what is visible. */
+  showAll(): void {
+    for (const it of this.items) it.o.visible = true
   }
 
   get size(): number {

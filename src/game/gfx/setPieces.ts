@@ -1,6 +1,6 @@
 import type { BufferGeometry } from 'three'
 import type { DressKind } from '../sim/dressing'
-import { board, dome, ell, merge, mixHex, paint, rbox, rcone, rcyl, rock, sph, tone, torus, xform } from './kit'
+import { board, dome, ell, merge, mixHex, paint, rbox, rcone, rcyl, rock, sph, spike, tone, torus, xform } from './kit'
 import { crownFace, handPrint, sunStamp } from './marks'
 
 /**
@@ -421,7 +421,7 @@ const wagon = (seed: number): PieceGeo => {
   lit.push(P(rock(0.3, 30 + (seed % 7), 7, 5), '#6e6660', [1.05, 0.2, -1.3]))
   // The canvas over the back half, and the bare hoop at the front.
   lit.push(P(ell(1.12, 0.9, 1.45, 12, 8), seed % 2 ? '#d8ccae' : '#cfc2a0', [0, 0.84, -0.55]))
-  lit.push(P(torus(1.05, 0.045, 6, 16), '#6a4a2c', [0, 0.84, 0.95]))
+  lit.push(P(torus(1.05, 0.045, 5, 14), '#6a4a2c', [0, 0.84, 0.95]))
   lit.push(P(rbox(0.7, 0.62, 0.66, 0.3, 6, 6), '#a07444', [-0.45, 1.1, 1.3], [0, 0.3, 0]))
   lit.push(P(rcyl(0.28, 0.7, 0.06, 10, 2), '#6a4428', [0.5, 1.15, 1.35]))
   lit.push(P(rcyl(0.06, 1.3, 0.02, 6, 1), '#6a4a2c', [0.25, 0.08, 1.75], [Math.PI / 2, 0, 0.35]))
@@ -574,7 +574,7 @@ const wheel = (seed: number): PieceGeo => {
   // spokes are each a centimetre thicker than the one before, so no two share a face.
   const tilt = 1.05 + (seed % 3) * 0.08
   const c: [number, number, number] = [0, 0.2, 0]
-  const lit: BufferGeometry[] = [P(torus(0.42, 0.06, 6, 16), '#5a3e26', c, [tilt, 0, 0])]
+  const lit: BufferGeometry[] = [P(torus(0.42, 0.06, 5, 13), '#5a3e26', c, [tilt, 0, 0])]
   for (let k = 0; k < 4; k++) {
     const t = 0.05 + k * 0.02
     lit.push(P(rbox(0.8, t, t, 0.4, 4, 4), '#7a5634', c, [tilt, 0, (k * Math.PI) / 4]))
@@ -589,13 +589,13 @@ const wheelHeap = (seed: number): PieceGeo => {
   // few; a plank of the bed under them. Every spoke and every piece a centimetre off the one before, so no two share a face.
   const tilt = 0.5 + (seed % 3) * 0.1
   const lit: BufferGeometry[] = [P(rbox(1.0, 0.1, 0.34, 0.3, 6, 4), '#6a4a2c', [0, 0.05, 0.05], [0, 0.35 + (seed % 4) * 0.15, 0])]
-  lit.push(P(torus(0.46, 0.07, 6, 16), '#5a3e26', [-0.12, 0.5, -0.05], [Math.PI / 2 - tilt, 0.3, 0]))
+  lit.push(P(torus(0.46, 0.07, 5, 13), '#5a3e26', [-0.12, 0.5, -0.05], [Math.PI / 2 - tilt, 0.3, 0]))
   for (let k = 0; k < 3; k++) {
     const t = 0.05 + k * 0.012
     lit.push(P(rbox(0.86, t, t, 0.4, 4, 4), '#7a5634', [-0.12, 0.5, -0.05], [Math.PI / 2 - tilt, 0.3, (k * Math.PI) / 3 + 0.2]))
   }
   lit.push(P(rcyl(0.11, 0.18, 0.03, 10, 1), '#3a2a1a', [-0.12, 0.5, -0.05], [-tilt, 0.3, 0]))
-  lit.push(P(torus(0.4, 0.062, 6, 16), '#4e361f', [0.28, 0.3, 0.3], [1.35, -0.4, 0]))
+  lit.push(P(torus(0.4, 0.062, 5, 13), '#4e361f', [0.28, 0.3, 0.3], [1.35, -0.4, 0]))
   lit.push(P(rcyl(0.06, 1.1, 0.02, 8, 1), '#6a4428', [0.1, 0.18, -0.3], [0.12, 0, Math.PI / 2 - 0.2]))
   lit.push(P(rcone(0.05, 0.012, 0.5, 0.01, 6), '#7a5634', [0.55, 0.22, -0.2], [0.2, 0, -0.3]))
   return { lit, glow: [] }
@@ -645,7 +645,7 @@ const tallGrass = (seed: number): PieceGeo => {
     const r = 0.08 + ((q * 37 + seed) % 5) * 0.06
     const hgt = 0.9 + ((q * 53 + seed * 3) % 7) * 0.09
     const lean = 0.18 + ((q * 29) % 4) * 0.07
-    lit.push(P(rcone(0.07, 0.008, hgt, 0.01, 5), greens[(q + seed) % greens.length]!, [Math.cos(a) * r, hgt * 0.47, Math.sin(a) * r], [Math.sin(a) * lean, 0, -Math.cos(a) * lean]))
+    lit.push(P(spike(0.07, hgt, 5), greens[(q + seed) % greens.length]!, [Math.cos(a) * r, hgt * 0.47, Math.sin(a) * r], [Math.sin(a) * lean, 0, -Math.cos(a) * lean]))
   }
   return { lit, glow: [] }
 }
