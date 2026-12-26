@@ -108,6 +108,8 @@ export const lifted = (pose: string, f: number): number => {
 
 /** How steeply a hoe's shaft is raised before the stroke (rad over level), and how high its end stays over the ground on it. */
 const HOE_UP = 0.72
+/** The broom from the fist down to the end of its bristles. */
+const BROOM_LEN = 0.62
 const HOE_EDGE = 0.07
 /** The other hand on it, above the first. */
 const HOE_GRIP = HOE_TOP - 0.06
@@ -262,6 +264,8 @@ export const holdThing = (v: RigView, thing: Mesh, kind: HandProp, pose: string,
       place(_t, 0.2 + 0.13 * sw, 0, 0.36)
       _t.y = v.rig.root.getWorldPosition(_w).y
       _y.copy(_fist).sub(_t).normalize()
+      // The fist sits where the bristles just reach the ground, however tall he stands.
+      _fist.copy(_t).addScaledVector(_y, BROOM_LEN * K)
       _fist2.copy(_fist).addScaledVector(_y, 0.12 * K)
       second = two
       break
