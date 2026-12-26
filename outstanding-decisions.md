@@ -2091,3 +2091,10 @@ Built to the owner's answers: two choices, 750 gold, all four sold (the knight t
   hellhounds, Corrupted Treant and Grove Shaman, the Chimera's snake and the Hydra's spawn. Name any that should look different.
 - **The load is a little longer:** 2.2 MB more to fetch once, and on a CPU slowed four times about 0.7 s more before the first level (figures in
   `PERF-LEDGER.md`). The hero page fetches 0.7 MB more when it is opened. **Watch** the first-load time in the next Poki playtest.
+
+### The new UI (2026-12-26, #308)
+
+- **Open: which of the four directions?** See `reports/ui-concepts-308.html`: A Wayfarer's Leather, B Ember Oak, C Guild Enamel, D Lantern Glass.
+  **Recommended:** A, with the ember glow of B on the main button, the chosen tab and a ready skill.
+- **Open: one frame for hero, enemy and boss bars?** **Recommended:** yes, told apart by size and one ornament.
+- **Open: a new, sturdier font as well?** **Recommended:** only after a test in the longest languages.

@@ -576,7 +576,9 @@ Build order and the decisions taken are in `game-implementation-plan.md`
   strips of any figure: `scripts/anim-strip.mjs`.
 - [ ] #307 overhaul the whole ui, 
   use the texture of this image for dialogs and as background for UI badges and modals.
-- [ ] #308
+- [x] #308 before overhauling the full UI, use art-desk to paint me example UIs that would fit the new art-style of the 3d models better than the old rounding old-fashioned UI. this includes all F-Components and badges and all buttons and colors and ornaments and UI frames, hp frames and loading bars and frames and all related to UI component design that should be reusable.
+  Open a browser brave report that shows me 4 alternative versions covering this, the new UI concepts should be spreading warmth and fitting the gameplay and be modern enough to carry players expectation at an action rpg.
+  Done: 2026-12-26. Four directions, each with buttons, bars and frames, a fight and the hero window: `reports/ui-concepts-308.html` (painted by `tools/art-desk/ui-308.mjs`). Recommended: A, Wayfarer's Leather, with the ember glow of B on what is active. The choice is open in `outstanding-decisions.md`; nothing in the game has changed.
 - [ ] #309
 - [ ] #310
 - [ ] #311
