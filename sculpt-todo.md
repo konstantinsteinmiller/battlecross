@@ -6,9 +6,9 @@ high-poly figure side by side in every animation.
 
 Budgets: high poly about 15,000 triangles; low poly about as many as the drawn figure, at most 1.25 times.
 
-Done: 187 of 187 models, 77 sculpted whole and 110 put together from the kit.
+Done: 190 of 190 models, 80 sculpted whole and 110 put together from the kit.
 
-## Sculpted whole (77)
+## Sculpted whole (80)
 
 | Character | Drawn | Low poly | High poly |
 |---|---|---|---|
@@ -82,13 +82,16 @@ Done: 187 of 187 models, 77 sculpted whole and 110 put together from the kit.
 | Pack Bear (`minion:packBear`) | 3,400 | 3,072 | 10,014 |
 | Pack Wolf (`minion:packWolf`) | 3,754 | 2,820 | 9,986 |
 | Rocket Turret (`minion:rocketTurret`) | 1,036 | 1,228 | 5,944 |
-| Stray Dog (`minion:strayDog`) | 2,092 | 1,946 | 7,932 |
+| Stray Dog, Dog (town), Dog (white), Dog (black), Dog (gold) (`minion:strayDog`, `pet:dog`, `pet:dog/white`, `pet:dog/black`, `pet:dog/gold`) | 2,092 | 1,946 | 7,932 |
 | Turret (`minion:turret`) | 932 | 1,098 | 5,316 |
 | Wooden chest (`prop:woodChest`) | 2,176 | 2,380 | 8,516 |
 | Iron chest (`prop:ironChest`) | 2,176 | 2,380 | 8,516 |
 | Golden chest (`prop:goldChest`) | 2,176 | 2,380 | 8,516 |
 | Mule (`prop:mule`) | 1,724 | 2,124 | 9,812 |
 | Mule with a hat (`prop:raidersMule`) | 1,952 | 2,318 | 9,812 |
+| Cat (town), Cat (grey), Cat (black), Cat (cream), Cat (brown) (`pet:cat`, `pet:cat/grey`, `pet:cat/black`, `pet:cat/cream`, `pet:cat/brown`) | 2,716 | 1,914 | 8,820 |
+| Squirrel (town) (`pet:squirrel`) | 1,890 | 1,292 | 7,504 |
+| Hen (town), Hen (red) (`pet:hen`, `pet:hen/red`) | 1,902 | 1,448 | 7,850 |
 
 ## Put together from the kit (110)
 

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
 import { Scene, type Mesh, type Object3D } from 'three'
-import { stubCanvas, trisOf, trisOfMesher, trisOfScene, findFights, describe1, type Tri } from './zfightTools'
+import { stubCanvas, trisOf, trisOfScene, findFights, describe1, type Tri } from './zfightTools'
 
 /**
  * No z-fighting in any static model: no two opaque faces drawn differently
@@ -152,25 +152,12 @@ describe('z-fighting: every static model', () => {
     expect(bad).toEqual([])
   }, 120_000)
 
-  it('every town animal, in every coat and pose (#97)', async () => {
-    const { animalKits, CAT_COATS, DOG_COATS, SQUIRREL_COAT } = await import('@/game/gfx/townAnimals')
+  it('every town animal, in every coat (#97)', async () => {
+    const { coatKey, PET_BUILD, PET_COATS, PET_KINDS } = await import('@/game/gfx/rigs/pets')
     const bad: string[] = []
-    const all = [
-      ...CAT_COATS.flatMap((c, i) => (['stand', 'sit'] as const).map(p => [`cat ${i} ${p}`, animalKits('cat', c, p)] as const)),
-      ...DOG_COATS.flatMap((c, i) => (['stand', 'sit'] as const).map(p => [`dog ${i} ${p}`, animalKits('dog', c, p)] as const)),
-      ['squirrel', animalKits('squirrel', SQUIRREL_COAT)] as const,
-      ['chicken', animalKits('chicken', CAT_COATS[0]!)] as const
-    ]
-    for (const [name, k] of all) {
-      // Each part on its own (they move apart), and the body with its head and
-      // tail where they hang.
-      for (const [part, kit] of [['body', k.body], ['head', k.head], ['tail', k.tail], ...k.legs.map((l, i) => [`leg ${i}`, l.kit] as const)] as const) {
-        if (!kit) continue
-        const tris: Tri[] = []
-        for (const [ln, m] of [['hull', kit.hull], ['detail', kit.detail]] as const) trisOfMesher(m, `${part}.${ln}`, tris)
-        const f = fights(tris, 0.003)
-        if (f.length) bad.push(`${name} ${part}: ${f.join(' | ')}`)
-      }
+    for (const kind of PET_KINDS) for (const coat of PET_COATS[kind]) {
+      const f = fights(trisOf(PET_BUILD[kind](coatKey(kind, coat)).mesh.geometry, null, `${kind} ${coat}`, [], 'rig'), 0.003)
+      if (f.length) bad.push(`${kind} ${coat}: ${f.join(' | ')}`)
     }
     expect(bad).toEqual([])
   })

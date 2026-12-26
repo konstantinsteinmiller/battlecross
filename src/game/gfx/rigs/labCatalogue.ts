@@ -4,6 +4,8 @@ import type { Action, StatusId, Unit } from '../../sim/types'
 import { ABILITY_CAST, SKILL_CAST, type CastName } from './clips'
 import type { Held, Look } from './humanoid'
 import { LOOKS, heroLook } from './looks'
+import type { PetAct } from './petPose'
+import { PET_COATS, PET_KINDS, PET_MODEL, PET_PACE, type PetKind } from './pets'
 import { TOWN_LOOP_NAMES, townLoop } from './townClips'
 import type { RigView } from './index'
 
@@ -51,6 +53,13 @@ const words = (id: string): string => id.replace(/([a-z])([A-Z])/g, '$1 $2').rep
 /** The mule, with or without its hat: of the things, the ones with legs. */
 export const isMule = (c: LabChar): boolean => c.kind === 'prop' && /mule$/i.test(c.ref)
 
+/** One of the town's animals. */
+export const isPet = (c: LabChar): boolean => c.id.startsWith('pet:')
+/** What each does beside standing, walking and running. */
+const PET_ACTS: Readonly<Record<PetKind, readonly PetAct[]>> = {
+  cat: ['sit', 'wash', 'lie', 'stretch'], dog: ['sniff', 'sit', 'bow', 'scratch', 'shake', 'lie'], squirrel: ['upright', 'nibble'], hen: ['peck', 'rake']
+}
+
 /** Every character, grouped. */
 export const labCharacters = (): LabChar[] => {
   const out: LabChar[] = [
@@ -66,6 +75,11 @@ export const labCharacters = (): LabChar[] => {
   for (const [tier, name] of [['wood', 'Wooden chest'], ['iron', 'Iron chest'], ['gold', 'Golden chest']] as const) out.push({ id: `prop:${tier}Chest`, name, group: 'Things', kind: 'prop', ref: tier })
   // The mule of the carts and the wagon, and the robbed caravan's with a bandit's hat on.
   out.push({ id: 'prop:mule', name: 'Mule', group: 'Things', kind: 'prop', ref: 'mule' }, { id: 'prop:raidersMule', name: 'Mule with a hat', group: 'Things', kind: 'prop', ref: 'raidersMule' })
+  // The town's animals, and their other coats (the dog's own is the stray).
+  for (const kind of PET_KINDS) for (const coat of PET_COATS[kind]) {
+    const ref = coat ? `${kind}/${coat}` : kind
+    out.push({ id: coat || kind === 'dog' ? `pet:${ref}` : PET_MODEL[kind], name: words(kind) + (coat ? ` (${coat})` : ' (town)'), group: 'Things', kind: 'prop', ref })
+  }
   return out
 }
 
@@ -75,7 +89,7 @@ export const labUnit = (c: LabChar, style: 'melee' | 'ranged' | 'magic' = 'melee
   const m = c.kind === 'minion' ? MINIONS[c.ref] : undefined
   const atk = e?.style ?? m?.style ?? style
   return {
-    id: 1, kind: c.kind === 'hero' ? 'hero' : c.kind === 'prop' ? (isMule(c) ? 'muleAlone' : 'chest') : c.ref, ...(c.kind === 'prop' ? { variant: c.ref } : {}), team: c.kind === 'enemy' ? 1 : 0,
+    id: 1, kind: c.kind === 'hero' ? 'hero' : c.kind === 'prop' ? (isPet(c) ? 'pet' : isMule(c) ? 'muleAlone' : 'chest') : c.ref, ...(c.kind === 'prop' ? { variant: c.ref } : {}), team: c.kind === 'enemy' ? 1 : 0,
     rank: c.kind === 'hero' ? 'hero' : c.kind === 'look' ? 'npc' : c.kind === 'minion' ? 'minion' : e?.rank ?? 'normal',
     level: 1, x: 0, z: 0, px: 0, pz: 0, vx: 0, vz: 0, facing: 0.5, aim: 0, walkAtk: false, r: 0.45, h: 1.45,
     hp: 10, mana: 0, shield: 0, shieldT: 0, alive: true, deadT: 0,
@@ -138,6 +152,10 @@ const CAST: Timing = { hitAt: 0.45, end: 1.05 }
 
 /** What the character can do, after its rig is built (its clip set says how many attacks and which casts). */
 export const labAnims = (c: LabChar, v: RigView): LabAnim[] => {
+  if (v.pet) return [
+    { id: 'idle', name: 'Idle', kind: 'move', period: 6 }, { id: 'walk', name: 'Walk', kind: 'move', period: 4 }, { id: 'run', name: 'Run', kind: 'move', period: 4 },
+    ...PET_ACTS[v.pet.kind].map((a): LabAnim => ({ id: `act:${a}`, name: words(a), kind: 'move', period: 6 }))
+  ]
   if (c.ref === 'raidersMule') return [{ id: 'idle', name: 'Grazing', kind: 'move', period: 4 }, { id: 'lookup', name: 'Looks up', kind: 'move', period: 4 }]
   if (isMule(c)) return [
     { id: 'idle', name: 'Idle', kind: 'move', period: 4 }, { id: 'walk', name: 'Trot', kind: 'move', period: 4 }, { id: 'run', name: 'Fast trot', kind: 'move', period: 4 },
@@ -208,12 +226,14 @@ export const driveAnim = (c: LabChar, v: RigView, u: Unit, anim: LabAnim, t: num
   u.deadT = 0
   if (anim.kind !== 'react') u.statuses.length = 0
   if (anim.kind !== 'town') v.loop = null
+  if (v.pet) { v.pet.move.act = 'none'; v.pet.move.glad = 0 }
   const [kind, arg] = anim.id.includes(':') ? anim.id.split(':') as [string, string] : [anim.id, '']
   const fwd = (sp: number): void => { u.anim = 'walk'; u.vx = Math.sin(u.facing) * sp; u.vz = Math.cos(u.facing) * sp }
   switch (kind) {
-    case 'walk': fwd(2.2); break
+    case 'walk': fwd(v.pet ? PET_PACE[v.pet.kind][0] : 2.2); break
     case 'open': u.action = roundAction(v, 'open', t, { hitAt: 0.6, end: 2.6 }); break
-    case 'run': fwd(5.2); break
+    case 'run': fwd(v.pet ? PET_PACE[v.pet.kind][1] : 5.2); break
+    case 'act': v.pet!.move.act = arg as PetAct; v.pet!.move.actT = t; v.pet!.move.glad = arg === 'sit' || arg === 'bow' ? 1 : 0; break
     case 'lookup': u.anim = t < 2.6 ? 'cast' : 'idle'; break
     case 'down': u.anim = t < 2.6 ? 'stun' : 'idle'; break
     case 'attack': {

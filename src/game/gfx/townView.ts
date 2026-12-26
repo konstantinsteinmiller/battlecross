@@ -198,7 +198,7 @@ export class TownView {
     }
     // ── Its animals (roadmap #97); a burnt town has none ──
     if (!t.ruined) {
-      v.zoo = new TownAnimals(t, plan.w, plan.h, sim.grid, v.owned)
+      v.zoo = new TownAnimals(t, plan.w, plan.h, sim.grid)
       v.zoo.populate(v.low, plan.seed)
       v.root.add(v.zoo.root)
     }
@@ -511,6 +511,7 @@ export class TownView {
     for (const g of this.owned) g.dispose()
     for (const m of this.mats) m.dispose()
     this.puffs.dispose()
+    this.zoo?.dispose()
     this.bubbles.dispose()
   }
 }

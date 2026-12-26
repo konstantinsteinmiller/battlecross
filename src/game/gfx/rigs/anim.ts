@@ -16,6 +16,7 @@ import { footwork, standOn } from './footwork'
 import { gait, pace, stepStaff, strideTurn, type Load } from './gait'
 import { DEEPER, bossCast, menace, windOf } from './windup'
 import { TAU, beat, beatsOf, clamp, clamp01, lerp, smooth } from './beats'
+import { posePet } from './petPose'
 import { dragonBody, dragonFall, muleStride, quad, quadDeath, quadMule } from './quad'
 import { spider, spiderDeath } from './spider'
 import { flyer, flyerDeath } from './flyer'
@@ -1186,6 +1187,11 @@ export const animate = (v: RigView, u: Unit, x: number, z: number, time: number,
       case 'cart':
         cart(v, u, time)
         break
+      case 'pet':
+        v.pet!.move.speed = u.anim === 'walk' ? speed : 0
+        v.pet!.move.yawRate = v.yawRate
+        posePet(v.rig, v.pet!.kind, v.pet!.move, time, u.id * 1.7)
+        break
       case 'mule':
         muleAlone(v, u, time, speed)
         break
@@ -1280,7 +1286,7 @@ export const animate = (v: RigView, u: Unit, x: number, z: number, time: number,
   // ── Squash and stretch ──
   // A wagon or a cart does not breathe (#261: a parked wagon swelled and shrank like a chest).
   // (Nor does a chest, or a mimic that plays one.)
-  const idle = u.alive && u.anim === 'idle' && !u.action && !held && v.family !== 'cart' && v.family !== 'mule' && !(v.family === 'mimic' && (!u.awake || u.kind === 'chest')) && (!wd || wd.pose === 'sit') ? 1 : 0
+  const idle = u.alive && u.anim === 'idle' && !u.action && !held && v.family !== 'cart' && v.family !== 'mule' && v.family !== 'pet' && !(v.family === 'mimic' && (!u.awake || u.kind === 'chest')) && (!wd || wd.pose === 'sit') ? 1 : 0
   const b = breath(time + v.phase) * idle
   let sy = (1 + 0.05 * b) * squashCurve(v.squashT, v.squashDepth)
   let sxz = (1 - 0.03 * b) * (1 + (1 - squashCurve(v.squashT, v.squashDepth)) * 0.5)

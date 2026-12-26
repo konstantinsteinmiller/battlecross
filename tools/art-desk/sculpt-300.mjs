@@ -448,6 +448,24 @@ bracers, big bare green feet with three toes and cloth wraps round the ankles`
     ref: 'art-3d/sculpt/looks/prop-mule.png',
     who: `a trader's pack mule that pulls his cart, patient and stubborn: a sturdy barrel-shaped body in warm grey-brown, a cream belly and a big cream muzzle with dark nostrils, a long heavy head with very tall upright ears (dark tips, pale pink inside), sleepy half-closed dark eyes, a short stiff upright dark brown mane, four strong straight legs darkening to big dark brown hooves, a thin tail with a dark tuft at its end; it wears a thick stitched brown leather horse collar round the neck base with two iron rings, a simple brown leather bridle without reins, and a small brown leather harness pad on the back with a strap round the belly`, beast: true,
     pose: 'standing square and still on four straight legs, head level, mouth closed'
+  },
+  {
+    id: 'pet-cat',
+    ref: 'art-3d/sculpt/looks/pet-cat.png',
+    who: `a town cat, a contented house cat: a slim supple body in orange tabby fur with darker orange stripes on the back, the flanks and the tail, a cream-white muzzle, chest, belly and four white paws, a round head a little large for the body with full cheeks, upright triangular ears with pink insides, big green almond eyes, a small pink nose, white whiskers, long slender legs with round paws, a long smooth tail held up with a softly hooked tip. A house cat, not a tiger, no collar`, beast: true,
+    pose: 'standing still on four slender legs as in a slow walk, tail up, mouth closed'
+  },
+  {
+    id: 'pet-squirrel',
+    ref: 'art-3d/sculpt/looks/pet-squirrel.png',
+    who: `a red squirrel of the town gardens: a small arched russet-red body with a cream-white chest and belly, a small round head with big shiny black eyes, a short blunt muzzle with a dark nose, upright ears with long pointed fur tufts, short forelegs with small dark hands, long strong folded hind legs with long feet, and a huge bushy russet tail as long as the body, standing up behind the back in an S curve, in thick fur wedges, darker at the edge`, beast: true,
+    pose: 'crouched on all four feet on the ground, the back arched, the tail up behind it, mouth closed'
+  },
+  {
+    id: 'pet-hen',
+    ref: 'art-3d/sculpt/looks/pet-hen.png',
+    who: `a farmyard hen: a plump round body in warm white feathers laid in broad overlapping wedges, folded wings with a pale golden-beige edge, a short fanned tail, a full breast, a small head with a bright red serrated comb and red wattles, a short yellow beak, round orange-brown eyes with black pupils, two short yellow scaly legs with three toes forward and one back. A plain farm hen`, beast: true,
+    pose: 'standing still and upright on both legs, wings folded, beak closed'
   }
 ]
 

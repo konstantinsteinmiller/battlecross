@@ -64,9 +64,10 @@ export const wholeOf = (id: string): string | null => {
   return FINE_BUDGET[own] ? own : null
 }
 
-/** Whose colours a figure wears: its own, or its model's; a mimic, those of the chest it hides as (`mimic:gold`). */
+/** Whose colours a figure wears: its own, or its model's; a mimic, those of the chest it hides as (`mimic:gold`); a town
+ *  animal, those of its coat (`pet:cat/grey`). */
 const paletteOf = (who: RigWho, own: string): string =>
-  who.id === 'enemy:mimic' ? `prop:${/(wood|gold)$/.exec(who.key)?.[1] ?? 'iron'}Chest` : FINE_PALETTE[who.id] ? who.id : own
+  who.id === 'enemy:mimic' ? `prop:${/(wood|gold)$/.exec(who.key)?.[1] ?? 'iron'}Chest` : FINE_PALETTE[who.key] ? who.key : FINE_PALETTE[who.id] ? who.id : own
 
 /** The mimic's bones, in its rig's order, and what is the chest of them. */
 const MIMIC_BONES = ['root', 'body', 'lid', 'tongue', 'maw', 'fangs']

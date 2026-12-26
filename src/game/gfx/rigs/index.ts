@@ -5,6 +5,8 @@ import { setCelRim, setCelTint } from '../cel'
 import { INFERNAL_RIM, INFERNAL_TINT } from '../corruption'
 import { cloneRig, type Rig } from '../kit'
 import { CHEST_LOOK, setChestSculptor, type ChestSculptor } from '../chest'
+import { coatKey, PET_BUILD, PET_MODEL, PET_SCALE, type PetKind } from './pets'
+import { petMove, type PetMove } from './petPose'
 import { buildBeast, buildBoar, buildPetDog, buildCart, buildMule, buildWagon, CART_MULE_Z, WAGON_MULE_Z, buildDragon, buildElemental, buildGolem, buildMimic, buildNaga, buildSpider, buildTreant, buildTurret, buildWyvern } from './creatures'
 import { clipSet, styleOf, type ClipSet, type Style } from './clips'
 import { buildHumanoid, WEAPON_EDGE, WEAPON_REACH, type Held, type Look, type OffHand } from './humanoid'
@@ -27,7 +29,7 @@ const TREANT_RIM = '#ffb347'
  * two skeletons mid-fight.
  */
 
-export type Family = 'humanoid' | 'beast' | 'spider' | 'naga' | 'wyvern' | 'dragon' | 'turret' | 'cart' | 'mule' | 'mimic'
+export type Family = 'humanoid' | 'beast' | 'spider' | 'naga' | 'wyvern' | 'dragon' | 'turret' | 'cart' | 'mule' | 'mimic' | 'pet'
 
 export interface RigView {
   rig: Rig
@@ -73,6 +75,8 @@ export interface RigView {
   rider?: Rig
   /** A centaur's upper half (#300): a humanoid view on the horse's `waist`, whose stance, bow and face `anim.ts` drives with the horse. */
   man?: RigView
+  /** A town animal (`petPose.ts`): what it is, and what it does this frame (the lab's; a town drives its own, `townAnimals.ts`). */
+  pet?: { kind: PetKind; move: PetMove }
   /** The mule in a cart's or a wagon's shafts (#300): a rig of its own on the cart's root, posed with it (`anim.ts`). */
   mule?: Rig
   /** The pickaxe while the hero mines (#99, `anim.ts`). */
@@ -237,7 +241,7 @@ const specFor = (rig: string, look: string, foe = false): Spec => {
     case 'beast': {
       if (look === 'boar') return { key: 'beast:boar', family: 'beast', build: buildBoar, float: 0, held: 'none', ghost: false }
       // The first level's stray: Sunford's dog, not a wolf in a dog's colours (owner, 2026-12-15).
-      if (look === 'dog') return { key: 'beast:petDog', family: 'beast', build: buildPetDog, float: 0, held: 'none', ghost: false }
+      if (look === 'dog') return { key: 'beast:petDog', family: 'beast', build: () => buildPetDog(), float: 0, held: 'none', ghost: false }
       // The Beastcaller's companions (#86) have looks of their own: a green spirit wolf, a bear.
       const v = look === 'rat' || look === 'stalker' || look === 'mole' || look === 'boreMole' || look === 'wolfSire' || look === 'pup' || look === 'dog' || look === 'howler' || look === 'spiritWolf' || look === 'spiritBear' || look === 'brownBear' || look === 'bearCub' ||
         look === 'hellhound' || look === 'frostHound' || look === 'acolyte' || look === 'chimera' || look === 'centaur' || look === 'sphinx' ? look : 'wolf'
@@ -302,6 +306,19 @@ export const disposeRigView = (v: RigView): void => {
 const muleSpec = (hat: boolean): { id: string; key: string; build: () => Rig } =>
   hat ? { id: 'prop:raidersMule', key: 'mule:hat', build: () => buildMule(true) } : { id: 'prop:mule', key: 'mule', build: () => buildMule() }
 
+const petSpec = (kind: PetKind, coat: string): Spec => {
+  const key = coatKey(kind, coat)
+  return { id: PET_MODEL[kind], key, family: 'pet', build: () => PET_BUILD[kind](key), float: 0, held: 'none', ghost: false }
+}
+/** A town animal in its coat, dressed as the level's cast is: its rig alone (`townAnimals.ts` moves it). */
+export const makePet = (kind: PetKind, coat: string): Rig => {
+  const s = petSpec(kind, coat)
+  const rig = cloneRig(template(s.key, s.build))
+  dresser?.dress(rig, { id: s.id!, key: s.key, look: null })
+  rig.root.scale.setScalar(PET_SCALE[kind])
+  return rig
+}
+
 const whoOf = (s: Spec, kind: string): RigWho => ({ id: s.id ?? `${ENEMY_BY_ID[kind] ? 'enemy' : 'minion'}:${kind}`, key: s.key, look: s.look ?? null })
 
 /** How large a centaur's man is beside his horse, and how high his waist is above his feet, which nobody sees. */
@@ -315,6 +332,7 @@ export const makeRigView = (u: Unit, heroLook?: Look, by: RigDresser | null = dr
   let spec: Spec
   let scale = 1
   let color = '#ffffff'
+  let pet: RigView['pet']
   if (man) {
     spec = humanoid({ ...LOOKS[man]!, fierce: true }, `look:${man}`)
     color = ENEMY_BY_ID[u.kind]?.color ?? color
@@ -328,6 +346,12 @@ export const makeRigView = (u: Unit, heroLook?: Look, by: RigDresser | null = dr
   } else if (u.kind === 'mule') {
     // The robbed caravan's mule on the first level's road (#254): the escort's cart, a bandit's hat on its head.
     spec = { key: 'cart', family: 'cart', build: buildCart, float: 0, held: 'none', ghost: false, mule: { hat: true, z: CART_MULE_Z } }
+  } else if (u.kind === 'pet') {
+    // A town's cat, dog, squirrel or hen (the 3D lab's): 'cat', 'cat/grey'.
+    const [kind, coat] = (u.variant ?? 'cat').split('/') as [PetKind, string?]
+    pet = { kind, move: petMove(PET_SCALE[kind]) }
+    spec = petSpec(kind, coat ?? '')
+    scale = PET_SCALE[kind]
   } else if (u.kind === 'muleAlone') {
     // The mule out of its shafts (the 3D lab's).
     spec = { ...muleSpec(u.variant === 'raidersMule'), family: 'mule', float: 0, held: 'none', ghost: false }
@@ -435,6 +459,7 @@ export const makeRigView = (u: Unit, heroLook?: Look, by: RigDresser | null = dr
     rider,
     man: half,
     mule,
+    ...(pet ? { pet } : {}),
     family: spec.family,
     scale,
     float: spec.float,

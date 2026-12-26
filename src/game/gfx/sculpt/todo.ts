@@ -1,6 +1,7 @@
 import { ENEMY_BY_ID, MINIONS } from '../../data/enemies'
 import { makeRigView, disposeRigView } from '../rigs/index'
-import { labCharacters, labUnit, type LabChar } from '../rigs/labCatalogue'
+import { isPet, labCharacters, labUnit, type LabChar } from '../rigs/labCatalogue'
+import { PET_MODEL, type PetKind } from '../rigs/pets'
 import { sculptLook } from './reference'
 import { CREATURE_MODEL } from './fine'
 import type { SculptGeo } from './partGeo'
@@ -25,6 +26,7 @@ export const lookModel = (c: LabChar): string => {
   if (e?.rig === 'humanoid') return `look:${e.look ?? e.id}`
   const m = c.kind === 'minion' ? MINIONS[c.ref] : undefined
   if (m?.rig === 'humanoid') return `look:${m.look}`
+  if (isPet(c)) return PET_MODEL[c.ref.split('/')[0] as PetKind]
   return c.kind === 'look' ? `look:${c.ref}` : CREATURE_MODEL[c.id] ?? c.id
 }
 

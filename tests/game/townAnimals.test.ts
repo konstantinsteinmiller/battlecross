@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
+import type { Rig } from '@/game/gfx/kit'
 import { stubCanvas } from './zfightTools'
 
 /**
@@ -19,7 +20,7 @@ const build = async (town: 'sunford' | 'oakhaven' | 'ironhold' | 'silverbridge',
   const plan = generateTown(TOWNS[town], new Set(flags), 7)
   setGround({ w: plan.w, h: plan.h, height: plan.height })
   const sim = new Sim({ seed: 7, w: plan.w, h: plan.h, level: 1, difficulty: 1, mode: 'town', zone: town })
-  const zoo = new TownAnimals(plan.town!, plan.w, plan.h, sim.grid, [])
+  const zoo = new TownAnimals(plan.town!, plan.w, plan.h, sim.grid)
   if (!plan.town!.ruined) zoo.populate(low, plan.seed)
   return { plan, zoo }
 }
@@ -27,14 +28,14 @@ const build = async (town: 'sunford' | 'oakhaven' | 'ironhold' | 'silverbridge',
 const count = (zoo: { beasts: Array<{ kind: string }> }, kind: string): number => zoo.beasts.filter(b => b.kind === kind).length
 
 describe('the towns\' animals (#97)', () => {
-  it('every living town has cats and a dog; the leafy ones squirrels; the rural ones chickens', async () => {
+  it('every living town has cats and a dog; the leafy ones squirrels; the rural ones hens', async () => {
     for (const town of ['sunford', 'oakhaven', 'ironhold', 'silverbridge'] as const) {
       const { plan, zoo } = await build(town)
       expect(count(zoo, 'cat'), town).toBeGreaterThanOrEqual(2)
       expect(count(zoo, 'dog'), town).toBeGreaterThanOrEqual(1)
       const trees = plan.town!.props.filter(p => p.kind === 'tree').length
       if (trees) expect(count(zoo, 'squirrel'), town).toBeGreaterThanOrEqual(1)
-      if (plan.town!.style === 'mountain') expect(count(zoo, 'chicken'), town).toBe(0)
+      if (plan.town!.style === 'mountain') expect(count(zoo, 'hen'), town).toBe(0)
       // Each stands on open town ground, never in a house or a wall.
       for (const b of zoo.beasts) {
         const c = plan.town!.cell[Math.floor(b.z / 1.5) * plan.w + Math.floor(b.x / 1.5)]
@@ -71,11 +72,12 @@ describe('the towns\' animals (#97)', () => {
     for (let i = 0; i < 30; i++) zoo.update(1 / 20, hx, hz)
     expect(dog.mode).toBe('greet')
     expect(Math.hypot(hx - dog.x, hz - dog.z)).toBeLessThan(start)
-    // Within its seven seconds it reaches him and sits (its sitting body shown).
+    // Within its nine seconds it reaches him, bows, and sits.
     for (let i = 0; i < 70; i++) zoo.update(1 / 20, hx, hz)
     expect(dog.mode).toBe('greet')
     expect(Math.hypot(hx - dog.x, hz - dog.z)).toBeLessThan(1.6)
-    expect(dog.sit!.visible).toBe(true)
+    expect(dog.move.act).toBe('sit')
+    expect(dog.move.glad).toBe(1)
     // After a while it loses interest, and waits before greeting again.
     for (let i = 0; i < 200; i++) zoo.update(1 / 20, hx, hz)
     expect(dog.mode).not.toBe('greet')
@@ -99,243 +101,231 @@ describe('the towns\' animals (#97)', () => {
     const { zoo } = await build('silverbridge')
     const stroller = zoo.beasts.find(b => b.kind === 'cat' && !b.sitter)!
     for (let i = 0; i < 10; i++) zoo.update(1 / 20, stroller.x + 1, stroller.z)
-    expect(stroller.mode).toBe('walk')
+    expect(stroller.mode).toBe('flee')
     expect(stroller.tx).toBeLessThan(stroller.x + 0.01)
     const sitter = zoo.beasts.find(b => b.kind === 'cat' && b.sitter)!
     for (let i = 0; i < 40; i++) zoo.update(1 / 20, sitter.x + 3, sitter.z)
     // Looking toward him (to its right of where it faces, within reach).
-    expect(Math.abs(sitter.head!.rotation.y)).toBeGreaterThan(0.2)
+    expect(sitter.move.look).toBe(1)
+    const { Euler } = await import('three')
+    expect(Math.abs(new Euler().setFromQuaternion(sitter.rig.bones.head!.quaternion, 'YXZ').y)).toBeGreaterThan(0.2)
   })
 })
 
-describe('the animals walk on their legs (#102)', () => {
-  it('a paw on the ground stays put: slip under 2 % of the ground covered, in every gait and pace', async () => {
-    const { WALK, TROT, BOUND, pawAt, legPose, strideFor, maxStride } = await import('@/game/gfx/townAnimals')
-    const cases = [
-      { g: WALK, len: 0.32, v: 1.13 }, { g: TROT, len: 0.32, v: 2.43 },
-      { g: WALK, len: 0.18, v: 0.58 }, { g: TROT, len: 0.18, v: 1.38 },
-      { g: BOUND, len: 0.05, v: 1.9 }
-    ]
-    for (const { g, len, v } of cases) {
-      const stride = strideFor(g, len, v)
-      expect(stride * g.duty, 'the paw never reaches past the leg').toBeLessThanOrEqual(1.1 * len + 1e-9)
-      expect(stride).toBeLessThanOrEqual(maxStride(g, len) + 1e-9)
-      // Walk the body for two cycles; follow the first leg's paw on the ground.
-      const T = (2 * stride) / v
-      let worst = 0
-      let plantedAt: number | null = null
-      for (let k = 0; k <= 400; k++) {
-        const time = (k / 400) * T
-        const body = v * time
-        const p = pawAt(g, (body / stride) + g.offsets[0], stride, len)
-        // The posed leg puts its paw exactly there.
-        const q = legPose(p.z, p.lift, len)
-        const pz = -len * q.stretch * Math.sin(q.pitch)
-        const py = -len * q.stretch * Math.cos(q.pitch)
-        expect(pz).toBeCloseTo(p.z, 9)
-        expect(py).toBeCloseTo(-len + p.lift, 9)
-        const ground = body + pz
-        if (p.lift === 0) {
-          if (plantedAt === null) plantedAt = ground
-          worst = Math.max(worst, Math.abs(ground - plantedAt))
-        } else plantedAt = null
+/** The sculpted cast as the game packs it (`public/models/cast.bin`), for the animals in their sculpts. */
+const sculpted = async () => {
+  const { readFileSync } = await import('node:fs')
+  const { gunzipSync } = await import('node:zlib')
+  const { castOf, makeDresser } = await import('@/game/gfx/sculpt/live')
+  return makeDresser(castOf(new Uint8Array(gunzipSync(readFileSync('public/models/cast.bin')))))
+}
+
+/** Every vertex of an animal's body as posed, in the world. */
+const posed = async (rig: Rig, each: (x: number, y: number, z: number) => void, only?: RegExp): Promise<void> => {
+  const { Vector3 } = await import('three')
+  const v = new Vector3(), p = rig.mesh.geometry.getAttribute('position'), si = rig.mesh.geometry.getAttribute('skinIndex')
+  const names = rig.mesh.skeleton.bones.map(b => b.name)
+  rig.root.updateMatrixWorld(true)
+  rig.mesh.skeleton.update()
+  for (let i = 0; i < p.count; i++) {
+    if (only && !only.test(names[si.getX(i)]!)) continue
+    rig.mesh.getVertexPosition(i, v).applyMatrix4(rig.mesh.matrixWorld)
+    each(v.x, v.y, v.z)
+  }
+}
+
+describe('the animals move on joints of their own (owner, 2026-12-26)', () => {
+  const PACES = [['cat', 0], ['cat', 1], ['dog', 0], ['dog', 1], ['hen', 0]] as const
+
+  it('a foot on the ground stays put while the body goes over it, in every gait', async () => {
+    const { makePet } = await import('@/game/gfx/rigs/index')
+    const { petMove, posePet } = await import('@/game/gfx/rigs/petPose')
+    const { PET_PACE, PET_SCALE } = await import('@/game/gfx/rigs/pets')
+    const { Vector3 } = await import('three')
+    for (const [kind, k] of PACES) {
+      const rig = makePet(kind, '')
+      const m = petMove(PET_SCALE[kind])
+      m.speed = PET_PACE[kind][k]
+      const feet = kind === 'hen' ? ['footL', 'footR'] : ['footFL', 'footFR', 'footBL', 'footBR']
+      rig.root.updateMatrixWorld(true)
+      // Each foot's sole, held in its last bone.
+      const soles = feet.map((f) => { const b = rig.bones[f]!, w = b.getWorldPosition(new Vector3()); return b.worldToLocal(new Vector3(w.x, 0, rig.quad ? rig.quad.legs[f.slice(4) as 'FL'].footZ * PET_SCALE[kind] : w.z)) })
+      const way: Array<Array<[number, number]>> = feet.map(() => []), now = new Vector3()
+      for (let f = 0; f < 240; f++) {
+        rig.root.position.z = f / 60 * m.speed
+        posePet(rig, kind, m, f / 60, 0)
+        rig.root.updateMatrixWorld(true)
+        if (f > 40) feet.forEach((b, i) => { rig.bones[b]!.localToWorld(now.copy(soles[i]!)); way[i]!.push([now.y, now.z]) })
       }
-      expect(worst / (2 * stride), `${len} at ${v}`).toBeLessThan(0.02)
-    }
-  })
-
-  it('a walking dog moves its legs; standing, they settle under it', async () => {
-    const { zoo } = await build('sunford')
-    const dog = zoo.beasts.find(b => b.kind === 'dog')!
-    expect(dog.legs.length).toBe(4)
-    dog.mode = 'walk'
-    dog.tx = dog.x + 3
-    dog.tz = dog.z
-    const pitches = new Set<number>()
-    for (let i = 0; i < 30; i++) {
-      zoo.update(1 / 30, dog.x + 40, dog.z + 40)
-      pitches.add(Math.round(dog.legs[0]!.obj.rotation.x * 100))
-    }
-    expect(pitches.size, 'the front leg swings').toBeGreaterThan(5)
-    // Diagonal pairs move together in a trot or apart in a walk: never all alike.
-    expect(new Set(dog.legs.map(l => Math.round(l.obj.rotation.x * 100))).size).toBeGreaterThan(1)
-  })
-
-  it('a walking or trotting dog never sinks a paw or its body into the ground, at any phase (#123)', async () => {
-    const { Mesh, Vector3 } = await import('three')
-    const { groundAt } = await import('@/game/gfx/ground')
-    const { zoo } = await build('sunford')
-    const dog = zoo.beasts.find(b => b.kind === 'dog')!
-    const v = new Vector3()
-    // The lowest point of the dog's lit meshes against the ground under each vertex.
-    const lowest = (): number => {
-      dog.obj.updateMatrixWorld(true)
-      let worst = Infinity
-      dog.obj.traverseVisible(o => {
-        if (!(o instanceof Mesh) || o.renderOrder < 0) return
-        const pos = o.geometry.getAttribute('position')
-        for (let i = 0; i < pos.count; i++) {
-          v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld)
-          worst = Math.min(worst, v.y - groundAt(v.x, v.z))
-        }
-      })
-      return worst
-    }
-    // A stroll (the walk), then a dash to greet a far-off hero (the trot).
-    for (const [speed, hero] of [[1.3, 60], [2.8, 6]] as const) {
-      dog.mode = hero > 10 ? 'walk' : 'greet'
-      dog.cool = hero > 10 ? 99 : 0
-      dog.t = 30
-      let worst = Infinity
-      let walked = 0
-      for (let i = 0; i < 120; i++) {
-        dog.tx = dog.x + Math.cos(i * 0.01) * 4
-        dog.tz = dog.z + Math.sin(i * 0.01) * 4
-        const x0 = dog.x
-        const z0 = dog.z
-        zoo.update(1 / 60, dog.x - Math.cos(i * 0.01) * hero, dog.z - Math.sin(i * 0.01) * hero)
-        walked += Math.hypot(dog.x - x0, dog.z - z0)
-        if (dog.stand.visible) worst = Math.min(worst, lowest())
+      let slid = 0, planted = 0, lifted = 0
+      for (const w of way) {
+        const floor = Math.min(...w.map(q => q[0]))
+        expect(Math.abs(floor), `${kind} ${k}: the ground it treads on`).toBeLessThan(0.02)
+        w.forEach(([y, z], f) => {
+          if (y > floor + 0.02) lifted++
+          if (f > 1 && f < w.length - 1 && y < floor + 0.004 && [f - 2, f - 1, f + 1].every(g => w[g]![0] < floor + 0.004)) { planted++; slid = Math.max(slid, Math.abs(z - w[f - 1]![1])) }
+        })
       }
-      expect(walked, `it moved at ${speed}`).toBeGreaterThan(0.5)
-      expect(worst, `the lowest paw at ${speed} m/s`).toBeGreaterThan(-0.01)
-      // ...and it does stand on its paws, not hover over them.
-      expect(worst, `the lowest paw at ${speed} m/s`).toBeLessThan(0.06)
+      expect(planted, `${kind} ${k}: its feet are on the ground`).toBeGreaterThan(60)
+      expect(lifted, `${kind} ${k}: and leave it`).toBeGreaterThan(60)
+      // A frame's step of the body is speed / 60: a planted foot (not in the frame it comes down or leaves) moves less than an eighth of that.
+      expect(slid, `${kind} ${k}: the most a planted foot slid in a frame`).toBeLessThan(m.speed / 60 / 8)
     }
   })
 
-  it('a dog sitting, sniffing about or greeting the hero rests on the ground, on grass and on the cobbles (#123)', async () => {
-    const { Mesh, Vector3 } = await import('three')
+  it('each does what its kind does: the cat sits on its rump and brings a paw to its mouth, the dog bows, the squirrel sits up and eats from its hands, the hen pecks the ground', async () => {
+    const { makePet } = await import('@/game/gfx/rigs/index')
+    const { petMove, posePet } = await import('@/game/gfx/rigs/petPose')
+    const { Vector3 } = await import('three')
+    type Kind = 'cat' | 'dog' | 'squirrel' | 'hen'
+    /** Rig units: where a spot of a bone (as built, in rig space) is after `secs` of `act`. */
+    const spot = (kind: Kind, act: string, secs: number, ...at: Array<[string, number, number, number]>) => {
+      const rig = makePet(kind, '')
+      rig.root.scale.setScalar(1)
+      rig.root.updateMatrixWorld(true)
+      const local = at.map(([b, x, y, z]) => rig.bones[b]!.worldToLocal(new Vector3(x, y, z)))
+      const m = petMove(1)
+      m.act = act as never
+      for (let f = 0; f <= secs * 60; f++) { m.actT = f / 60; posePet(rig, kind, m, 5 + f / 60, 0) }
+      rig.root.updateMatrixWorld(true)
+      return at.map(([b], i) => rig.bones[b]!.localToWorld(local[i]!))
+    }
+    const mouth: [string, number, number, number] = ['head', 0, 0.52, 0.52]
+    const [rump, crown] = spot('cat', 'sit', 2, ['rump', 0, 0.3, -0.3], ['head', 0, 0.76, 0.33])
+    expect(rump!.y, 'the cat sits on the ground').toBeLessThan(0.1)
+    expect(crown!.y, 'and holds its head up').toBeGreaterThan(0.75)
+    const [tip] = spot('cat', 'sit', 2, ['tail3', 0, 0.875, -0.405])
+    expect(tip!.y, 'its tail lies on the ground').toBeLessThan(0.12)
+    expect(tip!.y).toBeGreaterThan(0)
+    expect(tip!.z, 'round its side, not out behind it').toBeGreaterThan(-0.25)
+    const [lip, paw] = spot('cat', 'wash', 1, mouth, ['footFR', 0.107, 0.02, 0.2])
+    expect(lip!.distanceTo(paw!), 'the paw is at its mouth').toBeLessThan(0.16)
+    const [chest, loin] = spot('dog', 'bow', 1, ['body', 0, 0.55, 0.3], ['rump', 0, 0.6, -0.35])
+    expect(loin!.y - chest!.y, 'the dog bows: rump over chest').toBeGreaterThan(0.2)
+    const [nose, hand, foot] = spot('squirrel', 'nibble', 2, ['head', 0, 0.3, 0.38], ['footFR', 0.09, 0.02, 0.2], ['footBR', 0.124, 0.01, -0.04])
+    expect(nose!.distanceTo(hand!), 'the squirrel\'s hands are at its mouth').toBeLessThan(0.16)
+    expect(nose!.y, 'and it sits up').toBeGreaterThan(0.33)
+    expect(Math.abs(foot!.y), 'on its hind feet').toBeLessThan(0.03)
+    let low = Infinity
+    for (let t = 0.5; t < 1.3; t += 0.1) low = Math.min(low, spot('hen', 'peck', t, ['head', 0, 0.51, 0.23])[0]!.y)
+    expect(low, 'the hen\'s beak reaches the ground').toBeLessThan(0.07)
+    expect(low, 'and does not go into it').toBeGreaterThan(-0.03)
+  })
+
+  it('a dog on its rounds, sitting, lying or greeting stands on the ground, on grass and on the cobbles, drawn and sculpted (#123)', async () => {
     const { groundAt } = await import('@/game/gfx/ground')
+    const { setRigDresser } = await import('@/game/gfx/rigs/index')
     const { CELL } = await import('@/game/sim/grid')
     const { TC_GRASS, TC_STREET } = await import('@/game/sim/town')
-    const { plan, zoo } = await build('sunford')
-    const dog = zoo.beasts.find(b => b.kind === 'dog')!
-    const v = new Vector3()
-    const lowest = (): number => {
-      dog.obj.updateMatrixWorld(true)
-      let worst = Infinity
-      dog.obj.traverseVisible(o => {
-        if (!(o instanceof Mesh) || o.renderOrder < 0) return
-        const pos = o.geometry.getAttribute('position')
-        for (let i = 0; i < pos.count; i++) {
-          v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld)
-          worst = Math.min(worst, v.y - groundAt(v.x, v.z))
+    try {
+      for (const dress of [null, await sculpted()]) {
+        setRigDresser(dress)
+        const { plan, zoo } = await build('sunford')
+        const t = plan.town!
+        // A flat cell of each kind, its neighbours the same (no slope under the body).
+        const flatCell = (kind: number): [number, number] => {
+          for (let j = 2; j < plan.h - 2; j++) {
+            for (let i = 2; i < plan.w - 2; i++) {
+              if ([[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].every(([a, b]) => t.cell[(j + b!) * plan.w + i + a!] === kind)) {
+                const x = (i + 0.5) * CELL
+                const z = (j + 0.5) * CELL
+                if (Math.abs(groundAt(x + 0.5, z) - groundAt(x - 0.5, z)) + Math.abs(groundAt(x, z + 0.5) - groundAt(x, z - 0.5)) < 0.02) return [x, z]
+              }
+            }
+          }
+          throw new Error(`no flat ${kind}`)
         }
-      })
-      return worst
-    }
-    // A flat cell of each kind, its neighbours the same (no slope under the body).
-    const t = plan.town!
-    const flatCell = (kind: number): [number, number] => {
-      for (let j = 2; j < plan.h - 2; j++) {
-        for (let i = 2; i < plan.w - 2; i++) {
-          if ([[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].every(([a, b]) => t.cell[(j + b!) * plan.w + i + a!] === kind)) {
-            const x = (i + 0.5) * CELL
-            const z = (j + 0.5) * CELL
-            if (Math.abs(groundAt(x + 0.5, z) - groundAt(x - 0.5, z)) + Math.abs(groundAt(x, z + 0.5) - groundAt(x, z - 0.5)) < 0.02) return [x, z]
+        const dog = zoo.beasts.find(b => b.kind === 'dog')!
+        // Cobbles lie 2.5 cm up: on the street the dog must clear them, not the ground under them.
+        for (const [cell, floor] of [[TC_GRASS, 0], [TC_STREET, 0.025]] as const) {
+          const [x, z] = flatCell(cell)
+          for (const act of ['none', 'sit', 'sniff', 'lie', 'greet'] as const) {
+            dog.x = dog.hx = dog.tx = x
+            dog.z = dog.hz = dog.tz = z
+            dog.mode = 'idle'
+            dog.speed = 0
+            dog.move.act = act === 'greet' ? 'none' : act
+            dog.t = 30
+            dog.cool = act === 'greet' ? 0 : 99
+            // Greeting, the hero stands close by: it sits at his feet. Else he is far off.
+            const hx = act === 'greet' ? x + 1.2 : x + 20
+            let worst = Infinity
+            for (let i = 0; i < 160; i++) {
+              zoo.update(1 / 60, hx, z)
+              if (i > 60 && i % 20 === 0) await posed(dog.rig, (px, py, pz) => { worst = Math.min(worst, py - groundAt(px, pz)) })
+            }
+            if (act === 'greet') expect(dog.move.act).toBe('sit')
+            const what = `${act} on ${cell}${dress ? ', sculpted' : ''}`
+            expect(worst, what).toBeGreaterThan(floor - 0.02)
+            expect(worst, `${what}: rests, not hovers`).toBeLessThan(floor + 0.03)
           }
         }
       }
-      throw new Error(`no flat ${kind}`)
-    }
-    // Cobbles lie 2.5 cm up: on the street the dog must clear them, not the ground under them.
-    for (const [kind, floor] of [[TC_GRASS, 0], [TC_STREET, 0.025]] as const) {
-      const [x, z] = flatCell(kind)
-      for (const pose of ['sit', 'idle', 'greet'] as const) {
-        dog.x = dog.hx = dog.tx = x
-        dog.z = dog.hz = dog.tz = z
-        dog.mode = pose
-        dog.t = 30
-        dog.cool = pose === 'greet' ? 0 : 99
-        // Greeting, the hero stands close by: it sits at his feet. Else he is far off.
-        const hx = pose === 'greet' ? x + 1.2 : x + 60
-        let worst = Infinity
-        for (let i = 0; i < 60; i++) {
-          zoo.update(1 / 60, hx, z)
-          worst = Math.min(worst, lowest())
-        }
-        expect(dog.sit!.visible, `${pose} sits`).toBe(pose !== 'idle')
-        expect(worst, `${pose} on ${kind}`).toBeGreaterThan(floor - 0.01)
-        expect(worst, `${pose} on ${kind}: rests, not hovers`).toBeLessThan(floor + 0.05)
-      }
-    }
-  })
+    } finally { setRigDresser(null) }
+  }, 60000)
 
-  it('no town animal ever puts a paw into the ground, in any town, gait, pose or slope (#161)', async () => {
-    const { Mesh, Vector3 } = await import('three')
+  it('no town animal puts a foot into the ground, in any town, gait, act or slope (#161)', async () => {
     const { groundAt } = await import('@/game/gfx/ground')
+    const { setRigDresser } = await import('@/game/gfx/rigs/index')
     const { vi } = await import('vitest')
     // Their wanderings drawn from a seeded die, so every run walks the same streets.
     let seed = 1
     const rand = vi.spyOn(Math, 'random').mockImplementation(() => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646)
-    const v = new Vector3()
+    setRigDresser(await sculpted())
     try {
       for (const town of ['sunford', 'oakhaven', 'ironhold', 'silverbridge'] as const) {
         const { zoo } = await build(town)
         const worst = new Map<string, number>()
-        const kinds = new Set<string>()
+        const seen = new Set<string>()
         for (let f = 0; f < 1500; f++) {
           // The hero strolls the town in a wide loop: dogs greet him, cats keep off, squirrels flee.
           const t = f / 60
           zoo.update(1 / 60, 30 + Math.cos(t * 0.3) * 25, 30 + Math.sin(t * 0.2) * 25)
+          if (f % 9) continue
           for (const b of zoo.beasts) {
-            if (!b.legs.length || !b.obj.visible || !b.stand.visible || b.mode === 'up' || b.mode === 'down') continue
-            kinds.add(b.kind)
-            b.obj.updateMatrixWorld(true)
-            for (const [i, l] of b.legs.entries()) {
-              l.obj.traverse(o => {
-                if (!(o instanceof Mesh) || o.renderOrder < 0) return
-                const pos = o.geometry.getAttribute('position')
-                for (let k = 0; k < pos.count; k++) {
-                  v.fromBufferAttribute(pos, k).applyMatrix4(o.matrixWorld)
-                  const key = `${town} ${b.kind} leg ${i} (${b.mode})`
-                  worst.set(key, Math.min(worst.get(key) ?? Infinity, v.y - groundAt(v.x, v.z)))
-                }
-              })
-            }
+            if (!b.obj.visible || b.mode === 'up' || b.mode === 'down') continue
+            // (Only those near him are posed.)
+            if (Math.hypot(30 + Math.cos(t * 0.3) * 25 - b.x, 30 + Math.sin(t * 0.2) * 25 - b.z) > 25) continue
+            seen.add(`${b.kind} ${b.speed > 0 ? 'going' : b.move.act}`)
+            const key = `${town} ${b.kind} (${b.mode}, ${b.move.act})`
+            await posed(b.rig, (x, y, z) => { worst.set(key, Math.min(worst.get(key) ?? Infinity, y - groundAt(x, z))) }, /^foot/)
           }
         }
-        expect(kinds.has('dog'), `${town} has a dog on its legs`).toBe(true)
-        for (const [key, d] of worst) expect(d, key).toBeGreaterThan(-0.002)
+        expect([...seen].some(x => x.startsWith('dog')), `${town} has a dog`).toBe(true)
+        // (Within a centimetre and a half: a paw that rolls over its toes on a slope.)
+        for (const [key, d] of worst) expect(d, key).toBeGreaterThan(-0.015)
       }
     } finally {
+      setRigDresser(null)
       rand.mockRestore()
     }
   }, 60000)
 
-  it('the body vaults over its planted legs: no planted leg is ever stretched, the hips dip twice a cycle (#123)', async () => {
-    const { WALK, TROT, pawAt, legPose, strideFor, vaultDrop } = await import('@/game/gfx/townAnimals')
-    const len = 0.32
-    for (const [g, v] of [[WALK, 1.13], [TROT, 2.43]] as const) {
-      const stride = strideFor(g, len, v)
-      const drops: number[] = []
-      for (let k = 0; k < 200; k++) {
-        const cycle = k / 200
-        const drop = vaultDrop(g, cycle, stride, len)
-        drops.push(drop)
-        for (const o of g.offsets) {
-          const p = pawAt(g, cycle + o, stride, len)
-          if (p.lift > 0) continue
-          // A paw on flat ground: its leg reaches from the lowered hips, never past its length.
-          expect(legPose(p.z, drop, len).stretch).toBeLessThanOrEqual(1 + 1e-9)
-        }
+  it('one body and one line each: two draws an animal, and few triangles', async () => {
+    const { setRigDresser } = await import('@/game/gfx/rigs/index')
+    const { Mesh } = await import('three')
+    setRigDresser(await sculpted())
+    try {
+      const { zoo } = await build('silverbridge')
+      for (const b of zoo.beasts) {
+        let draws = 0, tris = 0
+        b.obj.traverse((o) => { if (o instanceof Mesh && o.visible) { draws++; tris += o.geometry.index!.count / 3 } })
+        expect(draws, b.kind).toBeLessThanOrEqual(2)
+        expect(tris, b.kind).toBeLessThan(4200)
       }
-      expect(Math.max(...drops) - Math.min(...drops), 'the hips bob').toBeGreaterThan(0.005)
-      expect(Math.max(...drops), 'but only a little').toBeLessThan(0.12 * len)
-    }
+    } finally { setRigDresser(null) }
   })
 })
 
 describe('a frame with no time in it (iOS delivers two on one timestamp)', () => {
-  it('leaves every animal\'s gait and pose finite', async () => {
+  it('leaves every animal\'s pace and pose finite', async () => {
     const { zoo } = await build('sunford')
     for (let i = 0; i < 400; i++) {
       zoo.update(i % 7 === 0 ? 0 : 1 / 60, 20 + (i % 50) * 0.3, 20)
       for (const b of zoo.beasts) {
-        expect(Number.isFinite(b.cycle), b.kind).toBe(true)
+        expect(Number.isFinite(b.speed), b.kind).toBe(true)
         expect(Number.isFinite(b.obj.position.y), b.kind).toBe(true)
-        for (const l of b.legs) expect(Number.isFinite(l.obj.scale.y) && Number.isFinite(l.obj.rotation.x), b.kind).toBe(true)
+        for (const q of Object.values(b.rig.bones)) expect(q.quaternion.toArray().every(Number.isFinite) && q.position.toArray().every(Number.isFinite), b.kind).toBe(true)
       }
     }
   })

@@ -141,6 +141,8 @@ const MODULES: Record<string, string> = {
   'gfx/sculpt/townLive.ts': 'loads the towns\' sculpted parts (#310): no geometry of its own, townSculpts.test.ts',
   'gfx/townLab.ts': 'the town lab (DEV): shows what the towns build, no geometry of its own',
   'gfx/sculpt/townCatalogue.ts': 'the town lab\'s list (DEV): what the towns build, each on its own',
+  'gfx/rigs/petPose.ts': 'animated rigs',
+  'gfx/rigs/pets.ts': 'animated rigs',
   'gfx/rigs/wounds.ts': 'a spear and a knife stuck into an animated rig (#255): meant to go into the body'
 }
 

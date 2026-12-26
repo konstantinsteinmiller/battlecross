@@ -27,14 +27,14 @@ import type { RigView } from './index'
  */
 
 // ── The channels of a pose ──
-const BY = 0, BZ = 1, BX = 2, PITCH = 3, YAW = 4, ROLL = 5, BEND = 6, BENDY = 7, HX = 8, HY = 9, HZ = 10, JAW = 11, TX = 12, TY = 13, HF = 14
+export const BY = 0, BZ = 1, BX = 2, PITCH = 3, YAW = 4, ROLL = 5, BEND = 6, BENDY = 7, HX = 8, HY = 9, HZ = 10, JAW = 11, TX = 12, TY = 13, HF = 14
 /** The wings' lift, where it has any (rad, up from their rest), and what it lies on beyond its flank (a rider's back). */
-const WING = 15, UNDER = 16
+export const WING = 15, UNDER = 16
 /** The first leg's channels; per leg: its paw's height and place (along Z, from where it stands), the paw folded back, and how far the
  *  leg hangs free of the ground, with its three angles and its spread then (from the pose as built). */
-const LEG = 17
-const FY = 0, FZ = 1, FOLD = 2, FREE = 3, F1 = 4, F2 = 5, F3 = 6, FS = 7
-const PER = 8
+export const LEG = 17
+export const FY = 0, FZ = 1, FOLD = 2, FREE = 3, F1 = 4, F2 = 5, F3 = 6, FS = 7
+export const PER = 8
 const CHANNELS = LEG + PER * 4
 
 /** The gaits: when in the stride each leg lands (FL, FR, BL, BR), how long it stays down, the ground it covers meanwhile (hip
@@ -66,13 +66,14 @@ export const quadState = (r: Rig): QuadState => {
   return s
 }
 
-const ch = new Float32Array(CHANNELS)
-const each = (fn: (i: number, front: boolean, side: number) => void): void => { for (let k = 0; k < 4; k++) fn(LEG + k * PER, k < 2, k % 2 ? 1 : -1) }
+/** The pose being put together (one for all: it is filled and shown within a frame). */
+export const ch = new Float32Array(CHANNELS)
+export const each = (fn: (i: number, front: boolean, side: number) => void): void => { for (let k = 0; k < 4; k++) fn(LEG + k * PER, k < 2, k % 2 ? 1 : -1) }
 
 // ── Standing, walking, running ──
 
 /** It stands: it breathes, shifts its weight from side to side over its planted feet, looks about, its tail sways. */
-const stand = (q: QuadRig, time: number, seed: number): void => {
+export const stand = (q: QuadRig, time: number, seed: number): void => {
   const t = time + seed * 1.7
   ch[BY] = Math.sin(t * 2.1) * 0.014 * q.H - 0.02 * q.H
   ch[BX] = Math.sin(t * 0.63) * 0.05 * q.H
@@ -91,14 +92,14 @@ const stand = (q: QuadRig, time: number, seed: number): void => {
 }
 
 /** Its stride covers this much ground (hip heights), as the gaits are mixed now. */
-const strideOf = (s: QuadState): number => {
+export const strideOf = (s: QuadState): number => {
   let duty = 0, reach = 0
   for (let g = 0; g < 3; g++) { duty += GAITS[g]!.duty * s.mix[g]!; reach += GAITS[g]!.reach * s.mix[g]! }
   return reach / duty
 }
 
 /** Which gait suits a speed (m/s) for hips this high (m): animals of every size change at the same v² / g·h. */
-const pickGait = (s: QuadState, speed: number, hip: number, dt: number): void => {
+export const pickGait = (s: QuadState, speed: number, hip: number, dt: number): void => {
   const f = speed / Math.sqrt(9.8 * Math.max(0.05, hip))
   const up = s.gait === 0 ? 0.92 : 2.05, down = s.gait === 2 ? 1.75 : 0.75
   if (s.gait < 2 && f > up) s.gait++
@@ -108,7 +109,7 @@ const pickGait = (s: QuadState, speed: number, hip: number, dt: number): void =>
 }
 
 /** The stride at `s.ph`. */
-const stride = (q: QuadRig, s: QuadState): void => {
+export const stride = (q: QuadRig, s: QuadState): void => {
   const [w, t, g] = s.mix
   const H = q.H, ph = s.ph
   const mixed = (f: (k: (typeof GAITS)[number]) => number): number => f(GAITS[0]) * w + f(GAITS[1]) * t + f(GAITS[2]) * g
@@ -156,7 +157,7 @@ const stride = (q: QuadRig, s: QuadState): void => {
 }
 
 /** Turning on the spot: the feet are lifted round one after the other. */
-const shuffle = (q: QuadRig, time: number, k: number): void => {
+export const shuffle = (q: QuadRig, time: number, k: number): void => {
   each((i, front, side) => {
     const p = Math.max(0, Math.sin(time * 13 + (front ? 0 : Math.PI / 2) + (side > 0 ? Math.PI : 0)))
     ch[i + FY]! += p * 0.14 * q.H * k
@@ -217,7 +218,7 @@ const sitDown = (q: QuadRig, k: number): void => {
 
 /** Lying on its belly: the elbows and the haunches on the ground, the forelegs out in front, the hind legs folded under, the head
  *  down on its paws, breathing slowly. */
-const lieDown = (q: QuadRig, k: number, time: number, seed: number): void => {
+export const lieDown = (q: QuadRig, k: number, time: number, seed: number): void => {
   const H = q.H, breath = Math.sin(time * 1.4 + seed)
   ch[BY] = lerp(ch[BY]!, q.belly * 0.92 - q.bodyY + breath * 0.02 * H, k)
   ch[PITCH] = lerp(ch[PITCH]!, 0.05, k)
@@ -485,9 +486,9 @@ export const applyQuad = (rig: Rig, q: QuadRig, c: Float32Array): void => {
 }
 
 /** The pose in `ch` onto the rig, eased out of the one before whenever `key` changes. */
-const show = (rig: Rig, q: QuadRig, s: QuadState, key: unknown, dt: number): void => applyQuad(rig, q, settle(s.blend, ch, key, dt))
+export const show = (rig: Rig, q: QuadRig, s: QuadState, key: unknown, dt: number): void => applyQuad(rig, q, settle(s.blend, ch, key, dt))
 
-const tick = (s: QuadState, time: number): number => {
+export const tick = (s: QuadState, time: number): number => {
   const dt = s.blend.fresh ? 0 : clamp(time - s.blend.last, 0, 0.1)
   s.blend.last = time
   return dt

@@ -31,7 +31,9 @@ export const FINE_BUDGET: Readonly<Record<string, number>> = {
   'enemy:tusker': 15000, 'enemy:boreMole': 15000, 'enemy:centaurWarchief': 15000, 'minion:homunculus': 8000, 'minion:strayDog': 10000, 'minion:turret': 8000,
   'minion:rocketTurret': 8000, 'enemy:tuskerCameo': 15000, 'minion:dragonAlly': 15000, 'enemy:elderDragon': 15000, 'enemy:voidDrake': 15000, 'minion:packHawk': 10000,
   'enemy:wyvernMatriarch': 10000, 'enemy:harpy': 10000, 'enemy:drakeHatchling': 10000, 'enemy:groveShaman': 10500, 'enemy:broodling': 10000, 'enemy:broodSpider': 10000,
-  'enemy:frostHellhound': 10500, 'enemy:chimeraTail': 10500
+  'enemy:frostHellhound': 10500, 'enemy:chimeraTail': 10500,
+  // The town's animals (its dog is the stray).
+  'pet:cat': 9200, 'pet:squirrel': 8200, 'pet:hen': 8200
 }
 /**
  * The same figures thinned to about the drawn ones' triangles (`tools/sculpt/blender/low.py`): each piece of the high-poly sculpt
@@ -55,7 +57,8 @@ export const LOW_BUDGET: Readonly<Record<string, number>> = {
   'enemy:tusker': 2720, 'enemy:boreMole': 3200, 'enemy:centaurWarchief': 1850, 'minion:homunculus': 1250, 'minion:strayDog': 2050, 'minion:turret': 1130,
   'minion:rocketTurret': 1294, 'enemy:tuskerCameo': 2720, 'minion:dragonAlly': 4300, 'enemy:elderDragon': 4300, 'enemy:voidDrake': 4300, 'minion:packHawk': 1850,
   'enemy:wyvernMatriarch': 1850, 'enemy:harpy': 1850, 'enemy:drakeHatchling': 1850, 'enemy:groveShaman': 2580, 'enemy:broodling': 1600, 'enemy:broodSpider': 2160,
-  'enemy:frostHellhound': 3250, 'enemy:chimeraTail': 3260
+  'enemy:frostHellhound': 3250, 'enemy:chimeraTail': 3260,
+  'pet:cat': 1950, 'pet:squirrel': 1300, 'pet:hen': 1500
 }
 /** Where each figure's own head has the face's pivots (Blender reads the same file): every human has the hero's head. */
 export const FINE_PIVOTS: Readonly<Record<string, FacePivots>> = Object.fromEntries(Object.keys(FINE_BUDGET).map(id =>

@@ -64,7 +64,7 @@ describe('the high-poly sculpts (#300)', () => {
 
   it.each(IDS)('%s: every sculpt stands exactly as tall as the drawn figure, on the same bones', async (id) => {
     const drawn = topOf(setup(id).v.rig.mesh)
-    expect(drawn).toBeGreaterThan(/strayRat|cragMole|broodling/.test(id) ? 0.4 : 0.5)
+    expect(drawn).toBeGreaterThan(id.startsWith('pet:') ? 0.35 : /strayRat|cragMole|broodling/.test(id) ? 0.4 : 0.5)
     for (const [name, a] of await both(id)) {
       const { v, bones, names } = setup(id)
       dressRig(v.rig, a, { line: 'thin' })

@@ -44,7 +44,7 @@ const yRange = (g: BufferGeometry): [number, number] => {
 }
 
 /** A part shaded darker below and lighter above (in its own space, before it is placed). */
-const shade = (g: BufferGeometry, hex: string, lo = 0.72, hi = 1.12): BufferGeometry => gradY(g, tone(hex, lo), tone(hex, hi))
+export const shade = (g: BufferGeometry, hex: string, lo = 0.72, hi = 1.12): BufferGeometry => gradY(g, tone(hex, lo), tone(hex, hi))
 
 /** An animal's coat: a pale underside, the coat, a darker back. */
 const coat = (g: BufferGeometry, belly: string, fur: string, back: string): BufferGeometry => {
@@ -66,7 +66,7 @@ const between = (g: BufferGeometry, a: V3, b: V3): BufferGeometry => {
 }
 
 /** A flat outline (x across, y forward), extruded thin and laid on the ground plane (forward = +Z). */
-const plate = (pts: Array<[number, number]>, thick: number): BufferGeometry => {
+export const plate = (pts: Array<[number, number]>, thick: number): BufferGeometry => {
   const s = new Shape()
   s.moveTo(pts[0]![0], pts[0]![1])
   for (let i = 1; i < pts.length; i++) s.lineTo(pts[i]![0], pts[i]![1])
@@ -1480,9 +1480,9 @@ export const buildWagon = (): Rig => {
  */
 const PET_K = 1.55
 const PET_COAT = { fur: '#c8884a', belly: '#f4e4cc', ear: '#8a5428', eye: '#2a1a14', nose: '#1b1626', tongue: '#e86a7a' }
-export const buildPetDog = (): Rig => {
+export const buildPetDog = (coat?: { top: string; bottom: string; trim: string; leather: string; iris: string }): Rig => {
   const K = PET_K
-  const C = PET_COAT
+  const C = coat ? { fur: coat.top, belly: coat.trim, ear: coat.bottom, eye: coat.iris, nose: coat.leather, tongue: PET_COAT.tongue } : PET_COAT
   const b = new RigBuilder()
   b.bone('root', null, [0, 0, 0])
   b.bone('body', 'root', [0, 0.32 * K, 0])
@@ -1520,7 +1520,7 @@ export const buildPetDog = (): Rig => {
  */
 export const CREATURE_BUILDS: Record<string, () => Rig> = {
   wolf: () => buildBeast('wolf'),
-  petDog: buildPetDog,
+  petDog: () => buildPetDog(),
   rat: buildRat,
   stalker: () => buildBeast('stalker'),
   howler: () => buildBeast('howler'),

@@ -1039,6 +1039,114 @@
       "wing": "#9a4620",
       "cape": "#8a3a1a",
       "gold": "#ff5a2a"
+    },
+    "pet:cat": {
+      "top": "#e39a4e",
+      "bottom": "#b9662a",
+      "trim": "#f8eedd",
+      "blush": "#e59a98",
+      "iris": "#6fae4a",
+      "leather": "#241a20",
+      "gold": "#e8b04a"
+    },
+    "pet:cat/grey": {
+      "top": "#8f8f9a",
+      "bottom": "#666672",
+      "trim": "#ecebf0",
+      "blush": "#d99a9e",
+      "iris": "#d9ac34",
+      "leather": "#1d1a22",
+      "gold": "#e8b04a"
+    },
+    "pet:cat/black": {
+      "top": "#443d4a",
+      "bottom": "#322c38",
+      "trim": "#f2ede6",
+      "blush": "#c98a90",
+      "iris": "#dcc444",
+      "leather": "#17131b",
+      "gold": "#e8b04a"
+    },
+    "pet:cat/cream": {
+      "top": "#f1dcb8",
+      "bottom": "#d9b27e",
+      "trim": "#fffaf0",
+      "blush": "#e8a4a0",
+      "iris": "#4f90c8",
+      "leather": "#2a2026",
+      "gold": "#e8b04a"
+    },
+    "pet:cat/brown": {
+      "top": "#a17a4e",
+      "bottom": "#6e4c2e",
+      "trim": "#efe0c8",
+      "blush": "#d3938c",
+      "iris": "#64a84a",
+      "leather": "#1f171a",
+      "gold": "#e8b04a"
+    },
+    "pet:dog/white": {
+      "top": "#f0ebdf",
+      "bottom": "#a57c54",
+      "trim": "#fffdf6",
+      "leather": "#2c2222",
+      "ribbon": "#2f6fa8",
+      "gold": "#d9a63c",
+      "iris": "#3a2114",
+      "metal": "#4a3a34",
+      "blush": "#d09a80"
+    },
+    "pet:dog/black": {
+      "top": "#574741",
+      "bottom": "#372b27",
+      "trim": "#dcbd96",
+      "leather": "#1b1516",
+      "ribbon": "#c8912e",
+      "gold": "#d9c9a0",
+      "iris": "#3a2114",
+      "metal": "#3a2f2c",
+      "blush": "#b77d66"
+    },
+    "pet:dog/gold": {
+      "top": "#dcb676",
+      "bottom": "#bd8f55",
+      "trim": "#f8ecd8",
+      "leather": "#2c2222",
+      "ribbon": "#3f8a4a",
+      "gold": "#d9a63c",
+      "iris": "#3a2114",
+      "metal": "#4a3a34",
+      "blush": "#d09a80"
+    },
+    "pet:squirrel": {
+      "top": "#bf6530",
+      "bottom": "#8f4320",
+      "trim": "#f3e2c8",
+      "blush": "#d99a80",
+      "iris": "#1f1512",
+      "leather": "#231815",
+      "gold": "#e8b04a",
+      "metal": "#4a3228"
+    },
+    "pet:hen": {
+      "top": "#fbf4e8",
+      "bottom": "#d8342e",
+      "trim": "#e9d6b4",
+      "blush": "#e8645a",
+      "iris": "#d9862a",
+      "leather": "#1c1518",
+      "gold": "#f0ae38",
+      "metal": "#e2b25a"
+    },
+    "pet:hen/red": {
+      "top": "#b9683a",
+      "bottom": "#d8342e",
+      "trim": "#7e4022",
+      "blush": "#e8645a",
+      "iris": "#d9862a",
+      "leather": "#1c1518",
+      "gold": "#f0ae38",
+      "metal": "#e2b25a"
     }
   },
   "pivots": {

@@ -94,6 +94,11 @@ node scripts/town-shots.mjs <dev url> <out dir> silverbridge phone 1 --rooms 1  
 - **Parts laid in a row** need their ends pulled in a little and their tops at different heights, or they z-fight on level ground.
 - **The tests:** `townSculpts` (budget, size, whole town at most 1.2 times the drawn cost), `zfightTown` and `zfightTownSculpted`, `pokeThrough`.
 
+### The town's animals
+
+Cat, squirrel and hen are sculpted (`tools/sculpt/blender/pets.py`); the dog is the stray's sculpt in other coats. Their movements are in
+`rigs/petPose.ts`: they sniff, scratch, groom, crouch, leap and trot with their own joints.
+
 ## Where a new model is entered
 
 - `tools/art-desk/sculpt-300.mjs`: `CHARACTERS` (who it is, in words; `beast: true` for an animal).
