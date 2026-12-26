@@ -74,6 +74,26 @@ off, the cape stays on the rig's two cape bones.
 - **The test** is `tests/ui/sculptCape.test.ts`: closed, right side out, out of the body, off walls, furniture and people.
 
 
+## The towns (#310)
+
+Houses, furniture and street props are sculpted too, but as **parts**: 229 things, each with a high-poly model (at most 20,000 triangles) and a
+low-poly one of about the drawn size. A house is still put together by `houses.ts`; it stamps sculpted stones, shutters and shingles where it drew
+boxes, so every size, style and ruin of a house comes from the same parts.
+
+```bash
+"$B" --background --factory-startup --python tools/sculpt/town.py -- barrel well     # or street, houses, rooms, all; --part 1/3 for a third
+SCULPT_PACK_WRITE=1 npx vitest run tests/ui/townSculpts.test.ts                      # writes public/models/town.bin; then once more without it
+node scripts/town-lab-probe.mjs <dev url> <out.png> barrel,well                      # drawn, low and high side by side; live at #/town-lab
+node scripts/town-shots.mjs <dev url> <out dir> silverbridge phone 1 --rooms 1       # the town in the game
+```
+
+- **A new part:** `@thing('id', budget)` in `tools/sculpt/blender/town/`, a `stamp(k, 'id', …)` where the drawn one is built, an entry in
+  `townCatalogue.ts`. `stamp` returns false when there are no sculpts, and the drawn code after it runs.
+- **Colours are roles** (`a`, `b`), so one shutter serves every town's palette.
+- **Leave out faces nobody sees** (`skip`), but check which: a wall seen from the back, or an end face turned inwards, is a hole.
+- **Parts laid in a row** need their ends pulled in a little and their tops at different heights, or they z-fight on level ground.
+- **The tests:** `townSculpts` (budget, size, whole town at most 1.2 times the drawn cost), `zfightTown` and `zfightTownSculpted`, `pokeThrough`.
+
 ## Where a new model is entered
 
 - `tools/art-desk/sculpt-300.mjs`: `CHARACTERS` (who it is, in words; `beast: true` for an animal).

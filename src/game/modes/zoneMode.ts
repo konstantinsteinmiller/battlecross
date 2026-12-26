@@ -121,6 +121,7 @@ import { lastOfPack } from '../gfx/finisher'
 import { CHEST_BADGE_Y, LevelProps } from '../gfx/levelProps'
 import { betterFind } from '../data/loot'
 import type { TownView } from '../gfx/townView'
+import type { TownParts } from '../gfx/sculpt/townParts'
 import { TownPicture, pictureSize, townFrame } from '../gfx/townPicture'
 import { townShot } from '../state/townMap'
 import { loadTownView } from '../gfx/townLoader'
@@ -910,6 +911,12 @@ export class ZoneMode implements GameMode {
     // The sculpted cast (#300; `VITE_APP_HD_MODELS`): its file is fetched while the ground is built.
     const sculpted = hdModels()
       ? import('../gfx/sculpt/live').then(async (l) => { const c = await l.loadCast(); return c && l.makeDresser(c) }).catch(() => null) : null
+    // A town's sculpted houses and props (#310), the same way.
+    const townSculpts = setup.kind === 'town' && hdModels()
+      ? import('../gfx/sculpt/townLive').then(l => l.loadTownParts()).catch(() => null) : null
+    // (Asked twice, for the trees round the town and for the town itself: one answer, so it is never half sculpted.)
+    let townAnswer: Promise<TownParts | null> | null = null
+    const townParts = (): Promise<TownParts | null> => townAnswer ??= Promise.race([townSculpts ?? Promise.resolve(null), new Promise<null>((r) => { setTimeout(() => r(null), CAST_WAIT_MS) })])
     if (setup.arenaMod) sim.arenaMod = setup.arenaMod
     // Enemy blows take their minimum share of the hero's health (#233).
     sim.damageFloors = true
@@ -1065,7 +1072,8 @@ export class ZoneMode implements GameMode {
     m.field = { w: plan.w, h: plan.h, height: plan.height }
     setGround(m.field)
     performance.mark('zone:ground-start')
-    m.terrain = await buildTerrain(plan, setup.theme, m.scene, slice)
+    m.terrain = await buildTerrain(plan, setup.theme, m.scene, slice, townSculpts
+      ? async () => { const p = await townParts(); return p && (await import('../gfx/sculpt/townLive')).townScenery(p) } : undefined)
     performance.mark('zone:terrain-built')
     // Invaded (afterplay §3), or the siege's field: the mood darkens toward dried blood, embers drift.
     if ((setup.kind === 'zone' && setup.invaded) || setup.siege) {
@@ -1145,7 +1153,8 @@ export class ZoneMode implements GameMode {
     }
     if (setup.kind === 'town' && plan.town) {
       const { TownView } = await loadTownView()
-      m.town = await TownView.build(plan, sim, m.scene, slice, m.vfx.particles)
+      const parts = await townParts()
+      m.town = await TownView.build(plan, sim, m.scene, slice, m.vfx.particles, parts)
     }
     // The Hollows' chain gang (#205), while the King lives.
     if (plan.rebels) {

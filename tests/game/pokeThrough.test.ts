@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { setTownParts } from '@/game/gfx/sculpt/townParts'
+import { packedTown } from '../ui/townTools'
 import { BackSide, type BufferGeometry, type InstancedMesh, Matrix4, type Mesh, type Object3D, Scene } from 'three'
 import '../stubs/lazyCode'
 import { stubCanvas } from './zfightTools'
@@ -134,6 +136,11 @@ const MODULES: Record<string, string> = {
   'gfx/sculpt/todo.ts': 'counts the sculpts\' triangles for sculpt-todo.md: no geometry of its own',
   'gfx/sculpt/proportions.ts': 'where a sculpt\'s face sits on the rig: no geometry',
   'gfx/sculpt/roles.ts': 'the sculpts\' colours: no geometry',
+  'gfx/sculpt/townParts.ts': 'stamps the towns\' sculpted parts (#310) into the kits: audited with the towns below',
+  'gfx/sculpt/townDraw.ts': 'puts town props together from sculpted parts (#310): audited with the towns below',
+  'gfx/sculpt/townLive.ts': 'loads the towns\' sculpted parts (#310): no geometry of its own, townSculpts.test.ts',
+  'gfx/townLab.ts': 'the town lab (DEV): shows what the towns build, no geometry of its own',
+  'gfx/sculpt/townCatalogue.ts': 'the town lab\'s list (DEV): what the towns build, each on its own',
   'gfx/rigs/wounds.ts': 'a spear and a knife stuck into an animated rig (#255): meant to go into the body'
 }
 
@@ -193,6 +200,10 @@ describe('poke-through: no part of a prop shows through another', () => {
     for (const [fx, geos] of Object.entries(wallParts())) audit(`wall:${fx || 'rock'}`, 'wall', geoParts(geos))
   }, 60_000)
 
+  // The towns as drawn and as sculpted (#310).
+  describe.each([['drawn', () => null], ['sculpted', packedTown]] as const)('%s', (_name, load) => {
+  beforeAll(() => setTownParts(load()))
+  afterAll(() => setTownParts(null))
   it('town props in every style, whole and ruined; every town\'s fences and town stones', async () => {
     const { newKit } = await import('@/game/gfx/archKit')
     const { buildFences, buildProp, buildTownStone } = await import('@/game/gfx/townProps')
@@ -274,6 +285,8 @@ describe('poke-through: no part of a prop shows through another', () => {
       })
     }
   }, 120_000)
+
+  })
 
   it('level props of every zone, the training dummy and the arena\'s stands', async () => {
     const { LevelProps } = await import('@/game/gfx/levelProps')

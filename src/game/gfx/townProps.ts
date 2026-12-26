@@ -5,6 +5,8 @@ import { BED_TOP, FIELD_HALF, gardenRows, TC_FENCE, TC_GRASS, TC_GROUND, TC_PARA
 import { Mesher, cage, lc, seeded, shade, under, type Kit } from './archKit'
 import { rock } from './kit'
 import { armourStand, laundryBasket, pack } from './interiors'
+import { drawFence, drawSculpted, drawTownWall } from './sculpt/townDraw'
+import { hasPart, stamp, stampOn } from './sculpt/townParts'
 
 /**
  * ─── What stands in a town's streets (roadmap #41) ──────────────────────────
@@ -44,6 +46,7 @@ const rockGeo = (r: number, seed: number, hex: string): ReturnType<typeof rock> 
 
 /** A barrel, standing. */
 export const barrel = (m: Mesher, x: number, y: number, z: number, s = 1): void => {
+  if (stampOn(m, 'barrel', { x, y, z, ry: x * 3, s: s * 0.98 })) return
   m.cyl(x, y, z, 0.24 * s, 0.27 * s, 0.32 * s, 8, WOOD, shade(WOOD, 0.85))
   m.cyl(x, y + 0.32 * s, z, 0.27 * s, 0.24 * s, 0.32 * s, 8, WOOD, '#5a3a24')
   for (const h of [0.08, 0.32, 0.56]) m.cyl(x, y + h * s, z, 0.25 * s + (h === 0.32 ? 0.03 * s : 0.01 * s), 0.25 * s + (h === 0.32 ? 0.03 * s : 0.01 * s), 0.05 * s, 8, IRON)
@@ -62,7 +65,7 @@ export const crate = (m: Mesher, x: number, y: number, z: number, s: number, rot
 export const buildProp = (k: Kit, p: TownProp, c: PropCtx): void => {
   const y = c.gy(p.x, p.z)
   const r = seeded(p.v * 7919 + 13)
-  under(k, p.x, y, p.z, p.rot, () => draw(k, p, c, r))
+  under(k, p.x, y, p.z, p.rot, () => { if (!drawSculpted(k, p, c, r)) draw(k, p, c, r) })
 }
 
 const draw = (k: Kit, p: TownProp, c: PropCtx, r: () => number): void => {
@@ -630,6 +633,7 @@ export const buildTownStone = (k: Kit, t: TownPlan, w: number, h: number, c: Pro
         // A diagonal course (a rounded corner) stands 8 cm prouder than the
         // straight one it crosses: their tops are never one plane.
         const yb = Math.min(y0, y1) + (di !== 0 && dj !== 0 ? 0.08 : 0)
+        if (drawTownWall(k, [cx, yb, cz], [bx, yb, bz], th, ht, wall && !c.low, col, i + j)) { links++; continue }
         hh.beam(cx, yb + ht / 2 - 0.3, cz, bx, yb + ht / 2 - 0.3, bz, th, col, ht + 0.6)
         if (wall && !c.low) {
           // Merlons along the top, between the piers.
@@ -649,6 +653,7 @@ export const buildTownStone = (k: Kit, t: TownPlan, w: number, h: number, c: Pro
       const straight = n === 2 && ((at(i - 1, j) === v && at(i + 1, j) === v) || (at(i, j - 1) === v && at(i, j + 1) === v))
       if (!straight || links === 0) {
         const pw = th / 2 + 0.08
+        if (hasPart('pier')) { stamp(k, 'pier', { x: cx, y: y0 - 0.3, z: cz, s: [pw * 2, ht + (wall ? 0.8 : 0.44), pw * 2], a: col }); continue }
         hh.box(cx - pw, y0 - 0.3, cz - pw, cx + pw, y0 + ht + (wall ? 0.5 : 0.14), cz + pw, { top: shade(col, 1.08), side: shade(col, 0.92) }, 'b')
       }
     }
@@ -661,6 +666,7 @@ const fence = (k: Kit, ax: number, az: number, bx: number, bz: number, c: PropCt
   const ya = c.gy(ax, az)
   const yb = c.gy(bx, bz)
   const len = Math.hypot(bx - ax, bz - az)
+  if (drawFence(k, [ax, ya, az], [bx, yb, bz], len, c, yard)) return
   if (c.style === 'mountain' && !yard) {
     if (len < 0.01) return
     const n = 2

@@ -1,9 +1,10 @@
-import { Matrix4 } from 'three'
+import { Matrix4, Vector3 } from 'three'
 import type { ClassId } from '../data/skills'
 import { CLASSES } from '../data/skills'
 import type { TownJob, TownStyle } from '../data/zones'
 import { shade, under, type Col, type Kit, type Mesher } from './archKit'
 import { barrel } from './townProps'
+import { hasPart, laid, stamp, stampBent, stampOn } from './sculpt/townParts'
 import { RoomLayout, overlaps, type Rect, type Spot, type Wall } from './roomLayout'
 
 /**
@@ -89,6 +90,15 @@ const ash = (c: Col, ruined: boolean): Col => (ruined ? shade(c, 0.55) : c)
 /** Draw `fn` turned by `ry` at (x, z) on the floor (y up from it). */
 const put = (k: Kit, x: number, y: number, z: number, ry: number, fn: () => void): void => under(k, x, y, z, ry, fn)
 
+/** A free beam from a to b, `w` across and `t` thick (its thickness looks along `out`). */
+const spar = (m: Mesher, a: readonly [number, number, number], b: readonly [number, number, number], w: number, c: Col, t = w, out: readonly [number, number, number] = [0, 1, 0]): void => {
+  if (hasPart('beamU')) stampOn(m, 'beamU', { m: laid(a, b, w, t, out), a: c })
+  else if (Math.abs(out[1]) > 0.5) m.beam(a[0], a[1], a[2], b[0], b[1], b[2], w, c, t)
+  else m.beam(a[0], a[1], a[2], b[0], b[1], b[2], t, c, w)
+}
+/** What faces +z, laid on its back (a plate in a frame that was turned to stand it up). */
+const FLAT_UP = new Matrix4().makeRotationX(-Math.PI / 2)
+
 /** Turns: a piece against the back wall faces +z (0); against the west wall +x; the east −x. */
 const BACK = 0
 const WEST = Math.PI / 2
@@ -116,6 +126,11 @@ const drape = (m: Mesher, x0: number, z0: number, x1: number, z1: number, y: num
   for (let j = 0; j < nz; j++) {
     for (let i = 0; i < nx; i++) {
       const c = cols[(i + j * (cols.length - 1)) % cols.length]!
+      // Sculpted (#310): every patch stuffed, its seams low and dark.
+      if (stampBent(m, 'patch', (u, v, z, out) => {
+        const a = H(i, j) * (1 - u) + H(i + 1, j) * u, b = H(i, j + 1) * (1 - u) + H(i + 1, j + 1) * u
+        out.set(X(i) + (X(i + 1) - X(i)) * u, a * v + b * (1 - v) + z * 0.022, Z(j + 1) + (Z(j) - Z(j + 1)) * v)
+      }, { a: S(c, i, j) })) continue
       m.quad(X(i), H(i, j + 1), Z(j + 1), X(i + 1), H(i + 1, j + 1), Z(j + 1), X(i + 1), H(i + 1, j), Z(j), X(i), H(i, j), Z(j),
         [S(c, i, j + 1), S(c, i + 1, j + 1), S(c, i + 1, j), S(c, i, j)])
     }
@@ -161,6 +176,15 @@ export const hang = (m: Mesher, xa: number, za: number, xb: number, zb: number, 
   const nz = dx / len
   const mx = (xa + xb) / 2
   const mz = (za + zb) / 2
+  if (hasPart('pleat')) {
+    for (let i = 0; i < n; i++) {
+      stampBent(m, 'pleat', (u, v, d, out) => {
+        const t = (i + u) / n, k = 1 - pinch * (1 - v)
+        out.set(mx + (xa + dx * t - mx) * k + nx * d * dp * 1.4, yb + (yt - yb) * v + 0.02 * (1 - v) * fold(t * 6, 0, seed), mz + (za + dz * t - mz) * k + nz * d * dp * 1.4)
+      }, { a: shade(c, i % 2 ? 0.94 : 1.02) })
+    }
+    return
+  }
   for (let i = 0; i < n * 2; i++) {
     const t0 = i / (n * 2)
     const t1 = (i + 1) / (n * 2)
@@ -184,6 +208,7 @@ export const hang = (m: Mesher, xa: number, za: number, xb: number, zb: number, 
 
 /** A chair: a seat on turned legs and a back of two posts and slats. */
 const chair = (k: Kit, wood: Col): void => {
+  if (stamp(k, 'chair', { a: wood })) return
   const h = k.hull
   const d = k.detail
   h.rbox(-0.21, 0.42, -0.2, 0.21, 0.48, 0.21, 0.02, { top: shade(wood, 1.12), side: wood })
@@ -203,6 +228,11 @@ const chairDown = (k: Kit, wood: Col): void => {
 
 /** A table on four turned legs, `w` × `l`, `h` high. */
 const table = (k: Kit, w: number, l: number, h: number, wood: Col): void => {
+  if (hasPart('tableTop')) {
+    stamp(k, 'tableTop', { y: h, s: [w, 1, l], a: wood })
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) stamp(k, 'tableLeg', { x: sx * (w / 2 - 0.1), z: sz * (l / 2 - 0.1), s: [1, h - 0.07, 1], a: wood })
+    return
+  }
   k.hull.rbox(-w / 2, h - 0.07, -l / 2, w / 2, h, l / 2, 0.025, { top: shade(wood, 1.15), side: wood })
   k.detail.rbox(-w / 2 + 0.07, h - 0.17, -l / 2 + 0.07, w / 2 - 0.07, h - 0.07, l / 2 - 0.07, 0.01, shade(wood, 0.85))
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
@@ -218,6 +248,14 @@ const bed = (k: Kit, w: number, l: number, quilt: Col[], o: { messy?: boolean; s
   const h = k.hull
   const d = k.detail
   const wood = ash(WOOD, !!o.ruined)
+  if (stamp(k, 'bedFrame', { s: [w / 1.15, 1, l / 1.95], a: wood })) {
+    const pw = w > 1.1 ? (w - 0.24) / 2 : w - 0.2
+    const px = w > 1.1 ? [-(pw / 2 + 0.03), pw / 2 + 0.03] : [0]
+    for (const [i, x] of px.entries()) stamp(k, 'pillow', { x: x + (o.messy && i === 0 ? 0.06 : 0), y: 0.475, z: -l / 2 + 0.23, s: [pw / 0.5, 1, 1], ry: o.messy && i === 0 ? 0.18 : 0 })
+    drape(d, -w / 2 + 0.02, -l / 2 + (o.messy ? 0.62 : 0.48), w / 2 - 0.02, l / 2 - 0.02, 0.5, quilt, { n: 7, lift: o.messy ? 0.05 : 0.025, drop: 0.2, sides: 'ew', out: 0.045, seed: o.seed ?? 1 })
+    stamp(k, 'sheetFold', { y: 0.505, z: -l / 2 + (o.messy ? 0.56 : 0.44), s: [w - 0.05, 1, 1] })
+    return
+  }
   h.rbox(-w / 2, 0.14, -l / 2, w / 2, 0.34, l / 2, 0.025, { top: shade(wood, 1.1), side: wood })
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) d.rbox(sx * (w / 2 - 0.06) - 0.04, 0, sz * (l / 2 - 0.06) - 0.04, sx * (w / 2 - 0.06) + 0.04, 0.14, sz * (l / 2 - 0.06) + 0.04, 0.01, shade(wood, 0.8))
   // Head- and footboard, with knobs on their posts.
@@ -243,6 +281,7 @@ const bed = (k: Kit, w: number, l: number, quilt: Col[], o: { messy?: boolean; s
 
 /** A wardrobe: two panelled doors with knobs, a crown, little feet. */
 const wardrobe = (k: Kit, w: number, wood: Col): void => {
+  if (stamp(k, 'wardrobe', { s: [w / 1.05, 1, 1], a: wood })) return
   const h = k.hull
   const d = k.detail
   h.rbox(-w / 2, 0.08, -0.28, w / 2, 1.85, 0.28, 0.03, { top: shade(wood, 1.1), side: wood })
@@ -260,6 +299,7 @@ const wardrobe = (k: Kit, w: number, wood: Col): void => {
 
 /** A chest of drawers: three drawers with two knobs each. */
 const drawers = (k: Kit, w: number, wood: Col): void => {
+  if (stamp(k, 'drawers', { s: [w / 0.9, 1, 1], a: wood })) return
   k.hull.rbox(-w / 2, 0.06, -0.23, w / 2, 0.84, 0.23, 0.025, { top: shade(wood, 1.1), side: wood })
   k.hull.rbox(-w / 2 - 0.03, 0.84, -0.25, w / 2 + 0.03, 0.9, 0.26, 0.015, shade(wood, 1.18))
   for (const sx of [-1, 1]) k.detail.rbox(sx * (w / 2 - 0.07) - 0.035, 0, -0.03, sx * (w / 2 - 0.07) + 0.035, 0.06, 0.15, 0.01, shade(wood, 0.75))
@@ -272,6 +312,7 @@ const drawers = (k: Kit, w: number, wood: Col): void => {
 
 /** A bench along a wall, with a cushion. */
 const bench = (k: Kit, w: number, wood: Col, cushion: Col, seed: number): void => {
+  if (stamp(k, 'bench1', { s: [w / 1.2, 1, 1], a: wood, b: cushion })) return
   k.hull.rbox(-w / 2, 0.38, -0.2, w / 2, 0.45, 0.2, 0.02, { top: shade(wood, 1.12), side: wood })
   for (const sx of [-1, 1]) k.detail.rbox(sx * (w / 2 - 0.1) - 0.04, 0, -0.16, sx * (w / 2 - 0.1) + 0.04, 0.38, 0.16, 0.01, shade(wood, 0.85))
   k.detail.rbox(-w / 2 + 0.06, 0.46, -0.17, w / 2 - 0.06, 0.52, 0.17, 0.04, { top: cushion, side: shade(cushion, 0.85) })
@@ -306,32 +347,35 @@ const shelfStuff = (m: Mesher, glow: Mesher, x0: number, x1: number, y: number, 
       if (r() < 0.12 && x + 0.2 < x1) {
         // One leaning on its neighbour.
         m.pushMatrix(new Matrix4().makeRotationZ(-0.35).setPosition(x + 0.02, y, 0))
-        m.rbox(0, 0.001, 0.06, bw, bh, 0.26, 0.008, { top: '#efe6d6', side: col })
+        if (!stampOn(m, 'book', { y: 0.001, z: 0.06, s: [bw, bh, 0.2], a: col })) m.rbox(0, 0.001, 0.06, bw, bh, 0.26, 0.008, { top: '#efe6d6', side: col })
         m.pop()
         x += bw + 0.1
         continue
       }
       if (x + bw > x1) break
-      m.rbox(x, y + 0.001, 0.05, x + bw, y + bh, 0.26, 0.008, { top: '#efe6d6', side: col })
-      if (bh > 0.24) m.box(x - 0.002, y + bh - 0.06, 0.265, x + bw + 0.002, y + bh - 0.04, 0.275, BRASS, 'b')
+      const bound = stampOn(m, 'book', { x, y: y + 0.001, z: 0.05, s: [bw, bh, 0.21], a: col })
+      if (!bound) m.rbox(x, y + 0.001, 0.05, x + bw, y + bh, 0.26, 0.008, { top: '#efe6d6', side: col })
+      if (!bound && bh > 0.24) m.box(x - 0.002, y + bh - 0.06, 0.265, x + bw + 0.002, y + bh - 0.04, 0.275, BRASS, 'b')
       x += bw + 0.012
     } else if (mix === 'kitchen' && t < 0.55) {
       // A plate standing on its edge against the wall, or a bowl.
       if (x + (t < 0.4 ? 0.2 : 0.16) > x1) break
       if (t < 0.4) {
         m.pushMatrix(new Matrix4().makeRotationX(Math.PI / 2 - 0.15).setPosition(x + 0.1, y + 0.1, 0.12))
-        m.cyl(0, -0.012, 0, 0.1, 0.1, 0.024, 10, '#e8e4dc', '#f6f2ea')
+        if (!stampOn(m, 'plateUp', { m: FLAT_UP })) m.cyl(0, -0.012, 0, 0.1, 0.1, 0.024, 10, '#e8e4dc', '#f6f2ea')
         m.pop()
         x += 0.24
       } else {
-        m.cyl(x + 0.08, y, 0.15, 0.05, 0.08, 0.06, 8, '#c98a5a', '#7a4a2a')
+        if (!stampOn(m, 'bowl', { x: x + 0.08, y, z: 0.15, s: 0.94 })) m.cyl(x + 0.08, y, 0.15, 0.05, 0.08, 0.06, 8, '#c98a5a', '#7a4a2a')
         x += 0.19
       }
     } else if (mix === 'rocks') {
       const col = ['#8a8f9a', '#b06aff', '#5fd8ff', '#c9a24a', '#7dd84a'][Math.floor(r() * 5)]!
       if (x + 0.12 > x1) break
-      if (r() < 0.5) m.cyl(x + 0.06, y, 0.15, 0.06, 0, 0.16 + r() * 0.1, 5, col)
-      else m.ball(x + 0.06, y + 0.05, 0.15, 0.06, col, 5, 3, 0.8)
+      if (r() < 0.5) {
+        const ch = 0.16 + r() * 0.1
+        if (!stampOn(m, 'crystal', { x: x + 0.05, y, z: 0.15, ry: x * 9, s: [1, ch / 0.2, 1], a: col })) m.cyl(x + 0.06, y, 0.15, 0.06, 0, ch, 5, col)
+      } else if (!stampOn(m, 'sample', { x: x + 0.06, y, z: 0.15, ry: x * 7, a: col })) m.ball(x + 0.06, y + 0.05, 0.15, 0.06, col, 5, 3, 0.8)
       x += 0.16
     } else {
       // A jar with a lid (or, for potions, a stoppered bottle with a glow).
@@ -339,7 +383,12 @@ const shelfStuff = (m: Mesher, glow: Mesher, x0: number, x1: number, y: number, 
       const jh = 0.12 + r() * 0.1
       const col = mix === 'potions' ? ['#7dff8a', '#ff4a6a', '#5fd8ff', '#ffd84a', '#b06aff'][Math.floor(r() * 5)]! : ['#c9b48a', '#a8c4b8', '#d8a070', '#e8d8a8'][Math.floor(r() * 4)]!
       if (x + jw * 2 + 0.016 > x1) break
-      if (mix === 'potions' && !ruined) {
+      if (mix === 'potions' && !ruined && hasPart('potion')) {
+        // (Its glass shines, its neck and cork do not: two meshes.)
+        glow.cyl(x + jw, y + 0.004, 0.15, jw * 0.95, jw * 0.62, jh * 0.62, 6, col, col)
+        stampOn(m, 'flaskTop', { x: x + jw, y: y + jh * 0.62, z: 0.15, s: [jw / 0.054, jh / 0.17, jw / 0.054] })
+      } else if (hasPart('jar')) stampOn(m, 'jar', { x: x + jw, y, z: 0.15, s: [jw / 0.052, (jh + 0.03) / 0.165, jw / 0.052], a: col })
+      else if (mix === 'potions' && !ruined) {
         glow.cyl(x + jw, y, 0.15, jw, jw * 0.8, jh * 0.7, 7, col, col)
         m.cyl(x + jw, y + jh * 0.7, 0.15, jw * 0.4, jw * 0.35, jh * 0.3, 5, '#e8f0f4', '#8a6a44')
       } else {
@@ -353,6 +402,10 @@ const shelfStuff = (m: Mesher, glow: Mesher, x0: number, x1: number, y: number, 
 
 /** A candle: wax, a brass dish, a flame (a warm glow point). */
 const candle = (k: Kit, x: number, y: number, z: number, lit: boolean, tall = 0.12): void => {
+  if (stamp(k, 'candle', { x, y, z, s: [1, (tall + 0.02) / 0.14, 1] })) {
+    if (lit) stamp(k, 'candleFlame', { x, y: y + 0.012 + tall, z })
+    return
+  }
   k.detail.cyl(x, y, z, 0.06, 0.05, 0.02, 8, BRASS, shade(BRASS, 1.1))
   k.detail.cyl(x, y + 0.02, z, 0.022, 0.022, tall, 6, '#f6efe0', '#fffaf0')
   if (lit) k.glow.ball(x, y + 0.04 + tall, z, 0.032, '#ffd27a', 5, 3, 1.5)
@@ -360,6 +413,10 @@ const candle = (k: Kit, x: number, y: number, z: number, lit: boolean, tall = 0.
 
 /** A potted plant: a clay pot, soil, leaves (or a tall fern). */
 const plant = (k: Kit, s: number, fern: boolean, ruined: boolean): void => {
+  if (stamp(k, 'pot', { s })) {
+    stamp(k, fern ? 'fern' : 'leavesPot', { s: ruined ? [s, s * 0.6, s] : s, a: ruined ? '#7a6a3a' : '#4f9a44' })
+    return
+  }
   k.detail.cyl(0, 0, 0, 0.12 * s, 0.16 * s, 0.24 * s, 8, '#c2683e', '#4a3424')
   k.detail.cyl(0, 0.22 * s, 0, 0.17 * s, 0.17 * s, 0.04 * s, 8, '#d0784a', '#4a3424')
   const leaf = ruined ? '#7a6a3a' : '#4f9a44'
@@ -376,6 +433,12 @@ const plant = (k: Kit, s: number, fern: boolean, ruined: boolean): void => {
 
 /** A rug: a border, a field, a pattern of diamonds, fringes at the ends. */
 const rug = (m: Mesher, w: number, l: number, cols: [Col, Col, Col]): void => {
+  if (hasPart('rug')) {
+    stampOn(m, 'rug', { s: [w, 1, l], a: cols[0], b: cols[1] })
+    const n = Math.max(1, Math.round((l - 0.3) / 0.55)), q = Math.min(0.22, w * 0.22) * 2
+    for (let i = 0; i < n; i++) stampOn(m, 'rugMark', { z: -l / 2 + 0.15 + ((l - 0.3) * (i + 0.5)) / n, s: [q, 1, q], a: cols[2], b: cols[0] })
+    return
+  }
   m.box(-w / 2, 0, -l / 2, w / 2, 0.018, l / 2, { top: cols[0], side: shade(cols[0], 0.8) }, 'b')
   m.box(-w / 2 + 0.1, 0.018, -l / 2 + 0.1, w / 2 - 0.1, 0.028, l / 2 - 0.1, { top: cols[1], side: cols[1] }, 'b')
   const n = Math.max(1, Math.round((l - 0.3) / 0.55))
@@ -389,6 +452,7 @@ const rug = (m: Mesher, w: number, l: number, cols: [Col, Col, Col]): void => {
 
 /** A round rug (before a hearth, by a bed). */
 const rugRound = (m: Mesher, rad: number, cols: [Col, Col]): void => {
+  if (stampOn(m, 'rugRound', { s: [rad, 1, rad], a: cols[0], b: cols[1] })) return
   m.cyl(0, 0, 0, rad, rad, 0.018, 14, shade(cols[0], 0.8), cols[0])
   m.cyl(0, 0.018, 0, rad * 0.7, rad * 0.7, 0.01, 14, cols[1], cols[1])
   m.cyl(0, 0.028, 0, rad * 0.35, rad * 0.35, 0.01, 12, cols[0], cols[0])
@@ -399,6 +463,21 @@ const hearthKitchen = (k: Kit, L: Kit | null, top: number, o: { lit: boolean; st
   const h = k.hull
   const d = k.detail
   const st = o.stone
+  if (hasPart('hearth')) {
+    stamp(k, 'hearth', { a: st })
+    stamp(k, 'breast', { y: 1.3, s: [1, top - 0.02 - 1.3, 1], a: st })
+    stamp(k, 'mantel', { y: 1.3, a: shade(WOOD, 1.1) })
+    if (o.lit) stamp(k, 'fire', { y: 0.13, z: -0.08, s: [0.95, 0.72, 0.8] })
+    else stamp(k, 'ashes', { y: 0.05 })
+    if (o.pot) stamp(k, 'cookPot')
+    if (!L) return
+    stamp(L, 'kettle', { x: 0.52, y: 0.02, z: 0.26 })
+    for (const [x, c] of [[-0.6, '#c9b48a'], [-0.42, '#d8a070'], [0.5, '#a8c4b8']] as const) stamp(L, 'jar', { x, y: 1.374, z: 0.1, a: c })
+    L.detail.pushMatrix(new Matrix4().makeRotationX(-0.2).setPosition(0.05, 1.49, 0.0))
+    stampOn(L.detail, 'plateUp', { s: 1.15 })
+    L.detail.pop()
+    return
+  }
   // Cheeks, lintel and the back of the fire place.
   for (const sx of [-1, 1]) h.rbox(sx < 0 ? -0.7 : 0.38, 0, -0.42, sx < 0 ? -0.38 : 0.7, 1.05, 0.12, 0.04, { top: shade(st, 1.1), side: st })
   h.rbox(-0.74, 1.05, -0.42, 0.74, 1.3, 0.16, 0.04, { top: shade(st, 1.12), side: shade(st, 1.04) })
@@ -440,6 +519,13 @@ const hearthKitchen = (k: Kit, L: Kit | null, top: number, o: { lit: boolean; st
 
 /** A washbasin on a little stand, a jug beside it, a towel on the rail. */
 const washstand = (k: Kit, L: Kit | null): void => {
+  if (stamp(k, 'washstand')) {
+    if (!L) return
+    stamp(L, 'jug', { x: 0.24, y: 0.762, z: -0.15, s: 0.9 })
+    spar(L.detail, [-0.33, 0.64, -0.17], [-0.33, 0.64, 0.17], 0.022, OAK)
+    hang(L.detail, -0.35, 0.12, -0.35, -0.12, 0.66, 0.36, '#ffffff', { pleats: 2, depth: 0.015, seed: 2 })
+    return
+  }
   k.hull.rbox(-0.3, 0.7, -0.22, 0.3, 0.76, 0.22, 0.015, { top: shade(OAK, 1.1), side: OAK })
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.detail.cyl(sx * 0.24, 0, sz * 0.16, 0.025, 0.03, 0.7, 6, shade(OAK, 0.8))
   k.detail.rbox(-0.25, 0.18, -0.17, 0.25, 0.22, 0.17, 0.01, shade(OAK, 0.9))
@@ -457,16 +543,24 @@ const pantry = (k: Kit, L: Kit | null, r: () => number): void => {
   barrel(k.hull, 0.3, 0, -0.18, 0.7)
   if (!L) return
   for (const [x, z, s] of [[-0.06, 0.36, 1], [0.42, 0.3, 0.85]] as const) {
+    if (stamp(L, 'sack', { x, z, ry: x * 9, s: s * 0.98 })) continue
     L.detail.ball(x, 0.2 * s, z, 0.2 * s, '#c9b48a', 7, 4, 1.15)
     L.detail.cyl(x, 0.4 * s, z, 0.05 * s, 0.07 * s, 0.08 * s, 6, '#a8946a')
     L.detail.cyl(x, 0.43 * s, z, 0.075 * s, 0.075 * s, 0.02, 6, '#8a6a44', '#8a6a44')
   }
   // Onions or apples spilling from the open sack.
-  for (let i = 0; i < 4; i++) L.detail.ball(-0.28 + i * 0.13, 0.05, 0.52 + (i % 2) * 0.1 + r() * 0.01, 0.05, i % 2 ? '#d84a3a' : '#e8c060', 5, 3)
+  for (let i = 0; i < 4; i++) {
+    const az = 0.52 + (i % 2) * 0.1 + r() * 0.01
+    if (!stamp(L, 'apple1', { x: -0.28 + i * 0.13, z: az, a: i % 2 ? '#d84a3a' : '#e8c060' })) L.detail.ball(-0.28 + i * 0.13, 0.05, az, 0.05, i % 2 ? '#d84a3a' : '#e8c060', 5, 3)
+  }
 }
 
 /** A cradle on rockers, a little quilt in it. */
 const cradle = (k: Kit, quilt: Col[]): void => {
+  if (stamp(k, 'cradle')) {
+    drape(k.detail, -0.10, -0.125, 0.33, 0.125, 0.40, quilt, { n: 3, lift: 0.02 })
+    return
+  }
   for (const sz of [-1, 1]) k.detail.prism([[-0.4, 0.08], [-0.3, 0.02], [0, 0], [0.3, 0.02], [0.4, 0.08], [0.4, 0.12], [-0.4, 0.12]], sz * 0.18 - 0.02, sz * 0.18 + 0.02, shade(OAK, 0.85))
   k.hull.rbox(-0.38, 0.12, -0.2, 0.38, 0.42, 0.2, 0.04, { top: shade(OAK, 1.15), side: OAK })
   k.detail.box(-0.33, 0.3, -0.15, 0.33, 0.43, 0.15, { top: '#3a2a20' }, 'b')
@@ -476,6 +570,7 @@ const cradle = (k: Kit, quilt: Col[]): void => {
 
 /** A rocking horse (a child's toy). */
 const toyHorse = (m: Mesher, col: Col): void => {
+  if (stampOn(m, 'toyHorse', { a: col })) return
   for (const sz of [-1, 1]) m.prism([[-0.25, 0.04], [-0.18, 0], [0.18, 0], [0.25, 0.04], [0.25, 0.06], [-0.25, 0.06]], sz * 0.07 - 0.015, sz * 0.07 + 0.015, shade(OAK, 0.8))
   for (const [x, sz] of [[-0.12, -1], [-0.12, 1], [0.12, -1], [0.12, 1]] as const) m.beam(x, 0.05, sz * 0.07, x, 0.2, sz * 0.05, 0.03, OAK)
   m.rbox(-0.16, 0.2, -0.06, 0.16, 0.32, 0.06, 0.03, col)
@@ -487,6 +582,7 @@ const toyHorse = (m: Mesher, col: Col): void => {
 
 /** A sleeping cat, curled up. */
 export const cat = (m: Mesher, col: Col): void => {
+  if (stampOn(m, 'cat', { a: col })) return
   m.ball(0, 0.08, 0, 0.13, col, 7, 4, 0.6)
   m.ball(0.1, 0.11, 0.05, 0.075, col, 6, 4)
   for (const sz of [-1, 1]) m.prism([[0.07, 0.16], [0.13, 0.16], [0.1, 0.22]], 0.05 + sz * 0.035 - 0.01, 0.05 + sz * 0.035 + 0.01, shade(col, 0.85))
@@ -495,6 +591,12 @@ export const cat = (m: Mesher, col: Col): void => {
 
 /** A writing desk with drawers, papers, an inkpot and a quill. */
 const desk = (k: Kit, L: Kit | null, wood: Col, lit: boolean): void => {
+  if (stamp(k, 'desk', { a: wood })) {
+    if (!L) return
+    stamp(L, 'deskThings', { y: 0.782 })
+    if (lit) candle(L, 0.40, 0.782, 0.15, true, 0.1)
+    return
+  }
   k.hull.rbox(-0.55, 0.72, -0.3, 0.55, 0.78, 0.3, 0.02, { top: shade(wood, 1.15), side: wood })
   k.hull.rbox(0.12, 0, -0.27, 0.5, 0.72, 0.27, 0.02, wood)
   for (let i = 0; i < 3; i++) {
@@ -513,17 +615,19 @@ const desk = (k: Kit, L: Kit | null, wood: Col, lit: boolean): void => {
 
 /** A shelf unit standing on the floor (a dresser): cupboard below, open boards above. */
 const dresser = (k: Kit, L: Kit | null, w: number, wood: Col, mix: Parameters<typeof shelfStuff>[5], r: () => number, ruined: boolean): void => {
-  k.hull.rbox(-w / 2, 0.04, -0.25, w / 2, 0.8, 0.25, 0.025, { top: shade(wood, 1.12), side: wood })
-  for (const sx of [-1, 1]) {
-    k.detail.rbox(sx < 0 ? -w / 2 + 0.05 : 0.015, 0.1, 0.25, sx < 0 ? -0.015 : w / 2 - 0.05, 0.74, 0.272, 0.01, shade(wood, 1.06))
-    k.detail.ball(sx * 0.07, 0.45, 0.29, 0.025, BRASS, 5, 3)
+  if (!stamp(k, 'dresser', { s: [w / 1.15, 1, 1], a: wood })) {
+    k.hull.rbox(-w / 2, 0.04, -0.25, w / 2, 0.8, 0.25, 0.025, { top: shade(wood, 1.12), side: wood })
+    for (const sx of [-1, 1]) {
+      k.detail.rbox(sx < 0 ? -w / 2 + 0.05 : 0.015, 0.1, 0.25, sx < 0 ? -0.015 : w / 2 - 0.05, 0.74, 0.272, 0.01, shade(wood, 1.06))
+      k.detail.ball(sx * 0.07, 0.45, 0.29, 0.025, BRASS, 5, 3)
+    }
+    // The open part above: sides, a back, two boards, a cornice.
+    k.hull.rbox(-w / 2, 0.8, -0.25, -w / 2 + 0.05, 1.9, 0.0, 0.01, wood)
+    k.hull.rbox(w / 2 - 0.05, 0.8, -0.25, w / 2, 1.9, 0.0, 0.01, wood)
+    k.detail.box(-w / 2 + 0.05, 0.8, -0.25, w / 2 - 0.05, 1.86, -0.23, shade(wood, 0.8), 'b')
+    k.hull.rbox(-w / 2 - 0.03, 1.9, -0.28, w / 2 + 0.03, 1.97, 0.03, 0.015, shade(wood, 1.15))
+    for (const y of [1.18, 1.52]) k.detail.rbox(-w / 2 + 0.05, y - 0.03, -0.23, w / 2 - 0.05, y, -0.0, 0.006, shade(wood, 1.1))
   }
-  // The open part above: sides, a back, two boards, a cornice.
-  k.hull.rbox(-w / 2, 0.8, -0.25, -w / 2 + 0.05, 1.9, 0.0, 0.01, wood)
-  k.hull.rbox(w / 2 - 0.05, 0.8, -0.25, w / 2, 1.9, 0.0, 0.01, wood)
-  k.detail.box(-w / 2 + 0.05, 0.8, -0.25, w / 2 - 0.05, 1.86, -0.23, shade(wood, 0.8), 'b')
-  k.hull.rbox(-w / 2 - 0.03, 1.9, -0.28, w / 2 + 0.03, 1.97, 0.03, 0.015, shade(wood, 1.15))
-  for (const y of [1.18, 1.52]) k.detail.rbox(-w / 2 + 0.05, y - 0.03, -0.23, w / 2 - 0.05, y, -0.0, 0.006, shade(wood, 1.1))
   if (!L) return
   L.detail.push(0, 0, -0.25)
   shelfStuff(L.detail, L.glow, -w / 2 + 0.08, w / 2 - 0.08, 0.8, mix, r, ruined)
@@ -534,6 +638,7 @@ const dresser = (k: Kit, L: Kit | null, w: number, wood: Col, mix: Parameters<ty
 
 /** A plain wooden chest with iron bands and a lock. */
 const chest = (k: Kit, w: number, wood: Col): void => {
+  if (stamp(k, 'trunk', { s: [w / 0.9, 1, 1], a: wood })) return
   k.hull.rbox(-w / 2, 0, -0.22, w / 2, 0.4, 0.22, 0.03, { top: shade(wood, 1.15), side: wood })
   for (const x of [-w / 2 + 0.12, w / 2 - 0.12]) k.detail.box(x - 0.03, 0, -0.235, x + 0.03, 0.41, 0.235, IRON, 'b')
   k.detail.rbox(-0.05, 0.22, 0.22, 0.05, 0.33, 0.245, 0.01, BRASS)
@@ -544,7 +649,7 @@ const chest = (k: Kit, w: number, wood: Col): void => {
 /** A curtain each side of a window in a side wall (a rod, two pleated panels tied back). */
 const curtains = (L: Mesher, wx: number, side: -1 | 1, z: number, col: Col, seed: number, ruined: boolean): void => {
   const x = wx - side * 0.06
-  L.beam(x, 1.82, z - 0.62, x, 1.82, z + 0.62, 0.03, ruined ? '#3a3034' : BRASS)
+  spar(L, [x, 1.82, z - 0.62], [x, 1.82, z + 0.62], 0.032, ruined ? '#3a3034' : BRASS)
   for (const s of [-1, 1]) {
     const za = z + s * 0.58
     const zb = z + s * 0.3
@@ -577,6 +682,7 @@ const pane = (m: Mesher, wx: number, side: -1 | 1, z: number, ruined: boolean): 
   face(0.027, [[0.09, WIN.h - 0.25], [0.13, WIN.h - 0.25], [0.24, WIN.h - 0.05], [0.2, WIN.h - 0.05]], glint)
   const fr = ruined ? '#3e3230' : '#7a5236'
   const t = 0.06
+  if (stampOn(m, 'window', { x: wx, y: Y, z, ry: side < 0 ? Math.PI / 2 : -Math.PI / 2, s: [WIN.w / 0.6, WIN.h / 0.66, 0.75], a: fr })) return
   const winBar = (z0: number, z1: number, y0: number, y1: number, d: number, col: Col): void => {
     m.box(Math.min(X(0), X(d)), Y + y0, z + z0, Math.max(X(0), X(d)), Y + y1, z + z1, col, side < 0 ? 'w' : 'e')
   }
@@ -593,12 +699,13 @@ const WIN = { y: 1.03, h: 0.62, w: 0.62 } as const
 /** Planks nailed across a window from the inside (a ruin). */
 const boarded = (L: Mesher, wx: number, side: -1 | 1, z: number): void => {
   const x = wx - side * 0.05
-  L.beam(x, 1.0, z - 0.5, x, 1.55, z + 0.45, 0.14, '#7a6248', 0.035)
-  L.beam(x - side * 0.04, 1.5, z - 0.45, x - side * 0.04, 1.05, z + 0.5, 0.14, '#6a5240', 0.035)
+  spar(L, [x, 1.0, z - 0.5], [x, 1.55, z + 0.45], 0.14, '#7a6248', 0.035, [-side, 0, 0])
+  spar(L, [x - side * 0.04, 1.5, z - 0.45], [x - side * 0.04, 1.05, z + 0.5], 0.14, '#6a5240', 0.035, [-side, 0, 0])
 }
 
 /** A framed map (on the back wall). */
 const framedMap = (m: Mesher, w: number, h: number): void => {
+  if (stampOn(m, 'framedMap', { s: [w, h / 0.7, 1] })) return
   m.rbox(-w / 2, 0, 0, w / 2, h, 0.04, 0.012, shade(WOOD, 1.1))
   m.box(-w / 2 + 0.05, 0.05, 0.04, w / 2 - 0.05, h - 0.05, 0.05, { front: '#e8d8a8' }, 'b')
   // Coasts, a river, a red cross where something is.
@@ -611,6 +718,7 @@ const framedMap = (m: Mesher, w: number, h: number): void => {
 
 /** Antlers on a plaque. */
 const antlers = (m: Mesher): void => {
+  if (stampOn(m, 'antlers')) return
   m.rbox(-0.14, -0.18, 0, 0.14, 0.18, 0.05, 0.02, shade(WOOD, 1.1))
   m.ball(0, 0.0, 0.08, 0.07, '#8a6a4a', 5, 3)
   for (const s of [-1, 1]) {
@@ -622,6 +730,7 @@ const antlers = (m: Mesher): void => {
 
 /** A round shield on the wall, with a boss and a painted band. */
 const wallShield = (m: Mesher, col: Col, rad = 0.3): void => {
+  if (stampOn(m, 'wallShield', { s: [rad / 0.3, rad / 0.3, 1], a: col })) return
   m.pushMatrix(new Matrix4().makeRotationX(Math.PI / 2))
   m.cyl(0, 0, 0, rad, rad, 0.05, 12, shade(col, 0.8), col)
   m.cyl(0, 0.05, 0, rad * 0.3, rad * 0.22, 0.05, 8, '#c0c8d4', '#e0e6ee')
@@ -633,6 +742,7 @@ const wallShield = (m: Mesher, col: Col, rad = 0.3): void => {
 const tapestry = (m: Mesher, w: number, h: number, cols: [Col, Col, Col], seed: number): void => {
   m.beam(-w / 2 - 0.08, 0, 0.05, w / 2 + 0.08, 0, 0.05, 0.035, BRASS)
   hang(m, -w / 2, 0.03, w / 2, 0.03, -0.02, -h, cols[0], { pleats: 3, depth: 0.012, seed })
+  if (stampOn(m, 'tapestryArt', { y: -h * 0.72, z: 0.062, s: [w * 0.62, h * 0.48, 1], a: cols[1], b: cols[2] })) return
   m.box(-w * 0.3, -h * 0.7, 0.06, w * 0.3, -h * 0.25, 0.07, { front: cols[1] }, 'b')
   m.prism([[-w * 0.12, -h * 0.62], [w * 0.12, -h * 0.62], [0, -h * 0.32]], 0.07, 0.08, cols[2])
 }
@@ -642,8 +752,9 @@ const drawings = (m: Mesher, r: () => number): void => {
   for (let i = 0; i < 3; i++) {
     const x = i * 0.32 + (r() - 0.5) * 0.06
     const y = (i % 2) * 0.16
-    m.box(x - 0.12, y - 0.09, 0, x + 0.12, y + 0.09, 0.012, { front: '#fffaf0' }, 'b')
     const col = ['#ff6a5a', '#4a8ad8', '#5ab84a', '#ffd04a'][(i + Math.floor(r() * 4)) % 4]!
+    if (stampOn(m, 'drawing1', { x, y, a: col })) continue
+    m.box(x - 0.12, y - 0.09, 0, x + 0.12, y + 0.09, 0.012, { front: '#fffaf0' }, 'b')
     // A sun, a house, a stick figure: a few strokes each.
     m.ball(x - 0.06, y + 0.04, 0.025, 0.03, '#ffd04a', 4, 2, 0.3)
     m.beam(x - 0.04, y - 0.06, 0.025, x + 0.08, y - 0.06, 0.025, 0.015, col, 0.004)
@@ -655,12 +766,16 @@ const drawings = (m: Mesher, r: () => number): void => {
 
 /** A notice board with job postings pinned to it. */
 const noticeBoard = (m: Mesher, r: () => number): void => {
-  m.rbox(-0.45, 0, 0, 0.45, 0.62, 0.04, 0.015, shade(WOOD, 1.1))
-  m.box(-0.4, 0.05, 0.04, 0.4, 0.57, 0.05, { front: '#b08a5a' }, 'b')
+  const cut = stampOn(m, 'noticeBoard')
+  if (!cut) {
+    m.rbox(-0.45, 0, 0, 0.45, 0.62, 0.04, 0.015, shade(WOOD, 1.1))
+    m.box(-0.4, 0.05, 0.04, 0.4, 0.57, 0.05, { front: '#b08a5a' }, 'b')
+  }
   for (let i = 0; i < 5; i++) {
     const x = -0.3 + (i % 3) * 0.28 + (r() - 0.5) * 0.04
     const y = 0.15 + Math.floor(i / 3) * 0.26 + (r() - 0.5) * 0.04
     const w = 0.08 + r() * 0.04
+    if (cut) { stampOn(m, 'note', { x, y, z: 0.030, s: [w * 2, 1, 1], a: i === 2 ? '#ffe8b0' : '#f4ead2' }); continue }
     m.box(x - w, y - 0.1, 0.06, x + w, y + 0.1, 0.065, { front: i === 2 ? '#ffe8b0' : '#f4ead2' }, 'b')
     for (let l = 0; l < 3; l++) m.box(x - w + 0.03, y + 0.04 - l * 0.04, 0.072, x + w * (l === 2 ? 0.2 : 0.7), y + 0.05 - l * 0.04, 0.074, '#6a5a5a', 'b')
     m.ball(x, y + 0.08, 0.08, 0.015, i % 2 ? '#c9483a' : '#3f6fd6', 4, 2)
@@ -669,6 +784,7 @@ const noticeBoard = (m: Mesher, r: () => number): void => {
 
 /** A dart board with three darts in it. */
 const dartBoard = (m: Mesher): void => {
+  if (stampOn(m, 'dartBoard')) return
   m.pushMatrix(new Matrix4().makeRotationX(Math.PI / 2))
   m.cyl(0, 0, 0, 0.26, 0.26, 0.05, 14, '#3a2a20', '#2a2a2a')
   m.cyl(0, 0.05, 0, 0.2, 0.2, 0.012, 14, '#e8dcc0', '#e8dcc0')
@@ -684,12 +800,14 @@ const dartBoard = (m: Mesher): void => {
 
 /** A wall clock showing its own time (`t`: 0..1 of the dial). */
 const wallClock = (m: Mesher, t: number, rad: number): void => {
-  m.pushMatrix(new Matrix4().makeRotationX(Math.PI / 2))
-  m.cyl(0, 0, 0, rad, rad, 0.05, 12, shade(WOOD, 1.1), '#f4ead2')
-  m.pop()
-  for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * Math.PI * 2
-    m.box(Math.sin(a) * rad * 0.8 - 0.008, Math.cos(a) * rad * 0.8 - 0.008, 0.055, Math.sin(a) * rad * 0.8 + 0.008, Math.cos(a) * rad * 0.8 + 0.008, 0.062, '#3a3034', 'b')
+  if (!stampOn(m, 'clockFace', { s: [rad / 0.18, rad / 0.18, 1] })) {
+    m.pushMatrix(new Matrix4().makeRotationX(Math.PI / 2))
+    m.cyl(0, 0, 0, rad, rad, 0.05, 12, shade(WOOD, 1.1), '#f4ead2')
+    m.pop()
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2
+      m.box(Math.sin(a) * rad * 0.8 - 0.008, Math.cos(a) * rad * 0.8 - 0.008, 0.055, Math.sin(a) * rad * 0.8 + 0.008, Math.cos(a) * rad * 0.8 + 0.008, 0.062, '#3a3034', 'b')
+    }
   }
   const hA = t * Math.PI * 2
   const mA = t * 12 * Math.PI * 2
@@ -700,6 +818,7 @@ const wallClock = (m: Mesher, t: number, rad: number): void => {
 
 /** A long banner of the school's colours with its mark. */
 const banner = (m: Mesher, col: Col, mark: Col, h: number, seed: number): void => {
+  if (stampOn(m, 'banner', { y: 0, s: [0.5 / 0.68, (h + 0.18) / 1.1, 0.7], a: col, b: mark })) return
   m.beam(-0.3, 0, 0.04, 0.3, 0, 0.04, 0.04, BRASS)
   hang(m, -0.25, 0.04, 0.25, 0.04, -0.02, -h, col, { pleats: 2, depth: 0.012, seed })
   m.prism([[-0.25, -h], [0, -h - 0.18], [0.25, -h]], 0.04, 0.05, col)
@@ -710,6 +829,7 @@ const banner = (m: Mesher, col: Col, mark: Col, h: number, seed: number): void =
 
 /** A scorch mark on the floor (a ruin, a pyromancer's practice): a dark blot. */
 const scorch = (m: Mesher, x: number, z: number, rad: number, y: number, r: () => number): void => {
+  if (hasPart('scorch')) { stampOn(m, 'scorch', { x, y, z, ry: r() * 6, s: [rad, 1, rad] }); return }
   const n = 7
   const pts: Array<[number, number]> = []
   for (let i = 0; i < n; i++) {
@@ -739,6 +859,7 @@ const sootUp = (m: Mesher, w: number, h: number, r: () => number): void => {
 
 /** Two muddy boots by the door, and the mud they brought in. */
 const boots = (m: Mesher): void => {
+  if (stampOn(m, 'boots')) return
   m.cyl(0.0, 0.02, 0.05, 0.3, 0.3, 0.005, 9, '#5a4430', '#5a4430')
   for (const [x, a] of [[-0.09, 0.1], [0.1, -0.25]] as const) {
     m.push(x, 0, 0, a)
@@ -750,6 +871,7 @@ const boots = (m: Mesher): void => {
 
 /** A dog's bed: a ring of cushion round a soft middle (a bone left by it). */
 const dogBed = (m: Mesher, col: Col): void => {
+  if (stampOn(m, 'dogBed', { a: col })) return
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2
     m.ball(Math.sin(a) * 0.32, 0.08, Math.cos(a) * 0.26, 0.11, shade(col, i % 2 ? 0.95 : 1.05), 6, 3, 0.75)
@@ -761,6 +883,7 @@ const dogBed = (m: Mesher, col: Col): void => {
 
 /** A wicker laundry basket heaped with washing. */
 export const laundryBasket = (m: Mesher): void => {
+  if (stampOn(m, 'laundryBasket')) return
   m.cyl(0, 0, 0, 0.26, 0.31, 0.3, 10, '#c8a070', '#a8865a')
   m.cyl(0, 0.3, 0, 0.33, 0.33, 0.03, 10, '#b08a5a', '#b08a5a')
   for (const [x, z, c] of [[-0.1, 0.0, '#ffffff'], [0.1, 0.05, '#7fb0e8'], [0.0, -0.12, '#ff9a8a'], [0.05, 0.14, '#f4ead2']] as const) m.ball(x, 0.37, z, 0.11, c, 6, 3, 0.6)
@@ -775,6 +898,7 @@ const scarf = (m: Mesher, col: Col): void => {
 
 /** A lute (or a fiddle) leaning: a round body, a neck, a pegbox. */
 const lute = (m: Mesher): void => {
+  if (stampOn(m, 'lute')) return
   m.ball(0, 0.2, 0, 0.18, '#c98a3a', 7, 4, 1.15)
   m.box(-0.07, 0.15, 0.13, 0.07, 0.29, 0.16, '#5a3a24', 'b')
   m.beam(0, 0.36, 0.06, 0, 0.82, 0.04, 0.05, '#5a3a24', 0.03)
@@ -783,6 +907,10 @@ const lute = (m: Mesher): void => {
 
 /** A hat upside down on the floor, a few coins in it (the bard's). */
 const hatCoins = (m: Mesher, glow: Mesher): void => {
+  if (stampOn(m, 'hat')) {
+    stampOn(glow, 'coins', { y: 0.10 })
+    return
+  }
   m.cyl(0, 0, 0, 0.24, 0.24, 0.02, 10, '#4a3a5a', '#4a3a5a')
   m.cyl(0, 0.02, 0, 0.15, 0.13, 0.1, 10, '#5a4a6a', '#2a2234')
   for (const [x, z] of [[0.03, 0.02], [-0.04, -0.03], [0.0, -0.06]] as const) glow.cyl(x, 0.122, z, 0.025, 0.025, 0.01, 6, '#ffd24a', '#ffe680')
@@ -790,6 +918,7 @@ const hatCoins = (m: Mesher, glow: Mesher): void => {
 
 /** A traveller's pack (by a table, on a step). */
 export const pack = (m: Mesher, col: Col): void => {
+  if (stampOn(m, 'pack', { a: col })) return
   m.rbox(-0.18, 0, -0.12, 0.18, 0.42, 0.12, 0.07, { top: shade(col, 1.1), side: col })
   m.rbox(-0.14, 0.12, 0.12, 0.14, 0.32, 0.18, 0.03, shade(col, 0.85))
   m.cyl(0, 0.42, 0, 0.1, 0.1, 0.06, 7, '#c9b48a', '#a8946a')
@@ -798,6 +927,7 @@ export const pack = (m: Mesher, col: Col): void => {
 
 /** A cot: a low frame on legs, a thin mattress, a blanket folded at its foot, a pillow. */
 const cot = (k: Kit, w: number, l: number, blanket: Col): void => {
+  if (stamp(k, 'cot', { s: [w / 0.8, 1, l / 1.75], a: blanket })) return
   k.hull.rbox(-w / 2, 0.24, -l / 2, w / 2, 0.32, l / 2, 0.02, { top: shade(OAK, 1.1), side: OAK })
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.detail.cyl(sx * (w / 2 - 0.06), 0, sz * (l / 2 - 0.06), 0.03, 0.03, 0.24, 6, shade(OAK, 0.8))
   k.detail.rbox(-w / 2 + 0.04, 0.32, -l / 2 + 0.03, w / 2 - 0.04, 0.4, l / 2 - 0.03, 0.03, { top: LINEN, side: shade(LINEN, 0.9) })
@@ -807,9 +937,10 @@ const cot = (k: Kit, w: number, l: number, blanket: Col): void => {
 
 /** Herbs hung to dry from a pole under the ceiling. */
 const herbs = (m: Mesher, w: number, r: () => number): void => {
-  m.beam(-w / 2, 0, 0, w / 2, 0, 0, 0.05, DARK)
+  spar(m, [-w / 2, 0, 0], [w / 2, 0, 0], 0.055, DARK)
   for (let x = -w / 2 + 0.2; x < w / 2 - 0.1; x += 0.3) {
     const drop = 0.18 + r() * 0.15
+    if (hasPart('herb')) { stampOn(m, 'herb', { x, y: -0.02, ry: x * 5, s: [1, (drop + 0.22) / 0.37, 1], a: r() < 0.5 ? '#6a9a4a' : '#8aa85a' }); continue }
     m.beam(x, -0.02, 0, x, -drop, 0, 0.012, '#c9b48a', 0.012)
     m.cyl(x, -drop - 0.24, 0, 0.0, 0.08, 0.24, 6, r() < 0.5 ? '#6a9a4a' : '#8aa85a')
     m.cyl(x, -drop - 0.03, 0, 0.03, 0.03, 0.03, 5, '#a86a3a')
@@ -818,12 +949,17 @@ const herbs = (m: Mesher, w: number, r: () => number): void => {
 
 /** A mortar and pestle. */
 const mortar = (m: Mesher): void => {
+  if (stampOn(m, 'mortar')) return
   m.cyl(0, 0, 0, 0.07, 0.1, 0.1, 9, '#a8a4a0', '#5a6a4a')
   m.beam(0.0, 0.07, 0.0, 0.06, 0.2, 0.05, 0.03, '#c8c4c0')
 }
 
 /** A cauldron on three feet, bubbling (a glow, and bubbles rising). */
 const cauldron = (k: Kit, col: Col, lit: boolean): void => {
+  if (stamp(k, 'cauldron')) {
+    if (lit) stamp(k, 'brew', { a: col })
+    return
+  }
   for (let i = 0; i < 3; i++) {
     const a = (i / 3) * Math.PI * 2
     k.detail.beam(Math.sin(a) * 0.3, 0, Math.cos(a) * 0.3, Math.sin(a) * 0.24, 0.18, Math.cos(a) * 0.24, 0.05, IRON)
@@ -837,6 +973,12 @@ const cauldron = (k: Kit, col: Col, lit: boolean): void => {
 
 /** An armour stand: a post, a breastplate, pauldrons, a helm; a shield at its foot. */
 export const armourStand = (k: Kit, L: Kit | null, metal: Col, cloth: boolean): void => {
+  if (stamp(k, 'armourStand', { s: 0.94, a: metal })) {
+    if (!L) return
+    if (cloth) hang(L.detail, -0.05, 0.268, 0.17, 0.268, 1.17, 0.86, '#f4ead2', { pleats: 1, depth: 0.012, seed: 5 })
+    stamp(L, 'shieldLean', { x: 0.16, z: 0.22, ry: -0.3, s: 0.8, a: '#3f6fd6' })
+    return
+  }
   k.detail.rbox(-0.25, 0, -0.25, 0.25, 0.06, 0.25, 0.02, DARK)
   k.detail.cyl(0, 0.06, 0, 0.04, 0.04, 1.3, 6, WOOD)
   k.hull.rbox(-0.22, 0.75, -0.13, 0.22, 1.28, 0.13, 0.06, { top: shade(metal, 1.2), side: metal })
@@ -853,6 +995,10 @@ export const armourStand = (k: Kit, L: Kit | null, metal: Col, cloth: boolean): 
 
 /** A brazier with fire (a pyromancer's), on three legs. */
 const brazier = (k: Kit, lit: boolean): void => {
+  if (stamp(k, 'brazier', { s: 0.92 })) {
+    if (lit) stamp(k, 'fire', { y: 0.79, s: 0.7 })
+    return
+  }
   for (let i = 0; i < 3; i++) {
     const a = (i / 3) * Math.PI * 2
     k.detail.beam(Math.sin(a) * 0.2, 0, Math.cos(a) * 0.2, Math.sin(a) * 0.12, 0.62, Math.cos(a) * 0.12, 0.04, IRON)
@@ -866,6 +1012,7 @@ const brazier = (k: Kit, lit: boolean): void => {
 
 /** A fire bucket: red, full of water, by the brazier. */
 const fireBucket = (m: Mesher): void => {
+  if (stampOn(m, 'fireBucket')) return
   m.cyl(0, 0, 0, 0.13, 0.16, 0.28, 9, '#c9483a', '#5a8ac8')
   m.cyl(0, 0.27, 0, 0.165, 0.165, 0.03, 9, '#8a8f9a', '#5a8ac8')
   m.beam(-0.16, 0.3, 0, 0.0, 0.42, 0, 0.015, IRON)
@@ -874,6 +1021,7 @@ const fireBucket = (m: Mesher): void => {
 
 /** A throne: a high back, arms, a cushion worn pale in the middle. */
 const throne = (k: Kit, L: Kit | null, col: Col, mark: Col): void => {
+  if (stamp(k, 'throne', { a: col, b: mark })) return
   k.hull.rbox(-0.5, 0, -0.35, 0.5, 0.5, 0.3, 0.04, { top: shade(col, 1.2), side: col })
   k.hull.rbox(-0.5, 0.5, -0.35, 0.5, 1.9, -0.15, 0.06, { top: shade(col, 1.2), side: shade(col, 0.9) })
   for (const s of [-1, 1]) {
@@ -888,16 +1036,19 @@ const throne = (k: Kit, L: Kit | null, col: Col, mark: Col): void => {
 
 /** A tall clock in its case (a grandfather clock), showing its own hour. */
 const tallClock = (k: Kit, t: number): void => {
-  k.hull.rbox(-0.25, 0, -0.2, 0.25, 2.0, 0.2, 0.03, { top: shade(DARK, 1.2), side: DARK })
+  const cased = stamp(k, 'tallClock')
+  if (!cased) k.hull.rbox(-0.25, 0, -0.2, 0.25, 2.0, 0.2, 0.03, { top: shade(DARK, 1.2), side: DARK })
   k.detail.push(0, 1.6, 0.2)
   wallClock(k.detail, t, 0.17)
   k.detail.pop()
+  if (cased) return
   k.detail.rbox(-0.12, 0.5, 0.2, 0.12, 1.25, 0.22, 0.01, shade(DARK, 1.2))
   k.detail.cyl(0, 0.7, 0.24, 0.07, 0.07, 0.015, 8, BRASS, BRASS)
 }
 
 /** An hourglass. */
 const hourglass = (m: Mesher, s: number): void => {
+  if (stampOn(m, 'hourglass', { s })) return
   m.cyl(0, 0, 0, 0.07 * s, 0.07 * s, 0.02 * s, 6, DARK, DARK)
   m.cyl(0, 0.02 * s, 0, 0.055 * s, 0.01 * s, 0.09 * s, 6, '#e8f4f8')
   m.cyl(0, 0.11 * s, 0, 0.01 * s, 0.055 * s, 0.09 * s, 6, '#e8f4f8')
@@ -907,6 +1058,14 @@ const hourglass = (m: Mesher, s: number): void => {
 
 /** A half-built contraption: a frame, gears, pipes, a glowing core (an Aether-Tech's). */
 const contraption = (k: Kit, L: Kit | null, lit: boolean): void => {
+  if (stamp(k, 'contraption')) {
+    for (const [x, y, z, rad, a] of [[-0.2, 0.75, -0.03, 0.22, 0], [0.13, 0.5, 0.05, 0.15, 0.3], [0.25, 0.95, -0.13, 0.12, 0.1]] as const) under(k, 0, 0, 0, 0, () => stamp(k, 'gear', { m: new Matrix4().makeRotationZ(a).scale(new Vector3(rad, rad, 1)).setPosition(x, y, z), a: '#c9a24a' }))
+    stamp(k, 'core', { x: 0.05, y: 1.05, a: lit ? '#4ff0c8' : '#3a4a4a' })
+    if (!L) return
+    stamp(L, 'spanner')
+    stamp(L, 'gear', { m: new Matrix4().makeRotationX(-Math.PI / 2).scale(new Vector3(0.09, 0.09, 0.8)).setPosition(-0.4, 0.006, 0.6), a: '#c9a24a' })
+    return
+  }
   k.detail.rbox(-0.5, 0, -0.35, 0.5, 0.12, 0.35, 0.02, '#4a4a54')
   for (const [x, z] of [[-0.42, -0.28], [0.42, -0.28], [-0.42, 0.28]] as const) k.detail.beam(x, 0.12, z, x, 1.3, z, 0.05, '#6a6a74')
   k.detail.beam(-0.42, 1.3, -0.28, 0.42, 1.3, -0.28, 0.05, '#6a6a74')
@@ -930,6 +1089,10 @@ const contraption = (k: Kit, L: Kit | null, lit: boolean): void => {
 
 /** A big geode split open, crystals inside. */
 const geode = (k: Kit, lit: boolean): void => {
+  if (stamp(k, 'geode')) {
+    if (lit) stamp(k, 'geodeGems', { a: '#b06aff' })
+    return
+  }
   k.hull.ball(0, 0.22, 0, 0.26, '#6a645e', 7, 4, 0.85)
   k.detail.cyl(0, 0.2, 0.0, 0.2, 0.2, 0.06, 10, '#3a3440', lit ? '#b06aff' : '#5a4a6a')
   if (lit) for (let i = 0; i < 5; i++) {
@@ -940,6 +1103,10 @@ const geode = (k: Kit, lit: boolean): void => {
 
 /** A target board on its edge against a wall, knives in it (a Shadowblade's). */
 const target = (k: Kit, L: Kit | null): void => {
+  if (stamp(k, 'target')) {
+    if (L) for (const [i, [x, y]] of ([[0.06, 0.05], [-0.14, -0.08], [0.02, -0.22], [0.2, 0.15]] as const).entries()) stamp(L, 'knife', { x, y, z: i === 0 ? 0.112 : i === 3 ? 0.09 : 0.1, ry: i * 0.2 - 0.3 })
+    return
+  }
   k.detail.pushMatrix(new Matrix4().makeRotationX(Math.PI / 2))
   k.detail.cyl(0, 0, 0, 0.4, 0.4, 0.06, 12, '#c8a070', '#e8c890')
   k.detail.cyl(0, 0.06, 0, 0.26, 0.26, 0.012, 12, '#c9483a', '#c9483a')
@@ -1103,17 +1270,27 @@ const drawStair = (f: Fit, sr: Rect, wall: Wall, dir: 1 | -1, n: number, rise: n
     const y = rise * (i + 1)
     // The riser and the panelling under it, then the tread: a lighter board that sticks out in front and at the open side.
     stairBox(hull, u0, u1, 0, side, 0, y - T, { side: shade(wood, i % 2 ? 0.94 : 1), top: wood }, 'bt' + wallSide + (last ? '' : behind))
-    stairBox(hull, u0 - 0.035, last ? u1 : u1 + 0.01, 0, width, y - T, y, { top: shade(tread, i % 2 ? 0.96 : 1.04), side: shade(tread, 0.82), bottom: dark }, wallSide)
+    if (hasPart('beamU')) {
+      const [ax, az] = at((u0 - 0.035 + u1 + 0.005) / 2, 0.01), [bx, bz] = at((u0 - 0.035 + u1 + 0.005) / 2, width)
+      spar(hull, [ax, fy + y - T / 2, az], [bx, fy + y - T / 2, bz], u1 - u0 + 0.04, shade(tread, i % 2 ? 0.96 : 1.06), T * 0.98)
+    } else stairBox(hull, u0 - 0.035, last ? u1 : u1 + 0.01, 0, width, y - T, y, { top: shade(tread, i % 2 ? 0.96 : 1.04), side: shade(tread, 0.82), bottom: dark }, wallSide)
   }
   // The slanting board under the treads' ends, from the floor to the landing.
   const slope = (u: number): number => (u / run) * rise
   const [sx, sz] = at(0.12, side + 0.018)
   const [ex, ez] = at((n - 1) * run + 0.02, side + 0.018)
-  detail.beam(sx, fy + slope(0.12) - 0.02, sz, ex, fy + slope((n - 1) * run + 0.02) - 0.02, ez, 0.034, dark, 0.15)
+  const [ox, oz] = at(0, 1), [o0, o1] = at(0, 0)
+  spar(detail, [sx, fy + slope(0.12) - 0.02, sz], [ex, fy + slope((n - 1) * run + 0.02) - 0.02, ez], 0.15, dark, 0.034, [ox - o0, 0, oz - o1])
   // The posts at the foot and at the landing, square with a cap; between them a baluster on every step and the rail over all.
   const v = width - 0.055
   const H = 0.78
   const post = (u: number, y0: number, y1: number): void => {
+    if (hasPart('newel')) {
+      const [x, z] = at(u, v)
+      stamp(c.B, 'newel', { x, y: fy + y0, z, s: [1, y1 - y0, 1], a: dark })
+      stamp(c.B, 'newelCap', { x, y: fy + y1, z, b: tread })
+      return
+    }
     stairBox(hull, u - 0.05, u + 0.05, v - 0.05, v + 0.05, y0, y1, { side: dark, top: dark }, 'b')
     stairBox(hull, u - 0.07, u + 0.07, v - 0.07, v + 0.07, y1, y1 + 0.05, { side: tread, top: shade(tread, 1.1), bottom: dark }, '')
   }
@@ -1125,11 +1302,11 @@ const drawStair = (f: Fit, sr: Rect, wall: Wall, dir: 1 | -1, n: number, rise: n
   for (let i = 0; i < n - 1; i++) {
     const u = (i + 0.5) * run
     const [x, z] = at(u, v)
-    detail.beam(x, fy + rise * (i + 1), z, x, fy + rail(u), z, 0.036, wood, 0.036)
+    if (!stamp(c.B, 'baluster', { x, y: fy + rise * (i + 1), z, s: [1, rail(u) - rise * (i + 1), 1], a: wood })) detail.beam(x, fy + rise * (i + 1), z, x, fy + rail(u), z, 0.036, wood, 0.036)
   }
   const [px, pz] = at(uA + 0.03, v)
   const [qx, qz] = at(uB - 0.03, v)
-  hull.beam(px, fy + rail(uA + 0.03), pz, qx, fy + rail(uB - 0.03), qz, 0.07, shade(tread, 0.95), 0.06)
+  spar(hull, [px, fy + rail(uA + 0.03), pz], [qx, fy + rail(uB - 0.03), qz], 0.07, shade(tread, 0.95), 0.06)
 }
 
 /** Furnish a room, and leave in it the story of who lives (or lodges, or learns) there. Returns its layout and its hearth. */
@@ -1202,8 +1379,10 @@ export const furnishRoom = (c: RoomCtx): { layout: RoomLayout; hearth: { x: numb
     const lx = (x0 + x1) / 2
     const lz = z0 + (z1 - z0) * 0.45
     c.B.detail.beam(lx, fy + f.top - 0.02, lz, lx, fy + f.top - 0.35, lz, 0.015, IRON, 0.015)
-    c.B.detail.rbox(lx - 0.1, fy + f.top - 0.42, lz - 0.1, lx + 0.1, fy + f.top - 0.35, lz + 0.1, 0.02, IRON)
-    c.B.glow.ball(lx, fy + f.top - 0.52, lz, 0.09, '#ffd27a', 6, 4)
+    if (!stamp(c.B, 'lantern', { x: lx, y: fy + f.top - 0.33, z: lz, a: '#ffd27a' })) {
+      c.B.detail.rbox(lx - 0.1, fy + f.top - 0.42, lz - 0.1, lx + 0.1, fy + f.top - 0.35, lz + 0.1, 0.02, IRON)
+      c.B.glow.ball(lx, fy + f.top - 0.52, lz, 0.09, '#ffd27a', 6, 4)
+    }
   }
   return { layout: lay, hearth: f.hearth }
 }
@@ -1232,6 +1411,14 @@ const hearthOn = (f: Fit, prefer: number): Spot | null => {
 
 /** An iron stove on legs: a fire door, a kettle and a pot on top, its pipe up to the ceiling. */
 const stove = (k: Kit, L: Kit | null, top: number, lit: boolean): void => {
+  if (stamp(k, 'stove')) {
+    if (lit) stamp(k, 'stoveGlow')
+    stamp(k, 'pipe', { x: -0.05, y: 0.82, z: -0.12, s: [1, top - 0.84, 1] })
+    if (!L) return
+    stamp(L, 'kettle', { x: 0.17, y: 0.825, z: 0.08, ry: -0.4, s: 0.95 })
+    stamp(L, 'cookPan', { x: -0.17, y: 0.825, z: 0.14 })
+    return
+  }
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.detail.cyl(sx * 0.27, 0, sz * 0.2, 0.03, 0.04, 0.14, 5, IRON)
   k.hull.rbox(-0.34, 0.14, -0.28, 0.34, 0.82, 0.28, 0.04, { top: '#3a3a44', side: '#2e2e36' })
   k.detail.rbox(-0.16, 0.3, 0.28, 0.16, 0.56, 0.3, 0.01, '#4a4a54')
@@ -1270,7 +1457,7 @@ const dining = (f: Fit, w: number, d: number, px: number, pz: number, round: boo
     f.lay.add('a table with its chairs', w2, 1.05)
     place([f.c.B, f.c.L], w2.x, f.c.fy, w2.z, w2.ry, () => {
       place([f.c.B, f.c.L], 0, 0, -0.21, 0, () => {
-        if (round) {
+        if (round && stamp(f.c.B, 'roundTable', { s: [w / 1.2, 1, w / 1.2], a: wood })) { /* sculpted */ } else if (round) {
           f.c.B.hull.cyl(0, 0.68, 0, w / 2, w / 2, 0.06, 12, shade(wood, 0.9), shade(wood, 1.15))
           f.c.B.detail.cyl(0, 0, 0, 0.08, 0.1, 0.68, 7, shade(wood, 0.8))
           f.c.B.detail.cyl(0, 0, 0, 0.3, 0.32, 0.06, 9, shade(wood, 0.75), shade(wood, 0.85))
@@ -1298,7 +1485,7 @@ const dining = (f: Fit, w: number, d: number, px: number, pz: number, round: boo
     place([c.B], tx, c.fy, (rr.z0 + rr.z1) / 2, 0, () => rug(c.B.detail, rr.x1 - rr.x0, rr.z1 - rr.z0, rugCols))
   }
   place([c.B, c.L], tx, c.fy, tz, 0, () => {
-    if (round) {
+    if (round && stamp(c.B, 'roundTable', { s: [w / 1.2, 1, w / 1.2], a: wood })) { /* sculpted */ } else if (round) {
       c.B.hull.cyl(0, 0.68, 0, w / 2, w / 2, 0.06, 12, shade(wood, 0.9), shade(wood, 1.15))
       c.B.detail.cyl(0, 0, 0, 0.08, 0.1, 0.68, 7, shade(wood, 0.8))
       c.B.detail.cyl(0, 0, 0, 0.3, 0.32, 0.06, 9, shade(wood, 0.75), shade(wood, 0.85))
@@ -1306,8 +1493,10 @@ const dining = (f: Fit, w: number, d: number, px: number, pz: number, round: boo
     // Tucked in: their seats under the table's edge (on a small table, short
     // of its legs: tucked as deep, a leg stood through a seat).
     const tuck = w * 0.22 + 0.21 > w / 2 - 0.145 ? 0.17 : 0.12
-    place([c.B, c.L], -w * 0.22, 0, -d / 2 - tuck, 0, () => chair(c.B, wood))
-    place([c.B, c.L], w * 0.22, 0, -d / 2 - tuck, 0, () => {
+    // (Never closer than a seat is wide.)
+    const apart = Math.max(w * 0.22, 0.218)
+    place([c.B, c.L], -apart, 0, -d / 2 - tuck, 0, () => chair(c.B, wood))
+    place([c.B, c.L], apart, 0, -d / 2 - tuck, 0, () => {
       chair(c.B, wood)
       if (c.L && o.scarf && !c.ruined) scarf(c.L.detail, '#3f8ac8')
     })
@@ -1356,11 +1545,12 @@ const home = (f: Fit): void => {
   const setTable = (K: Kit): void => {
     if (!ruined) {
       for (const [x, z] of [[-0.24, -0.2], [0.26, -0.2], [-0.42, 0.08], [0.42, 0.1]] as const) {
+        if (stamp(K, 'dish', { x, y: 0.744, z, ry: x * 7 })) continue
         K.detail.cyl(x, 0.74, z, 0.1, 0.1, 0.015, 10, '#e8e4dc', '#f6f2ea')
         K.detail.cyl(x, 0.755, z, 0.045, 0.06, 0.035, 8, '#c98a5a', '#e8c070')
       }
-      K.detail.ball(0.0, 0.8, 0.12, 0.1, '#d89a4a', 7, 4, 0.6)
-      K.detail.cyl(0.05, 0.74, -0.12, 0.06, 0.07, 0.18, 8, '#c9d8e8', '#8ab8d8')
+      if (!stamp(K, 'loaf', { x: 0.02, y: 0.745, z: 0.16, ry: 0.3, s: 0.9 })) K.detail.ball(0.0, 0.8, 0.12, 0.1, '#d89a4a', 7, 4, 0.6)
+      if (!stamp(K, 'jug', { x: 0.04, y: 0.745, z: -0.14, s: 0.9 })) K.detail.cyl(0.05, 0.74, -0.12, 0.06, 0.07, 0.18, 8, '#c9d8e8', '#8ab8d8')
       candle(K, -0.05, 0.74, 0.0, true)
     } else {
       K.detail.pushMatrix(new Matrix4().makeRotationZ(1.9).setPosition(0.2, 0.83, 0.1))
@@ -1426,25 +1616,33 @@ const inn = (f: Fit): void => {
   const ba = Math.min(wx + s * 1.32, wx + s * 1.74)
   const bb = Math.max(wx + s * 1.32, wx + s * 1.74)
   lay.fixed('the bar', { x0: ba - 0.05, z0: wz - 0.85, x1: bb + 0.05, z1: wz + 0.6 }, 1.36)
-  B.hull.rbox(ba, fy, wz - 0.8, bb, fy + 0.95, wz + 0.55, 0.03, { top: wood, side: dark })
-  B.hull.rbox(ba - 0.05, fy + 0.95, wz - 0.85, bb + 0.05, fy + 1.02, wz + 0.6, 0.02, { top: shade(wood, 1.2), side: wood })
-  for (let i = 0; i < 3; i++) B.detail.rbox(s > 0 ? bb : ba - 0.02, fy + 0.15, wz - 0.65 + i * 0.42, s > 0 ? bb + 0.02 : ba, fy + 0.8, wz - 0.32 + i * 0.42, 0.006, shade(dark, 1.15))
-  place([B], (ba + bb) / 2, fy + 1.02, wz - 0.62, 0, () => {
-    B.detail.cyl(0, 0, 0, 0.17, 0.17, 0.32, 8, '#a06a3a', '#7a4e2c')
-    B.detail.beam(0, 0.16, 0.17, 0, 0.12, 0.27, 0.03, BRASS)
-  })
-  if (L && !ruined) for (const zz of [-0.25, 0.05, 0.35]) L.detail.cyl((ba + bb) / 2 + (r() - 0.5) * 0.12, fy + 1.02, wz + zz, 0.06, 0.065, 0.14, 6, '#e8a648', '#fff4d8')
+  if (stamp(B, 'counter', { x: (ba + bb) / 2, y: fy, z: wz - 0.125, ry: s > 0 ? WEST : EAST, s: [1.43, 1.02, 0.49], a: wood, b: dark })) stamp(B, 'keg', { x: (ba + bb) / 2, y: fy + 1.024, z: wz - 0.62, s: 0.92 })
+  else {
+    B.hull.rbox(ba, fy, wz - 0.8, bb, fy + 0.95, wz + 0.55, 0.03, { top: wood, side: dark })
+    B.hull.rbox(ba - 0.05, fy + 0.95, wz - 0.85, bb + 0.05, fy + 1.02, wz + 0.6, 0.02, { top: shade(wood, 1.2), side: wood })
+    for (let i = 0; i < 3; i++) B.detail.rbox(s > 0 ? bb : ba - 0.02, fy + 0.15, wz - 0.65 + i * 0.42, s > 0 ? bb + 0.02 : ba, fy + 0.8, wz - 0.32 + i * 0.42, 0.006, shade(dark, 1.15))
+    place([B], (ba + bb) / 2, fy + 1.02, wz - 0.62, 0, () => {
+      B.detail.cyl(0, 0, 0, 0.17, 0.17, 0.32, 8, '#a06a3a', '#7a4e2c')
+      B.detail.beam(0, 0.16, 0.17, 0, 0.12, 0.27, 0.03, BRASS)
+    })
+  }
+  if (L && !ruined) for (const zz of [-0.25, 0.05, 0.35]) {
+    const mx = (ba + bb) / 2 + (r() - 0.5) * 0.12
+    if (!stamp(L, 'mug', { x: mx, y: fy + 1.024, z: wz + zz, ry: zz * 9 })) L.detail.cyl(mx, fy + 1.02, wz + zz, 0.06, 0.065, 0.14, 6, '#e8a648', '#fff4d8')
+  }
   // Kegs against the wall behind the keeper, bottles on a shelf over them, the keys to the rooms on their board.
   const kz0 = wz - 1.48
   if (lay.free({ x0: Math.min(wx, wx + s * 0.62), z0: kz0, x1: Math.max(wx, wx + s * 0.62), z1: wz - 0.45 }, 0.65, { path: false })) {
     lay.fixed('the kegs', { x0: Math.min(wx, wx + s * 0.62), z0: kz0, x1: Math.max(wx, wx + s * 0.62), z1: wz - 0.45 }, 0.65)
-    for (const [zz, k] of [[-1.2, 0], [-0.75, 1]] as const) B.detail.cyl(wx + s * 0.33, fy, wz + zz, 0.25, 0.27, 0.62, 8, k ? '#8a5a34' : '#9a6a3a', '#6a4428')
+    for (const [zz, k] of [[-1.2, 0], [-0.75, 1]] as const) if (hasPart('barrel')) barrel(B.hull, wx + s * 0.34, fy, wz + zz, k ? 0.92 : 0.97)
+    else B.detail.cyl(wx + s * 0.33, fy, wz + zz, 0.25, 0.27, 0.62, 8, k ? '#8a5a34' : '#9a6a3a', '#6a4428')
   }
   hangOn(f, B, 'the bottle shelf', f.work, 1.8, 1.4, 1.75, (wz - 0.5 - c.z0) / (c.z1 - c.z0), () => {
-    B.hull.rbox(-0.9, 0.05, 0, 0.9, 0.1, 0.28, 0.01, { top: wood, side: dark })
-    if (L && !ruined) for (let i = 0; i < 6; i++) L.detail.cyl(-0.68 + i * 0.27, 0.1, 0.14, 0.045, 0.05, 0.2, 5, ['#4aa86a', '#c9482a', '#e8c060', '#5a7ad6'][i % 4]!, '#2a2228')
+    if (!stamp(B, 'shelfBoard', { y: 0.1, a: wood })) B.hull.rbox(-0.9, 0.05, 0, 0.9, 0.1, 0.28, 0.01, { top: wood, side: dark })
+    if (L && !ruined) for (let i = 0; i < 6; i++) if (!stamp(L, 'bottle', { x: -0.68 + i * 0.27, y: 0.104, z: 0.14, a: ['#4aa86a', '#c9482a', '#e8c060', '#5a7ad6'][i % 4]! })) L.detail.cyl(-0.68 + i * 0.27, 0.1, 0.14, 0.045, 0.05, 0.2, 5, ['#4aa86a', '#c9482a', '#e8c060', '#5a7ad6'][i % 4]!, '#2a2228')
   })
   hangOn(f, L, 'the keys', f.work, 0.55, 1.1, 1.3, (wz + 0.15 - c.z0) / (c.z1 - c.z0), () => {
+    if (stamp(L!, 'keys')) return
     L!.detail.rbox(-0.25, 0, 0, 0.25, 0.14, 0.03, 0.008, wood)
     for (let i = 0; i < 4; i++) {
       L!.detail.ball(-0.18 + i * 0.12, 0.07, 0.04, 0.015, BRASS, 4, 2)
@@ -1478,11 +1676,11 @@ const healer = (f: Fit): void => {
   lay.add('her worktable', ws, 0.82)
   place([B, L], ws.x, fy, ws.z, ws.ry, () => {
     table(B, 1.2, 0.55, 0.8, wood)
-    B.detail.cyl(-0.25, 0.8, -0.02, 0.17, 0.2, 0.22, 9, '#3a3438')
+    if (!stamp(B, 'cookPan', { x: -0.25, y: 0.803, z: -0.02, s: [1.75, 1.75, 1.75] })) B.detail.cyl(-0.25, 0.8, -0.02, 0.17, 0.2, 0.22, 9, '#3a3438')
     if (f.lit) B.glow.cyl(-0.25, 1.02, -0.02, 0.16, 0.16, 0.02, 9, '#7dff8a', '#7dff8a')
     if (!L) return
     place([L], 0.25, 0.8, 0.05, 0, () => mortar(L.detail))
-    for (let i = 0; i < 3; i++) L.detail.cyl(0.05 + i * 0.12, 0.8, -0.15, 0.04, 0.035, 0.14, 6, ['#7dff8a', '#5fd8ff', '#ffd84a'][i]!, '#a06a3a')
+    for (let i = 0; i < 3; i++) if (!stamp(L, 'bottle', { x: 0.05 + i * 0.12, y: 0.804, z: -0.15, s: 0.85, a: ['#7dff8a', '#5fd8ff', '#ffd84a'][i]! })) L.detail.cyl(0.05 + i * 0.12, 0.8, -0.15, 0.04, 0.035, 0.14, 6, ['#7dff8a', '#5fd8ff', '#ffd84a'][i]!, '#a06a3a')
   })
   void wx
   // Cots along the far wall, heads to it, the folded blankets at their feet.
@@ -1509,19 +1707,27 @@ const shop = (f: Fit): void => {
   const ca = Math.min(wx + s * 1.3, wx + s * 1.72)
   const cb = Math.max(wx + s * 1.3, wx + s * 1.72)
   lay.fixed('the counter', { x0: ca - 0.04, z0: wz - 0.8, x1: cb + 0.04, z1: wz + 0.65 }, 1.2)
-  B.hull.rbox(ca, fy, wz - 0.75, cb, fy + 0.92, wz + 0.6, 0.03, { top: shade(wood, 1.1), side: wood })
-  B.hull.rbox(ca - 0.04, fy + 0.92, wz - 0.8, cb + 0.04, fy + 0.98, wz + 0.65, 0.015, { top: shade(wood, 1.25), side: wood })
+  if (!stamp(B, 'counter', { x: (ca + cb) / 2, y: fy, z: wz - 0.075, ry: s > 0 ? WEST : EAST, s: [1.43, 0.98, 0.48], a: shade(wood, 1.05), b: wood })) {
+    B.hull.rbox(ca, fy, wz - 0.75, cb, fy + 0.92, wz + 0.6, 0.03, { top: shade(wood, 1.1), side: wood })
+    B.hull.rbox(ca - 0.04, fy + 0.92, wz - 0.8, cb + 0.04, fy + 0.98, wz + 0.65, 0.015, { top: shade(wood, 1.25), side: wood })
+  }
   if (L) {
     const cx = (ca + cb) / 2
-    L.detail.rbox(cx - 0.13, fy + 0.98, wz - 0.55, cx + 0.13, fy + 1.1, wz - 0.32, 0.015, { top: '#5a3a24', side: '#4a2e1c' })
-    if (!ruined) for (const [dx, dz] of [[-0.05, -0.47], [0.04, -0.42], [0.0, -0.38]] as const) L.glow.cyl(cx + dx, fy + 1.1, wz + dz, 0.025, 0.025, 0.012, 6, '#ffd24a', '#ffe680')
-    L.detail.box(cx - 0.17, fy + 0.98, wz - 0.18, cx + 0.17, fy + 1.0, wz + 0.1, '#5a3a24', 'b')
-    for (const sx of [-1, 1]) L.detail.box(cx + (sx < 0 ? -0.16 : 0.005), fy + 1.0, wz - 0.17, cx + (sx < 0 ? -0.005 : 0.16), fy + 1.02, wz + 0.09, '#f4ead2', 'b')
-    for (let i = 0; i < 4; i++) L.detail.box(cx - 0.14, fy + 1.02, wz - 0.12 + i * 0.05, cx - 0.04, fy + 1.034, wz - 0.11 + i * 0.05, '#6a5a5a', 'b')
+    if (stamp(L, 'cashBox', { x: cx, y: fy + 0.984, z: wz - 0.44, ry: s > 0 ? EAST : WEST })) {
+      if (!ruined) stamp(L, 'coins', { x: cx, y: fy + 1.082, z: wz - 0.44 })
+      stamp(L, 'openBook', { x: cx, y: fy + 0.984, z: wz - 0.04, ry: s > 0 ? EAST : WEST, s: 0.85, a: '#7a4a34' })
+    } else {
+      L.detail.rbox(cx - 0.13, fy + 0.98, wz - 0.55, cx + 0.13, fy + 1.1, wz - 0.32, 0.015, { top: '#5a3a24', side: '#4a2e1c' })
+      if (!ruined) for (const [dx, dz] of [[-0.05, -0.47], [0.04, -0.42], [0.0, -0.38]] as const) L.glow.cyl(cx + dx, fy + 1.1, wz + dz, 0.025, 0.025, 0.012, 6, '#ffd24a', '#ffe680')
+      L.detail.box(cx - 0.17, fy + 0.98, wz - 0.18, cx + 0.17, fy + 1.0, wz + 0.1, '#5a3a24', 'b')
+      for (const sx of [-1, 1]) L.detail.box(cx + (sx < 0 ? -0.16 : 0.005), fy + 1.0, wz - 0.17, cx + (sx < 0 ? -0.005 : 0.16), fy + 1.02, wz + 0.09, '#f4ead2', 'b')
+      for (let i = 0; i < 4; i++) L.detail.box(cx - 0.14, fy + 1.02, wz - 0.12 + i * 0.05, cx - 0.04, fy + 1.034, wz - 0.11 + i * 0.05, '#6a5a5a', 'b')
+    }
     if (!ruined) place([L], cx, fy + 0.98, wz + 0.4, s > 0 ? EAST : WEST, () => cat(L.detail, '#f0a050'))
   }
   // A rack of blades on the wall behind him.
   hangOn(f, B, 'the rack of blades', f.work, 1.45, 1.0, 1.98, (wz - c.z0) / (c.z1 - c.z0), () => {
+    if (stamp(B, 'bladeRack', { a: wood })) return
     B.detail.rbox(-0.7, 0.0, 0, 0.7, 0.08, 0.08, 0.01, wood)
     B.detail.rbox(-0.7, 0.7, 0, 0.7, 0.78, 0.08, 0.01, wood)
     for (let i = 0; i < 5; i++) {
@@ -1535,6 +1741,11 @@ const shop = (f: Fit): void => {
   put2(f, [B, L], 'the display table', lay.onWall('back', 1.24, 0.64, 0.95, 0.5), 0.95, () => {
     table(B, 1.2, 0.6, 0.78, wood)
     if (!L) return
+    if (hasPart('helm')) {
+      for (const x of [-0.37, 0.02]) stamp(L, 'helm', { x, y: 0.784, ry: x, a: '#a8b0bc' })
+      for (let i = 0; i < 3; i++) stamp(L, 'dagger', { x: 0.27 + i * 0.11, y: 0.784, ry: 0.15 })
+      return
+    }
     for (const x of [-0.35, 0.05]) {
       L.detail.ball(x, 0.86, 0, 0.12, '#a8b0bc', 7, 4, 0.8)
       L.detail.box(x - 0.12, 0.78, -0.02, x + 0.12, 0.81, 0.02, '#6a6a74', 'b')
@@ -1543,7 +1754,7 @@ const shop = (f: Fit): void => {
   })
   put2(f, [B], 'the barrel of spears', lay.onWall(f.far, 0.56, 0.56, 1.5, 0.15), 1.5, () => {
     barrel(B.hull, 0, 0, 0, 0.8)
-    for (const [dx, dz, h] of [[-0.06, 0.02, 1.3], [0.07, -0.04, 1.1], [0.0, 0.08, 1.45]] as const) B.detail.beam(dx, 0.4, dz, dx * 1.6, h, dz * 1.6, 0.035, '#d8dde8', 0.012)
+    for (const [dx, dz, h] of [[-0.06, 0.02, 1.3], [0.07, -0.04, 1.1], [0.0, 0.08, 1.45]] as const) if (!stamp(B, 'spear', { m: new Matrix4().makeRotationZ(-dx * 0.9).scale(new Vector3(1, h / 1.35, 1)).setPosition(dx, 0.03, dz) })) B.detail.beam(dx, 0.4, dz, dx * 1.6, h, dz * 1.6, 0.035, '#d8dde8', 0.012)
   })
   // Shields on the far wall.
   for (let i = 0; i < 3; i++) hangOn(f, L, 'a shield', f.far, 0.6, 1.1, 1.72, 0.3 + i * 0.22, () => { L!.detail.push(0, 0.31, 0); wallShield(L!.detail, ['#3f6fd6', '#c9483a', '#5aa84a'][i]!, 0.26); L!.detail.pop() })
@@ -1575,6 +1786,10 @@ const school = (f: Fit): void => {
     case 'pyro': {
       // A lectern at her place; a brazier beside it with a bucket of water ready; scorch marks everywhere.
       fix(0.62, 0.48, 0.95, 'the lectern', () => {
+        if (stamp(B, 'lectern', { a: wood })) {
+          if (L) { L.detail.pushMatrix(new Matrix4().makeRotationX(14 * Math.PI / 180).setPosition(0, 0.904, 0)); stampOn(L.detail, 'openBook', { a: '#c9483a' }); L.detail.pop() }
+          return
+        }
         B.hull.rbox(-0.18, 0, -0.18, 0.18, 0.85, 0.18, 0.02, wood)
         B.detail.rbox(-0.3, 0.85, -0.22, 0.3, 0.92, 0.22, 0.015, shade(wood, 1.15))
         if (L) L.detail.rbox(-0.25, 0.92, -0.16, 0.25, 0.97, 0.16, 0.01, { top: '#f4ead2', side: '#c9483a' })
@@ -1582,6 +1797,7 @@ const school = (f: Fit): void => {
       put2(f, [B], 'the brazier', lay.onWall(f.work, 0.62, 0.62, 1.05, (wz - 1.0 - z0) / (z1 - z0)), 1.05, () => brazier(B, f.lit))
       if (L) put2(f, [L], 'the fire bucket', lay.onWall(f.work, 0.38, 0.38, 0.45, (wz - 1.6 - z0) / (z1 - z0)), 0.45, () => fireBucket(L.detail))
       put2(f, [B, L], 'the practice post', lay.onWall(f.far, 0.7, 0.5, 1.5, 0.25), 1.5, () => {
+        if (stamp(B, 'practicePost')) return
         B.hull.cyl(0, 0, 0, 0.12, 0.1, 1.2, 7, '#5a3a24', '#2a2220')
         B.detail.rbox(-0.32, 0.98, -0.06, 0.32, 1.12, 0.06, 0.02, '#3a2a24')
         B.detail.cyl(0, 1.2, 0, 0.13, 0.13, 0.3, 7, '#2a2220', '#1e1a1c')
@@ -1605,6 +1821,10 @@ const school = (f: Fit): void => {
         })
       }
       if (L) put2(f, [L], 'the knives on a crate', lay.onWall(f.far, 0.74, 0.54, 0.6, 0.5), 0.6, () => {
+        if (stamp(L, 'crate', { s: [1.3, 1.08, 0.95] })) {
+          for (let i = 0; i < 4; i++) stamp(L, 'dagger', { x: -0.21 + i * 0.14, y: 0.555, ry: 0.2 + i * 0.12 })
+          return
+        }
         L.detail.rbox(-0.35, 0, -0.25, 0.35, 0.55, 0.25, 0.02, wood)
         for (let i = 0; i < 4; i++) L.detail.beam(-0.2 + i * 0.12, 0.565, -0.12, -0.2 + i * 0.12 + 0.05, 0.565, 0.12, 0.035, '#d8dde8', 0.01)
       })
@@ -1620,7 +1840,7 @@ const school = (f: Fit): void => {
         lay.fixed('the carpet', rr, 0.04, { flat: true })
         place([B], t.x, fy, (rr.z0 + rr.z1) / 2, 0, () => rug(B.detail, 1.3, rr.z1 - rr.z0, [ash('#8a1a2a', ruined), ash('#a82a3a', ruined), ash(BRASS, ruined)]))
         for (const dx of [-0.85, 0.85]) put2(f, [L], 'a candelabra', L && lay.free(around(t.x + dx, t.z + 0.05, 0.14), 1.45) ? { x: t.x + dx, z: t.z + 0.05, ry: 0, rect: around(t.x + dx, t.z + 0.05, 0.14) } : null, 1.45, () => {
-          L!.detail.cyl(0, 0, 0, 0.12, 0.05, 1.2, 6, BRASS, shade(BRASS, 1.1))
+          if (!stamp(L!, 'candelabra')) L!.detail.cyl(0, 0, 0, 0.12, 0.05, 1.2, 6, BRASS, shade(BRASS, 1.1))
           for (const ox of [-0.12, 0, 0.12]) candle(L!, ox, 1.2, 0, f.lit, 0.1)
         })
       }
@@ -1655,7 +1875,7 @@ const school = (f: Fit): void => {
       fix(1.24, 0.6, 0.84, 'his workbench', () => {
         table(B, 1.2, 0.55, 0.82, ash('#6a6a74', ruined))
         if (!L) return
-        for (let i = 0; i < 3; i++) L.detail.cyl(-0.3 + i * 0.25, 0.82, 0.0, 0.09, 0.09, 0.04, 8, '#c9a24a', '#d8b04a')
+        for (let i = 0; i < 3; i++) if (!stamp(L, 'gear', { m: new Matrix4().makeRotationX(-Math.PI / 2).scale(new Vector3(0.09, 0.09, 0.8)).setPosition(-0.3 + i * 0.25, 0.824, i % 2 * 0.06), a: i % 2 ? '#b4703a' : '#c9a24a' })) L.detail.cyl(-0.3 + i * 0.25, 0.82, 0.0, 0.09, 0.09, 0.04, 8, '#c9a24a', '#d8b04a')
         L.detail.beam(0.2, 0.84, -0.15, 0.45, 0.84, -0.05, 0.04, '#8a8f9a')
       })
       break
@@ -1667,7 +1887,7 @@ const school = (f: Fit): void => {
         place([B], 0, 0.72, 0, 0, () => geode(B, f.lit))
       })
       if (L) put2(f, [L], 'the ore', lay.onWall(f.far, 0.9, 0.7, 0.4, 0.15), 0.4, () => {
-        for (let i = 0; i < 5; i++) L.detail.ball(-0.3 + (i % 3) * 0.3, 0.1 + Math.floor(i / 3) * 0.12, -0.12 + (i % 2) * 0.24, 0.13 - (i % 3) * 0.015, ['#6a645e', '#8a8f9a', '#a8946a'][i % 3]!, 5, 3, 0.8)
+        for (let i = 0; i < 5; i++) if (!stamp(L, 'rock1', { x: -0.3 + (i % 3) * 0.3, y: Math.floor(i / 3) * 0.12, z: -0.12 + (i % 2) * 0.24, ry: i * 2, s: 0.5 - (i % 3) * 0.05, a: ['#6a645e', '#8a8f9a', '#a8946a'][i % 3]! })) L.detail.ball(-0.3 + (i % 3) * 0.3, 0.1 + Math.floor(i / 3) * 0.12, -0.12 + (i % 2) * 0.24, 0.13 - (i % 3) * 0.015, ['#6a645e', '#8a8f9a', '#a8946a'][i % 3]!, 5, 3, 0.8)
       })
       fix(1.12, 0.62, 0.8, 'his desk', () => desk(B, L, wood, f.lit))
       break
@@ -1685,15 +1905,31 @@ const school = (f: Fit): void => {
     dining(f, 1.5, 0.72, mid - s * 0.4, z0 + (z1 - z0) * 0.55, false, wood, null, (K) => {
       for (const [x, z, a, colB] of [[-0.42, -0.12, 0.2, '#c9483a'], [0.2, 0.05, -0.3, '#3f6fd6']] as const) {
         K.detail.push(x, 0.74, z, a)
+        if (stampOn(K.detail, 'openBook', { y: 0.004, a: colB })) { K.detail.pop(); continue }
         K.detail.rbox(-0.2, 0, -0.14, 0.2, 0.03, 0.14, 0.008, colB)
         K.detail.box(-0.18, 0.03, -0.12, -0.005, 0.045, 0.12, '#f4ead2', 'b')
         K.detail.box(0.005, 0.03, -0.12, 0.18, 0.045, 0.12, '#f4ead2', 'b')
         K.detail.pop()
       }
-      for (let i = 0; i < 3; i++) K.detail.rbox(0.48 - 0.02 * i, 0.74 + i * 0.06, -0.2, 0.68 - 0.02 * i, 0.8 + i * 0.06, 0.05, 0.008, ['#5aa84a', '#d8b04a', '#7a3fa0'][i]!)
+      if (!stamp(K, 'bookPile', { x: 0.57, y: 0.744, z: -0.08 })) for (let i = 0; i < 3; i++) K.detail.rbox(0.48 - 0.02 * i, 0.74 + i * 0.06, -0.2, 0.68 - 0.02 * i, 0.8 + i * 0.06, 0.05, 0.008, ['#5aa84a', '#d8b04a', '#7a3fa0'][i]!)
       candle(K, -0.1, 0.74, 0.22, f.lit)
     })
   }
   // A plant in a front corner.
   if (L) put2(f, [L], 'a plant', lay.onWall(f.far, 0.46, 0.46, 0.75, 0.92), 0.75, () => plant(L, 1.1, cls !== 'blood', ruined))
 }
+
+/** Every piece by itself, for the lab (`/town-lab`): its furniture and its clutter in one kit. */
+export const ROOM_PIECES: Record<string, (k: Kit) => void> = {
+  chair: k => chair(k, OAK), table: k => table(k, 1.2, 0.72, 0.74, OAK), bed: k => bed(k, 1.15, 1.95, ['#c9483a', '#f4ead2', '#3f6fd6']), wardrobe: k => wardrobe(k, 1.05, WOOD), drawers: k => drawers(k, 0.9, OAK),
+  bench: k => bench(k, 1.2, WOOD, '#3f6fd6', 1), dresser: k => dresser(k, k, 1.15, OAK, 'kitchen', dice(5), false), books: k => dresser(k, k, 1.2, WOOD, 'books', dice(3), false), jars: k => dresser(k, k, 1.2, OAK, 'jars', dice(4), false),
+  potions: k => dresser(k, k, 1.2, WOOD, 'potions', dice(6), false), rocks: k => dresser(k, k, 1.2, WOOD, 'rocks', dice(7), false), plant: k => plant(k, 1.1, true, false), flowers: k => plant(k, 1.1, false, false), rug: k => rug(k.detail, 1.6, 2.2, ['#a8543a', '#d8a050', '#5a7aa0']),
+  rugRound: k => rugRound(k.detail, 0.6, ['#a8543a', '#d8a050']), hearth: k => hearthKitchen(k, k, 2.5, { lit: true, stone: STONE, pot: true }), stove: k => stove(k, k, 2.5, true), washstand: k => washstand(k, k), pantry: k => pantry(k, k, dice(2)),
+  cradle: k => cradle(k, ['#f4ead2', '#3f6fd6']), toyHorse: k => toyHorse(k.detail, '#e8c060'), cat: k => cat(k.detail, '#f0a050'), desk: k => desk(k, k, WOOD, true), map: k => framedMap(k.detail, 1, 0.7), antlers: k => antlers(k.detail),
+  wallShield: k => wallShield(k.detail, '#3f6fd6'), drawings: k => drawings(k.detail, dice(3)), noticeBoard: k => noticeBoard(k.detail, dice(3)), dartBoard: k => dartBoard(k.detail),
+  clock: k => wallClock(k.detail, 0.4, 0.18), roomBanner: k => banner(k.detail, '#ffb04a', BRASS, 1.2, 1), boots: k => boots(k.detail), dogBed: k => dogBed(k.detail, '#a86a3a'), basket: k => laundryBasket(k.detail),
+  lute: k => lute(k.detail), hat: k => hatCoins(k.detail, k.glow), pack: k => pack(k.detail, '#7a6a3a'), cot: k => cot(k, 0.8, 1.75, '#5aa86a'), herbs: k => herbs(k.detail, 2, dice(3)), mortar: k => mortar(k.detail), cauldron: k => cauldron(k, '#ff2a4a', true),
+  armour: k => armourStand(k, k, '#c0c8d4', true), brazierIn: k => brazier(k, true), fireBucket: k => fireBucket(k.detail), throne: k => throne(k, k, '#6a3a2a', '#ffb04a'), tallClock: k => tallClock(k, 0.4), hourglass: k => hourglass(k.detail, 1),
+  contraption: k => contraption(k, k, true), geode: k => geode(k, true), target: k => target(k, k)
+}
+const dice = (seed: number): (() => number) => { let n = seed; return () => { n = (n * 16807) % 2147483647; return n / 2147483647 } }

@@ -817,7 +817,11 @@ const separateFlats = (groups: Array<[PropShape, Place[]]>): void => {
   }
 }
 
-const instanced = (shape: PropShape, places: Place[], outline: boolean, root: Group, owned: BufferGeometry[]): void => {
+/** What puts another body on a shape of the scenery (the towns' sculpted trees, `sculpt/townLive.ts`); where it stands and what it blocks
+ *  stay the drawn shape's. `ink`: what its line is drawn round (left out: all of it). Null: drawn as it is. */
+export type SceneryDress = (shape: PropShape) => { lit: BufferGeometry[]; glow?: BufferGeometry[]; ink?: BufferGeometry } | null
+
+const instanced = (shape: PropShape, places: Place[], outline: boolean, root: Group, owned: BufferGeometry[], dress: SceneryDress | null): void => {
   if (!places.length) return
   const tiles = new Map<number, Place[]>()
   for (const p of places) {
@@ -826,7 +830,8 @@ const instanced = (shape: PropShape, places: Place[], outline: boolean, root: Gr
     if (list) list.push(p)
     else tiles.set(key, [p])
   }
-  const built = shape.build()
+  const built: NonNullable<ReturnType<SceneryDress>> = dress?.(shape) ?? shape.build()
+  if (built.ink) owned.push(built.ink)
   const add = (geos: BufferGeometry[], lit: boolean): void => {
     if (!geos.length) return
     const geo = merge(geos)
@@ -834,7 +839,7 @@ const instanced = (shape: PropShape, places: Place[], outline: boolean, root: Gr
     for (const list of tiles.values()) {
       const mesh = markStill(new InstancedMesh(geo, lit ? celVCInst() : glowVCInst(), list.length))
       mesh.name = shape.kind
-      const line = lit && outline ? markStill(new InstancedMesh(geo, outlineMat(undefined, undefined, true), list.length)) : null
+      const line = lit && outline ? markStill(new InstancedMesh(built.ink ?? geo, outlineMat(undefined, undefined, true), list.length)) : null
       for (let i = 0; i < list.length; i++) {
         const [x, z, rot, sc, y] = list[i]!
         _q.setFromAxisAngle(_up, rot)
@@ -1415,7 +1420,8 @@ export const layTerrainProps = (plan: ZonePlan, themeId: ThemeId, low = false): 
   return [...scenery, ...layGround(plan, themeId, rng, low)]
 }
 
-export const buildTerrain = async (plan: ZonePlan, themeId: ThemeId, scene: Scene, slice: Slice): Promise<Terrain> => {
+/** `dressed`: asked for when the scenery is about to be planted. */
+export const buildTerrain = async (plan: ZonePlan, themeId: ThemeId, scene: Scene, slice: Slice, dressed?: () => Promise<SceneryDress | null>): Promise<Terrain> => {
   const theme = THEMES[themeId]
   const root = new Group()
   const owned: BufferGeometry[] = []
@@ -1816,12 +1822,13 @@ export const buildTerrain = async (plan: ZonePlan, themeId: ThemeId, scene: Scen
 
   // ── Border props on the solid cells, then what the ground carries (`layGround`) ──
   const scenery = layScenery(plan, themeId, rng, low, near, caveRing, lowRing)
+  const dress = await dressed?.() ?? null
   separateFlats(scenery.map((g): [PropShape, Place[]] => [g.shape, g.places]))
   for (const g of scenery) {
-    instanced(g.shape, g.places, g.outline, root, owned)
+    instanced(g.shape, g.places, g.outline, root, owned, dress)
     if (g.slice) await slice()
   }
-  for (const g of layGround(plan, themeId, rng, low)) instanced(g.shape, g.places, g.outline, root, owned)
+  for (const g of layGround(plan, themeId, rng, low)) instanced(g.shape, g.places, g.outline, root, owned, dress)
   await slice()
 
   // A town's houses, props and people are `gfx/townView.ts`.

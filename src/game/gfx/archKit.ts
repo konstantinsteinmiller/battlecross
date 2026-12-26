@@ -401,6 +401,32 @@ export class Mesher {
     return this.close()
   }
 
+  /** Concatenate a place, a turn about Y and a size an axis (a negative one mirrors). */
+  place(x: number, y: number, z: number, ry: number, s: number | readonly [number, number, number]): this {
+    this.push(x, y, z, ry)
+    if (typeof s === 'number' ? s === 1 : false) return this
+    const [a, b, c] = typeof s === 'number' ? [s, s, s] : s
+    this.m.scale(_v.set(a, b, c))
+    this.nm.getNormalMatrix(this.m)
+    return this
+  }
+
+  /** Append ready arrays (a sculpted part, `sculpt/townParts.ts`), placed by the current transform. */
+  stamp(pos: Float32Array, nor: Float32Array, col: Float32Array, idx: ArrayLike<number>, tag = ''): this {
+    const was = this.tag
+    if (tag && (Mesher.trace || partTrace.on)) this.tag = tag
+    this.open()
+    const base = this.pos.length / 3
+    for (let i = 0; i < pos.length; i += 3) {
+      _c.setRGB(col[i]!, col[i + 1]!, col[i + 2]!)
+      this.vert(pos[i]!, pos[i + 1]!, pos[i + 2]!, nor[i]!, nor[i + 1]!, nor[i + 2]!, _c)
+    }
+    this.tag = was
+    const flip = this.m.determinant() < 0
+    for (let t = 0; t < idx.length; t += 3) this.idx.push(idx[t]! + base, idx[flip ? t + 2 : t + 1]! + base, idx[flip ? t + 1 : t + 2]! + base)
+    return this.close()
+  }
+
   get empty(): boolean {
     return this.idx.length === 0
   }

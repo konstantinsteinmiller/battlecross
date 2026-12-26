@@ -4,10 +4,12 @@ import { CLASSES } from '../data/skills'
 import type { TownJob, TownStyle } from '../data/zones'
 import { CELL, type Block } from '../sim/grid'
 import type { TownHouse, TownPlan } from '../sim/town'
+import { type Color } from 'three'
 import { Mesher, cage, lc, newKit, seeded, shade, under, type Col, type Kit } from './archKit'
 import { rock, stripUv } from './kit'
 import { cat, furnishRoom, hang, type RoomCtx, type RoomStory } from './interiors'
 import type { RoomLayout } from './roomLayout'
+import { hasPart, laid, stamp, stampBent, stampOn } from './sculpt/townParts'
 
 /**
  * ─── Houses (roadmap #41) ────────────────────────────────────────────────────
@@ -144,6 +146,15 @@ const windowOn = (k: Kit, x: number, y: number, w: number, h: number, p: Pal, li
   // The pane: warm light from within, or dark glass.
   if (lit && !o.boarded) k.glow.quad(x - w / 2, y, 0.02, x + w / 2, y, 0.02, x + w / 2, y + h, 0.02, x - w / 2, y + h, 0.02, '#ffd27a')
   else k.detail.quad(x - w / 2, y, 0.02, x + w / 2, y, 0.02, x + w / 2, y + h, 0.02, x - w / 2, y + h, 0.02, o.boarded ? '#2a2228' : '#4a5a74')
+  if (hasPart('window')) {
+    // Sculpted (#310): the frame with its cross and sill, the shutters, the box, stretched to this opening.
+    const s = [w / 0.6, h / 0.66, 1] as const
+    stamp(k, 'window', { x, y, s, a: fr })
+    if (o.boarded) { stamp(k, 'windowBoards', { x, y, s }); return }
+    if (o.shutters) for (const q of [-1, 1]) stamp(k, 'shutter', { x: x + q * (w / 2 + 0.08), y, s: [q * (w * 0.52 - 0.01) / 0.31, h / 0.66, 1], a: p.shutter })
+    if (o.cat) { k.detail.push(x, y - 0.03, 0.09, 0); cat(k.detail, '#f0a050'); k.detail.pop() } else if (o.box) stamp(k, 'flowerBox', { x, y: y - 0.13, s: [w / 0.6, 1, 1] })
+    return
+  }
   const t = 0.07
   const d = k.detail
   // The frame stands 10 cm proud, in front of the framing's rails and posts.
@@ -198,6 +209,19 @@ const doorOn = (k: Kit, x: number, w: number, h: number, p: Pal, o: { open?: boo
   const d = k.detail
   const fr = o.stone ? '#77727a' : shade(p.timber, 0.95)
   const t = 0.11
+  if (hasPart('doorFrame')) {
+    stamp(k, 'doorFrame', { x, s: [w, h / 1.75, 1], a: fr })
+    if (o.open) return
+    if (o.boarded) {
+      d.quad(x - w / 2, 0.02, 0.01, x + w / 2, 0.02, 0.01, x + w / 2, h, 0.01, x - w / 2, h, 0.01, '#1e1a20')
+      stamp(k, 'doorBoards', { x, s: [w, h / 1.72, 1] })
+      return
+    }
+    if (o.double) stamp(k, 'doorDouble', { x, s: [w / 1.15, h / 1.9, 1], a: p.door })
+    else stamp(k, 'door', { x, s: [w / 0.92, h / 1.72, 1], a: p.door })
+    if (o.transom) k.glow.quad(x - w / 2 + 0.06, h + 0.2, 0.155, x + w / 2 - 0.06, h + 0.2, 0.155, x + w / 2 - 0.06, h + 0.26, 0.155, x - w / 2 + 0.06, h + 0.26, 0.155, '#ffd27a')
+    return
+  }
   // Frame: posts and a lintel proud of the wall.
   d.box(x - w / 2 - t, 0, 0, x - w / 2, h + t, 0.09, fr, 'bn')
   d.box(x + w / 2, 0, 0, x + w / 2 + t, h + t, 0.09, fr, 'bn')
@@ -224,6 +248,24 @@ const doorOn = (k: Kit, x: number, w: number, h: number, p: Pal, o: { open?: boo
   if (o.transom) k.glow.quad(x - w / 2 + 0.06, h + 0.04, 0.11, x + w / 2 - 0.06, h + 0.04, 0.11, x + w / 2 - 0.06, h + 0.12, 0.11, x - w / 2 + 0.06, h + 0.12, 0.11, '#ffd27a')
 }
 
+/** A timber lying on a wall (face frame): the box from (x0, y0) to (x1, y1), `z` proud of it. `ends`: its end faces are seen. */
+const wood = (d: Mesher, x0: number, y0: number, x1: number, y1: number, z: number, c: Col, ends = false): void => {
+  if (!hasPart('timber')) { d.box(x0, y0, 0, x1, y1, z, c, 'bn'); return }
+  const my = (y0 + y1) / 2, mx = (x0 + x1) / 2
+  const m = x1 - x0 > y1 - y0 ? laid([x0, my, 0], [x1, my, 0], y1 - y0, z) : laid([mx, y0, 0], [mx, y1, 0], x1 - x0, z)
+  stampOn(d, ends ? 'timberEnds' : 'timber', { m, a: c })
+}
+/** A brace over a panel: a slanting timber, its front `z` proud of the wall. */
+const brace = (d: Mesher, x0: number, y0: number, x1: number, y1: number, z: number, c: Col): void => {
+  if (hasPart('timber')) stampOn(d, 'timber', { m: laid([x0, y0, 0], [x1, y1, 0], 0.11, z), a: c })
+  else d.beam(x0, y0, z - 0.025, x1, y1, z - 0.025, 0.1, c, 0.05)
+}
+/** A free beam from a to b, `s` across and `t` deep. */
+const spar = (d: Mesher, ax: number, ay: number, az: number, bx: number, by: number, bz: number, s: number, c: Col, t = s, out: readonly [number, number, number] = [0, 1, 0]): void => {
+  if (hasPart('beamU')) stampOn(d, 'beamU', { m: laid([ax, ay, az], [bx, by, bz], s, t, out), a: c })
+  else d.beam(ax, ay, az, bx, by, bz, s, c, t)
+}
+
 /** Timber framing on a face between y0 and y1: posts beside openings, rails, a brace or two. */
 const framing = (k: Kit, len: number, y0: number, y1: number, p: Pal, gaps: Array<[number, number]>, r: () => number, ruined: boolean, doors: Array<[number, number, number]> = []): void => {
   const d = k.detail
@@ -236,27 +278,33 @@ const framing = (k: Kit, len: number, y0: number, y1: number, p: Pal, gaps: Arra
   const pY0 = y0 + s * 0.8
   const pY1 = y1 - s
   // Corner posts and rails.
-  d.box(-len / 2, pY0, 0, -len / 2 + s, pY1, 0.06, c, 'bn')
-  d.box(len / 2 - s, pY0, 0, len / 2, pY1, 0.06, c, 'bn')
+  wood(d, -len / 2, pY0, -len / 2 + s, pY1, 0.06, c)
+  wood(d, len / 2 - s, pY0, len / 2, pY1, 0.06, c)
   // The rails stop at a door (the top one only at a door taller than the wall: a ruin's).
   let tx = -len / 2
   for (const [a, b, top] of [...doors].sort((p, q) => p[0] - q[0])) {
     if (top < y1 - s) continue
-    if (a > tx) d.box(tx, y1 - s, 0, a, y1, 0.075, shade(c, 1.08), 'bn')
+    if (a > tx) wood(d, tx, y1 - s, a, y1, 0.075, shade(c, 1.08), true)
     tx = Math.max(tx, b)
   }
-  if (tx < len / 2) d.box(tx, y1 - s, 0, len / 2, y1, 0.075, shade(c, 1.08), 'bn')
+  if (tx < len / 2) wood(d, tx, y1 - s, len / 2, y1, 0.075, shade(c, 1.08), true)
   let rx = -len / 2
   for (const [a, b] of [...doors].sort((p, q) => p[0] - q[0])) {
-    if (a > rx) d.box(rx, y0, 0, a, y0 + s * 0.8, 0.075, c, 'bn')
+    if (a > rx) wood(d, rx, y0, a, y0 + s * 0.8, 0.075, c, true)
     rx = Math.max(rx, b)
   }
-  if (rx < len / 2) d.box(rx, y0, 0, len / 2, y0 + s * 0.8, 0.075, c, 'bn')
+  if (rx < len / 2) wood(d, rx, y0, len / 2, y0 + s * 0.8, 0.075, c, true)
   // Posts on either side of every window and door, and between where there is room.
   const posts: number[] = []
   for (const [a, b] of gaps) { posts.push(a - 0.18, b + 0.18) }
   for (let x = -len / 2 + 0.9; x < len / 2 - 0.6; x += 1.1) if (free(x) && posts.every(q => Math.abs(q - x) > 0.5)) posts.push(x)
-  for (const x of posts) if (x > -len / 2 + 0.2 && x < len / 2 - 0.2) d.box(x - s / 2, pY0, 0, x + s / 2, pY1, 0.06, c, 'bn')
+  // (Where two openings stand close, one post serves both: two would stand in each other.)
+  const up: number[] = [-len / 2 + s / 2, len / 2 - s / 2]
+  for (const x of posts) {
+    if (x <= -len / 2 + 0.2 || x >= len / 2 - 0.2 || (hasPart('timber') && up.some(q => Math.abs(q - x) < s + 0.01))) continue
+    up.push(x)
+    wood(d, x - s / 2, pY0, x + s / 2, pY1, 0.06, c)
+  }
   // Braces in the panels with no openings.
   posts.sort((a, b) => a - b)
   const all = [-len / 2 + s, ...posts, len / 2 - s]
@@ -264,10 +312,10 @@ const framing = (k: Kit, len: number, y0: number, y1: number, p: Pal, gaps: Arra
     const a = all[i]!
     const b = all[i + 1]!
     if (b - a < 0.5 || !free((a + b) / 2) || r() < (ruined ? 0.7 : 0.45)) continue
-    if (r() < 0.5) d.beam(a + 0.05, y0 + 0.1, 0.005, b - 0.05, y1 - 0.15, 0.005, 0.1, c, 0.05)
+    if (r() < 0.5) brace(d, a + 0.05, y0 + 0.1, b - 0.05, y1 - 0.15, 0.03, c)
     else {
-      d.beam(a + 0.05, y1 - 0.15, 0.005, b - 0.05, y0 + 0.1, 0.005, 0.1, c, 0.05)
-      if (r() < 0.4) d.beam(a + 0.05, y0 + 0.1, 0.02, b - 0.05, y1 - 0.15, 0.02, 0.1, c, 0.05)
+      brace(d, a + 0.05, y1 - 0.15, b - 0.05, y0 + 0.1, 0.03, c)
+      if (r() < 0.4) brace(d, a + 0.05, y0 + 0.1, b - 0.05, y1 - 0.15, 0.045, c)
     }
   }
 }
@@ -276,8 +324,15 @@ const framing = (k: Kit, len: number, y0: number, y1: number, p: Pal, gaps: Arra
 /** `holes`: the windows and doors on the face (x0, x1, y0, y1): the courses
  *  stop around them, so their panes and frames are never under a stone. */
 const masonry = (k: Kit, len: number, y0: number, y1: number, stone: string, r: () => number, wrap: boolean, holes: Array<[number, number, number, number]>): void => {
+  // (Hewn stones end a little under the roof, whose slope would cut them.)
+  if (hasPart('block1')) y1 -= 0.03
   const d = k.detail
   const rows = Math.max(2, Math.round((y1 - y0) / 0.42))
+  let nth = Math.round(len * 10)
+  const dressed = (x0: number, yy0: number, x1: number, yy1: number, z: number, look: { front: Color; side: Color; top: Color }): void => {
+    if (!hasPart('block1')) { d.box(x0, yy0, 0, x1, yy1, z, look, 'bn'); return }
+    stampOn(d, nth++ % 3 ? 'block1' : 'block2', { m: laid([x0, yy0, 0], [x1, yy0, 0], yy1 - yy0, z), a: look.front })
+  }
   const rh = (y1 - y0) / rows
   for (let i = 0; i < rows; i++) {
     const yy = y0 + i * rh
@@ -297,10 +352,10 @@ const masonry = (k: Kit, len: number, y0: number, y1: number, stone: string, r: 
       const z = x + w - 0.02
       for (const [g0, g1, h0, h1] of [...holes].sort((p, q) => p[0] - q[0])) {
         if (g1 <= a || g0 >= z || yy + rh - 0.025 <= h0 || yy + 0.025 >= h1) continue
-        if (g0 - a > 0.08) d.box(a, yy + 0.025, 0, g0, yy + rh - 0.025, depth, look, 'bn')
+        if (g0 - a > 0.08) dressed(a, yy + 0.025, g0, yy + rh - 0.025, depth, look)
         a = Math.max(a, g1)
       }
-      if (z - a > 0.08) d.box(a, yy + 0.025, 0, z, yy + rh - 0.025, depth, look, 'bn')
+      if (z - a > 0.08) dressed(a, yy + 0.025, z, yy + rh - 0.025, depth, look)
       x += w
     }
   }
@@ -309,7 +364,8 @@ const masonry = (k: Kit, len: number, y0: number, y1: number, stone: string, r: 
     const yy = y0 + i * rh
     const w = i % 2 ? 0.34 : 0.22
     const o = wrap ? 0.06 : 0
-    for (const s of [-1, 1]) d.box(s < 0 ? -len / 2 - o : len / 2 - w, yy + 0.02, 0, s < 0 ? -len / 2 + w : len / 2 + o, yy + rh - 0.02, 0.06, shade(stone, 1.12), 'bn')
+    const q = shade(stone, 1.12)
+    for (const s of [-1, 1]) dressed(s < 0 ? -len / 2 - o : len / 2 - w, yy + 0.02, s < 0 ? -len / 2 + w : len / 2 + o, yy + rh - 0.02, 0.06, { front: q, side: q, top: q })
   }
 }
 
@@ -324,6 +380,25 @@ const masonry = (k: Kit, len: number, y0: number, y1: number, stone: string, r: 
 const roofRows = (m: Mesher, a: number[], b: number[], c: number[], dd: number[], n: [number, number, number], rows: number, c1: string, c2: string, step = 0.06): void => {
   const L = (p: number[], q: number[], t: number): number[] => [p[0]! + (q[0]! - p[0]!) * t, p[1]! + (q[1]! - p[1]!) * t, p[2]! + (q[2]! - p[2]!) * t]
   const up = (p: number[], h: number): number[] => [p[0]! + n[0] * h, p[1]! + n[1] * h, p[2]! + n[2] * h]
+  if (hasPart('tiles1')) {
+    // Sculpted shingles (#310), three to a patch, the patches laid row by row and narrowing with the slope.
+    // (The slope that looks north is seen edge-on, if at all: longer rows.)
+    if (n[2] < -0.3) rows = Math.max(2, rows - 2)
+    for (let i = 0; i < rows; i++) {
+      const l = L(a, dd, (i + 0.3) / rows), q = L(b, c, (i + 0.3) / rows)
+      const np = Math.max(1, Math.round(Math.hypot(q[0]! - l[0]!, q[1]! - l[1]!, q[2]! - l[2]!) / 2.2))
+      for (let j = 0; j < np; j++) {
+        stampBent(m, (i + j) % 2 ? 'tiles2' : 'tiles1', (x, y, z, out) => {
+          // (The lowest row hardly reaches past the eave: a neighbour's roof may start there.)
+          const t = (i + (i === 0 && y < 0 ? y * 0.2 : Math.min(y, i === rows - 1 ? 1 : 2))) / rows
+          const u = (j + x) / np
+          const p0 = L(a, b, u), p1 = L(dd, c, u), h = 0.012 + z * step
+          out.set(p0[0]! + (p1[0]! - p0[0]!) * t + n[0] * h, p0[1]! + (p1[1]! - p0[1]!) * t + n[1] * h, p0[2]! + (p1[2]! - p0[2]!) * t + n[2] * h)
+        }, { a: (i * 3 + j) % 4 === 1 ? c2 : (i + j) % 2 ? c1 : shade(c1, 0.95) })
+      }
+    }
+    return
+  }
   for (let i = 0; i < rows; i++) {
     const t0 = i / rows
     const t1 = (i + 1) / rows
@@ -342,6 +417,11 @@ const roofRows = (m: Mesher, a: number[], b: number[], c: number[], dd: number[]
     const b0 = up(r0, 0.0)
     m.quad(a0[0]!, a0[1]!, a0[2]!, b0[0]!, b0[1]!, b0[2]!, B0[0]!, B0[1]!, B0[2]!, A0[0]!, A0[1]!, A0[2]!, shade(col, 0.62))
   }
+}
+
+/** The cap along a ridge at height y. */
+const ridgeCap = (cut: Kit, x0: number, x1: number, y: number, c: Col): void => {
+  if (!stamp(cut, 'ridge', { x: x0, y: y + 0.015, s: [x1 - x0, 1, 1], a: c })) cut.detail.beam(x0, y + 0.06, 0, x1, y + 0.06, 0, 0.2, c, 0.14)
 }
 
 /** A gable roof, ridge along local x, eaves front (+z) and back. Returns the ridge height. */
@@ -380,11 +460,11 @@ const gableRoof = (k: Kit, cut: Kit, L: number, span: number, Y: number, rise: n
     if (side === 1) roofRows(cut.detail, eL, eR, rR, rL, n, rows, p.roof, p.roof2, o.slate ? 0.045 : 0.065)
     else roofRows(cut.detail, eR, eL, rL, rR, n, rows, p.roof, p.roof2, o.slate ? 0.045 : 0.065)
     // Barge boards along the gable edges.
-    for (const ex of [x0, x1]) cut.detail.beam(ex, ey + 0.02, side * half, ex, ry + 0.02, 0, 0.1, p.edge, 0.12)
+    for (const ex of [x0, x1]) spar(cut.detail, ex, ey + 0.02, side * half, ex, ry + 0.02, 0, 0.1, p.edge, 0.12, n)
   }
   if (parts === 2) {
     // The ridge cap.
-    cut.detail.beam(x0 - 0.08, ry + 0.06, 0, x1 + 0.08, ry + 0.06, 0, 0.2, shade(p.roof2, 0.8), 0.14)
+    ridgeCap(cut, x0 - 0.08, x1 + 0.08, ry, shade(p.roof2, 0.8))
   } else {
     // Charred rafters stick out where the roof fell in.
     for (let x = x0 + 0.4; x < x1 - 0.2; x += 0.75) {
@@ -429,11 +509,17 @@ const hipRoof = (cut: Kit, W: number, D: number, Y: number, rise: number, p: Pal
   roofRows(cut.detail, [hw, ey, -hd], [-hw, ey, -hd], [-rx, ry, 0], [rx, ry, 0], [0, nF[1], -nF[2]], rows, p.roof, p.roof2)
   roofRows(cut.detail, [hw, ey, hd], [hw, ey, -hd], [rx, ry, 0], [rx, ry, 0], [Math.sin(angS), Math.cos(angS), 0], rows, p.roof, p.roof2)
   roofRows(cut.detail, [-hw, ey, -hd], [-hw, ey, hd], [-rx, ry, 0], [-rx, ry, 0], [-Math.sin(angS), Math.cos(angS), 0], rows, p.roof, p.roof2)
-  cut.detail.beam(-rx - 0.1, ry + 0.05, 0, rx + 0.1, ry + 0.05, 0, 0.2, shade(p.roof2, 0.8), 0.14)
+  ridgeCap(cut, -rx - 0.1, rx + 0.1, ry, shade(p.roof2, 0.8))
 }
 
 /** A rounded thatch: soft, deep, pulled down over the eaves. */
 const thatchRoof = (cut: Kit, W: number, D: number, Y: number, rise: number, ruined: boolean, r: () => number, side = 0.42): void => {
+  if (hasPart('thatch')) {
+    const a = W / 2 + side, b = D / 2 + 0.42, along = W >= D
+    stamp(cut, 'thatch', { y: Y - 0.12, ry: along ? 0 : Math.PI / 2, s: along ? [a, rise, b] : [b, rise, a], a: ruined ? '#6a5a40' : '#cf9f45' })
+    if (!ruined) stamp(cut, 'thatchRidge', { y: Y - 0.12 + rise * 0.955, ry: along ? 0 : Math.PI / 2, s: [Math.max(a, b) * 0.62, 1.15, 1.3], a: '#b5812f' })
+    return
+  }
   const g = new SphereGeometry(1, 16, 12)
   const pos = g.attributes.position!
   const e = 0.55
@@ -476,6 +562,13 @@ const thatchRoof = (cut: Kit, W: number, D: number, Y: number, rise: number, rui
 /** A chimney through the roof, from below the eaves to above the ridge; returns its top (local). */
 const chimney = (cut: Kit, x: number, z: number, y0: number, y1: number, stone: string): [number, number, number] => {
   const w = 0.5
+  if (hasPart('chimney')) {
+    // Brickwork piled up in half metres, each turned a quarter from the last.
+    const n = Math.max(1, Math.round((y1 - y0) / 0.5)), h = (y1 - y0) / n
+    for (let i = 0; i < n; i++) stamp(cut, 'chimney', { x, y: y0 + i * h, z, ry: i * Math.PI / 2, s: [1, h / 0.5, 1], a: stone })
+    stamp(cut, 'chimneyTop', { x, y: y1, z, a: shade(stone, 0.85) })
+    return [x, y1 + 0.45, z]
+  }
   cut.hull.box(x - w / 2, y0, z - w / 2, x + w / 2, y1, z + w / 2, { front: stone, side: shade(stone, 0.9), top: '#2a2224' }, 'b')
   // Brick courses and a cap.
   // (From above the eaves: the first course below them lay inside the storey, never seen.)
@@ -500,6 +593,7 @@ const _k = new Vector3()
  * 5.5 cm deep, and what went deeper showed through its back.
  */
 const emblem = (d: Mesher, kind: string, cls?: ClassId): void => {
+  if (kind !== 'class' && stampOn(d, `em-${kind}`)) return
   switch (kind) {
     case 'smith':
       // An anvil.
@@ -558,6 +652,7 @@ const emblem = (d: Mesher, kind: string, cls?: ClassId): void => {
 /** A class's mark, at scale `s`. */
 const classMark = (d: Mesher, cls: ClassId, s: number): void => {
   const c = CLASSES[cls].color
+  if (hasPart('cl-gem')) { stampOn(d, hasPart(`cl-${cls}`) ? `cl-${cls}` : 'cl-gem', { s, a: c }); return }
   switch (cls) {
     case 'aegis':
       d.prism([[-0.13 * s, 0.13 * s], [-0.13 * s, 0], [0, -0.17 * s], [0.13 * s, 0], [0.13 * s, 0.13 * s]], 0, 0.04, '#3f5fd6', '#2a4aa8')
@@ -612,13 +707,20 @@ const hangingSign = (k: Kit, x: number, y: number, kind: string, p: Pal, cls?: C
     // thatch, just under it.
     y = thatch + 0.05
     for (const xx of [-0.2, 0.2]) d.beam(x + xx, y - 0.13, 0.27, x + xx, thatch + 0.06, 0.27, 0.02, '#3a3034', 0.02)
-  } else {
+  } else if (!stamp(k, 'signArm', { x, y })) {
     d.beam(x, y, 0, x, y, 0.7, 0.07, '#3a3034', 0.07)
     d.beam(x, y + 0.35, 0, x, y + 0.02, 0.45, 0.04, '#3a3034', 0.04)
     for (const zz of [0.18, 0.56]) d.beam(x, y - 0.03, zz, x, y - 0.12, zz, 0.02, '#3a3034', 0.02)
   }
   // The board turns its face to the camera: a sign across the street, not along it.
   // (Its emblem stays a few centimetres behind an eave's fascia, 42 cm out.)
+  if (hasPart('signBoard')) {
+    stamp(k, 'signBoard', { x, y: y - 0.39, z: 0.25, a: p.timber })
+    d.push(x, y - 0.39, 0.27, 0, 1.12)
+    emblem(d, kind, cls)
+    d.pop()
+    return
+  }
   d.push(x, y - 0.38, 0.29, 0)
   d.box(-0.3, -0.25, -0.04, 0.3, 0.25, 0.0, { front: shade(p.timber, 1.3), side: p.timber, top: p.timber }, 'b')
   d.box(-0.26, -0.21, 0.0, 0.26, 0.21, 0.015, '#f4e2b8', 'b')
@@ -635,6 +737,14 @@ const banner = (k: Kit, x: number, y: number, cls: ClassId, h = 1.1): void => {
   const cloth = cls === 'aegis' ? '#3f5fd6' : cls === 'pyro' ? '#a82a2a' : cls === 'shadow' ? '#2f2a44' : cls === 'sovereign' ? '#8a2a3a' : cls === 'blood' ? '#f0ece4' : cls === 'aether' ? '#2a4a6a' : cls === 'geo' ? '#6a5a3a' : '#2a4a9a'
   // Hung 5 cm out, clear of the framing's rails (7.5 cm) behind it.
   d.push(0, 0, 0.05)
+  if (hasPart('banner')) {
+    d.pop()
+    stamp(k, 'banner', { x, y, z: 0.05, s: [1, h / 1.1, 1], a: cloth, b: c })
+    d.push(x, y - h * 0.47, 0.165, 0, 1.3)
+    classMark(d, cls, 1)
+    d.pop()
+    return
+  }
   d.beam(x - 0.42, y + 0.03, 0.08, x + 0.42, y + 0.03, 0.08, 0.06, '#5a4030', 0.06)
   for (const s of [-1, 1]) d.ball(x + s * 0.45, y + 0.03, 0.08, 0.05, '#d8b04a', 4, 3)
   // The cloth, with a swallowtail.
@@ -649,6 +759,11 @@ const banner = (k: Kit, x: number, y: number, cls: ClassId, h = 1.1): void => {
 /** A lantern on a bracket; returns where its light is (local). */
 const lantern = (k: Kit, x: number, y: number): [number, number, number] => {
   const d = k.detail
+  if (hasPart('wallArm')) {
+    stamp(k, 'wallArm', { x, y: y + 0.03 })
+    stamp(k, 'lantern', { x, y: y + 0.09, z: 0.27, s: 0.8, a: '#ffd27a' })
+    return [x, y - 0.08, 0.27]
+  }
   // It stops a few centimetres short of an eave's fascia (40 to 42 cm out).
   d.beam(x, y + 0.1, 0, x, y + 0.1, 0.26, 0.05, '#2e2a30', 0.05)
   cage(k, x - 0.1, y - 0.24, 0.18, x + 0.1, y + 0.02, 0.36, '#2e2a30', '#ffd27a')
@@ -666,12 +781,13 @@ const awning = (k: Kit, x0: number, x1: number, y: number, c1: string, c2: strin
     const a = x0 + ((x1 - x0) * i) / n
     const b = x0 + ((x1 - x0) * (i + 1)) / n
     const c = i % 2 ? c1 : c2
+    if (stamp(k, 'awningStripe', { x: a, y, s: [b - a, 1, 1], a: c })) continue
     d.quad(a, y - drop, out, b, y - drop, out, b, y, 0.02, a, y, 0.02, c)
     // A scalloped hem.
     d.tri(a, y - drop, out, a + (b - a) / 2, y - drop - 0.13, out, b, y - drop, out, shade(c, 0.85))
     d.tri(b, y - drop, out, a + (b - a) / 2, y - drop - 0.13, out, a, y - drop, out, shade(c, 0.85))
   }
-  for (const xx of [x0 + 0.05, x1 - 0.05]) d.beam(xx, y - 0.48, 0.02, xx, y - drop, out - 0.05, 0.05, '#3a3034', 0.05)
+  for (const xx of [x0 + 0.05, x1 - 0.05]) if (!stamp(k, 'strut', { x: xx, y })) d.beam(xx, y - 0.48, 0.02, xx, y - drop, out - 0.05, 0.05, '#3a3034', 0.05)
 }
 
 // ─── The house ───────────────────────────────────────────────────────────────
@@ -762,6 +878,20 @@ export const buildHouse = (base: Kit, h: TownHouse, c: HouseCtx): HouseOut => {
       outer.hull.box(-W / 2 + 0.02, 0, D / 2 - 0.02, dl, BASE_H, D / 2 + sk, pc, 'b', shade(p.base, 0.8))
       outer.hull.box(dr, 0, D / 2 - 0.02, W / 2 - 0.02, BASE_H, D / 2 + sk, pc, 'b', shade(p.base, 0.8))
     }
+    if (hasPart('plinth')) {
+      // Its dressed stones, 3 cm and more in front of the course itself; none across the way in.
+      const sk = enterable ? 0.07 : 0.05
+      for (const f of ['s', 'e', 'w'] as const) {
+        const gap = f === 's' ? (workshop ? [0, 0] : enterable ? [doorX - doorW / 2 - 0.14, doorX + doorW / 2 + 0.14] : [0, 0]) : [0, 0]
+        onFace(outer, W + sk * 2, D + sk * 2, f, 0, (len) => {
+          const lay = (a: number, b: number): void => {
+            const n = Math.max(1, Math.round((b - a) / 1.5))
+            for (let i = 0; i < n; i++) stamp(outer, 'plinth', { x: a + ((b - a) * i) / n, s: [(b - a) / n, BASE_H + 0.02, 0.075], a: shade(p.base, 0.94 + ((i * 3 + f.charCodeAt(0)) % 4) * 0.04) })
+          }
+          if (gap[1]! > gap[0]!) { if (gap[0]! + len / 2 > 0.2) lay(-len / 2, gap[0]!); if (len / 2 - gap[1]! > 0.2) lay(gap[1]!, len / 2) } else lay(-len / 2, len / 2)
+        })
+      }
+    }
     // ── Ground-storey walls: west, east, north stay; the front goes with the cut ──
     const inner = enterable ? p.inner : wallC
     const westTop = fl(F)
@@ -791,7 +921,8 @@ export const buildHouse = (base: Kit, h: TownHouse, c: HouseCtx): HouseOut => {
     const cuts = (top: number): number[] => (openH > F0 + 0.01 && openH < top - 0.01 ? [F0, openH, top] : [F0, top])
     const stack = (k: Mesher, x0: number, z0: number, x1: number, top: number, z1: number, col: Parameters<Mesher['box']>[6]): void => {
       const ys = cuts(top)
-      for (let i = 0; i < ys.length - 1; i++) k.box(x0, ys[i]!, z0, x1, ys[i + 1]!, z1, col, 'b')
+      // (Sculpted: the plaster darkens toward the ground, where the rain splashes it.)
+      for (let i = 0; i < ys.length - 1; i++) k.box(x0, ys[i]!, z0, x1, ys[i + 1]!, z1, col, 'b', i === 0 && !enterable && hasPart('plinth') ? shade(wallC, 0.84) : undefined)
     }
     stack(B.hull, -W / 2, -D / 2, -W / 2 + T, westTop, D / 2, { west: wallC, east: inner, top: p.timber, front: wallC, back: wallC })
     stack(B.hull, W / 2 - T, -D / 2, W / 2, eastTop, D / 2, { east: wallC, west: inner, top: p.timber, front: wallC, back: wallC })
@@ -852,8 +983,13 @@ export const buildHouse = (base: Kit, h: TownHouse, c: HouseCtx): HouseOut => {
       onFace(front, W, D, 's', wy, () => doorOn(front, ox, openW, openH - wy, p, { open: enterable, double: h.kind === 'hall' || h.kind === 'chapel', stone, boarded: c.ruined && !enterable && r() < 0.6, transom: !c.ruined && (h.kind === 'tavern' || h.kind === 'hall') }))
       if (!enterable) {
         // Two steps up to the door, out in front of the plinth and each a real step below the next.
-        outer.hull.box(ox - openW / 2 - 0.15, 0, fz + 0.05, ox + openW / 2 + 0.15, BASE_H * 0.4, fz + 0.36, { top: shade(p.base, 1.15), side: p.base }, 'b')
-        outer.hull.box(ox - openW / 2 - 0.08, 0, fz + 0.05, ox + openW / 2 + 0.08, BASE_H * 0.8, fz + 0.2, { top: shade(p.base, 1.2), side: shade(p.base, 1.05) }, 'b')
+        if (hasPart('step')) {
+          stamp(outer, 'step', { x: ox, z: fz + 0.215, s: [openW + 0.34, BASE_H * 0.42, 0.33], a: shade(p.base, 1.05) })
+          stamp(outer, 'step', { x: ox, z: fz + 0.125, s: [openW + 0.18, BASE_H * 0.82, 0.17], a: shade(p.base, 1.12) })
+        } else {
+          outer.hull.box(ox - openW / 2 - 0.15, 0, fz + 0.05, ox + openW / 2 + 0.15, BASE_H * 0.4, fz + 0.36, { top: shade(p.base, 1.15), side: p.base }, 'b')
+          outer.hull.box(ox - openW / 2 - 0.08, 0, fz + 0.05, ox + openW / 2 + 0.08, BASE_H * 0.8, fz + 0.2, { top: shade(p.base, 1.2), side: shade(p.base, 1.05) }, 'b')
+        }
         // No window for the cat: it sleeps on the sunny step instead.
         if (h.seed % 4 === 1 && !catSat && !c.ruined && !c.low) {
           outer.detail.push(ox + openW / 2 - 0.05, BASE_H * 0.4, fz + 0.28, 0.4)
@@ -862,7 +998,7 @@ export const buildHouse = (base: Kit, h: TownHouse, c: HouseCtx): HouseOut => {
         }
       } else {
         // A worn flagstone at the threshold, flush with the ground.
-        outer.detail.box(ox - openW / 2 - 0.12, 0, fz + 0.01, ox + openW / 2 + 0.12, ROOM_Y, fz + 0.38, { top: shade(p.base, 1.15), side: p.base }, 'b')
+        if (!stamp(outer, 'step', { x: ox, z: fz + 0.21, s: [openW + 0.24, ROOM_Y, 0.36], a: shade(p.base, 1.1), ink: false })) outer.detail.box(ox - openW / 2 - 0.12, 0, fz + 0.01, ox + openW / 2 + 0.12, ROOM_Y, fz + 0.38, { top: shade(p.base, 1.15), side: p.base }, 'b')
       }
       if (enterable) {
         // The threshold carries the floor out into the doorway.
@@ -881,7 +1017,7 @@ export const buildHouse = (base: Kit, h: TownHouse, c: HouseCtx): HouseOut => {
       // (They start at the wall face and stop short of the storey floor: no face shared with the wall top.)
       if (jut > 0 && !c.low) for (let x = -uw / 2 + 0.2; x < uw / 2; x += 0.42) cut.detail.box(x - 0.06, F - 0.13, D / 2, x + 0.06, F - 0.03, ud / 2 + 0.03, p.timber, '')
       const uc = { front: p.upper, back: p.upper, east: p.upper, west: p.upper, top: p.timber }
-      cut.hull.box(-uw / 2, F, -ud / 2, uw / 2, Y1, ud / 2, uc, 'b')
+      cut.hull.box(-uw / 2, F, -ud / 2, uw / 2, Y1, ud / 2, uc, 'b', hasPart('plinth') ? shade(p.upper, 0.88) : undefined)
       // Windows and framing on the upper faces.
       const uf = (f: Face, len: number): void => {
         const n = Math.max(1, Math.floor((len - 0.5) / 1.35))
@@ -914,7 +1050,8 @@ export const buildHouse = (base: Kit, h: TownHouse, c: HouseCtx): HouseOut => {
     const sideReach = WALL_IN - 0.02 - jut
     // How low a thatch hangs over the walls (its rim, `thatchRoof`): a sign hangs under it.
     let skirt = Infinity
-    const rows = c.low ? 4 : 6
+    // (A sculpted row is taller: five of them, each a course of thick shingles.)
+    const rows = c.low ? 4 : hasPart('tiles1') ? 5 : 6
     const pitch = c.style === 'mountain' ? 0.95 : c.style === 'mercantile' ? 0.8 : 0.72
     if (roofKind === 'thatch') {
       const rise = Math.min(W, D) * 0.5 * pitch + 0.6
@@ -952,9 +1089,12 @@ export const buildHouse = (base: Kit, h: TownHouse, c: HouseCtx): HouseOut => {
         onFace(cut, W + jut * 2, D + jut * 2, 's', 0, () => {
           const d = cut.detail
           const tc = c.ruined ? '#2e2622' : p.timber
-          d.beam(0, Y, 0.02, 0, Y + rise - 0.1, 0.02, 0.13, tc, 0.05)
+          // (Under a chapel's window it stops: the window is where it would go on.)
+          if (hasPart('timber')) wood(d, -0.065, Y, 0.065, h.kind === 'chapel' ? Y + rise * 0.48 - Math.min(0.42, rise * 0.25) : Y + rise - 0.1, 0.034, tc)
+          else d.beam(0, Y, 0.02, 0, Y + rise - 0.1, 0.02, 0.13, tc, 0.05)
           // (A chapel's gable has its rose window where the tie beam would cross it.)
-          if (h.kind !== 'chapel') d.beam(-span * 0.32, Y + rise * 0.32, 0.025, span * 0.32, Y + rise * 0.32, 0.025, 0.12, tc, 0.05)
+          if (h.kind !== 'chapel' && hasPart('timber')) wood(d, -span * 0.32, Y + rise * 0.32 - 0.06, span * 0.32, Y + rise * 0.32 + 0.06, 0.06, tc, true)
+          else if (h.kind !== 'chapel') d.beam(-span * 0.32, Y + rise * 0.32, 0.025, span * 0.32, Y + rise * 0.32, 0.025, 0.12, tc, 0.05)
           if (h.cls && (h.kind === 'hall')) banner(cut, 0, Y + rise * 0.24, h.cls, Math.min(1.25, rise * 0.75))
           else if (h.kind === 'chapel') {
             // A round window.
@@ -1020,8 +1160,10 @@ export const buildHouse = (base: Kit, h: TownHouse, c: HouseCtx): HouseOut => {
       for (let i = 0; i < 4; i++) {
         const rx = (r() - 0.5) * W
         const rz = D / 2 + 0.2 + r() * 0.3
-        B.hull.push(rx, 0.02, rz, r() * 6)
-        B.hull.geo(paintRock(0.1 + r() * 0.12, Math.floor(r() * 99), r() < 0.5 ? '#6a645e' : '#4a4442'))
+        const ry = r() * 6, rr = 0.1 + r() * 0.12, seed = Math.floor(r() * 99), rc = r() < 0.5 ? '#6a645e' : '#4a4442'
+        if (stamp(B, 'rock1', { x: rx, z: rz, ry, s: rr / 0.3, a: rc })) continue
+        B.hull.push(rx, 0.02, rz, ry)
+        B.hull.geo(paintRock(rr, seed, rc))
         B.hull.pop()
       }
       B.detail.beam(-W * 0.3, 0.07, D / 2 + 0.35, W * 0.1, 0.13, D / 2 + 0.55, 0.1, '#2a2220', 0.1)
@@ -1051,13 +1193,16 @@ const pickRoof = (h: TownHouse, style: TownStyle, r: () => number): Roof => {
 /** A round window (a chapel's rose). */
 const rose = (k: Kit, x: number, y: number, rad: number, lit: boolean): void => {
   const n = 10
+  const cut = stamp(k, 'rose', { x, y, s: [rad / 0.5, rad / 0.5, 1] })
+  if (cut && lit) { stamp(k, 'rosePane', { x, y, s: [rad / 0.5, rad / 0.5, 1] }); return }
   for (let i = 0; i < n; i++) {
     const a0 = (i / n) * Math.PI * 2
     const a1 = ((i + 1) / n) * Math.PI * 2
     const col = lit ? (i % 2 ? '#ffd27a' : '#ff9a7a') : '#3a3a48'
     ;(lit ? k.glow : k.detail).tri(x, y, 0.03, x + Math.cos(a0) * rad, y + Math.sin(a0) * rad, 0.03, x + Math.cos(a1) * rad, y + Math.sin(a1) * rad, 0.03, col)
-    k.detail.beam(x + Math.cos(a0) * rad, y + Math.sin(a0) * rad, 0.04, x + Math.cos(a1) * rad, y + Math.sin(a1) * rad, 0.04, 0.07, '#d8d0c0', 0.05)
+    if (!cut) k.detail.beam(x + Math.cos(a0) * rad, y + Math.sin(a0) * rad, 0.04, x + Math.cos(a1) * rad, y + Math.sin(a1) * rad, 0.04, 0.07, '#d8d0c0', 0.05)
   }
+  if (cut) return
   k.detail.beam(x - rad, y, 0.05, x + rad, y, 0.05, 0.04, '#d8d0c0', 0.03)
   k.detail.beam(x, y - rad, 0.05, x, y + rad, 0.05, 0.04, '#d8d0c0', 0.03)
 }
@@ -1067,6 +1212,7 @@ const belfry = (k: Kit, D: number, top: number, p: Pal, stone: boolean): void =>
   // Its face 12 cm out from the gable, in front of the gable's timbers.
   const z = D / 2 - 0.26
   const c = stone ? '#a8a4a0' : '#f2ead8'
+  if (stamp(k, 'belfry', { y: top, z, a: c, b: p.roof })) return
   k.hull.box(-0.38, top - 0.4, z - 0.38, 0.38, top + 0.75, z + 0.38, { front: c, side: shade(c, 0.9), top: c }, 'b')
   // The niche and its bell, clear above the ridge cap (whose end ran through the niche).
   k.detail.box(-0.22, top + 0.2, z + 0.38, 0.22, top + 0.7, z + 0.4, '#2a2228', 'b')
@@ -1084,6 +1230,10 @@ const dormer = (k: Kit, x: number, D: number, Y: number, rise: number, p: Pal, l
   const y0 = Y + (D / 2 - z) * Math.tan(ang) * 0 + 0.1
   const w = 0.95
   const hgt = 0.9
+  if (stamp(k, 'dormer', { x, y: y0, z, a: p.upper, b: p.roof })) {
+    under(k, 0, 0, z, 0, () => windowOn(k, x, y0 + 0.2, 0.46, 0.5, p, lit, {}))
+    return
+  }
   k.hull.box(x - w / 2, y0, z - 0.9, x + w / 2, y0 + hgt, z, { front: p.upper, side: p.upper, top: p.timber }, 'b')
   k.hull.prism([[x - w / 2 - 0.15, y0 + hgt], [x + w / 2 + 0.15, y0 + hgt], [x, y0 + hgt + 0.55]], z - 1.0, z + 0.15, p.roof, shade(p.roof, 0.9))
   under(k, 0, 0, z, 0, () => windowOn(k, x, y0 + 0.2, 0.46, 0.5, p, lit, {}))
@@ -1101,21 +1251,23 @@ const forgeMouth = (B: Kit, front: Kit, W: number, D: number, ow: number, oh: nu
   B.detail.quad(ow / 2, BASE_H, zb, ow / 2, BASE_H, z, ow / 2, oh, z, ow / 2, oh, zb, '#4a3a34')
   B.detail.quad(-ow / 2, oh, zb, ow / 2, oh, zb, ow / 2, oh, z, -ow / 2, oh, z, '#2e2426')
   // Posts and a heavy lintel at the mouth.
-  for (const s of [-1, 1]) front.detail.box(s * ow / 2 - 0.12, 0, z - 0.02, s * ow / 2 + 0.12, oh + 0.05, z + 0.12, p.timber, 'b')
-  front.detail.box(-ow / 2 - 0.25, oh, z - 0.02, ow / 2 + 0.25, oh + 0.24, z + 0.14, shade(p.timber, 1.1), 'b')
+  for (const s of [-1, 1]) spar(front.detail, s * ow / 2, 0, z + 0.05, s * ow / 2, oh + (hasPart('beamU') ? 0.02 : 0.05), z + 0.05, 0.24, p.timber, 0.14, [0, 0, 1])
+  spar(front.detail, -ow / 2 - 0.25, oh + 0.12, z + 0.06, ow / 2 + 0.25, oh + 0.12, z + 0.06, 0.24, shade(p.timber, 1.1), 0.16, [0, 0, 1])
   // The hearth: a stone block with glowing coals and a hood over it.
   const hx = -ow * 0.2
-  B.hull.box(hx - 0.45, BASE_H, zb, hx + 0.45, BASE_H + 0.7, zb + 0.75, { front: '#7a7076', side: '#6a6066', top: '#4a4044' }, 'b')
-  B.glow.box(hx - 0.33, BASE_H + 0.7, zb + 0.12, hx + 0.33, BASE_H + 0.76, zb + 0.62, '#ff8a2a', 'b')
-  for (let i = 0; i < 5; i++) B.glow.ball(hx - 0.25 + i * 0.12, BASE_H + 0.78, zb + 0.25 + (i % 2) * 0.2, 0.07, i % 2 ? '#ffd24a' : '#ff6a1a', 4, 3)
-  B.hull.prism([[hx - 0.5, oh - 0.05], [hx + 0.5, oh - 0.05], [hx + 0.2, oh - 0.65], [hx - 0.2, oh - 0.65]].reverse() as Array<[number, number]>, zb, zb + 0.7, '#5a5258')
-  // Bellows beside the hearth, and a rack of tongs and hammers on the back wall over them.
-  const bx = hx + 0.75
-  B.detail.box(bx - 0.25, BASE_H + 0.3, zb + 0.15, bx + 0.25, BASE_H + 0.5, zb + 0.6, { top: '#8a5a3a', side: '#6a4428' }, 'b')
-  B.detail.beam(bx - 0.3, BASE_H + 1.2, zb + 0.05, bx + 0.3, BASE_H + 1.2, zb + 0.05, 0.06, '#4a3a30', 0.06)
-  for (let i = 0; i < 4; i++) B.detail.beam(bx - 0.22 + i * 0.15, BASE_H + 1.18, zb + 0.08, bx - 0.22 + i * 0.15, BASE_H + 0.7, zb + 0.1, 0.04, '#55585f', 0.03)
+  if (!stamp(B, 'forge', { x: hx, y: BASE_H + 0.02, z: zb })) {
+    B.hull.box(hx - 0.45, BASE_H, zb, hx + 0.45, BASE_H + 0.7, zb + 0.75, { front: '#7a7076', side: '#6a6066', top: '#4a4044' }, 'b')
+    B.glow.box(hx - 0.33, BASE_H + 0.7, zb + 0.12, hx + 0.33, BASE_H + 0.76, zb + 0.62, '#ff8a2a', 'b')
+    for (let i = 0; i < 5; i++) B.glow.ball(hx - 0.25 + i * 0.12, BASE_H + 0.78, zb + 0.25 + (i % 2) * 0.2, 0.07, i % 2 ? '#ffd24a' : '#ff6a1a', 4, 3)
+    B.hull.prism([[hx - 0.5, oh - 0.05], [hx + 0.5, oh - 0.05], [hx + 0.2, oh - 0.65], [hx - 0.2, oh - 0.65]].reverse() as Array<[number, number]>, zb, zb + 0.7, '#5a5258')
+    // Bellows beside the hearth, and a rack of tongs and hammers on the back wall over them.
+    const bx = hx + 0.75
+    B.detail.box(bx - 0.25, BASE_H + 0.3, zb + 0.15, bx + 0.25, BASE_H + 0.5, zb + 0.6, { top: '#8a5a3a', side: '#6a4428' }, 'b')
+    B.detail.beam(bx - 0.3, BASE_H + 1.2, zb + 0.05, bx + 0.3, BASE_H + 1.2, zb + 0.05, 0.06, '#4a3a30', 0.06)
+    for (let i = 0; i < 4; i++) B.detail.beam(bx - 0.22 + i * 0.15, BASE_H + 1.18, zb + 0.08, bx - 0.22 + i * 0.15, BASE_H + 0.7, zb + 0.1, 0.04, '#55585f', 0.03)
+  }
   // Sacks of coal in the front corner by the fire.
-  B.detail.ball(-ow / 2 + 0.3, BASE_H + 0.2, z - 0.35, 0.22, '#3a3434', 6, 4, 0.9)
+  if (!stamp(B, 'coalSack', { x: -ow / 2 + 0.3, y: BASE_H + 0.03, z: z - 0.35 })) B.detail.ball(-ow / 2 + 0.3, BASE_H + 0.2, z - 0.35, 0.22, '#3a3434', 6, 4, 0.9)
   // The smith lives at the back of his forge: soot up the wall over the fire, his
   // cot along the side wall with a blanket on it, his apron on a hook over it,
   // the lunch pail by the cot's foot.

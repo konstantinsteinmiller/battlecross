@@ -1059,3 +1059,18 @@ town's own start, not the picture. Kept.
 
 The gold arcs round the goal turned behind the open fullscreen map, whose blurred backdrop was redrawn each time (44 frames a second instead of 60): they stand still
 there now, and turn as a layer of their own. Not measured: a throttled CPU (the browser crashed in that arm) and a real phone.
+
+## 2026-12-26: the sculpted towns (#310)
+
+Silverbridge, the square, desktop 1280×720, real GPU, dev build, no frame limit, sculpted and drawn in turn, a new browser each. Median frame:
+
+| CPU | Drawn | Sculpted |
+|---|---|---|
+| full speed | 3.0, 2.8 ms | 3.1, 3.1 ms |
+| slowed four times | 20.0, 21.9, 20.5, 25.3 ms | 24.4, 27.3, 23.7, 21.7, 24.1 ms |
+
+Slowed, that is about 2 ms more on average, with runs of the same arm up to 5 ms apart. From the start of the ground to its end (the wait for the
+file is in it): 512–536 ms drawn, 726–786 ms sculpted. Kept, for the look. Triangles of the whole town: 0.97 to 1.13 times the drawn ones.
+
+Tried and taken out: making each part ready only when it is first asked for. The build took as long as before (726–786 against 746–768 ms).
+Not measured: draw calls per frame, and a real phone.

@@ -578,7 +578,13 @@ Build order and the decisions taken are in `game-implementation-plan.md`
   Open a browser brave report that shows me 4 alternative versions covering this, the new UI concepts should be spreading warmth and fitting the gameplay and be modern enough to carry players expectation at an action rpg.
   Done: 2026-12-26. Four directions, each with buttons, bars and frames, a fight and the hero window: `reports/ui-concepts-308.html` (painted by `tools/art-desk/ui-308.mjs`). Recommended: A, Wayfarer's Leather, with the ember glow of B on what is active. The choice is open in `outstanding-decisions.md`; nothing in the game has changed.
 - [ ] #309
-- [ ] #310
+- [x] #310 similarly to how we overhauled the npcs and monsters and indicators, I
+  want to bring the town and its surrounding props on a similar graphical
+  quality level, meaning it must sculpt high poly versions(max 20k poly
+  per asset, and gerate low-poly assets of ~the same size as the current
+  models for all assets in towns, the low-poly version will then    
+  replace the procedural assets in the town)
+  Done: 2026-12-26. 229 parts (street props, house parts, furniture, the trees, bushes and hay round the town), each sculpted high poly (at most 20,000 triangles) and thinned to about the drawn count; all five towns and the fallen Oakhaven are built from them, whole and ruined, inside and out. A town costs 0.97 to 1.13 times the drawn triangles, and one file of 0.2 MB. If the file does not come, the town is the drawn one. Side by side: `/town-lab` on a dev server. How to add a part: `sculpt-3d-models.md`; what was chosen by default: `outstanding-decisions.md`.
 - [ ] #311
 - [ ] #312
 - [ ] #313

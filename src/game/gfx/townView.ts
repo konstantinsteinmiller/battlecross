@@ -1,3 +1,4 @@
+import { hasPart, setTownParts, stamp, type TownParts } from './sculpt/townParts'
 import { Group, Mesh, MeshBasicMaterial, type BufferGeometry, type Material, type Object3D, type Scene, type ShaderMaterial } from 'three'
 import type { Slice } from '../engine/slicer'
 import { sceneQuality } from '../engine/quality'
@@ -129,7 +130,13 @@ export class TownView {
   }
 
   /** Build a town's view, time-sliced. */
-  static async build(plan: ZonePlan, sim: Sim, scene: Scene, slice: Slice, particles: Particles): Promise<TownView> {
+  static async build(plan: ZonePlan, sim: Sim, scene: Scene, slice: Slice, particles: Particles, parts: TownParts | null = null): Promise<TownView> {
+    // The sculpted parts are there only while a town is built: nothing outside towns is made of them (#311 is to come).
+    setTownParts(parts)
+    try { return await TownView.put(plan, sim, scene, slice, particles) } finally { setTownParts(null) }
+  }
+
+  private static async put(plan: ZonePlan, sim: Sim, scene: Scene, slice: Slice, particles: Particles): Promise<TownView> {
     const t = plan.town!
     const v = new TownView(plan, t, sim, particles)
     const ctx: PropCtx = { style: t.style, ruined: t.ruined, low: v.low, gy: groundAt }
@@ -259,7 +266,8 @@ export class TownView {
   private addDummy(x: number, z: number, rot: number, stone: boolean, ruined: boolean): void {
     const k = newKit()
     const h = k.hull
-    if (stone) {
+    if (hasPart(stone ? 'runeStone' : 'dummy')) stamp(k, stone ? 'runeStone' : 'dummy', stone || !ruined ? {} : { dim: 0.6 })
+    else if (stone) {
       // A standing stone with a rune.
       h.cyl(0, 0, 0, 0.32, 0.22, 1.45, 6, '#8a8078', '#9a9088')
       h.cyl(0, 1.45, 0, 0.22, 0.12, 0.18, 6, '#8a8078', '#a49a92')

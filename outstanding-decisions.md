@@ -2106,3 +2106,15 @@ Built to the owner's answers: two choices, 750 gold, all four sold (the knight t
   **Recommended:** A, with the ember glow of B on the main button, the chosen tab and a ready skill.
 - **Open: one frame for hero, enemy and boss bars?** **Recommended:** yes, told apart by size and one ornament.
 - **Open: a new, sturdier font as well?** **Recommended:** only after a test in the longest languages.
+
+### The sculpted towns (2026-12-26, #310)
+
+Chosen by default, say if you want any of it otherwise:
+
+- **The hay cart in the towns is sculpted.** "Don't sculpt the wagon" was taken to mean the mule's carts and wagons, which stay drawn.
+- **Still drawn in the towns:** cobbles, grass tufts and flowers, and round the fallen Oakhaven the dead trees and boulders. The fight locations use
+  the same ones. **Recommended:** do them with #311.
+- **The mountain town's trees are pines now**, not round leafy ones.
+- **Four things are richer than the drawn ones**, which were next to nothing: the grindstone, the mountain town's gate, Bastion's wall and the hedges.
+- **Open: a town takes a little longer to build on a slow device**, about 0.2 s more on a CPU slowed four times (`PERF-LEDGER.md`).
+  **Recommended:** accept it, and watch the towns in the next Poki playtest.

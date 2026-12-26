@@ -37,13 +37,18 @@ export const JOINTS: Joint[] = [
   { box: 'stack@houses.ts', part: 'thatchRoof@houses.ts', why: 'the thatch is pulled down over the tops of the walls' },
   { box: 'body@houses.ts', part: 'gableRoof@houses.ts', rule: 'through', why: 'the tops of the walls run up into the roof' },
   { box: 'body@houses.ts', part: 'thatchRoof@houses.ts', rule: 'through', why: 'the thatch is pulled down over the tops of the walls' },
-  { box: 'masonry@houses.ts', part: 'gableRoof@houses.ts', rule: 'through', why: 'a stone wall\'s facing runs up into the roof with the wall' },
+  { box: 'dressed@houses.ts', part: 'gableRoof@houses.ts', rule: 'through', why: 'a stone wall\'s facing runs up into the roof with the wall' },
+  { box: 'stack@houses.ts', part: 'thatch', why: 'the sculpted thatch is pulled down over the tops of the walls' },
+  { box: 'body@houses.ts', part: 'thatch', why: 'the sculpted thatch is pulled down over the tops of the walls' },
+  { box: 'body@houses.ts', part: 'chimney', rule: 'swallowed', partSize: '52x48x52', why: 'a sculpted chimney\'s lowest course starts inside the storey it comes out of' },
   { box: 'body@houses.ts', part: 'body@houses.ts', rule: 'through', boxSize: '*x5x37', why: 'a ruin\'s rubble lies over its doorstep' },
   { box: 'belfry@houses.ts', part: 'belfry@houses.ts', rule: 'through', why: 'the bell hangs half out of its dark niche' },
-  { box: 'forgeMouth@houses.ts', part: 'forgeMouth@houses.ts', rule: 'through', why: 'the forge mouth\'s posts stand through the ends of its floor' },
+  { box: 'forgeMouth@houses.ts', part: 'spar@houses.ts', rule: 'through', why: 'the forge mouth\'s posts stand through the ends of its floor' },
   // ── Rooms ──
   { box: 'stairBox@interiors.ts', part: 'room@houses.ts', rule: 'through', why: 'the skirting and the wall beam run on behind the stair, against the wall' },
-  { box: 'stairBox@interiors.ts', part: 'drawStair@interiors.ts', rule: 'through', why: 'the treads\' ends stand out through the stair\'s slanting board' },
+  { box: 'rugFlat@houses.ts', part: 'chair', rule: 'through', why: 'a chair\'s feet stand on the floor through a rug a centimetre thick' },
+  { box: 'stairBox@interiors.ts', part: 'spar@interiors.ts', rule: 'through', why: 'the treads\' ends stand out through the stair\'s slanting board' },
+  { box: 'body@houses.ts', part: 'newelCap', rule: 'swallowed', why: 'the post at the stair\'s head stands in the floor above, which is lifted away while the room is open' },
   { box: 'body@houses.ts', part: 'stairBox@interiors.ts', rule: 'swallowed', partSize: '14x5x14', why: 'the post at the stair\'s head stands in the floor above, which is lifted away while the room is open' },
   { box: 'washstand@interiors.ts', part: 'washstand@interiors.ts', rule: 'through', why: 'a washstand\'s legs go through its low shelf' }
 ]
