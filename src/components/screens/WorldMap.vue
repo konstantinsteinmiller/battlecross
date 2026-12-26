@@ -1178,7 +1178,6 @@ onBeforeUnmount(() => {
   max-width: 100%
 .wmap__title
   max-width: 100%
-  margin: 0
   text-align: center
   font-size: clamp(0.95rem, 4.4vmin, 1.7rem)
   line-height: 1.1
@@ -1186,6 +1185,9 @@ onBeforeUnmount(() => {
   white-space: nowrap
   overflow: hidden
   text-overflow: ellipsis
+  // Room for the dots and hats of capitals inside what `overflow` cuts, without moving anything.
+  padding-block: 0.2em
+  margin: -0.2em 0
 
 // ── The table and the sheet ──────────────────────────────────────────────────
 .wmap__sheet

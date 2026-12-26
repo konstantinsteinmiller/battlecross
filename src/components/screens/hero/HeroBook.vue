@@ -157,6 +157,9 @@ const go = (p: Page): void => {
   white-space: nowrap
   overflow: hidden
   text-overflow: ellipsis
+  // Room for the dots and hats of capitals inside what `overflow` cuts, without moving anything.
+  padding-block: 0.2em
+  margin-block: -0.2em
 .book__tab-badge
   position: absolute
   right: -0.35rem

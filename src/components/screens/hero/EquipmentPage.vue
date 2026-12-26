@@ -470,6 +470,12 @@ const portrait = useMedia('(max-aspect-ratio: 1/1)')
   white-space: nowrap
   overflow: hidden
   text-overflow: ellipsis
+  // Room for the dots and hats of capitals inside what `overflow` cuts, without moving anything.
+  padding-block: 0.2em
+  margin-block: -0.2em
+  // Over its own socket's dark edge, which reaches down to it.
+  position: relative
+  z-index: 1
 
 // The bag has better for this slot: a green arrow on the socket's shoulder.
 .doll__socket

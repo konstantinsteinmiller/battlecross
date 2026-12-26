@@ -26,7 +26,8 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '../../src/assets
 UPM, CAP, XH, ASC, DESC = 2048, 700, 534, 752, -180
 SCALE = 1.0 * UPM / 1000          # design units -> font units
 ASCENT, DESCENT = 1921, -436      # line box in font units (same as the face it replaced: no layout shift)
-VERSION = '1.000'
+VERSION = '2.000'
+SOFT = {}                          # glyphs with their own rounding: name -> (outer, inner)
 
 
 # ---------------------------------------------------------------- geometry
@@ -49,6 +50,17 @@ def SUB(a, *bs):
 
 def T(p, a=1, b=0, c=0, d=1, e=0, f=0):
     r = pathops.Path(); p.draw(TransformPen(r.getPen(glyphSet=None), (a, b, c, d, e, f))); return _fix(r)
+
+def _grow(p, r):
+    """p made fatter by r all round, new corners round (r < 0: thinner)."""
+    q = pathops.Path(p); q.stroke(abs(r)*2, pathops.LineCap.ROUND_CAP, pathops.LineJoin.ROUND_JOIN, 4); q.convertConicsToQuads(.2); q.simplify(fix_winding=True)
+    return pathops.op(p, q, pathops.PathOp.UNION if r > 0 else pathops.PathOp.DIFFERENCE)
+
+def soften(p, out=24, inn=10):
+    """Rounds every corner: the outer ones by `out`, the inner ones by `inn`. Nothing on this face is sharp."""
+    if out: p = _grow(_grow(p, -out), out)
+    if inn: p = _grow(_grow(p, inn), -inn)
+    return p
 
 def mv(p, x=0, y=0): return T(p, e=x, f=y)
 def rot180(p, w, h): return T(p, a=-1, d=-1, e=w, f=h)
@@ -125,27 +137,34 @@ class Face:
     def asc(s, x, y0=0, y1=ASC, w=None):
         """A tall stem: its top is cut on a slant and flares."""
         w = w or s.V
-        return svg(f'M{x+2},{y0} C{x+3},{y0+(y1-y0)*.45} {x-1},{y0+(y1-y0)*.75} {x-6},{y1-18} L{x+w+12},{y1}'
-                   f' C{x+w+3},{y0+(y1-y0)*.75} {x+w},{y0+(y1-y0)*.45} {x+w-3},{y0}Z')
+        return svg(f'M{x+2},{y0} C{x+3},{y0+(y1-y0)*.45} {x-1},{y0+(y1-y0)*.75} {x-9},{y1-36} L{x+w+12},{y1}'
+                   f' C{x+w+2},{y0+(y1-y0)*.72} {x+w-6},{y0+(y1-y0)*.42} {x+w-s.V*.12},{y0}Z')
 
     def xs(s, x, y0=0, y1=XH, w=None):
         """A short stem: level top, a small spur to the left."""
         w = w or s.V
         return svg(f'M{x+4},{y0} C{x+4},{y0+(y1-y0)*.5} {x},{y0+(y1-y0)*.75} {x-8},{y1-3} L{x+w+3},{y1}'
-                   f' C{x+w},{y0+(y1-y0)*.75} {x+w-1},{y0+(y1-y0)*.5} {x+w-1},{y0}Z')
+                   f' C{x+w+1},{y0+(y1-y0)*.72} {x+w-(5 if y0 == 0 else 0)},{y0+(y1-y0)*.4} {x+w-s.V*(.10 if y0 == 0 and y1 == XH else 0)},{y0}Z')
 
     def cs(s, x, y0=0, y1=CAP, w=None):
         w = w or s.V
         return svg(f'M{x+4},{y0} C{x+4},{y0+(y1-y0)*.5} {x},{y0+(y1-y0)*.75} {x-4},{y1} L{x+w+4},{y1}'
-                   f' C{x+w},{y0+(y1-y0)*.75} {x+w-2},{y0+(y1-y0)*.5} {x+w-3},{y0}Z')
+                   f' C{x+w},{y0+(y1-y0)*.72} {x+w-6},{y0+(y1-y0)*.42} {x+w-s.V*.11},{y0}Z')
 
     def arch(s, x, xr, inner=False):
         """The shoulder and right leg of n, m, h. x: the left stem's left edge, xr: the leg's left edge."""
         V, H = s.V, s.H; top = XH+9; r = xr+V; ix = x+V-8; span = xr-ix
-        foot = f'C{r},{XH*.4} {r+2},{XH*.2} {r+3},0 L{xr+5},0 C{xr+4},{XH*.2} {xr},{XH*.4} {xr},{XH*.55}'
+        foot = f'C{r},{XH*.4} {r+3},{XH*.2} {r+9},0 L{xr+20},0 C{xr+12},{XH*.2} {xr+2},{XH*.38} {xr},{XH*.55}'
         go = (f'M{ix-30},{XH-120} C{ix+4},{XH-40} {ix+span*.22},{top} {ix+span*.62},{top}' if inner else f'M{ix-30},{XH-22} C{ix+span*.15},{XH-6} {ix+span*.3},{top} {ix+span*.62},{top}')
         return svg(go +
                    f' C{r-V*.32},{top} {r},{top-78} {r},{XH*.58} {foot}'
+                   f' C{xr},{top-H-38} {xr-span*.2},{top-H} {xr-span*.44},{top-H} C{ix+span*.3},{top-H} {ix+span*.1},{top-H-14} {ix-8},{top-H-52}Z')
+
+    def kick(s, x, xr):
+        """The arch of h: its leg swings in under itself and ends a little below the line."""
+        V, H = s.V, s.H; top = XH+9; r = xr+V; ix = x+V-8; span = xr-ix
+        return svg(f'M{ix-30},{XH-22} C{ix+span*.15},{XH-6} {ix+span*.3},{top} {ix+span*.62},{top} C{r-V*.32},{top} {r+2},{top-78} {r+2},{XH*.56}'
+                   f' C{r+2},{XH*.30} {r-8},{XH*.10} {r-44},-34 L{xr+2},-50 C{xr+16},{XH*.10} {xr+4},{XH*.36} {xr},{XH*.55}'
                    f' C{xr},{top-H-38} {xr-span*.2},{top-H} {xr-span*.44},{top-H} C{ix+span*.3},{top-H} {ix+span*.1},{top-H-14} {ix-8},{top-H-52}Z')
 
     def bowl_l(s, w, y0=-10, y1=XH+8, notch=True):
@@ -161,7 +180,7 @@ class Face:
 
     def bowl_r(s, w, y0=-8, y1=XH+9, foot=True):
         """The round right part of b and p, from a stem whose left edge is 0."""
-        V, H = s.V, s.H; c = w*.5; m = (y0+y1)/2-2
+        V, H = s.V, s.H; c = w*.5; m = (y0+y1)/2+20
         lo = f'C{c-60},{y0} 70,{y0} 58,{y0+4} C20,{y0+12} 2,{y0+34} 2,{y0+70}' if foot else f'C{c-50},{y0} {V},{y0} {V*.5},{y0+16}'
         out = svg(f'M{V*.5},{y1-26} C{V+30},{y1-8} {c-50},{y1} {c},{y1} C{c+w*.33},{y1} {w},{m+(y1-m)*.62} {w},{m}'
                   f' C{w},{m-(m-y0)*.62} {c+w*.26},{y0} {c-20},{y0} {lo}Z')
@@ -172,21 +191,25 @@ class Face:
 
     def caps_bowl(s, w, y0, y1, x=0):
         """A D-shaped bowl on a stem at x (B, D, P, R): square to the left, round to the right."""
-        V, H = s.V, s.H; h = y1-y0; r = min(w*.62, h*.62); m = (y0+y1)/2; c = w-r; k = .42
-        out = svg(f'M{x+V*.5},{y0} L{x+c},{y0} C{x+c+r*(1-k)},{y0} {x+w},{m-h/2*.62} {x+w},{m} C{x+w},{m+h/2*.62} {x+c+r*(1-k)},{y1} {x+c},{y1} L{x+V*.5},{y1}Z')
-        j = w-V*1.02; a, b = y0+H, y1-H; r2 = max(min((j-V)*.8, r), 10); c2 = j-r2; q = (b-a)/2
-        inn = svg(f'M{x+V-2},{a} L{x+c2},{a} C{x+c2+r2*.6},{a} {x+j},{m-q*.6} {x+j},{m} C{x+j},{m+q*.6} {x+c2+r2*.6},{b} {x+c2},{b} L{x+V-2},{b}Z')
+        V, H = s.V, s.H; h = y1-y0; r = min(w*.62, h*.62); m = (y0+y1)/2+h*.035; c = w-r; k = .42
+        out = svg(f'M{x+V*.5},{y0} L{x+c},{y0} C{x+c+r*(1-k)},{y0} {x+w},{m-(m-y0)*.58} {x+w},{m} C{x+w},{m+(y1-m)*.62} {x+c+r*(1-k)},{y1} {x+c},{y1} L{x+V*.5},{y1}Z')
+        j = w-V*1.02; a, b = y0+H, y1-H; r2 = max(min((j-V)*.8, r), 10); c2 = j-r2; q = (b-a)/2; qa, qb = m-a, b-m
+        inn = svg(f'M{x+V-2},{a} L{x+c2},{a} C{x+c2+r2*.6},{a} {x+j},{m-qa*.56} {x+j},{m} C{x+j},{m+qb*.6} {x+c2+r2*.6},{b} {x+c2},{b} L{x+V-2},{b}Z')
         return SUB(out, inn)
 
     def dot(s, x, y, w=None, h=None):
         w = w or s.V*1.3; h = h or s.V*1.24
         return poly((x+3, y), (x+w-3, y), (x+w, y+h), (x, y+h-3))
 
-    def gem(s, cx, foot):
-        """The dot of i, j, ! and ?: a cut gem, like the crystal on the loading bar."""
-        hw, hh = 42+s.V*.43, 90+s.V*.17; y = foot+hh; b = 7       # b: the facets' slight belly
-        return svg(f'M{cx},{foot} Q{cx+hw/2+b},{y-hh/2-b} {cx+hw},{y} Q{cx+hw/2+b},{y+hh/2+b} {cx},{y+hh}'
-                   f' Q{cx-hw/2-b},{y+hh/2+b} {cx-hw},{y} Q{cx-hw/2-b},{y-hh/2-b} {cx},{foot}Z')
+    def petal(s, x, foot, k=1.0, flip=False):
+        """The dot of i, j and the two over ä, ö, ü: a petal flicked up to the right, over a stem whose middle is x."""
+        W, h = (62+s.V*1.06)*k, (92+s.V*.62)*k; f = -1 if flip else 1
+        P = lambda a, b: f'{x+a*W*f:.2f},{foot+b*h:.2f}'
+        return svg(f'M{P(-.50, .74)} Q{P(.02, .86)} {P(.60, 1.02)} C{P(.58, .52)} {P(.26, .0)} {P(-.06, 0)} C{P(-.32, 0)} {P(-.48, .32)} {P(-.50, .74)}Z')
+
+    def nick(s, x):
+        """The small cut at the line where the bowl of a, u runs into the stem (its left edge at x)."""
+        return svg(f'M{x-20},-30 L{x+34},-30 C{x+26},0 {x+18},24 {x+12},{34+s.V*.12} C{x+4},22 {x-8},4 {x-20},-2Z')
 
     # -- registry
     def add(s, ch, path, l=None, r=None, w=None, adv=None, name=None):
@@ -214,19 +237,19 @@ class Face:
         # ---- lower case
         w = 492+G
         L_('n', U(s.xs(0), s.arch(0, w-V)), sb, sb-4, w)
-        L_('h', U(s.asc(0), s.arch(0, w-V)), sb, sb-4, w)
+        L_('h', U(s.asc(0), s.kick(0, w-V)), sb, sb-4, w)
         wm = 796+G*1.5; mid = (wm-V)/2
         L_('m', U(s.xs(0), s.arch(0, mid), s.arch(mid, wm-V, inner=True)), sb, sb-4, wm)
-        L_('u', U(rot180(s.arch(0, w-V), w, XH), s.xs(w-V, w=V)), sb-4, sb, w)
+        L_('u', SUB(U(rot180(s.arch(0, w-V), w, XH), s.xs(w-V, w=V)), s.nick(w-V)), sb-4, sb, w)
         L_('r', U(s.xs(0), S([(V-H*.62, 330, 74, H*.8), (V+84, XH-H*.5-14, 17, H*.98), (V+196+G*.4, XH-H*.5+20, 14, H*1.08)], cut1=80)), sb, 2, V+192+G*.4)
-        idot = s.xs(0); L_('ı', idot, sb, sb, V); L_('i', U(idot, s.gem(V/2, XH+44)), sb+4, sb+4, V)
+        idot = s.xs(0); L_('ı', idot, sb, sb, V); L_('i', U(idot, s.petal(V/2, XH+58)), sb+4, sb+4, V)
         L_('l', s.asc(0), sb+2, sb, V)
-        jb = U(s.xs(0, 150), S([(V/2+1.5, 160, -90, V-5), (V/2, -20, -92, V-8), (V*.1-60, -138, 190, H*.86), (-V*.55-40, -134, 172, H*.82)], cut1=80))
-        L_('ȷ', jb, sb, sb, V); L_('j', U(jb, s.gem(V/2, XH+44)), sb, sb, V)
+        jb = U(s.xs(0, 150), S([(V/2+2, 152, -90, V-4), (V/2, -20, -92, V-8), (V*.1-60, -138, 190, H*.86), (-V*.55-40, -134, 172, H*.82)], cut1=80))
+        L_('ȷ', jb, sb, sb, V); L_('j', U(jb, s.petal(V/2, XH+58)), sb, sb, V)
         a, c = s.bowl_l(w); st = s.xs(w-V)
-        L_('a', SUB(U(a, st), c), sr, sb, w)
+        L_('a', SUB(U(a, st), c, s.nick(w-V)), sr, sb, w)
         L_('q', SUB(U(a, s.xs(w-V, DESC)), c), sr, sb, w)
-        hook = S([(w-V/2+1.5, 160, -90, V-5), (w-V/2-1, 0, -92, V-9), (w*.47, -140, 181, H*.86), (w*.13, -130, 170, H*.84)], cut1=78)
+        hook = S([(w-V/2+2, 152, -90, V-4), (w-V/2+1.5, 0, -91, V-4), (w*.47, -140, 181, H*.86), (w*.13, -130, 170, H*.84)], cut1=78)
         L_('g', SUB(U(a, s.xs(w-V, 150), hook), c), sr, sb-4, w)
         wd = 506+G; a, c = s.bowl_l(wd, notch=False)
         dst = svg(f'M{wd-V+4},-10 L{wd-V+4},300 C{wd-V+4},420 {wd-V+2},560 {wd-V-6},{ASC-18} L{wd+12},{ASC} C{wd+3},560 {wd},340 {wd-2},62 C{wd-10},30 {wd-44},0 {wd-96},-10Z')
@@ -245,22 +268,21 @@ class Face:
         L_('e', eee(we, XH, 210, H*.82), sr, sr-4, we)
         ws = 412+G*.9
         L_('s', S([(ws*.93, XH-H/2-6, 172, H), (ws*.56, XH+9-H/2, 181, H), (sv*.5, XH*.722, -90, sv), (ws*.5, XH*.5, -26, V*.9), (ws-sv*.5, XH*.268, -90, sv), (ws*.44, -8+H/2, 180, H), (0, H/2-4, 178, H)], cut0=80, cut1=84), sr+4, sr, ws)
-        yk = V*.5+108                                # where a stem starts to curve into its foot
-        wt = 350+G*.5; tx = (wt-V)*.36
-        tst = U(svg(f'M{tx+3},{yk+20} C{tx+3},340 {tx+1},560 {tx-4},676 L{tx+V+8},694 C{tx+V+1},560 {tx+V-2},340 {tx+V-2},{yk+20}Z'),
-                S([(tx+V/2+.5, yk+26, -90, V-5), (tx+V/2+2, yk, -89, V-5), (wt+4, H*.44, 4, H*.88)], cut1=96, k=.66))
-        L_('t', U(tst, poly((0, XH-H-2), (wt, XH-H+2), (wt+3, XH), (4, XH-4))), 2, 2, wt)
+        yk = V*.5+108                                # where a Greek stem starts to curve into its foot
+        wt = V+196+G*.3; tx = 90+G*.1; tb = XH-H*.92   # a plain cross: no foot
+        tst = svg(f'M{tx+5},0 C{tx+4},300 {tx+1},520 {tx-7},{CAP-34} L{tx+V+9},{CAP-6} C{tx+V+1},520 {tx+V-3},300 {tx+V-6},0Z')
+        L_('t', U(tst, poly((-4, tb-4), (wt-4, tb+2), (wt+4, XH+2), (16, XH-3))), 4, 2, wt)
         fx = 72
         L_('f', U(S([(fx+V/2, 0, 90, V-6), (fx+V/2, 470, 90, V-4), (fx+V+70+G*.4, ASC-H/2+4, 4, H), (fx+V+150+G*.5, ASC-H/2+1, -6, H)], cut0=0, cut1=78), poly((0, XH-H-2), (fx+V+118, XH-H+2), (fx+V+121, XH), (4, XH-4))), 4, -14, fx+V+140+G*.5)
         wk = 486+G; L_('k', U(s.asc(0), leg_s([(V-20, 226), (wk-dv*1.16, XH), (wk+8, XH), (V+48, 196+B*.2), (V-20, 140)]),
             svg(f'M{V-10},{212} L{V+76},{300} C{wk-V*.92},{284} {wk-V*.3},{130} {wk+6},0 L{wk-V*1.08},0 C{wk-V*1.3},{110} {V+70},{190} {V-10},{206}Z')), sb, 0, wk)
         wv = 520+G; f = 70+B*.42
-        vl = leg((0, dv*1.07, XH), (wv/2-f, wv/2+f*.55, 0), -14); vr = leg((wv-dv*1.03, wv+6, XH), (wv/2-f*.55, wv/2+f, 0), 12)
+        vl = leg((0, dv*1.07, XH), (wv/2-f, wv/2+f*.55, 0), -26); vr = leg((wv-dv*1.03, wv+6, XH), (wv/2-f*.55, wv/2+f, 0), 24)
         L_('v', U(vl, vr), 2, 2, wv)
-        yj = wv*.42
-        L_('y', U(leg((0, dv*1.07, XH), (yj-26, yj+dv*.42, 50), -22), S([(wv-dv*.5+2, XH, -112, dv*.94), (214, 8, -116, dv*.92), (20, DESC+H*.5-6, 186, H*.92)], cut0=0, cut1=82, k=.6)), 2, 2, wv)
+        yj = wv*.40; yt = wv*.15
+        L_('y', U(leg((0, dv*1.07, XH), (yj-20, yj+dv*.42, 40), -58), leg((wv-dv*1.02, wv+5, XH), (yt, yt+dv*.92, DESC+8), 34)), 2, 2, wv)
         ww = 790+G*1.6; q = ww*.3; f = 66+B*.42; m0, m1 = ww*.5-dv*.52, ww*.5+dv*.5
-        L_('w', U(leg((0, dv*1.05, XH), (q-f, q+f*.5, 0), -16), leg((m0, m1, XH), (q-f*.55, q+f, 0), 2), leg((m0, m1, XH), (ww-q-f, ww-q+f*.55, 0), -2), leg((ww-dv, ww+6, XH), (ww-q-f*.5, ww-q+f, 0), 14)), 2, 2, ww)
+        L_('w', U(leg((0, dv*1.05, XH), (q-f, q+f*.5, 0), -26), leg((m0, m1, XH), (q-f*.55, q+f, 0), 2), leg((m0, m1, XH), (ww-q-f, ww-q+f*.55, 0), -2), leg((ww-dv, ww+6, XH), (ww-q-f*.5, ww-q+f, 0), 26)), 2, 2, ww)
         wx = 502+G; e = dv*1.14; L_('x', U(leg((4, 4+e, XH), (wx-e, wx, 0)), leg((wx-e-2, wx-2, XH), (0, e, 0))), 4, 4, wx)
         wz = 446+G; L_('z', U(rect(18, XH-H, wz-6, XH), rect(0, 0, wz, H), leg((wz-6-dv*1.3, wz-6, XH-H*.7), (0, dv*1.35, H*.7))), sr, sr, wz)
 
@@ -333,10 +355,10 @@ class Face:
         L_('…', U(dt, mv(dt, dw+76), mv(dt, 2*dw+152)), sb-8, sb-8, 3*dw+152)
         L_(':', U(sd, mv(sd, 0, hi)), sb-2, sb-2, V*1.22); L_(';', U(mv(com, 6), mv(sd, 24, hi)), sb-8, sb-14, dw+24)
         L_('·', mv(dt, 0, 230), sb-10, sb-10, dw); L_('•', ell(0, 150, 220+B, 370+B, .56), sb, sb, 220+B)
-        ex = lambda: svg(f'M{dw*.5-V*.44},{266} C{dw*.5-V*.5},430 {dw*.5-V*.62},600 {-6},{CAP+4} L{dw+14},{CAP+22} C{dw*.5+V*.66},600 {dw*.5+V*.52},430 {dw*.5+V*.46},266Z')
-        exc = U(ex(), s.gem(dw*.5, -8)); L_('!', exc, sb-2, sb-2, dw); L_('¡', rot180(exc, dw, XH), sb-2, sb-2, dw)
+        ex = lambda: svg(f'M{dw*.5-V*.44},{236} C{dw*.5-V*.5},430 {dw*.5-V*.62},600 {-6},{CAP+4} L{dw+14},{CAP+22} C{dw*.5+V*.66},600 {dw*.5+V*.52},430 {dw*.5+V*.46},236Z')
+        sq = lambda x: s.dot(x-V*.6, 0, V*1.2, V*1.02); exc = U(ex(), sq(dw*.5)); L_('!', exc, sb-2, sb-2, dw); L_('¡', rot180(exc, dw, XH), sb-2, sb-2, dw)
         wq = 398+G; qx = wq*.36
-        qm = U(S([(0, CAP-H*.5-22, 22, H), (wq*.42, CAP+16-H/2, 0, H), (wq-sv*.5, CAP*.765, -90, sv), (qx, 262, -90, V*.84)], cut0=98, cut1=0, k=.6), s.gem(qx, -8))
+        qm = U(S([(0, CAP-H*.5-22, 22, H), (wq*.42, CAP+16-H/2, 0, H), (wq-sv*.5, CAP*.765, -90, sv), (wq*.50, 232, -114, V*.84)], cut0=98, cut1=4, k=.6), sq(wq*.44))
         L_('?', qm, sr, sr, wq); L_('¿', rot180(qm, wq, XH), sr, sr, wq)
         tick = lambda x: svg(f'M{x-6},{ASC-20} L{x+V*.98},{ASC} L{x+V*.72},{ASC-240} L{x+V*.2},{ASC-240}Z')
         L_("'", tick(0), sb-4, sb-4, V); L_('"', U(tick(0), tick(V+66)), sb-4, sb-4, 2*V+66)
@@ -345,15 +367,15 @@ class Face:
         L_('’', qr, sb-22, sb-26, V*1.1); L_('‘', ql, sb-22, sb-26, V*1.1); L_('‚', low(qr), sb-14, sb-22, V*1.1)
         L_('”', U(qr, mv(qr, qg)), sb-22, sb-26, V*1.1+qg); L_('“', U(ql, mv(ql, qg)), sb-22, sb-26, V*1.1+qg); L_('„', low(U(qr, mv(qr, qg))), sb-14, sb-22, V*1.1+qg)
         L_('ʼ', qr, sb-22, sb-26, V*1.1); L_('ʻ', ql, sb-22, sb-26, V*1.1)
-        hy = 236
-        for ch, wd_ in (('-', 286), ('\u2010', 286), ('\u2011', 286), ('–', 440), ('—', 760)): L_(ch, rect(0, hy-H*.5, wd_, hy+H*.5), sr+4, sr+4, wd_)
+        hy = 276
+        for ch, wd_ in (('-', 326), ('\u2010', 326), ('\u2011', 326), ('–', 460), ('—', 780)): L_(ch, rect(0, hy-H*.58, wd_, hy+H*.58), sr, sr, wd_)
         L_('─', rect(0, hy-H*.4, 1000, hy+H*.4), 0, 0, 1000); L_('_', rect(0, -130-H*.6, 500, -130), 0, 0, 500)
         def gil(x): t = H*.98; return leg_s([(x+0, 262), (x+150, 440), (x+150+t*1.2, 440), (x+t*1.25, 262), (x+150+t*1.2, 84), (x+150, 84)])
         gw = 150+H*1.2; gs = gw*.86
         L_('‹', gil(0), sr, sr+6, gw); L_('«', U(gil(0), gil_(gil, gs)), sr, sr+6, gw+gs)
         fl = lambda p, w_: T(p, a=-1, e=w_)
         L_('›', fl(gil(0), gw), sr+6, sr, gw); L_('»', fl(U(gil(0), gil(gs)), gw+gs), sr+6, sr, gw+gs)
-        par = S([(230, ASC+14, 222, H*.94), (V*.5, 300, -90, V*.94), (230, -166, -42, H*.94)], cut0=0, cut1=0, k=.66)
+        py = 298; pv = V*.92; par = svg(f'M{236-H*1.05},{ASC+20} C{44},{ASC-120} 0,{py+190} 0,{py} C0,{py-190} {44},{-24-20} {236-H*1.05},{-170} L236,{-150} C{pv+46},{-30} {pv},{py-170} {pv},{py} C{pv},{py+170} {pv+46},{ASC-122} 236,{ASC}Z')
         L_('(', par, sb-12, 6, 236); L_(')', fl(par, 236), 6, sb-12, 236)
         br = U(rect(0, -160, V*.86, ASC), rect(0, ASC-H*.86, 212, ASC), rect(0, -160, 212, -160+H*.86)); L_('[', br, sb, 14, 212); L_(']', fl(br, 212), 14, sb, 212)
         cv = min(V*.8, 122)
@@ -426,7 +448,7 @@ class Face:
         LL, LA = s.g['L']; s.add('Ł', U(mv(LL, 22), poly((0, 216), (0, 216+H), (sb+V+158, 460), (sb+V+158, 460-H))), 0, 0, LA+22)
         slash = lambda w_, h_: leg((-2, V*.62, -44), (w_-V*.62, w_+2, h_+44))
         over('ø', 'o', mv(slash(wo, XH), sr)); over('Ø', 'O', mv(slash(wO, CAP), sr+6))
-        e0 = s.g['e'][0]; ae = wd*.82; a0 = s.g['a'][0]
+        e0 = s.g['e'][0]; ae = wd*.82; a0 = SUB(U(s.bowl_l(w)[0], s.xs(w-V)), s.bowl_l(w)[1])   # the a of æ keeps its foot whole
         s.add('æ', U(mv(a0, -sr), mv(e0, w-V-sr+5)), sr, sr-4, w-V+we+5); s.add('œ', U(ring(0, -11, wo, XH+11, V*1.02, H), mv(e0, wo-V*1.02-sr)), sr, sr-4, wo-V*1.02+we)
         eo = 452
         s.add('Æ', U(leg((0, hw, 0), (eo-ap*.9, eo+20, CAP), 6), rect(eo-V*.5, 0, eo+V*.5, CAP), rect(eo-ap*.9, CAP-H, eo+wE-60, CAP), rect(eo, 322, eo+wE-96, 322+H*.94), rect(eo, 0, eo+wE-50, H), rect(190, 160, eo, 160+H*.92)), 0, 18, eo+wE-50)
@@ -450,7 +472,7 @@ class Face:
         for ch, b_ in (('ŀ', 'l'), ('Ŀ', 'L')): g_, ad = s.g[b_]; s.add(ch, U(g_, mv(s.dot(0, 0, V*.94, V*.94), sb+V+44, 262)), 0, 0, max(ad, sb+V*2+60))
         s.add('ŉ', U(T(qr, .9, 0, 0, .9, 0, 60), mv(s.g['n'][0], V*.86)), 0, 0, s.g['n'][1]+V*.86)
 
-        ii, iA = s.g['i']; s.add('ĳ', U(ii, mv(s.g['j'][0], iA)), 0, 0, iA+s.g['j'][1]); Ii, IA = s.g['I']; s.add('Ĳ', U(Ii, mv(s.g['J'][0], IA)), 0, 0, IA+s.g['J'][1])
+        ii, iA = s.g['i']; s.add('ĳ', U(ii, mv(s.g['j'][0], iA+22)), 0, 0, iA+22+s.g['j'][1]); Ii, IA = s.g['I']; s.add('Ĳ', U(Ii, mv(s.g['J'][0], IA)), 0, 0, IA+s.g['J'][1])
         # ---- Cyrillic and Greek. Letters that look like a Latin one share its glyph.
         same = lambda pairs: [s.cmap.__setitem__(ord(a), s.cmap[ord(b)]) for a, b in pairs.split()]
         same('АA ВB ЕE КK МM НH ОO РP СC ТT ХX ІI ЈJ ЅS ҮY ӘƏ аa еe оo рp сc уy хx іi јj ѕs һh әə')
@@ -576,16 +598,16 @@ class Face:
     def marks(s):
         V, H = s.V, s.H; t = H*.86; th = min(H*.64, 76); k = 1+(V-138)/400; S = stroke; hb = V*.92
         M = {
-            'grave': poly((-118*k, 176), (-118*k+t*1.25, 182), (56*k, 0), (56*k-t*.86, 0)),
-            'acute': poly((118*k, 182), (118*k-t*1.25, 176), (-56*k, 0), (-56*k+t*.86, 0)),
+            'grave': poly((-138*k, 194), (-138*k+t*1.2, 206), (62*k, 0), (62*k-t*.72, 0)),
+            'acute': poly((138*k, 206), (138*k-t*1.2, 194), (-62*k, 0), (-62*k+t*.72, 0)),
             'circumflex': leg_s([(-160*k, 0), (-t*.56, 172), (t*.56, 172), (160*k, 0), (160*k-t*1.16, 0), (0, 84), (-160*k+t*1.16, 0)]),
             'caron': leg_s([(-160*k, 172), (-t*.56, 0), (t*.56, 0), (160*k, 172), (160*k-t*1.16, 172), (0, 88), (-160*k+t*1.16, 172)]),
             'tilde': S([(-150*k, 44, 48, t*.9), (-72*k, 104, 0, t*.9), (72*k, 62, 0, t*.9), (150*k, 122, 48, t*.9)]),
-            'dieresis': U(*[poly((x-hb/2+2, 14), (x+hb/2-2, 14), (x+hb/2, 14+hb), (x-hb/2, 11+hb)) for x in (-hb*.82-8, hb*.82+8)]),
+            'dieresis': U(s.petal(-hb*.62-34, 12, .74, True), s.petal(hb*.62+34, 12, .74)),
             'macron': rect(-150*k, 48, 150*k, 48+t*.86),
             'breve': S([(-126*k, 168, -84, t*.9), (0, 44, 0, t*.94), (126*k, 168, 84, t*.9)], cut0=0, cut1=0, k=.62),
             'ring': ring(-112*k, -12, 112*k, 204*k, t*.74, t*.68),
-            'dotaccent': poly((-hb*.54, 14), (hb*.54, 14), (hb*.57, 18+hb), (-hb*.57, 12+hb)),
+            'dotaccent': ell(-hb*.60, 10, hb*.60, 18+hb*1.04, .62),       # round, not a petal: ż must not read as ź
             'hungarumlaut': U(*[poly((x+100*k, 182), (x+100*k-t*1.12, 176), (x-36*k, 0), (x-36*k+t*.8, 0)) for x in (-82*k, 82*k)]),
             'hook': S([(-58*k, 168, 34, th), (0, 200, 0, th), (60*k, 146, -90, th*1.06), (0, 0, -90, th)], cut0=100, cut1=0),
             'cedilla': S([(6, 20, -90, t*.8), (4, -34, -80, t*.7), (74*k, -112, -90, t*.92), (-10, -178, 182, t*.74), (-92*k, -168, 168, t*.72)], cut0=0, cut1=78),
@@ -610,7 +632,7 @@ class Face:
             if b in 'ij' and any(n not in BELOW for n in names): b = {'i': 'ı', 'j': 'ȷ'}[b]
             bn = s.cmap[ord(b)]; adv = s.g[bn][1]; x0, y0, x1, y1 = s.box[bn]
             if cap and 0x370 <= c < 0x400 and names == ['acute']:      # Greek capitals carry the tonos in front
-                n2 = f'uni{c:04X}'; s.cmap[c] = n2; s.comp[n2] = ([(bn, 104, 0), ('_acute', 78, CAP-164)], adv+104); continue
+                n2 = f'uni{c:04X}'; s.cmap[c] = n2; s.comp[n2] = ([(bn, 152, 0), ('_acute', 50, CAP-176)], adv+152); continue
             core = {'ơ': 'o', 'Ơ': 'O', 'ư': 'u', 'Ư': 'U'}.get(b)
             if core: x0, _, x1, _ = s.box[core]
             if b == 'ȷ': x0 = s.sb
@@ -635,7 +657,7 @@ class Face:
             elif stack:
                 dx = {'acute': 14, 'grave': -14, 'hungarumlaut': 10}.get(stack[0], 0)
                 if core: dx -= 10
-                parts.append(('_'+stack[0], cx+dx, top-(34 if stack[0] in ('dieresis', 'dotaccent', 'macron') and not cap else 14)))
+                parts.append(('_'+stack[0], cx+dx, top-((8 if stack[0] in ('dieresis', 'dotaccent') else 34) if stack[0] in ('dieresis', 'dotaccent', 'macron') and not cap else 14)))
             pad = max([0]+[-(s.box[n][0]+x)+8 for n, x, _ in parts[1:] if x0+x1 < 420]+[s.box[n][2]+x-adv+8 for n, x, _ in parts[1:] if x0+x1 < 420 and n not in ('_ogonek',)])
             if pad: parts = [(n, x+pad, y) for n, x, y in parts]; adv += 2*pad      # wide accents on i, I, l
             nm = f'uni{c:04X}'; s.cmap[c] = nm; s.comp[nm] = (parts, adv)
@@ -661,7 +683,7 @@ def kerning(face):
             b = unicodedata.normalize('NFD', c)[0]
             if (c in chars or (b in chars and c.isalpha())) and n not in o: o.append(n)
         return o
-    left = {'T': 'TГҐΓ', 'V': 'VУ', 'W': 'W', 'Y': 'YҮ', 'A': 'AΛ', 'L': 'L', 'P': 'P', 'F': 'F', 'K': 'KX', 'R': 'R', 'O': 'ODQ', 'r': 'r', 'v': 'vwy', 'k': 'kx', 'f': 'f', 'o': 'obpeюьбρσ', 'a': 'ahnmли', 'dot': '.,…', 'q': '’”', 'dash': '-–'}
+    left = {'T': 'TГҐΓ', 'V': 'VУ', 'W': 'W', 'Y': 'YҮ', 'A': 'AΛ', 'L': 'L', 'P': 'P', 'F': 'F', 'K': 'KX', 'R': 'R', 'O': 'ODQ', 'r': 'r', 'v': 'vwy', 'k': 'kx', 'f': 'f', 'o': 'obpeюьбρσ', 'a': 'ahnmли', 'dot': '.,…', 'q': '’”', 'dash': '-–', 'i': 'iјj'}
     right = {'A': 'AДЛΛΔ', 'T': 'T', 'V': 'VУ', 'W': 'W', 'Y': 'Y', 'O': 'OCGQФΘ', 'o': 'oceadqgдлфασω', 'u': 'umnprsивкмнпцшщыьюягηικμπρ', 'v': 'vwy', 'dot': '.,…', 'J': 'J', 't': 't', 'q': '’”', 'dash': '-–', 'x': 'xz', 'i': 'ij'}
     K = '''T A -56;T o -78;T u -62;T v -56;T dot -92;T J -70;T dash -64;T O -14;T x -56
 V A -56;V o -38;V u -26;V dot -86;V J -48;V dash -28;V O -12;W A -40;W o -28;W u -18;W dot -62;W J -34;W dash -18
@@ -672,7 +694,7 @@ F A -48;F dot -96;F J -58;F o -22;F u -14;K O -26;K o -20;K v -28;K dash -30;R T
 O A -14;O T -14;O V -12;O Y -24;O dot -20;O x -6;r dot -72;r o -16;r dash -20;r v 6;v dot -56;v o -10;v dash -8;k o -14;k dash -20;f dot -40;f o -10;f q 26
 o T -76;o V -36;o W -26;o Y -62;o v -8;o x -8;o q -14;a T -64;a V -28;a Y -52;a q -16;dot T -80;dot V -80;dot W -60;dot Y -90;dot v -46;dot q -30;q A -60;q o -30;q u -14
 dash T -64;dash V -28;dash Y -56;dash v -8;dash x -14
-T i 18;V i 16;W i 14;Y i 18;F i 6;f i 40;r i 4;q i 24'''   # the gem of i needs air
+T i 18;V i 16;W i 14;Y i 18;F i 6;f i 40;r i 4;q i 24;i i 22'''   # the petal of i needs air
     f = lambda v: round(v*SCALE)
     out = [f'@L_{k} = [{" ".join(fam(v))}];' for k, v in left.items()]+[f'@R_{k} = [{" ".join(fam(v))}];' for k, v in right.items()]
     pairs = [p.split() for ln in K.split('\n') for p in ln.split(';')]; pairs.sort(key=lambda p: p[0])
@@ -686,13 +708,13 @@ T i 18;V i 16;W i 14;Y i 18;F i 6;f i 40;r i 4;q i 24'''   # the gem of i needs 
 def build(face, file):
     order = ['.notdef']+[n for n in face.g if n != '.notdef']+list(face.comp)
     glyphs, metrics = {}, {}
-    def tt(path, mx=.9):
+    def tt(path, mx=1.4):
         pen = TTGlyphPen(None); q = Cu2QuPen(pen, mx, reverse_direction=True)
         path.draw(TransformPen(q, (SCALE, 0, 0, SCALE, 0, 0))); return pen.glyph()
     nd = SUB(rect(60, 0, 460, CAP), rect(130, 70, 390, CAP-70))
     glyphs['.notdef'] = tt(nd); metrics['.notdef'] = (round(520*SCALE), round(60*SCALE))
     for n, (p, adv) in face.g.items():
-        glyphs[n] = tt(_fix(p)) if p is not None else TTGlyphPen(None).glyph(); metrics[n] = (round(adv*SCALE), 0)
+        glyphs[n] = tt(soften(_fix(p), *SOFT.get(n, ()))) if p is not None else TTGlyphPen(None).glyph(); metrics[n] = (round(adv*SCALE), 0)
     for n, (parts, adv) in face.comp.items():
         pen = TTGlyphPen(dict.fromkeys(glyphs))
         for b, x, y in parts: pen.addComponent(b, (1, 0, 0, 1, round(x*SCALE), round(y*SCALE)))
@@ -715,4 +737,4 @@ def build(face, file):
 
 if __name__ == '__main__':
     build(Face('Regular', 400, V=144, H=112, G=2, sb=56, sr=26), os.path.join(OUT, 'battlecross-regular.ttf'))
-    build(Face('Bold', 700, V=180, H=134, G=24, sb=44, sr=18), os.path.join(OUT, 'battlecross-bold.ttf'))
+    build(Face('Bold', 700, V=163, H=122, G=15, sb=48, sr=20), os.path.join(OUT, 'battlecross-bold.ttf'))
