@@ -167,7 +167,7 @@ def bar(T, a, b, w, t, col, up=(0, 1, 0), r=0.018, crook=0.010, bend=0.0, taper=
         return c + Q @ R.T
     dens *= DENS[0]
     n = [min(14, int(L * 9 * dens)), min(7, int(t * 26 * dens)), min(9, int(w * 30 * dens))]
-    n = [max(2, int(n[0] * min(1, DENS[0]))), max(1, n[1]), max(2, int(n[2] * min(1, DENS[0])))]
+    q = 1 if DENS[0] < 0.55 else 2; n = [max(q, int(n[0] * min(1, DENS[0]))), max(1, n[1]), max(q, int(n[2] * min(1, DENS[0])))]
     P, F = _box_hi(h, min(r, t * 0.45, w * 0.45), n)
     tn = np.ones(len(P))
     if skin:
@@ -197,7 +197,7 @@ def stone(T, c, s, col, ry=0.0, seed=None, crook=0.10, r=0.045, layer='toon', rx
     """A squared stone, its corners never quite where they should be. s: full sizes."""
     seed = seed if seed is not None else T.next(); m = min(s)
     with T.at(*c, ry=ry, rx=rx, rz=rz):
-        bar(T, (-s[0] / 2, 0, 0), (s[0] / 2, 0, 0), s[2], s[1], col, r=min(r, m * 0.3), crook=tuple(crook * q for q in s), skin='stone', layer=layer, seed=seed, skip=skip, bevel=bevel, **k)
+        bar(T, (-s[0] / 2, 0, 0), (s[0] / 2, 0, 0), s[2], s[1], col, r=min(r, m * 0.3), crook=tuple((crook if np.isscalar(crook) else crook[i]) * q for i, q in enumerate(s)), skin='stone', layer=layer, seed=seed, skip=skip, bevel=bevel, **k)
     return T
 
 # ─── Turned: barrels, posts, wheels, pots ──────────────────────────────────
@@ -319,7 +319,7 @@ def pebble(T, c, s, col, seed=None, lo=20, hi=260, layer='toon', tone=1.0, deep=
 
 def clump(T, c, r, col, lo=30, layer='toon', role='fixed', tone=1.0, sy=0.9, turn=0.0, vary=0.10):
     """A clump of leaves as the sheets have it: a ball of broad flat faces, each in its own green."""
-    k = {16: (4, 3), 20: (5, 3), 24: (6, 3), 30: (5, 4), 36: (6, 4), 42: (7, 4)}[lo]; rn = _rng(T.next()); c = np.array(c, float)
+    k = {16: (4, 3), 20: (5, 3), 24: (6, 3), 30: (5, 4), 36: (6, 4), 42: (7, 4), 56: (7, 5)}[lo]; rn = _rng(T.next()); c = np.array(c, float)
     def uv(w, h, wob):
         P = [(0, 1, 0)]; F = []
         for j in range(1, h):
@@ -477,8 +477,8 @@ def build_thing(id):
         DENS[0] *= max(0.6, min(0.92, math.sqrt(19000 / n)))
     return baked(T, id)
 
-def export_thing(id, part, level):
-    folder = os.path.join(KIT_ROOT, 'art-3d', 'town', level); os.makedirs(folder, exist_ok=True)
+def export_thing(id, part, level, of='town'):
+    folder = os.path.join(KIT_ROOT, 'art-3d', of, level); os.makedirs(folder, exist_ok=True)
     for o in list(bpy.data.objects):
         if o.name.startswith('lod0'): bpy.data.objects.remove(o, do_unlink=True)
     ob = to_object(part, 'lod0'); ob.vertex_groups.clear()

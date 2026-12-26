@@ -1,12 +1,14 @@
-import { BufferGeometry, Color, Float32BufferAttribute, Group, InstancedMesh, Matrix4, Mesh, Quaternion, Vector3 } from 'three'
+import { BufferGeometry, Color, Float32BufferAttribute, Frustum, Group, InstancedMesh, Matrix4, Mesh, Quaternion, Sphere, Vector3, type Camera } from 'three'
 import { CELL } from '../sim/grid'
 import { ARENA_STANDS_R, type ZonePlan } from '../sim/zoneGen'
 import { mulberry32 } from '../sim/rng'
 import { celVC, celVCInst, outlineMat } from './cel'
-import { lathe, merge, paint, paintBy, pose, rbox, rcyl, sph, xform } from './kit'
+import { lathe, lineOf, merge, paint, paintBy, pose, rbox, rcyl, sph, xform } from './kit'
 import { buildHumanoid, type Look } from './rigs/humanoid'
 import { LOOKS } from './rigs/looks'
 import type { Particles } from './particles'
+import { sculptProp } from './sculpt/propDraw'
+import { withParts, type TownParts } from './sculpt/townParts'
 
 /**
  * ─── The colosseum's spectacle (roadmap #117) ──────────────────────────────
@@ -66,7 +68,17 @@ const bakeFan = (look: Look, cheer: boolean): BufferGeometry => {
   r.mesh.geometry.dispose()
   return g
 }
+/** The sculpted figures of the crowd (#311): some 250 triangles each, the drawn folk's have six times that. In the order of `FOLK`. */
+const FIGURE = ['M', 'F', 'H', 'F', 'M', 'F'] as const
+/** One coat's spectator, calm or cheering; sculpted when the parts are in use. */
+export const fanParts = (c: number, cheer: boolean): BufferGeometry[] => {
+  const top = COATS[c]!, skin = SKIN[(c * 2 + 1) % SKIN.length]!, hair = HAIR[(c * 5 + 2) % HAIR.length]!
+  const p = sculptProp([`fan${FIGURE[c]!}${cheer ? 'Up' : ''}`, { a: top, b: skin, c: hair }])
+  return p?.lit ?? [bakeFan({ ...LOOKS[FOLK[c]!]!, top, skin, hair }, cheer)]
+}
 const _m = new Matrix4()
+const _view = new Frustum()
+const _ball = new Sphere()
 const _q = new Quaternion()
 const _qr = new Quaternion()
 const _p = new Vector3()
@@ -111,7 +123,7 @@ export class ArenaCrowd {
   /** A kill: the seats beside it rise for a moment. */
   private pulses: Array<{ a: number; v: number }> = []
 
-  constructor(plan: ZonePlan, private particles: Particles, private low: boolean) {
+  constructor(plan: ZonePlan, private particles: Particles, private low: boolean, sculpts: TownParts | null = null) {
     this.cx = (plan.w / 2) * CELL
     this.cz = (plan.h / 2) * CELL
     this.hx = this.cx
@@ -215,14 +227,13 @@ export class ArenaCrowd {
       }
     }
     for (let c = 0; c < COATS.length; c++) {
-      const look: Look = { ...LOOKS[FOLK[c]!]!, top: COATS[c]!, skin: SKIN[(c * 2 + 1) % SKIN.length]!, hair: HAIR[(c * 5 + 2) % HAIR.length]! }
       const seats = bySeat[c]!
       if (!seats.length) continue
       const make = (cheer: boolean): { mesh: InstancedMesh; line: InstancedMesh } => {
-        const g = bakeFan(look, cheer)
-        this.owned.push(g)
+        const p = withParts(sculpts, () => fanParts(c, cheer)), g = p.length > 1 ? merge(p) : p[0]!, gl = lineOf(g)
+        this.owned.push(g, gl)
         const mesh = new InstancedMesh(g, celVCInst(), seats.length)
-        const line = new InstancedMesh(g, outlineMat(undefined, undefined, true), seats.length)
+        const line = new InstancedMesh(gl, outlineMat(undefined, undefined, true), seats.length)
         line.renderOrder = -1
         mesh.frustumCulled = false
         line.frustumCulled = false
@@ -238,7 +249,7 @@ export class ArenaCrowd {
   }
 
   /** Every seat for this moment: how far up it is (the house, the hero's side, a pulse), then its pose, hop, sway and gaze. */
-  private place(f: Fan): void {
+  private place(f: Fan, view: Frustum | null = null): void {
     const hAng = Math.atan2(this.hz - this.cz, this.hx - this.cx)
     const hR = Math.hypot(this.hx - this.cx, this.hz - this.cz)
     // The nearer the wall, the louder the side he is at.
@@ -248,6 +259,8 @@ export class ArenaCrowd {
     let nk = 0
     for (let n = 0; n < f.seats.length; n++) {
       const s = f.seats[n]!
+      // Most of the ring is behind the camera or beside the picture: those seats are not drawn at all.
+      if (view) { _ball.center.set(s.x, s.y + 0.8, s.z); _ball.radius = 1.5; if (!view.intersectsSphere(_ball)) continue }
       const d = angDiff(s.ang, hAng)
       let ex = this.excite + intensity * Math.max(0, 1 - d / 1.0)
       for (const p of this.pulses) ex += p.v * Math.max(0, 1 - angDiff(s.ang, p.a) / 0.32)
@@ -307,7 +320,8 @@ export class ArenaCrowd {
     if (this.pulses.length > 8) this.pulses.shift()
   }
 
-  update(dt: number, hx = this.cx, hz = this.cz, fighting = false): void {
+  /** `cam`: the camera the seats are looked at with (as it stood in the last picture); none draws the whole house. */
+  update(dt: number, hx = this.cx, hz = this.cz, fighting = false, cam: Camera | null = null): void {
     this.time += dt
     const k = Math.min(1, dt * 4)
     this.hx += (hx - this.hx) * k
@@ -316,7 +330,8 @@ export class ArenaCrowd {
     this.excite += (0.12 - this.excite) * Math.min(1, dt * 0.5)
     for (const p of this.pulses) p.v -= dt * 0.9
     while (this.pulses.length && this.pulses[0]!.v <= 0) this.pulses.shift()
-    for (const f of this.fans) this.place(f)
+    if (cam) _view.setFromProjectionMatrix(_m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse))
+    for (const f of this.fans) this.place(f, cam ? _view : null)
   }
 
   dispose(): void {

@@ -5,8 +5,9 @@ import { gnomeSpot, RING_R, type RebelSite } from '../sim/rebelSite'
 import type { SimEvent } from '../sim/types'
 import type { Sim } from '../sim/world'
 import { celVC, outlineMat } from './cel'
+import { sculptProp, type PropGeo } from './sculpt/propDraw'
 import { groundAt } from './ground'
-import { board, merge, paint, rbox, rcyl, sph, xform } from './kit'
+import { board, lineOf, merge, paint, rbox, rcyl, sph, xform } from './kit'
 import type { Vfx } from './vfx'
 
 /**
@@ -36,13 +37,16 @@ const RING_Y = 0.78
 const CUFF_Y = 0.42
 const LINKS = 9
 
+/** The band the chain's ring hangs on. */
+const band = (): BufferGeometry[] => [P(rcyl(0.19, 0.07, 0.02, 10, 1), IRON, [0, RING_Y, 0]), P(rbox(0.1, 0.16, 0.06, 0.4, 4, 4), IRON2, [0, RING_Y - 0.02, 0.19])]
+
+const withBand = (g: PropGeo | null): RebelPieceGeo | null => g && { lit: [...g.lit, ...band()] }
 /** A post: a stone footing, the stake, an iron band with a ring on it. */
-const post = (): RebelPieceGeo => ({
+const post = (): RebelPieceGeo => withBand(sculptProp(['chainPost'])) ?? ({
   lit: [
     P(rbox(0.56, 0.16, 0.56, 0.3, 6, 3), ROCK2, [0, 0.08, 0]),
     P(rcyl(0.13, 1.15, 0.04, 8, 1), OAK, [0, 0.735, 0]),
-    P(rcyl(0.19, 0.07, 0.02, 10, 1), IRON, [0, RING_Y, 0]),
-    P(rbox(0.1, 0.16, 0.06, 0.4, 4, 4), IRON2, [0, RING_Y - 0.02, 0.19])
+    ...band()
   ]
 })
 
@@ -68,7 +72,7 @@ const chain = (dx: number, dz: number): RebelPieceGeo => {
 }
 
 /** The dig: a heap of rubble, two picks leaning on it, a few ore lumps. */
-const heap = (): RebelPieceGeo => ({
+const heap = (): RebelPieceGeo => sculptProp(['digHeap']) ?? ({
   lit: [
     P(sph(0.62, 10, 7), ROCK, [0, 0.12, 0], undefined, [1.15, 0.62, 1]),
     P(sph(0.4, 9, 6), ROCK2, [0.42, 0.14, 0.3], undefined, [1, 0.7, 0.9]),
@@ -120,10 +124,9 @@ export class RebelProps {
     const geo = merge(p.lit)
     this.geos.push(geo)
     const body = new Mesh(geo, celVC())
-    const line = new Mesh(geo, outlineMat())
+    const line = new Mesh(lineOf(geo), outlineMat())
     line.renderOrder = -1
     g.add(body, line)
-    for (const m of g.children) m.frustumCulled = false
     g.position.set(at[0], at[1], at[2])
     g.rotation.y = ry
     this.root.add(g)

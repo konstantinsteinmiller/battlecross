@@ -2,6 +2,8 @@ import type { BufferGeometry } from 'three'
 import type { DressKind } from '../sim/dressing'
 import { board, dome, ell, merge, mixHex, paint, rbox, rcone, rcyl, rock, sph, spike, tone, torus, xform } from './kit'
 import { crownFace, handPrint, sunStamp } from './marks'
+import { sculptedPiece } from './sculpt/wildDraw'
+import { townParts } from './sculpt/townParts'
 
 /**
  * ─── Set pieces: what makes each place itself (roadmap #120) ─────────────────
@@ -857,16 +859,23 @@ export const demonPylon = (): PieceGeo => ({
   ]
 })
 
-/** The demon pylon merged: one geometry for its stone, one for its glow (each one instanced draw). */
+/** The demon pylon merged: one geometry for its stone, one for its glow (each one instanced draw). Sculpted while the parts are in use. */
 export const demonPylonGeo = (): { lit: BufferGeometry; glow: BufferGeometry } => {
-  const g = demonPylon()
+  const g = (townParts() && sculptedPiece('demonPylon', { rock: '', rock2: '' }, 0)) || demonPylon()
   const out = { lit: merge(g.lit), glow: merge(g.glow) }
   for (const x of [...g.lit, ...g.glow]) x.dispose()
   return out
 }
 
-/** A set piece, built at the origin (y = 0 the ground), its length along +Z. */
+/** A set piece, built at the origin (y = 0 the ground), its length along +Z: out of its sculpts while they are in use (`sculpt/wilds.ts`,
+ *  `withParts`), else as it is drawn here. */
 export const setPiece = (kind: DressKind, pal: PiecePalette, seed: number): PieceGeo => {
+  const g = townParts() && sculptedPiece(kind === 'shotCrates' ? 'crates' : kind, pal, seed)
+  return !g ? drawnPiece(kind, pal, seed) : kind === 'shotCrates' ? shot(g, CRATE_ARROWS) : g
+}
+
+/** The drawn one: also what a piece's place is judged by, sculpted or not. */
+export const drawnPiece = (kind: DressKind, pal: PiecePalette, seed: number): PieceGeo => {
   switch (kind) {
     case 'bed': return bed(seed)
     case 'club': return club()

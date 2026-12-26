@@ -12,7 +12,7 @@ import { TC_FENCE, TC_GRASS, TC_PARAPET, TC_TOWNWALL, TC_YARD, type TownPlan } f
  * Everything of a town that has a sculpt, as the game builds it (roadmap #310): what the town lab (`/town-lab`) shows and the tests go
  * through. An entry calls the game's own builder; whether it comes out drawn or sculpted depends on the parts in use (`setTownParts`).
  */
-export interface TownItem { id: string; name: string; group: 'Street' | 'Houses' | 'Rooms'; build: (k: Kit) => void }
+export interface TownItem { id: string; name: string; group: 'Street' | 'Houses' | 'Rooms' | 'Scenery' | 'Set pieces' | 'Places'; build: (k: Kit) => void }
 
 const prop = (kind: TownPropKind, style: TownStyle, o: Partial<TownProp> & { ruined?: boolean } = {}): ((k: Kit) => void) => (k) => {
   const { ruined = false, ...p } = o

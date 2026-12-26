@@ -2112,9 +2112,20 @@ Built to the owner's answers: two choices, 750 gold, all four sold (the knight t
 Chosen by default, say if you want any of it otherwise:
 
 - **The hay cart in the towns is sculpted.** "Don't sculpt the wagon" was taken to mean the mule's carts and wagons, which stay drawn.
-- **Still drawn in the towns:** cobbles, grass tufts and flowers, and round the fallen Oakhaven the dead trees and boulders. The fight locations use
-  the same ones. **Recommended:** do them with #311.
+- **Done with #311:** the grass tufts, flowers, dead trees and boulders. The cobbles stay drawn: they are flat stones in the ground.
 - **The mountain town's trees are pines now**, not round leafy ones.
 - **Four things are richer than the drawn ones**, which were next to nothing: the grindstone, the mountain town's gate, Bastion's wall and the hedges.
 - **Open: a town takes a little longer to build on a slow device**, about 0.2 s more on a CPU slowed four times (`PERF-LEDGER.md`).
   **Recommended:** accept it, and watch the towns in the next Poki playtest.
+
+### The round of 2026-12-26 (animals, outlines, #311 to #313, the font)
+
+Chosen by default, say if you want any of it otherwise:
+
+- **After the teachers are sold, the Soul Warden teaches only in Silverbridge.** Doctor Sangrel has the hall in Sunford and also stands by the plains'
+  way in; for such a hero Sangrel no longer hides in the Citadel (#313).
+- **Still drawn in the fight locations:** carts, wagons and the chariot, the herbs, the pressure plates. Everything that stands about is sculpted.
+- **The town's dog is the stray's sculpt in four coats**, not a model of its own.
+- **The dot of ż, ċ and İ is round, not a petal** like the i's: a slanted petal would read as the accent of ź, ć and Í.
+- **Open: the Chinese and Japanese font files grew by about a third** through the round corners (300 to 480 KB each; loaded only in that language).
+  **Recommended:** accept it.

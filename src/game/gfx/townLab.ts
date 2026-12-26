@@ -6,6 +6,7 @@ import { celVC, glowVC, outlineMat, updateCelFrame } from './cel'
 import { readSculpt } from './sculpt/partGeo'
 import { partOf, setTownParts, type TownPart, type TownParts } from './sculpt/townParts'
 import { townItems, type TownItem } from './sculpt/townCatalogue'
+import { wildItems } from './sculpt/wildCatalogue'
 
 /**
  * ─── The town lab (DEV only, roadmap #310) ───────────────────────────────────
@@ -14,6 +15,8 @@ import { townItems, type TownItem } from './sculpt/townCatalogue'
  * was made from, side by side, built by the game's own builders and lit by its own shader. Scriptable as `window.__townLab`.
  */
 const LOW = import.meta.glob('/art-3d/town/low/*.glb', { query: '?url', import: 'default', eager: true }) as Record<string, string>
+const WILD_LOW = import.meta.glob('/art-3d/wilds/low/*.glb', { query: '?url', import: 'default', eager: true }) as Record<string, string>
+const WILD_HIGH = import.meta.glob('/art-3d/wilds/high/*.glb', { query: '?url', import: 'default', eager: true }) as Record<string, string>
 const HIGH = import.meta.glob('/art-3d/town/high/*.glb', { query: '?url', import: 'default', eager: true }) as Record<string, string>
 
 const load = async (files: Record<string, string>): Promise<TownParts> => {
@@ -53,14 +56,16 @@ export const mountTownLab = async (host: HTMLElement): Promise<TownLab> => {
   ground.position.y = -0.02
   scene.add(ground)
   const sets: Record<LabKind, TownParts | null> = { drawn: null, low: await load(LOW), high: await load(HIGH) }
-  const items = townItems()
+  // The fight locations' things (#311) have parts of their own (some by the same name).
+  const wild: Record<LabKind, TownParts | null> = { drawn: null, low: await load(WILD_LOW), high: await load(WILD_HIGH) }
+  const items = [...wildItems(), ...townItems()]
   let root = new Group()
   scene.add(root)
   let geos: BufferGeometry[] = []
   let deg = 40, spin = 0, span = 6
 
   const kitOf = (it: TownItem, kind: LabKind): Kit => {
-    setTownParts(sets[kind])
+    setTownParts((it.group === 'Scenery' || it.group === 'Set pieces' || it.group === 'Places' ? wild : sets)[kind])
     const k = newKit()
     try { it.build(k) } finally { setTownParts(null) }
     return k

@@ -94,6 +94,24 @@ node scripts/town-shots.mjs <dev url> <out dir> silverbridge phone 1 --rooms 1  
 - **Parts laid in a row** need their ends pulled in a little and their tops at different heights, or they z-fight on level ground.
 - **The tests:** `townSculpts` (budget, size, whole town at most 1.2 times the drawn cost), `zfightTown` and `zfightTownSculpted`, `pokeThrough`.
 
+## The fight locations (#311)
+
+The same method, 163 parts more: scenery (trees, rocks, crystals, mushrooms, ruins), set pieces (camps, gates, the siege, the assault, the
+Undercroft, the wagon chase) and the arena's crowd. Sources: `wilds.py`, `pieces.py`, `props.py` in `tools/sculpt/blender/town/`.
+
+```bash
+"$B" --background --factory-startup --python tools/sculpt/town.py -- --wilds boulder caveArch
+SCULPT_PACK_WRITE=1 npx vitest run tests/ui/wildSculpts.test.ts                      # writes public/models/wilds.bin; then once more without it
+node scripts/wild-shots.mjs <dev url> <out dir> plains,arena,undercroft --heavy 3    # the places in the game, at their heaviest spots
+```
+
+- **In the lab:** `/town-lab`, group "Places". Entries: `wildCatalogue.ts`.
+- **Scenery is instanced, set pieces are merged.** What stands still goes into one mesh a material and a tile of 12 m, so the camera's view cuts it.
+  What breaks (a tower, a gate, the breach) is drawn as one piece until it does, then loosened (`whole`, `loosen` in `assaultProps.ts`).
+- **Never `frustumCulled = false` on something long.** Split it by tile instead; that alone took the Undercroft from 150,000 to about 50,000 triangles.
+- **Two faces in a plane** is the usual fault of masonry: courses at slightly different depths, copings only where none lies within half a metre.
+- **The tests:** `wildSculpts`, `zfightWildsSculpted` (every part, and every zone as built, plain and invaded), `pokeThrough`.
+
 ### The town's animals
 
 Cat, squirrel and hen are sculpted (`tools/sculpt/blender/pets.py`); the dog is the stray's sculpt in other coats. Their movements are in

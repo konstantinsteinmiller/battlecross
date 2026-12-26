@@ -1089,6 +1089,21 @@ count was higher still; it now shows what one frame draws. Triangles a frame, de
 
 Scenery is thinned out where nobody can walk, faces that are buried in the ground or in a neighbour are left out. Kept.
 
+## 2026-12-26: the sculpted fight locations (#311)
+
+Triangles and draw calls a frame at a place's heaviest spots, desktop 1280×720, real GPU, dev build:
+
+| Place | Before | After |
+|---|---|---|
+| Arena | about 750,000 triangles | 46,000 to 54,000 |
+| Undercroft | about 150,000 triangles, 200 to 310 calls | 46,000 to 57,000, 90 to 141 calls |
+| Assault on the gate | 243 to 369 calls | 65 to 92 calls, 37,000 to 66,000 triangles |
+| Outskirts | 122,000 and 81,000 triangles (drawn) | 103,000 to 106,000 and 71,000 |
+
+The other zones draw 32,000 to 72,000 triangles; they have no figure from before at the same spots. What helped was not the new shapes but seeing to it that
+only what the camera sees is drawn: seats of the arena one by one, long meshes cut into 12 m tiles, standing towers and gates merged until they break.
+The file is 0.35 MB. Not measured: frame times, and a real phone.
+
 ## 2026-12-26: loading hiccups (#312)
 
 A brand-new save, the game plays the first level by itself; every frame over 34 ms is written down. Desktop 1280×720, headless Chrome, unminified

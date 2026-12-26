@@ -21,7 +21,7 @@ import { onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import { mountTownLab, type LabKind, type TownLab } from '@/game/gfx/townLab'
 import type { TownItem } from '@/game/gfx/sculpt/townCatalogue'
 
-const GROUPS = ['Street', 'Houses', 'Rooms'] as const
+const GROUPS = ['Scenery', 'Set pieces', 'Places', 'Street', 'Houses', 'Rooms'] as const
 const stage = ref<HTMLElement | null>(null)
 let lab: TownLab | null = null
 let turned = 0

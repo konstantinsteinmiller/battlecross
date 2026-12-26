@@ -7,8 +7,9 @@ import { BALLISTA_KIND, GATE_KIND } from '../sim/siege'
 import type { SimEvent } from '../sim/types'
 import type { Sim } from '../sim/world'
 import { celVC, celVCInst, glowVC, glowVCInst, outlineMat } from './cel'
+import { sculptProp } from './sculpt/propDraw'
 import { groundAt } from './ground'
-import { merge, paint, rbox, rcone, rcyl, sph, torus, xform } from './kit'
+import { lineOf, merge, paint, rbox, rcone, rcyl, sph, torus, xform } from './kit'
 import type { Vfx } from './vfx'
 
 /**
@@ -137,7 +138,10 @@ const fireGlow = (): SiegePieceGeo => ({
 
 /** Every siege piece, as the poke-through and coplanar audits read them. */
 export const siegePieceParts = (): Record<'gate' | 'bell' | 'platform' | 'stand' | 'ballista' | 'ram' | 'fire', SiegePieceGeo> =>
-  ({ gate: gate(), bell: bell(), platform: platform(), stand: stand(), ballista: ballista(), ram: ram(), fire: fireGlow() })
+  ({
+    gate: sculptProp(['siegeGate']) ?? gate(), bell: sculptProp(['siegeBell']) ?? bell(), platform: sculptProp(['siegePlatform']) ?? platform(), stand: sculptProp(['cauldron']) ?? stand(),
+    ballista: sculptProp(['ballista']) ?? ballista(), ram: sculptProp(['siegeRam']) ?? ram(), fire: fireGlow()
+  })
 
 /** The fixed pieces, each placed where the siege's field has it (metres, turned to face the yard). */
 export const siegeStatics = (): Array<{ piece: 'gate' | 'bell' | 'platform' | 'stand'; x: number; z: number; a: number }> => {
@@ -192,7 +196,7 @@ export class SiegeProps {
     const st = siegeStaticGeo()
     this.geos.push(st.lit, st.glow)
     const body = new Mesh(st.lit, celVC())
-    const line = new Mesh(st.lit, outlineMat())
+    const line = new Mesh(lineOf(st.lit), outlineMat())
     line.renderOrder = -1
     const shine = new Mesh(st.glow, glowVC())
     this.meshes.push(body, line, shine)
@@ -201,7 +205,7 @@ export class SiegeProps {
       const g = merge(parts[k].lit)
       this.geos.push(g)
       const mesh = new InstancedMesh(g, celVCInst(), n)
-      const ol = new InstancedMesh(g, outlineMat(undefined, undefined, true), n)
+      const ol = new InstancedMesh(lineOf(g), outlineMat(undefined, undefined, true), n)
       ol.renderOrder = -1
       mesh.count = ol.count = 0
       this.meshes.push(mesh, ol)

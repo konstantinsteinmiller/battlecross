@@ -76,6 +76,12 @@ let parts: TownParts | null = null
 /** The sculpted things the builders draw with from now on (null: the drawn ones). */
 export const setTownParts = (p: TownParts | null): void => { parts = p }
 export const townParts = (): TownParts | null => parts
+/** Run something that builds in one go with these parts in use (never across an `await`: another builder would get them). */
+export const withParts = <T>(p: TownParts | null, fn: () => T): T => {
+  const was = parts
+  parts = p
+  try { return fn() } finally { parts = was }
+}
 /** Is this part there to be stamped? */
 export const hasPart = (id: string): boolean => parts?.has(id) ?? false
 

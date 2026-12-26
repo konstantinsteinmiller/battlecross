@@ -585,7 +585,11 @@ Build order and the decisions taken are in `game-implementation-plan.md`
   models for all assets in towns, the low-poly version will then    
   replace the procedural assets in the town)
   Done: 2026-12-26. 229 parts (street props, house parts, furniture, the trees, bushes and hay round the town), each sculpted high poly (at most 20,000 triangles) and thinned to about the drawn count; all five towns and the fallen Oakhaven are built from them, whole and ruined, inside and out. A town costs 0.97 to 1.13 times the drawn triangles, and one file of 0.2 MB. If the file does not come, the town is the drawn one. Side by side: `/town-lab` on a dev server. How to add a part: `sculpt-3d-models.md`; what was chosen by default: `outstanding-decisions.md`.
-- [ ] #311
+- [x] #311 like #310, but do it for all fight locations too. try to lower performance impact further with instanced textures and models, if it helps increasing the fps.
+  Done: 2026-12-26. 163 more parts, each sculpted high poly (at most 20,000 triangles) and thinned for the game: trees, rocks, ruins, crystals, mushrooms,
+  camps, gates, the siege, the assault on the gate, the Undercroft, the chase and the arena's crowd. Performance: scenery is instanced and merged by tile, and only
+  what the camera sees is drawn. The arena went from about 750,000 to 50,000 triangles, the Undercroft from 150,000 to 50,000, the assault from about 300 to
+  80 draw calls (`PERF-LEDGER.md`). Carts, herbs and pressure plates stay drawn. Side by side: `/town-lab`, group "Places".
 - [x] #312 there are several "load"-hickups, cant we preload  
   the assets lazily a few screen before during gameplay for the whole       
   level, prioritizing assets that are closest and needs earliest(this      

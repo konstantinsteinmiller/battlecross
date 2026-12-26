@@ -94,7 +94,6 @@ export class HollowsTricks {
   private mesh(geo: BufferGeometry, glow = false): Mesh {
     this.geos.push(geo)
     const m = new Mesh(geo, glow ? glowVC() : celVC())
-    m.frustumCulled = false
     return m
   }
 
@@ -108,7 +107,6 @@ export class HollowsTricks {
       const body = new Mesh(pg, celVC())
       const line = new Mesh(pg, outlineMat())
       line.renderOrder = -1
-      body.frustumCulled = line.frustumCulled = false
       const brew = this.mesh(brewGeo(), true)
       g.add(body, line, brew)
       g.position.set(p.x, groundAt(p.x, p.z), p.z)
@@ -125,7 +123,6 @@ export class HollowsTricks {
       const body = new Mesh(lg, celVC())
       const line = new Mesh(lg, outlineMat())
       line.renderOrder = -1
-      body.frustumCulled = line.frustumCulled = false
       g.add(body, line)
       g.position.set(ln.lx, groundAt(ln.lx, ln.lz), ln.lz)
       this.root.add(g)
@@ -134,7 +131,6 @@ export class HollowsTricks {
       for (let k = 0; k < LANE_OFFSETS.length; k++) {
         const m = new Mesh(bg, celVC())
         m.visible = false
-        m.frustumCulled = false
         this.root.add(m)
         row.push(m)
       }
@@ -147,7 +143,6 @@ export class HollowsTricks {
       const body = new Mesh(sg, celVC())
       const line = new Mesh(sg, outlineMat())
       line.renderOrder = -1
-      body.frustumCulled = line.frustumCulled = false
       g.add(body, line)
       g.position.set(gl.x, groundAt(gl.x, gl.z), gl.z)
       this.root.add(g)
@@ -157,7 +152,6 @@ export class HollowsTricks {
       const pb = new Mesh(lg, celVC())
       const pl = new Mesh(lg, outlineMat())
       pl.renderOrder = -1
-      pb.frustumCulled = pl.frustumCulled = false
       pg.add(pb, pl)
       pg.position.set(gl.px, groundAt(gl.px, gl.pz), gl.pz)
       this.root.add(pg)
@@ -193,7 +187,6 @@ export class HollowsTricks {
       mats.push(mat)
       this.mats.push(mat)
       const m = new Mesh(geo, mat)
-      m.frustumCulled = false
       m.renderOrder = order
       g.add(m)
       return m
@@ -235,7 +228,6 @@ export class HollowsTricks {
     const body = new Mesh(sg, celVC())
     const line = new Mesh(sg, outlineMat())
     line.renderOrder = -1
-    body.frustumCulled = line.frustumCulled = false
     shards.add(body, line)
     g.add(shards)
     this.root.add(g)

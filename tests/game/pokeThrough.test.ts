@@ -141,6 +141,12 @@ const MODULES: Record<string, string> = {
   'gfx/sculpt/townLive.ts': 'loads the towns\' sculpted parts (#310): no geometry of its own, townSculpts.test.ts',
   'gfx/townLab.ts': 'the town lab (DEV): shows what the towns build, no geometry of its own',
   'gfx/sculpt/townCatalogue.ts': 'the town lab\'s list (DEV): what the towns build, each on its own',
+  'gfx/pylonProp.ts': 'the demon pylons of a taken place: the set piece `demonPylon`, audited with the set pieces',
+  'gfx/sculpt/partRef.ts': 'names the scenery\'s shapes (#311): no geometry of its own',
+  'gfx/sculpt/wildDraw.ts': 'puts scenery and set pieces together from sculpted parts (#311): zfightWildsSculpted.test.ts, wildSculpts.test.ts',
+  'gfx/sculpt/propDraw.ts': 'puts gates, cages, bridges and siege engines together from sculpted parts (#311): zfightWildsSculpted.test.ts',
+  'gfx/sculpt/wilds.ts': 'loads the fight locations\' sculpted parts (#311): no geometry of its own',
+  'gfx/sculpt/wildCatalogue.ts': 'the lab\'s list (DEV): what the fight locations build, each on its own',
   'gfx/rigs/petPose.ts': 'animated rigs',
   'gfx/rigs/pets.ts': 'animated rigs',
   'gfx/rigs/wounds.ts': 'a spear and a knife stuck into an animated rig (#255): meant to go into the body'

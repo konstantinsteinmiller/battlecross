@@ -15,8 +15,10 @@ import { setPiece } from './setPieces'
 import type { SimEvent } from '../sim/types'
 import type { Sim } from '../sim/world'
 import { celVC, glowVC, outlineMat } from './cel'
+import { sculptProp } from './sculpt/propDraw'
 import { groundAt } from './ground'
-import { board, ell, gradY, lathe, merge, paint, rbox, rcyl, sph, stripUv, torus, xform } from './kit'
+import { markStill, splitByTile } from './cull'
+import { board, ell, gradY, lathe, lineOf, merge, paint, rbox, rcyl, sph, stripUv, torus, xform } from './kit'
 import { SHAPE } from './particles'
 import { beamTexture, glowTexture } from './textures'
 import { bayBoardsGeo, chalkGeo, chalkSpot, gameGeo, gameGlowGeo, purseCoinGeo, purseGeo, purseSpots, smithGeo } from './undercroftStory'
@@ -47,7 +49,7 @@ const RAIL_FOOT = 0.26
 const RAIL_HEAD = 0.15
 const SLEEPER_PITCH = 0.62
 
-const barrelGeo = (): BufferGeometry => merge([
+const barrelGeo = (): BufferGeometry => merge(sculptProp(['caveBarrel'])?.lit ?? [
   P(rcyl(0.46, 0.95, 0.12, 12, 2), OAK, [0, 0.48, 0]),
   P(rcyl(0.49, 0.1, 0.03, 12, 1), IRON, [0, 0.22, 0]),
   P(rcyl(0.49, 0.1, 0.03, 12, 1), IRON, [0, 0.76, 0]),
@@ -195,6 +197,8 @@ const lootBaysGeo = (many: boolean): BufferGeometry => {
 
 /** A wall brazier: a stone plinth, three wrought legs, an iron bowl full of coals. It stands in its cell, 0.35 m across the middle. */
 const brazierGeo = (): BufferGeometry => {
+  const sculpt = sculptProp(['caveBrazier'])
+  if (sculpt) return merge(sculpt.lit)
   const parts: BufferGeometry[] = [
     P(rbox(0.74, 0.28, 0.74, 0.2, 6, 4), STONE, [0, 0.14, 0]),
     P(rbox(0.56, 0.14, 0.56, 0.25, 5, 3), '#7a7064', [0, 0.35, 0]),
@@ -323,15 +327,28 @@ export class UndercroftProps {
     this.breaks = new GroundBreaks(vfx, sim.seed)
   }
 
+  /** Something merged over a long stretch that never moves, in tiles, each culled on its own. */
+  private still(geo: BufferGeometry, outline = true): void {
+    const add = (g: BufferGeometry, line: boolean): void => {
+      for (const t of splitByTile(g, 12)) {
+        this.geos.push(t)
+        const m = markStill(new Mesh(t, line ? outlineMat() : celVC()))
+        if (line) m.renderOrder = -1
+        this.root.add(m)
+      }
+    }
+    this.geos.push(geo)
+    add(geo, false)
+    if (outline) add(lineOf(geo), true)
+  }
+
   private mesh(geo: BufferGeometry, mat = celVC(), outline = true): Group {
     const g = new Group()
     const m = new Mesh(geo, mat)
-    m.frustumCulled = false
     g.add(m)
     if (outline) {
-      const l = new Mesh(geo, outlineMat())
+      const l = new Mesh(lineOf(geo), outlineMat())
       l.renderOrder = -1
-      l.frustumCulled = false
       g.add(l)
     }
     return g
@@ -416,10 +433,7 @@ export class UndercroftProps {
     const u = this.sim.under
     if (!u) return
     const rails = this.buildRails()
-    this.geos.push(rails)
-    const rm = new Mesh(rails, celVC())
-    rm.frustumCulled = false
-    this.root.add(rm)
+    this.still(rails, false)
     // The pits in the gaps: dark decals laid on the ground, one lane wide.
     for (const o of u.cart.obstacles) {
       if (o.kind !== 'gap') continue
@@ -429,7 +443,6 @@ export class UndercroftProps {
       this.geos.push(geo)
       const m = new Mesh(geo, mat)
       m.position.set(o.x, groundAt(o.x, o.z) + 0.05, o.z)
-      m.frustumCulled = false
       this.root.add(m)
       this.pits.push(mat)
     }
@@ -445,13 +458,10 @@ export class UndercroftProps {
     })
     // The thieves' hoard round the stash chests.
     const hg = hoardGeo(UNDER_LAYOUT.chests, UNDER_LAYOUT.plate, !this.low)
-    this.geos.push(hg)
-    const hoard = this.mesh(hg, celVC(), false)
-    this.root.add(hoard)
+    this.still(hg, false)
     // The robbed caravans' loot in its bays beside the rails (#254).
     const lb = lootBaysGeo(!this.low)
-    this.geos.push(lb)
-    this.root.add(this.mesh(lb))
+    this.still(lb)
     // Each bay's purse, with a coin turning over it while it is there to be taken.
     const bagG = purseGeo()
     const pc = purseCoinGeo()
@@ -468,15 +478,13 @@ export class UndercroftProps {
     })
     // The smith's mark (#254): branded crates in the stash, the winch at the way out.
     const sg = smithGeo()
-    this.geos.push(sg)
-    this.root.add(this.mesh(sg))
+    this.still(sg)
     // The game nobody finished (#254): the card table, the bored hole, the boot-prints; the lantern still burns.
     const gg = gameGeo()
     const gl = gameGlowGeo()
-    this.geos.push(gg, gl)
-    this.root.add(this.mesh(gg))
+    this.geos.push(gl)
+    this.still(gg)
     const lamp = new Mesh(gl, glowVC())
-    lamp.frustumCulled = false
     this.root.add(lamp)
     // The chalk pictures (#254): drawn on the floor by each brazier, unseen until it burns, then fading up in its light. Decals: no
     // depth written, pulled toward the camera, never fighting the floor.
@@ -488,7 +496,6 @@ export class UndercroftProps {
       const m = new Mesh(geo, mat)
       const s = chalkSpot(q)
       m.position.set(s.x, groundAt(s.x, s.z) + 0.02, s.z)
-      m.frustumCulled = false
       m.renderOrder = 1
       this.root.add(m)
       this.chalk.push({ mat, k: u.braziers[q]?.lit ? 1 : 0 })
@@ -513,13 +520,11 @@ export class UndercroftProps {
       fg.scale.setScalar(1.3)
       const tongues = tg.map((geo, q) => {
         const m = new Mesh(geo, glowVC())
-        m.frustumCulled = false
         m.position.set(Math.cos(q * 2.1) * 0.13, 0, Math.sin(q * 2.1) * 0.13)
         fg.add(m)
         return m
       })
       const core = new Mesh(cg, glowVC())
-      core.frustumCulled = false
       fg.add(core)
       this.root.add(fg)
       const mat = new MeshBasicMaterial({ map: poolTex, color: '#ff8a2a', transparent: true, opacity: 0.55, depthWrite: false, blending: AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })
@@ -527,7 +532,6 @@ export class UndercroftProps {
       const pool = new Mesh(pg, mat)
       pool.position.set(b.x, groundAt(b.x, b.z) + 0.06, b.z)
       pool.scale.setScalar(7)
-      pool.frustumCulled = false
       pool.visible = false
       this.root.add(pool)
       this.flames.push({ g: fg, tongues, core, pool, k: 0 })
@@ -543,7 +547,6 @@ export class UndercroftProps {
       for (const sx of [-0.72, 0.72]) {
         for (const sz of [-0.62, 0.62]) {
           const w = new Mesh(wg, celVC())
-          w.frustumCulled = false
           w.position.set(sx, 0.26, sz)
           car.add(w)
           ws.push(w)
@@ -554,7 +557,6 @@ export class UndercroftProps {
       this.root.add(car)
       if (j < CARS_BEHIND) {
         const l = new Mesh(lg, celVC())
-        l.frustumCulled = false
         this.links.push(l)
         this.root.add(l)
       }
@@ -720,7 +722,6 @@ export class UndercroftProps {
     pm.position.set(S.x, gy + 0.07, S.z)
     pm.scale.setScalar(S.r * 1.5)
     pm.renderOrder = 2
-    pm.frustumCulled = false
     const shaft = light(beamTexture(), SUN_SHAFT_GLOW)
     const sg = new PlaneGeometry(1, 1)
     const sm = new Mesh(sg, shaft)
@@ -728,7 +729,6 @@ export class UndercroftProps {
     sm.position.set(S.x, gy + SUN_SHAFT_H / 2, S.z - 0.4)
     sm.scale.set(S.r * 1.7, SUN_SHAFT_H, 1)
     sm.renderOrder = 5
-    sm.frustumCulled = false
     this.geos.push(pg, sg)
     this.mats.push(pool, shaft)
     this.root.add(pm, sm)

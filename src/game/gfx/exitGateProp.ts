@@ -3,9 +3,11 @@ import { CELL } from '../sim/grid'
 import { EXIT_GATE_W, exitGateHasLane, type ExitGatePlan, type ExitGateStyle } from '../sim/exitGate'
 import type { Sim } from '../sim/world'
 import { celVC, glowVC, outlineMat } from './cel'
+import { sculptProp } from './sculpt/propDraw'
+import type { Stamp } from './sculpt/townParts'
 import { ease } from './descentProps'
 import { groundAt } from './ground'
-import { gradY, merge, paint, rbox, rcone, rcyl, rock, sph, tone, torus, xform } from './kit'
+import { gradY, lineOf, merge, paint, rbox, rcone, rcyl, rock, sph, tone, torus, xform } from './kit'
 import type { Theme } from './terrain'
 import type { Vfx } from './vfx'
 
@@ -83,6 +85,10 @@ export const exitGateEndGeo = (style: ExitGateStyle = 'trees'): { posts: BufferG
   const iron = style === 'arch'
   const wood = iron ? '#55505e' : style === 'timber' ? '#7a5634' : '#8a6238'
   const dark = iron ? '#3a3440' : '#5c3f26'
+  const hinges = sculptProp(...([-1, 1] as const).map((s): [string, Stamp] => ['gateHinge', { x: s * (LEAF_HINGE + 0.12), a: dark }]))
+  if (hinges) {
+    return { posts: hinges.lit, leaf: side => sculptProp([iron ? 'gateBars' : 'gateLeaf', { s: [-side, 1, 1], a: wood, b: dark }])!.lit }
+  }
   const posts: BufferGeometry[] = []
   for (const s of [-1, 1] as const) {
     posts.push(P(rcyl(0.11, 1.6, 0.03, 8, 1), dark, [s * (LEAF_HINGE + 0.12), 0.8 - SINK, 0]))
@@ -114,6 +120,8 @@ export const exitGateEndGeo = (style: ExitGateStyle = 'trees'): { posts: BufferG
 export const exitGateMouthGeo = (theme: Pick<Theme, 'rim'>, seed: number): GateGeo => {
   const stone = tone(theme.rim, 1.35)
   const stone2 = tone(theme.rim, 1.05)
+  const sculpt = sculptProp(['caveHole', { a: stone, b: stone2, c: tone(theme.rim, 0.3) }])
+  if (sculpt) return sculpt
   const lit: BufferGeometry[] = []
   // (The first part, the dark: a little of the day falls in at its foot, none higher up.)
   lit.push(xform(gradY(rbox(MOUTH_W + 0.5, MOUTH_H, 1.1, 0.06, 6, 4), tone(theme.rim, 0.5), tone(theme.rim, 0.1)), [0, MOUTH_H / 2 - SINK, -MOUTH_BACK - 0.55]))
@@ -175,10 +183,21 @@ const stones = (stone: string, stone2: string, seed: number): GateGeo => {
   return { lit, glow: [] }
 }
 
+/** The same out of its sculpts: each side the right one's, the left mirrored. */
+const sculptedGate = (style: ExitGateStyle, theme: Pick<Theme, 'ground'>, a: string, b: string): GateGeo | null => {
+  const sides = (id: string, x: number, o: Stamp): Array<[string, Stamp]> => ([-1, 1] as const).map(s => [id, { x: s * x, z: POST_Z, s: [s, 1, 1], ...o }])
+  if (style === 'trees') return sculptProp(...sides('gateTree', POST_X, { a: tone(theme.ground[0], 0.86), b: tone(theme.ground[0], 1.12) }))
+  if (style === 'timber') return sculptProp(...sides('gateBank', POST_X, { a, b }), ['gateFrame', { z: POST_Z + 0.35 }], ['gateLamp', { y: 2.28, z: POST_Z + 0.6 }])
+  if (style === 'arch') return sculptProp(...sides('gatePier', POST_X - 0.2, { a, b }), ['gateRing', { y: 3.1, z: POST_Z, a, b }])
+  return sculptProp(...sides('gateMonolith', POST_X, { a, b }))
+}
+
 /** The gate's geometry about its mouth's middle (the way runs toward −Z), standing on y = 0. */
 export const exitGateGeo = (style: ExitGateStyle, theme: Pick<Theme, 'ground' | 'rim'>, seed: number): GateGeo => {
   const stone = tone(theme.rim, 1.35)
   const stone2 = tone(theme.rim, 1.05)
+  const sculpt = sculptedGate(style, theme, stone, stone2)
+  if (sculpt) return sculpt
   if (style === 'trees') return trees(tone(theme.ground[0], 0.86), tone(theme.ground[0], 1.12))
   if (style === 'timber') return timber(stone, stone2, seed)
   if (style === 'arch') return arch(stone, stone2)
@@ -202,7 +221,7 @@ export class ExitGateProp {
     const g = exitGateGeo(plan.style, this.theme, seed)
     const lit = merge(g.lit)
     this.geos.push(lit)
-    const line = new Mesh(lit, outlineMat())
+    const line = new Mesh(lineOf(lit), outlineMat())
     line.renderOrder = -1
     this.root.add(new Mesh(lit, celVC()), line)
     if (g.glow.length) {
@@ -226,7 +245,7 @@ export class ExitGateProp {
     const add = (into: Group, parts: BufferGeometry[]): void => {
       const geo = merge(parts)
       this.geos.push(geo)
-      const line = new Mesh(geo, outlineMat())
+      const line = new Mesh(lineOf(geo), outlineMat())
       line.renderOrder = -1
       into.add(new Mesh(geo, celVC()), line)
     }

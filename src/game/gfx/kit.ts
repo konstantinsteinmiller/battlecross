@@ -438,6 +438,48 @@ export const merge = (geos: BufferGeometry[], groups = false): BufferGeometry =>
   const out = mergeGeometries(geos, groups)
   if (!out) throw new Error('[kit] mergeGeometries failed — attribute mismatch')
   if (partTrace.on) out.userData.parts = tracedParts(geos)
+  if (geos.some(g => g.userData.ink || g.userData.inkRuns)) out.userData.inkRuns = runsOf(geos)
+  return out
+}
+
+/** How a part is inked (`userData.ink`; roadmap #311): not set, round its own faces, as a drawn part is; 'weld', round its form with the
+ *  hard edges closed (a sculpt's faces are flat, its line must not split at them); 'none', not at all (small things laid on a form). */
+interface InkRun { n: number; ink?: 'weld' | 'none' }
+const runsOf = (geos: BufferGeometry[]): InkRun[] => geos.flatMap(g => (g.userData.inkRuns as InkRun[] | undefined) ?? [{ n: g.getAttribute('position').count, ink: g.userData.ink }])
+
+/** What the ink line round a merged thing is drawn with: the thing itself, or, with sculpts in it, a form of its own (it goes when the thing
+ *  is disposed of; empty when nothing in it is inked). Ask once the thing has its final size and place. */
+export const lineOf = (geo: BufferGeometry): BufferGeometry => {
+  const runs = runsOf([geo])
+  if (runs.every(r => !r.ink)) return geo
+  const P = geo.getAttribute('position'), N = geo.getAttribute('normal'), index = geo.getIndex()
+  const nor = new Float32Array(P.count * 3), mode = new Uint8Array(P.count)
+  let v = 0
+  for (const r of runs) {
+    const sum = new Map<string, [number, number, number]>(), keys: string[] = []
+    const v0 = v, weld = r.ink === 'weld'
+    for (; v < v0 + r.n; v++) {
+      if (r.ink !== 'none') mode[v] = 1
+      const n: [number, number, number] = [N.getX(v), N.getY(v), N.getZ(v)]
+      if (!weld) { nor.set(n, v * 3); continue }
+      const key = `${Math.round(P.getX(v) * 200)},${Math.round(P.getY(v) * 200)},${Math.round(P.getZ(v) * 200)}`
+      keys.push(key)
+      const s = sum.get(key)
+      if (s) { s[0] += n[0]; s[1] += n[1]; s[2] += n[2] } else sum.set(key, n)
+    }
+    if (!weld) continue
+    for (const s of sum.values()) { const l = Math.hypot(...s) || 1; s[0] /= l; s[1] /= l; s[2] /= l }
+    keys.forEach((k, i) => nor.set(sum.get(k)!, (v0 + i) * 3))
+  }
+  const idx: number[] = []
+  const count = index ? index.count : P.count
+  for (let t = 0; t < count; t++) { const i = index ? index.getX(t) : t; if (mode[i]) idx.push(i) }
+  const out = new BufferGeometry()
+  // (Nothing to ink: no corners either, or its bounds would be asked of the whole.)
+  out.setAttribute('position', idx.length ? P : new Float32BufferAttribute([], 3))
+  out.setAttribute('normal', new Float32BufferAttribute(idx.length ? nor : [], 3))
+  out.setIndex(idx)
+  geo.addEventListener('dispose', () => out.dispose())
   return out
 }
 

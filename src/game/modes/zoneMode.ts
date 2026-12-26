@@ -122,7 +122,7 @@ import { lastOfPack } from '../gfx/finisher'
 import { CHEST_BADGE_Y, LevelProps } from '../gfx/levelProps'
 import { betterFind } from '../data/loot'
 import type { TownView } from '../gfx/townView'
-import type { TownParts } from '../gfx/sculpt/townParts'
+import { withParts, type TownParts } from '../gfx/sculpt/townParts'
 import { TownPicture, pictureSize, townFrame } from '../gfx/townPicture'
 import { townShot } from '../state/townMap'
 import { loadTownView } from '../gfx/townLoader'
@@ -924,12 +924,12 @@ export class ZoneMode implements GameMode {
     // The sculpted cast (#300; `VITE_APP_HD_MODELS`): its file is fetched while the ground is built.
     const sculpted = hdModels()
       ? import('../gfx/sculpt/live').then(async (l) => { const c = await l.loadCast(); return c && l.makeDresser(c) }).catch(() => null) : null
-    // A town's sculpted houses and props (#310), the same way.
-    const townSculpts = setup.kind === 'town' && hdModels()
-      ? import('../gfx/sculpt/townLive').then(l => l.loadTownParts()).catch(() => null) : null
-    // (Asked twice, for the trees round the town and for the town itself: one answer, so it is never half sculpted.)
-    let townAnswer: Promise<TownParts | null> | null = null
-    const townParts = (): Promise<TownParts | null> => townAnswer ??= Promise.race([townSculpts ?? Promise.resolve(null), new Promise<null>((r) => { setTimeout(() => r(null), CAST_WAIT_MS) })])
+    // The sculpted things of the place, the same way: a town's houses and props (#310), a fight location's scenery and set pieces (#311).
+    const placeSculpts = !hdModels() ? null : (setup.kind === 'town'
+      ? import('../gfx/sculpt/townLive').then(l => l.loadTownParts()) : import('../gfx/sculpt/wilds').then(l => l.loadWildParts())).catch(() => null)
+    // (Asked twice, for the scenery and for what stands in it: one answer, so a place is never half sculpted.)
+    let placeAnswer: Promise<TownParts | null> | null = null
+    const placeParts = (): Promise<TownParts | null> => placeAnswer ??= Promise.race([placeSculpts ?? Promise.resolve(null), new Promise<null>((r) => { setTimeout(() => r(null), CAST_WAIT_MS) })])
     if (setup.arenaMod) sim.arenaMod = setup.arenaMod
     // Enemy blows take their minimum share of the hero's health (#233).
     sim.damageFloors = true
@@ -1089,8 +1089,13 @@ export class ZoneMode implements GameMode {
     m.field = { w: plan.w, h: plan.h, height: plan.height }
     setGround(m.field)
     performance.mark('zone:ground-start')
-    m.terrain = await buildTerrain(plan, setup.theme, m.scene, slice, townSculpts
-      ? async () => { const p = await townParts(); return p && (await import('../gfx/sculpt/townLive')).townScenery(p) } : undefined)
+    m.terrain = await buildTerrain(plan, setup.theme, m.scene, slice, placeSculpts
+      ? async () => {
+        const p = await placeParts()
+        return p && (setup.kind === 'town' ? (await import('../gfx/sculpt/townLive')).townScenery(p) : (await import('../gfx/sculpt/wilds')).wildScenery(p))
+      } : undefined)
+    /** What a fight location's props are built of (a town has its own builder). */
+    const wild = setup.kind === 'town' ? null : await placeParts()
     performance.mark('zone:terrain-built')
     // Invaded (afterplay §3), or the siege's field: the mood darkens toward dried blood, embers drift.
     if ((setup.kind === 'zone' && setup.invaded) || setup.siege) {
@@ -1158,7 +1163,7 @@ export class ZoneMode implements GameMode {
     // A town on a river (#103) has its water drawn the same way.
     if (setup.kind === 'zone' || (setup.kind === 'town' && plan.liquid)) {
       m.props = new LevelProps(sim, m.vfx, m.terrain.theme, n => m.cam.addTrauma(n))
-      await m.props.build(plan, m.scene, slice)
+      await m.props.build(plan, m.scene, slice, wild)
       if (resume?.sim) m.props.syncFromSim()
     }
     // The corruption's tint, baked into the vertex colours of the ground, the
@@ -1170,13 +1175,13 @@ export class ZoneMode implements GameMode {
     }
     if (setup.kind === 'town' && plan.town) {
       const { TownView } = await loadTownView()
-      const parts = await townParts()
+      const parts = await placeParts()
       m.town = await TownView.build(plan, sim, m.scene, slice, m.vfx.particles, parts)
     }
     // The Hollows' chain gang (#205), while the King lives.
     if (plan.rebels) {
       m.rebelProps = new RebelProps(sim, m.vfx)
-      m.rebelProps.build(m.scene, plan.rebels)
+      withParts(wild, () => m.rebelProps!.build(m.scene, plan.rebels!))
     }
     if (setup.celebrate) {
       m.celebrateProps = new CelebrateProps(sim, m.vfx, id => m.views.get(id)?.v.rig ?? null)
@@ -1192,7 +1197,7 @@ export class ZoneMode implements GameMode {
     }
     if (setup.undercroft) {
       m.underProps = new UndercroftProps(sim, m.vfx, n => m.cam.addTrauma(n))
-      m.underProps.build(m.scene)
+      withParts(wild, () => m.underProps!.build(m.scene))
     }
     // The Hollows' cart run up to the King's hall.
     if (sim.ride) {
@@ -1201,7 +1206,7 @@ export class ZoneMode implements GameMode {
     }
     if (setup.assault) {
       m.assaultProps = new AssaultProps(sim, m.vfx, n => m.cam.addTrauma(n))
-      m.assaultProps.build(m.scene)
+      withParts(wild, () => m.assaultProps!.build(m.scene))
     }
     // The first level's sky drake (#277): it passes twice, view only.
     if (m.tutorialLevel) m.sky = new SkyDrake(m.scene, m.vfx, (what, x) => {
@@ -1226,11 +1231,11 @@ export class ZoneMode implements GameMode {
     }
     if (setup.siege) {
       m.siegeProps = new SiegeProps(sim, m.vfx)
-      m.siegeProps.build(m.scene)
+      withParts(wild, () => m.siegeProps!.build(m.scene))
     } else if (setup.kind === 'arena') {
-      m.crowd = new ArenaCrowd(plan, m.vfx.particles, m.low)
+      m.crowd = new ArenaCrowd(plan, m.vfx.particles, m.low, wild)
       m.scene.add(m.crowd.root)
-      m.waveProps = new ArenaWaveProps(sim, m.vfx)
+      m.waveProps = new ArenaWaveProps(sim, m.vfx, wild)
       m.waveProps.build(m.scene)
     }
     if (setup.kind === 'arena' && plan.chest) {
@@ -4133,7 +4138,7 @@ export class ZoneMode implements GameMode {
         sfx('arenaTriumph')
         sfx('crowdCheer')
       }
-      this.crowd.update(fxDt, hx, hz, sim.wave.alive > 0)
+      this.crowd.update(fxDt, hx, hz, sim.wave.alive > 0, this.camera)
     }
     emitCrumbs(sim, this.vfx.particles, fxDt, this.low || fxLevel() >= 1)
     if (this.chestOpen > 0 && this.chest) {

@@ -7,7 +7,7 @@ import type { ZonePlan } from '../sim/zoneGen'
 import { sfx } from '../audio/sfx'
 import { celVC, outlineMat } from './cel'
 import { groundAt } from './ground'
-import { ell, merge, paint, rcyl, sph, torus, xform } from './kit'
+import { ell, lineOf, merge, paint, rcyl, sph, torus, xform } from './kit'
 import { piecePalette, setPiece, wagonBase } from './setPieces'
 import { WATER_Y } from './terrain'
 import type { Vfx } from './vfx'
@@ -44,7 +44,7 @@ const purseGeo = (): BufferGeometry => merge([
 const mesh = (g: BufferGeometry): Group => {
   const grp = new Group()
   const m = new Mesh(g, celVC())
-  const ln = new Mesh(g, outlineMat())
+  const ln = new Mesh(lineOf(g), outlineMat())
   ln.renderOrder = -1
   grp.add(m, ln)
   return grp

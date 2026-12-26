@@ -1,4 +1,4 @@
-import { Group, Mesh, Quaternion, Vector3, type BufferGeometry, type Scene } from 'three'
+import { Euler, Group, Matrix4, Mesh, Quaternion, Vector3, type BufferGeometry, type Scene } from 'three'
 import { sfx } from '../audio/sfx'
 import { sceneQuality } from '../engine/quality'
 import { CATAPULT_FLIGHT, CATAPULT_WIND, RAM_BLOW_GAP } from '../data/assault'
@@ -7,8 +7,9 @@ import { CELL } from '../sim/grid'
 import type { SimEvent } from '../sim/types'
 import type { Sim } from '../sim/world'
 import { celVC, glowVC, outlineMat } from './cel'
+import { block, boulder, post, sculptProp } from './sculpt/propDraw'
 import { groundAt } from './ground'
-import { merge, paint, rbox, rcone, rcyl, sph, xform } from './kit'
+import { lineOf, merge, paint, rbox, rcone, rcyl, sph, xform } from './kit'
 import type { Vfx } from './vfx'
 
 /**
@@ -49,7 +50,7 @@ export interface TowerPart { geos: BufferGeometry[]; c: [number, number, number]
  * the roof, the banner). Each part is built about its own centre so it can tumble on its own.
  */
 const towerParts = (): { base: BufferGeometry[]; parts: TowerPart[] } => {
-  const base: BufferGeometry[] = [P(rbox(3.2, 0.34, 3.2, 0.2, 8, 4), ROCK2, [0, 0.17, 0])]
+  const base: BufferGeometry[] = sculptProp(['towerFoot'])?.lit ?? [P(rbox(3.2, 0.34, 3.2, 0.2, 8, 4), ROCK2, [0, 0.17, 0])]
   const parts: TowerPart[] = []
   // A part: geometries built in tower coordinates, then shifted so the origin is the part's centre.
   const add = (geos: BufferGeometry[], c: [number, number, number], long: boolean, rank: number): void => {
@@ -58,23 +59,24 @@ const towerParts = (): { base: BufferGeometry[]; parts: TowerPart[] } => {
   }
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
     // The legs lean in toward the deck.
-    add([P(rcyl(0.14, 4.5, 0.04, 8, 1), OAK2, [sx * 1.28, 2.55, sz * 1.28], [sz * 0.05, 0, -sx * 0.05])], [sx * 1.28, 2.55, sz * 1.28], true, 0.7)
-    add([P(rcyl(0.09, 1.4, 0.02, 6, 1), OAK2, [sx * 1.2, 5.5, sz * 1.2])], [sx * 1.2, 5.5, sz * 1.2], true, 0.35)
+    add(post(0.15, 4.5, OAK2, [sx * 1.28, 2.55, sz * 1.28], [sz * 0.05, 0, -sx * 0.05]) ?? [P(rcyl(0.14, 4.5, 0.04, 8, 1), OAK2, [sx * 1.28, 2.55, sz * 1.28], [sz * 0.05, 0, -sx * 0.05])], [sx * 1.28, 2.55, sz * 1.28], true, 0.7)
+    add(post(0.1, 1.4, OAK2, [sx * 1.2, 5.5, sz * 1.2]) ?? [P(rcyl(0.09, 1.4, 0.02, 6, 1), OAK2, [sx * 1.2, 5.5, sz * 1.2])], [sx * 1.2, 5.5, sz * 1.2], true, 0.35)
   }
   // Cross braces on each face.
   for (const [dz, ry] of [[1.36, 0], [-1.36, 0], [1.36, Math.PI / 2], [-1.36, Math.PI / 2]] as const) {
     for (const sg of [-1, 1]) {
       const at: [number, number, number] = ry ? [dz, 2.5, 0.02 * sg] : [0.02 * sg, 2.5, dz]
-      add([P(rbox(0.1, 3.6, 0.09, 0.3, 4, 4), OAK3, at, [0, ry, sg * 0.62])], at, true, 0.55)
+      add(block(0.13, 3.6, 0.09, OAK3, at, [0, ry, sg * 0.62]) ?? [P(rbox(0.1, 3.6, 0.09, 0.3, 4, 4), OAK3, at, [0, ry, sg * 0.62])], at, true, 0.55)
     }
   }
   // The deck and each of its rails.
-  add([P(rbox(3.2, 0.28, 3.2, 0.2, 8, 4), OAK, [0, 4.64, 0])], [0, 4.64, 0], false, 0.3)
-  for (const sz of [-1, 1]) add([P(rbox(3.0, 0.75, 0.14, 0.25, 8, 4), OAK3, [0, 5.2, sz * 1.5])], [0, 5.2, sz * 1.5], false, 0.2)
-  for (const sx of [-1, 1]) add([P(rbox(0.14, 0.75, 3.0, 0.25, 4, 8), OAK3, [sx * 1.5, 5.2, 0])], [sx * 1.5, 5.2, 0], false, 0.2)
+  add(sculptProp(['towerDeck', { y: 4.64 }])?.lit ?? [P(rbox(3.2, 0.28, 3.2, 0.2, 8, 4), OAK, [0, 4.64, 0])], [0, 4.64, 0], false, 0.3)
+  for (const sz of [-1, 1]) add(sculptProp(['towerRail', { y: 5.2, z: sz * 1.5, ry: sz < 0 ? Math.PI : 0 }])?.lit ?? [P(rbox(3.0, 0.75, 0.14, 0.25, 8, 4), OAK3, [0, 5.2, sz * 1.5])], [0, 5.2, sz * 1.5], false, 0.2)
+  for (const sx of [-1, 1]) add(sculptProp(['towerRail', { x: sx * 1.5, y: 5.2, ry: sx * Math.PI / 2 }])?.lit ?? [P(rbox(0.14, 0.75, 3.0, 0.25, 4, 8), OAK3, [sx * 1.5, 5.2, 0])], [sx * 1.5, 5.2, 0], false, 0.2)
   // The hide roof, and the goblins' green rag on its pole.
-  add([P(rcone(2.5, 0.12, 1.15, 0.05, 4), HIDE, [0, 6.55, 0], [0, Math.PI / 4, 0])], [0, 6.55, 0], false, 0.05)
-  add([P(rcyl(0.04, 2.1, 0.01, 6, 1), OAK2, [1.45, 7.0, 1.45]), P(rbox(0.7, 0.45, 0.03, 0.4, 4, 4), '#4a8a3a', [1.8, 7.7, 1.45])], [1.5, 7.2, 1.45], true, 0)
+  add(sculptProp(['towerRoof', { y: 6.55 }])?.lit ?? [P(rcone(2.5, 0.12, 1.15, 0.05, 4), HIDE, [0, 6.55, 0], [0, Math.PI / 4, 0])], [0, 6.55, 0], false, 0.05)
+  const rag = sculptProp(['towerFlag', { x: 1.47, y: 7.7, z: 1.45 }])
+  add(rag ? [...post(0.045, 2.1, OAK2, [1.45, 7.0, 1.45])!, ...rag.lit] : [P(rcyl(0.04, 2.1, 0.01, 6, 1), OAK2, [1.45, 7.0, 1.45]), P(rbox(0.7, 0.45, 0.03, 0.4, 4, 4), '#4a8a3a', [1.8, 7.7, 1.45])], [1.5, 7.2, 1.45], true, 0)
   return { base, parts }
 }
 
@@ -84,13 +86,15 @@ const tower = (): AssaultPieceGeo => {
   return { lit: [...base, ...parts.flatMap(p => p.geos.map(g => g.translate(p.c[0], p.c[1], p.c[2])))], glow: [] }
 }
 
+const wreckBeam = (p: [number, number, number], r: [number, number, number]): BufferGeometry[] | undefined =>
+  sculptProp(['wreckBeam', { m: new Matrix4().makeRotationFromEuler(new Euler(...r)).setPosition(...p) }])?.lit
 /** The rubble of a fallen tower: broken beams and the footing. */
 const rubble = (): AssaultPieceGeo => {
-  const lit: BufferGeometry[] = [P(rbox(3.2, 0.34, 3.2, 0.2, 8, 4), ROCK2, [0, 0.17, 0])]
+  const lit: BufferGeometry[] = sculptProp(['towerFoot'])?.lit ?? [P(rbox(3.2, 0.34, 3.2, 0.2, 8, 4), ROCK2, [0, 0.17, 0])]
   const beams: Array<[number, number, number, number, number]> = [
     [-0.9, 0.9, 0.6, 0.5, 0.06], [0.8, 0.95, -0.5, -0.4, 0.08], [0.1, 1.1, 1.0, 1.2, -0.06], [-0.5, 1.3, -0.8, 0.2, 0.1], [1.1, 1.0, 0.9, -0.9, 0.05]
   ]
-  for (const [x, y, z, ry, rz] of beams) lit.push(P(rbox(0.22, 1.6, 0.2, 0.3, 4, 4), OAK2, [x, y, z], [Math.PI / 2 - 0.08, ry, rz]))
+  for (const [x, y, z, ry, rz] of beams) lit.push(...(wreckBeam([x, y, z], [Math.PI / 2 - 0.08, ry, rz]) ?? [P(rbox(0.22, 1.6, 0.2, 0.3, 4, 4), OAK2, [x, y, z], [Math.PI / 2 - 0.08, ry, rz])]))
   return { lit, glow: [] }
 }
 
@@ -100,21 +104,20 @@ const palisadeChunk = (seed: number): AssaultPieceGeo => {
   for (let q = 0; q < 6; q++) {
     const x = -1.25 + q * 0.5
     const h = 2.6 + (((seed * 7 + q * 13) % 5) * 0.12)
-    lit.push(P(rcyl(0.2, h, 0.05, 8, 1), q % 2 ? OAK : OAK3, [x, h / 2, 0]))
-    lit.push(P(rcone(0.2, 0.03, 0.5, 0.02, 8), q % 2 ? OAK : OAK3, [x, h + 0.25, 0]))
+    lit.push(...stakeOnly(h, q % 2 ? OAK : OAK3).lit.map(g => g.translate(x, 0, 0)))
   }
-  for (const y of [0.7, 1.9]) lit.push(P(rbox(3.0, 0.16, 0.14, 0.3, 6, 3), OAK2, [0, y, 0.24]))
+  for (const y of [0.7, 1.9]) lit.push(...(block(3.0, 0.16, 0.14, OAK2, [0, y, 0.24]) ?? [P(rbox(3.0, 0.16, 0.14, 0.3, 6, 3), OAK2, [0, y, 0.24])]))
   return { lit, glow: [] }
 }
 
 /** One loose stake, standing on its own. */
 const stakeOnly = (h: number, hex: string): AssaultPieceGeo => ({
-  lit: [P(rcyl(0.2, h, 0.05, 8, 1), hex, [0, h / 2, 0]), P(rcone(0.2, 0.03, 0.5, 0.02, 8), hex, [0, h + 0.25, 0])],
+  lit: post(0.2, h + 0.5, hex, [0, (h + 0.5) / 2, 0], [0, h * 7, 0], 'uStake') ?? [P(rcyl(0.2, h, 0.05, 8, 1), hex, [0, h / 2, 0]), P(rcone(0.2, 0.03, 0.5, 0.02, 8), hex, [0, h + 0.25, 0])],
   glow: []
 })
 
 /** Half a rail, lashed to the stakes behind it. */
-const railHalf = (y: number): AssaultPieceGeo => ({ lit: [P(rbox(1.5, 0.16, 0.14, 0.3, 6, 3), OAK2, [0, y, 0.24])], glow: [] })
+const railHalf = (y: number): AssaultPieceGeo => ({ lit: block(1.5, 0.16, 0.14, OAK2, [0, y, 0.24]) ?? [P(rbox(1.5, 0.16, 0.14, 0.3, 6, 3), OAK2, [0, y, 0.24])], glow: [] })
 
 /** The gate's half-width between its posts (m): the passage is two cells wide each side of the middle. */
 const GATE_HALF = 3.0
@@ -134,11 +137,11 @@ const gateLeafParts = (s: 1 | -1): TowerPart[] => {
   }
   for (let q = 0; q < 5; q++) {
     const x = s * (0.3 + q * 0.58)
-    add([P(rbox(0.56, 3.7, 0.2, 0.25, 4, 6), q % 2 ? OAK : OAK3, [x, 1.95, 0])], [x, 1.95, 0], true, 0.3 + q * 0.1)
+    add(block(0.56, 3.7, 0.2, q % 2 ? OAK : OAK3, [x, 1.95, 0], [0, 0, 0], 'uPlank') ?? [P(rbox(0.56, 3.7, 0.2, 0.25, 4, 6), q % 2 ? OAK : OAK3, [x, 1.95, 0])], [x, 1.95, 0], true, 0.3 + q * 0.1)
   }
   // The iron bands run across the planks' face; the brace crosses them on top.
-  add([P(rbox(2.86, 0.2, 0.06, 0.3, 6, 3), IRON, [s * 1.45, 0.75, 0.12]), P(rbox(2.86, 0.2, 0.06, 0.3, 6, 3), IRON, [s * 1.45, 3.05, 0.12])], [s * 1.45, 1.9, 0.12], false, 0.2)
-  add([P(rbox(3.3, 0.16, 0.05, 0.3, 6, 3), OAK2, [s * 1.45, 1.9, 0.2], [0, 0, s * 0.74])], [s * 1.45, 1.9, 0.2], false, 0.1)
+  add([0.75, 3.05].flatMap(y => block(2.86, 0.2, 0.09, IRON, [s * 1.45, y, 0.12]) ?? [P(rbox(2.86, 0.2, 0.06, 0.3, 6, 3), IRON, [s * 1.45, y, 0.12])]), [s * 1.45, 1.9, 0.12], false, 0.2)
+  add(block(3.3, 0.18, 0.08, OAK2, [s * 1.45, 1.9, 0.2], [0, 0, s * 0.74]) ?? [P(rbox(3.3, 0.16, 0.05, 0.3, 6, 3), OAK2, [s * 1.45, 1.9, 0.2], [0, 0, s * 0.74])], [s * 1.45, 1.9, 0.2], false, 0.1)
   return parts
 }
 
@@ -151,9 +154,10 @@ const gateFrameParts = (): TowerPart[] => {
   }
   for (const sx of [-1, 1]) {
     const x = sx * (GATE_HALF + 0.45)
-    add([P(rbox(0.8, 4.6, 0.9, 0.18, 6, 8), OAK2, [x, 2.3, 0]), P(rbox(0.74, 0.22, 0.06, 0.3, 6, 3), IRON, [x, 4.2, 0.47]), P(rbox(0.74, 0.22, 0.06, 0.3, 6, 3), IRON, [x, 1.1, 0.47])], [x, 2.3, 0], true, 0.6 + (sx + 1) * 0.1)
+    const beam = block(0.8, 4.6, 0.9, OAK2, [x, 2.3, 0])
+    add([...(beam ?? [P(rbox(0.8, 4.6, 0.9, 0.18, 6, 8), OAK2, [x, 2.3, 0])]), P(rbox(0.74, 0.22, 0.06, 0.3, 6, 3), IRON, [x, 4.2, 0.47]), P(rbox(0.74, 0.22, 0.06, 0.3, 6, 3), IRON, [x, 1.1, 0.47])], [x, 2.3, 0], true, 0.6 + (sx + 1) * 0.1)
   }
-  add([
+  add(sculptProp(['lintelBeam', { y: 4.9 }])?.lit ?? [
     P(rbox(8.4, 0.62, 0.8, 0.18, 12, 4), OAK, [0, 5.0, 0]),
     P(rbox(1.5, 1.0, 0.05, 0.4, 6, 6), RED, [0, 4.25, 0.46]),
     P(rbox(0.5, 0.5, 0.04, 0.4, 4, 4), '#d8cfae', [0, 4.35, 0.5])
@@ -173,6 +177,8 @@ const gate = (): AssaultPieceGeo => ({
 
 /** The cave mouth's frame: two stone jambs, a lintel, the darkness between, a torch at each jamb. */
 const mouth = (): AssaultPieceGeo => {
+  const sculpt = sculptProp(['caveArch'])
+  if (sculpt) return sculpt
   const lit: BufferGeometry[] = []
   for (const sx of [-1, 1]) {
     lit.push(P(rbox(1.5, 4.6, 1.5, 0.18, 8, 10), ROCK, [sx * 4.9, 2.3, 0]))
@@ -186,6 +192,8 @@ const mouth = (): AssaultPieceGeo => {
 
 /** A catapult's frame and wheels (the arm is `catapultArm`). Facing +Z: the throw goes to -Z, toward the tower. */
 const catapult = (): AssaultPieceGeo => {
+  const sculpt = sculptProp(['catapult'])
+  if (sculpt) return sculpt
   const lit: BufferGeometry[] = [
     P(rbox(2.4, 0.3, 3.0, 0.2, 8, 4), OAK2, [0, 0.62, 0]),
     P(rbox(0.28, 1.5, 0.28, 0.25, 6, 6), OAK, [-0.9, 1.4, 0.2]),
@@ -201,7 +209,7 @@ const catapult = (): AssaultPieceGeo => {
 }
 
 /** The throwing arm and its bucket, hinged at the origin (the post's top), the bucket at -Z. */
-const catapultArm = (): AssaultPieceGeo => ({
+const catapultArm = (): AssaultPieceGeo => sculptProp(['catapultArm']) ?? ({
   lit: [
     P(rbox(0.22, 0.24, 3.4, 0.3, 4, 8), OAK3, [0, 0, -1.0]),
     P(rcone(0.42, 0.28, 0.34, 0.05, 10), IRON, [0, 0.05, -2.55]),
@@ -211,13 +219,15 @@ const catapultArm = (): AssaultPieceGeo => ({
 })
 
 /** The lever the hero pulls: a post with a red grip, beside the catapult. The post leans toward +Z (rotation about X by +a moves its top to +Z), its foot on the stone base and the grip on its tip. */
-const lever = (): AssaultPieceGeo => ({
+const lever = (): AssaultPieceGeo => sculptProp(['leverPost']) ?? ({
   lit: [P(rbox(0.46, 0.2, 0.46, 0.3, 6, 3), ROCK2, [0, 0.1, 0]), P(rcyl(0.06, 1.0, 0.02, 6, 1), IRON, [0, 0.674, 0.158], [0.32, 0, 0]), P(sph(0.14, 8, 6), RED, [0, 1.243, 0.347])],
   glow: []
 })
 
 /** The ram: a wheeled frame with two A-frames and shield planks, the push-bars behind. Head toward +Z. */
 const ram = (): AssaultPieceGeo => {
+  const sculpt = sculptProp(['ramFrame'])
+  if (sculpt) return sculpt
   const lit: BufferGeometry[] = [P(rbox(1.5, 0.22, 2.9, 0.3, 8, 4), OAK2, [0, 0.55, 0])]
   for (const sx of [-1, 1]) {
     for (const sz of [-1, 1]) lit.push(P(rcyl(0.34, 0.14, 0.04, 12, 1), '#3a2a1e', [sx * 0.86, 0.34, sz * 0.95], [0, 0, Math.PI / 2]))
@@ -235,7 +245,7 @@ const ram = (): AssaultPieceGeo => {
 }
 
 /** The hanging log with its iron head, hinged at the top beam (the origin), swinging along Z. */
-const ramLog = (): AssaultPieceGeo => ({
+const ramLog = (): AssaultPieceGeo => sculptProp(['ramLog']) ?? ({
   lit: [
     P(rcyl(0.2, 2.9, 0.05, 10, 1), OAK, [0, -1.0, 0.1], [Math.PI / 2, 0, 0]),
     P(rcone(0.3, 0.2, 0.46, 0.04, 10), IRON, [0, -1.0, 1.77], [Math.PI / 2, 0, 0]),
@@ -246,7 +256,7 @@ const ramLog = (): AssaultPieceGeo => ({
 })
 
 /** A rebels' banner: a pole, a red cloth with a gold crown struck through by a black bar. */
-const banner = (): AssaultPieceGeo => ({
+const banner = (): AssaultPieceGeo => sculptProp(['rebelBanner']) ?? ({
   lit: [
     P(rcyl(0.05, 3.2, 0.01, 6, 1), OAK2, [0, 1.6, 0]),
     P(sph(0.09, 6, 5), GOLD, [0, 3.25, 0]),
@@ -261,7 +271,7 @@ const banner = (): AssaultPieceGeo => ({
 })
 
 /** A stone for the catapults and an arrow, shared by every shot. */
-const stone = (): BufferGeometry => P(sph(0.42, 10, 8), '#8a847c')
+const stone = (): BufferGeometry => boulder([0.42, 0.42, 0.42], '#8a847c', [0, 0, 0])?.[0] ?? P(sph(0.42, 10, 8), '#8a847c')
 const arrow = (): BufferGeometry => merge([
   P(rcyl(0.018, 0.9, 0.005, 5, 1), '#c8b890', [0, 0, 0], [Math.PI / 2, 0, 0]),
   P(rcone(0.05, 0.005, 0.14, 0.01, 5), IRON, [0, 0, 0.5], [Math.PI / 2, 0, 0]),
@@ -296,10 +306,12 @@ interface Shot { mesh: Mesh; t: number; dur: number; x0: number; y0: number; z0:
 
 export class AssaultProps {
   private root = new Group()
+  private wholes = new Map<Group, { one: Group; loose: readonly Group[] }>()
   private geos: BufferGeometry[] = []
   private low = sceneQuality() === 'low'
   private towers: Group[] = []
   private rubbles: Group[] = []
+  private rigs: Group[] = []
   /** Each tower's loose timbers while it comes apart (`collapseT` runs from the moment it is down). */
   private timbers: Timber[][] = [[], []]
   private collapseT = [-1, -1]
@@ -400,7 +412,9 @@ export class AssaultProps {
       host.add(leaf)
       gate.leaves.push(leaf)
       gateLeafParts(s).forEach((p, n) => loose(gate.timbers[side]!, leaf, p, 10 + side * 10 + n))
+      this.whole(leaf, gate.timbers[side]!.map(m => m.g))
     })
+    this.whole(host, gate.timbers[2]!.map(m => m.g))
   }
 
   /** The gate's life: the bar lifts and the leaves swing in (with a lurch and a settle), then, when the siege is broken, every part comes away. */
@@ -440,7 +454,7 @@ export class AssaultProps {
       const geo = merge(p.lit)
       this.geos.push(geo)
       const body = new Mesh(geo, celVC())
-      const line = new Mesh(geo, outlineMat())
+      const line = new Mesh(lineOf(geo), outlineMat())
       line.renderOrder = -1
       g.add(body, line)
     }
@@ -449,11 +463,33 @@ export class AssaultProps {
       this.geos.push(geo)
       g.add(new Mesh(geo, glowVC()))
     }
-    for (const m of g.children) m.frustumCulled = false
     g.position.set(at[0], at[1], at[2])
     g.rotation.y = ry
     this.root.add(g)
     return g
+  }
+
+  /** What comes apart later, standing: its loose pieces drawn as ONE thing (a hundred posts and planks were two draws each), until `loosen`. */
+  private whole(host: Group, loose: readonly Group[]): void {
+    const lit: BufferGeometry[] = []
+    for (const g of loose) {
+      g.updateMatrix()
+      lit.push((g.children[0] as Mesh).geometry.clone().applyMatrix4(g.matrix))
+      g.visible = false
+    }
+    const one = this.piece({ lit, glow: [] }, [0, 0, 0])
+    for (const g of lit) g.dispose()
+    if (host !== this.root) { this.root.remove(one); host.add(one) }
+    this.wholes.set(host, { one, loose })
+  }
+
+  /** It breaks: from here on its pieces are drawn, each its own. */
+  private loosen(host: Group): void {
+    const w = this.wholes.get(host)
+    if (!w) return
+    this.wholes.delete(host)
+    w.one.visible = false
+    for (const g of w.loose) g.visible = true
   }
 
   build(scene: Scene): void {
@@ -465,6 +501,7 @@ export class AssaultProps {
     this.buildGate(gx, z)
     // ... and the cave's own gate in a second wall behind it, the box between them holding the guards: shut until the breach.
     this.buildGate(gx, L.wall2Z)
+    const still: BufferGeometry[] = []
     for (const wz of [z, L.wall2Z]) for (let i = PAL_I0; i <= PAL_I1; i += 2) {
       const x = (i + 1) * CELL
       const inBreach = i >= BREACH_I0 && i + 1 <= BREACH_I1
@@ -472,7 +509,7 @@ export class AssaultProps {
       if (i >= SALLY_GATE_I0 && i + 1 <= SALLY_GATE_I1) continue
       // A tower stands in the wall where a chunk would be.
       if (wz === z && L.towers.some(t => Math.abs(t.x - x) < 0.1)) continue
-      if (!inBreach) { this.piece(palisadeChunk(i + (wz === z ? 0 : 3)), [x, groundAt(x, wz), wz]); continue }
+      if (!inBreach) { still.push(...palisadeChunk(i + (wz === z ? 0 : 3)).lit.map(g => g.translate(x, groundAt(x, wz), wz))); continue }
       // The breach is made of single stakes and half rails: each splinters away on its own.
       const mid = (BREACH_I0 + BREACH_I1 + 1) / 2 * CELL
       const rnd = (n: number): number => ((Math.sin((i + (wz === z ? 0 : 5)) * 12.9898 + n * 78.233) * 43758.5453) % 1 + 1) % 1
@@ -486,6 +523,8 @@ export class AssaultProps {
       }
       for (const [dx, n] of [[-0.75, 20], [0.75, 21]] as const) for (const y of [0.7, 1.9]) add(railHalf(y), x + dx, n + y * 10)
     }
+    this.piece({ lit: still, glow: [] }, [0, 0, 0])
+    this.whole(this.root, this.chunks.map(c => c.g))
     // The cave mouth, behind the wall.
     this.piece(mouth(), [L.mouth.x, groundAt(L.mouth.x, L.mouth.z), L.mouth.z + 1.0])
     // The towers, each hinged at its front edge so it falls toward the camera; their rubble waits unseen.
@@ -514,6 +553,8 @@ export class AssaultProps {
         })
       })
       this.timbers[this.towers.length] = list
+      this.whole(rig, list.map(m => m.g))
+      this.rigs.push(rig)
       g.position.set(t.x, groundAt(t.x, t.z), t.z + 1.5)
       this.root.add(g)
       this.towers.push(g)
@@ -548,14 +589,12 @@ export class AssaultProps {
     for (let q = 0; q < 2; q++) {
       const m = new Mesh(sg, celVC())
       m.visible = false
-      m.frustumCulled = false
       this.root.add(m)
       this.stones.push({ mesh: m, t: 1, dur: 1, x0: 0, y0: 0, z0: 0, x1: 0, y1: 0, z1: 0, arc: 0, spin: 0 })
     }
     for (let q = 0; q < (this.low ? 4 : 9); q++) {
       const m = new Mesh(ag, celVC())
       m.visible = false
-      m.frustumCulled = false
       this.root.add(m)
       this.arrows.push({ mesh: m, t: 1, dur: 1, x0: 0, y0: 0, z0: 0, x1: 0, y1: 0, z1: 0, arc: 0, spin: 0 })
     }
@@ -641,7 +680,8 @@ export class AssaultProps {
       case 'breach':
         this.breachT = 0
         // The gate is wrecked with the rest of the wall: every board and post lets go.
-        for (const gate of this.gates) gate.wreckT = 0
+        this.loosen(this.root)
+        for (const gate of this.gates) { gate.wreckT = 0; for (const h of [gate.host, ...gate.leaves]) this.loosen(h) }
         this.dust(e.x, L.wallZ + 0.5, this.low ? 6 : 16, 3.2)
         sfx('crowdRoar', 0, 1)
         this.trauma(0.7)
@@ -695,6 +735,7 @@ export class AssaultProps {
       // in the dust and sink into the ground (nothing of it ever lands on the yard as one piece).
       if (this.collapseT[q]! < 0) {
         this.collapseT[q] = 0
+        this.loosen(this.rigs[q]!)
         g.rotation.set(0, 0, 0)
         this.dust(tw.x, tw.z, 14, 2.4)
         this.vfx.ring(tw.x, tw.z, 0.6, 4.2, '#e8d9b0', 0.5)

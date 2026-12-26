@@ -7,6 +7,7 @@ import type { Sim } from '../sim/world'
 import { BatFlights } from './batFlight'
 import { celVC, outlineMat } from './cel'
 import { groundAt } from './ground'
+import { markStill, splitByTile } from './cull'
 import { board, merge, rbox, rcyl, stripUv } from './kit'
 import { carGeo, P, wheelGeo } from './undercroftProps'
 import type { Vfx } from './vfx'
@@ -149,24 +150,22 @@ export class RideProps {
     if (!this.sim.ride) return
     const rails = this.buildRails()
     this.geos.push(rails)
-    const rm = new Mesh(rails, celVC())
-    rm.frustumCulled = false
-    this.root.add(rm)
+    for (const g of splitByTile(rails, 16)) {
+      this.geos.push(g)
+      this.root.add(markStill(new Mesh(g, celVC())))
+    }
     const cg = carGeo()
     const wg = wheelGeo()
     this.geos.push(cg, wg)
     const body = new Mesh(cg, celVC())
-    body.frustumCulled = false
     const line = new Mesh(cg, outlineMat())
     line.renderOrder = -1
-    line.frustumCulled = false
     this.carBody = body
     this.carLine = line
     this.car.add(body, line)
     for (const sx of [-0.72, 0.72]) {
       for (const sz of [-0.62, 0.62]) {
         const w = new Mesh(wg, celVC())
-        w.frustumCulled = false
         w.position.set(sx, 0.26, sz)
         this.car.add(w)
         this.wheels.push(w)
@@ -179,7 +178,6 @@ export class RideProps {
     const kb = new Mesh(kg, celVC())
     const kl = new Mesh(kg, outlineMat())
     kl.renderOrder = -1
-    kb.frustumCulled = kl.frustumCulled = false
     this.crate.add(kb, kl)
     this.root.add(this.crate)
     this.bats = new BatFlights(this.root, this.low, n => this.trauma(n))

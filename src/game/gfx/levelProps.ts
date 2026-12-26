@@ -15,13 +15,15 @@ import { fillGrid, type ZonePlan } from '../sim/zoneGen'
 import { K_BRIDGE, K_FORD, K_WATER } from '../sim/zoneFeatures'
 import { pushHud } from '../state/hud'
 import { celVC, celVCInst, glowVC, outlineMat, setCelMood } from './cel'
-import { cap, dome, ell, merge, paint, paintBy, rbox, rcone, rcyl, rock, sph, torus, xform } from './kit'
+import { cap, dome, ell, lineOf, merge, paint, paintBy, rbox, rcone, rcyl, rock, sph, torus, xform } from './kit'
 import { LIQUIDS, WATER_Y, wetCell, type Theme } from './terrain'
 import { groundAt } from './ground'
 import { TRAP_HOLD_OPEN, TRAP_HOLD_S, TRAP_SIZE } from '../data/altTutorial'
 import type { Vfx } from './vfx'
 import { DummyProp } from './dummyProp'
 import { DEMO_DUMMY_KIND } from '../coach/dummy'
+import { withParts, type TownParts } from './sculpt/townParts'
+import { block, boulder, post, sculptProp } from './sculpt/propDraw'
 import { PylonProps } from './pylonProp'
 import { HedgeProps } from './hedgeProp'
 import { ExitGateProp } from './exitGateProp'
@@ -41,7 +43,7 @@ import { MINE_TIME } from '../sim/ores'
 import { cageOf } from '../data/cages'
 import { markStill, splitByTile } from './cull'
 import type { Slice } from '../engine/slicer'
-import { piecePalette, setPiece, wagonBase, type PieceGeo, type PiecePalette } from './setPieces'
+import { drawnPiece, piecePalette, setPiece, wagonBase, type PieceGeo, type PiecePalette } from './setPieces'
 import { BODY_H, GROUND_H, LEVEL_PROP_ROLE, SOLID_TOL, type LevelPropKind, type PropRole } from './propRoles'
 import { footOf, footPoints, spillOf } from './footprint'
 import { dropBuried } from './buried'
@@ -84,7 +86,7 @@ export const hintWidth = (n: number): number => 0.74 * n + 0.4
  */
 export const hintStoneParts = (x: number, z: number, n: number): { rocks: BufferGeometry[]; slab: BufferGeometry; frame: BufferGeometry } => {
   const wide = hintWidth(n)
-  const rocks = [
+  const own = [
     // The heap: low, long and set back under the lean.
     P(rock(0.7, 23, 9, 7), '#7c7a84', [x, 0.12, z - 0.6], [0, 0, 0], [2.6, 0.75, 0.42]),
     ...[-1, 1].map(sx => P(rock(0.34, 29 + sx, 8, 6), '#6e6c78', [x + sx * 1.55, 0.06, z + 0.3], [0, 0.3 * sx, 0], [1.4, 0.35, 1])),
@@ -93,6 +95,13 @@ export const hintStoneParts = (x: number, z: number, n: number): { rocks: Buffer
     // A low stone at its foot, out to the edge of what stops a body (`ROUND_R`).
     P(rock(0.34, 17, 8, 6), '#7c7a84', [x, 0.03, z + 0.5], [0, 0.2, 0], [1.6, 0.25, 0.7])
   ]
+  /** The same stones out of the sculpts (roadmap #311), a little smaller: each stays inside the drawn one's room. */
+  const struck = [
+    boulder([1.7, 0.49, 0.27], '#7c7a84', [x, 0.12, z - 0.6]), ...[-1, 1].map(sx => boulder([0.44, 0.12, 0.32], '#6e6c78', [x + sx * 1.55, 0.06, z + 0.3], [0, 0.3 * sx, 0])),
+    boulder([0.28, 0.28, 0.28], '#8a8892', [x - wide / 2 - 0.05, 0.14, z + 0.2]), boulder([0.24, 0.24, 0.24], '#6e6c78', [x + wide / 2 + 0.05, 0.12, z + 0.22]),
+    boulder([0.5, 0.085, 0.22], '#7c7a84', [x, 0.03, z + 0.5], [0, 0.2, 0])
+  ]
+  const rocks = struck[0] ? struck.flatMap(g => g!) : own
   const slab = P(rbox(wide, HINT_SLAB.h, HINT_SLAB.t, 0.22, 10, 8), '#a6a4b0', [0, HINT_SLAB.y, 0])
   xform(slab, [0, 0, 0], [HINT_TILT, 0, 0])
   xform(slab, [x, HINT_LIFT, z + HINT_FRONT])
@@ -452,12 +461,14 @@ const standsInRock = (g: Grid, parts: BufferGeometry[], x: number, z: number, a:
 export const piecesOf = (plan: ZonePlan, pal: PiecePalette, walk: Grid): Array<{ d: DressPlan; g: PieceGeo }> => {
   const out: Array<{ d: DressPlan; g: PieceGeo }> = []
   ;(plan.dressing ?? []).forEach((d, q) => {
-    const g = setPiece(d.kind, pal, (q * 7 + Math.floor(d.x * 3 + d.z * 5)) >>> 0)
-    if (!d.cells.length && DRESS_ROLE[d.kind] === 'solid' && !standsInRock(walk, [...g.lit, ...g.glow], d.x, d.z, d.a)) {
-      for (const x of [...g.lit, ...g.glow]) x.dispose()
-      return
+    const seed = (q * 7 + Math.floor(d.x * 3 + d.z * 5)) >>> 0
+    if (!d.cells.length && DRESS_ROLE[d.kind] === 'solid') {
+      const own = drawnPiece(d.kind, pal, seed), parts = [...own.lit, ...own.glow]
+      const stands = standsInRock(walk, parts, d.x, d.z, d.a)
+      for (const x of parts) x.dispose()
+      if (!stands) return
     }
-    out.push({ d, g })
+    out.push({ d, g: setPiece(d.kind, pal, seed) })
   })
   return out
 }
@@ -538,7 +549,7 @@ export class LevelProps {
 
   /** Build every prop, yielding through `slice` between pieces (the loader's
    *  bar keeps moving: in one piece this was a ~0.2 s task at 4× CPU). */
-  async build(plan: ZonePlan, scene: Scene, slice: Slice = () => {}): Promise<void> {
+  async build(plan: ZonePlan, scene: Scene, slice: Slice = () => {}, parts: TownParts | null = null): Promise<void> {
     this.plan = plan
     this.scene = scene
     const lit: BufferGeometry[] = []
@@ -555,7 +566,7 @@ export class LevelProps {
     const lift = (kind: LevelPropKind, y: number, fn: () => void): void => {
       const l0 = lit.length
       const g0 = glow.length
-      fn()
+      withParts(parts, fn)
       for (let q = l0; q < lit.length; q++) lit[q]!.translate(0, y, 0)
       for (let q = g0; q < glow.length; q++) glow[q]!.translate(0, y, 0)
       this.mark(kind, LEVEL_PROP_ROLE[kind], lit, glow, l0, g0)
@@ -585,12 +596,12 @@ export class LevelProps {
       const pal = piecePalette(this.theme.ground[1], this.theme.rim)
       const amb = plan.packs.find(q => q.ambush)?.ambush
       const smashes = [amb?.smash, amb?.smash2].filter((q): q is NonNullable<typeof q> => !!q)
-      for (const { d, g } of piecesOf(plan, pal, walk)) {
+      for (const { d, g } of withParts(parts, () => piecesOf(plan, pal, walk))) {
         const y = d.kind === 'wagon' ? wagonBase(d.x, d.z, d.a, groundAt) : groundAt(d.x, d.z)
         if (d.kind === 'wagon' && smashes.some(q => d.x === q.x && d.z === q.z)) { this.buildCart(d, g.lit, y, plan.seed + this.carts.length * 97); continue }
         const l0 = lit.length
         const g0 = glow.length
-        for (const x of dropBuried(g.lit)) lit.push(xform(x, [d.x, y, d.z], [0, d.a, 0]))
+        for (const x of g.lit.some(q => q.userData.ink) ? g.lit : dropBuried(g.lit)) lit.push(xform(x, [d.x, y, d.z], [0, d.a, 0]))
         for (const x of g.glow) glow.push(xform(x, [d.x, y, d.z], [0, d.a, 0]))
         this.mark(d.kind, DRESS_ROLE[d.kind], lit, glow, l0, g0)
       }
@@ -601,12 +612,17 @@ export class LevelProps {
     if (lit.length) {
       const all = merge(lit)
       this.owned.push(all)
+      const line = lineOf(all)
       for (const g of splitByTile(all, PROP_TILE)) {
         if (g !== all) this.owned.push(g)
         this.root.add(markStill(new Mesh(g, celVC())))
-        const o = markStill(new Mesh(g, outlineMat()))
-        o.renderOrder = -1
-        this.root.add(o)
+        if (line === all) this.addLine(g)
+      }
+      if (line !== all) {
+        for (const g of splitByTile(line, PROP_TILE)) {
+          if (g !== line) this.owned.push(g)
+          this.addLine(g)
+        }
       }
     }
     if (glow.length) {
@@ -620,18 +636,17 @@ export class LevelProps {
     for (const g of [...lit, ...glow]) g.dispose()
     await slice()
     this.buildPlates(plan)
-    this.buildDoors(plan)
-    this.buildGate(plan)
+    withParts(parts, () => { this.buildDoors(plan); this.buildGate(plan) })
     this.buildTrapdoor(plan)
     if (plan.cart || plan.purses || plan.packs.some(p => p.ambush)) {
       this.road = new RoadProps(this.sim, this.vfx)
-      this.road.build(plan, scene)
+      withParts(parts, () => this.road!.build(plan, scene))
     }
     await slice()
-    this.buildChests()
+    withParts(parts, () => this.buildChests())
     this.buildDecals(plan)
     this.buildHerbs()
-    this.buildOres()
+    withParts(parts, () => this.buildOres())
     this.key = this.makeKey(this.sim.cageKey, false)
     this.gateKey = this.makeKey(this.sim.gate?.key ?? null, true)
     this.kingKey = this.makeKey(this.sim.kingKey, false, 2.1)
@@ -647,11 +662,11 @@ export class LevelProps {
     }
     if (plan.pylons?.length) {
       this.pylons = new PylonProps(this.sim, this.vfx)
-      if (!this.pylons.build(scene)) this.pylons = null
+      if (!withParts(parts, () => this.pylons!.build(scene))) this.pylons = null
     }
     if (plan.exitGate && this.sim.exitGate) {
       this.exitGate = new ExitGateProp(this.sim, this.vfx, this.theme, this.low)
-      this.exitGate.build(scene, plan.exitGate, plan.seed)
+      withParts(parts, () => this.exitGate!.build(scene, plan.exitGate!, plan.seed))
     }
     if (this.sim.groups.some(g => !!g.shaman)) {
       this.hedges = new HedgeProps(this.sim, this.vfx, x => this.pan(x))
@@ -660,6 +675,12 @@ export class LevelProps {
   }
 
   /** Trace: a copy of what one piece added to the merged props. */
+  private addLine(g: BufferGeometry): void {
+    const o = markStill(new Mesh(g, outlineMat()))
+    o.renderOrder = -1
+    this.root.add(o)
+  }
+
   private mark(kind: LevelPropKind | DressKind, role: PropRole, lit: BufferGeometry[], glow: BufferGeometry[], l0: number, g0: number): void {
     if (!LevelProps.trace) return
     this.traced.push({ kind, role, geos: [...lit.slice(l0), ...glow.slice(g0)].map(g => g.clone()) })
@@ -861,10 +882,14 @@ export class LevelProps {
     const wide = x1 - x0
     const len = z1 - z0
     if (stone) {
-      lit.push(P(rbox(wide, 0.34, len, 0.18, 8, 6), '#6c6676', [cx, -0.15, cz]))
+      lit.push(...(block(wide, 0.34, len, '#6c6676', [cx, -0.15, cz]) ?? [P(rbox(wide, 0.34, len, 0.18, 8, 6), '#6c6676', [cx, -0.15, cz])]))
       for (const sx of [-1, 1]) {
-        lit.push(P(rbox(0.3, 0.3, len, 0.3, 6, 6), '#857f90', [cx + sx * (wide / 2 - 0.12), 0.13, cz]))
-        for (const sz of [-1, 1]) lit.push(P(rbox(0.46, 0.62, 0.46, 0.35, 8, 6), '#57525f', [cx + sx * (wide / 2 - 0.12), 0.26, cz + sz * (len / 2 - 0.2)]))
+        {
+          const px = cx + sx * (wide / 2 - 0.12), n = Math.max(2, Math.round(len / 0.9))
+          const kerbs = Array.from({ length: n }, (_, q) => block(0.3, 0.3, len / n - 0.02, q % 2 ? '#857f90' : '#77718a', [px, 0.13, z0 + ((q + 0.5) / n) * len], [0, 0, 0], 'uStone'))
+          lit.push(...(kerbs[0] ? kerbs.flatMap(g => g!) : [P(rbox(0.3, 0.3, len, 0.3, 6, 6), '#857f90', [px, 0.13, cz])]))
+        }
+        for (const sz of [-1, 1]) lit.push(...(block(0.46, 0.62, 0.46, '#57525f', [cx + sx * (wide / 2 - 0.12), 0.26, cz + sz * (len / 2 - 0.2)], [0, 0, 0], 'uStone') ?? [P(rbox(0.46, 0.62, 0.46, 0.35, 8, 6), '#57525f', [cx + sx * (wide / 2 - 0.12), 0.26, cz + sz * (len / 2 - 0.2)])]))
       }
       for (const sz of [-0.28, 0.28]) lit.push(P(rbox(wide * 0.6, 0.7, 0.5, 0.3, 8, 6), '#4a4652', [cx, -0.6, cz + sz * len]))
       return
@@ -874,18 +899,20 @@ export class LevelProps {
     for (let q = 0; q < n; q++) {
       const z = z0 + ((q + 0.5) / n) * len
       const hex = q % 3 === 0 ? '#b98a54' : q % 3 === 1 ? '#a87844' : '#c69a62'
-      lit.push(P(rbox(wide - 0.06, 0.1, (len / n) * 0.9, 0.3, 6, 4), hex, [cx + ((q * 7) % 3 - 1) * 0.02, -0.03, z], [0, ((q * 5) % 3 - 1) * 0.012, 0]))
+      {
+        const at: [number, number, number] = [cx + ((q * 7) % 3 - 1) * 0.02, -0.03, z], turn: [number, number, number] = [0, ((q * 5) % 3 - 1) * 0.012, 0]
+        lit.push(...(block(wide - 0.06, 0.1, (len / n) * 0.9, hex, at, turn, 'uPlank') ?? [P(rbox(wide - 0.06, 0.1, (len / n) * 0.9, 0.3, 6, 4), hex, at, turn)]))
+      }
     }
     // Beams under the deck, posts at the corners and a rail down each side.
     for (const sx of [-1, 1]) {
       const px = cx + sx * (wide / 2 - 0.1)
-      lit.push(P(rbox(0.16, 0.16, len, 0.3, 6, 6), '#7a5630', [cx + sx * wide * 0.3, -0.14, cz]))
-      lit.push(P(rbox(0.09, 0.09, len - 0.2, 0.4, 6, 6), '#8a6238', [px, 0.6, cz]))
+      lit.push(...(block(0.16, 0.16, len, '#7a5630', [cx + sx * wide * 0.3, -0.14, cz]) ?? [P(rbox(0.16, 0.16, len, 0.3, 6, 6), '#7a5630', [cx + sx * wide * 0.3, -0.14, cz])]))
+      lit.push(...(block(0.11, 0.11, len - 0.2, '#8a6238', [px, 0.6, cz]) ?? [P(rbox(0.09, 0.09, len - 0.2, 0.4, 6, 6), '#8a6238', [px, 0.6, cz])]))
       const posts = Math.max(2, Math.round(len / 1.8))
       for (let q = 0; q <= posts; q++) {
         const z = z0 + 0.12 + (q / posts) * (len - 0.24)
-        lit.push(P(rcyl(0.08, 0.9, 0.03, 7, 1), '#7a5630', [px, 0.28, z]))
-        lit.push(P(sph(0.1, 7, 5), '#c69a62', [px, 0.76, z]))
+        lit.push(...(post(0.09, 1.0, '#7a5630', [px, 0.33, z], [0, q, 0]) ?? [P(rcyl(0.08, 0.9, 0.03, 7, 1), '#7a5630', [px, 0.28, z]), P(sph(0.1, 7, 5), '#c69a62', [px, 0.76, z])]))
       }
     }
   }
@@ -899,9 +926,12 @@ export class LevelProps {
       const z = ((k - i) / plan.w + 0.5) * CELL
       const spots: Array<[number, number, number]> = [[-0.3, -0.25, 0.56], [0.32, 0.2, 0.5], [-0.18, 0.38, 0.4], [0.3, -0.36, 0.38]]
       spots.forEach(([dx, dz, r], q) => {
+        const y0 = groundAt(x, z) + WATER_Y + 0.02
+        const step = sculptProp(['fordStone', { x: x + dx, y: y0, z: z + dz, ry: q * 1.3 + k, s: r, a: hot ? '#6a5a5e' : '#b6bcc0', b: hot ? '#3a2e30' : '#8a9296' }])
+        if (step) { lit.push(...step.lit); return }
         const g = rock(r, k * 7 + q, 9, 6)
         paintBy(g, (_x, y) => (y > r * 0.3 ? (hot ? '#6a5a5e' : '#b6bcc0') : hot ? '#3a2e30' : '#8a9296'))
-        lit.push(xform(g, [x + dx, groundAt(x, z) + WATER_Y + 0.02, z + dz], [0, q * 1.3 + k, 0], [1, 0.42, 1]))
+        lit.push(xform(g, [x + dx, y0, z + dz], [0, q * 1.3 + k, 0], [1, 0.42, 1]))
       })
     }
   }
@@ -919,8 +949,8 @@ export class LevelProps {
       const bx = x + px * sgn * d
       const bz = z + pz * sgn * d
       const lean = Math.atan2(px * -sgn, pz * -sgn)
-      lit.push(P(rcone(0.74, 0.4, 2.1, 0.1, 8), '#4a4458', [bx, 1.05, bz]))
-      lit.push(P(rock(0.5, 5 + sgn, 9, 7), '#3c3848', [bx + px * sgn * 0.4, 0.3, bz + pz * sgn * 0.4 + 0.2]))
+      lit.push(...(sculptProp(['caveJamb', { x: bx, z: bz, ry: a + (sgn < 0 ? Math.PI : 0) }])?.lit
+        ?? [P(rcone(0.74, 0.4, 2.1, 0.1, 8), '#4a4458', [bx, 1.05, bz]), P(rock(0.5, 5 + sgn, 9, 7), '#3c3848', [bx + px * sgn * 0.4, 0.3, bz + pz * sgn * 0.4 + 0.2])]))
       // The horn: tilted in over the path from the pillar's top. Not over walkable ground that rises above the mouth's foot (a pillar
       // set far out on a slope: the horn would hang there at a body's height).
       let clear = true
@@ -930,10 +960,10 @@ export class LevelProps {
         if (open(hx, hz) && groundAt(hx, hz) - y > 0) clear = false
       }
       if (clear) {
-        const horn = P(rcone(0.36, 0.07, 1.5, 0.04, 7), '#5e586e', [0, 0.75, 0])
-        xform(horn, [0, 0, 0], [0.82, 0, 0])
-        xform(horn, [bx, 2.0, bz], [0, lean, 0])
-        lit.push(horn)
+        for (const horn of sculptProp(['caveHorn'])?.lit ?? [P(rcone(0.36, 0.07, 1.5, 0.04, 7), '#5e586e', [0, 0.75, 0])]) {
+          xform(horn, [0, 0, 0], [0.82, 0, 0])
+          lit.push(xform(horn, [bx, 2.0, bz], [0, lean, 0]))
+        }
       }
       // A glowing shard at each foot: the way in shows from across a clearing.
       glow.push(P(rcone(0.15, 0.01, 0.95, 0.01, 6), this.theme.mote, [bx - px * sgn * 0.45, 0.46, bz - pz * sgn * 0.45 + 0.4], [0, 0, sgn * 0.28]))
@@ -943,7 +973,7 @@ export class LevelProps {
 
   /** Skulls on a post by a champion's path: a warning that needs no words. */
   private buildSign(x: number, z: number, a: number, lit: BufferGeometry[], glow: BufferGeometry[]): void {
-    const parts: BufferGeometry[] = [
+    const parts: BufferGeometry[] = sculptProp(['skullPost'])?.lit ?? [
       P(rcyl(0.09, 2.0, 0.03, 7, 1), '#6a4a30', [0, 1.0, 0], [0, 0, 0.06]),
       // Crossed bones behind the skull.
       P(cap(0.055, 0.9, 6, 2), '#efe8d6', [0.02, 1.62, -0.04], [0, 0, 0.9]),
@@ -968,7 +998,8 @@ export class LevelProps {
   private buildFork(x: number, z: number, a: number, boss: boolean, lit: BufferGeometry[], glow: BufferGeometry[]): void {
     const wood = boss ? '#5a3e2a' : '#8a6238'
     const board = boss ? '#7a2a24' : '#c89a5a'
-    const parts: BufferGeometry[] = [
+    const sculpt = sculptProp(['forkPost', { a: wood }], ['forkArrow', { a: board }], ...(boss ? [['forkSkull'] as [string]] : []))
+    const parts: BufferGeometry[] = sculpt?.lit ?? [
       P(rock(0.42, 3), '#8b8478', [0, 0.12, 0], [0, 0.4, 0], [1, 0.45, 1]),
       P(rcyl(0.085, 2.1, 0.03, 7, 1), wood, [0, 1.05, 0]),
       // The arrow: a board along the way and its point, short enough to stay
@@ -979,7 +1010,7 @@ export class LevelProps {
     ]
     const eyes: BufferGeometry[] = []
     if (boss) {
-      parts.push(
+      if (!sculpt) parts.push(
         P(sph(0.24, 10, 8), '#f2ead8', [0, 2.3, 0], [0, 0, 0], [1, 0.92, 0.95]),
         P(rbox(0.26, 0.14, 0.2, 0.4, 6, 4), '#e2d9c2', [0, 2.12, 0.07]),
         P(sph(0.07, 6, 5), '#1b1626', [-0.08, 2.3, 0.2], [0, 0, 0], [1, 1.15, 0.6]),
@@ -1228,7 +1259,7 @@ export class LevelProps {
       root.name = 'plate'
       root.position.set(p.x, groundAt(p.x, p.z), p.z)
       root.add(new Mesh(slab, celVC()))
-      const line = new Mesh(slab, outlineMat())
+      const line = new Mesh(lineOf(slab), outlineMat())
       line.renderOrder = -1
       root.add(line)
       const color = new Color(SYMBOL_COLOR[p.symbol % SYMBOL_COLOR.length]!)
@@ -1257,12 +1288,8 @@ export class LevelProps {
     if (!plan.doors.length) return
     // Narrow enough to keep on its sealed cell (a heap reached half a cell
     // out over the open ground in front: `propRoles.ts`), as tall as ever.
-    const rockGeo = merge([
-      P(rock(0.95, 5, 10, 8), '#8d8a94', [0, 0.62, 0]),
-      P(rock(0.6, 12, 9, 7), '#a5a2ac', [0.5, 0.36, 0.42]),
-      P(rock(0.52, 19, 9, 7), '#77747e', [-0.52, 0.3, 0.3]),
-      P(rock(0.56, 27, 9, 7), '#9a97a1', [-0.1, 1.3, -0.12])
-    ]).scale(0.7, 1, 0.7)
+    const stones: Array<[number, number, string, [number, number, number]]> = [[0.95, 5, '#8d8a94', [0, 0.62, 0]], [0.6, 12, '#a5a2ac', [0.5, 0.36, 0.42]], [0.52, 19, '#77747e', [-0.52, 0.3, 0.3]], [0.56, 27, '#9a97a1', [-0.1, 1.3, -0.12]]]
+    const rockGeo = merge(stones.flatMap(([r, n, hex, p], q) => boulder([r, r * 0.95, r], hex, p, [0, n, 0]) ?? [P(rock(r, n, q ? 9 : 10, q ? 7 : 8), hex, p)])).scale(0.7, 1, 0.7)
     this.owned.push(rockGeo)
     for (const d of plan.doors) {
       // The first level's gate is a palisade with a gate piece, not rocks (`buildGate`).
@@ -1280,7 +1307,7 @@ export class LevelProps {
       }
       const mesh = new InstancedMesh(geo, celVCInst(), rocks.length)
       mesh.name = 'doorRocks'
-      const line = new InstancedMesh(geo, outlineMat(undefined, undefined, true), rocks.length)
+      const line = new InstancedMesh(lineOf(geo), outlineMat(undefined, undefined, true), rocks.length)
       line.renderOrder = -1
       const view: DoorView = { id: d.id, mesh, line, rocks, t: -1, wait: -1 }
       this.placeRocks(view, 0)
@@ -1332,7 +1359,7 @@ export class LevelProps {
     const walls = new Group()
     walls.position.set(a.x, base, a.z)
     const wallMesh = new Mesh(wallGeo, celVC())
-    const wallLine = new Mesh(wallGeo, outlineMat())
+    const wallLine = new Mesh(lineOf(wallGeo), outlineMat())
     wallLine.renderOrder = -1
     walls.add(wallMesh, wallLine)
     walls.visible = false
@@ -1354,7 +1381,7 @@ export class LevelProps {
     this.owned.push(spikeGeo)
     const spikes = new Group()
     spikes.position.set(a.x, 0, a.z)
-    const spikeLine = new Mesh(spikeGeo, outlineMat())
+    const spikeLine = new Mesh(lineOf(spikeGeo), outlineMat())
     spikeLine.renderOrder = -1
     spikes.add(new Mesh(spikeGeo, celVC()), spikeLine)
     spikes.visible = false
@@ -1378,7 +1405,7 @@ export class LevelProps {
       const inner = new Group()
       inner.scale.x = -dir
       const m = new Mesh(gm, celVC())
-      const ln = new Mesh(gm, outlineMat())
+      const ln = new Mesh(lineOf(gm), outlineMat())
       ln.renderOrder = -1
       inner.add(m, ln)
       grp.add(inner)
@@ -1420,7 +1447,7 @@ export class LevelProps {
     const coverGeo = merge(cg)
     this.owned.push(coverGeo)
     const cover = new Group()
-    const coverLine = new Mesh(coverGeo, outlineMat())
+    const coverLine = new Mesh(lineOf(coverGeo), outlineMat())
     coverLine.renderOrder = -1
     cover.add(new Mesh(coverGeo, celVC()), coverLine)
     root.add(cover)
@@ -1456,7 +1483,7 @@ export class LevelProps {
     const wg = merge(dropBuried(lit))
     this.owned.push(wg)
     const wm = new Mesh(wg, celVC())
-    const wl = new Mesh(wg, outlineMat())
+    const wl = new Mesh(lineOf(wg), outlineMat())
     wl.renderOrder = -1
     whole.add(wm, wl)
     whole.position.set(d.x, y, d.z)
@@ -1476,7 +1503,7 @@ export class LevelProps {
     specs.forEach((sp, i) => {
       const m = new Group()
       const mesh = new Mesh(sp.g, celVC())
-      const line = new Mesh(sp.g, outlineMat())
+      const line = new Mesh(lineOf(sp.g), outlineMat())
       line.renderOrder = -1
       m.add(mesh, line)
       const ang = (i / specs.length) * Math.PI * 2 + rng()
@@ -1528,7 +1555,8 @@ export class LevelProps {
     const WOOD = ['#8a5a30', '#9a6a38', '#7a4c28', '#946236', '#84562e']
     const log = (x: number, z: number, hh: number, r: number, c: string): void => {
       const y = groundAt(x, z) - 0.05
-      parts.push(P(rcyl(r, hh, 0.04, 7, 1), c, [x, y + hh / 2, z]), P(rcone(r, 0.025, r * 2.2, 0.02, 7), c, [x, y + hh + r * 1.1, z]))
+      const all = hh + r * 2.2
+      parts.push(...(post(r, all, c, [x, y + all / 2, z], [0, x * 7 + z * 3, 0], 'uStake') ?? [P(rcyl(r, hh, 0.04, 7, 1), c, [x, y + hh / 2, z]), P(rcone(r, 0.025, r * 2.2, 0.02, 7), c, [x, y + hh + r * 1.1, z])]))
     }
     const beam = (x0: number, z0: number, x1: number, z1: number, y: number, c: string): void => {
       const len = Math.hypot(x1 - x0, z1 - z0)
@@ -1536,7 +1564,7 @@ export class LevelProps {
       const ang = Math.atan2(-(z1 - z0), x1 - x0)
       const mx = (x0 + x1) / 2
       const mz = (z0 + z1) / 2
-      parts.push(P(rbox(len + 0.12, 0.13, 0.15, 0.4, 6, 3), c, [mx, groundAt(mx, mz) + y, mz], [0, ang, 0]))
+      parts.push(...(block(len + 0.12, 0.13, 0.15, c, [mx, groundAt(mx, mz) + y, mz], [0, ang, 0]) ?? [P(rbox(len + 0.12, 0.13, 0.15, 0.4, 6, 3), c, [mx, groundAt(mx, mz) + y, mz], [0, ang, 0])]))
     }
     for (let q = 0; q + 1 < pts.length; q++) {
       const p0 = pts[q]!
@@ -1562,32 +1590,35 @@ export class LevelProps {
       }
     }
     // The gate piece: a tall post either side, a lintel over them, an iron ring hung from it.
-    const post = (sgn: number): void => {
+    const gatePost = (sgn: number): void => {
       const x = gx + dx * GW * sgn
       const z = gz + dz * GW * sgn
       const y = groundAt(x, z) - 0.05
-      parts.push(P(rcyl(0.3, 2.9, 0.06, 8, 1), '#6e4526', [x, y + 1.45, z]), P(rbox(0.74, 0.16, 0.74, 0.3, 6, 3), '#5a3820', [x, y + 2.95, z]), P(rcone(0.3, 0.1, 0.4, 0.02, 8), '#7a4c28', [x, y + 3.2, z]))
+      parts.push(...(post(0.31, 2.9, '#6e4526', [x, y + 1.45, z]) ?? [P(rcyl(0.3, 2.9, 0.06, 8, 1), '#6e4526', [x, y + 1.45, z])]),
+        ...(block(0.74, 0.16, 0.74, '#5a3820', [x, y + 2.95, z]) ?? [P(rbox(0.74, 0.16, 0.74, 0.3, 6, 3), '#5a3820', [x, y + 2.95, z])]), P(rcone(0.3, 0.1, 0.4, 0.02, 8), '#7a4c28', [x, y + 3.2, z]))
     }
-    post(-1)
-    post(1)
+    gatePost(-1)
+    gatePost(1)
     const turn = Math.atan2(-dz, dx)
     const ly = Math.max(groundAt(gx - dx * GW, gz - dz * GW), groundAt(gx + dx * GW, gz + dz * GW)) + 2.5
-    parts.push(P(rbox(GW * 2 + 0.5, 0.28, 0.3, 0.3, 8, 4), '#6e4526', [gx, ly, gz], [0, turn, 0]))
+    parts.push(...(block(GW * 2 + 0.5, 0.28, 0.3, '#6e4526', [gx, ly, gz], [0, turn, 0]) ?? [P(rbox(GW * 2 + 0.5, 0.28, 0.3, 0.3, 8, 4), '#6e4526', [gx, ly, gz], [0, turn, 0])]))
     parts.push(P(torus(0.13, 0.035, 6, 12), '#b9c0cc', [gx, ly - 0.32, gz], [0, turn, 0]))
     const geo = merge(parts)
     this.owned.push(geo)
     const root = new Group()
     root.name = 'palisade'
     const body = new Mesh(geo, celVC())
-    const line = new Mesh(geo, outlineMat())
+    const line = new Mesh(lineOf(geo), outlineMat())
     line.renderOrder = -1
     root.add(body, line)
     // The leaves: planks with two iron bands; one carries the lock on its free edge.
     const leafGeo = (lock: boolean): BufferGeometry => {
       const W = GW - 0.32
-      const g: BufferGeometry[] = [P(rbox(W, 1.78, 0.13, 0.3, 8, 6), '#8a5a30', [W / 2, 0.92, 0])]
-      for (let i = 1; i < 5; i++) g.push(P(rbox(0.035, 1.74, 0.15, 0.3, 4, 4), '#5e3b1f', [(W * i) / 5, 0.92, 0]))
-      g.push(P(rbox(W, 0.12, 0.17, 0.3, 6, 3), '#4a4e58', [W / 2, 0.42, 0]), P(rbox(W, 0.12, 0.17, 0.3, 6, 3), '#4a4e58', [W / 2, 1.5, 0]))
+      // (Sculpted: five boards of their own. Drawn: one, with the seams on it.)
+      const boards = [0, 1, 2, 3, 4].map(i => block(W / 5 - 0.012, 1.78 - (i % 2) * 0.05, 0.13, i % 2 ? '#8a5a30' : '#96643a', [(W * (i + 0.5)) / 5, 0.92, 0], [0, 0, 0], 'uPlank'))
+      const g: BufferGeometry[] = boards[0] ? boards.flatMap(q => q!) : [P(rbox(W, 1.78, 0.13, 0.3, 8, 6), '#8a5a30', [W / 2, 0.92, 0])]
+      if (!boards[0]) for (let i = 1; i < 5; i++) g.push(P(rbox(0.035, 1.74, 0.15, 0.3, 4, 4), '#5e3b1f', [(W * i) / 5, 0.92, 0]))
+      for (const y of [0.42, 1.5]) g.push(...(block(W, 0.12, 0.17, '#4a4e58', [W / 2, y, 0]) ?? [P(rbox(W, 0.12, 0.17, 0.3, 6, 3), '#4a4e58', [W / 2, y, 0])]))
       if (lock) g.push(P(rbox(0.24, 0.28, 0.2, 0.4, 6, 4), '#e0a830', [W - 0.16, 0.9, 0]), P(torus(0.07, 0.025, 6, 10), '#f0c040', [W - 0.16, 1.1, 0]))
       return merge(g)
     }
@@ -1604,7 +1635,7 @@ export class LevelProps {
       const grp = new Group()
       grp.position.set(hx, groundAt(hx, hz) - 0.02, hz)
       const m = new Mesh(gm, celVC())
-      const ln = new Mesh(gm, outlineMat())
+      const ln = new Mesh(lineOf(gm), outlineMat())
       ln.renderOrder = -1
       grp.add(m, ln)
       // Local +x runs along the leaf, hinge to free edge: toward the middle of the gate. A turn of t about y sends it along (cos t, -sin t).
@@ -1682,7 +1713,7 @@ export class LevelProps {
         // Ground cover (`propRoles.ts`): the chest in it is what stops a body.
         mound.name = 'treasureMound'
         root.add(mound)
-        const dl = new Mesh(dirt, outlineMat())
+        const dl = new Mesh(lineOf(dirt), outlineMat())
         dl.renderOrder = -1
         root.add(dl)
       }
@@ -1735,27 +1766,30 @@ export class LevelProps {
     const ext = Math.max(0, gHi - gLo) + 0.12
     const posts: Array<readonly [number, number]> = [[-RX, -R], [RX, -R], [-RX, R], [RX, R]]
     if (wide) for (const sx of [-1, 1]) for (const m of [0.5, 1.5]) posts.push([sx * CELL * m, -R], [sx * CELL * m, R])
-    for (const [px, pz] of posts) parts.push(xform(paint(rcyl(0.07, H + 0.2 + ext, 0.02, 8, 1), wood), [px, H / 2 - 0.1 - ext / 2, pz]))
+    for (const [px, pz] of posts) parts.push(...(post(0.08, H + 0.2 + ext, wood, [px, H / 2 - 0.1 - ext / 2, pz], [0, px, 0]) ?? [xform(paint(rcyl(0.07, H + 0.2 + ext, 0.02, 8, 1), wood), [px, H / 2 - 0.1 - ext / 2, pz])]))
+    const rod = (px: number, pz: number): void => {
+      parts.push(...(post(0.034, H + ext, bar, [px, H / 2 - ext / 2, pz], [0, 0, 0], iron ? 'uIron' : 'uPole') ?? [xform(paint(rcyl(0.03, H + ext, 0.01, 6, 1), bar), [px, H / 2 - ext / 2, pz])]))
+    }
     // Bars on the back and the two sides (the front is the door), a rail along the top.
     const back = wide ? 19 : 3
     for (let q = 1; q <= back; q++) {
       const t = -RX + (2 * RX * q) / (back + 1)
       if (wide && [0.5, 1.5].some(m => Math.abs(Math.abs(t) - CELL * m) < 0.1)) continue
-      parts.push(xform(paint(rcyl(0.03, H + ext, 0.01, 6, 1), bar), [t, H / 2 - ext / 2, -R]))
+      rod(t, -R)
     }
     for (let q = 1; q <= 3; q++) {
       const t = -R + (2 * R * q) / 4
-      parts.push(xform(paint(rcyl(0.03, H + ext, 0.01, 6, 1), bar), [-RX, H / 2 - ext / 2, t]))
-      parts.push(xform(paint(rcyl(0.03, H + ext, 0.01, 6, 1), bar), [RX, H / 2 - ext / 2, t]))
+      rod(-RX, t)
+      rod(RX, t)
     }
     // The big cage's front either side of its door: bars, as at the back.
     if (wide) for (const sx of [-1, 1]) for (const t of [0.42, 0.84, 1.26, 1.68, 2.1, 2.52]) {
       const px = sx * (CELL / 2 + t)
       if (Math.abs(Math.abs(px) - CELL * 1.5) < 0.1) continue
-      parts.push(xform(paint(rcyl(0.03, H + ext, 0.01, 6, 1), bar), [px, H / 2 - ext / 2, R]))
+      rod(px, R)
     }
-    parts.push(xform(paint(rbox(2 * RX + 0.36, 0.14, 2 * R + 0.36, 0.2, 8, 4), wood), [0, H + 0.05, 0]))
-    parts.push(xform(paint(rbox(2 * RX + 0.1, 0.08, 0.1, 0.3, 6, 3), wood), [0, 0.5, -R]))
+    parts.push(...(sculptProp(['cageRoof', { y: H + 0.05, s: [2 * RX + 0.36, 0.14, 2 * R + 0.36], a: wood }])?.lit ?? [xform(paint(rbox(2 * RX + 0.36, 0.14, 2 * R + 0.36, 0.2, 8, 4), wood), [0, H + 0.05, 0])]))
+    parts.push(...(block(2 * RX + 0.1, 0.08, 0.1, wood, [0, 0.5, -R]) ?? [xform(paint(rbox(2 * RX + 0.1, 0.08, 0.1, 0.3, 6, 3), wood), [0, 0.5, -R])]))
     const body = merge(parts).scale(k, k, k)
     this.owned.push(body)
     const root = new Group()
@@ -1764,20 +1798,23 @@ export class LevelProps {
     root.rotation.y = rot
     root.scale.setScalar(CHEST_LOOK[c.tier].scale)
     const bm = new Mesh(body, celVC())
-    const bo = new Mesh(body, outlineMat())
+    const bo = new Mesh(lineOf(body), outlineMat())
     bo.renderOrder = -1
     root.add(bm, bo)
     // The door: a frame and three bars hanging from the top rail.
     const door: BufferGeometry[] = []
-    for (let q = 0; q <= 4; q++) door.push(xform(paint(rcyl(0.03, H - 0.12, 0.01, 6, 1), q === 0 || q === 4 ? wood : bar), [-R + 0.08 + ((2 * R - 0.16) * q) / 4, -(H - 0.12) / 2, 0]))
-    door.push(xform(paint(rbox(2 * R - 0.1, 0.08, 0.08, 0.3, 6, 3), wood), [0, -0.9, 0]))
+    for (let q = 0; q <= 4; q++) {
+      const hex = q === 0 || q === 4 ? wood : bar, at: [number, number, number] = [-R + 0.08 + ((2 * R - 0.16) * q) / 4, -(H - 0.12) / 2, 0]
+      door.push(...(post(0.034, H - 0.12, hex, at, [0, 0, 0], iron ? 'uIron' : 'uPole') ?? [xform(paint(rcyl(0.03, H - 0.12, 0.01, 6, 1), hex), at)]))
+    }
+    door.push(...(block(2 * R - 0.1, 0.08, 0.1, wood, [0, -0.9, 0]) ?? [xform(paint(rbox(2 * R - 0.1, 0.08, 0.08, 0.3, 6, 3), wood), [0, -0.9, 0])]))
     door.push(xform(paint(rbox(0.16, 0.2, 0.06, 0.3, 6, 3), iron ? '#c8a040' : '#3a3a3a'), [0.32, -0.95, 0.06]))
     const dg = merge(door).scale(k, k, k)
     this.owned.push(dg)
     const lid = new Group()
     lid.position.set(0, (H - 0.02) * k, (R + 0.02) * k)
     const dm = new Mesh(dg, celVC())
-    const dl = new Mesh(dg, outlineMat())
+    const dl = new Mesh(lineOf(dg), outlineMat())
     dl.renderOrder = -1
     lid.add(dm, dl)
     root.add(lid)
@@ -1809,7 +1846,7 @@ export class LevelProps {
       root.rotation.y = (i * 2.399 + 0.6) % (Math.PI * 2)
       root.scale.setScalar(HERB_SCALE)
       const body = new Mesh(g.lit, celVC())
-      const line = new Mesh(g.lit, outlineMat())
+      const line = new Mesh(lineOf(g.lit), outlineMat())
       line.renderOrder = -1
       root.add(body, line)
       if (g.glow) root.add(new Mesh(g.glow, glowVC()))
@@ -1833,7 +1870,7 @@ export class LevelProps {
       root.rotation.y = 0.5
       root.scale.setScalar(HERB_SCALE)
       const body = new Mesh(g.lit, celVC())
-      const line = new Mesh(g.lit, outlineMat())
+      const line = new Mesh(lineOf(g.lit), outlineMat())
       line.renderOrder = -1
       root.add(body, line)
       if (g.glow) root.add(new Mesh(g.glow, glowVC()))
@@ -1854,7 +1891,7 @@ export class LevelProps {
       root.rotation.y = (h.id * 2.399) % (Math.PI * 2)
       root.scale.setScalar(HERB_SCALE)
       const body = new Mesh(g.lit, celVC())
-      const line = new Mesh(g.lit, outlineMat())
+      const line = new Mesh(lineOf(g.lit), outlineMat())
       line.renderOrder = -1
       root.add(body, line)
       if (g.glow) root.add(new Mesh(g.glow, glowVC()))
@@ -1882,24 +1919,27 @@ export class LevelProps {
       root.name = 'ore'
       root.position.set(o.x, groundAt(o.x, o.z), o.z)
       root.rotation.y = (o.id * 2.399 + 0.4) % (Math.PI * 2)
-      const stone = merge([
+      const stone = merge(sculptProp(['oreStone'])?.lit ?? [
         xform(paint(rock(1, 11 + o.id * 7), '#8c8a86'), [0, 0.42, 0], [0, 0, 0], [0.82, 0.62, 0.7]),
         xform(paint(rock(1, 5 + o.id * 3), '#7a7874'), [0.4, 0.2, 0.18], [0, 0.6, 0], [0.42, 0.3, 0.38])
       ])
       this.owned.push(stone)
       const body = new Mesh(stone, celVC())
-      const line = new Mesh(stone, outlineMat())
+      const line = new Mesh(lineOf(stone), outlineMat())
       line.renderOrder = -1
       root.add(body, line)
       // The vein: nuggets set into the rock's face, standing proud of it.
       const lumps: BufferGeometry[] = []
       const spots: Array<[number, number, number, number]> = [[-0.3, 0.62, 0.48, 0.17], [0.12, 0.85, 0.42, 0.14], [0.32, 0.5, 0.52, 0.15], [-0.05, 0.36, 0.62, 0.12], [-0.5, 0.4, 0.3, 0.11]]
-      spots.forEach(([x, y, z, r], q) => lumps.push(xform(paint(rock(1, 31 + q + o.id * 5, 7, 5), q % 2 ? look.vein : look.glint), [x, y, z], [q, q * 0.7, 0], [r, r * 0.85, r])))
+      spots.forEach(([x, y, z, r], q) => {
+        const hex = q % 2 ? look.vein : look.glint
+        lumps.push(...(boulder([r, r * 0.85, r], hex, [x, y, z], [q, q * 0.7, 0], 'oreLump') ?? [xform(paint(rock(1, 31 + q + o.id * 5, 7, 5), hex), [x, y, z], [q, q * 0.7, 0], [r, r * 0.85, r])]))
+      })
       const vg = merge(lumps)
       this.owned.push(vg)
       const vein = new Group()
       const vb = new Mesh(vg, celVC())
-      const vl = new Mesh(vg, outlineMat())
+      const vl = new Mesh(lineOf(vg), outlineMat())
       vl.renderOrder = -1
       vein.add(vb, vl)
       vein.visible = !o.spent
@@ -1913,13 +1953,16 @@ export class LevelProps {
       const look = ORE_LOOK[h.kind]
       const lumps: BufferGeometry[] = []
       const at: Array<[number, number, number, number]> = [[-0.17, 0.11, 0.05, 0.15], [0.15, 0.1, -0.06, 0.14], [0.0, 0.12, 0.17, 0.13], [0.02, 0.27, 0.02, 0.12]]
-      at.slice(0, Math.max(2, Math.min(4, h.n + 1))).forEach(([x, y, z, r], q) => lumps.push(xform(paint(rock(1, 41 + q + k * 7, 7, 5), q % 2 ? look.glint : look.vein), [x, y, z], [q, q * 0.9, 0], [r, r * 0.85, r])))
+      at.slice(0, Math.max(2, Math.min(4, h.n + 1))).forEach(([x, y, z, r], q) => {
+        const hex = q % 2 ? look.glint : look.vein
+        lumps.push(...(boulder([r, r * 0.85, r], hex, [x, y, z], [q, q * 0.9, 0], 'oreLump') ?? [xform(paint(rock(1, 41 + q + k * 7, 7, 5), hex), [x, y, z], [q, q * 0.9, 0], [r, r * 0.85, r])]))
+      })
       const g = merge(lumps)
       this.owned.push(g)
       const root = new Group()
       root.name = 'oreHeap'
       const body = new Mesh(g, celVC())
-      const line = new Mesh(g, outlineMat())
+      const line = new Mesh(lineOf(g), outlineMat())
       line.renderOrder = -1
       root.add(body, line)
       root.visible = h.drop >= 0 && !h.taken
@@ -1975,7 +2018,7 @@ export class LevelProps {
     root.position.set(k.x, groundAt(k.x, k.z) + 0.25, k.z)
     root.scale.setScalar(size)
     const body = new Mesh(g, celVC())
-    const line = new Mesh(g, outlineMat())
+    const line = new Mesh(lineOf(g), outlineMat())
     line.renderOrder = -1
     root.add(body, line)
     this.root.add(root)

@@ -13,9 +13,10 @@ import { groundAt } from './ground'
 import type { Slice } from '../engine/slicer'
 import { sceneQuality } from '../engine/quality'
 import { dropBuried } from './buried'
+import { as, type Sculptable } from './sculpt/partRef'
 import { EDGE_FOG_K, celVC, celVCInst, celVCMap, clearEdgeFog, edgeFog, glowVC, glowVCInst, outlineMat, setCelMood, setEdgeFog } from './cel'
 import { EDGE_FROM, EDGE_MAX, EDGE_STRENGTH, EDGE_TO, edgeColour, edgeField, edgeTexture } from './edgeFog'
-import { cap, dome, ell, merge, paint, rbox, rcone, rcyl, rock, sph, xform } from './kit'
+import { cap, dome, ell, merge, paint, rbox, rcone, rcyl, rock, sph, spike, xform } from './kit'
 import { groundDetail } from './textures'
 import { CHEST_HINGE, chestGeo, chestMats } from './chest'
 import { markStill, splitByTile } from './cull'
@@ -58,7 +59,7 @@ export interface PropShape {
   /** What it is, and so whether it stands in the way (`propRoles.ts`). */
   kind: SceneryKind
   /** Lit parts and glowing parts, already painted. */
-  build: () => { lit: BufferGeometry[]; glow?: BufferGeometry[] }
+  build: Sculptable<{ lit: BufferGeometry[]; glow?: BufferGeometry[] }>
   /** Relative frequency among the theme's shapes. */
   w: number
   /** Scale range. */
@@ -86,207 +87,207 @@ const P = (g: BufferGeometry, hex: string, p?: [number, number, number], r?: [nu
 
 // ── Prop shapes ──────────────────────────────────────────────────────────────
 
-const tree = (leaf: string, leaf2: string, trunk = '#7a5a3a') => () => ({
+const tree = (leaf: string, leaf2: string, trunk = '#7a5a3a') => as('tree', [leaf, leaf2, trunk], () => ({
   lit: [
     P(rcyl(0.16, 0.8, 0.05, 8, 2), trunk, [0, 0.4, 0]),
     P(sph(0.72, 10, 7), leaf, [0, 1.25, 0]),
     P(sph(0.5, 9, 6), leaf2, [0.36, 1.7, 0.1]),
     P(sph(0.46, 9, 6), leaf2, [-0.34, 1.6, -0.14])
   ]
-})
-const pine = (leaf: string, tip: string, trunk = '#6a4a34') => () => ({
+}))
+const pine = (leaf: string, tip: string, trunk = '#6a4a34') => as('pine', [leaf, tip, trunk], () => ({
   lit: [
     P(rcyl(0.14, 0.5, 0.04, 8, 2), trunk, [0, 0.25, 0]),
     P(rcone(0.78, 0.2, 0.9, 0.06, 9), leaf, [0, 0.9, 0]),
     P(rcone(0.58, 0.12, 0.8, 0.05, 9), leaf, [0, 1.5, 0]),
     P(rcone(0.38, 0.02, 0.7, 0.03, 9), tip, [0, 2.05, 0])
   ]
-})
-const bush = (leaf: string, leaf2: string) => () => ({
+}))
+const bush = (leaf: string, leaf2: string) => as('bush', [leaf, leaf2], () => ({
   lit: [P(sph(0.5, 9, 6), leaf, [0, 0.36, 0]), P(sph(0.34, 8, 6), leaf2, [0.32, 0.5, 0.1]), P(sph(0.3, 8, 6), leaf2, [-0.3, 0.45, -0.12])]
-})
-const boulder = (hex: string, hex2: string) => () => ({
+}))
+const boulder = (hex: string, hex2: string) => as('boulder', [hex, hex2], () => ({
   lit: [P(rock(0.62, 3), hex, [0, 0.4, 0]), P(rock(0.36, 9), hex2, [0.46, 0.24, 0.2])]
-})
-const spire = (hex: string, hex2: string) => () => ({
+}))
+const spire = (hex: string, hex2: string) => as('spire', [hex, hex2], () => ({
   lit: [P(rcone(0.5, 0.06, 2, 0.04, 8), hex, [0, 1, 0]), P(rcone(0.3, 0.04, 1.1, 0.03, 7), hex2, [0.45, 0.55, 0.15]), P(rock(0.4, 5), hex2, [-0.3, 0.2, -0.2])]
-})
-const crystal = (stone: string, glowHex: string) => () => ({
+}))
+const crystal = (stone: string, glowHex: string) => as('crystal', [stone, glowHex], () => ({
   lit: [P(rock(0.5, 7), stone, [0, 0.3, 0])],
   glow: [
     P(rcone(0.2, 0.02, 1.3, 0.02, 6), glowHex, [0, 0.9, 0], [0, 0, 0.12]),
     P(rcone(0.14, 0.02, 0.9, 0.02, 6), glowHex, [0.3, 0.6, 0.1], [0, 0, -0.5]),
     P(rcone(0.12, 0.02, 0.7, 0.02, 6), glowHex, [-0.28, 0.5, -0.1], [0.2, 0, 0.55])
   ]
-})
-const mushroom = (stem: string, capHex: string, glows: boolean) => () => {
+}))
+const mushroom = (stem: string, capHex: string, glows: boolean) => as('mushroom', [capHex, stem], () => {
   const stemG = P(rcyl(0.11, 0.5, 0.04, 8, 2), stem, [0, 0.25, 0])
   const capG = P(dome(0.44, 1.5, 10, 5), capHex, [0, 0.42, 0])
   return glows ? { lit: [stemG], glow: [capG] } : { lit: [stemG, capG] }
-}
+}, glows)
 // A broken column's plinth is taller than a whole one's (0.34 against 0.28, so
 // 0.32–0.41 against 0.27–0.31 m once scaled): where the two stand close enough
 // for their plinths to overlap, the tops never lie in one plane.
-const column = (stone: string, broken: boolean) => () => ({
+const column = (stone: string, broken: boolean) => as(broken ? 'columnBroken' : 'column', [stone], () => ({
   lit: [
     P(rcyl(0.44, broken ? 0.34 : 0.28, 0.06, 10, 2), stone, [0, broken ? 0.17 : 0.14, 0]),
     P(rcyl(0.32, broken ? 1.1 : 2.3, 0.05, 10, 2), stone, [0, broken ? 0.8 : 1.4, 0]),
     ...(broken ? [P(rock(0.3, 4), stone, [0.5, 0.2, 0.2])] : [P(rcyl(0.44, 0.26, 0.06, 10, 2), stone, [0, 2.65, 0])])
   ]
-})
-const wallBlock = (stone: string, stone2: string) => () => ({
+}))
+const wallBlock = (stone: string, stone2: string) => as('wallBlock', [stone, stone2], () => ({
   lit: [P(rbox(1.5, 1.6, 1.5, 0.3, 10, 8), stone, [0, 0.8, 0]), P(rbox(0.7, 0.5, 0.7, 0.4, 8, 6), stone2, [0.2, 1.8, -0.1])]
-})
-const deadTree = (trunk: string) => () => ({
+}))
+const deadTree = (trunk: string) => as('deadTree', [trunk], () => ({
   lit: [
     P(rcone(0.2, 0.08, 1.6, 0.03, 7), trunk, [0, 0.8, 0]),
     P(cap(0.06, 0.7, 6, 2), trunk, [0.3, 1.4, 0], [0, 0, -0.9]),
     P(cap(0.05, 0.5, 6, 2), trunk, [-0.25, 1.15, 0.1], [0.2, 0, 0.8])
   ]
-})
-const brazier = (stone: string, fire: string) => () => ({
+}))
+const brazier = (stone: string, fire: string) => as('brazierStone', [stone, fire], () => ({
   lit: [P(rcyl(0.2, 1, 0.05, 8, 2), stone, [0, 0.5, 0]), P(dome(0.42, 1.4, 10, 5), stone, [0, 0.9, 0], [Math.PI, 0, 0])],
   glow: [P(rcone(0.3, 0.02, 0.7, 0.02, 7), fire, [0, 1.3, 0])]
-})
-const hay = () => ({
+}))
+const hay = as('hayPair', [], () => ({
   lit: [P(rcyl(0.6, 0.8, 0.16, 10, 2), '#e0b84a', [0, 0.6, 0], [0, 0, Math.PI / 2]), P(rcyl(0.5, 0.7, 0.14, 10, 2), '#c99a3a', [0.2, 0.5, 0.9], [0, 0.5, Math.PI / 2])]
-})
-const iceRock = () => ({
+}))
+const iceRock = as('iceRock', [], () => ({
   lit: [P(rock(0.66, 13), '#dff4ff', [0, 0.4, 0]), P(rcone(0.3, 0.03, 1.2, 0.03, 6), '#b8e6ff', [0.3, 0.6, 0.1], [0, 0, -0.3])]
-})
+}))
 // Decor (never solid)
-const tuft = (hex: string) => () => ({ lit: [P(rcone(0.07, 0.01, 0.34, 0.01, 5), hex, [0, 0.17, 0]), P(rcone(0.06, 0.01, 0.26, 0.01, 5), hex, [0.1, 0.13, 0.04], [0, 0, -0.4]), P(rcone(0.06, 0.01, 0.24, 0.01, 5), hex, [-0.09, 0.12, -0.03], [0, 0, 0.45])] })
-const flower = (petal: string) => () => ({ lit: [P(rcyl(0.02, 0.26, 0.008, 5, 1), '#5fae4a', [0, 0.13, 0]), P(sph(0.09, 7, 5), petal, [0, 0.3, 0])] })
-const pebble = (hex: string) => () => ({ lit: [P(rock(0.16, 21, 7, 5), hex, [0, 0.07, 0])] })
-const bones = () => ({ lit: [P(cap(0.04, 0.34, 6, 2), '#e8e2cf', [0, 0.05, 0], [0, 0.4, Math.PI / 2]), P(sph(0.11, 7, 5), '#e8e2cf', [0.26, 0.1, 0.12])] })
-const ember = (hex: string) => () => ({ lit: [P(rock(0.18, 17, 7, 5), '#3a2a28', [0, 0.08, 0])], glow: [P(sph(0.07, 6, 5), hex, [0, 0.16, 0])] })
+const tuft = (hex: string) => as('tuft', [hex], () => ({ lit: [P(spike(0.07, 0.34, 5), hex, [0, 0.17, 0]), P(spike(0.06, 0.26, 5), hex, [0.1, 0.13, 0.04], [0, 0, -0.4]), P(spike(0.06, 0.24, 5), hex, [-0.09, 0.12, -0.03], [0, 0, 0.45])] }))
+const flower = (petal: string) => as('flower', [petal], () => ({ lit: [P(rcyl(0.02, 0.26, 0.008, 5, 1), '#5fae4a', [0, 0.13, 0]), P(sph(0.09, 7, 5), petal, [0, 0.3, 0])] }))
+const pebble = (hex: string) => as('pebble', [hex], () => ({ lit: [P(rock(0.16, 21, 7, 5), hex, [0, 0.07, 0])] }))
+const bones = as('bones', [], () => ({ lit: [P(cap(0.04, 0.34, 6, 2), '#e8e2cf', [0, 0.05, 0], [0, 0.4, Math.PI / 2]), P(sph(0.11, 7, 5), '#e8e2cf', [0.26, 0.1, 0.12])] }))
+const ember = (hex: string) => as('ember', [hex], () => ({ lit: [P(rock(0.18, 17, 7, 5), '#3a2a28', [0, 0.08, 0])], glow: [P(sph(0.07, 6, 5), hex, [0, 0.16, 0])] }))
 /** A clump of standing wheat (the field layout, #103): two crossed panels of
  *  stalks, the ears gold at the top. Cheap on purpose — a field holds
  *  thousands of them. */
-const wheatClump = () => ({
+const wheatClump = as('wheat', [], () => ({
   lit: [
     P(rbox(0.62, 0.62, 0.025, 0.02, 1, 1), '#b89a3e', [0, 0.31, 0]),
     P(rbox(0.62, 0.62, 0.025, 0.02, 1, 1), '#b89a3e', [0, 0.31, 0], [0, Math.PI / 2, 0]),
     P(rbox(0.66, 0.26, 0.03, 0.02, 1, 1), '#e8c45a', [0, 0.75, 0]),
     P(rbox(0.66, 0.26, 0.03, 0.02, 1, 1), '#e8c45a', [0, 0.75, 0], [0, Math.PI / 2, 0])
   ]
-})
-const shroom = (hex: string) => () => ({ lit: [P(rcyl(0.035, 0.16, 0.012, 6, 1), '#e8e2d0', [0, 0.08, 0])], glow: [P(dome(0.12, 1.5, 8, 4), hex, [0, 0.14, 0])] })
+}))
+const shroom = (hex: string) => as('shroom', [hex], () => ({ lit: [P(rcyl(0.035, 0.16, 0.012, 6, 1), '#e8e2d0', [0, 0.08, 0])], glow: [P(dome(0.12, 1.5, 8, 4), hex, [0, 0.14, 0])] }))
 
 // ── More of each (a playtester, 2026-12-14: "the environment looks like a build-up of 3-4 assets"; a place's edge is 10 to 15
 // shapes now). Every piece is a round body sunk into its neighbour or standing clear of it: no two faces in one plane. ──
 const MOSS = '#5d8f4a'
 const MOSS2 = '#7fae5a'
 /** A boulder with moss grown over its crown and its small stone: low green caps, well proud of the rock under them. */
-const mossBoulder = (hex: string, hex2: string, moss = MOSS, moss2 = MOSS2) => () => ({
+const mossBoulder = (hex: string, hex2: string, moss = MOSS, moss2 = MOSS2) => as('mossBoulder', [hex, hex2, moss], () => ({
   lit: [
     P(rock(0.62, 3), hex, [0, 0.4, 0]), P(rock(0.36, 9), hex2, [0.46, 0.24, 0.2]),
     P(ell(0.5, 0.24, 0.46, 9, 5), moss, [-0.03, 0.78, 0.02]), P(ell(0.26, 0.13, 0.22, 8, 4), moss2, [-0.22, 0.9, 0.14]),
     P(ell(0.27, 0.14, 0.25, 8, 4), moss, [0.47, 0.47, 0.2])
   ]
-})
+}))
 /** A slab: a wide flat stone tipped up on a smaller one, a third at its foot. */
-const slab = (hex: string, hex2: string) => () => ({
+const slab = (hex: string, hex2: string) => as('slabs', [hex, hex2], () => ({
   lit: [
     P(rock(0.7, 11), hex, [0, 0.42, 0], [0.32, 0.4, 0.12], [1.15, 0.5, 0.9]),
     P(rock(0.38, 6), hex2, [-0.36, 0.2, -0.3]), P(rock(0.24, 15), hex2, [0.52, 0.13, 0.36])
   ]
-})
+}))
 /** Rubble: four stones of three sizes heaped together, the top one a different tone. */
-const rubble = (hex: string, hex2: string) => () => ({
+const rubble = (hex: string, hex2: string) => as('stones', [hex, hex2], () => ({
   lit: [
     P(rock(0.44, 2), hex, [-0.26, 0.28, 0.1]), P(rock(0.4, 8), hex2, [0.3, 0.24, -0.16]), P(rock(0.3, 12), hex, [0.12, 0.2, 0.42]),
     P(rock(0.28, 19), hex2, [0.02, 0.62, 0.02])
   ]
-})
+}))
 /** Two stalagmites grown together, a third leaning out of their foot. */
-const twinSpire = (hex: string, hex2: string) => () => ({
+const twinSpire = (hex: string, hex2: string) => as('twinSpire', [hex, hex2], () => ({
   lit: [
     P(rcone(0.42, 0.05, 2.5, 0.04, 8), hex, [-0.14, 1.25, 0.04], [0, 0, 0.05]), P(rcone(0.36, 0.05, 1.7, 0.04, 8), hex2, [0.3, 0.85, -0.1], [0, 0, -0.12]),
     P(rcone(0.22, 0.03, 0.9, 0.03, 7), hex, [-0.42, 0.42, 0.3], [0.2, 0, 0.3]), P(rock(0.34, 4), hex2, [0.1, 0.16, 0.36])
   ]
-})
+}))
 /** A stalagmite broken off: its stump, and the fallen top lying beside it. */
-const spireStump = (hex: string, hex2: string) => () => ({
+const spireStump = (hex: string, hex2: string) => as('spireStump', [hex, hex2], () => ({
   lit: [
     P(rcone(0.52, 0.3, 0.8, 0.07, 8), hex, [0, 0.4, 0]), P(rock(0.3, 14), hex2, [0.02, 0.84, -0.02], undefined, [1, 0.55, 1]),
     P(rcone(0.26, 0.04, 1.2, 0.03, 7), hex2, [0.62, 0.2, 0.3], [0, 0.6, 1.42]), P(rock(0.22, 7), hex, [-0.44, 0.13, 0.34])
   ]
-})
+}))
 /** A mushroom's cap that glows or not, like `mushroom`. */
 const capped = (lit: BufferGeometry[], caps: BufferGeometry[], glows: boolean): { lit: BufferGeometry[]; glow?: BufferGeometry[] } => (glows ? { lit, glow: caps } : { lit: [...lit, ...caps] })
 /** A tall thin one: a long bent stem, a small bell of a cap, a young one at its foot. */
-const tallShroom = (stem: string, capHex: string, glows: boolean) => () => capped(
+const tallShroom = (stem: string, capHex: string, glows: boolean) => as('tallShroom', [capHex, stem], () => capped(
   [P(rcyl(0.07, 0.95, 0.03, 7, 2), stem, [0.03, 0.47, 0], [0, 0, -0.07]), P(rcyl(0.045, 0.34, 0.02, 6, 1), stem, [-0.3, 0.17, 0.16])],
   [P(dome(0.27, 1.25, 9, 5), capHex, [0.07, 0.88, 0], undefined, [1, 1.5, 1]), P(dome(0.15, 1.3, 8, 4), capHex, [-0.3, 0.31, 0.16], undefined, [1, 1.35, 1])],
   glows
-)
+), glows)
 /** A cluster: three of three heights in two colours, grown from one spot. */
-const shroomCluster = (stem: string, capHex: string, cap2: string, glows: boolean) => () => capped(
+const shroomCluster = (stem: string, capHex: string, cap2: string, glows: boolean) => as('shroomCluster', [capHex, cap2, stem], () => capped(
   [
     P(rcyl(0.1, 0.62, 0.035, 8, 2), stem, [0, 0.31, 0]), P(rcyl(0.075, 0.4, 0.03, 7, 2), stem, [0.36, 0.2, 0.14], [0, 0, -0.16]),
     P(rcyl(0.06, 0.26, 0.02, 6, 1), stem, [-0.3, 0.13, -0.2], [0, 0, 0.2])
   ],
   [P(dome(0.38, 1.5, 10, 5), capHex, [0, 0.56, 0]), P(dome(0.26, 1.5, 9, 4), cap2, [0.4, 0.36, 0.14]), P(dome(0.19, 1.5, 8, 4), capHex, [-0.34, 0.24, -0.2])],
   glows
-)
+), glows)
 /** A wide flat one: a short thick stem under a broad shallow plate of a cap, spots on it. */
-const plateShroom = (stem: string, capHex: string, spot: string, glows: boolean) => () => capped(
+const plateShroom = (stem: string, capHex: string, spot: string, glows: boolean) => as('plateShroom', [capHex, spot, stem], () => capped(
   [P(rcyl(0.14, 0.34, 0.05, 8, 2), stem, [0, 0.17, 0])],
   [
     P(dome(0.6, 1.5, 12, 5), capHex, [0, 0.3, 0], undefined, [1, 0.5, 1]),
     P(sph(0.09, 6, 4), spot, [0.22, 0.53, 0.1]), P(sph(0.07, 6, 4), spot, [-0.2, 0.54, -0.14]), P(sph(0.06, 6, 4), spot, [-0.04, 0.58, 0.24])
   ],
   glows
-)
+), glows)
 /** Shelf fungus: a rock with three brackets grown out of its side, one over the other. */
-const shelfShroom = (hex: string, capHex: string, cap2: string, glows: boolean) => () => capped(
+const shelfShroom = (hex: string, capHex: string, cap2: string, glows: boolean) => as('shelfShroom', [capHex, cap2, hex], () => capped(
   [P(rock(0.6, 16), hex, [0, 0.46, 0], undefined, [0.9, 1.25, 0.9])],
   [
     P(ell(0.3, 0.06, 0.22, 9, 4), capHex, [0.44, 0.34, 0.2], [0, 0.4, -0.12]), P(ell(0.26, 0.055, 0.2, 9, 4), cap2, [0.46, 0.62, 0.06], [0, 0.1, -0.1]),
     P(ell(0.2, 0.05, 0.16, 8, 4), capHex, [0.34, 0.88, 0.2], [0, 0.5, -0.08])
   ],
   glows
-)
+), glows)
 /** Decor: three small ones together, and a patch of moss with a stone in it. */
-const shroomTrio = (hex: string, hex2: string) => () => ({
+const shroomTrio = (hex: string, hex2: string) => as('shroomTrio', [hex, hex2], () => ({
   lit: [P(rcyl(0.03, 0.2, 0.01, 6, 1), '#e8e2d0', [0, 0.1, 0]), P(rcyl(0.026, 0.13, 0.01, 6, 1), '#e8e2d0', [0.16, 0.065, 0.07]), P(rcyl(0.024, 0.1, 0.01, 6, 1), '#e8e2d0', [-0.12, 0.05, 0.12])],
   glow: [P(dome(0.11, 1.5, 8, 4), hex, [0, 0.18, 0]), P(dome(0.085, 1.5, 7, 4), hex2, [0.16, 0.115, 0.07]), P(dome(0.07, 1.5, 7, 4), hex, [-0.12, 0.09, 0.12])]
-})
-const mossPatch = (moss = MOSS, moss2 = MOSS2, stone = '#857468') => () => ({
+}))
+const mossPatch = (moss = MOSS, moss2 = MOSS2, stone = '#857468') => as('mossPatch', [moss, moss2, stone], () => ({
   lit: [P(ell(0.34, 0.05, 0.26, 9, 4), moss, [0, 0.03, 0]), P(ell(0.18, 0.05, 0.16, 8, 4), moss2, [0.24, 0.035, 0.16]), P(rock(0.1, 23, 7, 5), stone, [-0.16, 0.06, -0.1])]
-})
+}))
 /** Decor: a finger of stone no higher than a shin. */
-const nub = (hex: string) => () => ({ lit: [P(rcone(0.11, 0.02, 0.36, 0.02, 6), hex, [0, 0.18, 0]), P(rcone(0.07, 0.015, 0.2, 0.015, 6), hex, [0.14, 0.1, 0.06], [0, 0, -0.3])] })
+const nub = (hex: string) => as('nub', [hex], () => ({ lit: [P(rcone(0.11, 0.02, 0.36, 0.02, 6), hex, [0, 0.18, 0]), P(rcone(0.07, 0.015, 0.2, 0.015, 6), hex, [0.14, 0.1, 0.06], [0, 0, -0.3])] }))
 /** A broad old tree: a thick trunk, a crown of five round masses. */
-const oak = (leaf: string, leaf2: string, trunk = '#6a4c32') => () => ({
+const oak = (leaf: string, leaf2: string, trunk = '#6a4c32') => as('oak', [leaf, leaf2, trunk], () => ({
   lit: [
     P(rcyl(0.22, 1, 0.06, 8, 2), trunk, [0, 0.5, 0]),
     P(sph(0.8, 10, 7), leaf, [0, 1.5, 0]), P(sph(0.56, 9, 6), leaf2, [0.56, 1.42, 0.16]), P(sph(0.54, 9, 6), leaf, [-0.54, 1.36, -0.12]),
     P(sph(0.5, 9, 6), leaf2, [0.06, 2.02, 0.1]), P(sph(0.42, 8, 6), leaf, [-0.1, 1.3, 0.56])
   ]
-})
+}))
 /** A bush in bloom: the bush, with blossoms on it. */
-const bloomBush = (leaf: string, leaf2: string, petal: string) => () => ({
+const bloomBush = (leaf: string, leaf2: string, petal: string) => as('bloomBush', [leaf, petal], () => ({
   lit: [
     P(sph(0.5, 9, 6), leaf, [0, 0.36, 0]), P(sph(0.36, 8, 6), leaf2, [0.3, 0.5, 0.12]), P(sph(0.32, 8, 6), leaf2, [-0.32, 0.44, -0.1]),
     P(sph(0.09, 6, 4), petal, [0.1, 0.84, 0.16]), P(sph(0.08, 6, 4), petal, [0.5, 0.74, 0.3]), P(sph(0.08, 6, 4), petal, [-0.4, 0.7, 0.14]), P(sph(0.07, 6, 4), petal, [-0.12, 0.6, 0.44])
   ]
-})
+}))
 /** A fallen trunk with moss along its back, a mushroom or two on it, and its stump. */
-const fallenLog = (trunk: string, capHex: string, moss = MOSS) => () => ({
+const fallenLog = (trunk: string, capHex: string, moss = MOSS) => as('fallenLog', [trunk, capHex, moss], () => ({
   lit: [
     P(rcyl(0.22, 1.5, 0.05, 9, 2), trunk, [0.1, 0.24, 0], [0, 0.3, Math.PI / 2]),
     P(ell(0.4, 0.09, 0.2, 8, 4), moss, [0.05, 0.44, 0.02], [0, 0.3, 0]),
     P(rcyl(0.26, 0.34, 0.06, 9, 2), trunk, [-0.86, 0.17, 0.5]),
     P(rcyl(0.035, 0.16, 0.012, 6, 1), '#e8e2d0', [0.52, 0.5, -0.14]), P(dome(0.11, 1.5, 8, 4), capHex, [0.52, 0.56, -0.14])
   ]
-})
+}))
 /** A fern: a rosette of arched fronds. */
-const fern = (leaf: string, leaf2: string) => () => ({
+const fern = (leaf: string, leaf2: string) => as('fern', [leaf, leaf2], () => ({
   lit: [0, 1, 2, 3, 4].map(k => P(ell(0.07, 0.03, 0.4, 5, 4), k % 2 ? leaf2 : leaf, [Math.sin(k * 1.257) * 0.3, 0.26 + (k % 2) * 0.03, Math.cos(k * 1.257) * 0.3], [-0.55, k * 1.257, 0]))
 })
-
+)
 export const THEMES: Readonly<Record<ThemeId, Theme>> = {
   plains: {
     ground: ['#7fc65a', '#6ab04a'], trail: '#c9b07a', rim: '#3f7a3a', sky: '#8fd0ff', ambient: '#ffffff', shadow: '#d6ccff', mote: '#fff6b8',
@@ -457,15 +458,15 @@ const CAVE = {
   ground: ['#4c485c', '#3d3a4c'] as [string, string],
   rim: '#15131c'
 }
-const caveWall = (hex: string, hex2: string, hex3: string) => () => ({
+const caveWall = (hex: string, hex2: string, hex3: string) => as('caveWall', [hex, hex2, hex3], () => ({
   lit: [
     P(rcone(0.86, 0.46, 2.5, 0.1, 7), hex, [0, 1.25, 0]),
     P(rock(0.62, 11), hex2, [0.08, 2.5, 0.04]),
     P(rcone(0.5, 0.2, 1.5, 0.08, 6), hex3, [-0.62, 0.75, 0.2]),
     P(rock(0.45, 14), hex, [0.58, 0.28, -0.2])
   ]
-})
-const caveGlow = (stone: string, glowHex: string) => () => ({
+}))
+const caveGlow = (stone: string, glowHex: string) => as('caveGlow', [stone, glowHex], () => ({
   lit: [P(rock(0.5, 7), stone, [0, 0.28, 0])],
   glow: [
     P(rcone(0.16, 0.02, 0.9, 0.02, 6), glowHex, [0, 0.7, 0], [0, 0, 0.14]),
@@ -473,7 +474,7 @@ const caveGlow = (stone: string, glowHex: string) => () => ({
     P(dome(0.2, 1.5, 8, 4), glowHex, [-0.3, 0.42, -0.1])
   ]
 })
-
+)
 /**
  * What stands in front of a side pocket instead of the theme's tall scenery:
  * shapes a hero is never hidden behind. Rock in the theme's colours where
@@ -647,36 +648,36 @@ const CLIFF: Readonly<Record<ThemeId, { a: string; b: string; dressed: boolean }
 }
 
 /** A low stone on a ledge's brow (outlined: it inks the edge of the drop). */
-const browStone = (a: string, b: string) => () => ({
+const browStone = (a: string, b: string) => as('browStone', [a, b], () => ({
   lit: [P(rock(0.36, 7, 9, 7), b, [0, 0.08, 0], [0, 0, 0], [1.3, 0.75, 1]), P(rock(0.2, 13, 8, 6), a, [0.26, 0.04, 0.12])]
-})
+}))
 /** A cut coping stone along a built terrace's edge. */
-const coping = (a: string, b: string) => () => ({
+const coping = (a: string, b: string) => as('coping', [a, b], () => ({
   lit: [P(rbox(1.56, 0.2, 0.42, 0.3, 10, 6), b, [0, 0.06, 0]), P(rbox(1.5, 0.5, 0.3, 0.3, 10, 6), a, [0, -0.25, 0.08])]
-})
+}))
 /** One step of a built ramp (laid across the way up). */
-const tread = (a: string, b: string) => () => ({
+const tread = (a: string, b: string) => as('tread', [a, b], () => ({
   lit: [P(rbox(1.5, 0.34, 0.74, 0.25, 10, 6), b, [0, -0.1, 0]), P(rbox(1.52, 0.1, 0.1, 0.4, 8, 4), a, [0, 0.07, 0.34])]
-})
+}))
 /**
  * Built walls (#120): a citadel's or a fortress's dressed stone, a temple's
  * crumbling ruin. Each block fills its cell's width; on the near (camera's)
  * side of a room the wall is low, so nothing in the room hides behind it.
  */
-const builtWall = (a: string, b: string, tall: boolean) => () => ({
+const builtWall = (a: string, b: string, tall: boolean) => as(tall ? 'wallTall' : 'wallLow', [a, b], () => ({
   lit: tall
     ? [P(rbox(1.5, 2.3, 1.5, 0.25, 8, 8), a, [0, 1.15, 0]), P(rbox(1.56, 0.22, 1.56, 0.3, 8, 4), b, [0, 2.38, 0]), P(rbox(0.5, 0.42, 1.0, 0.3, 6, 4), a, [-0.36, 2.68, 0]), P(rbox(0.5, 0.42, 1.0, 0.3, 6, 4), a, [0.42, 2.68, 0])]
     : [P(rbox(1.5, 0.8, 1.5, 0.25, 8, 6), a, [0, 0.4, 0]), P(rbox(1.56, 0.2, 1.56, 0.3, 8, 4), b, [0, 0.88, 0])]
-})
-const ruinWall = (a: string, b: string, hgt: number) => () => ({
+}))
+const ruinWall = (a: string, b: string, hgt: number) => as(hgt > 2 ? 'ruinTall' : hgt > 1 ? 'ruinHalf' : 'ruinLow', [a, b], () => ({
   lit: [
     P(rbox(1.5, hgt, 1.3, 0.25, 8, 8), b, [0, hgt / 2, 0]),
     P(rbox(0.9, 0.4, 1.0, 0.3, 6, 4), a, [-0.2, hgt + 0.16, 0.05], [0, 0.1, 0.12]),
     P(rock(0.3, Math.round(hgt * 10), 7, 5), b, [0.5, 0.16, 0.48])
   ]
-})
+}))
 /** A stone that lines a ramp. */
-const kerb = (a: string, b: string) => () => ({ lit: [P(rock(0.32, 31, 8, 6), b, [0, 0.12, 0]), P(rock(0.2, 37, 7, 5), a, [0.18, 0.06, 0.12])] })
+const kerb = (a: string, b: string) => as('kerb', [a, b], () => ({ lit: [P(rock(0.32, 31, 8, 6), b, [0, 0.12, 0]), P(rock(0.2, 37, 7, 5), a, [0.18, 0.06, 0.12])] }))
 
 // ── Value noise for the ground's mottling ────────────────────────────────────
 
@@ -999,6 +1000,15 @@ const footprintOf = (plan: ZonePlan): Set<number> => {
 /** One kind of scenery and where each of it stands. `slice`: yield after building it. */
 export interface SceneryGroup { shape: PropShape; places: Place[]; outline: boolean; slice?: boolean }
 
+/** One shape for each sculpted part the scenery names (`partRef.ts`), in the first colours it is used in: for the lab and the tests. */
+export const sceneryShapes = (): Array<[string, PropShape]> => {
+  const out = new Map<string, PropShape>()
+  const add = (s: PropShape): void => { const id = s.build.part?.id; if (id && !out.has(id)) out.set(id, s) }
+  for (const id of Object.keys(THEMES) as ThemeId[]) for (const s of [...THEMES[id].border, ...LOW_PROPS[id], ...caveShapesOf(id), ...wallShapesOf(id), ...THEMES[id].decor]) add(s)
+  for (const build of [browStone('#8c969a', '#b4bec2'), coping('#4e4858', '#726c7c'), tread('#4e4858', '#726c7c'), kerb('#8c969a', '#b4bec2'), wheatClump]) add({ kind: 'kerb', build, w: 1, s: [1, 1] })
+  return [...out]
+}
+
 /** The scenery shapes that are the theme's own and not a palette swap: built once per theme. */
 const caveShapesOf = memo((themeId: ThemeId): PropShape[] => [
   { kind: 'caveWall', build: caveWall('#4a4458', '#5e586e', '#3c3848'), w: 1, s: [0.95, 1.25] },
@@ -1302,14 +1312,17 @@ export const layGround = (plan: ZonePlan, themeId: ThemeId, rng: () => number, l
             bx = cx0 + ux * (l.d0 + 0.32 - sc)
             bz = cz0 + uz * (l.d0 + 0.32 - sc)
           }
-          const yaw = Math.atan2(ux, uz) + Math.PI / 2
+          // (Along the edge: a stone's length lies across the way up. They once stood end on to it.)
+          const yaw = Math.atan2(ux, uz)
           if (rockLook.dressed) {
             // A coping stone along the terrace's edge: the line the eye reads as a drop.
             // (Not beside a ramp: the ramp's top tread is the edge there, and the
             // two stones would lie through each other.)
             let byRamp = false
             for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) if (rampMask[k + dj * w + di]) byRamp = true
-            if (!byRamp) stone(wall, wallShape, [bx, bz, yaw, 1, hi + 0.01], i, j)
+            // (Nor on top of the last one: two cells can share a stretch of the edge.)
+            const taken = wall.some(p => Math.abs(p[0] - bx) + Math.abs(p[1] - bz) < 0.5)
+            if (!byRamp && !taken) stone(wall, wallShape, [bx, bz, yaw, 1, hi + 0.01], i, j)
           } else {
             // Stones along the brow, and now and then a boulder fallen to the foot.
             stone(wall, wallShape, [bx + uz * 0.35, bz - ux * 0.35, rng() * 6, 0.75 + rng() * 0.3, hi - 0.06], i, j)

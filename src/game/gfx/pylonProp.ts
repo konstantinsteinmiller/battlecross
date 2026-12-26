@@ -5,6 +5,7 @@ import { isPylon } from '../sim/invasion'
 import type { SimEvent } from '../sim/types'
 import type { Sim } from '../sim/world'
 import { celVCInst, glowVCInst, outlineMat } from './cel'
+import { lineOf } from './kit'
 import { groundAt } from './ground'
 import { demonPylonGeo } from './setPieces'
 import type { Vfx } from './vfx'
@@ -49,7 +50,7 @@ export class PylonProps {
     this.geos.push(lit, glow)
     const n = units.length
     const stone = new InstancedMesh(lit, celVCInst(), n)
-    const line = new InstancedMesh(lit, outlineMat(undefined, undefined, true), n)
+    const line = new InstancedMesh(lineOf(lit), outlineMat(undefined, undefined, true), n)
     line.renderOrder = -1
     const shine = new InstancedMesh(glow, glowVCInst(), n)
     this.meshes.push(stone, line, shine)

@@ -4,8 +4,10 @@ import { sceneQuality } from '../engine/quality'
 import { BOMB_FLIGHT, type ArenaAct } from '../sim/arenaWaves'
 import type { Sim } from '../sim/world'
 import { celVC, outlineMat } from './cel'
+import { boulder, sculptProp } from './sculpt/propDraw'
+import { withParts, type TownParts } from './sculpt/townParts'
 import { groundAt } from './ground'
-import { merge, paint, rbox, rcone, rcyl, sph, ell, xform } from './kit'
+import { lineOf, merge, paint, rbox, rcone, rcyl, sph, ell, xform } from './kit'
 import type { Vfx } from './vfx'
 
 /**
@@ -104,7 +106,7 @@ const wheel = (): WavePieceGeo => {
 }
 
 /** The catapult's frame, facing +z (the throw): skids, cross beams, two uprights and the axle through them. */
-const catapultFrame = (): WavePieceGeo => ({
+const catapultFrame = (): WavePieceGeo => sculptProp(['sandCatapult']) ?? ({
   lit: [
     P(rbox(0.2, 0.18, 2.4, 0.3, 3, 8), OAK2, [0.75, 0.2, 0]),
     P(rbox(0.2, 0.18, 2.4, 0.3, 3, 8), OAK2, [-0.75, 0.2, 0]),
@@ -129,7 +131,7 @@ const ARM_Y = 1.45
 const ARM_Z = 0.1
 
 /** The throwing arm about its pivot, facing +z when thrown: the long end behind (the bucket, the stone), a weight on the short end. */
-const catapultArm = (): WavePieceGeo => ({
+const catapultArm = (): WavePieceGeo => sculptProp(['sandArm']) ?? ({
   lit: [
     P(rbox(0.16, 0.16, 2.3, 0.3, 3, 10), OAK, [0, 0, -0.4]),
     P(rbox(0.6, 0.5, 0.6, 0.2, 6, 4), STONE, [0, -0.1, 0.8]),
@@ -142,7 +144,7 @@ const catapultArm = (): WavePieceGeo => ({
   ]
 })
 /** The stone in the bucket (it leaves with the throw). */
-const catapultStone = (): WavePieceGeo => ({ lit: [P(sph(0.27, 10, 7), STONE, [0, 0.35, -1.45])] })
+const catapultStone = (): WavePieceGeo => ({ lit: boulder([0.27, 0.27, 0.27], STONE, [0, 0.35, -1.45]) ?? [P(sph(0.27, 10, 7), STONE, [0, 0.35, -1.45])] })
 
 /** Every piece, for the geometry audits. */
 export const waveProps = (): Record<'chariot' | 'wheel' | 'catapult' | 'arm' | 'stone' | 'horse' | 'leg' | 'shot', WavePieceGeo> =>
@@ -176,7 +178,8 @@ export class ArenaWaveProps {
   private grow = 0
   private leaving: Array<{ g: Group; t: number }> = []
 
-  constructor(private sim: Sim, private vfx: Vfx) {}
+  /** `parts`: the place's sculpts (the props are built as their act opens, long after the level). */
+  constructor(private sim: Sim, private vfx: Vfx, private parts: TownParts | null = null) {}
 
   build(scene: Scene): void {
     scene.add(this.root)
@@ -188,12 +191,11 @@ export class ArenaWaveProps {
   private mesh(key: string, make: () => WavePieceGeo): Group {
     const g = new Group()
     let geo = this.cache.get(key)
-    if (!geo) { geo = merge(make().lit); this.cache.set(key, geo); this.geos.push(geo) }
+    if (!geo) { geo = withParts(this.parts, () => merge(make().lit)); this.cache.set(key, geo); this.geos.push(geo) }
     const body = new Mesh(geo, celVC())
-    const line = new Mesh(geo, outlineMat())
+    const line = new Mesh(lineOf(geo), outlineMat())
     line.renderOrder = -1
     g.add(body, line)
-    for (const m of g.children) m.frustumCulled = false
     return g
   }
 
