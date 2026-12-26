@@ -122,7 +122,7 @@ describe('in the game', () => {
     }
     // The same line, the same light, the same size; and as large as the drawn one.
     expect(mats.ink).toBe(outline!.material)
-    expect((mats.ink as ShaderMaterial).uniforms.uThickness!.value).toBeCloseTo(OUTLINE_WIDTH / 2, 6)
+    expect((mats.ink as ShaderMaterial).uniforms.uThickness!.value).toBeCloseTo(OUTLINE_WIDTH, 6)
     expect(Object.keys(mats.body.defines).sort()).toEqual(Object.keys(v.rig.material.defines).sort())
     expect(v.rig.root.scale.y).toBe(CHEST_LOOK[tier].scale)
     const top = (g: BufferGeometry): number => { g.computeBoundingBox(); return g.boundingBox!.max.y }

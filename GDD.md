@@ -59,7 +59,7 @@ To achieve the clean, flat-shaded vector look in 3D:
   * `Shadow Color = Base Texture * 0.65 (tinted toward deep purple/blue)`
   * `Highlight Color = Base Texture * 1.25 (flattened step)`
 * **Outline Renderer:** Inverted Hull (Backface Extrusion) Shader or Custom Post-Process Depth/Normal Edge Detection.
-  * `Outline Width = 0.035 units (constant screenspace scaling)`
+  * `Outline Width = 0.0175 units (constant screenspace scaling)`, on everything: figures, houses, props, finds (halved 2026-12-26)
   * `Outline Color = RGBA(15, 12, 25, 255) (Deep Dark Charcoal, never pure black)`
 * **Texture Maps:**
   * Albedo Texture ONLY. No normal maps, no roughness/metallic maps.

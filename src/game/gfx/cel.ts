@@ -34,8 +34,9 @@ export const CEL_SHADOW_TINT = new Color(0.86, 0.82, 1.0)
 export const CEL_LIGHT = 1.25
 /** GDD: RGBA(15, 12, 25, 255) — deep dark charcoal, never pure black. */
 export const OUTLINE_COLOR = new Color(15 / 255, 12 / 255, 25 / 255)
-/** GDD: outline width in world units at the camera's reference depth. */
-export const OUTLINE_WIDTH = 0.035
+/** Outline width in world units at the camera's reference depth: half of what it was until 2026-12-26 (0.035), on everything in the game
+ *  as on the sculpts before (owner). */
+export const OUTLINE_WIDTH = 0.0175
 
 // ─── Shared uniforms (one object, every material) ───────────────────────────
 
@@ -675,8 +676,8 @@ export const outlineMat = (thickness = OUTLINE_WIDTH, color: Color = OUTLINE_COL
 
 /** How far behind the body a sculpt's line is drawn (metres): outer contours only, not every lock of hair and finger. */
 const INK_BACK = 0.05
-/** The line round a sculpt, by the width the drawn cast's would have: half of it (the owner's pick, 2026-12-24), or `full`. */
-export const sculptLine = (width = OUTLINE_WIDTH, full = false): ShaderMaterial => outlineMat(full ? width : width / 2, undefined, false, INK_BACK)
+/** The line round a sculpt: as wide as everything's (`full`: twice that, the old one, for the lab). */
+export const sculptLine = (width = OUTLINE_WIDTH, full = false): ShaderMaterial => outlineMat(full ? width * 2 : width, undefined, false, INK_BACK)
 
 // ─── Baked still meshes (`gfx/stillBake.ts`) ─────────────────────────────────
 
