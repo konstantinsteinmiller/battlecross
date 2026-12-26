@@ -1,6 +1,6 @@
 import { DoubleSide, Group, Mesh, MeshBasicMaterial, type Object3D } from 'three'
 import { sceneQuality } from '../engine/quality'
-import { bendDrake, drakeSheet, drakeTexture } from './drakeShadow'
+import { bendDrake, drakePose, drakeSheet, drakeTexture } from './drakeShadow'
 import { groundAt } from './ground'
 import type { Vfx } from './vfx'
 
@@ -12,7 +12,7 @@ import type { Vfx } from './vfx'
  * abruptly; show only the shadow silhouette, slow but smooth; why does it follow the player the whole time, remove it") replaced a
  * flown rig and a far circle that held to the view.
  *
- * Its moves, each a straight, slightly curving glide at an even pace, the wings beating slowly and gliding between:
+ * Its moves, each a straight, slightly curving glide at an even pace, the wings beating (`drakePose`), the tail and the legs with them:
  *  - the swoop at about 0:08 of play (`fly`): across the field, a roar, a fireball from above into a tree, which burns on;
  *  - the strafe over the wolf pack (`strafe`): fire falls on each of its three doomed wolves as the shadow comes over them;
  *  - the farewell at the victory (`farewell`): up the screen over the cage, a roar, off toward the Goblin Hollows.
@@ -31,8 +31,6 @@ export const SHADOW_SCALE = 1.1
 /** How dark the shadow is (0…1; the wings' skin three quarters of it), and how long it fades in and out at the ends of a glide (s). */
 export const SHADOW_OPACITY = 0.5
 export const SHADOW_FADE_S = 0.7
-/** A wingbeat (s), and how much of each glide is beating rather than gliding. */
-export const FLAP_S = 1.6
 /** How far its path bows sideways over a glide (m), so it never runs on rails. */
 export const SKY_SWAY = 1.4
 /** How long the struck tree burns, seconds. */
@@ -204,9 +202,8 @@ export class SkyDrake {
     const hz = this.dir.z + nz * slope
     this.group.position.set(x, groundAt(x, z) + 0.05, z)
     this.group.rotation.set(0, Math.atan2(hx, hz), 0)
-    // Two slow beats, then a glide, over and over; the wings' tips come a little after the arms.
-    const beat = (t: number): number => { const ph = (Math.max(0, t) / FLAP_S) % 3; return ph < 2 ? 0.5 - 0.5 * Math.cos(ph * Math.PI * 2) : 0 }
-    bendDrake(this.sheet, beat(this.t), beat(this.t - 0.22), this.t)
+    // It leans into the bow of its path, and rocks a little on the air.
+    bendDrake(this.sheet, drakePose(this.t, -Math.sin(k * Math.PI) * 0.7 * this.sway + 0.35 * Math.sin(this.t * 1.15)))
     // In and out softly at the ends of the glide (it starts and ends off the picture anyway).
     const ends = Math.min(this.t, this.len / SKY_SPEED - this.t)
     this.mat.opacity = SHADOW_OPACITY * Math.max(0, Math.min(1, ends / SHADOW_FADE_S))

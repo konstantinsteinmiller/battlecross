@@ -8,14 +8,14 @@ import { BufferAttribute, CanvasTexture, LinearFilter, LinearMipmapLinearFilter,
  * chest, bat's wings on an arm with a thumb claw and four fingers, the skin between them torn with age, the hind legs tucked back, a
  * barbed tail with a spade. Like a real shadow its edge is soft, and the skin of the wings lets a little light through.
  *
- * It lies on a sheet of `COLS × ROWS` cells which `bendDrake` bends: the wings beat from the shoulder outward with the tips trailing, the
- * tail and the neck wave. One texture, one draw, and nothing overlaps, so no part is darker than another by accident.
+ * It lies on a sheet of `COLS × ROWS` cells which `bendDrake` bends: the wings beat on two joints, the tail whips, the legs kick, the
+ * neck looks about. One texture, one draw, and nothing overlaps, so no part is darker than another by accident.
  *
  * Drawn in hundredths of a shape unit, the nose up (−y); only the right half is written, the left is its mirror.
  */
 const HALF = 5.7
-const COLS = 26
-const ROWS = 26
+const COLS = 40
+const ROWS = 40
 /** The drawing's middle lies this far behind the shoulders (units): the tail is longer than the neck. */
 const BACK = 0.95
 /** The wing's root, from the middle (units): inside it nothing beats. */
@@ -129,22 +129,97 @@ export const drakeTexture = (size: number): Texture | null => {
 /** The sheet it lies on: flat on the ground, the nose toward +z, the shoulders at the origin. */
 export const drakeSheet = (): PlaneGeometry => {
   const g = new PlaneGeometry(HALF * 2, HALF * 2, COLS, ROWS).rotateX(-Math.PI / 2).rotateY(Math.PI).translate(0, 0, -BACK)
-  g.setAttribute('rest', g.attributes.position!.clone())
+  // Turning the plane leaves rounding dust in the heights: it lies flat.
+  const p = g.attributes.position!
+  for (let i = 0; i < p.count; i++) p.setY(i, 0)
+  g.setAttribute('rest', p.clone())
   return g
 }
 
-/** The sheet at a moment: `beat` 0 (spread) … 1 (the wings up), `lag` the same a little earlier (the tips), `t` seconds for the waves. */
-export const bendDrake = (g: PlaneGeometry, beat: number, lag: number, t: number): void => {
-  const p = g.attributes.position as BufferAttribute, r = g.attributes.rest as BufferAttribute
-  for (let i = 0; i < p.count; i++) {
-    const x = r.getX(i), z = r.getZ(i), out = Math.max(0, Math.abs(x) - ROOT) / (HALF - ROOT)
-    // Raised, a wing is seen shorter, the tip more than the arm; the tip comes after the arm and trails back.
-    const up = beat + (lag - beat) * out
-    const wide = Math.max(0, Math.abs(x) - ROOT) * (1 - up * (0.16 + 0.2 * out))
-    const X = Math.sign(x) * (Math.min(Math.abs(x), ROOT) + wide), Z = z - up * out * out * 0.85
-    // The tail waves, more toward its end; the neck a little, the other way.
-    const tail = Math.max(0, -1.6 - z), neck = Math.max(0, z - 1.6), mid = Math.max(0, 1 - Math.abs(x) / 1.6)
-    p.setXYZ(i, X + (Math.sin(t * 1.5 - tail * 0.75) * tail * tail * 0.03 + Math.sin(t * 1.1 + 1) * neck * neck * 0.018) * mid, 0, Z)
-  }
-  p.needsUpdate = true
+/** How the drake holds itself at a moment, all of it in shape units and radians. */
+export interface DrakePose {
+  /** The arm and the hand of the wings, from the shoulder: 0 spread, up to about 1.15 raised, down to about −0.75 pressed under it. */
+  arm: number; hand: number
+  /** Leaning into its path, −1…1: the lower wing is seen wider. */
+  bank: number
+  /** Seconds, for the waves that never stop. */
+  t: number
 }
+
+/** The wrist, where the wing's hand begins (units from the middle). */
+const WRIST_X = 2.96
+/** The light falls a little from the front: what is raised throws its shadow further back. */
+const LIGHT = 0.42
+/** Where a hind leg hangs out behind the wing (the drawing's leg, units on the sheet: z behind the shoulders). */
+const LEG_Z = -1.25
+
+/**
+ * The sheet at a moment (roadmap #288: "right now it is a grey image moved over the ground"). A wing is an arm and a hand on two joints:
+ * raised or pressed down, each is seen shorter by its own angle, and thrown back by its own height, so a beat closes and opens the whole
+ * outline. The tail is a whip whose wave grows to its end, the hind legs kick by turns, the neck reaches and looks about.
+ */
+export const bendDrake = (g: PlaneGeometry, { arm, hand, bank, t }: DrakePose): void => {
+  const at = g.attributes.position as BufferAttribute, p = at.array as Float32Array, r = (g.attributes.rest as BufferAttribute).array
+  // Pressed down, the body is lifted by its wings: a little larger on the ground, and the chest ahead of the hips.
+  const lift = 1 - 0.035 * arm
+  // It runs every frame, on weak phones too: each angle is worked out once per side or per row, not per point.
+  for (let s = 0; s < 3; s++) {
+    const side = s - 1, A = arm + bank * side * 0.28, B = hand + bank * side * 0.34, leg = t * 3.4 + (side > 0 ? 0 : 2.2)
+    CA[s] = Math.cos(A); SA[s] = Math.sin(A); CB[s] = Math.cos(B); SB[s] = Math.sin(B)
+    FOLD[s] = Math.max(0, B) * 0.22
+    KICK[s] = 0.34 * Math.sin(leg) - 0.26 * Math.min(0, arm)
+    SPLAY[s] = side * 0.16 * Math.cos(leg)
+  }
+  const slow = Math.sin(t * 1.4) * 0.018, look = Math.sin(t * 1.7 + 1) * 0.13 + Math.sin(t * 0.9) * 0.08, reach = 0.09 * Math.sin(t * 2.3) - 0.05 * arm
+  let row = NaN, tail = 0, neck = 0, whip = 0, rear = 0
+  for (let i = 0; i < p.length; i += 3) {
+    const x = r[i]!, z = r[i + 2]!, side = Math.sign(x), ax = Math.abs(x), s = side + 1
+    if (z !== row) {
+      row = z
+      tail = Math.max(0, -1.5 - z)
+      neck = Math.max(0, z - 1.5)
+      whip = tail > 0 ? Math.sin(t * 3.1 - tail * 0.95) * tail * 0.2 + slow * tail * tail : 0
+      // (Behind the wings there is only the tail: its rows move as one, or the sheet would fold beside it.)
+      rear = Math.min(1, Math.max(0, tail - 0.9) / 1.2)
+    }
+    const inner = Math.min(Math.max(0, ax - ROOT), WRIST_X - ROOT), outer = Math.max(0, ax - WRIST_X)
+    const X = Math.min(ax, ROOT) + inner * CA[s]! + outer * CB[s]!
+    const high = inner * SA[s]! + outer * SB[s]!
+    // The middle, by how far a point is from the spine.
+    const mid = Math.max(0, 1 - ax / 1.5)
+    // Raised it folds back a little as well; pressed down it reaches forward.
+    let Z = z - Math.max(0, high) * LIGHT - high * 0.1 - outer * FOLD[s]! + reach * neck * mid
+    let off = whip * (mid + (1 - mid) * rear) + look * neck * mid
+    // The legs trail and kick, one after the other, pulled up as the wings come down.
+    if (ax > 0.4 && ax < 1.75 && z < LEG_Z && z > -4) {
+      const w = Math.sin(Math.PI * (ax - 0.4) / 1.35) * Math.min(1, (LEG_Z - z) / 0.9)
+      Z += w * KICK[s]!
+      off += w * SPLAY[s]!
+    }
+    p[i] = (side * X + off) * lift
+    p[i + 2] = Z * lift
+  }
+  at.needsUpdate = true
+}
+/** Per side (left, middle, right): the wing's two joints and the leg, filled by `bendDrake`. */
+const CA = new Float64Array(3), SA = new Float64Array(3), CB = new Float64Array(3), SB = new Float64Array(3)
+const FOLD = new Float64Array(3), KICK = new Float64Array(3), SPLAY = new Float64Array(3)
+
+/** A wingbeat (s): slow for a body this size, and quicker down than up. */
+export const FLAP_S = 1.5
+/** Its beats and its glides: this many beats, then as long as one of them on spread wings, never quite still. */
+const BEATS = 3
+/** The arm's angle `t` seconds into a flight. */
+const armAt = (t: number): number => {
+  const ph = (Math.max(0, t) / FLAP_S) % (BEATS + 1)
+  const glide = 0.16 + 0.1 * Math.sin(t * 2.1)
+  if (ph >= BEATS) return glide
+  const k = ph % 1
+  // Up in 58 % of the beat, down in the rest.
+  const wave = k < 0.58 ? -Math.cos(Math.PI * k / 0.58) : Math.cos(Math.PI * (k - 0.58) / 0.42)
+  // Into the first beat and out of the last from the glide.
+  const e = Math.min(1, Math.min(ph, BEATS - ph) / 0.3), w = e * e * (3 - 2 * e)
+  return glide + (0.2 + 0.93 * wave - glide) * w
+}
+/** The pose of a drake `t` seconds into its glide: the hand comes after the arm. */
+export const drakePose = (t: number, bank = 0): DrakePose => ({ arm: armAt(t), hand: armAt(t - 0.2) * 1.12, bank, t })

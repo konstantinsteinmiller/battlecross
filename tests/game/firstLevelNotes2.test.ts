@@ -11,7 +11,7 @@ import { startAttrs } from '@/game/data/attributes'
 import { armMentor, mentorBeside, mentorUnit, stepMentor } from '@/game/coach/mentor'
 import { CAMP_GIFT_TIP, lesson, profile, skillCost, skillFullCost } from '@/game/state/profile'
 import { campCards, campCardsCost } from '@/game/coach/campLesson'
-import { bendDrake, drakeSheet } from '@/game/gfx/drakeShadow'
+import { FLAP_S, bendDrake, drakePose, drakeSheet } from '@/game/gfx/drakeShadow'
 import { SkyDrake, WOLF_BURN_S, burnLeft } from '@/game/gfx/skyDrake'
 import type { Vfx } from '@/game/gfx/vfx'
 
@@ -27,15 +27,44 @@ describe('the drake: a shadow passing over, nothing more', () => {
   const shadowOf = (root: Group): Group => root.children[0] as Group
 
   it('beats its wings from the shoulder outward: the span shortens, the body keeps its width, both sides alike', () => {
-    const g = drakeSheet(), p = g.attributes.position!, span = (): number => { g.computeBoundingBox(); return g.boundingBox!.max.x - g.boundingBox!.min.x }
-    bendDrake(g, 0, 0, 0)
+    const g = drakeSheet(), p = g.attributes.position!, r = g.attributes.rest!
+    // (Over the wings' rows: beside the tail the sheet is empty and moves with it.)
+    const ends = (): [number, number] => { let lo = 0, hi = 0; for (let i = 0; i < p.count; i++) if (r.getZ(i) > -1.2) { lo = Math.min(lo, p.getX(i)); hi = Math.max(hi, p.getX(i)) } return [lo, hi] }
+    const span = (): number => ends()[1] - ends()[0]
+    bendDrake(g, { arm: 0, hand: 0, bank: 0, t: 0 })
     const spread = span()
     const rest = Array.from({ length: p.count }, (_, i) => p.getX(i))
-    bendDrake(g, 1, 1, 0)
+    bendDrake(g, { arm: 1, hand: 1.1, bank: 0, t: 0 })
     expect(span()).toBeLessThan(spread * 0.75)
     expect(span()).toBeGreaterThan(spread * 0.5)
-    expect(g.boundingBox!.max.x).toBeCloseTo(-g.boundingBox!.min.x, 5)
+    expect(ends()[1]).toBeCloseTo(-ends()[0], 5)
     for (let i = 0; i < p.count; i++) { expect(Number.isFinite(p.getX(i) + p.getZ(i))).toBe(true); expect(p.getY(i)).toBe(0); if (Math.abs(rest[i]!) > 1.7) expect(Math.sign(p.getX(i))).toBe(Math.sign(rest[i]!)) }
+    g.dispose()
+  })
+
+  // #288: "the silhouette does not show any movement, especially not in the tail, the legs and most importantly the wings".
+  it('moves as a living thing: the wings close and open the outline, the tail whips, the legs kick by turns, and no frame stands still', () => {
+    const g = drakeSheet(), p = g.attributes.position!, r = g.attributes.rest!
+    const near = (x: number, z: number): number => { let b = 0, d = 1e9; for (let i = 0; i < p.count; i++) { const e = Math.hypot(r.getX(i) - x, r.getZ(i) - z); if (e < d) { d = e; b = i } } return b }
+    const tip = near(5.56, 0.26), spade = near(0, -6.2), legR = near(1.08, -2.8), legL = near(-1.08, -2.8), head = near(0, 4.3)
+    const spans: number[] = [], tails: number[] = [], legs: number[] = [], heads: number[] = []
+    let still = 1e9, was: number[] | null = null
+    for (let t = 0; t < FLAP_S * 4; t += 1 / 20) {
+      bendDrake(g, drakePose(t))
+      const now = Array.from(p.array)
+      expect(now.every(Number.isFinite)).toBe(true)
+      if (was) still = Math.min(still, now.reduce((m, v, i) => Math.max(m, Math.abs(v - was![i]!)), 0))
+      was = now
+      spans.push(p.getX(tip)); tails.push(p.getX(spade)); legs.push(p.getZ(legR) - p.getZ(legL)); heads.push(p.getX(head))
+      // A sheet that folds over itself would show dark patches: its columns stay in order.
+      for (let row = 0; row <= 40; row += 5) for (let c = 1; c <= 40; c++) { const a = row * 41 + c; expect((p.getX(a) - p.getX(a - 1)) * (r.getX(a) - r.getX(a - 1)), `fold at ${t}`).toBeGreaterThan(-1e-4) }
+    }
+    const range = (a: number[]): number => Math.max(...a) - Math.min(...a)
+    expect(Math.min(...spans) / Math.max(...spans), 'the wings close').toBeLessThan(0.62)
+    expect(range(tails), 'the tail whips').toBeGreaterThan(1.6)
+    expect(range(legs), 'the legs kick').toBeGreaterThan(0.6)
+    expect(range(heads), 'the head').toBeGreaterThan(0.5)
+    expect(still, 'a frame like the last').toBeGreaterThan(0.01)
     g.dispose()
   })
 
