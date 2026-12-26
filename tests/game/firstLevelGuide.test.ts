@@ -383,6 +383,23 @@ describe('the river: its banks, the boat and its wreck', () => {
   })
 })
 
+describe('the boat\'s supplies (#299)', () => {
+  it('lie on the south bank right by the bridge, under where it broke, on free ground, clear of every flower and prop', () => {
+    for (const seed of [...SEEDS, ...Array.from({ length: 16 }, (_, k) => 100 + k * 37)]) {
+      const plan = generateZone(ZONES.plains, seed, { tutorial: true, alt: true, openingPack: OPENING.pack })
+      const p = plan.purses!.find(q => q.wreck)!, b = plan.boat!
+      const rail = (ALT_RIVER.bridge + 2) * CELL, bank = (ALT_RIVER.j + ALT_RIVER.half + 1) * CELL
+      expect(p.x - rail, `seed ${seed}: beside the railing`).toBeGreaterThan(0.8)
+      expect(p.x - rail, `seed ${seed}: beside the railing`).toBeLessThan(3)
+      expect(p.z - bank, `seed ${seed}: on the bank, out of the water`).toBeGreaterThan(0.75)
+      expect(Math.hypot(p.x - (b.x1 - ALT_BOAT.half), p.z - b.z), `seed ${seed}: near where it broke`).toBeLessThan(4.6)
+      expect(plan.solid[Math.floor(p.z / CELL) * plan.w + Math.floor(p.x / CELL)], `seed ${seed}`).toBeFalsy()
+      const near = [...plan.herbs, ...plan.ores, ...(plan.dressing ?? [])].filter(q => Math.hypot(q.x - p.x, q.z - p.z) < 1.2)
+      expect(near, `seed ${seed}`).toEqual([])
+    }
+  })
+})
+
 describe('the skill book on the archers\' ledge', () => {
   for (const seed of SEEDS) {
     it(`seed ${seed}: it lies east of the archers, up on the ledge, on ground the hero can walk to`, () => {

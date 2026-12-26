@@ -1383,6 +1383,9 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
       }
     }
   }
+  // Where the boat's supplies wash up: under the wreck, not on a flower.
+  const lootAt = ALT_BOAT.loot.map(([i, j]) => ({ x: i * CELL, z: j * CELL }))
+  const altLoot = altBoat ? lootAt.find(p => [...herbs, ...ores].every(q => Math.hypot(q.x - p.x, q.z - p.z) > 1.3)) ?? lootAt[0]! : null
   // The stretched first level's story (#255): the robbed caravan's guards, and what fell off its wagons along the road. Last of all
   // and on a stream of its own: nothing above moves for it, and nothing it lays blocks a cell.
   let fallen: FallenPlan | undefined
@@ -1405,7 +1408,7 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
       ...features.chests.filter(q => q !== tut).flatMap(q => [{ x: q.x, z: q.z, r: 1.4 }, { x: q.sx, z: q.sz, r: 1.0 }]),
       ...altPurses.map(q => ({ x: q.x, z: q.z, r: 1.0 })),
       // The boat's supplies by the bridge, and the skill book on the ledge.
-      ...(altBoat ? [{ x: ALT_BOAT.loot.i * CELL, z: ALT_BOAT.loot.j * CELL, r: 1.4 }] : []),
+      ...(altLoot ? [{ ...altLoot, r: 1.4 }] : []),
       ...(altFirst ? [{ x: ALT_BOOK.i * CELL, z: ALT_BOOK.j * CELL, r: 1.0 }] : []),
       ...(campBook ? [{ ...campBook, r: 1.0 }] : []),
       // The bear's den and the dead at its corridor's mouth.
@@ -1469,7 +1472,7 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
     ...(exitGate ? { exitGate } : {}),
     ...(cart ? { cart } : {}),
     // The road's purse first, the wreck's supplies after it.
-    ...(altPurses.length || altBoat ? { purses: [...altPurses, ...(altBoat ? [{ x: ALT_BOAT.loot.i * CELL, z: ALT_BOAT.loot.j * CELL, gold: ALT_BOAT.gold, potions: ALT_BOAT.potions, wreck: true }] : [])] } : {}),
+    ...(altPurses.length || altLoot ? { purses: [...altPurses, ...(altLoot ? [{ ...altLoot, gold: ALT_BOAT.gold, potions: ALT_BOAT.potions, wreck: true }] : [])] } : {}),
     ...(altBoat ? { boat: altBoat } : {}),
     ...(altBear ? { bear: altBear } : {}),
     ...(altGnomes ? { gnomes: altGnomes } : {}),

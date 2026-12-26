@@ -149,12 +149,13 @@ export const ALT_CAMP_BOOK: { at: ReadonlyArray<readonly [number, number]>; skil
 /**
  * The boat on the river (owner, 2026-12-15; `sim/riverBoat.ts`): it sets off once the hero is west of `wakeX` (m, past the first
  * chest), `start` m upstream (east) of him; drifts at `speed` m/s, `slow` when it is more than `ahead` m west of him, `fast` when
- * more than `behind` m east of him; `half` is half its length (m). Its supplies wash up at `loot` (cells: the bank east of the
- * bridge's south end): `gold` coins and `potions` health potions.
+ * more than `behind` m east of him; `half` is half its length (m). Its supplies wash up at `loot` (cells: the south bank right
+ * under where it broke, beside the bridge's railing, #299; the first spot clear of a herb or an ore): `gold` coins and `potions` health
+ * potions.
  */
 export const ALT_BOAT = {
   wakeX: 49.5, start: 7, speed: 1.7, slow: 0.45, fast: 4.9, ahead: 6, behind: 4, half: 1.15,
-  loot: { i: 15.6, j: 73.6 }, gold: 14, potions: 1
+  loot: [[13.9, 73.57], [14.3, 73.57], [13.9, 74.3], [14.5, 74.2], [14.9, 73.57]] as ReadonlyArray<readonly [number, number]>, gold: 14, potions: 1
 } as const
 /**
  * The camp the Beastcaller left the hero in after the drake's blow (owner, 2026-12-15): a tent south of where he wakes and a fire
