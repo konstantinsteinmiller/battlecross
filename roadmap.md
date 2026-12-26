@@ -547,7 +547,10 @@ Build order and the decisions taken are in `game-implementation-plan.md`
   Done: 2026-12-25. How complex: about 600 lines of our own code, no library and no shader; the hard part was not the cloth but what it must keep off. How costly: 0.14 ms a cape and frame in the first level (3 % of the script's 4.4 ms), 1.3 ms with the CPU slowed 4× (measured before the steps of a slow frame were capped at two), about 240 triangles a cape, no draw call (`PERF-LEDGER.md`). Every sculpted cape hangs as cloth on a net of 35 points and keeps off its wearer's own measured body, shield and weapon, a centaur's horse, the ground, walls, rocks, furniture and whoever stands close. A point of the cape is inside the body in 0 to 0.3 % of the frames over every animation of eight figures. `VITE_APP_USE_CAPE_PHYSICS=true` turns it on; off, and always on a weak device (the low scenery tier, which iPhones and iPads are in), the stiff cape is what it was.
 - [x] #303 sculpt the next monsters from sculpt-todo.md
   Done: 2026-12-25, with #300: nothing is left on the list.
-- [ ] #304 install Haro-4B voice model and generate 10 voices with english voice overs for the some characters in this game as a sample evaluation of the quality of the voices and dialog lines, if stage directions work with the model, give the model stage directions for the voice acting to be executed along the dialog lines spoken. each voice should record 2 dialog lines from the same dialog, so we have comparables, open a structured browser brave report where I can evaluate and rate all voices and recordings and decide if the voices and stage directed VOs are worth persuing.
+- [x] #304 install Haro-4B voice model and generate 10 voices with english voice overs for the some characters in this game as a sample evaluation of the quality of the voices and dialog lines, if stage directions work with the model, give the model stage directions for the voice acting to be executed along the dialog lines spoken. each voice should record 2 dialog lines from the same dialog, so we have comparables, open a structured browser brave report where I can evaluate and rate all voices and recordings and decide if the voices and stage directed VOs are worth persuing.
+  Done: 2026-12-25, and dropped (owner: "it failed my quality bar and chatterbox was better in most tracks for english voices"). The model
+  (Haru-4B, higurashi) is made for live talk, not for scripts: words slipped in about 3 of 10 takes, lines took a quarter longer, and stage
+  directions had no measurable effect. The model, the recordings and the report are deleted; Chatterbox stays for the English voices.
 - [ ] #voice-studio Create a voice over cutting dashboard that can cut a long self spoken voice file and cut tracks of each dialog from a reference dialogs list with specific voice ids and stage directions.
 - [x] #305 wagon chase: the bandit leader runs partly behind the "Fend off the bandits!" bar at the bottom of the screen.
   Seen 2026-12-25 on desktop (1280×720), early in the shooting, while the bandits are still far back: the bar covers his
@@ -558,8 +561,9 @@ Build order and the decisions taken are in `game-implementation-plan.md`
   Done: 2026-12-25, way (a). The badge tells the camera where it begins (`chaseHud.badgeTop`), the camera keeps the last bandit and his
   ring above it and goes further out only when the mule would leave the picture; the haze goes back with it, and a level gained aboard
   no longer leans the view in. Measured over whole chases on desktop, upright and sideways phone: from 35 % of the frames to none.
-- [ ] #306
-- [ ] #307
+- [ ] #306 overhaul absolutely all animations in the game, the criteria is: It must look realistic (animals and monsters act like animals/monsters, humans act and move like humans), in the end I want all animations look like natural movement and no shortcuts like bump forward for an attack, also there should be no clipping with accessories or other things while the character is animating. If a character or monster is attacking, it should actually move its body correctly, not just feet and hands, all should look natural, use video references to get it right. 
+- [ ] #307 overhaul the whole ui, 
+  use the texture of this image for dialogs and as background for UI badges and modals.
 - [ ] #308
 - [ ] #309
 - [ ] #310
