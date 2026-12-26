@@ -620,7 +620,8 @@ export const raiseWall = (sim: Sim, cells: number[], dur: number, fx: string): v
   sim.emit({ t: 'wall', cells: kept, on: true, fx })
   for (const u of sim.units) {
     if (!u.alive) continue
-    if (isSolidAt(g, u.x, u.z) && nearestOpen(g, u.x, u.z, out2, 6)) {
+    // (Only out of this wall: a mule in its shafts or a gate stands on blocked cells of its own.)
+    if (kept.includes(cellOf(u.z) * g.w + cellOf(u.x)) && nearestOpen(g, u.x, u.z, out2, 6)) {
       u.x = out2[0]
       u.z = out2[1]
     }

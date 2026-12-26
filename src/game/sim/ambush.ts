@@ -225,10 +225,13 @@ const closePit = (sim: Sim, x: number, z: number, open: ReadonlySet<number> = ne
   const r = Math.ceil(TRAP_HOLE_R / CELL) + 1
   const ci = Math.floor(x / CELL)
   const cj = Math.floor(z / CELL)
+  const shut = new Set<number>()
   for (let j = cj - r; j <= cj + r; j++) {
     for (let i = ci - r; i <= ci + r; i++) {
       if (open.has(j * g.w + i)) continue
-      if (Math.hypot((i + 0.5) * CELL - x, (j + 0.5) * CELL - z) <= TRAP_HOLE_R) setCellBit(g, i, j, SOLID_LOW, true)
+      if (Math.hypot((i + 0.5) * CELL - x, (j + 0.5) * CELL - z) > TRAP_HOLE_R) continue
+      if (!isSolidAt(g, (i + 0.5) * CELL, (j + 0.5) * CELL)) shut.add(j * g.w + i)
+      setCellBit(g, i, j, SOLID_LOW, true)
     }
   }
   for (const u of sim.units) {
@@ -236,6 +239,9 @@ const closePit = (sim: Sim, x: number, z: number, open: ReadonlySet<number> = ne
     let dx = u.x - x
     let dz = u.z - z
     const d = Math.hypot(dx, dz)
+    // Only who stood where the ground went, or on the rim: the caravan's mule stands on blocked cells of its own at the level's other
+    // end, and was shoved off them, cart and all (owner, 2026-12-26: the hero walked into the cart).
+    if (d >= TRAP_SIZE / 2 + 0.45 && !shut.has(Math.floor(u.z / CELL) * g.w + Math.floor(u.x / CELL))) continue
     if (d < 0.05) { dx = 1; dz = 0 } else { dx /= d; dz /= d }
     // Out along the line from the middle until the ground is open again, and (onto a broken wagon's ground beside the hatch, which
     // stays open inside the ring) a body's half clear of the hatch's own square.

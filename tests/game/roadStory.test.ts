@@ -9,6 +9,8 @@ import { CELL } from '@/game/sim/grid'
 import { DRESS_FOOT, DRESS_ROLE } from '@/game/sim/dressing'
 import { MULE_KIND, MULE_LEN_CELLS, MULE_LOOK_S, MULE_NOTICE_R, MULE_RIG_BACK, stepMule } from '@/game/sim/roadStory'
 import { K_BLOCK } from '@/game/sim/zoneFeatures'
+import { raiseWall } from '@/game/sim/actors'
+import { stepSim } from '@/game/sim/step'
 import { captureBaseline, restoreSim, snapshotSim } from '@/game/sim/snapshot'
 import { SUNFORD_TALK } from '@/game/data/dialogs/sunford'
 import { UNDER_FLAG } from '@/game/data/undercroft'
@@ -128,6 +130,23 @@ describe('the caravan\'s mule (tutorial)', () => {
       // The hero cannot stand in either cell, and still walks all round it.
       const { sim } = start(seed)
       for (const k of m.cells) expect(sim.grid.solid[k], `seed ${seed}`).toBeTruthy()
+    }
+  })
+
+  it('stays on its cells when the trapdoor gives way or a wall rises somewhere (owner, 2026-12-26: the hero walked into the cart)', () => {
+    for (const seed of SEEDS.slice(0, 6)) {
+      const { sim, p } = start(seed)
+      const m = p.story!.mule!
+      const u = sim.get(sim.mule!.id)!
+      const a = p.packs.find(q => q.ambush)!.ambush!
+      const h = sim.hero.unit
+      h.x = h.px = a.x
+      h.z = h.pz = a.z
+      let sprung = false
+      for (let t = 0; t < 600 && !sprung; t++) { stepSim(sim, p, 1 / 60); sprung = sim.events.some(e => e.t === 'trapSprung'); sim.events.length = 0 }
+      expect(sprung, `seed ${seed}: the hatch gave way`).toBe(true)
+      raiseWall(sim, [Math.floor(p.start.z / CELL) * p.w + Math.floor(p.start.x / CELL)], 3, 'rock')
+      expect([u.x, u.z], `seed ${seed}`).toEqual([m.x, m.z])
     }
   })
 
