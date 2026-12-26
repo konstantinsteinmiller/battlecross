@@ -586,7 +586,16 @@ Build order and the decisions taken are in `game-implementation-plan.md`
   replace the procedural assets in the town)
   Done: 2026-12-26. 229 parts (street props, house parts, furniture, the trees, bushes and hay round the town), each sculpted high poly (at most 20,000 triangles) and thinned to about the drawn count; all five towns and the fallen Oakhaven are built from them, whole and ruined, inside and out. A town costs 0.97 to 1.13 times the drawn triangles, and one file of 0.2 MB. If the file does not come, the town is the drawn one. Side by side: `/town-lab` on a dev server. How to add a part: `sculpt-3d-models.md`; what was chosen by default: `outstanding-decisions.md`.
 - [ ] #311
-- [ ] #312
+- [x] #312 there are several "load"-hickups, cant we preload  
+  the assets lazily a few screen before during gameplay for the whole       
+  level, prioritizing assets that are closest and needs earliest(this      
+  includes sounds, VOs and Screens that soon will be needed, so everything  
+  is in memory by the time the assets are needed), try to cover the whole   
+  game like that and not just the tutorial level
+  Done: 2026-12-26, for every level. While you play, a level's figures, effects, sounds and spoken lines are made ready in small slices, nearest first, and the windows,
+  bars and cards are painted once unseen before they are needed. After the Bandit Chief falls the longest stall was 411 ms and is 191 ms now; stalls over 34 ms in
+  the first level's second half fell from 38 to 22. Not gone: up to 0.5 s as the opening level appears and 0.7 s at the first results window, both the browser's own
+  drawing work, and the start of the app itself (`PERF-LEDGER.md`).
 - [x] #313 if the player chooses to ransom the teachers to the bandit chief the new sangrel teacher appears, but the player cant come back to him later to learn skills at later stages, so lets add him as a permanent teacher to sunford planes entrance area after the randoms dialog and the teacher also appears in sunford replacing the soulwardens position in sunford town.
   Done: 2026-12-26. Once the teachers are sold, Doctor Sangrel stands by the way into the Sunford Plains on every later visit, and has the Soul Warden's hall in
   Sunford. The Soul Warden still teaches in Silverbridge.

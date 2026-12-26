@@ -132,6 +132,7 @@ export const makeDresser = (c: Cast): RigDresser => {
   return {
     chest: tier => chest ? sculptedChest(chest, tier) : null,
     prewarm: (rig, who) => { of(rig, who) },
+    fit: (rig, who) => { of(rig, who)?.cape?.body(rig) },
     dress: (rig, who) => { const a = of(rig, who); if (a) dressRig(rig, a, { line: 'thin' }) }
   }
 }

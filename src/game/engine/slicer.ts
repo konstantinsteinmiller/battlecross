@@ -46,6 +46,44 @@ export const createSlicer = (budgetMs = 12): Slice => {
   }
 }
 
+/** The next frame has been drawn (a page in the background gets none: then by the clock). */
+export const nextFrame = (capMs = 250): Promise<void> => new Promise((resolve) => {
+  let done = false
+  const go = (): void => { if (!done) { done = true; clearTimeout(late); resolve() } }
+  const late = setTimeout(go, capMs)
+  // (After the frame's own work, not inside it: the task that follows the paint.)
+  requestAnimationFrame(() => { void yieldToBrowser().then(go) })
+})
+
+/**
+ * The gate for work done WHILE THE GAME IS PLAYED (roadmap #312): at most `budget()` ms of it a frame, then the next frame first.
+ * `createSlicer` gives way to input only: `scheduler.yield` goes on before the page has painted, so a second of building behind its
+ * gate was ten frames of 100 ms one after another, a hiccup at the start of every level (measured, `PERF-LEDGER.md`).
+ */
+export const createPacer = (budget: () => number): Slice => {
+  let start = performance.now()
+  return () => {
+    if (performance.now() - start < budget()) return
+    return nextFrame().then(() => { start = performance.now() })
+  }
+}
+
+/** Resolves once frames come on time again (three in a row under 50 ms, after at least four), or after `capMs`. */
+export const steadyFrames = (capMs = 1500): Promise<void> => new Promise((resolve) => {
+  const t0 = performance.now()
+  let last = t0, n = 0, calm = 0, done = false
+  const end = (): void => { if (!done) { done = true; clearTimeout(late); resolve() } }
+  const late = setTimeout(end, capMs)
+  const look = (now: number): void => {
+    if (done) return
+    calm = now - last < 50 ? calm + 1 : 0
+    last = now
+    if (++n >= 4 && calm >= 3) end()
+    else requestAnimationFrame(look)
+  }
+  requestAnimationFrame(look)
+})
+
 /** For callers that build synchronously on purpose (tests, tools). */
 export const noSlice: Slice = () => {}
 

@@ -18,7 +18,7 @@ import type { ZonePlan } from '../sim/zoneGen'
 import { DRESS_FOOT, type DressKind } from '../sim/dressing'
 import { heroLook, LOOKS } from '../gfx/rigs/looks'
 import { prewarmKinds } from '../gfx/rigs'
-import { createSlicer } from '../engine/slicer'
+import { createSlicer, nextFrame, steadyFrames } from '../engine/slicer'
 import type { Look } from '../gfx/rigs/humanoid'
 import { stopSpeech } from '../audio/speech'
 import { setZoneFog } from '../gfx/terrain'
@@ -26,7 +26,7 @@ import { trackForTheme } from '../audio/themes'
 import { setMusicTrack, startGameMusic, startIntroMusic, stopIntroMusic } from '@/use/useSound'
 import { INTRO_FIGHT_AT } from '../audio/songs'
 import { isGamePaused } from '@/use/useGamePause'
-import { INTRO_TIP, introBoot, introOver, introPlayable, introWake, warmIntroOverlay } from './state'
+import { INTRO_TIP, introBoot, introLevelUp, introOver, introPlayable, introWake, warmIntroOverlay } from './state'
 import { setSfxGate, sfx } from '../audio/sfx'
 import { QUIET } from '../audio/bossSounds'
 import { buildFirstLevel, enterFirstLevel, startFirstLevel } from '../flow'
@@ -797,6 +797,7 @@ export const runIntro = (next: GameMode | null = null): Promise<void> => new Pro
   const boot = !!pre
   introBoot.value = false
   introOver.value = false
+  introLevelUp.value = false
   bootRun = boot
   building = null
   setSfxGate(soundGate())
@@ -859,7 +860,17 @@ export const runIntro = (next: GameMode | null = null): Promise<void> => new Pro
       introView.label = 1
       // The loop stops for the build; the level is entered (and the loop restarted) when it is ready.
       if (!building) { app.setWanted(false); building = buildFirstLevel() }
-      const ready = building.then((lvl) => enterFirstLevel(lvl))
+      const ready = building.then(async (lvl) => {
+        await enterFirstLevel(lvl)
+        // Its HUD's first painting held the picture for 0.5–1.8 s just as he came to (#312): it is had here, the world standing still,
+        // behind a black that lets a trace through (what is wholly covered the browser would not paint yet).
+        introView.veil = 0.99
+        introLevelUp.value = true
+        await nextFrame()
+        app.setWanted(false)
+        await steadyFrames()
+        app.setWanted(true)
+      })
       void ready.catch((e) => console.warn('[intro] the opening level could not be built', e)).finally(() => {
         // The black lifts off the opening level over a third of a second.
         let k = 1

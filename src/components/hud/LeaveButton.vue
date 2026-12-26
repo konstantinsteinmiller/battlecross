@@ -1,5 +1,5 @@
 <template lang="pug">
-  div.leave(v-if="hud.canLeave && !flow.modal && !flow.talk")
+  div.leave(v-if="sample || (hud.canLeave && !flow.modal && !flow.talk)")
     FButton.leave__btn(
       data-coach="leave"
       :label="t(hud.leaveKey)"
@@ -50,6 +50,10 @@ import GameIcon from '@/components/icons/GameIcon.vue'
 import { trackFtue } from '@/use/useAnalytics'
 
 const { t } = useI18n()
+defineProps<{
+  /** A picture of it for `PaintWarm.vue`: drawn with stand-in content, whatever the game is at. */
+  sample?: boolean
+}>()
 const leaveCode = DEFAULT_BINDINGS.leave[0]!
 const leave = (): void => { trackFtue('leave_pressed'); input.leaveQueued = true }
 const find = (): void => { input.findChestQueued = true }

@@ -217,13 +217,20 @@ import { HARD_CC, type StatusId } from '@/game/sim/types'
 import { ELIXIR_BY_ID, ELIXIR_CAP, isElixir } from '@/game/data/elixirs'
 
 const { t } = useI18n()
+const props = defineProps<{
+  /** A picture of it for `PaintWarm.vue`: drawn with stand-in content, whatever the game is at. */
+  sample?: boolean
+}>()
 
 /** A weak phone gets the buttons without their idle shimmer. */
 const lite = sceneQuality() === 'low'
 
+/** Two skills for the picture (`sample`). */
+const SAMPLE = ['shieldSlam', 'fireball']
 const filled = computed(() => {
   const out: Array<{ slot: number; v: (typeof hud.skills)[number]; def: SkillDef }> = []
-  hud.skills.forEach((v, slot) => {
+  const skills = props.sample ? SAMPLE.map((id, i) => ({ ...hud.skills[i]!, id, ready: i === 0, locked: i === 1 })) : hud.skills
+  skills.forEach((v, slot) => {
     const def = v.id ? SKILL_BY_ID[v.id] : undefined
     if (def) out.push({ slot, v, def })
   })

@@ -1,7 +1,9 @@
 import {
-  AlwaysStencilFunc, BackSide, EqualStencilFunc, Mesh, MeshBasicMaterial, ReplaceStencilOp, Scene, SkinnedMesh, ZeroStencilOp,
+  AlwaysStencilFunc, BackSide, EqualStencilFunc, Group, Mesh, MeshBasicMaterial, ReplaceStencilOp, Scene, SkinnedMesh, ZeroStencilOp,
   type Camera, type Material, type Object3D, type StencilFunc, type StencilOp, type WebGLRenderer
 } from 'three'
+import type { Slice } from '../engine/slicer'
+import { plainKeeper, skinnedKeeper, warmPrograms } from './keepers'
 
 /**
  * ─── Seen through what covers them (#playtest-weakspots #5) ──────────────────
@@ -40,23 +42,33 @@ const pass = (o: { ref: number; write: number; func?: StencilFunc; mask?: number
   return m
 }
 
+/** The passes' materials: one set for the page, so their programs outlive every place (`gfx/keepers.ts`, #312). */
+const MATS: Readonly<Record<XrayKind, readonly [Material, Material, Material]>> = {
+  ally: [
+    pass({ ref: ALLY_HID, write: ALLY_HID }),
+    pass({ ref: ALLY_SEEN, write: ALLY_HID | ALLY_SEEN, depth: true, offset: true }),
+    // The hero's own silhouette is the strongest (#playtest-weakspots round 2 #3: at 0.55 it was lost in Tusker's brown hide).
+    pass({ ref: ALLY_HID, write: ALLY_HID, func: EqualStencilFunc, mask: ALLY_HID, op: ZeroStencilOp, color: '#ffe27a', opacity: 0.78 })
+  ],
+  foe: [
+    pass({ ref: FOE_HID, write: FOE_HID }),
+    pass({ ref: 0, write: FOE_HID, depth: true, offset: true }),
+    pass({ ref: FOE_HID, write: FOE_HID, func: EqualStencilFunc, mask: FOE_HID | ALLY_SEEN, op: ZeroStencilOp, color: '#ff5a4e' })
+  ]
+}
+
+/** Every pass on a rig and on a plain mesh (a chest), compiled before the first frame that needs one. */
+export const warmXray = async (r: WebGLRenderer, camera: Camera, slice: Slice): Promise<void> => {
+  const scene = new Scene(), root = new Group()
+  for (const set of Object.values(MATS)) for (const m of set) root.add(skinnedKeeper(m), plainKeeper(m))
+  await warmPrograms(r, root, camera, scene, slice)
+  for (const o of root.children) (o as Mesh).geometry.dispose()
+}
+
 interface Proxy { src: Mesh; dst: Mesh }
 
 export class Xray {
   private readonly scenes: Record<XrayKind, Scene> = { ally: new Scene(), foe: new Scene() }
-  private readonly mats: Record<XrayKind, [Material, Material, Material]> = {
-    ally: [
-      pass({ ref: ALLY_HID, write: ALLY_HID }),
-      pass({ ref: ALLY_SEEN, write: ALLY_HID | ALLY_SEEN, depth: true, offset: true }),
-      // The hero's own silhouette is the strongest (#playtest-weakspots round 2 #3: at 0.55 it was lost in Tusker's brown hide).
-      pass({ ref: ALLY_HID, write: ALLY_HID, func: EqualStencilFunc, mask: ALLY_HID, op: ZeroStencilOp, color: '#ffe27a', opacity: 0.78 })
-    ],
-    foe: [
-      pass({ ref: FOE_HID, write: FOE_HID }),
-      pass({ ref: 0, write: FOE_HID, depth: true, offset: true }),
-      pass({ ref: FOE_HID, write: FOE_HID, func: EqualStencilFunc, mask: FOE_HID | ALLY_SEEN, op: ZeroStencilOp, color: '#ff5a4e' })
-    ]
-  }
   /** The bodies drawn this frame, by their root, and their stand-ins. */
   private readonly held = new Map<Object3D, { kind: XrayKind; proxies: Proxy[]; seen: boolean }>()
 
@@ -100,7 +112,7 @@ export class Xray {
       for (const kind of kinds) {
         if (!any[kind]) continue
         const s = this.scenes[kind]
-        s.overrideMaterial = this.mats[kind][k]!
+        s.overrideMaterial = MATS[kind][k]!
         r.render(s, camera)
       }
     }
@@ -108,7 +120,6 @@ export class Xray {
 
   dispose(): void {
     for (const root of [...this.held.keys()]) this.drop(root)
-    for (const ms of Object.values(this.mats)) for (const m of ms) m.dispose()
   }
 
   private proxiesOf(root: Object3D, kind: XrayKind): Proxy[] {
@@ -123,11 +134,11 @@ export class Xray {
       if (!mats.some(q => q.side !== BackSide && !q.transparent)) return
       let dst: Mesh
       if (m instanceof SkinnedMesh) {
-        const s = new SkinnedMesh(m.geometry, this.mats[kind][0])
+        const s = new SkinnedMesh(m.geometry, MATS[kind][0])
         s.bindMode = m.bindMode
         s.bind(m.skeleton, m.bindMatrix)
         dst = s
-      } else dst = new Mesh(m.geometry, this.mats[kind][0])
+      } else dst = new Mesh(m.geometry, MATS[kind][0])
       dst.matrixAutoUpdate = false
       dst.matrixWorldAutoUpdate = false
       dst.frustumCulled = false

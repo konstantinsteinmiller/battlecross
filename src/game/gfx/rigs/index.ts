@@ -216,6 +216,8 @@ export interface RigWho { id: string; key: string; look: Look | null }
 /** What puts another body on the drawn rigs (the sculpted cast, `sculpt/live.ts`); null: the drawn cast as built. */
 export interface RigDresser {
   prewarm(template: Rig, who: RigWho): void
+  /** Measure the body a cape lies on (after `prewarm`): the other costly half of the first figure of a look. */
+  fit?(template: Rig, who: RigWho): void
   dress(clone: Rig, who: RigWho): void
   /** The level's chests, in the same sculpt as its mimics; left out: both are drawn. */
   chest?: ChestSculptor
@@ -586,22 +588,24 @@ export const prewarmKinds = (kinds: Iterable<string>): Array<() => void> => {
     if (!spec || seen.has(spec.key)) continue
     seen.add(spec.key)
     jobs.push(() => { template(spec.key, spec.build) })
-    if (dresser) jobs.push(() => dresser?.prewarm(template(spec.key, spec.build), whoOf(spec, kind)))
+    if (dresser) jobs.push(() => dresser?.prewarm(template(spec.key, spec.build), whoOf(spec, kind)), () => dresser?.fit?.(template(spec.key, spec.build), whoOf(spec, kind)))
     if (e?.rider && LOOKS[e.rider]) {
       // (A mount's rider, a centaur's man.)
       const id = `look:${e.rider}`, r = humanoid({ ...LOOKS[e.rider]!, fierce: true }, id)
       jobs.push(() => { template(r.key, r.build) })
-      if (dresser) jobs.push(() => dresser?.prewarm(template(r.key, r.build), whoOf(r, id)))
+      if (dresser) jobs.push(() => dresser?.prewarm(template(r.key, r.build), whoOf(r, id)), () => dresser?.fit?.(template(r.key, r.build), whoOf(r, id)))
     }
   }
   return jobs
 }
 
-export const prewarmLook = (look: Look): void => {
+/** The hero's rig in `look`, made ready in steps of their own, so gear put on in play never holds a frame (#312). */
+export const lookJobs = (look: Look): Array<() => void> => {
   const s = humanoid(look, look.fem ? 'hero-f' : 'hero-m')
-  dresser?.prewarm(template(s.key, s.build), whoOf(s, 'hero'))
-  template(s.key, s.build)
+  const rig = (): Rig => template(s.key, s.build)
+  return [() => { rig() }, () => dresser?.prewarm(rig(), whoOf(s, 'hero')), () => dresser?.fit?.(rig(), whoOf(s, 'hero'))]
 }
+export const prewarmLook = (look: Look): void => { for (const job of lookJobs(look)) job() }
 
 /** The template a monster's or minion's rig and look are built as (tests: no look falls through to another's). */
 export const rigKeyFor = (rig: string, look: string): string => specFor(rig, look).key

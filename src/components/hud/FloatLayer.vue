@@ -60,7 +60,7 @@ import OreIcon from '@/components/art/OreIcon.vue'
 import GameIcon from '@/components/icons/GameIcon.vue'
 import IconCoin from '@/components/icons/IconCoin.vue'
 import { flyCoins, thunk } from '@/components/game/fx'
-import { ITEM_BY_ID, TIER_COLOR } from '@/game/data/items'
+import { FIRST_BLADE, ITEM_BY_ID, TIER_COLOR } from '@/game/data/items'
 import { isUpgrade } from '@/game/data/upgrade'
 import { profile } from '@/game/state/profile'
 import { fmt } from '@/utils/format'
@@ -70,6 +70,8 @@ import { readyCries, speakCry } from '@/game/audio/speech'
 import { HIT_CRIES, createCryGate, createCryPicker } from '@/game/audio/hitCry'
 
 const { t, te, locale } = useI18n()
+/** `warm`: a sample of everything that can fly up, for `PaintWarm.vue`: it hears nothing and says nothing. */
+const props = defineProps<{ warm?: boolean }>()
 
 /** The hero's cry as a blow lands (#284): one at a time, a breath between, never the same three times running. */
 const pickCry = createCryPicker()
@@ -269,8 +271,34 @@ const pulse = (el: HTMLElement | null, strength: number, ms: number, color?: str
   running.set(el, el.animate([{ opacity: Math.min(0.85, strength) }, { opacity: 0 }], { duration: ms, easing: 'ease-out', fill: 'both' }))
 }
 
+/** One of each number and word, the frames at the edge, an arc, a toast and a chest's badge. */
+const sample = (): void => {
+  const h = host.value
+  if (!h || !hits.value) return
+  const kinds = Object.keys(SIZE) as TextKind[]
+  kinds.forEach((kind, i) => {
+    const el = document.createElement('span')
+    el.className = `ft ft--${kind}`
+    el.textContent = '-12!'
+    el.style.left = `${10 + i * 9}%`
+    el.style.top = '45%'
+    el.style.transform = `scale(${SIZE[kind]})`
+    h.appendChild(el)
+  })
+  for (const el of [flash.value, hurt.value]) if (el) el.style.opacity = '0.5'
+  if (flash.value) flash.value.style.background = '#fff'
+  const arcs = createHitMarks(hits.value)
+  arcs.hit(1, 0, 1)
+  arcs.update(0.05, 0, 0, CAM_PITCH)
+  hits.value.style.transform = 'translate(50vw, 50vh)'
+  const id = ++toastId
+  toasts.value = [{ id, text: t('continue'), item: FIRST_BLADE, key: '', name: '', tier: '', up: true }]
+  rewards.value = [{ id, text: '+12', icon: 'coin', x: 200, y: 200, slot: 0, started: false }]
+}
+
 let removeTicker: (() => void) | null = null
 onMounted(() => {
+  if (props.warm) { sample(); return }
   readyCries([...HIT_CRIES.weak, ...HIT_CRIES.hard], locale.value)
   const h = host.value
   if (h) {
@@ -357,7 +385,7 @@ onUnmounted(() => {
   for (const timer of timers) clearTimeout(timer)
   window.clearTimeout(toastTimer)
   waiting.length = 0
-  hud.toastUp = false
+  if (!props.warm) hud.toastUp = false
   flies.value = []
   rewards.value = []
   pool.length = 0

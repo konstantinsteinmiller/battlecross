@@ -2,7 +2,7 @@
   div.scene-root
     div.canvas-host(ref="canvasHost")
     div.input-surface(v-show="(!introOn || introPlayable || introOver) && (flow.screen === 'zone' || flow.screen === 'town')" ref="surface")
-    GameHud(v-if="!introOn && !introBoot && (flow.screen === 'zone' || flow.screen === 'town')" @options="optionsOpen = true")
+    GameHud(v-if="(!introOn || introLevelUp) && !introBoot && (flow.screen === 'zone' || flow.screen === 'town')" @options="optionsOpen = true")
     WorldMap(v-if="flow.screen === 'map'" @options="optionsOpen = true")
     //- A conversation: bubbles over the running scene, never a window.
     DialogLayer(v-if="flow.talk")
@@ -18,6 +18,8 @@
     HeroChoice(v-if="!introOn" @done="onHeroPicked")
     //- The intro (#130): its own chunk, mounted only while it plays.
     IntroLayer(v-if="introOn || introBoot || introWarm")
+    //- The interface painted once, unseen, while nobody waits for a frame (#312).
+    PaintWarm
     //- Debug only (the debug flag or `?perfhud=1`): what a playtest reports (#Perf1-3).
     div.perf-detail(v-if="perfLines.length")
       div(v-for="l in perfLines" :key="l") {{ l }}
@@ -60,9 +62,10 @@ import TravelVeil from '@/components/hud/TravelVeil.vue'
 import ChapterCard from '@/components/hud/ChapterCard.vue'
 import LessonLayer from '@/components/onboarding/LessonLayer.vue'
 import HeroChoice from '@/components/screens/hero/HeroChoice.vue'
+import PaintWarm from '@/components/game/PaintWarm.vue'
 import { recallHere } from '@/game/coach/onboarding'
 import { useHudScale } from '@/use/useHudScale'
-import { INTRO_ENABLED, INTRO_TIP, introBoot, introOver, introPlayable, introPlaying, introWarm } from '@/game/intro/state'
+import { INTRO_ENABLED, INTRO_TIP, introBoot, introLevelUp, introOver, introPlayable, introPlaying, introWarm } from '@/game/intro/state'
 import { whenSamsungCheckAnswered } from '@/use/useSamsungFix'
 import { whenForcedDarkGuardClear } from '@/use/useForcedDarkModeGuard'
 

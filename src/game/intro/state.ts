@@ -43,6 +43,9 @@ export const introPlaying = ref(false)
  */
 export const introOver = ref(false)
 
+/** The opening level stands behind the film's last black: its HUD is put up there and painted, before the black lifts (#312). */
+export const introLevelUp = ref(false)
+
 /**
  * The film's overlay is drawn once, unseen, while the loader is still up (#272): its Skip button, a speech bubble and the
  * chapter card. Their first paint made the browser's GPU process build its drawing pipelines for them at the very moment

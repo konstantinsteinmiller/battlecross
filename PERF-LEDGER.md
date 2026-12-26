@@ -1088,3 +1088,25 @@ count was higher still; it now shows what one frame draws. Triangles a frame, de
 | The mule cart | 183,000 | 107,000 |
 
 Scenery is thinned out where nobody can walk, faces that are buried in the ground or in a neighbour are left out. Kept.
+
+## 2026-12-26: loading hiccups (#312)
+
+A brand-new save, the game plays the first level by itself; every frame over 34 ms is written down. Desktop 1280×720, headless Chrome, unminified
+production build, no throttling, one run each, same machine but not idle.
+
+| | Before | After |
+|---|---|---|
+| Frames over 34 ms, first 235 s | 163 (21.7 s in all) | 123 (19.4 s) |
+| From the first fights to the results (60 to 200 s) | 38 (3.3 s), longest 411 ms | 22 (1.5 s), longest 191 ms |
+| Longest as the opening level appears | 1138 ms | 467 ms |
+
+A run between the two, with the same code but for the last painted fills and the scenery of #311, had 51 such frames in the middle stretch (3.8 s, longest 251 ms):
+the number of frames varies a lot from run to run, the longest stall much less.
+
+What did it: work is cut into slices of a few ms between frames (`engine/slicer.ts`), nearest first; shader programs are held by stand-ins for as long
+as the page lives, for three drops them with the last material and compiled them again in the fight (`gfx/keepers.ts`); the interface is painted once
+unseen (`PaintWarm.vue`). In what is left our own code is nearly idle: it is the browser building its own drawing pipelines. The first results
+window still took 676 ms.
+
+The start of the app with and without the scenery file, four runs each in turn: 12.7 and 14.7 s of long frames on average, single runs from 9 to 18 s
+(other programs were busy). No cost to be seen. Not measured: a throttled CPU with the final build, and a real phone.

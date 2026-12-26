@@ -40,6 +40,8 @@ interface Props {
   tone?: 'gold' | 'blue' | 'green' | 'red' | 'purple'
   /** A wider window (a map beside its card). */
   wide?: boolean
+  /** A picture of a window (`PaintWarm.vue`): drawn where it stands, silent, and nothing is told that a window is open. */
+  still?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -47,7 +49,8 @@ const props = withDefaults(defineProps<Props>(), {
   tabs: () => [],
   surface: 'parchment',
   tone: 'gold',
-  wide: false
+  wide: false,
+  still: false
 })
 
 const emit = defineEmits(['update:modelValue', 'update:activeTab'])
@@ -100,7 +103,7 @@ const attachObserver = async (): Promise<void> => {
 // Centralised here so every FModal consumer participates without per-modal
 // wiring. Refcounted; held once per open, dropped on close or unmount.
 let releaseModalOpen: (() => void) | null = null
-const markOpen = (): void => { if (!releaseModalOpen) releaseModalOpen = acquireModalOpen() }
+const markOpen = (): void => { if (!props.still && !releaseModalOpen) releaseModalOpen = acquireModalOpen() }
 const markClosed = (): void => { releaseModalOpen?.(); releaseModalOpen = null }
 
 watch(() => props.modelValue, (open, prev) => {
@@ -132,7 +135,7 @@ const handleTabChange = (val: string | number): void => emit('update:activeTab',
 <template lang="pug">
   //- Teleport to body so `position: fixed` isn't trapped by an ancestor
   //- transform, which would promote that ancestor to a containing block.
-  Teleport(to="body")
+  Teleport(to="body" :disabled="still")
     Transition(
       name="pop"
       appear

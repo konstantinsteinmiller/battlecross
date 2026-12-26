@@ -1,9 +1,9 @@
 <template lang="pug">
   div.coach-layer(aria-live="polite")
     svg.coach-layer__lines(aria-hidden="true")
-      line(v-for="h in hud.hints" v-show="isDrag(h.id) && h.id !== 'talk'" :key="h.id" :ref="(el) => setLine(el, h.id)" :class="['trail', `trail--${h.id}`]")
+      line(v-for="h in hints" v-show="isDrag(h.id) && h.id !== 'talk'" :key="h.id" :ref="(el) => setLine(el, h.id)" :class="['trail', `trail--${h.id}`]")
     div.coach(
-      v-for="h in hud.hints"
+      v-for="h in hints"
       :key="h.id"
       :ref="(el) => setEl(el, h.id)"
       :class="[`coach--${h.id}`, `coach--${hud.device}`, { 'is-ring': isButton(h.id), 'is-down': isButton(h.id) && hud.device === 'touch' }]"
@@ -51,7 +51,7 @@
  * the HUD ticker as transforms; the reactive part is only which glyphs are up
  * and their pips.
  */
-import { onMounted, onUnmounted, type ComponentPublicInstance } from 'vue'
+import { computed, onMounted, onUnmounted, type ComponentPublicInstance } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { addHudTicker, hud } from '@/game/state/hud'
 import { hintGeo, hintTalk, type LessonId } from '@/game/coach'
@@ -60,6 +60,11 @@ import { DEFAULT_BINDINGS } from '@/game/engine/keyBindings'
 import InputGlyph from '@/components/glyphs/InputGlyph.vue'
 
 const { t } = useI18n()
+const props = defineProps<{
+  /** A picture of it for `PaintWarm.vue`: drawn with stand-in content, whatever the game is at. */
+  sample?: boolean
+}>()
+const hints = computed(() => (props.sample ? (['move', 'skill', 'talk'] as const).map((id, i) => ({ id, pips: 3, done: i, flash: 0 })) : hud.hints))
 
 const isButton = (id: string): boolean => id === 'skill' || id === 'potion' || id === 'mana'
 const isDrag = (id: string): boolean => id === 'aim' || id === 'talk'

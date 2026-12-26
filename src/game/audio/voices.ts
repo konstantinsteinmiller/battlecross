@@ -78,6 +78,8 @@ export interface Out {
 
 const irCache = new WeakMap<BaseAudioContext, Map<string, AudioBuffer>>()
 
+/** Samples between two points of a hall's fade. */
+const STEP = 64
 /** A hall: stereo decaying noise, darkened, with a short pre-delay. */
 const impulse = (ctx: BaseAudioContext, seconds: number, decay: number): AudioBuffer => {
   let m = irCache.get(ctx)
@@ -92,11 +94,20 @@ const impulse = (ctx: BaseAudioContext, seconds: number, decay: number): AudioBu
   for (let c = 0; c < 2; c++) {
     const d = buf.getChannelData(c)
     let lp = 0
-    for (let i = pre; i < len; i++) {
-      const k = (i - pre) / (len - pre)
-      // The one-pole darkens as the tail goes on, like air absorbing the highs.
-      lp += ((rng() * 2 - 1) - lp) * (0.6 - 0.45 * k)
-      d[i] = lp * Math.pow(1 - k, decay)
+    // The fade is worked out every STEP samples and drawn straight between: a power for each of 300 000 samples held a frame for
+    // 20–40 ms whenever a song began (#312), and the ear cannot tell the two apart.
+    const n = len - pre
+    let fade = 1
+    for (let i = 0; i < n; i += STEP) {
+      const end = Math.min(n, i + STEP)
+      const next = Math.pow(1 - end / n, decay)
+      const down = (next - fade) / (end - i)
+      for (let j = i; j < end; j++) {
+        // The one-pole darkens as the tail goes on, like air absorbing the highs.
+        lp += ((rng() * 2 - 1) - lp) * (0.6 - 0.45 * j / n)
+        d[pre + j] = lp * (fade + down * (j - i))
+      }
+      fade = next
     }
   }
   m.set(key, buf)

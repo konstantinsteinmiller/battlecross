@@ -76,12 +76,15 @@ const impulse = (ctx: BaseAudioContext, seconds: number): AudioBuffer => {
   for (let ch = 0; ch < 2; ch++) {
     const d = ir.getChannelData(ch)
     let lp = 0
-    for (let i = pre; i < len; i++) {
+    // (The fade is a product from sample to sample: an exponential for each held a frame for 20 ms, #312.)
+    let fade = 1
+    const fall = Math.exp(-3.4 / rate)
+    for (let i = pre; i < len; i++, fade *= fall) {
       const t = (i - pre) / rate
       // One-pole low-pass whose cutoff falls with time: the tail darkens.
       const k = Math.max(0.05, 0.9 - t * 0.5)
       lp += (Math.random() * 2 - 1 - lp) * k
-      d[i] = lp * Math.exp(-t * 3.4) * (i - pre < rate * 0.05 ? 0.6 + Math.random() * 0.4 : 1)
+      d[i] = lp * fade * (i - pre < rate * 0.05 ? 0.6 + Math.random() * 0.4 : 1)
     }
   }
   return ir

@@ -18,7 +18,7 @@ import { FollowCam, CAM_FOV, CAM_PITCH } from '../engine/camera'
 import { ShakeBudget, critTrauma } from '../engine/shakeBudget'
 import { consumeEdges, type Input } from '../engine/input'
 import { getRenderer, screenDpr } from '../engine/renderer'
-import { createSlicer, yieldToBrowser, type Slice } from '../engine/slicer'
+import { createPacer, createSlicer, nextFrame, yieldToBrowser, type Slice } from '../engine/slicer'
 import { isGamePaused } from '../../use/useGamePause'
 import { sceneQuality } from '../engine/quality'
 import { sfx, type SfxName } from '../audio/sfx'
@@ -55,7 +55,8 @@ import { captureBaseline, restoreSim, snapshotSim, type SimBaseline, type SimSna
 import type { DamageType, SimEvent, Unit } from '../sim/types'
 import { RUSH_SLAM_R } from '../sim/rush'
 import { REBEL_KIND } from '../sim/rebelHurt'
-import { Xray } from '../gfx/xray'
+import { keepers, warmPrograms } from '../gfx/keepers'
+import { warmXray, Xray } from '../gfx/xray'
 import { setCelMood, updateCelFrame, updateSeeThrough } from '../gfx/cel'
 import { fxLevel } from '../engine/effectsLadder'
 import { BAR_RANK, HealthBars, Markers, barBadge, makeBlobShadow, placeBlobShadow, targetReach, type BarRank } from '../gfx/markers'
@@ -66,7 +67,7 @@ import type { HeightField } from '../sim/ground'
 import { blowOf, trackUnit } from '../gfx/combatFx'
 import { animate, squash, struck } from '../gfx/rigs/anim'
 import { hdModels } from '../gfx/sculpt/flag'
-import { disposeRigView, makeRigView, prewarmKinds, prewarmLook, setRigDresser, type RigView } from '../gfx/rigs'
+import { disposeRigView, lookJobs, makeRigView, prewarmKinds, prewarmLook, setRigDresser, type RigView } from '../gfx/rigs'
 import { townLoop } from '../gfx/rigs/townClips'
 import { heroLook } from '../gfx/rigs/looks'
 import { WallRocks, buildChest, buildTerrain, setZoneFog, type Terrain } from '../gfx/terrain'
@@ -514,10 +515,22 @@ const SEE_VARIANTS = new Map<string, Material>()
 const _view = new Vector4()
 /** How far (m) from the hero's start the scenery is warmed with the load; the rest streams in (#190). */
 const WARM_NEAR = 44
+/** The most of the far scenery sent to the GPU at once while he plays (bytes; a single larger piece goes alone). */
+const WARM_BYTES = 200_000
+/** What a mesh's first draw uploads. */
+const meshBytes = (o: Mesh): number => {
+  const g = o.geometry
+  if (!g) return 0
+  let n = g.index?.array.byteLength ?? 0
+  for (const k in g.attributes) n += (g.attributes[k] as { array?: ArrayLike<number> & { byteLength: number } }).array?.byteLength ?? 0
+  return n
+}
 /** Metres from (x, z) to the nearest edge of a mesh's bounds (0 when inside); a tile of instances or one drawn piece. */
 /** How much further back the colosseum's camera stands than the usual shot, to take the stands in. */
 const ARENA_VIEW_SCALE = 1.32
 
+/** Thrown out of a bake whose place he has left. */
+const LEFT = new Error('left')
 const distanceTo = (m: Mesh, x: number, z: number): number => {
   const inst = m as InstancedMesh
   let s: Sphere | null
@@ -1331,7 +1344,7 @@ export class ZoneMode implements GameMode {
     refreshHeroStats(sim, heroBuild())
     const n = Math.max(1, Math.round(u.s.maxMana - before))
     u.mana = Math.min(u.s.maxMana, u.mana + n)
-    this.restyleHero()
+    void this.restyleSoon()
     this.vfx.lootBeam(x, z, ITEM_BY_ID[FIRST_HAT]?.tier ?? 2)
     this.vfx.ring(u.x, u.z, 0.3, 2.4, '#67e08a', 0.6)
     pushHud({ t: 'toast', key: 'toast.hatUp', params: { item: 'item.' + FIRST_HAT + '.name', n }, icon: FIRST_HAT, at: { x: u.x, y: 1.4, z: u.z } })
@@ -1360,7 +1373,7 @@ export class ZoneMode implements GameMode {
     saveProfile()
     refreshHeroStats(sim, heroBuild())
     const n = Math.max(1, Math.round(u.s.baseDmg * u.s.damageMul - before))
-    this.restyleHero()
+    void this.restyleSoon()
     this.vfx.lootBeam(x, z, ITEM_BY_ID[FIRST_BLADE]?.tier ?? 2)
     this.vfx.ring(u.x, u.z, 0.3, 2.4, '#67e08a', 0.6)
     pushHud({ t: 'toast', key: 'toast.bladeUp', params: { item: 'item.' + FIRST_BLADE + '.name', n }, icon: FIRST_BLADE, at: { x: u.x, y: 1.4, z: u.z } })
@@ -1373,9 +1386,24 @@ export class ZoneMode implements GameMode {
   /** The hero was picked or switched (roadmap #71, the hero choice): the rig
    *  is rebuilt in place from the profile. */
   restyleHero(): void {
+    this.restyling++
     const u = this.sim.hero.unit
     this.dropView(u.id)
     this.addView(u)
+  }
+
+  /** Counts the changes of the hero's look: a later one takes the place of one still being made ready. */
+  private restyling = 0
+  /** Gear put on in the middle of play: the new rig is made ready a step a frame, then he changes into it (#312). */
+  async restyleSoon(): Promise<void> {
+    const mine = ++this.restyling
+    for (const job of lookJobs(this.heroLookNow(!!this.sim.chase?.bow))) {
+      await nextFrame()
+      if (this.gone || mine !== this.restyling) return
+      job()
+    }
+    await nextFrame()
+    if (!this.gone && mine === this.restyling) this.restyleHero()
   }
 
   /** Upload every mesh and compile every program before the first live frame. */
@@ -1443,9 +1471,9 @@ export class ZoneMode implements GameMode {
     // own program: compiled here, one kind of mesh at a time, not on the first
     // frame that fades someone (~0.15 s at 4× CPU, measured on the boot).
     const kinds = new Set<string>()
-    for (const o of everything) {
-      const m = (o as Mesh).material as ShaderMaterial | undefined
-      if (!m || Array.isArray(m) || m.transparent || !m.uniforms?.uOpacity) continue
+    // (A rig has a list of materials, its body's first: until #312 those were passed over, and every body that faded was compiled anew.)
+    for (const o of everything) for (const m of [(o as Mesh).material].flat() as Array<ShaderMaterial | undefined>) {
+      if (!m || m.transparent || !m.uniforms?.uOpacity) continue
       const key = ((o as SkinnedMesh).isSkinnedMesh ? 's' : (o as InstancedMesh).isInstancedMesh ? 'i' : 'm') + m.vertexShader.length + ':' + m.fragmentShader.length + Object.keys(m.defines ?? {}).join()
       if (kinds.has(key)) continue
       kinds.add(key)
@@ -1455,14 +1483,17 @@ export class ZoneMode implements GameMode {
       const see = m.clone()
       see.transparent = true
       SEE_VARIANTS.set(key, see)
+      const worn = (o as Mesh).material
       ;(o as Mesh).material = see
       try {
         for (const c of r.compile(o, this.camera, this.scene)) (r.properties.get(c) as { currentProgram?: { getUniforms(): unknown } }).currentProgram?.getUniforms()
       } finally {
-        ;(o as Mesh).material = m
+        ;(o as Mesh).material = worn
       }
       await own()
     }
+    await warmPrograms(r, keepers(), this.camera, this.scene, own)
+    await warmXray(r, this.camera, own)
     performance.mark('zone:warm-fade-done')
     // Programs compiled for things hidden until their moment (a chest's glow, a
     // ring) read their uniforms back here, one a slice, not on the frame that
@@ -1494,11 +1525,23 @@ export class ZoneMode implements GameMode {
    * Upload the far scenery in the background (#190): a few milliseconds of a frame, nearest first, each batch drawn into one
    * pixel exactly as `warmUp` does, then put back as it was. A piece the bake has since replaced is skipped. Called at the
    * top of the frame, before the cull sets what is shown.
+   *
+   * Our own milliseconds are not what it costs: a batch that took us 1 ms held the browser's GPU process for 20–60, and two a frame
+   * for five seconds were frames of 100–300 ms through the first fight (#312, `PERF-LEDGER.md`). So while he plays it is one small
+   * batch (`WARM_BYTES`), and the next only once the GPU says it has done with the last.
    */
+  private warmFence: WebGLSync | null = null
   private warmStep(budgetMs = 3, force = false): void {
     const q = this.warmQueue
     if (!q.length || (!this.entered && !force)) return
     const r = getRenderer()
+    const gl = r.getContext() as WebGL2RenderingContext
+    const held = force || heroChoice.open || isGamePaused.value
+    if (this.warmFence) {
+      if (!force && gl.getSyncParameter(this.warmFence, gl.SYNC_STATUS) === gl.UNSIGNALED) return
+      gl.deleteSync(this.warmFence)
+      this.warmFence = null
+    }
     const t0 = performance.now()
     const view = r.getViewport(_view)
     const test = r.getScissorTest()
@@ -1508,14 +1551,14 @@ export class ZoneMode implements GameMode {
     const was: Array<[Object3D, boolean]> = []
     try {
       do {
-        let verts = 0
+        let bytes = 0
         let n = 0
-        while (q.length && n < 8 && verts < 20000) {
+        while (q.length && n < (held ? 8 : 3) && bytes < (held ? WARM_BYTES * 6 : WARM_BYTES)) {
           const o = q.shift()!
           if (!o.parent) continue
           was.push([o, o.visible])
           o.visible = true
-          verts += ((o as Mesh).geometry?.attributes.position?.count ?? 0) * Math.max(1, (o as InstancedMesh).count ?? 1)
+          bytes += meshBytes(o as Mesh)
           n++
         }
         if (!was.length) continue
@@ -1526,7 +1569,9 @@ export class ZoneMode implements GameMode {
         for (const [o, v] of rest) o.visible = v
         for (const [o, v] of was) o.visible = v
         was.length = 0
+        if (!held) break
       } while (q.length && performance.now() - t0 < budgetMs)
+      if (!force) { this.warmFence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush() }
     } finally {
       for (const [o, v] of was) o.visible = v
       r.setScissorTest(test)
@@ -1544,11 +1589,13 @@ export class ZoneMode implements GameMode {
     // The far half first: the merge is of the whole place, made once.
     if (this.lazy.length) { window.setTimeout(() => { void this.bakeLater() }, 500); return }
     this.bakeStarted = true
-    const slice = createSlicer(6)
+    // A few milliseconds a frame while he plays, more while a window holds the world (#312). Left meanwhile: thrown away.
+    const pace = createPacer(() => heroChoice.open || isGamePaused.value || this.cb.menuOpen?.() ? 12 : 4)
+    const slice = (): void | Promise<void> => { if (this.gone) throw LEFT; return pace() }
     // What lies off screen is hidden by the cull, and the bake leaves hidden meshes alone: until 2026-12-26 it merged only the tiles
     // in the picture at that moment, and the rest of the level was drawn piece by piece. (It picks its meshes before it first yields.)
     this.still.showAll()
-    await this.baked.bake(this.scene, this.bakeTile, slice, async (root) => {
+    try { await this.baked.bake(this.scene, this.bakeTile, slice, async (root) => {
       try {
         const cam = this.camera
         const r = getRenderer()
@@ -1563,7 +1610,7 @@ export class ZoneMode implements GameMode {
           await slice()
         }
       } catch { /* compiled on its first draw instead */ }
-    }, !!this.setup.chase)
+    }, !!this.setup.chase) } catch (e) { if (e !== LEFT) throw e }
     if (this.gone) { this.baked.dispose(); return }
     this.still = new StillCull()
     this.still.collect(this.scene)
@@ -4434,7 +4481,7 @@ export class ZoneMode implements GameMode {
     const on = autoEquipOn() ? autoEquipBetter() : []
     if (on.length) {
       refreshHeroStats(this.sim, this.heroBuildNow())
-      this.restyleHero()
+      void this.restyleSoon()
     }
     saveProfile()
   }

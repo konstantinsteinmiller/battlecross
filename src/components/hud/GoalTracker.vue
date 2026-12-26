@@ -81,6 +81,8 @@ const props = defineProps<{
    *  `BRIGHT_MS`, then fades to 0.3 for `DIM_MS`, and so on. A new goal, a goal reached, a count that moves on, or the chip
    *  coming back after a window brings it back to full strength at once; so does a hover or keyboard focus. */
   breathe?: boolean
+  /** A picture of it for `PaintWarm.vue`: drawn with stand-in content, whatever the game is at. */
+  sample?: boolean
 }>()
 
 const { t } = useI18n()
@@ -96,7 +98,7 @@ const ICON: Record<GoalId, GameIconName> = {
 /** Goals that are done on one of the hero's sheets: the tap opens it. */
 const GOAL_PANEL: Partial<Record<GoalId, 'character' | 'skills'>> = { points: 'character', learn: 'skills' }
 
-const goal = computed(() => onboard.goal)
+const goal = computed(() => (props.sample ? { id: 'chest' as GoalId, n: 1, of: 3 } as NonNullable<typeof onboard.goal> : onboard.goal))
 const touch = computed(() => hud.device !== 'mouse')
 /** Which goal it is (its progress aside): a new one pops in, a count only bumps. */
 const who = computed(() => (piece.value ? piece.value.key : goal.value ? `${goal.value.id}|${goal.value.place ?? ''}|${goal.value.foe ?? ''}|${goal.value.prisoners ?? ''}` : ''))
@@ -105,7 +107,7 @@ const who = computed(() => (piece.value ? piece.value.key : goal.value ? `${goal
 // A zone's "clear" goal is the zone badge's own count: the chip steps aside for it too.
 // (#playtest-weakspots #3: the chip always names the next step, the clearing too: "Beat the next goblin camp", the count on the badge.)
 // #268: the chip says "Leave the area" too (a playtester missed the button alone), and a tap walks him to the way out's light.
-const visible = computed(() => !flow.talk && !flow.modal && !flow.loading && !isAdShowing.value && !(!piece.value && goal.value?.id === 'boss' && !!hud.bossKey) && !pieceHides.value)
+const visible = computed(() => props.sample || !flow.talk && !flow.modal && !flow.loading && !isAdShowing.value && !(!piece.value && goal.value?.id === 'boss' && !!hud.bossKey) && !pieceHides.value)
 
 /**
  * A set piece's own step (#playtest-weakspots round 2 #1: the chip said "Beat the next goblin camp" with a 0/0 in the Undercroft and
@@ -202,7 +204,7 @@ const count = computed(() => {
 })
 
 /** A goal reached: the tick shows for a moment. */
-const flashing = ref(false)
+const flashing = ref(!!props.sample)
 let timer = 0
 watch(() => onboard.goalDoneN, () => {
   // The reward: a soft chime, once per goal (never on a loop), only when the
@@ -218,7 +220,7 @@ watch(() => onboard.goalDoneN, () => {
  * to it. Not for a count that only moves on, and not under a window.
  */
 const ATTN_MS = 2000
-const attn = ref(false)
+const attn = ref(!!props.sample)
 let attnTimer = 0
 watch([() => onboard.goalN, () => piece.value?.key], () => {
   attn.value = false
