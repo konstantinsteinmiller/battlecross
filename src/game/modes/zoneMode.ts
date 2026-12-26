@@ -158,7 +158,7 @@ import { MENTOR_NPC, MENTOR_SKILL } from '../data/mentor'
 import { ALCHEMIST_NPC, ALCHEMIST_WOODS_TIP, placeWoodsFolk, stepWoodsFolk } from '../coach/woodsFolk'
 import { WEAPONY_HINT_FOR_S, placeWeapony, stepWeaponyHint, weaponyHint } from '../coach/weapony'
 import { placeHollowsTeacher } from '../coach/hollowsTeacher'
-import { BLOOD_CARD_AFTER_S, CHIEF_QUEST, campSold, freeTeachers, sellTeachers, sendBloodTeacher } from '../sim/chiefDeal'
+import { BLOOD_CARD_AFTER_S, CHIEF_QUEST, TEACHERS_SOLD, campSold, freeTeachers, placeBloodTeacher, sellTeachers, sendBloodTeacher } from '../sim/chiefDeal'
 import { armGrace, graceBonus } from '../sim/grace'
 import { BAG_TIP as BAG_TIP_ID, equipCandidate } from '../coach/features'
 import { POINTS_PER_LEVEL } from '../data/attributes'
@@ -1045,6 +1045,10 @@ export class ZoneMode implements GameMode {
     m.baseline = captureBaseline(sim)
     // A saved game: the same visit, put back as it was saved.
     if (resume?.sim && !restoreSim(sim, m.baseline, resume.sim)) throw new Error('[zone] the saved visit does not match this zone')
+    // The teachers sold: the blood doctor stands by the plains' way in on every later visit (#313).
+    if (setup.kind === 'zone' && setup.zone === 'plains' && !setup.tutorial && !setup.invaded && !setup.chase && !setup.encounter && !setup.siege && hasFlag(TEACHERS_SOLD)) {
+      placeBloodTeacher(sim, plan.start)
+    }
     // A visit saved mid-cameo kept its actors: they go (the scene was marked seen as it began, it is not played again).
     clearCameoUnits(sim)
     m.bankedGold = sim.hero.gold

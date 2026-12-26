@@ -117,7 +117,7 @@ describe('#286 · Doctor Sangrel and the people who remember', () => {
     const flow = src('src/game/flow.ts')
     expect(flow).toContain(`Object.assign(giftCard, { npc: 'trainerBlood', skill: BLOOD_GIFT, bark: BLOOD_GIFT_BARK, row: BLOOD_GIFT_ROW, whatever: true, book: false })`)
     expect(flow).toContain(`const found = foundFlag(BLOOD_TEACHER_CLS)`)
-    expect(flow).toContain(`if (zone && isCampBloodTeacher(zone.sim, npc.id)) {`)
+    expect(flow).toContain(`if (zone && (isCampBloodTeacher(zone.sim, npc.id) || isPlainsBloodTeacher(zone.sim, npc.id))) {`)
     // He comes in at the exit gate and walks down to the hero.
     expect(src('src/game/sim/chiefDeal.ts')).toContain(`const x = g ? g.x : c.ex`)
   })

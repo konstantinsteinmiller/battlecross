@@ -456,7 +456,9 @@ export const TOWNS: Readonly<Record<TownId, TownDef>> = {
       // Two of Silverbridge's masters keep a second school here (#121), so a
       // first build can lean on spirits or on bare hands: the same people,
       // their own words and voices (one id, one conversation, met once).
-      { id: 'sbMasterSoulwarden', role: 'trainer', look: 'sbMasterSoulwarden', at: [0.5, 0.82], place: 'inside', house: 'hall', job: 'scholar', cls: 'soulwarden' },
+      { id: 'sbMasterSoulwarden', role: 'trainer', look: 'sbMasterSoulwarden', at: [0.5, 0.82], place: 'inside', house: 'hall', job: 'scholar', cls: 'soulwarden', not: ['teachersSold'] },
+      // The teachers sold to the Syndicate: its blood doctor has her hall (#313); she teaches on in Silverbridge.
+      { id: 'trainerBlood', role: 'trainer', look: 'trainerBlood', at: [0.5, 0.82], place: 'inside', house: 'hall', job: 'scholar', cls: 'blood', needs: ['teachersSold'] },
       // And the beast caller (owner, 2026-12-12): he is the one freed from the first level's cage, so he is found here too, out on the
       // street by the Soul Warden's hall (she keeps her house; nobody's place changed for him). Opening that cage finds his
       // class (`sim/camp.ts` CAMP_CAGE_FLAGS); a hero who left him in it has his test to pass first, as in Silverbridge.
@@ -715,7 +717,7 @@ export const MAP: readonly MapNode[] = [
     id: 'citadel', kind: 'zone', at: [0.8, 0.235], links: ['tundra', 'temple', 'peak', 'fortress'],
     // The alchemist the Syndicate would have sheltered hides here instead —
     // and the oracle's keeper of hours, should the oracle have been slain.
-    trainer: { cls: 'blood', npc: 'trainerBlood', not: ['oakhavenFallen'] }
+    trainer: { cls: 'blood', npc: 'trainerBlood', not: ['oakhavenFallen', 'teachersSold'] }
   },
   { id: 'peak', kind: 'zone', at: [0.6, 0.112], links: ['citadel', 'fortress'], quest: 'dragon' },
   { id: 'fortress', kind: 'zone', at: [0.905, 0.12], links: ['citadel', 'peak', 'rift'], quest: 'throne' },

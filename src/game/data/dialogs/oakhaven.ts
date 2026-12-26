@@ -183,8 +183,9 @@ const blackMarket = conversation('blackMarket', {
 const trainerBlood = conversation('trainerBlood', {
   name: 'npc.trainerBlood.name', look: 'trainerBlood', mood: 'cold',
   greet: [
-    { id: 'hello', when: { met: false, flags: ['oakhavenFallen'] }, lines: 'nn' },
-    { id: 'found', when: { met: false }, lines: 'nn' },
+    // (Not to a hero who sold the teachers: they met on the first level, #286, and he teaches in Sunford, #313.)
+    { id: 'hello', when: { met: false, flags: ['oakhavenFallen'], not: ['teachersSold'] }, lines: 'nn' },
+    { id: 'found', when: { met: false, not: ['teachersSold'] }, lines: 'nn' },
     friend('syndicate'),
     foe('syndicate'),
     { id: 'again' }

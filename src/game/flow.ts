@@ -33,7 +33,7 @@ import { CAMP_NEXT_TIP, inCamp } from './sim/camp'
 import { KING_CAGE_FLAG, isKingMaster, startKingRescue } from './sim/kingCage'
 import { HOLLOWS_GIFT, HOLLOWS_GIFT_BARK, HOLLOWS_GIFT_ROW, HOLLOWS_TEACHER_CLS, isHollowsTeacher } from './coach/hollowsTeacher'
 import { giftCard } from './coach/giftCard'
-import { BLOOD_GIFT, BLOOD_GIFT_BARK, BLOOD_GIFT_ROW, BLOOD_TEACHER_CLS, CHIEF_QUEST, isCampBloodTeacher } from './sim/chiefDeal'
+import { BLOOD_GIFT, BLOOD_GIFT_BARK, BLOOD_GIFT_ROW, BLOOD_TEACHER_CLS, CHIEF_QUEST, isCampBloodTeacher, isPlainsBloodTeacher } from './sim/chiefDeal'
 import { playJingle } from './audio/music'
 import { flushSaveNow } from '@/use/useSaveStatus'
 import { resumeMusicAfterAd, setMusicTrack, startGameMusic } from '@/use/useSound'
@@ -2041,7 +2041,8 @@ export const talkTo = (npcId: string): void => {
   // The Goblin King's freed masters in his hall (#269): their lessons and nothing else (their Silverbridge talk would not fit here).
   if (zone && isKingMaster(zone.sim, npc.id)) { flow.modal = roleWindow(npc); return }
   // The blood doctor at the first level's camp, on the deal's path (#286): his gift card until it is taken, then his lesson window.
-  if (zone && isCampBloodTeacher(zone.sim, npc.id)) {
+  // At the plains' way in on a later visit (#313) the same.
+  if (zone && (isCampBloodTeacher(zone.sim, npc.id) || isPlainsBloodTeacher(zone.sim, npc.id))) {
     if (!profile.hero.learned.includes(BLOOD_GIFT)) { flow.npc = null; offerBloodGift(); return }
     flow.modal = roleWindow(npc)
     return

@@ -1,5 +1,6 @@
 import { face, setGoal, stop, walk } from './actors'
 import { despawn } from './bosses/kit'
+import { CELL, isSolidAt } from './grid'
 import { mulberry32 } from './rng'
 import { plainStats } from './stats'
 import type { Unit } from './types'
@@ -89,6 +90,50 @@ export const bloodTeacherUnit = (sim: Sim): Unit | null => {
 
 /** Is this the blood doctor who came to the first level's camp? */
 export const isCampBloodTeacher = (sim: Sim, npc: string): boolean => npc === BLOOD_TEACHER && !!sim.camp?.blood && !!bloodTeacherUnit(sim)
+
+/** Is this the blood doctor at the Sunford Plains' way in, on a later visit (`placeBloodTeacher`)? */
+export const isPlainsBloodTeacher = (sim: Sim, npc: string): boolean => npc === BLOOD_TEACHER && sim.zone === 'plains' && !sim.camp?.blood && !!bloodTeacherUnit(sim)
+
+/** How far from the way in he stands (m, nearest first), and how far from any camp. */
+const POST_NEAR = [4, 5, 6, 3, 7, 8]
+const POST_CAMP = 9
+
+/**
+ * On every later visit to the plains he stands by the way in (#313), so the hero can come back to him for the next lessons: the first
+ * roomy spot round `start`, beside the way to the first camp rather than on it, clear of camps, people, chests and ores. Laid after a
+ * saved visit is put back, not before: a save from before this has no place for him in its list. False when there is no such spot.
+ */
+export const placeBloodTeacher = (sim: Sim, start: { x: number; z: number }): boolean => {
+  if (bloodTeacherUnit(sim)) return true
+  const first = [...sim.groups].sort((a, b) => Math.hypot(a.x - start.x, a.z - start.z) - Math.hypot(b.x - start.x, b.z - start.z))[0]
+  const way = first ? Math.atan2(first.z - start.z, first.x - start.x) : -Math.PI / 2
+  const free = (x: number, z: number): boolean => {
+    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) if (isSolidAt(sim.grid, x + di * CELL, z + dj * CELL)) return false
+    const near = (q: { x: number; z: number }, r: number): boolean => Math.hypot(q.x - x, q.z - z) < r
+    return !sim.groups.some(g => near(g, POST_CAMP)) && !sim.units.some(u => u.alive && near(u, u.rank === 'hero' ? 2 : u.team === 1 ? POST_CAMP : 3)) &&
+      !sim.chests.some(q => near(q, 2.5)) && !sim.ores.some(q => near(q, 2.5))
+  }
+  for (const r of POST_NEAR) {
+    for (const off of [3, 4, 2, 5, 6, 7, 8]) {
+      for (const s of [1, -1]) {
+        const a = way + s * off * (Math.PI / 8)
+        const x = start.x + Math.cos(a) * r
+        const z = start.z + Math.sin(a) * r
+        if (!free(x, z)) continue
+        sim.withStream(mulberry32((sim.seed ^ BLOOD_SALT) >>> 0), () => {
+          const u = sim.addUnit({
+            kind: BLOOD_TEACHER, team: 0, rank: 'npc', level: 1, x, z, r: 0.45, h: 1.45,
+            s: plainStats({ hp: 1000, dmg: 0, speed: BLOOD_SPEED }), facing: Math.atan2(start.x - x, start.z - z), npc: BLOOD_TEACHER
+          })
+          u.x = u.px = x
+          u.z = u.pz = z
+        })
+        return true
+      }
+    }
+  }
+  return false
+}
 
 /** He steps in at the level's exit gate (else where Nettle came in) and starts down towards the hero. */
 export const sendBloodTeacher = (sim: Sim): boolean => {

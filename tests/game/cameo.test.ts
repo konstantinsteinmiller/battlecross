@@ -234,7 +234,7 @@ describe('the cameo: when it comes', () => {
     const step = src.slice(src.indexOf('private stepCameo('), src.indexOf('private screenGround'))
     expect(step).toMatch(/if \(!tryStartCameo\([^)]*\)\) return\s*markTip\(CAMEO_TIP\)\s*this\.cameoWall = performance\.now\(\)\s*startSceneCue/)
     // A visit saved mid-scene is put back without its actors.
-    expect(src).toMatch(/restoreSim\(sim, m\.baseline, resume\.sim\)[^\n]*\n[^\n]*\n\s*clearCameoUnits\(sim\)/)
+    expect(src).toMatch(/restoreSim\(sim, m\.baseline, resume\.sim\)[^\n]*\n(?:[^\n]*\n){1,6}?\s*clearCameoUnits\(sim\)/)
   })
 })
 

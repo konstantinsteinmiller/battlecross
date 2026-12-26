@@ -587,7 +587,9 @@ Build order and the decisions taken are in `game-implementation-plan.md`
   Done: 2026-12-26. 229 parts (street props, house parts, furniture, the trees, bushes and hay round the town), each sculpted high poly (at most 20,000 triangles) and thinned to about the drawn count; all five towns and the fallen Oakhaven are built from them, whole and ruined, inside and out. A town costs 0.97 to 1.13 times the drawn triangles, and one file of 0.2 MB. If the file does not come, the town is the drawn one. Side by side: `/town-lab` on a dev server. How to add a part: `sculpt-3d-models.md`; what was chosen by default: `outstanding-decisions.md`.
 - [ ] #311
 - [ ] #312
-- [ ] #313
+- [x] #313 if the player chooses to ransom the teachers to the bandit chief the new sangrel teacher appears, but the player cant come back to him later to learn skills at later stages, so lets add him as a permanent teacher to sunford planes entrance area after the randoms dialog and the teacher also appears in sunford replacing the soulwardens position in sunford town.
+  Done: 2026-12-26. Once the teachers are sold, Doctor Sangrel stands by the way into the Sunford Plains on every later visit, and has the Soul Warden's hall in
+  Sunford. The Soul Warden still teaches in Silverbridge.
 - [ ] #314
 - [ ] #315
 - [ ] #316
