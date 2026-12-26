@@ -291,6 +291,7 @@ export default {
     close: 'Haritayı kapat',
     hint: 'Kim olduğunu ve ne yaptığını görmek için bir simgeye dokun.',
     you: 'Buradasın',
+    out: 'Şehirden çıkış',
     walk: 'Beni oraya götür',
     role: { quest: 'Görev veren', shop: 'Tüccar', smith: 'Demirci', trainer: 'Sınıf öğretmeni', healer: 'Şifacı', alchemist: 'Simyacı', gambler: 'Kumarbaz' },
     about: {

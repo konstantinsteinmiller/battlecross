@@ -291,6 +291,7 @@ export default {
     close: 'Xaritani yopish',
     hint: 'Kim ekanini va nima qilishini ko‘rish uchun belgini bosing.',
     you: 'Siz shu yerdasiz',
+    out: 'Shahardan chiqish yoʻli',
     walk: 'Meni o‘sha yerga olib bor',
     role: { quest: 'Topshiriq beruvchi', shop: 'Savdogar', smith: 'Temirchi', trainer: 'Sinf ustozi', healer: 'Shifokor', alchemist: 'Alkimyogar', gambler: 'Qimorboz' },
     about: {

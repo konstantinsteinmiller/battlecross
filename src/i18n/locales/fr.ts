@@ -291,6 +291,7 @@ export default {
     close: 'Fermer la carte',
     hint: 'Touchez une icône pour voir qui c’est et ce qu’il fait.',
     you: 'Vous êtes ici',
+    out: 'Sortie de la ville',
     walk: 'M’y conduire',
     role: { quest: 'Donneur de quêtes', shop: 'Marchand', smith: 'Forgeron', trainer: 'Maître de classe', healer: 'Guérisseur', alchemist: 'Alchimiste', gambler: 'Joueur' },
     about: {

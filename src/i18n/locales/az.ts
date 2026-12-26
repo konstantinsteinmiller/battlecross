@@ -291,6 +291,7 @@ export default {
     close: 'Xəritəni bağla',
     hint: 'Kimin olduğunu və nə etdiyini görmək üçün işarəyə toxun.',
     you: 'Siz buradasınız',
+    out: 'Şəhərdən çıxış',
     walk: 'Məni ora apar',
     role: { quest: 'Tapşırıq verən', shop: 'Tacir', smith: 'Dəmirçi', trainer: 'Sinif müəllimi', healer: 'Şəfaçı', alchemist: 'Alximik', gambler: 'Qumarbaz' },
     about: {

@@ -291,6 +291,7 @@ export default {
     close: 'Karte schließen',
     hint: 'Tippe auf ein Symbol, um zu sehen, wer das ist und was er tut.',
     you: 'Du bist hier',
+    out: 'Weg aus der Stadt',
     walk: 'Bring mich hin',
     role: { quest: 'Auftraggeber', shop: 'Händler', smith: 'Schmied', trainer: 'Klassenlehrer', healer: 'Heiler', alchemist: 'Alchemist', gambler: 'Glücksspieler' },
     about: {

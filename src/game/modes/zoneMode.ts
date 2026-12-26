@@ -17,7 +17,7 @@ import type { GameMode } from '../engine/app'
 import { FollowCam, CAM_FOV, CAM_PITCH } from '../engine/camera'
 import { ShakeBudget, critTrauma } from '../engine/shakeBudget'
 import { consumeEdges, type Input } from '../engine/input'
-import { getRenderer } from '../engine/renderer'
+import { getRenderer, screenDpr } from '../engine/renderer'
 import { createSlicer, yieldToBrowser, type Slice } from '../engine/slicer'
 import { isGamePaused } from '../../use/useGamePause'
 import { sceneQuality } from '../engine/quality'
@@ -121,6 +121,8 @@ import { lastOfPack } from '../gfx/finisher'
 import { CHEST_BADGE_Y, LevelProps } from '../gfx/levelProps'
 import { betterFind } from '../data/loot'
 import type { TownView } from '../gfx/townView'
+import { TownPicture, pictureSize, townFrame } from '../gfx/townPicture'
+import { townShot } from '../state/townMap'
 import { loadTownView } from '../gfx/townLoader'
 import { mapImages, prefetchLikely, prefetchNow, queueEarlyArt, warmCampCards } from '../assets/preload'
 import { idleTask } from '@/utils/idleQueue'
@@ -594,6 +596,8 @@ export class ZoneMode implements GameMode {
   private props: LevelProps | null = null
   /** A town's houses, props and life (`gfx/townView.ts`). */
   private town: TownView | null = null
+  /** The town from straight above, for its map (#292): being taken, piece by piece. */
+  private picture: TownPicture | null = null
   /** The colosseum's stands, crowd and banners (#117), and the waves it has seen fall. */
   private crowd: ArenaCrowd | null = null
   /** The wave's chariots and catapults (#237). */
@@ -3894,6 +3898,7 @@ export class ZoneMode implements GameMode {
     }
     if (shot && !this.camShot) this.cam.zoom = this.sim.descent ? this.descentZoom : this.sim.celebrate ? this.celebrateZoom : this.sim.chase ? this.chaseZoom : this.strafeT >= 0 && this.helpShotT < 0 ? HELP_SHOT_ZOOM : this.assaultZoom
     this.cam.update(dt)
+    if (this.town) this.stepTownPicture(dt)
     updateCelFrame(this.camera, this.cam.refDepth)
     // Scenery between the camera and the hero opens round them (a tall rock at a field's near edge).
     updateSeeThrough(this.camera, hx, groundAt(hx, hz), hz, hero.alive, this.camera.aspect)
@@ -4286,6 +4291,27 @@ export class ZoneMode implements GameMode {
       if (chest) x.add(chest, 'ally')
     }
     x.render(r, this.camera)
+  }
+
+  /**
+   * The town's map (#292): one piece a frame, once the far scenery is on the GPU, so no frame waits for an upload. A paused town
+   * (`dt` 0: its map has just been opened) draws one frame and stops: what is missing is taken in that one.
+   */
+  private stepTownPicture(dt: number): void {
+    if (!this.entered || (dt > 0 && this.warmQueue.length)) return
+    const frame = townFrame(this.plan)
+    const size = pictureSize(frame, window.innerWidth, window.innerHeight, screenDpr())
+    // Taken already, and with enough pixels for the window as it is now.
+    if (!this.picture && townShot.plan === this.plan && (townShot.canvas?.width ?? 0) >= size.w * 0.98) return
+    const pic = this.picture ??= new TownPicture(frame, size)
+    const own = new Set<Object3D | undefined>([this.terrain.root, this.town!.root, this.baked.root, this.props?.root])
+    this.town!.asPicture(() => {
+      do pic.step(getRenderer(), this.scene, o => own.has(o), f => this.still.update(f)); while (dt === 0 && !pic.done && !getRenderer().getContext().isContextLost())
+    })
+    if (!pic.done) return
+    townShot.canvas = pic.canvas
+    townShot.plan = this.plan
+    this.picture = null
   }
 
   /** What every unit is under, shown on its body (`Vfx.statusTells`), and the hero's footfalls. */
@@ -5226,6 +5252,7 @@ export class ZoneMode implements GameMode {
     this.chest?.dispose()
     this.terrain.dispose()
     this.gone = true
+    if (townShot.plan === this.plan) { townShot.canvas = null; townShot.plan = null }
     this.baked.dispose()
     clearGround(this.field)
     this.scene.clear()

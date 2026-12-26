@@ -291,6 +291,7 @@ export default {
     close: 'Aizvērt karti',
     hint: 'Pieskaries ikonai, lai redzētu, kas tas ir un ko dara.',
     you: 'Tu esi šeit',
+    out: 'Izeja no pilsētas',
     walk: 'Ej uz turieni',
     role: { quest: 'Uzdevumu devējs', shop: 'Tirgotājs', smith: 'Kalējs', trainer: 'Klases skolotājs', healer: 'Dziednieks', alchemist: 'Alķīmiķis', gambler: 'Azartspēlmanis' },
     about: {

@@ -93,6 +93,18 @@ interface Dummy {
   dir: number
 }
 
+/** A house's front, upper storey and roof at opacity `a`. */
+const lid = (c: Cut, a: number): void => {
+  setCelOpacity(c.mat, a)
+  setOutlineOpacity(c.line, a)
+  const tr = a < 0.999
+  if (c.glow.transparent !== tr) { c.glow.transparent = tr; c.glow.depthWrite = !tr; c.glow.needsUpdate = true }
+  c.glow.opacity = a
+  c.group.visible = a > 0.01
+  // It lifts a little as it goes, so the eye reads it as a lid coming off.
+  c.group.position.y = (1 - a) * (1 - a) * 0.8
+}
+
 export class TownView {
   readonly root = new Group()
   private owned: BufferGeometry[] = []
@@ -420,18 +432,11 @@ export class TownView {
       const target = c.house === open ? 0 : 1
       c.a += Math.sign(target - c.a) * Math.min(Math.abs(target - c.a), dt * 4.5)
       const a = c.a
-      setCelOpacity(c.mat, a)
-      setOutlineOpacity(c.line, a)
-      const tr = a < 0.999
-      if (c.glow.transparent !== tr) { c.glow.transparent = tr; c.glow.depthWrite = !tr; c.glow.needsUpdate = true }
-      c.glow.opacity = a
-      c.group.visible = a > 0.01
+      lid(c, a)
       // The room is only seen through the open roof, or through the doorway from
       // its doorstep (from farther, the doorway shows a step of floor at most).
       if (c.room) c.room.visible = a < 0.999 || Math.abs(hx - c.dx) < 4 && hz - c.dz < 5 && hz - c.dz > -1
       if (c.clutter) c.clutter.visible = a < 0.999
-      // It lifts a little as it goes, so the eye reads it as a lid coming off.
-      c.group.position.y = (1 - a) * (1 - a) * 0.8
     }
     // ── Smoke from the chimneys near the camera ──
     if (!this.low) {
@@ -460,6 +465,22 @@ export class TownView {
     }
     // ── Animals ──
     this.zoo?.update(dt, hx, hz)
+  }
+
+  /**
+   * Run `shoot` with the town as its map shows it (`gfx/townPicture.ts`): every roof on, no animals, smoke or bubbles. All of it
+   * is put back before this returns.
+   */
+  asPicture(shoot: () => void): void {
+    const away = [this.puffs.mesh, this.bubbles.mesh, ...(this.zoo ? [this.zoo.root] : [])]
+    const was = away.map(o => o.visible)
+    for (const o of away) o.visible = false
+    const open = this.cuts.filter(c => c.a < 0.999)
+    for (const c of open) lid(c, 1)
+    try { shoot() } finally {
+      for (const c of open) lid(c, c.a)
+      away.forEach((o, k) => { o.visible = was[k]! })
+    }
   }
 
   /** The animals at their places (the z-fighting test, the probes). */

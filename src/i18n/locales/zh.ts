@@ -291,6 +291,7 @@ export default {
     close: '关闭地图',
     hint: '点按图标，查看对方是谁、做什么。',
     you: '你在这里',
+    out: '离开城镇的路',
     walk: '带我过去',
     role: { quest: '任务发布者', shop: '商人', smith: '铁匠', trainer: '职业导师', healer: '治疗师', alchemist: '炼金术士', gambler: '赌徒' },
     about: {

@@ -1049,3 +1049,13 @@ The pose alone (`animate`), drawn rigs, Node, best of 30 rounds of 200 frames, t
 
 Kept: thirty walking animals cost about 0.5 ms more at the worst. Dying costs most because the lowest points of the skin are looked for (`contact.ts`), for the
 two seconds a body lies there. The first level ran at 60 frames a second on desktop. Other jobs ran on the machine meanwhile; no phone was measured.
+
+## 2026-12-26: the town map's picture (#292)
+
+The town drawn once a visit from straight above, a piece the size of the canvas per frame, copied off the canvas (no render target, no read-back). Sunford, desktop
+1280×720, real GPU, dev build, picture on and off in turn: **12 and 17 ms, once**,
+over 0.55 s before the small map first shows. Frames over 40 ms in the first 5 s of the visit: 1573 and 1009 ms in all without it, 672 and 412 ms with it: they are the
+town's own start, not the picture. Kept.
+
+The gold arcs round the goal turned behind the open fullscreen map, whose blurred backdrop was redrawn each time (44 frames a second instead of 60): they stand still
+there now, and turn as a layer of their own. Not measured: a throttled CPU (the browser crashed in that arm) and a real phone.

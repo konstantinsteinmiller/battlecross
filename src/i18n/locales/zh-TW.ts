@@ -291,6 +291,7 @@ export default {
     close: '關閉地圖',
     hint: '點選圖示，查看對方是誰、做什麼。',
     you: '你在這裡',
+    out: '離開城鎮的路',
     walk: '帶我過去',
     role: { quest: '任務發布者', shop: '商人', smith: '鐵匠', trainer: '職業導師', healer: '治療師', alchemist: '煉金術師', gambler: '賭徒' },
     about: {

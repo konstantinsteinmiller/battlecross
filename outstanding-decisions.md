@@ -1000,6 +1000,14 @@ The teachers' five comments in the Undercroft (`trainerAegis.under` / `.won`, `t
 - **#239 not verified everywhere.** Checked on the plains in headed Chrome only; a town, the woods and a boss fight deserve a look for stray lines on faceted props (the thresholds are `INK_FROM` / `INK_TO` in `cel.ts`).
 - **#243 seen on Sunford only, in a desktop window.** The colours read well there (the #244 probe showed the town map at 1100 px and at phone sizes); the 21vmin mobile size of the small map was not measured on a touch device, and the other four towns were not opened.
 
+## #292: the real town map, defaults chosen
+
+- **The picture is taken once a visit, with nobody on it:** no folk, animals or smoke, and every roof on, also over the house the hero stands in. Change: say "open the house he is in" to show its room on the map.
+- **The map always shows the whole town, north up.** It neither zooms in on the hero nor turns with him. Change: say "zoom the small map on the hero"; it would show less of where everybody is.
+- **The ways out and the goal are marked too** (not asked for in so many words, but "where to go"): two gold chevrons at each way out, and turning gold arcs round the goal's person, or round every way out when the goal lies beyond the town. Change: say "no goal on the map".
+- **The small map keeps its area** (your 30 % smaller on phones, #243): a wide town (Silverbridge, Bastion) gets a wider, lower map, with smaller markers where many people live. Its corner button now hangs outside the corner, as it covered the teacher who stands there.
+- **It shows in every town**, also where nobody has a trade yet (Bastion at first, a burnt town); it used to be hidden there.
+
 ## #244: the fullscreen town map, defaults chosen
 
 - **A tap anywhere on the small map opens it**, as well as its corner icon. That replaces the old behaviour of a tap on the map falling through to the scene (which walked the hero). Say if only the corner icon should open it.

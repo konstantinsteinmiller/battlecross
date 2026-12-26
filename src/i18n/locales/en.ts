@@ -245,6 +245,7 @@ export default {
     'close': 'Close the map',
     'hint': 'Tap an icon to see who it is and what they do.',
     'you': 'You are here',
+    'out': 'Way out of town',
     'walk': 'Walk me there',
     'role': { 'quest': 'Quest giver', 'shop': 'Trader', 'smith': 'Smith', 'trainer': 'Class teacher', 'healer': 'Healer', 'alchemist': 'Alchemist', 'gambler': 'Gambler' },
     'about': {

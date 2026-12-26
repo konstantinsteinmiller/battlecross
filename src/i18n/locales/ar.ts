@@ -298,6 +298,7 @@ export default {
     close: 'أغلق الخريطة',
     hint: 'المس أيقونة لترى من هو وماذا يفعل.',
     you: 'أنت هنا',
+    out: 'المخرج من المدينة',
     walk: 'خذني إلى هناك',
     role: { quest: 'صاحب مهمة', shop: 'تاجر', smith: 'حداد', trainer: 'معلّم الفئة', healer: 'معالج', alchemist: 'كيميائي', gambler: 'مقامر' },
     about: {

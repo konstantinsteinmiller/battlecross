@@ -291,6 +291,7 @@ export default {
     close: 'Sulje kartta',
     hint: 'Napauta kuvaketta nähdäksesi, kuka se on ja mitä hän tekee.',
     you: 'Olet tässä',
+    out: 'Tie ulos kaupungista',
     walk: 'Kävele sinne',
     role: { quest: 'Tehtävänantaja', shop: 'Kauppias', smith: 'Seppä', trainer: 'Luokan opettaja', healer: 'Parantaja', alchemist: 'Alkemisti', gambler: 'Uhkapelaaja' },
     about: {

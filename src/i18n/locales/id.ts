@@ -291,6 +291,7 @@ export default {
     close: 'Tutup peta',
     hint: 'Ketuk ikon untuk melihat siapa dia dan apa yang dilakukannya.',
     you: 'Kamu di sini',
+    out: 'Jalan keluar kota',
     walk: 'Antar aku ke sana',
     role: { quest: 'Pemberi misi', shop: 'Pedagang', smith: 'Pandai besi', trainer: 'Guru kelas', healer: 'Penyembuh', alchemist: 'Alkemis', gambler: 'Penjudi' },
     about: {

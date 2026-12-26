@@ -291,6 +291,7 @@ export default {
     close: 'Térkép bezárása',
     hint: 'Koppints egy ikonra, hogy lásd, ki az, és mit csinál.',
     you: 'Itt vagy',
+    out: 'Kiút a városból',
     walk: 'Vigyél oda',
     role: { quest: 'Küldetésadó', shop: 'Kereskedő', smith: 'Kovács', trainer: 'Kasztoktató', healer: 'Gyógyító', alchemist: 'Alkimista', gambler: 'Szerencsejátékos' },
     about: {

@@ -291,6 +291,7 @@ export default {
     close: 'Zamknij mapę',
     hint: 'Dotknij ikony, aby zobaczyć, kto to i czym się zajmuje.',
     you: 'Jesteś tutaj',
+    out: 'Wyjście z miasta',
     walk: 'Zaprowadź mnie tam',
     role: { quest: 'Zleceniodawca', shop: 'Kupiec', smith: 'Kowal', trainer: 'Nauczyciel klasy', healer: 'Uzdrowiciel', alchemist: 'Alchemik', gambler: 'Hazardzista' },
     about: {

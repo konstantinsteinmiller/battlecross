@@ -291,6 +291,7 @@ export default {
     close: '지도 닫기',
     hint: '아이콘을 눌러 누구인지, 무엇을 하는지 확인하세요.',
     you: '현재 위치',
+    out: '마을 출구',
     walk: '그곳으로 걸어가기',
     role: { quest: '퀘스트 의뢰인', shop: '상인', smith: '대장장이', trainer: '직업 스승', healer: '치유사', alchemist: '연금술사', gambler: '도박사' },
     about: {

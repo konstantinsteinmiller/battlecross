@@ -291,6 +291,7 @@ export default {
     close: 'Stäng kartan',
     hint: 'Tryck på en ikon för att se vem det är och vad de gör.',
     you: 'Du är här',
+    out: 'Vägen ut ur staden',
     walk: 'Gå dit',
     role: { quest: 'Uppdragsgivare', shop: 'Handlare', smith: 'Smed', trainer: 'Klasslärare', healer: 'Helare', alchemist: 'Alkemist', gambler: 'Spelare' },
     about: {

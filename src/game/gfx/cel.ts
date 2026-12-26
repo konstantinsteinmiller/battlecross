@@ -106,7 +106,7 @@ const _v = new Vector3()
 export const updateCelFrame = (camera: Camera, refDepth: number): void => {
   _v.copy(WORLD_LIGHT).transformDirection(camera.matrixWorldInverse)
   sharedLightDir.value.copy(_v)
-  sharedRefDepth.value = Math.max(1, refDepth)
+  sharedRefDepth.value = Math.max(0.1, refDepth)
 }
 
 /** A close-up's own key light, in VIEW space (a figure on a turntable, #125):

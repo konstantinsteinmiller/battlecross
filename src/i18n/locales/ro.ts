@@ -291,6 +291,7 @@ export default {
     close: 'Închide harta',
     hint: 'Atinge o pictogramă ca să vezi cine este și ce face.',
     you: 'Ești aici',
+    out: 'Ieșirea din oraș',
     walk: 'Du-mă acolo',
     role: { quest: 'Dă misiuni', shop: 'Negustor', smith: 'Fierar', trainer: 'Învățător de clasă', healer: 'Vindecător', alchemist: 'Alchimist', gambler: 'Jucător de noroc' },
     about: {

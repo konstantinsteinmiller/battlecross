@@ -291,6 +291,7 @@ export default {
     close: 'Fechar o mapa',
     hint: 'Toca num ícone para ver quem é e o que faz.',
     you: 'Estás aqui',
+    out: 'Saída da cidade',
     walk: 'Leva-me até lá',
     role: { quest: 'Dá missões', shop: 'Comerciante', smith: 'Ferreiro', trainer: 'Mestre de classe', healer: 'Curandeiro', alchemist: 'Alquimista', gambler: 'Jogador' },
     about: {

@@ -291,6 +291,7 @@ export default {
     close: 'マップを閉じる',
     hint: 'アイコンをタップすると、誰で何をしているかが分かります。',
     you: '現在地',
+    out: '町の出口',
     walk: 'そこへ歩く',
     role: { quest: 'クエスト依頼人', shop: '商人', smith: '鍛冶屋', trainer: 'クラスの師匠', healer: '治療師', alchemist: '錬金術師', gambler: 'ギャンブラー' },
     about: {

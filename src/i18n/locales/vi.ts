@@ -291,6 +291,7 @@ export default {
     close: 'Đóng bản đồ',
     hint: 'Chạm vào biểu tượng để xem đó là ai và họ làm gì.',
     you: 'Bạn ở đây',
+    out: 'Lối ra khỏi thị trấn',
     walk: 'Đưa tôi đến đó',
     role: { quest: 'Người giao nhiệm vụ', shop: 'Thương nhân', smith: 'Thợ rèn', trainer: 'Thầy dạy lớp', healer: 'Thầy chữa bệnh', alchemist: 'Nhà giả kim', gambler: 'Con bạc' },
     about: {

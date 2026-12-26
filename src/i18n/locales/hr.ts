@@ -291,6 +291,7 @@ export default {
     close: 'Zatvori kartu',
     hint: 'Dodirni ikonu da vidiš tko je to i što radi.',
     you: 'Ti si ovdje',
+    out: 'Izlaz iz grada',
     walk: 'Odvedi me tamo',
     role: { quest: 'Zadaje zadatke', shop: 'Trgovac', smith: 'Kovač', trainer: 'Učitelj klase', healer: 'Iscjelitelj', alchemist: 'Alkemičar', gambler: 'Kockar' },
     about: {

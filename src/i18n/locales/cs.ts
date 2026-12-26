@@ -291,6 +291,7 @@ export default {
     close: 'Zavřít mapu',
     hint: 'Klepni na ikonu a zjistíš, kdo to je a co dělá.',
     you: 'Jsi tady',
+    out: 'Cesta z města',
     walk: 'Dovést mě tam',
     role: { quest: 'Zadavatel úkolů', shop: 'Obchodník', smith: 'Kovář', trainer: 'Učitel třídy', healer: 'Léčitel', alchemist: 'Alchymista', gambler: 'Hazardní hráč' },
     about: {

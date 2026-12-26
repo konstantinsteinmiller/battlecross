@@ -291,6 +291,7 @@ export default {
     close: 'Sluit de kaart',
     hint: 'Tik op een pictogram om te zien wie het is en wat die doet.',
     you: 'Je bent hier',
+    out: 'Weg de stad uit',
     walk: 'Loop erheen',
     role: { quest: 'Opdrachtgever', shop: 'Handelaar', smith: 'Smid', trainer: 'Klassenleraar', healer: 'Genezer', alchemist: 'Alchemist', gambler: 'Gokker' },
     about: {

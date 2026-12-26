@@ -291,6 +291,7 @@ export default {
     close: 'Lukk kartet',
     hint: 'Trykk på et ikon for å se hvem det er og hva de gjør.',
     you: 'Du er her',
+    out: 'Veien ut av byen',
     walk: 'Gå dit',
     role: { quest: 'Oppdragsgiver', shop: 'Handelsmann', smith: 'Smed', trainer: 'Klasselærer', healer: 'Healer', alchemist: 'Alkymist', gambler: 'Gambler' },
     about: {

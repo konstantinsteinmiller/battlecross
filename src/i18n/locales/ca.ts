@@ -291,6 +291,7 @@ export default {
     close: 'Tanca el mapa',
     hint: 'Toca una icona per veure qui és i què fa.',
     you: 'Ets aquí',
+    out: 'Sortida del poble',
     walk: 'Porta-m’hi',
     role: { quest: 'Encarregat de missions', shop: 'Comerciant', smith: 'Ferrer', trainer: 'Mestre de classe', healer: 'Sanador', alchemist: 'Alquimista', gambler: 'Jugador' },
     about: {

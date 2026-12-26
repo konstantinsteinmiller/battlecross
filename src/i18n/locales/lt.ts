@@ -291,6 +291,7 @@ export default {
     close: 'Uždaryti žemėlapį',
     hint: 'Palieskite piktogramą, kad pamatytumėte, kas tai ir ką veikia.',
     you: 'Jūs esate čia',
+    out: 'Išėjimas iš miesto',
     walk: 'Nueiti ten',
     role: { quest: 'Užduočių davėjas', shop: 'Prekeivis', smith: 'Kalvis', trainer: 'Klasės mokytojas', healer: 'Gydytojas', alchemist: 'Alchemikas', gambler: 'Lošėjas' },
     about: {

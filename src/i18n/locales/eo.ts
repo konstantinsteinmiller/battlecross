@@ -291,6 +291,7 @@ export default {
     close: 'Fermi la mapon',
     hint: 'Tuŝetu bildsimbolon por vidi, kiu ĝi estas kaj kion ĝi faras.',
     you: 'Vi estas ĉi tie',
+    out: 'Eliro el la urbo',
     walk: 'Irigu min tien',
     role: { quest: 'Donanto de taskoj', shop: 'Komercisto', smith: 'Forĝisto', trainer: 'Instruisto de klaso', healer: 'Resanigisto', alchemist: 'Alĥemiisto', gambler: 'Hazardludanto' },
     about: {

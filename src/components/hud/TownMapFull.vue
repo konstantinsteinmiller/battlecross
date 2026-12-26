@@ -6,34 +6,30 @@
         div.tmap__body
           div.tmap__stage(:style="{ '--aspect': aspect }")
             canvas.tmap__map(ref="canvasEl" aria-hidden="true")
+            TownPin.tmap__out(v-for="(e, i) in ways" :key="`out${i}`" kind="exit" :turn="e.turn" :goal="goal === 'out'" :style="{ left: `${e.x}%`, top: `${e.y}%` }" :title="t('townmap.out')" aria-hidden="true")
             button.tmap__pin(
               v-for="d in dots"
               :key="d.id"
               type="button"
-              :class="[`tmap__pin--${d.kind}`, { 'has-skill': !!d.skill, 'is-picked': townMap.pick === d.id }]"
-              :style="{ left: `${d.x}%`, top: `${d.y}%`, '--c': d.color }"
-              :aria-label="t(`npc.${d.id}.name`) + ', ' + roleLabel(d)"
+              :class="{ 'is-picked': townMap.pick === d.id }"
+              :style="{ left: `${d.x}%`, top: `${d.y}%` }"
+              :aria-label="t(`npc.${d.id}.name`) + ', ' + label(d)"
               :aria-pressed="townMap.pick === d.id"
               :data-pin="d.id"
               @click="pick(d.id)"
             )
-              SkillIcon(v-if="d.skill" :id="d.skill")
-              GameIcon(v-else :name="d.icon")
-            i.tmap__hero(v-if="hero" :style="{ left: `${hero.x}%`, top: `${hero.y}%` }" :title="t('townmap.you')" aria-hidden="true")
+              TownPin(:kind="d.kind" :icon="d.icon" :cls="d.cls" :goal="goal === d.id")
+            TownPin.tmap__hero(v-if="hero" kind="hero" :style="{ left: `${hero.x}%`, top: `${hero.y}%`, rotate: `${hero.turn}rad` }" :title="t('townmap.you')" aria-hidden="true")
           aside.tmap__card(aria-live="polite")
             //- A person: who, what they do, and what they offer.
             template(v-if="sel")
               div.tmap__who
-                span.tmap__badge(:class="[`tmap__pin--${sel.kind}`, { 'has-skill': !!sel.skill }]" :style="{ '--c': sel.color }" aria-hidden="true")
-                  SkillIcon(v-if="sel.skill" :id="sel.skill")
-                  GameIcon(v-else :name="sel.icon")
+                span.tmap__badge(aria-hidden="true")
+                  TownPin(:kind="sel.kind" :icon="sel.icon" :cls="sel.cls")
                 div
                   h3.tmap__name(data-pick-name) {{ t(`npc.${sel.id}.name`) }}
                   p.tmap__role(data-pick-role) {{ roleLabel(sel) }}
-              p.tmap__about(v-for="(line, i) in aboutLines(sel)" :key="i" :class="{ 'is-class': sel.kind === 'trainer' && !!sel.def.cls && i === 0 }")
-                | {{ line }}
-                //- A class teacher: the class's own round button, as the skills page draws it.
-                ClassDisc.tmap__class(v-if="sel.kind === 'trainer' && sel.def.cls && i === 0" :cls="sel.def.cls")
+              p.tmap__about(v-for="(line, i) in aboutLines(sel)" :key="i") {{ line }}
               //- The map closes and the hero walks there by himself (the guiding system: three gold chevrons).
               FButton.tmap__walk(type="success" size="md" data-walk @click="walkThere(sel.id)")
                 span.tmap__walk-label {{ t('townmap.walk') }}
@@ -41,17 +37,23 @@
                   i
                   i
                   i
-            //- Nobody picked: how to read the map.
+            //- Nobody picked: how to read the map. A tap on a line picks its person, as a tap on the map does.
             template(v-else)
               p.tmap__hint {{ t('townmap.hint') }}
               ul.tmap__legend
-                li(v-for="k in legend" :key="k.key")
-                  span.tmap__badge.tmap__badge--sm(:class="`tmap__pin--${k.kind}`" aria-hidden="true")
-                    GameIcon(:name="k.icon")
-                  | {{ t(`townmap.role.${k.key}`) }}
-                li
-                  i.tmap__badge.tmap__badge--sm.tmap__badge--hero(aria-hidden="true")
-                  | {{ t('townmap.you') }}
+                li(v-for="k in legend" :key="k.id")
+                  button.tmap__key(type="button" :data-key="k.id" @click="pick(k.id)")
+                    span.tmap__badge.tmap__badge--sm(aria-hidden="true")
+                      TownPin(:kind="k.kind" :icon="k.icon" :cls="k.cls")
+                    span {{ k.label }}
+                li.tmap__key
+                  span.tmap__badge.tmap__badge--sm(aria-hidden="true")
+                    TownPin(kind="hero")
+                  span {{ t('townmap.you') }}
+                li.tmap__key(v-if="ways.length")
+                  span.tmap__badge.tmap__badge--sm(aria-hidden="true")
+                    TownPin(kind="exit" :turn="ways[0].turn")
+                  span {{ t('townmap.out') }}
 </template>
 
 <script setup lang="ts">
@@ -59,27 +61,28 @@
  * ─── The town's fullscreen map (roadmap #244) ───────────────────────────────
  *
  * Opened from the small map's corner (or a tap on it): the whole town at the
- * size of the screen, with the trader, gambler, alchemist, smith, healer and
+ * size of the screen, seen from above as it is (#292), with the trader, gambler, alchemist, smith, healer and
  * every class teacher on it as an icon you can tap. A tap shows who it is and
  * what they do: the class a teacher teaches, what a trader sells, the game a
  * gambler plays. It is a modal like the screens (`acquireModalOpen`: the town
  * stands still behind it; Esc or a tap outside closes it), and goes when the
  * hero leaves the town.
  */
-import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { flow, walkToNpc } from '@/game/flow'
 import { currentZone } from '@/game/boot'
-import { CELL } from '@/game/sim/grid'
+import { app } from '@/game/engine/app'
+import { framePoint, townFrame } from '@/game/gfx/townPicture'
+import { onboard } from '@/game/coach/state'
+import { seek } from '@/game/coach/seek'
 import { sfx } from '@/game/audio/sfx'
 import { acquireModalOpen } from '@/use/useModalState'
-import { closeTownMap, townMap } from '@/game/state/townMap'
-import GameIcon from '@/components/icons/GameIcon.vue'
-import SkillIcon from '@/components/art/SkillIcon.vue'
-import ClassDisc from '@/components/art/ClassDisc.vue'
+import { closeTownMap, townMap, townShot } from '@/game/state/townMap'
+import TownPin from './TownPin.vue'
 import FModal from '@/components/molecules/FModal.vue'
 import FButton from '@/components/atoms/FButton.vue'
-import { paintTown, townDots, type Dot } from './townMapPaint'
+import { goalMark, paintTown, townDots, townWaysOut, type Dot } from './townMapPaint'
 
 const { t, te } = useI18n()
 
@@ -87,11 +90,15 @@ const zone = currentZone()
 const dots = computed<Dot[]>(() => townDots(zone))
 const canvasEl = ref<HTMLCanvasElement | null>(null)
 
-const grid = zone?.sim.grid
+const ways = townWaysOut(zone)
+const goal = computed(() => goalMark(zone, onboard.goal, seek.npc))
+
+const frame = zone ? townFrame(zone.plan) : null
 /** Width over height of the town, for the stage's box. */
-const aspect = grid ? grid.w / grid.h : 1
+const aspect = frame ? frame.w / frame.d : 1
 const heroUnit = zone?.sim.hero?.unit
-const hero = grid && heroUnit ? { x: (100 * heroUnit.x) / (grid.w * CELL), y: (100 * heroUnit.z) / (grid.h * CELL) } : null
+/** Where the hero stands and faces (a heading of 0 looks south, down the map). */
+const hero = frame && heroUnit ? { ...framePoint(frame, heroUnit.x, heroUnit.z), turn: Math.PI - heroUnit.facing } : null
 
 const title = computed(() => (flow.node && te(`node.${flow.node}.name`) ? t(`node.${flow.node}.name`) : t('townmap.title')))
 
@@ -104,6 +111,8 @@ const pick = (id: string): void => {
 /** What kind of person: a smith is a trader who keeps a forge. */
 const roleKey = (d: Dot): string => (d.kind === 'shop' && d.def.job === 'smith' ? 'smith' : d.kind)
 const roleLabel = (d: Dot): string => t(`townmap.role.${roleKey(d)}`)
+/** What a marker stands for in a word: a teacher's class, else the person's trade. */
+const label = (d: Dot): string => (d.cls ? t(`class.${d.cls}.name`) : roleLabel(d))
 
 /** The games at a gambler's table: the title the game's own window carries. */
 const GAME_TITLE: Record<string, string> = { memory: 'memory.title', cups: 'cups.title', whack: 'whack.title', ring: 'ring.title', arm: 'arm.title', items: 'battle.title' }
@@ -126,14 +135,14 @@ const aboutLines = (d: Dot): string[] => {
   return out
 }
 
-/** The kinds on this town's map, once each, for the key under an empty selection. */
+/** What each marker on this town's map means, once each: the teachers by their class, everyone else by their trade. */
 const legend = computed(() => {
-  const seen = new Map<string, { key: string; kind: string; icon: Dot['icon'] }>()
+  const seen = new Map<string, Dot & { label: string }>()
   for (const d of dots.value) {
-    const key = roleKey(d)
-    if (!seen.has(key)) seen.set(key, { key, kind: d.kind, icon: d.icon })
+    const key = d.cls ?? roleKey(d)
+    if (!seen.has(key)) seen.set(key, { ...d, label: label(d) })
   }
-  return [...seen.values()]
+  return [...seen.values()].sort((a, b) => Number(!!a.cls) - Number(!!b.cls))
 })
 
 const onClose = (): void => closeTownMap()
@@ -152,7 +161,9 @@ const paint = (): void => {
   if (zone && cv) paintTown(cv, zone)
 }
 let repaint = 0
-const onResize = (): void => { clearTimeout(repaint); repaint = window.setTimeout(paint, 120) }
+// (The town stands still behind the map: one frame of it takes a new picture where the window now asks for a bigger one.)
+const onResize = (): void => { clearTimeout(repaint); repaint = window.setTimeout(() => { app.renderOnce(); paint() }, 120) }
+watch(() => townShot.canvas, (cv) => { if (cv) paint() })
 
 const onKey = (e: KeyboardEvent): void => {
   if (e.code !== 'Escape' || e.repeat) return
@@ -239,26 +250,27 @@ onUnmounted(() => {
     flex: 0 1 auto
     width: calc(var(--max-h) * var(--aspect, 1))
     max-width: calc(100% - 16.5rem)
+  // It takes the room the map leaves beside it: two columns of the key, and the walk button in full.
   .tmap__card
-    flex: none
-    width: 15rem
+    flex: 1 1 15rem
+    width: auto
+    min-width: 15rem
+    max-width: 24rem
     max-height: calc(100vh - 9rem)
-.tmap__pin
+// (Two classes: the marker's own style fills its box.)
+.tmap .tmap__pin, .tmap .tmap__out, .tmap .tmap__hero
   position: absolute
-  display: grid
-  place-items: center
   width: var(--pin)
   height: var(--pin)
+  transform: translate(-50%, -50%)
+.tmap__pin
+  display: block
   box-sizing: border-box
   margin: 0
-  // Not a percentage: that is a share of the stage's width, not of the pin.
-  padding: calc(var(--pin) * 0.18)
-  transform: translate(-50%, -50%)
-  border: var(--bc-ol-thin) solid var(--bc-ink)
+  padding: 0
+  border: 0
   border-radius: 50%
-  background: var(--bc-blue)
-  color: var(--bc-paper-hi)
-  box-shadow: 0 2px 0 rgba(var(--bc-ink-rgb), 0.55)
+  background: none
   cursor: pointer
   touch-action: manipulation
   -webkit-tap-highlight-color: transparent
@@ -269,50 +281,21 @@ onUnmounted(() => {
     position: absolute
     inset: -8px
     border-radius: 50%
-  > :deep(svg), > :deep(img)
-    width: 100%
-    height: 100%
-  &:hover
-    transform: translate(-50%, -50%) scale(1.1)
   &:focus-visible
     outline: 3px solid var(--bc-gold)
-    outline-offset: 2px
-  &.is-picked
-    z-index: 2
-    transform: translate(-50%, -50%) scale(1.25)
-    box-shadow: 0 0 0 3px var(--bc-paper-hi), 0 0 0 6px var(--bc-ink)
-  // A teacher: the class's emblem fills the whole icon, in the class's colour.
-  &.has-skill
-    padding: 0
-    border-color: var(--c)
-    background: var(--c)
-    // The class's icon is a rounded square, not a disc: the pin and its selection ring follow its corners.
-    border-radius: 26%
-    > :deep(*)
-      width: 100%
-      height: 100%
-.tmap__pin--quest
-  background: var(--bc-gold)
-  color: var(--bc-ink)
-.tmap__pin--shop
-  background: var(--bc-orange)
-.tmap__pin--trainer
-  background: var(--bc-purple)
-.tmap__pin--healer
-  background: var(--bc-red)
-.tmap__pin--alchemist
-  background: var(--bc-green)
-.tmap__pin--gambler
-  background: var(--bc-gold-deep)
-.tmap__hero
-  position: absolute
-  width: calc(var(--pin) * 0.4)
-  height: calc(var(--pin) * 0.4)
-  transform: translate(-50%, -50%)
-  border: 2px solid var(--bc-ink)
-  border-radius: 50%
-  background: var(--bc-green)
-  box-shadow: 0 0 0 3px var(--bc-paper-hi), 0 0 0 5px var(--bc-ink)
+    outline-offset: 4px
+.tmap .tmap__pin:hover
+  transform: translate(-50%, -50%) scale(1.1)
+.tmap .tmap__pin.is-picked
+  z-index: 2
+  --pin-key: 5px
+  transform: translate(-50%, -50%) scale(1.25)
+.tmap .tmap__out
+  width: calc(var(--pin) * 0.7)
+  height: calc(var(--pin) * 0.7)
+.tmap .tmap__hero
+  width: calc(var(--pin) * 0.9)
+  height: calc(var(--pin) * 0.9)
   pointer-events: none
 .tmap__who
   display: flex
@@ -321,38 +304,13 @@ onUnmounted(() => {
   margin-bottom: 0.35rem
 .tmap__badge
   position: relative
-  display: grid
-  place-items: center
+  display: block
   flex: none
-  width: 2.4rem
-  height: 2.4rem
-  box-sizing: border-box
-  padding: 0.43rem
-  border: var(--bc-ol-thin) solid var(--bc-ink)
-  border-radius: 50%
-  // The kind's own colour (`tmap__pin--*`) fills it.
-  color: var(--bc-paper-hi)
-  > :deep(svg), > :deep(img)
-    width: 100%
-    height: 100%
-  &.has-skill
-    padding: 0
-    border-color: var(--c)
-    background: var(--c)
-    border-radius: 26%
+  width: 2.6rem
+  height: 2.6rem
 .tmap__badge--sm
-  display: inline-grid
-  width: 1.5rem
-  height: 1.5rem
-  margin-right: 0.45rem
-  padding: 0.2rem
-  vertical-align: middle
-.tmap__badge--hero
-  background: var(--bc-green)
-  box-shadow: 0 0 0 2px var(--bc-paper-hi), 0 0 0 3.5px var(--bc-ink)
-  width: 0.9rem
-  height: 0.9rem
-  margin: 0 0.8rem 0 0.3rem
+  width: 1.55rem
+  height: 1.55rem
 .tmap__name
   margin: 0
   font-size: 1.1em
@@ -384,23 +342,39 @@ onUnmounted(() => {
     border-right: 0.2em solid var(--bc-gold-hi)
     transform: rotate(45deg) scale(0.85)
     filter: drop-shadow(0 0 0.5px var(--bc-ink)) drop-shadow(0 0.08em 0 var(--bc-ink))
-.tmap__about.is-class
-  display: flex
-  align-items: center
-  gap: 0.5rem
-.tmap__class
-  flex: none
-  width: 2.6rem
-  // (a percentage would be a share of the card's width, not of the disc)
-  padding: 0.36rem
 .tmap__hint
   margin: 0 0 0.4rem
+// As many columns as the words leave room for: a town with six teachers stays on one card.
 .tmap__legend
   display: grid
-  gap: 0.3rem
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.4rem), 1fr))
+  gap: 0.1rem 0.5rem
   margin: 0
   padding: 0
   list-style: none
+.tmap__key
+  display: flex
+  align-items: center
+  gap: 0.5rem
+  box-sizing: border-box
+  width: 100%
+  min-height: 2.1rem
+  margin: 0
+  padding: 0 0.2rem
+  border: 0
+  border-radius: var(--bc-r-sm, 6px)
+  background: none
+  color: inherit
+  font: inherit
+  line-height: 1.15
+  text-align: start
+button.tmap__key
+  cursor: pointer
+  touch-action: manipulation
+  &:hover
+    background: rgba(var(--bc-ink-rgb), 0.1)
+  &:focus-visible
+    outline: 2px solid var(--bc-gold-deep)
 @keyframes tmap-in
   from
     opacity: 0
