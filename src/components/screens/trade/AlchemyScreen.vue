@@ -19,7 +19,7 @@
         )
           div.brew__head
             span.brew__flask
-              ArtIcon(:glyph="`status.${e.status}`" :tint="e.colour" :src="ICON_ART.get(`status-${e.status}`)" frame="round" :dim="elixirCount(e.id) === 0")
+              ArtIcon(:glyph="`status.${e.status}`" :tint="e.colour" :src="ICON_ART.get(`status-${e.status}`)" frame="round" :dim="!GUILD_UI && elixirCount(e.id) === 0")
             div.brew__title
               h3.brew__name {{ t(`elixir.${e.id}.name`) }}
               p.brew__desc {{ t(`elixir.${e.id}.desc`, { n: pct(e.v) }) }}
@@ -39,10 +39,16 @@
               :label="t('alchemy.brew', { n: fmt(fee) })"
               type="success"
               size="sm"
-              icon="flask"
               :is-disabled="!!brewBlock(e.id)"
+              :aria-label="t('alchemy.brew', { n: fmt(fee) })"
               @click="doBrew(e.id)"
             )
+              //- "Brew [coin] 51 [this elixir]": what it costs is coins, what comes out is the one of this card.
+              span.brew__label
+                | {{ brewWords[0] }}
+                IconCoin.brew__coin
+                | {{ fmt(fee) }}{{ brewWords[1] }}
+                img.brew__out(v-if="ICON_ART.get(`status-${e.status}`)" :src="ICON_ART.get(`status-${e.status}`)" alt="" draggable="false")
             FButton.brew__carry(v-if="elixirCount(e.id) > 0 && profile.inv.elixirPick !== e.id" :label="t('alchemy.carry')" type="secondary" size="sm" @click="doPick(e.id)")
             span.brew__picked(v-else-if="profile.inv.elixirPick === e.id") {{ t('alchemy.carried') }}
           p.brew__why(v-if="brewBlock(e.id)") {{ t(`alchemy.why.${brewBlock(e.id)}`) }}
@@ -69,6 +75,8 @@ import { fmt } from '@/utils/format'
 import FButton from '@/components/atoms/FButton.vue'
 import ArtIcon from '@/components/art/ArtIcon.vue'
 import PlantIcon from '@/components/art/PlantIcon.vue'
+import IconCoin from '@/components/icons/IconCoin.vue'
+import { GUILD_UI } from '@/use/guildUi'
 import { ICON_ART } from '@/game/assets/overrides'
 import DealStamp from '@/components/game/DealStamp.vue'
 import { burst, shake, thunk } from '@/components/game/fx'
@@ -79,6 +87,13 @@ const npc = computed(() => flow.npc)
 const frame = ref<InstanceType<typeof TradeFrame> | null>(null)
 const stamps = ref(0)
 const fee = computed(() => brewFee(profile.level))
+
+/** The words round the price, without the dot that stood before it. */
+const brewWords = computed(() => {
+  const s = t('alchemy.brew', { n: '\u0001' })
+  const i = s.indexOf('\u0001')
+  return i < 0 ? [s, ''] : [s.slice(0, i).replace(/[\s·:]+$/u, ''), s.slice(i + 1).replace(/^[\s·]+$/u, '')]
+})
 
 const recipeOf = (e: ElixirDef): Array<[PlantId, number]> => Object.entries(e.recipe) as Array<[PlantId, number]>
 /** A share as a whole per cent (a tenth where it is small: 1.2 %). */
@@ -197,6 +212,18 @@ const doPick = (id: ElixirId): void => {
   flex-wrap: wrap
   align-items: center
   gap: 0.4rem
+.brew__label
+  display: inline-flex
+  align-items: center
+  gap: 0.35em
+.brew__coin
+  width: 1.3em
+  height: 1.3em
+.brew__out
+  width: 1.9em
+  height: 1.9em
+  margin-block: -0.4em
+  object-fit: contain
 .brew__picked
   +cel.label
   color: var(--bc-text-good)

@@ -1,6 +1,6 @@
 <template lang="pug">
   //- The Goblin King's wanted sheet itself: the picture, WANTED above the portrait, his name below it, what it pays on a ribbon.
-  span.wanted-sheet
+  span.wanted-sheet(:style="{ '--t': chars(t('wanted.title')), '--n': chars(t('enemy.goblinKing')) }")
     img.wanted__art(:src="src" alt="" draggable="false")
     span.wanted__title {{ t('wanted.title') }}
     span.wanted__name {{ t('enemy.goblinKing') }}
@@ -20,6 +20,8 @@ import { UI_ART } from '@/game/assets/overrides'
 import { WANTED_SVG } from '@/game/art/brandRefs'
 
 const { t } = useI18n()
+/** How long the words are: in the guild look they fill their band (`_dialogs.sass`). */
+const chars = (s: string): number => Math.max(4, [...s].length)
 const src = UI_ART.get('wanted') ?? `data:image/svg+xml,${encodeURIComponent(WANTED_SVG)}`
 </script>
 

@@ -12,13 +12,30 @@
         :aria-label="t('arm.good')"
         @pointerdown.prevent="tap"
       )
-        span.arm__arms(:style="{ transform: `rotate(${(0.5 - pos) * 90}deg)` }")
-        span.arm__target
-        span.arm__pulse(v-if="phase === 'play'" :style="{ transform: `scale(${pulse})` }")
+        template(v-if="scenes.length")
+          //- The painted bout: five moments of it, from Hob nearly through to the hero nearly through; the two melt into each other.
+          span.arm__scene(:class="flash ? `is-${flash}` : ''" :style="{ '--lean': `${((pos - 0.5) * 5).toFixed(2)}%` }")
+            img(v-for="s in scenes" :key="s.i" :src="s.src" alt="" draggable="false" :class="{ on: s.i === shown }")
+          //- When to tap: the ring closes on the mark, four ticks point in; both light up while a tap counts.
+          svg.arm__mark(viewBox="-60 -60 120 120" aria-hidden="true" :class="{ 'is-now': now, 'is-live': phase === 'play' }")
+            g.arm__mark-ink
+              circle(r="25")
+              path(d="M0-41V-31M0 41V31M-41 0H-31M41 0H31")
+            g.arm__mark-line
+              circle(r="25")
+              path(d="M0-41V-31M0 41V31M-41 0H-31M41 0H31")
+          svg.arm__close(v-if="phase === 'play'" viewBox="-60 -60 120 120" aria-hidden="true" :class="{ 'is-now': now }" :style="{ transform: `scale(${pulse})` }")
+            circle.arm__mark-ink(r="25" vector-effect="non-scaling-stroke")
+            circle.arm__mark-line(r="25" vector-effect="non-scaling-stroke")
+        template(v-else)
+          span.arm__arms(:style="{ transform: `rotate(${(0.5 - pos) * 90}deg)` }")
+          span.arm__target
+          span.arm__pulse(v-if="phase === 'play'" :style="{ transform: `scale(${pulse})` }")
         span.arm__flash(v-if="flash" :class="`is-${flash}`") {{ flash === 'good' ? t('arm.good') : t('arm.off') }}
       //- Who is winning: the hero's side fills to the right.
       div.arm__bar(role="meter" :aria-valuenow="Math.round(pos * 100)" aria-valuemin="0" aria-valuemax="100")
         span.arm__bar-fill(:style="{ transform: `scaleX(${pos})` }")
+        span.arm__knob(v-if="scenes.length" :style="{ left: `${pos * 100}%` }")
       p.arm__say(aria-live="polite" :class="{ 'is-good': won === true, 'is-bad': won === false }") {{ say }}
       p.arm__prize(v-for="l in lines" :key="l") {{ l }}
       template(v-if="phase !== 'play'")
@@ -56,6 +73,7 @@ import { ARM_DISCOUNT_ROW, ARM_LEAN, ARM_PUSH, ARM_ROW, ARM_SECONDS, ARM_SLIP, A
 import { fairBlock, fairFeeNow, heroStrength, settleArm, startFair } from '@/game/state/fair'
 import { profile } from '@/game/state/profile'
 import { sfx } from '@/game/audio/sfx'
+import { UI_ART } from '@/game/assets/overrides'
 import { fmt } from '@/utils/format'
 import { cappedNote, discountLine, topLines } from './fairText'
 
@@ -74,6 +92,15 @@ const flash = ref<'' | 'good' | 'off'>('')
 const won = ref<boolean | null>(null)
 const lines = ref<string[]>([])
 const paid = ref(0)
+/** A tap counts right now. */
+const now = ref(false)
+
+/** The guild look's painted bout (`arm-1` … `arm-5`); none: the drawn table. */
+const scenes = [1, 2, 3, 4, 5].flatMap((i) => { const src = UI_ART.get(`arm-${i}`); return src ? [{ i, src }] : [] })
+const shown = computed(() => {
+  const want = phase.value === 'idle' ? 3 : 1 + pos.value * 4
+  return scenes.reduce((a, s) => (Math.abs(s.i - want) < Math.abs(a - want) ? s.i : a), scenes[0]?.i ?? 0)
+})
 
 let beat = armBeat(0)
 let window_ = armWindow(0)
@@ -116,11 +143,12 @@ const show = (f: 'good' | 'off'): void => {
 }
 
 /** One frame: the ring closes on the next beat; a beat let pass is Hob's push. */
-const tick = (now: number): void => {
+const tick = (at: number): void => {
   if (phase.value !== 'play') return
-  const s = (now - start) / 1000
+  const s = (at - start) / 1000
   const k = Math.ceil(s / beat)
   pulse.value = 1 + (k * beat - s) / beat
+  now.value = armOnBeat(s, beat, window_) && Math.round(s / beat) > judged
   const missed = Math.floor((s - window_) / beat)
   if (missed > judged) {
     pos.value = Math.max(0, pos.value - ARM_LEAN * (missed - judged))
@@ -150,6 +178,7 @@ const tap = (): void => {
 
 const end = (win: boolean): void => {
   stop()
+  now.value = false
   phase.value = 'over'
   won.value = win
   const r = settleArm(win)
@@ -262,6 +291,73 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
     border-radius: 50%
     background: #d8a880
     border: 3px solid #4a2a12
+.arm__scene
+  position: absolute
+  inset: 0
+  // It leans with the arms, and jolts with every push.
+  transform: translateX(var(--lean)) scale(1.06)
+  transition: transform 0.28s cubic-bezier(0.2, 1.4, 0.4, 1)
+  &.is-good
+    animation: arm-push 0.26s ease-out
+  &.is-off
+    animation: arm-slip 0.26s ease-out
+  img
+    position: absolute
+    inset: 0
+    width: 100%
+    height: 100%
+    object-fit: cover
+    opacity: 0
+    transition: opacity 0.16s linear
+    user-select: none
+    &.on
+      opacity: 1
+@keyframes arm-push
+  40%
+    transform: translateX(calc(var(--lean) + 1.4%)) scale(1.1)
+@keyframes arm-slip
+  30%
+    transform: translateX(calc(var(--lean) - 1.4%)) scale(1.05)
+  65%
+    transform: translateX(calc(var(--lean) + 0.7%)) scale(1.05)
+// On the pad, under the hands: neither face nor hands are ever covered.
+.arm__mark, .arm__close
+  position: absolute
+  left: 34%
+  top: 47%
+  width: 32%
+  height: auto
+  aspect-ratio: 1
+  overflow: visible
+  pointer-events: none
+  fill: none
+  stroke-linecap: butt
+.arm__mark
+  opacity: 0.75
+  &.is-live
+    opacity: 1
+.arm__mark-ink
+  stroke: var(--bc-ink)
+  stroke-width: 11
+.arm__mark-line
+  stroke: #fff3d2
+  stroke-width: 5.5
+.arm__close
+  will-change: transform
+  .arm__mark-ink
+    stroke-width: 9px
+  .arm__mark-line
+    stroke: #ffb21f
+    stroke-width: 5px
+.is-now .arm__mark-line, .arm__close.is-now .arm__mark-line
+  stroke: #63f07a
+.arm__knob
+  position: absolute
+  top: 50%
+  width: 1.9rem
+  height: 1.9rem
+  translate: -50% -50%
+  transition: left 0.18s ease-out
 .arm__target, .arm__pulse
   position: absolute
   left: calc(50% - 2.6rem)

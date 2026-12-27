@@ -1,0 +1,159 @@
+// The hero's corner (owner's Image #17): the square enamel frame round his face, the winged level shield at its foot, life and mana.
+@use 'part' as *
+
+:root.guild.guild
+  // One painting (`art-sheets/guild/statbadge.png`, 2513 x 1111): the frame, the level's shield and the three wells in one gold rim, as on
+  // the owner's picture. Every number below is a place on it.
+  .hero-frame
+    --w: max(188px, calc(clamp(12rem, 53vmin, 21rem) * var(--hud-s, 1)))
+    --px: calc(var(--w) / 2513)
+    display: block
+    position: relative
+    isolation: isolate
+    width: var(--w)
+    height: calc(var(--px) * 1111)
+    filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35))
+  .hero-frame__face
+    --face: calc(var(--px) * 928)
+    position: absolute
+    left: 0
+    top: 0
+    width: var(--face)
+    height: 100%
+    padding: 0
+  // Behind the painting, a little larger than its opening.
+  .hero-frame__portrait
+    position: absolute
+    left: calc(var(--px) * 122)
+    top: calc(var(--px) * 164)
+    width: calc(var(--px) * 710)
+    height: calc(var(--px) * 710)
+    border-radius: 0
+    clip-path: none
+    &::after
+      content: none
+  .hero-frame__gold
+    position: absolute
+    left: 0
+    top: 0
+    width: var(--w)
+    height: 100%
+    background: art('badge') center / 100% 100% no-repeat
+    pointer-events: none
+  // The violet enamel, laid open from the level's shield clockwise.
+  .hero-frame__enamel
+    position: absolute
+    inset: 0
+    background: art('badge-xp') center / 100% 100% no-repeat
+    -webkit-mask-image: conic-gradient(from 180deg at 51.2% 47.3%, #000 var(--xp), transparent var(--xp))
+    mask-image: conic-gradient(from 180deg at 51.2% 47.3%, #000 var(--xp), transparent var(--xp))
+    pointer-events: none
+  .hero-frame__face.is-rested .hero-frame__enamel
+    animation: guild-xp 1.6s ease-in-out infinite
+  .hero-frame__level
+    left: calc(var(--px) * 329)
+    right: auto
+    top: calc(var(--px) * 765)
+    bottom: auto
+    width: calc(var(--px) * 300)
+    height: calc(var(--px) * 346)
+    font-size: max(12px, calc(var(--px) * 165))
+    // A level gained: the shield jumps out of the badge with its number.
+    &.is-pop
+      background: art('level') center / 100% 100% no-repeat
+    &.is-pop::after
+      content: none
+  .crest__n
+    margin-top: -0.12em
+    color: var(--bc-text)
+  .hero-frame__points
+    left: calc(var(--px) * -10)
+    right: auto
+    top: calc(var(--px) * 10)
+    bottom: auto
+
+  // What fills the wells: life, mana, coins.
+  .hero-frame__bars
+    display: contents
+  .f-bar.is-guild:is(.hero-frame__hp, .hero-frame__mana)
+    --pad-l: 0px
+    --pad-r: 0px
+    --pad-t: 0px
+    --pad-b: 0px
+    position: absolute
+    margin: 0
+    padding: 0
+    height: var(--u)
+    filter: none
+    .f-bar__rim, .f-bar__end, .f-bar__top, .f-bar__ticks
+      display: none
+    .f-bar__track
+      clip-path: polygon(0 50%, var(--tl) 0, calc(100% - var(--tr)) 0, 100% 50%, calc(100% - var(--tr)) 100%, var(--tl) 100%)
+    .f-bar__fill
+      background: linear-gradient(180deg, var(--c-lo) 0, var(--c-lo) 5%, var(--c-hi) 6%, var(--c-hi) 14%, var(--c-mid) 16%, var(--c) 48%, var(--c-lo) 84%, var(--c-deep) 86%, var(--c-deep) 100%)
+    .f-bar__text
+      font-size: max(11px, calc(var(--u) * 0.74))
+  .f-bar.is-guild.hero-frame__hp
+    --fbar-h: calc(var(--px) * 238)
+    --tl: calc(var(--px) * 56)
+    --tr: calc(var(--px) * 67)
+    --c-hi: #ff8a72
+    --c-mid: #ea5440
+    --c: #d83a2c
+    --c-lo: #b32a22
+    --c-deep: #8c1c1a
+    left: calc(var(--px) * 1167)
+    top: calc(var(--px) * 205)
+    width: calc(var(--px) * 1274)
+  .f-bar.is-guild.hero-frame__mana
+    --fbar-h: calc(var(--px) * 208)
+    --tl: calc(var(--px) * 48)
+    --tr: calc(var(--px) * 62)
+    --c-hi: #9ad4ff
+    --c-mid: #4fa0ee
+    --c: #2f80d6
+    --c-lo: #2266b8
+    --c-deep: #184a90
+    left: calc(var(--px) * 1168)
+    top: calc(var(--px) * 495)
+    width: calc(var(--px) * 1019)
+  // The coins in their well, and right of them, where the badge steps back, what is on him just now.
+  .hero-frame__row
+    position: absolute
+    left: calc(var(--px) * 920)
+    top: calc(var(--px) * 752)
+    height: calc(var(--px) * 168)
+    min-height: 0
+    margin: 0
+    gap: calc(var(--px) * 60)
+  .hero-frame .gold
+    box-sizing: border-box
+    flex: 0 0 auto
+    width: calc(var(--px) * 1000)
+    height: 100%
+    margin-inline-end: calc(var(--px) * 110)
+    padding: 0 calc(var(--px) * 70) 0 calc(var(--px) * 300)
+    border: 0
+    border-radius: 0
+    background: none
+    box-shadow: none
+    color: var(--bc-text-gold)
+    font-size: max(11px, calc(var(--px) * 138))
+    line-height: 1
+  // A gunsmith's heat hangs under the coins, beside the shield.
+  .f-bar.is-guild.hero-frame__heat
+    --fbar-h: max(6px, calc(var(--px) * 80))
+    position: absolute
+    margin: 0
+    left: calc(var(--px) * 760)
+    top: calc(var(--px) * 985)
+    width: calc(var(--px) * 1100)
+  .bag-spot__hole
+    border-radius: 0
+
+@keyframes guild-xp
+  50%
+    opacity: 0.55
+@media (prefers-reduced-motion: reduce)
+  :root.guild.guild .hero-frame__face.is-rested .hero-frame__enamel
+    animation: none

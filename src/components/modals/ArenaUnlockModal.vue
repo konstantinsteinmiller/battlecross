@@ -10,8 +10,8 @@
       //- Two ways on: back to Mara, who gave the quest (the first), or straight into the Woods. (The Colosseum is not offered
       //- here, owner's batch of 2026-12-05: it stays open on the map.)
       div.arena__ways
-        FButton(:label="t('arenaUnlock.mara')" type="success" size="md" icon="forward" attention data-arena-mara @click="closeArenaUnlock('mara')")
-        FButton(:label="t('arenaUnlock.woods')" type="primary" size="md" data-arena-woods @click="closeArenaUnlock('woods')")
+        FButton(:label="t('arenaUnlock.mara')" type="success" size="md" icon="forward" place="sunford" attention data-arena-mara @click="closeArenaUnlock('mara')")
+        FButton(:label="t('arenaUnlock.woods')" type="primary" size="md" icon="forward" place="woods" data-arena-woods @click="closeArenaUnlock('woods')")
 </template>
 
 <script setup lang="ts">
@@ -70,5 +70,8 @@ const { t } = useI18n()
   flex-direction: column
   align-items: stretch
   gap: clamp(0.3rem, 1.6vmin, 0.6rem)
-  width: min(100%, 22rem)
+  // As wide as the longer of the two needs (a place's picture, its words, the arrow).
+  width: fit-content
+  min-width: min(100%, 22rem)
+  max-width: 100%
 </style>

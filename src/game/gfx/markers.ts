@@ -7,6 +7,7 @@ import { LEVEL_TIERS, LEVEL_TIER_COLORS, type LevelTier } from '../data/zones'
 import { GROUND_GLSL, groundAt, groundSlopeAt, withGround } from './ground'
 import { PEN_GLSL, TELL_FOE, calmMarks } from './tellPen'
 import { WayMarks } from './wayMarks'
+import { GUILD_UI } from '@/use/guildUi'
 
 /**
  * ─── World-space UI ──────────────────────────────────────────────────────────
@@ -430,7 +431,7 @@ void main() {
   float s = max(1.0, uMinPx / (${BAR_H.toFixed(3)} * ppm)) * (aState.z > 3.5 && aState.z < 4.5 ? 1.5 : aState.z < 0.5 ? 0.8 : 1.0);
   float hw = aLook.a * 0.5 * s;
   // Room round the bar for its frame: wings and the badge at the sides, a crown above.
-  vec2 pad = vec2(0.42, 0.19) * s;
+  vec2 pad = vec2(${GUILD_UI ? '0.64, 0.26' : '0.42, 0.19'}) * s;
   vec2 half_ = vec2(hw, ${(BAR_H / 2).toFixed(3)} * s) + pad;
   vP = position.xy * half_ + vec2(0.0, 0.06 * s);
   vHw = hw;
@@ -486,6 +487,12 @@ float glyph(vec2 uv, float cell) {
   return texture2D(uGlyphs, vec2((cx + uv.x) / 4.0, 1.0 - (cy + 1.0 - uv.y) / 4.0)).a;
 }
 
+float number(vec2 q, float br, float n) {
+  if (n < 9.5) return glyph(q / (br * 1.5) + 0.5, n);
+  vec2 uv = q / (br * 1.26) + 0.5;
+  return max(glyph(vec2(uv.x + 0.27, uv.y), floor(n / 10.0)), glyph(vec2(uv.x - 0.27, uv.y), mod(n, 10.0)));
+}
+
 void main() {
   vec2 p = vP;
   float s = vS;
@@ -506,7 +513,7 @@ void main() {
   float ax = abs(p.x);
   // The badge's round end: the right wing roots behind it.
   float badge = vState.w;
-  float br = 0.1 * s;
+  float br = ${GUILD_UI ? '0.19' : '0.1'} * s;
   float bx = hw + br - 0.03 * s;
   float wingOff = badge > 0.5 && p.x > 0.0 ? bx + br * 0.4 - hw : 0.0;
 
@@ -587,16 +594,20 @@ void main() {
     float d = length(q) - br;
     // The rank's metal round it (a deadly one rimmed in hot red), the tier inside.
     lay(d, aa, tier > 4.5 ? vec3(1.0, 0.36, 0.3) : metal, col, a);
-    float inner2 = length(q) - br * 0.74;
+    float inner2 = length(q) - br * ${GUILD_UI ? '0.82' : '0.74'};
     col = mix(col, INK, 1.0 - smoothstep(-aa, aa, inner2 - 0.01 * s));
     col = mix(col, q.y > 0.0 ? mix(bg, vec3(1.0), 0.18) : bg, 1.0 - smoothstep(-aa, aa, inner2));
-    float g = 0.0;
+    ${GUILD_UI ? `// Cream in a dark outline, like every number of the guild look: it reads on every tier's colour.
+    float ring = 0.0;
+    for (int i = 0; i < 8; i++) { float w = float(i) * 0.7853982; ring = max(ring, number(q + vec2(cos(w), sin(w)) * br * 0.11, br, n)); }
+    col = mix(col, INK, ring);
+    col = mix(col, vec3(1.0, 0.96, 0.87), number(q, br, n));` : /* glsl */`float g = 0.0;
     if (n < 9.5) g = glyph(q / (br * 1.32) + 0.5, n);
     else {
       vec2 uv = q / (br * 1.05) + vec2(0.5);
       g = max(glyph(vec2(uv.x + 0.34, uv.y), floor(n / 10.0)), glyph(vec2(uv.x - 0.34, uv.y), mod(n, 10.0)));
     }
-    col = mix(col, ink, g);
+    col = mix(col, ink, g);`}
   }
 
   if (a < 0.01) discard;

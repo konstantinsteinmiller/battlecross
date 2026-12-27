@@ -77,6 +77,11 @@ The characters are sculpted in Blender and put on the drawn figures' own rigs
   The guide is [sculpt-3d-models.md](sculpt-3d-models.md).
 - **Capes as cloth:** `VITE_APP_USE_CAPE_PHYSICS=true`. A weak device always
   gets the stiff cape. To compare on the dev server: `?cape=0` and `?cape=1`.
+- **The Guild Enamel interface:** `VITE_APP_GUILD_ENAMEL_UI=true` (roadmap #307).
+  Any other value builds the interface from before it, without a single file of
+  the new one. To compare on the dev server: `?ui=old` and `?ui=new`. The look
+  is in `src/assets/css/guild`, its painted parts come from
+  `tools/art-desk/ui-307.mjs` (paint) and `tools/guild-ui/cut.py` (cut).
 
 ## How it is built
 

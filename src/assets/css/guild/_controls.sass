@@ -1,0 +1,298 @@
+// Buttons, tabs, sliders, drop-downs, badges, sockets, bars: every shared control in the guild's painted parts.
+@use 'part' as *
+
+@mixin words-cream
+  color: var(--bc-text)
+  text-shadow: var(--bc-text-outline-thin)
+
+:root.guild.guild
+  // ── The button: a long enamel bar with a point left and right ──────────────
+  .f-button__shadow
+    display: none
+  .f-button__body
+    +part('btn-gold', 42, 80, 42, 80, calc(var(--fbtn-min-h) / 205))
+    padding-inline: calc(var(--fbtn-min-h) * 0.4)
+    overflow: visible
+    &::before, &::after
+      display: none
+    .f-button__glyph
+      filter: drop-shadow(0 1px 1px rgba(42, 26, 16, 0.55))
+  .f-button__text
+    +on-gold
+  .tone-secondary, .tone-danger, .tone-success
+    .f-button__text
+      +words-cream
+  .tone-secondary .f-button__body
+    +swap('btn-blue')
+  .tone-danger .f-button__body
+    +swap('btn-red')
+  .tone-success .f-button__body
+    +swap('btn-green')
+  .f-button:not(.is-block, .is-icon-only)
+    min-width: max-content
+    .f-button__body
+      min-width: var(--fbtn-min-w)
+  .f-button
+    &:hover:not(.is-disabled) .f-button__body
+      filter: brightness(1.1) saturate(1.05)
+    &:active:not(.is-disabled) .f-button__body
+      filter: brightness(0.82)
+      transform: translateY(2px) scale(0.985)
+    &.is-disabled
+      .f-button__body
+        +swap('btn-gold')
+        filter: grayscale(0.92) brightness(0.72)
+        transform: none
+      .f-button__text, .f-button__glyph
+        opacity: 1
+      .f-button__text
+        color: #f4efe4
+        text-shadow: var(--bc-text-outline-thin)
+    &.is-icon-only .f-button__body
+      +square('sq-gold')
+      padding-inline: var(--fbtn-py)
+    &.is-icon-only.tone-secondary .f-button__body
+      +swap('sq-blue')
+    &.is-icon-only.tone-danger .f-button__body
+      +swap('sq-red')
+    &.is-icon-only.tone-success .f-button__body
+      +swap('sq-blue')
+      filter: hue-rotate(-58deg)
+    &:focus-visible
+      box-shadow: none
+      .f-button__body
+        filter: brightness(1.12) drop-shadow(0 0 3px #fff3c9) drop-shadow(0 0 2px #fff3c9)
+
+  // ── Square buttons ─────────────────────────────────────────────────────────
+  .f-hud-button__shadow, .f-close__shadow, .f-modal__close-shadow
+    background: none
+    border-color: transparent
+    border-radius: 18%
+    transform: none
+  .f-hud-button__body
+    +square('sq-blue')
+    overflow: visible
+    .f-hud-button__glyph
+      filter: drop-shadow(0 1px 1px rgba(10, 18, 30, 0.6))
+    img.f-hud-button__glyph
+      width: 62%
+      height: 62%
+  .f-hud-button.tone-gold .f-hud-button__body
+    +swap('sq-gold')
+  .f-hud-button.tone-green .f-hud-button__body
+    +swap('sq-blue')
+  .f-hud-button.is-disabled .f-hud-button__body
+    filter: grayscale(0.9) brightness(0.75)
+  .f-hud-button:active:not(.is-disabled) .f-hud-button__body
+    filter: brightness(0.82)
+    transform: translateY(2px) scale(0.97)
+  .f-close__body, .f-modal__close-body
+    +square('sq-red')
+    overflow: visible
+  .f-close__icon, .f-modal__close-icon
+    filter: drop-shadow(0 1px 1px rgba(42, 10, 10, 0.6))
+
+  // ── Little counts ──────────────────────────────────────────────────────────
+  .f-hud-badge
+    isolation: isolate
+    border: 0
+    background: none
+    box-shadow: none
+    min-width: 1.75em
+    min-height: 1.75em
+    padding-inline: 0.45em
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5))
+    &::before
+      content: ''
+      position: absolute
+      inset: 0
+      z-index: -1
+      background: linear-gradient(180deg, var(--bc-brass-hi), var(--bc-brass) 45%, var(--bc-brass-lo))
+      +cut(0.5em)
+    &::after
+      content: ''
+      position: absolute
+      inset: 0.13em
+      z-index: -1
+      background: linear-gradient(180deg, var(--c-hi) 0, var(--c) 50%, var(--c-lo) 50%, var(--c-lo) 100%)
+      +cut(0.42em)
+  .f-hud-button__badge .f-hud-badge
+    position: relative
+
+  // ── Tabs: folder tabs with cut corners ─────────────────────────────────────
+  .f-tabs
+    --tab-overlap: 5px
+  .f-tabs__shadow
+    display: none
+  .f-tabs__body
+    +part('tab', 62, 62, 0, 62, calc(var(--gu) * 0.82))
+    border-bottom: 0
+    +words-cream
+  .f-tabs__label
+    color: var(--bc-text)
+    text-shadow: var(--bc-text-outline-thin)
+  .f-tabs__tab.is-active .f-tabs__body
+    +swap('tab-on')
+    background: none
+    &::after
+      display: none
+  // The open tab is ivory: dark words, no outline.
+  .f-tabs__tab.is-active .f-tabs__label
+    color: #2a1a10
+    text-shadow: none
+
+  // ── Slider ─────────────────────────────────────────────────────────────────
+  .f-slider__track
+    +part('groove', 40, 60, 40, 60, calc(var(--fsl-thumb) * 0.56 / 120))
+    overflow: visible
+  .f-slider__fill
+    border: 0
+    margin: calc(var(--fsl-thumb) * 0.13) 0 0 calc(var(--fsl-thumb) * 0.16)
+    height: calc(100% - var(--fsl-thumb) * 0.26)
+    background: linear-gradient(180deg, #ffd76a 0, #efb02c 50%, #cf8f1e 50%, #cf8f1e 100%)
+    clip-path: polygon(calc(var(--fsl-thumb) * 0.13) 0, 100% 0, 100% 100%, calc(var(--fsl-thumb) * 0.13) 100%, 0 50%)
+  .thumb-visual__shadow, .thumb-visual__grip
+    display: none
+  .thumb-visual__body
+    border: 0
+    border-radius: 0
+    background: art('thumb') center / contain no-repeat
+    overflow: visible
+
+  // ── Drop-down ──────────────────────────────────────────────────────────────
+  .f-select__shadow
+    display: none
+  .f-select__body
+    +part('select', 44, 48, 44, 48, calc(2.75rem / 180))
+    padding-inline: 1.15rem
+  .f-select__value
+    +words-cream
+  .f-select__caret-wrap .f-select__caret
+    filter: drop-shadow(0 1px 1px rgba(10, 18, 30, 0.7))
+  .f-select__menu
+    +tip
+    background: var(--bc-slate-deep)
+    box-shadow: 0 0.6rem 1.4rem rgba(0, 0, 0, 0.55)
+    overflow: hidden
+  .custom-scrollbar
+    padding: 0.55rem
+  .f-select__row
+    color: var(--bc-text)
+    &:hover
+      background: var(--bc-slate)
+    &.is-selected
+      border-color: var(--bc-brass)
+      background: linear-gradient(180deg, var(--bc-blue) 50%, var(--bc-blue-lo) 50%)
+
+  // ── Sockets: the painted frame round a dark well ───────────────────────────
+  .f-socket__plate, .f-socket__gloss
+    display: none
+  .f-socket
+    --win: 11%
+    --win-r: 8%
+  .f-socket--round
+    --win: 12%
+    --win-r: 50%
+  .f-socket__well
+    background: linear-gradient(180deg, #1c1512, #362a22)
+  .f-socket__frame
+    background: art('slot-hollow') center / 100% 100% no-repeat
+    > *
+      display: none
+  .f-socket--round .f-socket__frame
+    background-image: art('slot-round-hollow')
+  .is-empty .f-socket__frame
+    filter: saturate(0.55) brightness(0.8)
+
+  // ── Icons in a frame ───────────────────────────────────────────────────────
+  .frame-chip
+    overflow: visible
+    border-radius: 0
+    background: none
+    box-shadow: none
+    isolation: isolate
+    &::before
+      content: ''
+      position: absolute
+      inset: 7%
+      z-index: -1
+      +enamel(var(--a), 8%)
+    &::after
+      content: ''
+      position: absolute
+      inset: 0
+      background: art('slot-hollow') center / 100% 100% no-repeat
+      pointer-events: none
+    .art-icon__img
+      inset: 11%
+      width: 78%
+      height: 78%
+  .frame-round
+    overflow: visible
+    border-radius: 0
+    background: none
+    box-shadow: none
+    isolation: isolate
+    &::before
+      content: ''
+      position: absolute
+      inset: 8%
+      z-index: -1
+      border-radius: 50%
+      +enamel(var(--a), 8%)
+    &::after
+      content: ''
+      position: absolute
+      inset: 0
+      background: art('slot-round-hollow') center / 100% 100% no-repeat
+      pointer-events: none
+    .art-icon__img
+      inset: 13%
+      width: 74%
+      height: 74%
+  .art-icon__gloss
+    display: none
+  // Not to be had yet, or not found: the drawing goes grey, its colour stays (a list of what a place holds still says how rare it is).
+  .frame-chip.is-dim, .frame-round.is-dim
+    filter: none
+    &::before
+      filter: saturate(0.8) brightness(0.62)
+    &::after
+      filter: grayscale(0.7) brightness(0.8)
+    .art-icon__img, .art-icon__svg
+      filter: grayscale(0.85) brightness(0.72)
+  // Set in a socket that has a frame already, an icon needs none of its own.
+  .f-socket__well :is(.frame-chip, .frame-round)
+    &::before
+      inset: 0
+      padding: 7%
+    &::after
+      display: none
+    .art-icon__img
+      inset: 6%
+      width: 88%
+      height: 88%
+
+  .portrait
+    border-radius: 0
+    background: radial-gradient(circle at 50% 30%, #3f6da6 0%, #14233a 88%)
+    box-shadow: none
+    // The corners of the frame are cut: nothing of the ground stands out behind them.
+    clip-path: polygon(13% 1%, 87% 1%, 99% 13%, 99% 87%, 87% 99%, 13% 99%, 1% 87%, 1% 13%)
+    &::after
+      content: ''
+      position: absolute
+      inset: 0
+      background: art('slot-hollow') center / 100% 100% no-repeat
+
+  // ── Coins ──────────────────────────────────────────────────────────────────
+  .price-tag:not(.is-plain), .gold-pill
+    +tip
+    border-width: 1px
+  .gold-pill
+    padding: 0.4em 0.9em 0.4em 0.55em
+
+  .help__keys li .keycap
+    color: var(--bc-ink)
+  .keycap
+    +square('key', 50, 180)

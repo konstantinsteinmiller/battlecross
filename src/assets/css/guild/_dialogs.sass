@@ -1,0 +1,350 @@
+// Inside the windows: rows, tags, results, the board, the settings, the games' trays, the notices with a card of their own.
+@use 'part' as *
+
+:root.guild.guild
+  // ── After a fight ──────────────────────────────────────────────────────────
+  .results__levelup
+    +plate('gold', 3em)
+    +on-gold
+    padding: 0.7em 2em
+  .results__next
+    +tag('green', 0.5em)
+    +cream
+    padding: 0.3em 0.9em
+  .results__best, .results__x3
+    +tag('gold', 0.5em)
+    +on-gold
+  .results__toggle
+    +tag('navy', 0.45em)
+    +cream
+    padding: 0.35em 0.9em
+  .loot
+    +row
+    +on-ivory
+    padding: 0.6rem 0.75rem
+  .rank-badge
+    +plate('navy', 2.1em)
+    +cream
+    color: var(--bc-text-gold)
+    padding: 0.42em 1.4em
+  // Too small for an outline: it filled the letters.
+  .rank-badge__of
+    color: var(--bc-text)
+    text-shadow: 0 1px 1px var(--bc-ink)
+
+  // ── Who leads ──────────────────────────────────────────────────────────────
+  .board-row
+    border: 0
+    +row
+    +on-ivory
+    background: none
+    &:nth-child(even)
+      background: none
+      filter: brightness(0.94)
+    &.is-you
+      +tag('gold', 0.8rem)
+      +on-gold
+      filter: none
+  .board__footer
+    +tag('gold', 0.8rem)
+    +on-gold
+  .board__footer-rank
+    +on-gold
+
+  // ── Settings, help ─────────────────────────────────────────────────────────
+  .bind-key, .qs__key
+    +part('key', 50, $u: calc(0.75em / 50))
+    color: var(--bc-paper-ink)
+    text-shadow: none
+    &.waiting
+      filter: sepia(1) saturate(3) brightness(1.05)
+  .reset-keys
+    +tag('blue', 0.55em)
+    +cream
+    padding: 0.4em 0.9em
+    &:disabled
+      +swap('sq-off')
+  .opt-rule
+    border: 0
+    height: 1.3rem
+    background: art('rule') center / auto 100% no-repeat
+  .help__mark
+    +medal('navy')
+    color: var(--bc-text)
+  .is-here .help__mark
+    +medal('gold')
+    color: var(--bc-ink)
+  .help__glyph
+    +tag('navy', 0.7em)
+  // The drawing inside the eight sides, all of them the same share of it; a gold one never on gold.
+  .help__mark, .help__does
+    > *
+      width: 56%
+      height: 56%
+      filter: drop-shadow(0 0 0.7px var(--bc-ink)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5))
+  .help__does
+    +medal('navy')
+    &.is-red
+      +medal('red')
+    &.is-blue
+      +medal('blue')
+    &.is-gold
+      +medal('purple')
+  .cheat__input
+    +tip
+    +cream
+    padding: 0.7em 1em
+
+  // ── Picks ──────────────────────────────────────────────────────────────────
+  .pick__card, .tier__pick, .qs__row, .gift__item
+    +row
+    +on-ivory
+    padding: 0.55rem 0.8rem
+    &.is-sel
+      background: none
+      box-shadow: none
+      filter: drop-shadow(0 0 0.28rem var(--bc-gold-hi)) brightness(1.05)
+  .tier__name
+    color: var(--bc-paper-ink)
+    text-shadow: none
+  .pick__hero
+    border-radius: 0
+    +panel
+  // The switch as it looks above the bag (`.trade__quick`).
+  .qs__switch
+    border: 0
+    +tag('gold', 0.5em)
+    +on-gold
+    padding: 0.35rem 0.85rem 0.35rem 0.45rem
+    .qs__knob
+      +medal('green')
+      width: 1.3rem
+      height: 1.3rem
+  .arena__icon, .mentor__icon
+    border-radius: 0
+    +square('slot')
+    box-shadow: none
+  .wind__free
+    +tag('green', 0.45em)
+    +cream
+    padding: 0.2em 0.7em
+
+  // ── The King's hoard ───────────────────────────────────────────────────────
+  .hoard__title-text
+    -webkit-text-fill-color: currentColor
+    background-clip: border-box
+    +part('title-red', 60, 190, 60, 190, calc(2.3em / 240))
+    +cream
+    padding: 0.5em 2.6em
+  // A phone on its side: the chosen card rises into the title, so title and button give it room.
+  @media (max-height: 520px)
+    .hoard
+      justify-content: space-between
+      gap: 0
+    .hoard__title-text
+      font-size: 1rem
+      padding: 0.3em 2.4em
+    .hoard__slot
+      --w: clamp(6.2rem, min(26vw, 38vmin), 13.5rem)
+    .hoard__cards
+      margin-top: 1.4rem
+  // The Goblin King's call on a phone on its side: both ways in one row, or her gifts were cut off.
+  @media (max-height: 520px) and (orientation: landscape)
+    .call__text
+      max-width: 32rem
+    .call__ways
+      flex-flow: row wrap
+      justify-content: center
+      min-width: 0
+      > *
+        flex: 0 1 auto
+  .hoard .card, .hoard__cards .card
+    +card
+    +on-ivory
+  .card__best
+    +tag('red', 0.45em)
+    +cream
+  .card__meta
+    border-radius: 0
+    +cut(0.3em)
+    +cream
+    background: color-mix(in srgb, var(--tier) 62%, #1c1410)
+  .card__damage-num
+    border: 0
+    border-radius: 0
+    +cut(0.28em)
+    +cream
+    background: color-mix(in srgb, var(--dot) 66%, #1c1410)
+
+  .ring, .cups, .memory, .whack, .arm
+    margin-inline: auto
+
+  // ── The town's games ───────────────────────────────────────────────────────
+  .cups__sand, .mem__sand, .arm__bar
+    border: 1px solid var(--bc-brass)
+    border-radius: 0
+    background: var(--bc-night)
+    box-shadow: 0 0 0 1px var(--bc-ink)
+  // The bout: the painted forge, the timing mark on the pad, and under it how far down each arm is.
+  .arm
+    width: min(42rem, 100%)
+    gap: 0.4rem
+  // On the painting's upper edge; an empty line takes no room (a phone lying down has none to give).
+  .arm__pips
+    position: relative
+    z-index: 1
+    margin: 0.5rem 0 -2.1rem
+    padding: 0.25rem 0.9rem
+    +tip
+  .arm__say:empty
+    display: none
+  .arm__table
+    width: min(100%, 82vh)
+    aspect-ratio: 16 / 9
+    overflow: hidden
+    background: var(--bc-night)
+    +part('window', 64, $u: calc(var(--gu) * 0.5), $fill: false)
+  .arm__bar
+    width: min(100%, 82vh)
+    height: 1rem
+    overflow: visible
+    background: linear-gradient(180deg, #ff6a55, #d62f2a 55%, #a91c22)
+  .arm__bar-fill
+    background: linear-gradient(180deg, #6fc0ff, #2c86e8 55%, #1c62bd)
+  .arm__knob
+    +medal('gold')
+  .arm__flash
+    left: 50%
+    right: auto
+    top: 17%
+    translate: -50% 0
+    padding: 0.35em 1.1em
+    white-space: nowrap
+    +tag('green', 0.6em)
+    +on-gold
+    &.is-good, &.is-off
+      color: #fffaf0
+    &.is-off
+      +swap('sq-red')
+  .arm__pip, .cups__pip, .whack__pip
+    +stone
+    &.is-prize
+      border-radius: 0
+      border-color: var(--bc-gold-hi)
+      box-shadow: 0 0 0 1px var(--bc-ink), 0 0 0.35em rgba(255, 215, 106, 0.6)
+    &.is-on
+      +stone-lit('gold')
+  // The imps look out of the cup stand's painted barrels.
+  .whack__barrel
+    left: 2%
+    right: 2%
+    height: 64%
+    border: 0
+    border-radius: 0
+    box-shadow: none
+    background: var(--barrel) center top / 100% auto no-repeat
+  .whack__imp
+    bottom: 44%
+    transform: translateY(140%)
+  .whack__hole.is-up .whack__imp
+    transform: translateY(0)
+  .whack__hole.is-bonk .whack__imp
+    transform: translateY(25%) scaleY(0.75)
+  .whack__grid
+    width: min(24rem, 100%, 56vh)
+    gap: 0.25rem clamp(0.6rem, 3vmin, 1.4rem)
+  .whack__hole
+    aspect-ratio: 5 / 4
+  .ring__table, .arm__arms
+    border-radius: 0
+  .arm__table, .arm__arms, .ring__table
+    border-color: var(--bc-brass)
+    box-shadow: 0 0 0 1px var(--bc-ink), inset 0 0 0 1px var(--bc-ink)
+  .ring__power
+    border: 1px solid var(--bc-brass)
+    border-radius: 0
+    box-shadow: 0 0 0 1px var(--bc-ink)
+  .mem .card__back, .memory .card__back
+    +square('sq-purple')
+  .card__back
+    border: 0
+    border-radius: 0
+    box-shadow: none
+    +square('sq-purple')
+  .mem__board .card__face, .card__face
+    border: 0
+    border-radius: 0
+    +square('row', 30, 200)
+  .job::before
+    border: 0
+    border-radius: 0
+    box-shadow: none
+    background: art('seal') center / contain no-repeat
+
+  // ── Notices with a card of their own ───────────────────────────────────────
+  .ads-blocked__card, .fdm__card, .scc__card
+    +panel
+    +on-dark
+    border-radius: 0
+    padding: max(1.2rem, calc(var(--gu) * 60))
+  .ads-blocked__allow, .ads-blocked__allow *
+    color: var(--bc-text-soft)
+  .ads-blocked__badge, .fdm__badge
+    +medal('blue')
+  .fdm__badge
+    +medal('orange')
+  .fdm__hint
+    border-radius: 0
+    +tip
+  .scc__btn
+    border: 0
+    border-radius: 0
+    +plate('green', 3rem)
+    +cream
+  .scc__btn--no
+    +swap('btn-blue')
+  .save-status__slip
+    +plate('navy', 2.6em)
+    +cream
+    padding: 0.6em 1.6em
+  .save-status__mark
+    +medal('green')
+  .save-status__retry
+    +tag('gold', 0.55em)
+    +on-gold
+  // The poster: an old sheet, everything on it printed in one brown ink (the painting's lines stand at 22 and 82 % of its height).
+  .wanted-sheet
+    aspect-ratio: 576 / 760
+  .wanted__title, .wanted__name
+    left: 12%
+    width: 76%
+    color: #40210f
+    text-shadow: none
+    -webkit-text-stroke: 0
+    font-weight: 900
+    white-space: nowrap
+    overflow: visible
+  .wanted__title
+    top: 6.5%
+    height: 14.5%
+    font-size: min(17cqw, calc(66cqw / (var(--t) * 0.64)))
+    letter-spacing: 0.05em
+  .wanted__name
+    top: 82.5%
+    height: 10%
+    font-size: min(9.6cqw, calc(74cqw / (var(--n) * 0.56)))
+  .wanted__reward
+    top: 95%
+    font-size: max(10px, 6.6cqw)
+    +plate('red', 2.1em)
+    +on-gold
+    padding: 0.42em 1.5em
+  .wanted__card
+    aspect-ratio: 576 / 760
+    width: max(132px, calc(clamp(8.6rem, 30vmin, 15rem) * var(--hud-s, 1)))
+    top: 18vh
+  // (The shadow is the picture's: on the frame round it, Chrome drew the sheet without its words.)
+  .wanted__card, .chapter-card__poster
+    filter: none
+  .wanted__art
+    filter: drop-shadow(0 0.45rem 0.5rem rgba(20, 14, 8, 0.5))

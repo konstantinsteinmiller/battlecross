@@ -2100,12 +2100,34 @@ Built to the owner's answers: two choices, 750 gold, all four sold (the knight t
 - **The load is a little longer:** 2.2 MB more to fetch once, and on a CPU slowed four times about 0.7 s more before the first level (figures in
   `PERF-LEDGER.md`). The hero page fetches 0.7 MB more when it is opened. **Watch** the first-load time in the next Poki playtest.
 
-### The new UI (2026-12-26, #308)
+### The new UI (2026-12-27, #307, #309)
 
-- **Open: which of the four directions?** See `reports/ui-concepts-308.html`: A Wayfarer's Leather, B Ember Oak, C Guild Enamel, D Lantern Glass.
-  **Recommended:** A, with the ember glow of B on the main button, the chosen tab and a ready skill.
-- **Open: one frame for hero, enemy and boss bars?** **Recommended:** yes, told apart by size and one ornament.
-- **Open: a new, sturdier font as well?** **Recommended:** only after a test in the longest languages.
+- **Decided (owner, 2026-12-27), done: C, Guild Enamel**, with the owner's own picture as one badge for avatar, life, mana and coins, behind
+  `VITE_APP_GUILD_ENAMEL_UI`. Off, a build carries none of it. **To revert:** set the flag to `false`.
+- **Decided (owner), done: one frame for the hero's, an enemy's and a boss's bar.** An elite adds a horned skull, a champion a winged stone, a boss scrollwork over the middle and at the ends.
+
+Chosen by default, say if you want any of it otherwise:
+
+- **The font stays as it is.** The question whether to change it is still open. **Recommended:** keep it, it was redrawn for the game on 2026-12-26.
+- **Experience is the violet enamel in the avatar's frame**, running round from the level's shield. The picture shows no experience at all.
+- **Parchment windows are navy now**, in a timber frame with gold corners; ivory is kept for cards and rows that hold much text.
+- **Green, orange and teal plates are deeper than painted**, so that light words reach 4.5 to 1 on them.
+- **"The texture of this image" (#307):** the roadmap has no picture with it. The textures come from the Guild Enamel sheets. Send it if you meant another.
+- **The items and the skills keep their paintings**, in the new frames.
+
+Second round (2026-12-27), chosen by default, say if you want any of it otherwise:
+
+- **Nothing is written in capitals any more in the new look.** The letters were the Battlecross font before too (checked view by view); in
+  capitals they looked like another one.
+- **The level-up's message stands on the ribbon under the shield** ("Level 13! +3 attribute points"), no longer in a toast of its own.
+- **Life and mana wait about a second at a level-up on screen**, until the lights reach the bars; in the fight they are full at once.
+- **The chapter cards lie on paintings** (the town, the forest, the castle town, the fortress, the goblin cave, the wagon at night); the old look keeps
+  the black.
+- **Open: the picture behind the opening words.** Gemini refused it twice (the recruit in the snow under the elder dragon), so those words are still on
+  black. **Recommended:** a picture of the game's own first scene, or another motif without the dragon; say which.
+- **Every portrait is painted after its sculpt**, the bosses' heads too. The mysterious wanderer keeps a black hood with only the eyes in it, though the sculpt
+  has a face: it would give the secret away.
+- **The hero's level-up, the tapping hands, the red mule bar, the place pictures on buttons and the brew button changed in the old look too.**
 
 ### The sculpted towns (2026-12-26, #310)
 

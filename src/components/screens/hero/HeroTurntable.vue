@@ -66,6 +66,8 @@ let fitReach = 0.5
 const box = new Box3()
 
 const FRAME = 1 / 30
+/** The canvas is this much wider than his box, he himself as large as before: a sword held out is not cut off at the edge (owner, 2026-12-27). */
+const SPILL = 1.7
 /** What puts the high-poly sculpt on him; null: he is drawn. */
 let dresser: RigDresser | null = null
 /** How long the page waits for his models (ms) before it shows the drawn hero, who changes once they are there. */
@@ -149,7 +151,7 @@ const build = (): void => {
 const draw = (): void => {
   const el = host.value
   if (!renderer || !scene || !camera || !el) return
-  const w = Math.max(1, el.clientWidth)
+  const w = Math.max(1, Math.round(el.clientWidth * SPILL))
   const h = Math.max(1, el.clientHeight)
   const c = renderer.domElement
   // The screen's own ratio: a small canvas, and soft at less (question 43).
@@ -165,7 +167,7 @@ const draw = (): void => {
   const tan = Math.tan((camera.fov * Math.PI) / 360)
   const high = fitTop * 1.22
   const wide = Math.min(1.25, Math.max(0.95, fitReach * 2))
-  const dist = Math.max(high / (2 * tan), wide / (2 * tan * camera.aspect))
+  const dist = Math.max(high / (2 * tan), wide * SPILL / (2 * tan * camera.aspect))
   const aim = fitTop * 0.5 - 0.02
   camera.position.set(0, aim + dist * 0.12, dist)
   camera.lookAt(0, aim, 0)
@@ -265,7 +267,7 @@ onMounted(() => {
   if (!renderer || !renderer.getContext()) { emit('fail'); return }
   renderer.outputColorSpace = SRGBColorSpace
   renderer.setClearColor(0x000000, 0)
-  renderer.domElement.style.cssText = 'display:block;width:100%;height:100%;touch-action:none'
+  renderer.domElement.style.cssText = `display:block;position:absolute;top:0;left:${(1 - SPILL) * 50}%;width:${SPILL * 100}%;max-width:none;height:100%;touch-action:none;pointer-events:none`
   renderer.domElement.addEventListener('webglcontextlost', onLost)
   el.appendChild(renderer.domElement)
   scene = new Scene()

@@ -18,6 +18,8 @@
       //- Who is to be beaten, where there is a picture of him: the boss's painted head, the Goblin King's portrait.
       img.goal__face(v-if="face" :src="face" alt="" draggable="false")
       Portrait.goal__face(v-else-if="look" :look="look" ring="transparent")
+      //- A place to go to: its picture from the world map.
+      img.goal__place(v-else-if="placeArt" :src="placeArt" alt="" draggable="false")
       GameIcon(v-else :name="icon")
       //- A goal reached: a tick flashes over the icon as the next one comes in.
       span.goal__tick(v-if="flashing" :key="`t${onboard.goalDoneN}`")
@@ -59,6 +61,7 @@
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { LANDMARK_ART } from '@/game/assets/overrides'
 import { flow, askLeave, rescueTeachers, travel, walkToObjective } from '@/game/flow'
 import { onboard } from '@/game/coach/state'
 import { pointToGoal } from '@/game/coach/onboarding'
@@ -100,6 +103,7 @@ const GOAL_PANEL: Partial<Record<GoalId, 'character' | 'skills'>> = { points: 'c
 
 const goal = computed(() => (props.sample ? { id: 'chest' as GoalId, n: 1, of: 3 } as NonNullable<typeof onboard.goal> : onboard.goal))
 const touch = computed(() => hud.device !== 'mouse')
+const placeArt = computed(() => (!piece.value && goal.value && (goal.value.id === 'travel' || goal.value.id === 'leave') ? LANDMARK_ART.get(goal.value.place ?? '') ?? '' : ''))
 /** Which goal it is (its progress aside): a new one pops in, a count only bumps. */
 const who = computed(() => (piece.value ? piece.value.key : goal.value ? `${goal.value.id}|${goal.value.place ?? ''}|${goal.value.foe ?? ''}|${goal.value.prisoners ?? ''}` : ''))
 // After a win the Leave button (with its chest count) is the goal on screen
@@ -361,6 +365,11 @@ const show = (e?: MouseEvent): void => {
     object-fit: cover
     box-shadow: none
     background: none
+.goal__place
+  width: 118%
+  height: 118%
+  flex: 0 0 auto
+  object-fit: contain
 // A set piece's step is a sentence, not three words: it wraps (two lines at most on a phone's width), the paper stays a pill's kin.
 .goal.is-wrap
   max-width: min(100%, 27rem)

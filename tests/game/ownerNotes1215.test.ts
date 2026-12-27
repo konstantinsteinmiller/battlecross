@@ -241,7 +241,7 @@ describe('11 · after the Goblin King: back to Mara first, and why the Woods', (
     expect(mara).toBeGreaterThan(0)
     expect(woods).toBeGreaterThan(mara)
     // The first way is the lit one.
-    expect(m).toMatch(/FButton\(:label="t\('arenaUnlock\.mara'\)" type="success" size="md" icon="forward" attention/)
+    expect(m).toMatch(/FButton\(:label="t\('arenaUnlock\.mara'\)" type="success" size="md" icon="forward" place="sunford" attention/)
     expect(m).not.toMatch(/arenaUnlock\.woods'\)"[^\n]*attention/)
   })
 

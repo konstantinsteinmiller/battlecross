@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { UI_ART } from '@/game/assets/overrides'
+import { GUILD_UI } from '@/use/guildUi'
 import { CREST_BOX, CROWN_BOX, FINIAL_BOX, GEM_BOX, THEME_PALETTE, WING_BOX, crestBody, crownBody, finialBody, gemBody, wingBody } from '@/game/art/barFrameRefs'
 import { LEVEL_TIER_COLORS, type LevelTier } from '@/game/data/zones'
 
@@ -91,7 +92,9 @@ const shieldAt = computed(() => round(Math.min(v01.value, 1 - shield01.value)))
  */
 const PAINTED_FRAMES_FIT = true
 /** The experience bar is never painted: it has no frame to paint (D42). */
-const frameArt = computed(() => props.art ?? (props.frame === 'xp' || !PAINTED_FRAMES_FIT ? '' : UI_ART.get(`bar-frame-${props.frame}`) ?? ''))
+/** The guild's bars (#307) are put together by its stylesheet (`assets/css/guild/_bars.sass`). */
+const guild = GUILD_UI
+const frameArt = computed(() => guild ? '' : props.art ?? (props.frame === 'xp' || !PAINTED_FRAMES_FIT ? '' : UI_ART.get(`bar-frame-${props.frame}`) ?? ''))
 
 // ── The ghost and the hit flash ──────────────────────────────────────────────
 /** True while the last change was a gain: the ghost then follows at once. */
@@ -127,12 +130,13 @@ const phaseMarks = computed(() => (props.marks ?? []).filter(m => m > 0.01 && m 
 
 <template lang="pug">
   div.f-bar(
-    :class="[`f-bar--${frame}`, `tone-${tone}`, { 'is-low': low, 'is-rising': rising, 'has-art': !!frameArt, 'has-level': !!badge }]"
+    :class="[`f-bar--${frame}`, `tone-${tone}`, { 'is-low': low, 'is-rising': rising, 'has-art': !!frameArt, 'has-level': !!badge, 'is-guild': guild }]"
     role="img"
     :aria-label="label"
   )
     //- The metal bezel round the well (framed variants).
-    span.f-bar__bezel(v-if="!frameArt && frame !== 'plain' && frame !== 'xp'" aria-hidden="true")
+    span.f-bar__rim(v-if="guild" aria-hidden="true")
+    span.f-bar__bezel(v-else-if="!frameArt && frame !== 'plain' && frame !== 'xp'" aria-hidden="true")
     span.f-bar__track
       span.f-bar__ghost(:style="{ transform: `scaleX(${v01})` }")
       span.f-bar__fill(:style="{ transform: `scaleX(${v01})` }")
@@ -148,7 +152,11 @@ const phaseMarks = computed(() => (props.marks ?? []).filter(m => m > 0.01 && m 
     //- (A painted winged frame carries its own wings, whole since #287: the slicer had cut them off, and the code's were drawn behind.)
     //- A painted frame, five-sliced: the caps and the middle ornament (crest, crown, stones)
     //- keep their shape, only the plain stretches of rim between them stretch.
-    span.f-bar__art(v-if="frameArt" aria-hidden="true" :style="{ '--art': `url(${frameArt})` }")
+    template(v-if="guild")
+      span.f-bar__end.is-left(aria-hidden="true")
+      span.f-bar__end.is-right(aria-hidden="true")
+      span.f-bar__top(aria-hidden="true")
+    span.f-bar__art(v-else-if="frameArt" aria-hidden="true" :style="{ '--art': `url(${frameArt})` }")
       i.is-cap-l
       i.is-rim-l
       i.is-mid
@@ -279,9 +287,9 @@ const phaseMarks = computed(() => (props.marks ?? []).filter(m => m > 0.01 && m 
   opacity: 0
   animation: fbar-low 0.7s ease-in-out infinite alternate
 
-// The shield: white-blue, hatched so it never reads as health.
+// The shield: plain polished steel, so it reads neither as health nor as mana. (No stripes on a bar but for damage dealt: the owner.)
 .f-bar__shield
-  background: repeating-linear-gradient(115deg, var(--bc-steel-hi) 0, var(--bc-steel-hi) 0.3em, var(--bc-blue-hi) 0.3em, var(--bc-blue-hi) 0.6em)
+  background: linear-gradient(180deg, var(--bc-white) 0 16%, var(--bc-steel-hi) 16% 62%, var(--bc-steel) 62%)
   box-shadow: inset 0 0 0 1px var(--bc-ink)
   transition: transform 160ms ease-out
 

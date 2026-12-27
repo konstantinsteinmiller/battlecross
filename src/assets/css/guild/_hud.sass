@@ -1,0 +1,478 @@
+// What stands over the world: the goal, the place, prompts, toasts, set pieces, the skill row, the map in the corner.
+@use 'part' as *
+
+=chip
+  +plate('navy', 2.35em)
+  +cream
+  padding: 0.3em 1.35em
+=disc($tone)
+  +medal($tone)
+  color: var(--bc-text)
+
+:root.guild.guild
+  // ── The goal: a shield and a pointed plate ─────────────────────────────────
+  .goal
+    +chip
+    padding-inline-start: 0.3em
+    margin-inline-start: 0.5em
+    transition: transform var(--bc-t-release) var(--bc-ease-bounce), opacity 450ms ease
+    &.is-wrap, &.goal--accompany
+      padding-block: 0.45em
+    &.is-done
+      animation-name: guild-lit
+  .goal__icon
+    +picture('shield')
+    margin: -0.55em 0 -0.55em -0.75em
+    width: calc(max(20px, clamp(1.7rem, 6.6vmin, 2.05rem) * var(--hud-s, 1)) * 1.3)
+    height: calc(max(20px, clamp(1.7rem, 6.6vmin, 2.05rem) * var(--hud-s, 1)) * 1.42)
+    color: var(--bc-gold-hi)
+    > :is(svg, img)
+      width: 54%
+      height: 54%
+      margin-top: -6%
+      filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.55))
+  .goal--boss .goal__icon, .goal.is-foe .goal__icon
+    background-image: art('shield-red')
+    color: var(--bc-text)
+  .goal.has-face .goal__icon
+    +picture('shield-red')
+    width: calc(max(24px, clamp(1.95rem, 7.6vmin, 2.4rem) * var(--hud-s, 1)) * 1.25)
+    height: calc(max(24px, clamp(1.95rem, 7.6vmin, 2.4rem) * var(--hud-s, 1)) * 1.36)
+    > .goal__face
+      width: 66%
+      height: 66%
+      border-radius: 0
+      clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%)
+  .goal__count
+    border: 0
+    background: none
+    padding: 0 0 0 0.15em
+    color: var(--bc-gold-hi)
+    font-size: 1em
+  .goal__tick
+    +picture('shield-green')
+    inset: -4%
+  .goal__glow
+    border-radius: 0
+
+  // ── A level gained ─────────────────────────────────────────────────────────
+  .rise__shield
+    clip-path: none
+    background: art('level') center / contain no-repeat
+  .rise__light.is-life
+    --l: #ff4a3a
+  .rise__light.is-mana
+    --l: #3f9dff
+  .rise__n
+    font-size: calc(var(--s) * 0.38)
+    margin-top: -0.18em
+    text-shadow: var(--bc-text-outline)
+  .rise__words
+    +part('title-red', 60, 190, 60, 190, calc(2.3em / 240))
+    +on-gold
+    padding: 0.5em 2.2em
+
+  // ── The place ──────────────────────────────────────────────────────────────
+  .zone
+    +chip
+    padding: 0.32em 1.3em 0.32em calc(var(--slot) * 1.02)
+    &.is-town
+      padding-right: 1.4em
+  .zone__slot
+    +picture('shield-purple')
+    width: calc(var(--slot) * 1.12)
+    height: calc(var(--slot) * 1.22)
+    left: calc(var(--slot) * -0.16)
+    color: var(--bc-gold-hi)
+  .zone__level
+    color: var(--bc-text-gold)
+  .zone__what
+    color: var(--bc-text-soft)
+  .zone__count
+    color: var(--bc-text-good)
+    &.is-wave
+      color: #ffc58a
+  .zone__pips
+    gap: 0.12em
+    i
+      +stone
+      &.on
+        +stone-lit('green')
+  .zone__progress.is-wave .zone__pips i.on
+    +stone-lit('orange')
+  .zone__mod
+    +tag('red', 0.4em)
+    padding: 0.1em 0.5em
+
+  // On a phone the town's map ends above the stick (the badge is taller than the old corner was).
+  @media (max-height: 520px)
+    .hud--touch .mini
+      --size: clamp(60px, 18vmin, 132px)
+
+  // ── The statuses ──────────────────────────────────────────────────────────
+  .rested, .rested-chip__x
+    +tag('purple', 0.45em)
+    +cream
+    padding: 0.2em 0.6em
+    white-space: nowrap
+  .rested-note
+    +card
+    padding: 0.9rem 1rem
+  .status-chip__n
+    border: 1px solid var(--bc-brass)
+    border-radius: 0
+    background: var(--bc-night)
+    color: var(--bc-text)
+    +cut(0.22em)
+
+  // ── Names over the bars ────────────────────────────────────────────────────
+  .plate--boss .plate__name
+    +part('title-red', 60, 190, 60, 190, calc(2.5em / 240))
+    +cream
+    padding: 0.55em 2.6em
+    margin-bottom: -0.35em
+    position: relative
+    z-index: 1
+  .plate--elite .plate__name
+    color: var(--bc-orange-hi)
+
+  // ── Buttons over the world ─────────────────────────────────────────────────
+  // Its letters as on every other button: cream in ink.
+  .leave__btn .f-button__text
+    +on-gold
+  .leave__left
+    +disc('blue')
+    color: var(--bc-text)
+  .leave__count
+    border: 0
+    background: none
+    +tag('navy', 0.4em)
+    +cream
+  .chest-prompt__row, .board-prompt__row, .pin__row
+    +plate('gold', 2.3em)
+    padding: 0.5em 1.4em
+    transition: transform var(--bc-t-release) var(--bc-ease-bounce)
+  .chest-prompt__label
+    +on-gold
+  .chest-prompt__pin--iron .chest-prompt__row, .board-prompt__row
+    +swap('btn-blue')
+  .chest-prompt__pin--ore .chest-prompt__row
+    +swap('btn-navy')
+  .chest-prompt__pin--iron .chest-prompt__label, .chest-prompt__pin--ore .chest-prompt__label, .board-prompt__row
+    +cream
+  .chest-prompt__btn:active .chest-prompt__row, .board-prompt__btn:active .board-prompt__row, .pin__talk:active .pin__row
+    box-shadow: none
+    filter: brightness(0.85)
+
+  // ── Toasts, rewards, hints of a set piece ──────────────────────────────────
+  .toast, .reward, .arena-banner__next, .arena-banner__prize, .chase__goal, .chase__hint, .assault__hint, .siege-hud__why, .skill-bar__cc
+    +chip
+  .reward, .chase__goal, .chase__hint, .skill-bar__cc
+    padding-inline-start: 0.75em
+  .assault__hint
+    padding: 0.6em 1.6em
+    &.is-urgent
+      filter: drop-shadow(0 0 0.35em var(--bc-gold-hi))
+    &.is-push
+      filter: drop-shadow(0 0 0.35em var(--bc-green-hi))
+  // What was found, large; the words and the arrow stand in the line of its middle.
+  .toast
+    align-items: center
+    padding-block: 0.35em
+    > *
+      margin-block: 0
+  .toast__icon
+    width: 2.75em
+    margin-block: -0.35em !important
+    margin-inline-start: -0.45em
+  .toast__text
+    display: inline-flex
+    flex-wrap: wrap
+    align-items: center
+    justify-content: center
+    column-gap: 0.4em
+    line-height: 1.2
+  .toast__up
+    width: 1.9em
+    height: 1.9em
+  // The next prize: the piece as tall as its plate, and more.
+  .arena-banner__next, .arena-banner__prize
+    align-items: center
+    gap: 0.7em
+    padding-block: 0.4em
+    padding-inline-start: 0.6em
+    font-size: max(12px, calc(clamp(0.86rem, 3.4vmin, 1.2rem) * var(--hud-s, 1)))
+  .arena-banner__icon, .arena-banner__icon.is-big
+    flex: 0 0 auto
+    width: 4.7em
+    height: 4.7em
+    margin-block: -0.7em
+    margin-inline-start: -0.5em
+  .toast__name
+    +tinted(var(--tier), 0.42em)
+    padding: 0.22em 0.65em
+  .toast__up
+    +medal('green')
+    box-shadow: none
+  .reward__icon, .chase__goal-icon, .chase__hint-icon
+    +disc('gold')
+  .reward--potion .reward__icon, .reward--heal .reward__icon, .chase__hint.is-urgent .chase__hint-icon, .skill-bar__cc-disc
+    +disc('red')
+  .reward--mana .reward__icon
+    +disc('blue')
+  .chase__pip
+    +medal('purple')
+    &::after
+      display: none
+    &.is-leader
+      +medal('red')
+    &.is-down
+      +medal('off')
+  .chase__pip--mule
+    +medal('green')
+  .chase__mule-bar
+    border: 1px solid var(--bc-brass)
+    border-radius: 0
+    background: var(--bc-night)
+    box-shadow: 0 0 0 1px var(--bc-ink)
+  .assault__progress, .party__progress, .chase__progress
+    background: rgba(10, 18, 30, 0.8)
+    box-shadow: 0 -1px 0 var(--bc-brass)
+  // What stands over the open ground has a plate as well.
+  .siege-hud__wave, .siege-hud__marks, .siege-hud__clock, .siege-hud__bossname
+    +tag('navy', 0.45em)
+    +cream
+    padding: 0.2em 0.7em
+  .siege-hud__bossname
+    +swap('sq-red')
+    align-self: center
+  .siege-hud__clock
+    width: max-content
+    margin-inline: auto
+  .arena-banner__big
+    +part('title-red', 60, 190, 60, 190, calc(1.75em / 240))
+    +cream
+    padding: 0.36em 1.5em
+  .arena-banner__sub
+    +tag('purple', 0.45em)
+    +cream
+    padding: 0.25em 0.8em
+  .is-prize .arena-banner__big, .is-milestone .arena-banner__big
+    color: var(--bc-text)
+  // A phone on its side: clear of the roll button.
+  @media (max-height: 520px)
+    .arena-banner
+      padding-top: 54vh
+    .arena-banner__next
+      max-width: 13rem
+  .party__bar
+    background: #0f1a2a
+    &.party__bar--top
+      border-bottom: 1px solid var(--bc-brass)
+    &.party__bar--bottom
+      border-top: 1px solid var(--bc-brass)
+  .siege-hud__bar
+    --h: 1.7em
+    height: var(--h)
+    box-sizing: border-box
+    +bar(1.7em)
+    overflow: hidden
+  .siege-hud__fill
+    clip-path: polygon(1.05em 50%, 1.4em 21%, calc(100% - 1.4em) 21%, calc(100% - 1.05em) 50%, calc(100% - 1.4em) 79%, 1.4em 79%)
+  .def
+    +tag('navy', 0.6em)
+    +cream
+  .ride__say, .under__hop-say, .slot-tip
+    +tip
+    +cream
+    padding: 0.55em 0.95em
+  .under__lanes
+    +tip
+  .lane
+    border-radius: 0
+    +cut(0.22em)
+
+  // ── The skill row ──────────────────────────────────────────────────────────
+  .slot__cost, .slot__count
+    +tag('blue', 0.42em)
+    +cream
+    padding: 0.12em 0.5em
+  .slot__cost--hp, .is-nomana .slot__cost
+    +swap('sq-red')
+  .slot__count
+    +swap('sq-navy')
+    color: var(--bc-text-gold)
+  .slot.is-empty .slot__count
+    +swap('sq-off')
+    color: var(--bc-text)
+  .slot__swap
+    +medal('gold')
+    padding: 11%
+  .slot__chi i
+    +stone
+    &.on
+      background: var(--chi)
+  .roll__face
+    background: radial-gradient(circle at 50% 35%, #3f6da6 0, #1c3252 78%)
+  .slot-lock
+    border-radius: 0
+  .potion-spot__hole
+    border-radius: 0
+
+  // ── The town's map in the corner ───────────────────────────────────────────
+  .mini
+    border: 0
+    border-radius: 0
+    box-shadow: none
+    background: none
+    filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.4))
+    &::after
+      content: ''
+      position: absolute
+      inset: -0.3rem
+      z-index: 2
+      pointer-events: none
+      +rim(1.15rem)
+  .mini__map
+    border-radius: 0
+  .mini__expand
+    z-index: 3
+    border: 0
+    border-radius: 0
+    background: none
+    +square('sq-blue')
+  // Each kind of person in a bright colour of its own; the drawing on it keeps an ink edge.
+  .tpin
+    --kind: #2f7fe0
+  .tpin--quest
+    --kind: #ffc21f
+  .tpin--shop
+    --kind: #ff8a1f
+  .tpin--trainer
+    --kind: #a45cf0
+  // (Cream under the red heart: red on red did not read.)
+  .tpin--healer
+    --kind: #fff0d8
+  .tpin--alchemist
+    --kind: #35c26a
+  .tpin--gambler
+    --kind: #16bfae
+  .tpin__disc, .tpin__class.class-disc
+    border: 0
+    box-shadow: none
+  .tpin__disc
+    position: relative
+    isolation: isolate
+    background: none
+    &::before
+      content: ''
+      position: absolute
+      inset: 6%
+      z-index: -1
+      border-radius: 50%
+      background: linear-gradient(180deg, color-mix(in srgb, var(--kind) 82%, #fff) 0, var(--kind) 55%, color-mix(in srgb, var(--kind) 78%, #1c1410) 100%)
+    &::after
+      content: ''
+      position: absolute
+      inset: 0
+      background: art('slot-round-hollow') center / 100% 100% no-repeat
+    > *
+      width: 60%
+      height: 60%
+      filter: drop-shadow(0 0 0.6px var(--bc-ink)) drop-shadow(0 0 0.8px var(--bc-ink))
+  .tpin__class.class-disc
+    width: 100%
+
+  // ── "Look here": the bright corners of the chosen slot, for every lesson ───
+  .coach__ring, .lessons__ring
+    border: 0
+    border-radius: 0
+    box-shadow: none
+    +part('slot-on-hollow', 74, $u: calc(0.95rem / 74), $fill: false)
+    border-image-outset: 0.16rem
+  .lessons__ring::after
+    border-radius: 0
+    border-color: var(--bc-gold-hi)
+  .lessons__ring.is-soft
+    filter: saturate(0.3) brightness(1.15)
+  .coach--mana .coach__ring
+    filter: hue-rotate(165deg)
+  .coach__pips i, .lessons__pip i
+    +stone
+    &.on
+      +stone-lit('green')
+  // Over a head to talk to: the painted pin.
+  .coach__beacon
+    &::before
+      border: 0
+      border-radius: 0
+      background: art('pin') center / contain no-repeat
+      transform: none
+    &::after
+      border-color: var(--bc-gold-hi)
+  // Keys, mouse and hand of the lessons: ivory with a brown edge, gold for what to press.
+  .glyph
+    :is(.lip, .well)
+      fill: #5a3216
+    :is(.cap, .body, .stick-knob)
+      fill: #f8ebcd
+      stroke: #6b3d1a
+    .label
+      fill: var(--bc-paper-ink)
+    .spacebar
+      fill: #a98654
+    .wheel
+      fill: #cdb48a
+      stroke: #6b3d1a
+    .hot
+      fill: var(--bc-gold)
+      stroke: #6b3d1a
+    .seam
+      stroke: #6b3d1a
+    .hand-outline rect
+      fill: #4a2812
+      stroke: #4a2812
+    .hand-fill rect
+      fill: #f8ebcd
+    .nail
+      fill: #e6cda0
+    :is(.hold-edge, .hold-tick-edge, .m-fill-edge)
+      stroke: #4a2812
+    :is(.hold-arc, .m-fill)
+      stroke: var(--bc-gold-hi)
+  .coach__face
+    border-radius: 0
+    box-shadow: none
+    +cut(0.8rem)
+  .lessons__done svg
+    border: 0
+    border-radius: 0
+    box-shadow: none
+    +medal('green')
+  .lessons__glow
+    border-radius: 0
+  .nudges__edge-disc
+    +medal('gold')
+  .coach__point::before, .nudges__edge-arrow::before, .nudges__way-arrow::before
+    border: 0
+    filter: none
+    width: 1.5rem
+    height: 1.85rem
+    top: -0.92rem
+    background: art('arrow') center / contain no-repeat
+
+  // ── The touch stick ────────────────────────────────────────────────────────
+  .stick__base
+    +picture('stick-base')
+    background: art('stick-base') center / 100% 100% no-repeat, radial-gradient(closest-side, rgba(12, 21, 35, 0.42) 82%, transparent 84%)
+    opacity: 0.85
+  .stick__knob
+    +picture('stick')
+    &::before
+      display: none
+
+@keyframes guild-lit
+  0%, 100%
+    filter: none
+  30%
+    filter: brightness(1.35)

@@ -2,11 +2,14 @@
 // The one bar (D42): what moves is a transform, the frame decides the
 // ornaments, and a painted frame replaces the drawn one.
 
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 
 import FBar from '@/components/atoms/FBar.vue'
+
+// The frames of the look before #307; the guild's bar has its tests in `guildLook.test.ts`.
+vi.mock('@/use/guildUi', () => ({ GUILD_UI: false }))
 
 const scale = (el: Element): number => Number(/scaleX\(([\d.]+)\)/.exec((el as HTMLElement).style.transform)?.[1] ?? NaN)
 

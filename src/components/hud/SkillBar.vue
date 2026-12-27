@@ -27,7 +27,7 @@
       span.slot__flash(aria-hidden="true")
       //- The tutorial's dodge stop: the world waits for this button.
       span.slot__stop(v-if="hud.rollStop" data-roll-stop role="img" :aria-label="t('hud.rollStop')")
-        GameIcon(name="up")
+        InputGlyph(kind="finger" mode="tap")
     //- The six actives. Only filled slots are drawn; `data-skill-slot` keeps
     //- the real slot number for the coach and the keys.
     button.slot(
@@ -65,7 +65,7 @@
         GameIcon(name="up")
       //- The tutorial's shield-bash stop (#216): the world waits for this skill.
       span.slot__stop(v-if="hud.bashStop && hud.bashSlot === s.slot" data-bash-stop role="img" :aria-label="t('hud.bashStop', { skill: t(`skill.${s.v.id}.name`) })")
-        GameIcon(name="up")
+        InputGlyph(kind="finger" mode="tap")
       span.slot__flash(aria-hidden="true")
     //- The belt: one tap each, never aimed. A flask with nothing left dims
     //- but stays, so the bar never jumps.
@@ -93,7 +93,7 @@
       span.slot__flash(aria-hidden="true")
       //- The opening fight's potion stop (#154): the world waits for this flask.
       span.slot__stop(v-if="hud.potionStop" data-potion-stop role="img" :aria-label="t('hud.potionStop')")
-        GameIcon(name="up")
+        InputGlyph(kind="finger" mode="tap")
     //- The stop's lightbox: the screen darkens round a hole over the flask and
     //- its arrow, the line to read sits in the middle. Taps go through the hole.
     Teleport(to="body")
@@ -209,6 +209,7 @@ import { fmt2 } from '@/utils/format'
 import { MARKS } from '@/components/icons/marks'
 import SkillIcon from '@/components/art/SkillIcon.vue'
 import KeyCap from '@/components/glyphs/KeyCap.vue'
+import InputGlyph from '@/components/glyphs/InputGlyph.vue'
 import { glowing, revealed } from '@/game/coach/reveal'
 import ArtIcon from '@/components/art/ArtIcon.vue'
 import { CHI_BEADS, CHI_SPENDERS } from '@/game/state/statusView'
@@ -376,7 +377,7 @@ const followBashSpot = (): void => {
   const r = document.querySelector<HTMLElement>(`[data-skill-slot="${hud.bashSlot}"]`)?.getBoundingClientRect()
   if (r && r.width > 0) {
     const pad = r.width * 0.16
-    const next = { left: `${r.left - pad}px`, top: `${r.top - pad}px`, width: `${r.width + pad * 2}px`, height: `${r.height + pad * 2}px` }
+    const next = { left: `${r.left - pad}px`, top: `${r.top - r.height * 0.75}px`, width: `${r.width + pad * 2}px`, height: `${r.height * 1.75 + pad}px` }
     const s = bashSpot.value
     if (!s || s.left !== next.left || s.top !== next.top || s.width !== next.width || s.height !== next.height) bashSpot.value = next
   }
@@ -905,19 +906,18 @@ onUnmounted(() => window.clearTimeout(shakeTimer))
   color: var(--bc-ink)
   pointer-events: none
 
-// The potion stop's arrow: yellow, pointing down at the flask, bouncing for attention.
+// "Press this": the lessons' own tapping hand (owner: a hand, no yellow chevron). The buttons stand at the bottom of the screen, so it
+// reaches down from above, its fingertip on the button.
 .slot__stop
   position: absolute
+  z-index: 3
   left: 50%
-  bottom: 104%
-  width: 64%
-  height: 64%
-  margin-left: -32%
-  color: var(--bc-gold)
-  transform: rotate(180deg)
-  filter: drop-shadow(0 -2px 0 var(--bc-ink)) drop-shadow(1px 0 0 var(--bc-ink)) drop-shadow(-1px 0 0 var(--bc-ink)) drop-shadow(0 2px 0 var(--bc-ink))
+  bottom: 52%
+  width: 112%
+  height: 104%
+  margin-left: -56%
+  transform: rotate(180deg) scaleX(-1)
   pointer-events: none
-  animation: slot-stop 0.7s var(--bc-ease-bounce, ease-in-out) infinite alternate
   :deep(svg)
     width: 100%
     height: 100%
@@ -955,11 +955,6 @@ onUnmounted(() => window.clearTimeout(shakeTimer))
 @keyframes potion-spot-in
   from
     opacity: 0
-@keyframes slot-stop
-  from
-    transform: rotate(180deg) translateY(0) scale(1)
-  to
-    transform: rotate(180deg) translateY(30%) scale(1.12)
 @keyframes slot-shine
   0%, 62%
     transform: translateX(-110%)

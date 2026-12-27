@@ -42,6 +42,8 @@
             span.chase__mule-label {{ t('chase.mule') }}
             span.chase__mule-bar(aria-hidden="true")
               i(:style="{ transform: 'scaleX(' + v.mule + ')' }")
+              //- The half, marked.
+              span.chase__mule-half
       //- The hint: the objective chip's own paper pill (owner: the dark card was far too big for its few words), beside the hero, to his
       //- right (to his left where the screen has no room), so it covers neither him nor the bandits riding in.
       Transition(name="chase-fade")
@@ -321,6 +323,7 @@ const headOf = (leader: boolean): string => (leader ? chiefHead || banditHead : 
 .chase__mule-label
   font-size: 0.86em
 .chase__mule-bar
+  position: relative
   display: block
   width: 5.2em
   height: 0.7em
@@ -332,10 +335,23 @@ const headOf = (leader: boolean): string => (leader ? chiefHead || banditHead : 
     display: block
     height: 100%
     transform-origin: left center
-    background: linear-gradient(180deg, var(--bc-green-hi) 0, var(--bc-green-hi) 46%, var(--bc-green-lo) 46%, var(--bc-green-lo) 100%)
+    background: linear-gradient(180deg, var(--bc-red-hi) 0, var(--bc-red-hi) 46%, var(--bc-red) 46%, var(--bc-red) 100%)
     transition: transform 0.25s
+.chase__mule-half
+  position: absolute
+  left: 50%
+  top: 0
+  bottom: 0
+  width: 2px
+  margin-left: -1px
+  background: var(--bc-ink)
+  box-shadow: 1px 0 0 rgba(255, 255, 255, 0.45)
+// Nearly down: the bar itself beats.
 .chase__mule.is-low .chase__mule-bar i
-  background: linear-gradient(180deg, var(--bc-orange-hi) 0, var(--bc-orange-hi) 46%, var(--bc-orange) 46%, var(--bc-orange) 100%)
+  animation: chase-mule-low 0.6s ease-in-out infinite alternate
+@keyframes chase-mule-low
+  to
+    filter: brightness(1.5)
 .chase__mule.is-down
   .chase__mule-label
     text-decoration: line-through

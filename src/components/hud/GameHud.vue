@@ -1,6 +1,8 @@
 <template lang="pug">
   div.hud(:class="[`hud--${hud.device}`, `hud--${flow.screen}`, { 'hud--talk': flow.talk, 'hud--film': celebrateHud.active || chaseFilm || hud.film, 'hud--aboard': chaseAboard, 'hud--chase': chaseHud.active, 'hud--train': underTrain }]")
     FloatLayer
+    //- A level gained: the shield over his head, and what flies from it into his bars.
+    LevelUpMoment(v-if="flow.screen === 'zone'")
     //- The townspeople's markers, and the "Talk" prompt on the one in reach.
     NpcPins(v-if="flow.screen === 'town' || flow.screen === 'zone'")
     //- What two chatting townsfolk say as the hero passes them.
@@ -85,6 +87,7 @@ import HudMenu from './HudMenu.vue'
 import SkillBar from './SkillBar.vue'
 import TouchStick from './TouchStick.vue'
 import FloatLayer from './FloatLayer.vue'
+import LevelUpMoment from './LevelUpMoment.vue'
 import CoachLayer from './CoachLayer.vue'
 import { isAnyModalOpen } from '@/use/useModalState'
 // Town-only, and it reads the town's life: a chunk of its own (roadmap #142).

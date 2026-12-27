@@ -573,12 +573,18 @@ Build order and the decisions taken are in `game-implementation-plan.md`
   planted feet. Hit, knocked down, killed or getting up, a body goes joint by joint and lies on the ground, not in it. The dodge roll is a tucked
   somersault, a spawn stands up out of a crouch, townspeople work out of the knees and the back. Kept by `tests/ui/naturalMotion.test.ts`; film
   strips of any figure: `scripts/anim-strip.mjs`.
-- [ ] #307 overhaul the whole ui, 
+- [x] #307 overhaul the whole ui, 
   use the texture of this image for dialogs and as background for UI badges and modals.
+  Done: 2026-12-27, as Guild Enamel (#309). Buttons, windows, tabs, badges, bars, slots, cards, the HUD, every book page, trader, fair game, both maps and
+  the loading screen, painted anew and cut into parts; the hero's corner after the owner's own picture. Behind `VITE_APP_GUILD_ENAMEL_UI` (on): off, a build
+  carries none of it. The owner's second list of 31 points is worked in, and every portrait is painted after its sculpt. Before and after, three devices: `reports/ui-guild-307.html` (`scripts/ui-shots.mjs`, `tools/guild-ui/report.mjs`).
 - [x] #308 before overhauling the full UI, use art-desk to paint me example UIs that would fit the new art-style of the 3d models better than the old rounding old-fashioned UI. this includes all F-Components and badges and all buttons and colors and ornaments and UI frames, hp frames and loading bars and frames and all related to UI component design that should be reusable.
   Open a browser brave report that shows me 4 alternative versions covering this, the new UI concepts should be spreading warmth and fitting the gameplay and be modern enough to carry players expectation at an action rpg.
   Done: 2026-12-26. Four directions, each with buttons, bars and frames, a fight and the hero window: `reports/ui-concepts-308.html` (painted by `tools/art-desk/ui-308.mjs`). Recommended: A, Wayfarer's Leather, with the ember glow of B on what is active. The choice is open in `outstanding-decisions.md`; nothing in the game has changed.
-- [ ] #309
+- [x] #309 1. Which direction: A, B, C, D or a mix?
+  2. Should the hero, enemy and boss bars share one frame? I'd say yes.
+  3. Should the font change too? I'd test it in the longest languages first.****
+  Done: 2026-12-27. C, Guild Enamel; one frame for all three bars; the font stays until the owner says otherwise.
 - [x] #310 similarly to how we overhauled the npcs and monsters and indicators, I
   want to bring the town and its surrounding props on a similar graphical
   quality level, meaning it must sculpt high poly versions(max 20k poly

@@ -19,7 +19,7 @@
           :key="i"
           :data-head="i"
           :class="{ 'is-rung': rung === i }"
-          :style="{ bottom: `${headBottom(d)}%`, transform: `translateX(${sway[i]! * 40}%) scale(${1.15 - d * 0.5})` }"
+          :style="{ bottom: `${headBottom(d)}%`, transform: `translateX(${(sway[i] ?? 0) * 40}%) scale(${1.15 - d * 0.5})` }"
         )
         span.ring__ring(v-if="phase === 'fly' || landed" :style="{ bottom: `${ringBottom}%` }" :class="{ 'is-in': rung >= 0 }")
         //- The power bar fills while held.

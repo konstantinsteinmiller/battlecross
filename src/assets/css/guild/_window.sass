@@ -1,0 +1,52 @@
+// The window (`FModal`): a timber frame between gold lines, riveted gold corners, a navy page, a pointed enamel title plate.
+@use 'part' as *
+
+:root.guild.guild
+  .f-modal
+    --fmodal-rim: calc(80 * var(--gu))
+    --fmodal-r: 0px
+  .f-modal__frame-shadow, .f-modal__stitch, .f-modal__rivet, .f-modal__ribbon-tail, .f-modal__ribbon-shadow
+    display: none
+  @media (max-height: 520px)
+    .f-modal
+      --fmodal-rim: calc(80 * var(--gu))
+      align-items: center
+  .f-modal__frame
+    +part('window', 137)
+    border-width: 0
+    border-style: solid
+    padding: calc(var(--fmodal-rim) + 0.15rem)
+    filter: drop-shadow(0 0.5rem 1rem rgba(0, 0, 0, 0.5))
+  // A window's words stand in its middle, however narrow their measure.
+  .f-modal__page p
+    margin-inline: auto
+  .f-modal__page :is(.call, .mentor, .gift__items, .start)
+    justify-content: center
+    margin-inline: auto
+  .f-modal__page :is(.call, .mentor) p
+    margin-inline: 0
+    text-align: start
+  .f-modal__page
+    border: 0
+    border-radius: 0
+    background: none
+    +on-dark
+    &::before, &::after
+      display: none
+  .f-modal__ribbon-body
+    +part('title-red', 60, 190, 60, 190, calc(var(--title-h) / 240))
+    --title-h: clamp(2.7rem, 9vmin, 3.9rem)
+    min-height: var(--title-h)
+    padding: 0.35rem calc(var(--title-h) * 0.95)
+    overflow: visible
+  .f-modal:is(.ribbon-blue, .ribbon-green) .f-modal__ribbon-body
+    +swap('title-blue')
+  .f-modal__ribbon-text
+    color: var(--bc-text)
+    text-shadow: var(--bc-text-outline)
+  .f-modal__footer
+    flex-wrap: wrap
+    padding-top: 0.6rem
+  // The gifts keep clear of the button under them.
+  .f-modal__page .gift
+    margin-bottom: 0.9rem

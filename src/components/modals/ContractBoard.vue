@@ -14,7 +14,7 @@
               | {{ fmt(taskPay(k).gold) }} · {{ t('board.xp', { n: fmt(taskPay(k).xp) }) }}
             span.job__act
               span.job__done(v-if="k.done") {{ t('contract.handed') }}
-              FButton(v-else-if="k.kind === 'escort' && !taskReady(k)" :label="t('board.setOut')" type="primary" size="sm" icon="forward" @click="setOut")
+              FButton(v-else-if="k.kind === 'escort' && !taskReady(k)" :label="t('board.setOut')" type="primary" size="sm" icon="forward" place="outskirts" @click="setOut")
               FButton(v-else :label="t('contract.handIn')" type="success" size="sm" :is-disabled="!taskReady(k)" @click="handInT(i)")
       //- The factions' contracts (#15), from the second zone cleared on.
       template(v-if="contractsOpen")

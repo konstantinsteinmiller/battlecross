@@ -2340,9 +2340,10 @@ export class ZoneMode implements GameMode {
         case 'xp':
           break
         case 'levelUp':
-          this.vfx.levelUp(hero.x, hero.z)
-          pushHud({ t: 'toast', key: 'toast.levelUp', params: { level: e.level } })
-          pushHud({ t: 'flash', color: '#ffe9a8', strength: 0.5 })
+          this.vfx.levelUp(hero.x, hero.z, this.views.get(hero.id)?.v.rig.root.position)
+          // What the bars still show (the mirror is written later this frame): they fill up from there (`LevelUpMoment.vue`).
+          hud.rise = { id: (hud.rise?.id ?? 0) + 1, level: e.level, hp01: hud.hp / Math.max(1, hud.maxHp), mana01: hud.mana / Math.max(1, hud.maxMana) }
+          pushHud({ t: 'flash', color: '#ffe9a8', strength: 0.35 })
           // The picture leans in a moment: the hero's moment.
           this.cam.punchZoom(0.9, 0.18, 0.5)
           this.cam.addTrauma(0.18)

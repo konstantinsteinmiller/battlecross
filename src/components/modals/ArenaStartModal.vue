@@ -7,7 +7,7 @@
       div.start__ways
         FButton(:label="t('arenaStart.from', { n: flow.arenaOffer.rec })" type="success" size="md" icon="trophy" attention data-arena-start-rec @click="chooseArenaStart(flow.arenaOffer.rec)")
         FButton(:label="t('arenaStart.fromOne')" type="secondary" size="md" data-arena-start-one @click="chooseArenaStart(1)")
-        FButton(:label="t('cancel')" type="secondary" size="md" data-arena-start-cancel @click="back")
+        FButton(:label="t('cancel')" type="danger" size="md" data-arena-start-cancel @click="back")
 </template>
 
 <script setup lang="ts">
@@ -47,4 +47,9 @@ const back = (): void => { flow.modal = ''; openMap() }
   align-items: stretch
   gap: clamp(0.3rem, 1.6vmin, 0.6rem)
   width: min(100%, 22rem)
+// A phone on its side: longer lines, so both texts stand whole over the three answers.
+@media (min-aspect-ratio: 1/1) and (max-height: 30rem)
+  .start
+    max-width: 40rem
+    gap: 0.3rem
 </style>

@@ -3,9 +3,9 @@
     div.float-layer__flash(ref="flash")
     //- The painted frame at the edge: what he is under, a life running out, a blow.
     Transition(name="edge")
-      div.float-layer__edge(v-if="edge" :key="edge" :style="{ borderImageSource: FRAMES[edge] }" :data-edge="edge")
-    div.float-layer__edge.float-layer__low(:class="{ on: low }" :style="{ borderImageSource: FRAMES.danger }")
-    div.float-layer__edge.float-layer__hurt(ref="hurt" :style="{ borderImageSource: FRAMES.danger }")
+      div.float-layer__edge(v-if="edge" :key="edge" :class="{ 'is-painted': ART[edge] }" :style="frame(edge)" :data-edge="edge")
+    div.float-layer__edge.float-layer__low(:class="{ on: low, 'is-painted': ART.danger }" :style="frame('danger')")
+    div.float-layer__edge.float-layer__hurt(ref="hurt" :class="{ 'is-painted': ART.danger }" :style="frame('danger')")
     //- Where the blows come from: arcs round the hero.
     div.float-layer__hits(ref="hits")
     div.float-layer__texts(ref="host")
@@ -51,6 +51,7 @@
  * violet for a status, red for what the hero takes, yellow for gold.
  */
 import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { GUILD_UI } from '@/use/guildUi'
 import { Translation as I18nT, useI18n } from 'vue-i18n'
 import { addHudTicker, hud, hudEvents, type TextKind } from '@/game/state/hud'
 import { currentZone } from '@/game/boot'
@@ -64,6 +65,7 @@ import { FIRST_BLADE, ITEM_BY_ID, TIER_COLOR } from '@/game/data/items'
 import { isUpgrade } from '@/game/data/upgrade'
 import { profile } from '@/game/state/profile'
 import { fmt } from '@/utils/format'
+import { UI_ART } from '@/game/assets/overrides'
 import { createHitMarks, edgeFrame, edgeOf, type EdgeKind, type HitMarks } from './hudMarks'
 import { CAM_PITCH } from '@/game/engine/camera'
 import { readyCries, speakCry } from '@/game/audio/speech'
@@ -89,6 +91,9 @@ const hurt = ref<HTMLElement | null>(null)
 const hits = ref<HTMLElement | null>(null)
 /** Painted once, then only shown and hidden. */
 const FRAMES: Record<EdgeKind, string> = { danger: edgeFrame('danger'), frost: edgeFrame('frost'), venom: edgeFrame('venom'), fire: edgeFrame('fire') }
+/** The guild look's painted ones (`edge-*`), over the whole screen; '' : the drawn frame. */
+const ART: Record<EdgeKind, string> = { danger: UI_ART.get('edge-danger') ?? '', frost: UI_ART.get('edge-frost') ?? '', venom: UI_ART.get('edge-venom') ?? '', fire: UI_ART.get('edge-fire') ?? '' }
+const frame = (k: EdgeKind): Record<string, string> => (ART[k] ? { backgroundImage: `url("${ART[k]}")` } : { borderImageSource: FRAMES[k] })
 const edge = computed(() => hud.phase === 'play' && hud.hp > 0 ? edgeOf(hud.statuses.map(s => s.id)) : '')
 const low = computed(() => hud.phase === 'play' && hud.hp > 0 && hud.hp < hud.maxHp * 0.3)
 
@@ -140,7 +145,7 @@ const flies = ref<Fly[]>([])
 /** Where finds fly to: the bag button where there is one (a town, the map),
  *  else the hero's own medallion — in a fight the hero carries them. */
 const BAG = '[data-coach="menu-inventory"]'
-const HERO = '.hero-frame__face'
+const HERO = GUILD_UI ? '.hero-frame__portrait' : '.hero-frame__face'
 /** The coins badge on the hero's frame: where coins found in the world fly to. */
 const COINS = '[data-hud-coins]'
 const launch = (el: unknown, f: Fly): void => {
@@ -411,6 +416,9 @@ onUnmounted(() => {
   border-image-slice: 40
   border-image-repeat: round
   opacity: 0.92
+.float-layer__edge.is-painted
+  border: 0
+  background: center / 100% 100% no-repeat
 .float-layer__hurt, .float-layer__low
   opacity: 0
 .edge-enter-active, .edge-leave-active
@@ -442,6 +450,16 @@ onUnmounted(() => {
     paint-order: stroke
 .float-layer__low.on
   animation: low-pulse 1s ease-in-out infinite alternate
+  // The smoke breathes: it presses in and gives way again.
+  &.is-painted
+    animation: low-breathe 0.95s ease-in-out infinite alternate
+@keyframes low-breathe
+  from
+    opacity: 0.8
+    transform: scale(1.07)
+  to
+    opacity: 1
+    transform: none
 // A chest's reward: the objective badge's own parchment (ink on paper, an ink outline, the drop), the thing gained in a disc at its end.
 .reward
   position: absolute
@@ -605,7 +623,7 @@ onUnmounted(() => {
   to
     opacity: 0.95
 @media (prefers-reduced-motion: reduce)
-  .float-layer__low.on
+  .float-layer__low.on, .float-layer__low.on.is-painted
     animation: none
     opacity: 0.8
   .toast__up

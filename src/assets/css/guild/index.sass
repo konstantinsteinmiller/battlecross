@@ -1,0 +1,17 @@
+// ─── The Guild Enamel interface (roadmap #307) ───────────────────────────────
+// Loaded only with VITE_APP_GUILD_ENAMEL_UI (`use/guildUi.ts`). Everything sits under `:root.guild`; the components stay as they are.
+@use './tokens'
+@use './controls'
+@use './bars'
+@use './hero'
+@use './window'
+@use './hud'
+@use './talk'
+@use './cards'
+@use './screens'
+@use './dialogs'
+@use './map'
+
+// The Battlecross letters show in words, not in capitals (a row of its capitals reads as any plain font): no label is set in them.
+:root.guild.guild body *
+  text-transform: none !important

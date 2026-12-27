@@ -1,0 +1,295 @@
+// The hero's book and the town's counters: navy panels and ivory cards on the painted room.
+@use 'part' as *
+
+=pane
+  +panel
+  +on-dark
+
+:root.guild.guild
+  .screen__close-shadow, .book__tab-shadow
+    display: none
+  .screen__close-body
+    +square('sq-red')
+  .screen__close:active .screen__close-body
+    filter: brightness(0.82)
+  .book__tab-body
+    +plate('navy', 2.75rem)
+    +cream
+    padding-inline: 1.5rem
+  .book__tab.is-active .book__tab-body
+    +swap('btn-gold')
+    +on-gold
+  .book__tab.is-active .book__tab-label
+    +on-gold
+
+  // ── The character ──────────────────────────────────────────────────────────
+  .sheet__points
+    +plate('gold', 2.3em)
+    +on-gold
+    padding: 0.5em 1.5em
+  .attrs, .codex, .teach__path
+    +card
+    +on-ivory
+    padding: max(0.7rem, calc(var(--gu) * 42))
+  .attr
+    border-radius: 0
+    border-color: transparent
+    +cut(0.4rem)
+    &.is-peek
+      border-color: transparent
+      background: color-mix(in srgb, var(--c) 26%, var(--bc-paper))
+  // The belt's flasks: the heart and the crystal in their own colour on ivory (red on red did not read).
+  .flask__fill
+    background: radial-gradient(circle at 50% 38%, #fffaf0, #f0dcb6 72%, #d9bd8c)
+  .flask__mark
+    inset: 13%
+    width: 74%
+    height: 74%
+  .flask__fill--hp svg.flask__mark
+    fill: #d62f2a
+  .flask__fill--mp svg.flask__mark
+    fill: #2c86e8
+  .attr__badge
+    +tinted(var(--c), 0.9em)
+  .attr__plus
+    +square('sq-green')
+    +cream
+    &:active:not(:disabled)
+      box-shadow: none
+      filter: brightness(0.82)
+    &:disabled
+      +swap('sq-off')
+  .sheet__stats, .equip__stats, .bag, .skills__note, .brew, .heal__belt, .heal__mana, .heal__respec, .heal__banner, .ore-row, .piece, .anvil__card, .trade__shelf, .trade__left, .trade__bag, .trade__right, .trade__changes, .trade__deal, .trade__back
+    +pane
+  .sheet__stats, .equip__stats
+    padding: max(0.6rem, calc(var(--gu) * 40))
+  .hero-doll__level
+    +plate('blue', 2em)
+    +cream
+    padding: 0.4em 1.3em
+
+  .sheet__rep-cap
+    color: var(--bc-paper-ink)
+    text-shadow: none
+  .skills__board, .journal__section
+    +pane
+    padding: max(0.8rem, calc(var(--gu) * 46))
+  .journal__empty
+    color: var(--bc-text-soft)
+  .errand__title, .errand__count
+    color: var(--bc-paper-ink)
+    text-shadow: none
+
+  // ── The bag ────────────────────────────────────────────────────────────────
+  .bag.is-target
+    box-shadow: 0 0 0 3px var(--bc-green-hi)
+  .bag__tools, .trade__cap
+    border-bottom: 1px solid rgba(211, 160, 74, 0.45)
+    background: none
+    margin-inline: calc(var(--gu) * 34)
+    padding-top: calc(var(--gu) * 30 + 0.25rem)
+  .trade__scroll
+    margin: 0 calc(var(--gu) * 24) calc(var(--gu) * 24)
+  .bag__filter, .bag__sort
+    +tag('navy', 0.5em)
+    +cream
+  .bag__filter.is-active
+    +swap('sq-gold')
+    +on-gold
+  .doll__plus
+    +tag('gold', 0.36em)
+    +on-gold
+  .herb-cell__icon
+    +square('slot')
+  .herb-cell__n, .slot__n
+    +tag('navy', 0.38em)
+    +cream
+  .equip__hint, .skills__hint, .trade__hint
+    +row
+    +on-ivory
+
+  // ── The skills ─────────────────────────────────────────────────────────────
+  .codex__up, .lesson__lock
+    border: 0
+    +medal('navy')
+    box-shadow: none
+    color: var(--bc-text)
+  .emblem__pip
+    border-radius: 0
+    transform: rotate(45deg) scale(0.85)
+  .node, .emblem
+    border-radius: 0
+  .node__icon, .lesson__icon
+    border-radius: 0
+  .node__mark, .node__used
+    +medal('blue')
+    color: var(--bc-text)
+  .node__used
+    +medal('green')
+  .is-locked .node__mark
+    +medal('off')
+  .preset__name
+    +tip
+    +cream
+  .preset__btn
+    +tag('green', 0.55em)
+    +cream
+  .preset__btn--use
+    +swap('sq-blue')
+
+  // ── The journal ────────────────────────────────────────────────────────────
+  .errand
+    +card
+    +on-ivory
+    padding: max(0.7rem, calc(var(--gu) * 40))
+    &.is-ready
+      box-shadow: none
+      filter: drop-shadow(0 0 0.3rem var(--bc-green-hi))
+  .errand__mark
+    +medal('navy')
+    color: var(--bc-text)
+  .is-done .errand__mark
+    +medal('green')
+  .is-now .errand__mark
+    +medal('gold')
+
+  // ── Counters ───────────────────────────────────────────────────────────────
+  .party__purse
+    +plate('navy', 2em)
+    +cream
+    color: var(--bc-text-gold)
+    padding: 0.4em 1.2em
+  .party__line
+    +row
+    +on-ivory
+    padding: 0.5em 0.8em
+  // The name and the trader's hint stand on plates: the painted rooms are too lively behind bare words.
+  .party__name
+    +tip
+    padding: 0.3em 0.75em
+    margin-block: 0
+    &:empty
+      display: none
+  .smith__lead, .smith__locked, .alch__lead, .sell__lead
+    +tip
+    +cream
+    width: fit-content
+    max-width: 100%
+    margin-inline: auto
+    padding: 0.4em 1em
+  .trade__owned
+    +tag('green', 0.42em)
+    +cream
+    padding: 0.2em 0.65em
+  .trade__sale
+    +tag('red', 0.6em)
+    +cream
+  .trade__rare
+    +rim(0.7em)
+    background: none
+  .trade__quick
+    +tag('navy', 0.5em)
+    +cream
+    &.is-on
+      +swap('sq-gold')
+      +on-gold
+      box-shadow: none
+  .trade__quick-knob
+    +medal('off')
+  .trade__quick.is-on .trade__quick-knob
+    +medal('green')
+  .trade__side.is-target
+    box-shadow: 0 0 0 3px var(--bc-gold-hi)
+  .trade__side.is-over
+    box-shadow: 0 0 0 4px var(--bc-green-hi)
+  .trade__changes, .trade__deal
+    padding: 0.55rem 0.9rem
+  // Each ore and each attribute in its own colour; the chosen one lit.
+  .smith__metal
+    +tinted(var(--ore), 0.6rem)
+  .smith__line
+    +tinted(var(--attr), 0.6rem)
+  .smith__metal, .smith__line
+    text-shadow: var(--bc-text-outline)
+    filter: brightness(0.86) saturate(0.9)
+    &.is-on
+      box-shadow: none
+      filter: brightness(1.1) drop-shadow(0 0 0.24rem var(--bc-gold-hi)) drop-shadow(0 0 0.1rem #fff3c9)
+    &.is-locked
+      opacity: 0.6
+  .brew.is-pick
+    box-shadow: none
+    filter: drop-shadow(0 0 0.3rem var(--liq))
+  .ore-row__btn, .ore-row__quick
+    +square('sq-blue')
+    +cream
+    &:disabled
+      +swap('sq-off')
+      box-shadow: none
+  .anvil__bar
+    +bar(2.4rem)
+  .teach__tab
+    +tinted(var(--c), 0.5em)
+    opacity: 0.8
+    &.is-active
+      opacity: 1
+      filter: brightness(1.2)
+  .teach__path .trade__cap
+    margin: 0 0 0.4rem
+    +tinted(var(--tint))
+    padding: 0.4em 0.9em
+  .trainer__friend
+    +tag('green', 0.42em)
+    +cream
+  .lesson
+    +row
+    +on-ivory
+    &.is-sel
+      outline: 0
+      box-shadow: none
+      filter: drop-shadow(0 0 0.28rem var(--bc-gold-hi)) brightness(1.04)
+    &.is-open:not(.is-sel)
+      box-shadow: none
+    &.is-locked
+      filter: saturate(0.4) brightness(0.86)
+  .teach__attr
+    +tag('navy', 0.5em)
+    +cream
+    &.is-need
+      +tinted(var(--c), 0.5em)
+    &.is-short
+      +tag('red', 0.5em)
+  .hero-choice__plate
+    +plate('gold', 3em)
+    +on-gold
+    padding: 0.75em 2.2em
+  // The focus follows the plate's own six sides.
+  .hero-choice:focus-visible .hero-choice__plate
+    outline: none
+    filter: drop-shadow(0 0 0.06em #fff3c9) drop-shadow(0 0 0.06em #fff3c9)
+
+  // ── The chapters' cards ────────────────────────────────────────────────────
+  // Cream words in ink on the title's red banner; a sentence stands on the painting's dark foot.
+  .chapter-title
+    filter: none
+    letter-spacing: 0.03em
+  .chapter-title__rim
+    display: none
+  .chapter-title__gold
+    color: #fff6e0
+    background: none
+    -webkit-text-fill-color: currentColor
+    text-shadow: var(--bc-text-outline), 0 0.1em 0.5em rgba(0, 0, 0, 0.7)
+  .chapter-title:not(.chapter-title--line)
+    font-size: clamp(2.2rem, 10vmin, 4.6rem)
+    +part('title-red', 60, 190, 60, 190, calc(1.9em / 240))
+    padding: 0.38em 1.7em 0.42em
+  .intro__prelude-line
+    font-style: normal
+    color: #fff6e0
+    text-shadow: var(--bc-text-outline), 0 0.1em 0.6em rgba(0, 0, 0, 0.9)
+  .intro__prelude:not(.is-low) .intro__prelude-line
+    transform: translateY(calc(50vh - 50% - clamp(3.6rem, 13vh, 7.5rem)))
+  .intro__later
+    color: #fff6e0
+    text-shadow: var(--bc-text-outline)

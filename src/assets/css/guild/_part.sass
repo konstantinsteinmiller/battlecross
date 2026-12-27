@@ -1,0 +1,156 @@
+// ─── The painted parts of the Guild Enamel interface (roadmap #307) ──────────
+//
+// Cut by `tools/guild-ui/cut.py` from the sheets of `tools/art-desk/ui-307.mjs`. Emits no CSS of its own.
+@use 'sass:string'
+@use 'sass:map'
+
+// The enamel's own colour of every plate, for the joints of its slices (see `under`).
+$enamel: ('btn-blue': #386aa6, 'btn-gold': #e7aa29, 'btn-green': #25775a, 'btn-navy': #2b4263, 'btn-orange': #9e5a1d, 'btn-purple': #784cb3, 'btn-red': #b23836, 'sq-blue': #3264a0, 'sq-gold': #dfa73d, 'sq-green': #237855, 'sq-navy': #273e5e, 'sq-off': #6f6960, 'sq-orange': #9f581a, 'sq-purple': #7346ae, 'sq-red': #b03630, 'title-blue': #30629c, 'title-red': #a12e2b)
+
+@function art($name)
+  @return url('@/assets/guild/#{$name}.webp')
+
+/// A painted part as the element's border: its corners keep their shape, the plain edges stretch. The slices are pixels of the file;
+/// `$u` is the length one of them is drawn at (`--gu`: a third of a CSS pixel on a phone, more on a big screen). It takes no room of
+/// its own, so a layout stays the one it was.
+@mixin part($name, $t, $r: $t, $b: $t, $l: $r, $u: var(--gu), $fill: true)
+  border-style: solid
+  border-color: transparent
+  border-radius: 0
+  background: none
+  box-shadow: none
+  @if $fill
+    border-image-slice: $t $r $b $l fill
+  @else
+    border-image-slice: $t $r $b $l
+  border-image-source: art($name)
+  border-image-width: calc(#{$t} * #{$u}) calc(#{$r} * #{$u}) calc(#{$b} * #{$u}) calc(#{$l} * #{$u})
+  // Whole pixels: on a screen of one dot to the pixel, slices that end between two let a hairline show where they meet.
+  @supports (width: round(1.5px, 1px))
+    border-image-width: string.unquote('round(#{$t} * #{$u}, 1px) round(#{$r} * #{$u}, 1px) round(#{$b} * #{$u}, 1px) round(#{$l} * #{$u}, 1px)')
+  border-image-outset: 0
+  border-image-repeat: stretch
+  // A plate that stands between two pixels lets the backdrop through where its slices meet: its own enamel lies under them.
+  @if $fill and map.has-key($enamel, $name)
+    --enamel: #{map.get($enamel, $name)}
+    background: linear-gradient(var(--enamel), var(--enamel)) center / calc(100% - #{($l + $r) * 0.7} * #{$u}) calc(100% - #{($t + $b) * 0.7} * #{$u}) no-repeat border-box
+
+/// Another picture in the same frame (a tone, a state).
+@mixin swap($name)
+  border-image-source: art($name)
+  @if map.has-key($enamel, $name)
+    --enamel: #{map.get($enamel, $name)}
+
+/// A square part on a square element: its corners in shares of the element, right at every size.
+@mixin square($name, $slice: 56, $of: 240, $fill: true)
+  +part($name, $slice, $fill: $fill)
+  border-image-width: calc(100% * #{$slice} / #{$of})
+  @if $fill and map.has-key($enamel, $name)
+    background-size: calc(100% - 140% * #{$slice} / #{$of}) calc(100% - 140% * #{$slice} / #{$of})
+
+/// A whole picture, never stretched out of shape.
+@mixin picture($name)
+  background: art($name) center / 100% 100% no-repeat
+  border: 0
+  border-radius: 0
+  box-shadow: none
+
+/// The plate's own colour under its slices: while it slides or grows it stands between two pixels, and the backdrop would show at the seams.
+@mixin under($c, $t, $u: var(--gu))
+  background: linear-gradient($c, $c) center / calc(100% - #{$t * 1.4} * #{$u}) calc(100% - #{$t * 1.4} * #{$u}) no-repeat border-box
+
+// The panels, by what they are for.
+/// The ivory card: dark ink on it.
+@mixin card
+  +part('card', 44)
+  +under(#f4e8cf, 44)
+/// A plain ivory row in a thin bronze edge.
+@mixin row
+  +part('row', 30, $u: calc(var(--gu) * 0.85))
+  +under(#f5e8cf, 30, calc(var(--gu) * 0.85))
+/// The royal navy panel with its gold corners: cream on it.
+@mixin panel
+  +part('panel', 50)
+  +under(#1f344f, 50)
+/// The dark plate with a thin gold rim: tooltips, chips, small signs.
+@mixin tip
+  +part('tip', 28, $u: calc(var(--gu) * 0.85))
+  +under(#1d2938, 28, calc(var(--gu) * 0.85))
+
+/// What is written on a dark surface.
+@mixin on-dark
+  --bc-on: var(--bc-text)
+  --bc-on-soft: var(--bc-text-soft)
+  --bc-on-mute: var(--bc-text-mute)
+  --bc-on-accent: var(--bc-text-gold)
+  --bc-on-good: var(--bc-text-good)
+  --bc-on-bad: var(--bc-text-bad)
+  --bc-cell: rgba(10, 18, 30, 0.5)
+  --bc-cell-alt: rgba(10, 18, 30, 0.28)
+  --bc-rule: rgba(211, 160, 74, 0.35)
+  color: var(--bc-text)
+
+/// What is written on ivory.
+@mixin on-ivory
+  --bc-on: var(--bc-paper-ink)
+  --bc-on-soft: var(--bc-paper-ink-soft)
+  --bc-on-mute: var(--bc-paper-ink-soft)
+  --bc-on-accent: var(--bc-gold-deep)
+  --bc-on-good: var(--bc-green-deep)
+  --bc-on-bad: var(--bc-red-deep)
+  --bc-cell: rgba(var(--bc-paper-ink-rgb), 0.11)
+  --bc-cell-alt: rgba(var(--bc-paper-ink-rgb), 0.05)
+  --bc-rule: rgba(var(--bc-paper-ink-rgb), 0.24)
+  color: var(--bc-paper-ink)
+
+/// A corner cut off in a straight line, for the small things that have no painted part.
+@mixin cut($c: 0.3em)
+  border-radius: 0
+  clip-path: polygon(#{$c} 0, calc(100% - #{$c}) 0, 100% #{$c}, 100% calc(100% - #{$c}), calc(100% - #{$c}) 100%, #{$c} 100%, 0 calc(100% - #{$c}), 0 #{$c})
+
+// ── Small painted things, measured in the lettering ─────────────────────────
+/// A pointed enamel plate (a chip, a banner, a small button). `$h`: about how tall it is.
+@mixin plate($tone: 'navy', $h: 2.1em)
+  +part('btn-#{$tone}', 42, 80, 42, 80, calc(#{$h} / 205))
+/// A square-ended enamel tag in a gold rim; `$c`: the length of its cut corners.
+@mixin tag($tone: 'navy', $c: 0.55em)
+  +part('sq-#{$tone}', 56, $u: calc(#{$c} / 56))
+/// The gold rim alone, over any colour: what is behind shows inside it.
+@mixin rim($c: 0.55em)
+  +part('slot-hollow', 56, $u: calc(#{$c} / 56), $fill: false)
+/// A tag in a colour of its own (an item's rarity, a path's): deepened until cream reads on it.
+@mixin tinted($c, $rim: 0.55em)
+  +rim($rim)
+  background: linear-gradient(180deg, color-mix(in srgb, #{$c} 84%, #1c1410) 0, color-mix(in srgb, #{$c} 84%, #1c1410) 50%, color-mix(in srgb, #{$c} 68%, #1c1410) 50%) center / calc(100% - #{$rim} * 0.5) calc(100% - #{$rim} * 0.5) no-repeat border-box
+  +on-gold
+/// A round thing: the painted octagon.
+@mixin medal($tone: 'navy')
+  @if $tone == 'navy'
+    +picture('medal')
+  @else
+    +picture('medal-#{$tone}')
+@mixin cream
+  color: var(--bc-text)
+  text-shadow: var(--bc-text-outline-thin)
+/// On gold: the same cream, in the full ink outline (the owner: "the white font with black outline looked better").
+@mixin on-gold
+  color: #fffaf0
+  text-shadow: var(--bc-text-outline)
+/// Enamel in a colour that MEANS something (a rarity, a school, a kind of person): a ground in it and, just inside the gold, a rim of the
+/// pure colour. The element's own box is the rim; its padding is how thick it is.
+@mixin enamel($c, $w: 7%)
+  padding: $w
+  box-sizing: border-box
+  background: radial-gradient(circle at 50% 26%, color-mix(in srgb, #{$c} 66%, #1a2740) 0%, color-mix(in srgb, #{$c} 34%, #101a2c) 80%) content-box, linear-gradient(180deg, color-mix(in srgb, #{$c} 84%, #fff), #{$c} 60%) padding-box
+/// One of a row of small counters: a cut stone, empty or lit.
+@mixin stone
+  border: 1px solid var(--bc-brass)
+  border-radius: 0
+  background: var(--bc-slate-deep)
+  box-shadow: 0 0 0 1px var(--bc-ink)
+  transform: rotate(45deg) scale(0.82)
+@mixin stone-lit($tone: 'green')
+  background: linear-gradient(135deg, var(--bc-#{$tone}-hi) 50%, var(--bc-#{$tone}-lo) 50%)
+/// The painted bar as a frame; its well is what lies inside `$h * 0.18`. The fill goes in with an inset.
+@mixin bar($h)
+  +part('bar', 24, 146, 24, 146, calc(#{$h} / 139))

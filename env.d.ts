@@ -17,6 +17,9 @@ declare module 'virtual:asset-overrides' {
     logo: string[]
     landmarks: string[]
     bossSfx: string[]
+    guildIcons: string[]
+    guildPortraits: string[]
+    guildUi: string[]
     voice: string[]
   }
   export default overrides

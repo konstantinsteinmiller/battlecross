@@ -1,0 +1,136 @@
+// `FBar`: the painted bar behind a pointed well, a faceted fill, and what its owner's rank hangs on it.
+// Measured on `art-sheets/guild/bars.png`: one unit (`--u`) is the height of the well, 70 of the sheet's pixels.
+@use 'part' as *
+
+:root.guild.guild
+  .f-bar.is-guild
+    --bz: 0px
+    --rim: calc(var(--u) * 0.257)
+    --tip: calc(var(--u) * 0.36)
+    --pad-l: calc(var(--u) * 0.8)
+    --pad-r: calc(var(--u) * 0.8)
+    --pad-t: var(--rim)
+    --pad-b: var(--rim)
+    padding-bottom: var(--pad-b)
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45))
+    .f-bar__rim
+      position: absolute
+      left: 0
+      right: var(--lv)
+      top: calc(var(--pad-t) - var(--rim))
+      height: calc(var(--u) + var(--rim) * 2)
+      +bar(calc(var(--u) * 1.514))
+    .f-bar__track
+      border: 0
+      border-radius: 0
+      background: none
+      box-shadow: none
+      clip-path: polygon(0 50%, var(--tip) 0, calc(100% - var(--tip)) 0, 100% 50%, calc(100% - var(--tip)) 100%, var(--tip) 100%)
+    .f-bar__fill
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0, rgba(255, 255, 255, 0) 16%), linear-gradient(180deg, var(--c-hi) 0, var(--c) 50%, var(--c-lo) 50%, var(--c-lo) 82%, var(--c-deep) 100%)
+    .f-bar__ghost
+      background: #f7dfb0
+    .f-bar__text
+      font-size: calc(var(--u) * 0.92)
+    .f-bar__phases i
+      width: 0.2em
+      background: linear-gradient(90deg, var(--bc-brass-lo), var(--bc-gold-hi) 50%, var(--bc-brass-lo))
+    .f-bar__end, .f-bar__top
+      position: absolute
+      display: none
+      pointer-events: none
+    .f-bar__lvl
+      border: 0
+      border-radius: 0
+      // Twice as large as it was (owner: the number has to be read in a fight), the number as tall as the gold rim leaves room for.
+      right: 0
+      width: var(--badge)
+      height: var(--badge)
+      top: calc(var(--pad-t) + (var(--u) - var(--badge)) / 2)
+      z-index: 2
+      background: art('slot-round-hollow') center / 100% 100% no-repeat, radial-gradient(closest-side, color-mix(in srgb, var(--lv-bg) 80%, #fff) 0 20%, var(--lv-bg) 84%, transparent 86%)
+      box-shadow: none
+      filter: none
+      &.is-deadly
+        filter: drop-shadow(0 0 0.25em var(--bc-red-hi))
+    .f-bar__lvl-n
+      color: #fffaf0
+      font-size: calc(var(--badge) * 0.46)
+      letter-spacing: -0.03em
+      text-shadow: var(--bc-text-outline)
+
+  .tone-boss
+    --c-hi: #e0503c
+    --c: #b52a22
+    --c-lo: #861a18
+    --c-deep: #560e0f
+
+  // An elite's horned skull holds the left end.
+  .f-bar.is-guild.f-bar--elite
+    --pad-l: calc(var(--u) * 2.2)
+    --pad-t: calc(var(--u) * 0.87)
+    --pad-b: calc(var(--u) * 0.87)
+    .f-bar__rim
+      left: calc(var(--u) * 0.95)
+    .f-bar__track
+      clip-path: polygon(0 0, calc(100% - var(--tip)) 0, 100% 50%, calc(100% - var(--tip)) 100%, 0 100%)
+    .f-bar__end.is-left
+      display: block
+      left: 0
+      top: 0
+      width: calc(var(--u) * 2.7)
+      height: calc(var(--u) * 2.743)
+      background: art('bar-skull') center / 100% 100% no-repeat
+
+  // A champion's winged stone stands over the middle.
+  .f-bar.is-guild.f-bar--champion
+    --pad-t: calc(var(--u) * 0.971)
+    .f-bar__top
+      display: block
+      top: 0
+      left: calc((100% - var(--lv)) / 2 - var(--u) * 1.857)
+      width: calc(var(--u) * 3.714)
+      height: calc(var(--u) * 1.3)
+      background: art('bar-wings') center / 100% 100% no-repeat
+
+  // A boss: scrolled ends, a scrolled crest.
+  .f-bar.is-guild.f-bar--boss
+    --pad-l: calc(var(--u) * 1.386)
+    --pad-r: calc(var(--u) * 1.386)
+    --pad-t: calc(var(--u) * 0.943)
+    --pad-b: calc(var(--u) * 0.46)
+    .f-bar__rim
+      left: calc(var(--u) * 2)
+      right: calc(var(--u) * 2 + var(--lv))
+      border: 0
+      background: art('bar-mid') center / 100% 100% no-repeat
+    .f-bar__end
+      display: block
+      top: calc(var(--pad-t) - var(--u) * 0.657)
+      width: calc(var(--u) * 2.1)
+      height: calc(var(--u) * 2.114)
+      background: art('bar-end') center / 100% 100% no-repeat
+      &.is-left
+        left: 0
+      &.is-right
+        right: var(--lv)
+        transform: scaleX(-1)
+    .f-bar__top
+      display: block
+      top: 0
+      left: calc((100% - var(--lv)) / 2 - var(--u) * 3.143)
+      width: calc(var(--u) * 6.286)
+      height: calc(var(--u) * 1.1)
+      background: art('bar-scroll') center / 100% 100% no-repeat
+  .has-level.is-guild
+    --badge: max(calc(var(--u) * 4.4), 2.5rem)
+    --lv: calc(var(--badge) - var(--u) * 1.2)
+    // It stands taller than the bar: the lines above and below keep clear of it.
+    margin-block: calc((var(--badge) - var(--u) * 3) / 4)
+
+  // The loading bar and every "how far" of a set piece: teal, as on the concept sheet.
+  .veil__bar.f-bar.is-guild
+    --c-hi: var(--bc-teal-hi)
+    --c: var(--bc-teal)
+    --c-lo: var(--bc-teal-lo)
+    --c-deep: var(--bc-teal-deep)

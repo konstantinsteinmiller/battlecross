@@ -10,6 +10,7 @@ import { MARK, Telegraphs } from './telegraphs'
 import { glowTexture, pillarTexture, softDisc } from './textures'
 import { Trails } from './trails'
 import { groundAt } from './ground'
+import { LevelUpFx, type Follow } from './levelUpFx'
 import { LootBeams } from './lootBeam'
 
 /**
@@ -174,6 +175,7 @@ export class Vfx {
   readonly trails: Trails
   readonly teles: Telegraphs
   readonly loot: LootBeams
+  private risen = new LevelUpFx()
   /** The heads of everything in flight, redrawn from scratch each frame. */
   readonly heads: Sprites
   /** Full impacts still allowed this frame (the rest are a flash). */
@@ -209,7 +211,7 @@ export class Vfx {
     this.trails = new Trails(scene, this.lowPools)
     this.teles = new Telegraphs(scene)
     this.loot = new LootBeams(this.particles, this.sprites, this.lowPools)
-    this.root.add(this.loot.root)
+    this.root.add(this.loot.root, this.risen.root)
     this.warmPools()
   }
 
@@ -957,39 +959,34 @@ export class Vfx {
     this.loot.add(x, z, tier)
   }
 
-  /** A level gained (roadmap #6): a column of light, a flare round the hero,
-   *  two rings and sparks spiralling up out of the ground. */
-  levelUp(x: number, z: number): void {
-    // The column of light and rings spreading out, three of them one after the other (a ripple), and a second, wider glow behind.
-    this.pillar(x, z, 1, 9, '#ffe9a8', 1.4)
-    this.pillar(x, z, 2.2, 6, '#ffd84a', 1)
-    this.ring(x, z, 0.4, 6.5, '#ffd84a', 1)
-    this.ring(x, z, 0.2, 4.2, '#ffffff', 0.7)
-    this.ring(x, z, 0.1, 9, '#fff2b8', 1.3)
-    this.sprites.emit({ x, y: 0.12, z, color: '#ffd84a', size: 3, sizeEnd: 11, life: 1.1, shape: SHAPE.ring, hold: 0.1, aspect: 1 })
-    // A ring of stars thrown out and up, turning as they go.
-    for (let k = 0; k < this.n(14); k++) {
-      const a = (k / 14) * Math.PI * 2
-      this.sprites.emit({
-        x, y: 1, z, vx: Math.cos(a) * 3.4, vy: 2.6 + Math.random() * 2, vz: Math.sin(a) * 3.4,
-        color: k % 3 === 0 ? '#ffffff' : k % 3 === 1 ? '#ffe28a' : '#ffb84a', size: 0.7, sizeEnd: 0.1, life: 1.1 + Math.random() * 0.4,
-        shape: SHAPE.star, spin: 2.4, drag: 1.1, hold: 0.4
-      })
+  /**
+   * A level gained (roadmap #6, #307): the sun on the ground, the ribbons and the climbing arrows round him (`levelUpFx.ts`), and the
+   * sparks: thrown out as it opens, and over his head as the ribbons leave. `who`: he is followed while it lasts.
+   */
+  levelUp(x: number, z: number, who: Follow = { x, z }): void {
+    this.risen.play(who)
+    this.disc(x, z, 2.6, '#ffd84a', 0.5)
+    this.ring(x, z, 0.4, 6.5, '#ffd84a', 0.9)
+    this.sprites.emit({ x, y: 1.1, z, color: '#fff2b8', size: 2.6, sizeEnd: 0.4, life: 0.4, shape: SHAPE.star, spin: 1.5, hold: 0.12 })
+    this.particles.riseRing(x, 0.1, z, '#ffd84a', 1.2, this.n(20))
+    // Stars thrown out and up, turning as they go.
+    const stars = (n: number, y: number, out: number, up: number): void => {
+      for (let k = 0; k < this.n(n); k++) {
+        const a = (k / n) * Math.PI * 2 + (k % 2) * 0.25
+        this.sprites.emit({
+          x: who.x, y, z: who.z, vx: Math.cos(a) * out, vy: up + (k % 3) * 0.6, vz: Math.sin(a) * out,
+          color: k % 3 === 0 ? '#ffffff' : k % 3 === 1 ? '#ffe28a' : '#ffb02a', size: 0.72, sizeEnd: 0.1, life: 0.95 + (k % 4) * 0.12,
+          shape: SHAPE.star, spin: 2.4, drag: 1.1, hold: 0.4
+        })
+      }
     }
-    this.particles.riseRing(x, 0.1, z, '#ffd84a', 1, this.n(24))
-    this.particles.riseRing(x, 0.1, z, '#ffffff', 0.6, this.n(14))
-    this.sprites.emit({ x, y: 1.1, z, color: '#fff2b8', size: 2.4, sizeEnd: 0.5, life: 0.4, shape: SHAPE.star, spin: 1.5, hold: 0.12 })
-    this.sprites.emit({ x, y: 1.1, z, color: '#ffd84a', size: 2.6, sizeEnd: 5.5, life: 0.55, shape: SHAPE.ring, hold: 0.05 })
-    for (let k = 0; k < this.n(26); k++) {
-      const a = (k / 26) * Math.PI * 4 + Math.random() * 0.3
-      const r = 0.5 + Math.random() * 0.7
-      this.sprites.emit({
-        x: x + Math.cos(a) * r, y: 0.1 + Math.random() * 0.6, z: z + Math.sin(a) * r,
-        vx: -Math.sin(a) * 1.4, vy: 3.5 + Math.random() * 4, vz: Math.cos(a) * 1.4,
-        color: Math.random() < 0.4 ? '#ffffff' : '#ffd84a', size: 0.32, sizeEnd: 0.06, aspect: 0.3,
-        life: 0.8 + Math.random() * 0.6, shape: SHAPE.streak, align: true, stretch: 0.05, drag: 0.4, hold: 0.3
-      })
-    }
+    stars(14, 0.6, 3.6, 2.4)
+    // (The effects' own clock runs slow in the slow motion: this is about 0.7 s on the wall.)
+    this.later(0.3, () => {
+      stars(12, 2.3, 2.6, 2.2)
+      this.sprites.emit({ x: who.x, y: 2.4, z: who.z, color: '#fff6d0', size: 0.6, sizeEnd: 3.4, life: 0.4, shape: SHAPE.star, spin: 1.2, hold: 0.1 })
+      this.ring(who.x, who.z, 1.2, 5.2, '#fff2b8', 0.8)
+    })
   }
 
   /** Play a sim `fx` event. */
@@ -1864,6 +1861,7 @@ export class Vfx {
     this.trails.update(dt)
     this.teles.update(dt, simTime)
     this.loot.update(dt)
+    this.risen.update(performance.now())
     // Draw what was stamped since the last update, and start the next frame's list.
     this.heads.end()
     this.heads.begin()
@@ -1889,6 +1887,7 @@ export class Vfx {
     this.trails.clear()
     this.teles.clear()
     this.loot.clear()
+    this.risen.clear()
   }
 
   dispose(): void {
@@ -1902,6 +1901,7 @@ export class Vfx {
     this.trails.dispose()
     this.teles.dispose()
     this.loot.dispose()
+    this.risen.dispose()
     this.root.traverse((o) => { const m = (o as Mesh).material as MeshBasicMaterial | undefined; if (m && m.dispose) m.dispose() })
     this.root.removeFromParent()
   }

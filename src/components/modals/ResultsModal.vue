@@ -12,8 +12,9 @@
           p.results__first(v-for="m in r.siege.milestones" :key="m" data-siege-milestone) {{ t(`siege.milestone.${m}`) }}
         //- The way on, above the numbers (#178): a landscape phone scrolls the rest away.
         p.results__next(v-if="nextStop" data-next-step)
+          img.results__next-place(v-if="LANDMARK_ART.get(nextStop.id)" :src="LANDMARK_ART.get(nextStop.id)" alt="" draggable="false")
+          span {{ t(nextStop.town ? 'results.nextTown' : 'results.next', { place: t(`node.${nextStop.id}.name`) }) }}
           GameIcon.results__next-icon(name="forward")
-          | {{ t(nextStop.town ? 'results.nextTown' : 'results.next', { place: t(`node.${nextStop.id}.name`) }) }}
         p.results__first(v-if="r.node === 'arena'" data-ladder-result)
           | {{ t('results.waves', { n: r.waves }) }}
           span.results__best(v-if="r.arenaNewBest") {{ t('results.newBest') }}
@@ -134,8 +135,8 @@
           span {{ t('results.retryBoss') }}
           img.results__head(v-if="bossHead" :src="bossHead" alt="" aria-hidden="true" draggable="false")
           GameIcon.results__head(v-else name="skull")
-      FButton(v-else-if="r && r.outcome !== 'victory'" :label="t('results.retry')" type="secondary" :size="compact ? 'sm' : 'md'" icon="replay" :is-disabled="adInFlight" @click="retryVisit")
-      FButton(v-if="r && r.outcome === 'defeat' && trainerWorthVisit()" :label="t('results.trainer')" type="secondary" :size="compact ? 'sm' : 'md'" icon="book" :is-disabled="adInFlight" data-visit-trainer @click="visitTrainer")
+      FButton(v-else-if="r && r.outcome !== 'victory'" :label="t('results.retry')" type="secondary" :size="compact ? 'sm' : 'md'" icon="replay" :place="r.node" :is-disabled="adInFlight" @click="retryVisit")
+      FButton(v-if="r && r.outcome === 'defeat' && trainerWorthVisit()" :label="t('results.trainer')" type="secondary" :size="compact ? 'sm' : 'md'" icon="book" place="sunford" :is-disabled="adInFlight" data-visit-trainer @click="visitTrainer")
       FButton(:label="t('ui.continue')" type="success" :size="compact ? 'sm' : 'md'" icon="skip-forward" attention :is-disabled="adInFlight" @click="leaveResults")
 </template>
 
@@ -158,6 +159,7 @@ import { adInFlight, rewardIsVideo } from '@/use/useAdGate'
 import { clock, fmt } from '@/utils/format'
 import FModal from '@/components/molecules/FModal.vue'
 import FButton from '@/components/atoms/FButton.vue'
+import { LANDMARK_ART } from '@/game/assets/overrides'
 import IconCoin from '@/components/icons/IconCoin.vue'
 import ItemIcon from '@/components/art/ItemIcon.vue'
 import RankBadge from '@/components/molecules/RankBadge.vue'
@@ -270,6 +272,12 @@ const takePurse = async (): Promise<void> => { if (await triplePurse()) { sfx('c
   color: var(--bc-on-accent)
   font-size: clamp(0.82rem, 3.4vmin, 1.05rem)
   text-align: center
+.results__next-place
+  flex: 0 0 auto
+  width: 2em
+  height: 2em
+  margin-block: -0.35em
+  object-fit: contain
 .results__next-icon
   flex: 0 0 auto
   width: 1.1em

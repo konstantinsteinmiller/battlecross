@@ -104,7 +104,7 @@
       section.skills__card
         template(v-if="picked")
           SkillCard(:id="picked" :dim="!knows(picked)")
-          FButton(v-if="!knows(picked) && place" :label="t('skills.hint.find')" type="success" size="sm" data-find-teacher @click="findTeacher")
+          FButton(v-if="!knows(picked) && place" :label="t('skills.hint.find')" type="success" size="sm" :place="place.node" data-find-teacher @click="findTeacher")
           p.skills__note(v-if="!knows(picked) && place") {{ place.met ? t('skills.hint.met', { name: t(`npc.${place.npc}.name`), place: t(`node.${place.node}.name`) }) : t('skills.hint.unmet', { place: t(`node.${place.node}.name`) }) }}
           p.skills__note.is-bad(v-else-if="knows(picked) && !usable(picked)") {{ t('skills.unmet') }}
           div.loadout__actions(v-if="knows(picked)")

@@ -1,5 +1,5 @@
 import {
-  Box3, CircleGeometry, Color, GridHelper, Mesh, MeshBasicMaterial, PerspectiveCamera, Scene, SRGBColorSpace, Vector3, WebGLRenderer, type BufferAttribute
+  Box3, CircleGeometry, Color, GridHelper, Mesh, MeshBasicMaterial, PerspectiveCamera, Scene, SRGBColorSpace, Vector2, Vector3, WebGLRenderer, type BufferAttribute
 } from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { updateCelFrame } from './cel'
@@ -47,6 +47,8 @@ export interface SculptLab {
   side(on: boolean): void
   /** Turn them all by an angle (rad): 0 as they stand, π from behind. For looking at a model from every side. */
   turn(a: number): void
+  /** The best sculpt's head and shoulders on plain grey, as a PNG data URL: what the portraits are painted from (`tools/guild-ui/face-refs.mjs`). */
+  bust(side?: number, reach?: number): string
   /** Draw now (for scripts that step a paused lab). */
   shoot(): void
   progress(): number
@@ -251,6 +253,40 @@ export const mountSculptLab = (host: HTMLElement): SculptLab => {
     side(on) { aside = on; build() },
     turn(a) { turned = a; build() },
     shoot() { frameCamera(); renderer.render(scene, camera) },
+    bust(side = 900, reach = 0.46) {
+      const inked = line
+      line = 'none'
+      build()
+      if (anim) advance(0)
+      const a = actors[actors.length - 1]
+      if (!a) return ''
+      const { root, bones } = a.v.rig
+      // Empty hands: a hammer on the shoulder hides the face.
+      for (const b of [bones.weapon, bones.offhand]) b?.scale.setScalar(0.001)
+      root.updateWorldMatrix(true, true)
+      const at = (bones.head ?? root).getWorldPosition(new Vector3())
+      // From the shoulders to `reach` over the neck: a tall hat or horns need more than hair does.
+      const crown = at.y + reach * size, low = at.y - 0.24 * size
+      const eye = new PerspectiveCamera(24, 1, 0.1, 200), mid = (crown + low) / 2, far = ((crown - low) * 0.54) / Math.tan((12 * Math.PI) / 180)
+      eye.position.set(at.x + far * 0.05, mid + far * 0.06, at.z + far)
+      eye.lookAt(at.x, mid, at.z)
+      const hidden = [ground, grid, ...actors.flatMap(o => [o.shadow, ...(o === a ? [] : [o.v.rig.root])])].filter(o => o.visible)
+      const back = scene.background, ratio = renderer.getPixelRatio(), was = renderer.getSize(new Vector2())
+      for (const o of hidden) o.visible = false
+      scene.background = new Color('#b9bcc2')
+      renderer.setPixelRatio(1)
+      renderer.setSize(side, side, false)
+      updateCelFrame(eye, far)
+      renderer.render(scene, eye)
+      const url = renderer.domElement.toDataURL('image/png')
+      for (const o of hidden) o.visible = true
+      scene.background = back
+      renderer.setPixelRatio(ratio)
+      renderer.setSize(was.x, was.y, false)
+      line = inked
+      build()
+      return url
+    },
     progress: () => (anim ? t / anim.period : 0),
     spots: () => actors.map(a => new Vector3(a.x, 0.9 * size, 0).project(camera).x / 2 + 0.5),
     roots: () => actors.map(a => a.v.rig.root.position.toArray() as [number, number, number]),

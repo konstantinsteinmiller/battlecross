@@ -6,6 +6,8 @@
     //- #281: before the film, on the black, the hero's sentence of how it began (in his or her own voice).
     //- Half-way through the sentence the black goes and the words slide to the foot of the screen while the voice runs on.
     div.intro__prelude(v-if="introView.preluding || introView.sub > 0" :class="{ 'is-low': !introView.preluding }" :style="{ opacity: introView.preluding ? introView.prelude : introView.sub }" aria-live="polite" data-intro-prelude)
+      //- The guild look: what he tells of, painted, behind his words.
+      img.intro__scene(v-if="scene" :src="scene" alt="" draggable="false")
       p.intro__prelude-line {{ t(PRELUDE_KEY) }}
     //- "Prologue" (the chapter card's gold title, its chime from the runner) over "A few hours later…", on the last fade to black.
     div.intro__card(:style="{ opacity: introView.label }" aria-live="polite")
@@ -29,6 +31,7 @@
         div.intro__stick(v-if="touch")
           TouchStick
         div.intro__prelude
+          img.intro__scene(v-if="scene" :src="scene" alt="")
           p.intro__prelude-line {{ t(PRELUDE_KEY) }}
         div.intro__card
           ChapterTitle.intro__chapter(:text="t('chapter.prologue')")
@@ -56,9 +59,11 @@ import TouchStick from '@/components/hud/TouchStick.vue'
 import BossBarkLayer from '@/components/hud/BossBarkLayer.vue'
 import ChapterTitle from '@/components/atoms/ChapterTitle.vue'
 import { touchFirst } from '@/game/engine/input'
+import { UI_ART } from '@/game/assets/overrides'
 
 const { t, locale } = useI18n()
 const touch = touchFirst()
+const scene = UI_ART.get('chapter-0') ?? ''
 
 const onDown = (e: KeyboardEvent): void => {
   if (e.code !== 'Space') return
@@ -168,11 +173,34 @@ onUnmounted(() => {
   transition: background-color 0.6s ease
   &.is-low
     background: transparent
+    .intro__scene
+      opacity: 0
     .intro__prelude-line
       transform: translateY(calc(50vh - 50% - clamp(4.5rem, 14vh, 8rem)))
       font-size: clamp(1rem, 3.2vmin, 1.4rem)
       text-shadow: 0 0.06em 0 #000, 0 0 0.5em #000, 0 0 1em rgba(0, 0, 0, 0.8)
+.intro__scene
+  position: absolute
+  inset: 0
+  width: 100%
+  height: 100%
+  object-fit: cover
+  user-select: none
+  transition: opacity 0.7s ease
+  animation: intro-near 14s ease-out both
+  // Dark at its foot, where the words stand.
+  -webkit-mask-image: linear-gradient(180deg, #000 50%, rgba(0, 0, 0, 0.22) 92%)
+  mask-image: linear-gradient(180deg, #000 50%, rgba(0, 0, 0, 0.22) 92%)
+@keyframes intro-near
+  from
+    transform: scale(1.02)
+  to
+    transform: scale(1.16) translateY(1.5%)
+@media (prefers-reduced-motion: reduce)
+  .intro__scene
+    animation: none
 .intro__prelude-line
+  position: relative
   transition: transform 0.7s cubic-bezier(0.3, 0.7, 0.2, 1), font-size 0.7s ease
   margin: 0
   max-width: 40rem

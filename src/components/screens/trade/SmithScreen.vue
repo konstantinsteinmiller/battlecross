@@ -18,6 +18,7 @@
           :data-metal="m"
           :aria-selected="metal === m"
           :class="{ 'is-on': metal === m, 'is-locked': !known(m) }"
+          :style="{ '--ore': ORE_LOOK[m].vein }"
           @click="pick(m)"
         )
           span.smith__metal-icon

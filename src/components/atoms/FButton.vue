@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import GameIcon from '@/components/icons/GameIcon.vue'
 import { sfx } from '@/game/audio/sfx'
+import { LANDMARK_ART } from '@/game/assets/overrides'
 import { resolveIconLabel } from '@/components/icons/iconLabels'
 import type { GameIconName } from '@/components/icons/iconNames'
 
@@ -47,6 +48,8 @@ interface Props {
    * pass an `aria-label`.
    */
   iconOnly?: boolean
+  /** The place on the world map this button takes the player to (a node id): its picture stands before the words. */
+  place?: string
   /** Required whenever the button has no visible text. */
   ariaLabel?: string
   /** A painting under `images/ui/` that may stand in for the glyph of an
@@ -74,8 +77,10 @@ const props = withDefaults(defineProps<Props>(), {
   block: false,
   iconPosition: 'right',
   iconOnly: false,
-  emphasis: 1
+  emphasis: 1,
+  place: ''
 })
+const placeArt = computed(() => (props.place && !props.iconOnly ? LANDMARK_ART.get(props.place) ?? '' : ''))
 
 /**
  * The border-inset ornaments (roadmap #127): none on a small or glyph-only
@@ -218,6 +223,10 @@ const styleVars = computed(() => {
       GameIcon.f-button__glyph.is-solo(v-if="iconOnly && icon" :name="icon")
       template(v-else)
         GameIcon.f-button__glyph(v-if="icon && iconPosition === 'left'" :name="icon")
+        //- Where it takes the player: the place's own picture from the world map.
+        img.f-button__place(v-if="placeArt" :src="placeArt" alt="" aria-hidden="true" draggable="false" data-place)
+        span.f-button__lead(v-if="$slots.lead" aria-hidden="true")
+          slot(name="lead")
         span.f-button__text
           slot {{ label }}
         GameIcon.f-button__glyph(v-if="icon && iconPosition === 'right'" :name="icon")
@@ -359,6 +368,18 @@ const styleVars = computed(() => {
   &.is-solo
     width: 1.6em
     height: 1.6em
+
+.f-button__place, .f-button__lead
+  position: relative
+  flex: 0 0 auto
+  display: block
+  width: 2em
+  height: 2em
+  margin-block: -0.5em
+.f-button__place
+  object-fit: contain
+  user-select: none
+  filter: drop-shadow(0 0.06em 0 var(--bc-ink))
 
 .f-button__text
   position: relative

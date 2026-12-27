@@ -7,7 +7,7 @@
       p.call__text {{ t('kingCall.woods') }}
     template(#footer)
       div.call__ways
-        FButton(:label="t('arenaUnlock.woods')" type="success" size="md" icon="forward" attention data-woods-go @click="answerWoodsCall(true)")
+        FButton(:label="t('arenaUnlock.woods')" type="success" size="md" icon="forward" place="woods" attention data-woods-go @click="answerWoodsCall(true)")
         FButton(:label="t('kingCall.stay')" type="primary" size="md" data-woods-stay @click="answerWoodsCall(false)")
   FModal(v-else :model-value="true" :title="t('quest.goblinKing.title')" :is-closable="false" surface="parchment" tone="gold")
     div.call(data-king-call)
@@ -28,7 +28,7 @@
     template(#footer)
       //- Both ways stacked under the text: no scrolling on a short landscape phone.
       div.call__ways
-        FButton(:label="t('goal.king')" type="success" size="md" icon="forward" attention data-king-go @click="answerKingCall(true)")
+        FButton(:label="t('goal.king')" type="success" size="md" icon="forward" place="hollows" attention data-king-go @click="answerKingCall(true)")
         FButton(:label="t('kingCall.stay')" type="primary" size="md" data-king-stay @click="answerKingCall(false)")
 </template>
 
@@ -118,5 +118,7 @@ const gifts = computed(() => (profile.tips[KING_GIFT_TIP] === true ? [] : KING_C
   flex-direction: column
   align-items: stretch
   gap: clamp(0.3rem, 1.6vmin, 0.6rem)
-  width: min(100%, 22rem)
+  width: fit-content
+  min-width: min(100%, 22rem)
+  max-width: 100%
 </style>

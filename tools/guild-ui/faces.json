@@ -1,0 +1,21 @@
+[
+  ["lightDisciple", "elder", "smith", "healer", "peddler", "villager"],
+  ["goblinKing", "trainerAegis", "trainerPyro", "sfShadow", "sfGeo", "windDisciple"],
+  ["villagerF", "townGuard", "farmer", "merchantF", "child", "childF"],
+  ["squire", "captain", "freedPeddler", "freedHerbalist", "freedFarmers", "frostDisciple"],
+  ["sunfordGambler", "sunfordCups", "fairBess", "fairHob", "fairPip", "scoutWren"],
+  ["archDemon", "banditChief", "chronicler", "dragon", "dwarf", "dwarfGuard"],
+  ["fence", "goblinTrader", "ironArmor", "ironHealer", "ironOrderArmor", "ironWeapons"],
+  ["mayorBrenna", "miner", "mysteriousWanderer", "oakArmorer", "oakGambler", "oakHealer"],
+  ["oakWeapons", "oracle", "orderGuard", "sbAlchemist", "sbArmorer", "sbCollector"],
+  ["sbFence", "sbGambler", "sbHealer", "sbJeweler", "sbMasterAegis", "sbMasterAether"],
+  ["sbMasterBard", "sbMasterBeastcaller", "sbMasterBlood", "sbMasterChrono", "sbMasterElementalist", "sbMasterFrostwarden"],
+  ["sbMasterGeo", "sbMasterIronmonk", "sbMasterLightbringer", "sbMasterPyro", "sbMasterShadow", "sbMasterSoulwarden"],
+  ["sbMasterSovereign", "sbMasterWindrunner", "sbWeapons", "sunkenPriest", "survivor", "syndicate"],
+  ["syndicateBoss", "tinker", "trainerAether", "trainerBlood", "trainerChrono", "trainerGeo"],
+  ["trainerShadow", "trainerSovereign", "warlord", "weaponyLandfill"],
+  ["hero-f-leather", "hero-f-plate", "hero-f-robe", "hero-f-tunic"],
+  ["boss-centaurWarchief", "boss-chimera", "boss-cyclops", "boss-elderTreant", "boss-emberLord", "boss-hydra"],
+  ["boss-ironColossus", "boss-leviathan", "boss-sphinx", "boss-tusker", "boss-voidLord", "boss-voidWarden"],
+  ["boss-elderDragon", "boss-highDemon", "boss-frostJarl"]
+]

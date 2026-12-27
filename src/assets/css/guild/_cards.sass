@@ -1,0 +1,173 @@
+// Cards and cells: an item, a skill, a number explained, the cells they lie in.
+@use 'part' as *
+
+:root.guild.guild
+  .item-card:not(.is-flat), .skill-card, .sinfo__card
+    +card
+    +on-ivory
+    padding: max(0.8rem, calc(var(--gu) * 40))
+  .item-card__name, .skill-card__name, .codex__name, .loot__name
+    +tinted(var(--tier, var(--tint, var(--bc-blue))))
+    padding: 0.32em 0.8em
+  .codex__name
+    +tinted(var(--tint, var(--bc-blue)))
+  .sinfo__title
+    +tinted(var(--c))
+    padding: 0.32em 0.8em
+  .sinfo__badge
+    +tinted(var(--c), 0.8em)
+  .sinfo__tag
+    +tag('navy', 0.42em)
+    +cream
+    padding: 0.22em 0.65em
+  .sinfo__tag-attr
+    border-radius: 0
+    color: var(--bc-text)
+    background: color-mix(in srgb, var(--a) 66%, #1c1410)
+  .sinfo__close, .equip-card__close
+    border: 0
+    border-radius: 0
+    +square('sq-red')
+    color: var(--bc-text)
+  .item-card__plus
+    +tag('gold', 0.36em)
+    +on-gold
+    padding: 0.08em 0.45em
+    &.is-heroic
+      +swap('sq-red')
+      +cream
+  .item-card__lines .is-attr::before
+    border-color: var(--bc-brass-lo)
+    border-radius: 0
+    transform: rotate(45deg) scale(0.85)
+  .delta
+    border: 0
+    border-radius: 0
+    +cut(0.28em)
+    +cream
+    padding: 0.12em 0.5em
+  .item-card__dmg-num
+    border: 0
+    border-radius: 0
+    +cut(0.28em)
+    +cream
+    background: color-mix(in srgb, var(--dot) 66%, #1c1410)
+  .stat-badge
+    border: 0
+    border-radius: 0
+    +cut(0.28em)
+    +cream
+    background: color-mix(in srgb, var(--attr) 66%, #1c1410)
+  .fact, .req
+    +tag('off', 0.42em)
+    +cream
+    padding: 0.22em 0.65em
+  .fact--mana
+    +swap('sq-blue')
+  .fact--hp, .req.bad
+    +swap('sq-red')
+  .fact--heat
+    +swap('sq-orange')
+  .fact--aim
+    +swap('sq-purple')
+  .req.has-attr:not(.bad)
+    +tinted(var(--attr, var(--bc-stone)), 0.42em)
+
+  // ── Cells ──────────────────────────────────────────────────────────────────
+  .item-cell__icon
+    border-radius: 0
+  .is-sel .item-cell__icon, .node.is-sel .node__icon, .emblem.is-active .class-disc, .lesson.is-sel .lesson__icon
+    outline: 0
+    box-shadow: none
+    position: relative
+    &::before
+      content: ''
+      position: absolute
+      inset: -9%
+      z-index: 2
+      background: art('slot-on-hollow') center / 100% 100% no-repeat
+      pointer-events: none
+  .item-cell__worn, .item-cell__up, .doll__up, .loot__up
+    +medal('green')
+    box-shadow: none
+    color: var(--bc-text)
+  .item-cell__worn
+    +medal('blue')
+  .cell__new
+    +picture('alert')
+    box-shadow: none
+  .is-infernal, .skill-icon.is-capstone
+    border-radius: 0
+
+  // ── Lists of numbers ───────────────────────────────────────────────────────
+  .stat
+    border-radius: 0
+    +cut(0.3em)
+  .stats--chips .stat
+    border-radius: 0
+  .rep__track
+    border: 1px solid var(--bc-brass)
+    border-radius: 0
+    background: var(--bc-night)
+    box-shadow: 0 0 0 1px var(--bc-ink)
+
+  .rep__zero
+    background: var(--bc-gold-hi)
+  .rep__mark.is-reached
+    background: var(--bc-green-hi)
+  .item-card__versus, .sinfo__cap, .job__what, .help__group + .help__group, .attrs__rep
+    border-style: solid
+    border-color: rgba(148, 96, 42, 0.45)
+    border-inline-width: 0
+
+  // ── Filters ────────────────────────────────────────────────────────────────
+  .sf__chip, .sf__open
+    +tag('navy', 0.5em)
+    +cream
+    &.is-on
+      +swap('sq-gold')
+      +on-gold
+  .sf.is-on .sf__open
+    +swap('sq-gold')
+    +on-gold
+  .sf__chip--attr
+    +tinted(var(--c), 0.5em)
+    &.is-on
+      background-color: transparent
+      filter: brightness(1.3) drop-shadow(0 0 0.2em var(--bc-gold-hi))
+  .sf__count
+    border-radius: 0
+    +cut(0.25em)
+  .deal-stamp
+    +part('btn-green', 42, 80, 42, 80, calc(3.2em / 205))
+    +cream
+    &::before
+      display: none
+  .deal-stamp--gold
+    +swap('btn-gold')
+    +on-gold
+  .deal-stamp--blue
+    +swap('btn-blue')
+  // A school wears its own colour, in the round gold rim.
+  .class-disc
+    position: relative
+    isolation: isolate
+    border: 0
+    box-shadow: none
+    background: none
+    overflow: visible
+    &::before
+      content: ''
+      position: absolute
+      inset: 7%
+      z-index: -1
+      border-radius: 50%
+      +enamel(var(--tint), 7%)
+    &::after
+      content: ''
+      position: absolute
+      inset: 0
+      background: art('slot-round-hollow') center / 100% 100% no-repeat
+      pointer-events: none
+    &.is-unmet::before
+      background: linear-gradient(180deg, var(--bc-off), var(--bc-off-lo))

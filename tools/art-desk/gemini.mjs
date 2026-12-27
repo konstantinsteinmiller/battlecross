@@ -409,8 +409,17 @@ export class Gemini extends DeskWindow {
     try {
       const img = turn.locator(SEL.image).first()
       await ((await img.count()) ? img : turn.locator('img').last()).hover()
-      const btn = turn.locator(SEL.download).first()
-      await btn.waitFor({ state: 'visible', timeout: 6000 })
+      let btn = turn.locator(SEL.download).first()
+      if (!(await btn.waitFor({ state: 'visible', timeout: 6000 }).then(() => true, () => false))) {
+        // Since 2026-12 the button is an entry of the picture's own "More options" menu.
+        await turn.locator('button:has(mat-icon[fonticon="more_horiz"])').first().click({ timeout: 5000 })
+        btn = page.locator('.cdk-overlay-container :is(button, [role="menuitem"]):has(mat-icon[fonticon="download"]), .cdk-overlay-container [role="menuitem"]:has-text("ownload"), .cdk-overlay-container [role="menuitem"]:has-text("erunterladen")').first()
+        if (!(await btn.waitFor({ state: 'visible', timeout: 5000 }).then(() => true, () => false))) {
+          const seen = await page.evaluate(() => document.querySelector('.cdk-overlay-container')?.innerHTML.replace(/\s+/g, ' ').slice(0, 1500))
+          await page.keyboard.press('Escape')
+          throw new Error(`no download entry in the menu: ${seen}`)
+        }
+      }
       // A working button answers in 2–3 s; one that has not in 45 never will.
       const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 45_000 }), btn.click()])
       const dir = mkdtempSync(join(tmpdir(), 'art-desk-'))

@@ -131,7 +131,7 @@
                   svg(viewBox="-60 -36 76 72" focusable="false" v-html="birds3")
           svg.wmap__layer.wmap__frame(:viewBox="VIEW" aria-hidden="true" focusable="false" v-html="frame")
     div.wmap__bottom(ref="bottomEl")
-      FButton(v-if="canReturn" :label="t('map.back')" type="secondary" size="sm" icon="back" icon-position="left" @click="closeMap")
+      FButton(v-if="canReturn" :label="t('map.back')" type="secondary" size="sm" icon="back" icon-position="left" :place="flow.node" @click="closeMap")
       MenuButtons(board)
     Transition(name="hint")
       span.wmap__skip(v-if="rushing") {{ t('map.skip') }}
@@ -177,7 +177,7 @@
           FButton(v-if="trainer" :label="t('map.trainer', { cls: t(`class.${trainer.cls}.name`) })" type="secondary" size="sm" icon="book" @click="visitHiddenTrainer(sel.id)")
           //- The iOS demo ends at the Goblin King: a place beyond it offers the unlock.
           FButton(v-if="sel.demoLocked" :label="t('iap.locked')" type="success" size="md" icon="lock" attention data-demo-locked @click="openUnlock('map')")
-          FButton(v-else-if="sel.enterable" :label="t(sel.kind === 'town' ? 'map.enter' : sel.kind === 'arena' ? 'map.fight' : sel.cleared ? 'map.again' : 'map.travel')" type="success" size="md" :icon="sel.kind === 'town' ? 'home' : 'sword'" attention data-map-go @click="go(sel.id)")
+          FButton(v-else-if="sel.enterable" :label="t(sel.kind === 'town' ? 'map.enter' : sel.kind === 'arena' ? 'map.fight' : sel.cleared ? 'map.again' : 'map.travel')" type="success" size="md" :icon="sel.kind === 'town' ? 'home' : 'sword'" attention :place="sel.id" data-map-go @click="go(sel.id)")
             | {{ t(sel.kind === 'town' ? 'map.enter' : sel.kind === 'arena' ? 'map.fight' : sel.cleared ? 'map.again' : 'map.travel') }}
             KeyCap.card__key(v-if="hud.device === 'mouse'" :code="interactCode")
           p.card__locked(v-else)

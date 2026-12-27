@@ -144,6 +144,8 @@ export const hud = shallowReactive({
    * `id` changes with every announcement, so the banner plays again.
    */
   arenaBanner: null as null | { id: number; kind: 'wave' | 'prize' | 'milestone'; n: number; /** The wave's character (`waveKind`; 'plain' has no line). */ flavor: string; item: string; at: number; /** The hero's level the prize still needs (0: none, he has it). */ need?: number },
+  /** A level gained in a fight: the new level, and how full life and mana were just before (they fill up at once). `id` changes with each. */
+  rise: null as null | { id: number; level: number; hp01: number; mana01: number },
   /** The town square's notice board is in reach (#85): the "Read" prompt. */
   interactBoard: false,
   /** A won zone: the Leave button is up; the finale's chest is open; chests still closed here. */

@@ -58,7 +58,7 @@
               | {{ p.over ? t('hoard.over', { item: t(`item.${p.over}.name`) }) : t('hoard.open') }}
       footer.hoard__foot
         FButton(
-          :label="sel ? t('hoard.take', { item: t(`item.${sel}.name`) }) : t('hoard.pick')"
+          :label="sel ? t(`item.${sel}.name`) : t('hoard.pick')"
           type="success"
           size="lg"
           icon="check"
@@ -67,6 +67,9 @@
           data-hoard-take
           @click="take"
         )
+          //- The piece itself before its name.
+          template(v-if="sel" #lead)
+            ItemIcon(:id="sel")
 </template>
 
 <script setup lang="ts">
@@ -281,6 +284,9 @@ $snap: cubic-bezier(0.22, 1.4, 0.4, 1)
   list-style: none
   // Cards overlap a little so the three read as one hand.
   gap: clamp(-0.6rem, -1.6vw, -0.2rem)
+  // The chosen card rises: not over the line above it. (A phone on its side has no such line.)
+  @media (min-height: 521px)
+    margin-top: clamp(2.4rem, 7vmin, 4.2rem)
 
 .hoard__slot
   --w: clamp(6.6rem, min(29vw, 46vmin), 13.5rem)

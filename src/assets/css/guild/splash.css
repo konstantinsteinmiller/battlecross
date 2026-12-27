@@ -1,0 +1,9 @@
+/* The loading bar of the first screen in the Guild Enamel look (roadmap #307): written into index.html's head by `guildArtPlugin`, so it is
+   there before any script. It dresses the static splash and the loader that takes over from it (FLogoProgress) with the same rules. */
+html.guild :is(.s-bar, .loader .bar) { --p: 9px; border: 0; border-radius: 0; background: none; box-shadow: none; transform: none; isolation: isolate; height: clamp(14px, 3vmin, 22px); filter: drop-shadow(0 0 1px #2a1a10) drop-shadow(0 2px 1px rgba(20, 12, 8, 0.6)); }
+html.guild :is(.s-bar, .loader .bar)::before { inset: -5px -11px; z-index: -1; border: 0; border-radius: 0; box-shadow: none; background: linear-gradient(#ffe2a0 0, #e2ae58 22%, #b87a34 78%, #7c4a20 100%); clip-path: polygon(0 50%, 12px 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 12px 100%); }
+html.guild :is(.s-bar, .loader .bar)::after { display: none; }
+html.guild :is(.s-track, .s-lit, .loader .track, .loader .lit) { inset: 0; border-radius: 0; clip-path: polygon(0 50%, var(--p) 0, calc(100% - var(--p)) 0, 100% 50%, calc(100% - var(--p)) 100%, var(--p) 100%); }
+html.guild :is(.s-track, .loader .track) { background: linear-gradient(#1a120d, #33261c); }
+html.guild :is(.s-fill, .loader .fill) { background: linear-gradient(rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 18%), linear-gradient(#4fc3b3 0, #2b9c8f 50%, #1e766d 50%, #0f4a45 100%); }
+html.guild :is(.s-gem, .loader .gem) { transform: translate(50%, -50%); }

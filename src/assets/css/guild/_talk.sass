@@ -1,0 +1,62 @@
+// Talking: the speech card, the speaker's name plate, answers, the pins over people's heads.
+@use 'part' as *
+
+:root.guild.guild
+  .bubble__body
+    +card
+    --gu: clamp(0.3px, 0.056vmin, 0.5px)
+  .bubble__name
+    +plate('blue', 2em)
+    +cream
+    padding: 0.42em 1.35em
+  .by-hero .bubble__name, .bubble--hero .bubble__name
+    +swap('btn-red')
+  .bubble__next
+    +medal('blue')
+    color: var(--bc-text)
+  .bubble__tail
+    border-color: var(--bc-brass-lo)
+    background: var(--bc-paper-lo)
+  .bubble[data-tail-up] .bubble__tail
+    border-color: var(--bc-brass-lo)
+  .bubble--narrator .bubble__body
+    +panel
+    +cream
+  .bubble--narrator .bubble__next
+    +medal('gold')
+    color: var(--bc-ink)
+  .dialog__line .bubble__body::before
+    display: none
+  .dialog__title
+    +part('title-red', 60, 190, 60, 190, calc(2.9em / 240))
+    +cream
+    padding: 0.7em 3em
+  .outcome__pill
+    +plate('navy', 2.2em)
+    +cream
+    padding: 0.45em 1.4em
+
+  .choices
+    gap: 0.12rem
+  .choice
+    +plate('blue', max(2.75rem, 2.6em))
+    +cream
+    padding-inline: 1.7em
+    &:active:not(.is-locked)
+      box-shadow: none
+      filter: brightness(0.85)
+    &.is-focus
+      box-shadow: none
+      filter: brightness(1.15) drop-shadow(0 0 0.3rem var(--bc-gold-hi))
+  .choice__key
+    +square('key', 50, 180)
+    color: var(--bc-paper-ink)
+    text-shadow: none
+
+  .pin__badge
+    +medal('blue')
+    box-shadow: none
+  .pin__new
+    +picture('alert')
+    width: 1.3em
+    height: 1.4em

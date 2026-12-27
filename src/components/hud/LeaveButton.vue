@@ -7,6 +7,7 @@
       size="lg"
       :emphasis="hud.device === 'touch' ? 0.8 : 1"
       icon="forward"
+      :place="hud.leaveKey === 'level.leave' ? '' : 'sunford'"
       attention
       @click="leave"
     )

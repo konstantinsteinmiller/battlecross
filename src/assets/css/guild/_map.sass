@@ -1,0 +1,88 @@
+// The world's map and the town's map: signs, badges and the place's card in the guild's parts.
+@use 'part' as *
+
+:root.guild.guild
+  .wmap
+    --m-ink: var(--bc-ink)
+    --m-paper-hi: var(--bc-paper-hi)
+    --m-paper: var(--bc-paper)
+  .node__label
+    +tip
+    +cream
+    padding: 0.32em 0.8em
+  .is-locked .node__label
+    // (No filter: his level tag hangs in it and keeps its colour.)
+    background: none
+    color: var(--bc-text-mute)
+  .node.is-offgoal.is-locked
+    opacity: 1
+  // How hard a place is, in the full colour: it has to be seen across the map.
+  .node__lvl
+    --lvl: #a9a296
+    +rim(0.36em)
+    background: linear-gradient(180deg, color-mix(in srgb, var(--lvl) 82%, #fff) 0, var(--lvl) 52%, color-mix(in srgb, var(--lvl) 82%, #1c1410) 100%) center / calc(100% - 0.2em) calc(100% - 0.2em) no-repeat border-box
+    +on-gold
+    padding: 0.2em 0.6em
+    &.is-low
+      --lvl: #27c3e6
+    &.is-match
+      --lvl: #3fce4a
+    &.is-above
+      --lvl: #ff9a1f
+    &.is-high
+      --lvl: #ff4a38
+    &.is-deadly
+      --lvl: #c01028
+      filter: drop-shadow(0 0 0.25em var(--bc-red-hi))
+  .node__skulls
+    +tag('red', 0.42em)
+  .node__lock
+    +medal('off')
+  .node__badge
+    +medal('blue')
+  .node__badge--done
+    +medal('green')
+  .node__new
+    +plate('red', 1.9em)
+    +cream
+    padding: 0.36em 1.1em
+  .node__new--call
+    +swap('btn-orange')
+  .node__new--invaded
+    +swap('btn-purple')
+  .wmap__alert
+    +plate('red', 2.6em)
+    +cream
+    padding: 0.6em 1.8em
+  .wmap__skip
+    +plate('navy', 2.2em)
+    +cream
+    padding: 0.5em 1.5em
+  .wmap .card__paper
+    +card
+    +on-ivory
+    padding: max(1rem, calc(var(--gu) * 46))
+  .wmap .card__meta
+    color: var(--bc-paper-ink-soft)
+    text-shadow: none
+  .wmap__hero-chip
+    +plate('navy', 3em)
+    +cream
+    padding: 0.35rem 1.6rem 0.35rem 0.5rem
+  .wmap .card__close
+    +square('sq-red')
+  .wmap .card__locked
+    +row
+    +on-ivory
+    padding: 0.6em 0.9em
+  .mstick
+    +picture('stick-base')
+    background: art('stick-base') center / 100% 100% no-repeat, radial-gradient(closest-side, rgba(12, 21, 35, 0.42) 82%, transparent 84%)
+  .mstick__knob
+    +picture('stick')
+  .tmap__stage
+    border-radius: 0
+    border-color: var(--bc-brass)
+  .tmap__card
+    +card
+    +on-ivory

@@ -9,7 +9,7 @@
         span {{ t('whack.lives', { n: lives }) }}
         span {{ t('whack.time', { n: Math.ceil(left) }) }}
       //- The barrels: tap where an imp sticks its head out; the gold ones bite back.
-      div.whack__grid
+      div.whack__grid(:style="BARREL")
         button.whack__hole(
           v-for="(h, i) in holes"
           :key="i"
@@ -60,6 +60,11 @@ import { profile } from '@/game/state/profile'
 import { sfx } from '@/game/audio/sfx'
 import { fmt } from '@/utils/format'
 import { cappedNote, topLines } from './fairText'
+import { UI_ART } from '@/game/assets/overrides'
+
+/** The cup stand's painted barrel, for the look that draws the holes with it. */
+const cup = UI_ART.get('cup')
+const BARREL = cup ? { '--barrel': `url('${cup}')` } : undefined
 
 const { t } = useI18n()
 

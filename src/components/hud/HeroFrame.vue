@@ -11,7 +11,22 @@
       @click="openSheet"
       @keydown.enter.prevent="openSheet"
     )
+      //- The guild's badge (#307): the portrait behind ONE painting that holds the frame, the level's shield and the wells of life, mana and
+      //- coins, and the experience running round the enamel between the frame's gold rims, from the shield clockwise back to it.
+      template(v-if="guild")
+        Portrait.hero-frame__portrait(look="hero" ring="transparent")
+        span.hero-frame__gold(aria-hidden="true")
+        span.hero-frame__enamel(
+          role="meter"
+          :aria-label="t('hud.xp')"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          :aria-valuenow="Math.round(xp01 * 100)"
+          :style="{ '--xp': `${(xp01 * 360).toFixed(1)}deg` }"
+          data-xp-ring
+        )
       svg.xpring(
+        v-else
         viewBox="0 0 100 100"
         role="meter"
         :aria-label="t('hud.xp')"
@@ -28,9 +43,9 @@
         circle.xpring__band(cx="50" cy="50" r="47" pathLength="100" :stroke-dasharray="dash")
         //- A quarter, a half, three quarters.
         line.xpring__tick(v-for="a in TICKS" :key="a" x1="50" y1="0.5" x2="50" y2="11" :transform="`rotate(${a} 50 50)`")
-      Portrait.hero-frame__portrait(look="hero" ring="var(--bc-brass-hi)")
+      Portrait.hero-frame__portrait(v-if="!guild" look="hero" ring="var(--bc-brass-hi)")
       span.hero-frame__level(:key="hud.level" :class="{ 'is-pop': popped }" data-level)
-        svg.crest(viewBox="-50 -50 100 100" aria-hidden="true")
+        svg.crest(v-if="!guild" viewBox="-50 -50 100 100" aria-hidden="true")
           polygon.crest__burst(:points="BURST")
           circle.crest__coin(r="31")
           circle.crest__shine(r="31")
@@ -61,30 +76,32 @@
             | {{ keyLine[0] }}
             KeyCap.bag-spot__cap(:code="bagCode")
             | {{ keyLine[1] }}
-        //- A painted arrow from the words to the portrait (the code-drawn one stands in until it is painted).
-        span.bag-spot__arrow(v-if="arrow" :style="arrow" data-bag-arrow)
-          img(v-if="arrowArt" :src="arrowArt" alt="" draggable="false")
-          svg(v-else viewBox="0 0 120 40" preserveAspectRatio="none")
-            path(d="M4 26 C 34 30, 66 30, 92 22 L 90 34 L 116 17 L 84 4 L 88 15 C 62 22, 34 21, 6 16 Z")
+        //- The lessons' tapping hand on the portrait (owner: a hand in every lightbox, no arrow).
+        span.bag-spot__hand(:style="handAt" data-bag-hand)
+          InputGlyph(kind="finger" mode="tap")
         //- At the bottom, just above the skills row: how to go on, blinking slowly.
         span.bag-spot__go(v-if="hud.prepStop" :style="goAt" data-prep-continue) {{ t(hud.device === 'mouse' ? 'hud.clickContinue' : 'hud.tapContinue') }}
     div.hero-frame__bars
+      //- A level gained: the light behind the bars as they fill.
+      span.hero-frame__flare(v-if="flare" :key="flare" aria-hidden="true")
       //- Fifty taps here inside forty seconds open the cheat menu (a phone's "cmonc": see `useCheatTap`). Silent on purpose.
       FBar.hero-frame__hp(
         @pointerdown="registerCheatTap()"
-        :value="hp01"
+        :class="{ 'is-filling': rising }"
+        :value="hpShown"
         :shield="shield01"
         tone="health"
         frame="hero"
-        :low="hp01 < 0.3"
-        :text="Math.ceil(hud.hp)"
+        :low="hpShown < 0.3"
+        :text="Math.ceil(rising ? hpShown * hud.maxHp : hud.hp)"
         :label="t('hud.health', { n: Math.ceil(hud.hp), max: Math.round(hud.maxHp) })"
       )
       FBar.hero-frame__mana(
-        :value="mana01"
+        :class="{ 'is-filling': rising }"
+        :value="manaShown"
         tone="mana"
         frame="mana"
-        :text="Math.floor(hud.mana)"
+        :text="Math.floor(rising ? manaShown * hud.maxMana : hud.mana)"
         :label="t('hud.mana', { n: Math.floor(hud.mana), max: Math.round(hud.maxMana) })"
       )
       FBar.hero-frame__heat(
@@ -99,7 +116,7 @@
         //- Twenty taps here inside thirty seconds request an interstitial (the
         //- portals' QA back door: see `useQaAdTrigger`). Silent on purpose.
         span.gold(data-hud-coins @pointerdown="registerQaAdTap()")
-          IconCoin.gold__icon
+          IconCoin.gold__icon(v-if="!guild")
           span {{ fmt(hud.gold) }}
         //- Rested (#9): kills pay double XP while the pool lasts.
         span.rested(v-if="hud.rested" data-rested-hud) {{ t('rested.hud') }}
@@ -124,13 +141,17 @@ import FBar from '@/components/atoms/FBar.vue'
 import FHudBadge from '@/components/atoms/FHudBadge.vue'
 import Portrait from '@/components/art/Portrait.vue'
 import KeyCap from '@/components/glyphs/KeyCap.vue'
+import InputGlyph from '@/components/glyphs/InputGlyph.vue'
 import { DEFAULT_BINDINGS } from '@/game/engine/keyBindings'
-import { UI_ART } from '@/game/assets/overrides'
 import IconCoin from '@/components/icons/IconCoin.vue'
 import StatusChipIcon from './StatusChipIcon.vue'
 import { registerQaAdTap } from '@/use/useQaAdTrigger'
 import { registerCheatTap } from '@/use/useCheatTap'
 import { fmt } from '@/utils/format'
+import { burst, prefersReducedMotion } from '@/components/game/fx'
+import { sfx } from '@/game/audio/sfx'
+import { RISE_FILL_MS, RISE_LAND_AT } from './levelUpBeat'
+import { GUILD_UI } from '@/use/guildUi'
 
 const { t } = useI18n()
 const hp01 = computed(() => Math.max(0, Math.min(1, hud.hp / Math.max(1, hud.maxHp))))
@@ -138,10 +159,62 @@ const shield01 = computed(() => Math.max(0, Math.min(1, hud.shield / Math.max(1,
 const mana01 = computed(() => Math.max(0, Math.min(1, hud.mana / Math.max(1, hud.maxMana))))
 const statuses = computed(() => hud.statuses.slice(0, 6))
 
+/**
+ * A level gained fills life and mana at once in the fight. Here they wait where they were until the lights out of the shield over
+ * his head arrive (`LevelUpMoment.vue`), then fill up under them with a jump: seen from the corner of the eye (owner, 2026-12-27).
+ */
+const rising = ref(false)
+const fill01 = ref(1)
+const from = { hp: 0, mana: 0 }
+const flare = ref(0)
+const hpShown = computed(() => (rising.value ? from.hp + (hp01.value - from.hp) * fill01.value : hp01.value))
+const manaShown = computed(() => (rising.value ? from.mana + (mana01.value - from.mana) * fill01.value : mana01.value))
+let riseRaf = 0
+watch(() => hud.rise?.id, () => {
+  const r = hud.rise
+  if (!r) return
+  cancelAnimationFrame(riseRaf)
+  if (prefersReducedMotion()) { flare.value = r.id; return }
+  // A second level while the first is still filling goes on from what is shown.
+  from.hp = rising.value ? hpShown.value : r.hp01
+  from.mana = rising.value ? manaShown.value : r.mana01
+  fill01.value = 0
+  rising.value = true
+  const t0 = performance.now()
+  let landed = false
+  const step = (now: number): void => {
+    const k = (now - t0 - RISE_LAND_AT) / RISE_FILL_MS
+    if (k >= 0 && !landed) {
+      landed = true
+      flare.value = r.id
+      sfx('heal')
+      jump('.hero-frame__hp', '#ff5a48')
+      jump('.hero-frame__mana', '#4fa8ff')
+    }
+    fill01.value = k <= 0 ? 0 : k >= 1 ? 1 : 1 - (1 - k) ** 3
+    if (k >= 1) { rising.value = false; return }
+    riseRaf = requestAnimationFrame(step)
+  }
+  riseRaf = requestAnimationFrame(step)
+})
+onUnmounted(() => cancelAnimationFrame(riseRaf))
+/** The bar jumps as it is hit, twice, and throws sparks. */
+const jump = (sel: string, tint: string): void => {
+  const el = document.querySelector<HTMLElement>(sel)
+  if (!el || typeof el.animate !== 'function') return
+  el.animate([
+    { transform: 'none' }, { transform: 'scale(1.24, 1.5)', offset: 0.16 }, { transform: 'scale(0.97, 0.92)', offset: 0.36 },
+    { transform: 'scale(1.12, 1.24)', offset: 0.56 }, { transform: 'scale(0.99, 0.98)', offset: 0.76 }, { transform: 'none' }
+  ], { duration: 780, easing: 'ease-out' })
+  burst(el, tint, true)
+}
+
 /** Experience as the ring round the portrait (the dash of a 100-long circle). */
 const xp01 = computed(() => Math.max(0, Math.min(1, hud.xp01)))
 const dash = computed(() => `${(xp01.value * 100).toFixed(2)} 100`)
 const TICKS = [90, 180, 270]
+/** The Guild Enamel look (#307) has a square frame of its own; `assets/css/guild/_hero.sass` dresses it. */
+const guild = GUILD_UI
 /** The level crest's sunburst: twelve rays round a coin. */
 const BURST = Array.from({ length: 24 }, (_, i) => {
   const a = (i / 24) * Math.PI * 2 - Math.PI / 2
@@ -176,10 +249,14 @@ const keyLine = computed(() => {
   const i = s.indexOf('\u0001')
   return i < 0 ? [s, ''] : [s.slice(0, i), s.slice(i + 1)]
 })
-/** The painted arrow (#playtest-weakspots), and where it lies: from the words' near corner to the portrait's rim. */
-const arrowArt = UI_ART.get('lesson-arrow') ?? ''
 const spotText = ref<HTMLElement | null>(null)
-const arrow = ref<Record<string, string> | null>(null)
+/** The hand's box: its fingertip (the middle of its top edge) lies on the portrait. */
+const handAt = computed(() => {
+  const s = spot.value
+  if (!s) return {}
+  const w = parseFloat(s.width!)
+  return { left: `${parseFloat(s.left!) + w * 0.23}px`, top: `${parseFloat(s.top!) + parseFloat(s.height!) * 0.5}px`, width: `${w * 0.62}px`, height: `${w * 0.58}px` }
+})
 let spotRaf = 0
 const followSpot = (): void => {
   const r = document.querySelector<HTMLElement>('[data-hero-face]')?.getBoundingClientRect()
@@ -188,27 +265,13 @@ const followSpot = (): void => {
     const next = { left: `${r.left - pad}px`, top: `${r.top - pad}px`, width: `${r.width + pad * 2}px`, height: `${r.height + pad * 2}px` }
     const s = spot.value
     if (!s || s.left !== next.left || s.top !== next.top || s.width !== next.width || s.height !== next.height) spot.value = next
-    const tr = spotText.value?.getBoundingClientRect()
-    if (tr && tr.width > 0) {
-      // Tail at the words' upper-left corner, tip just outside the portrait's ring, toward its middle.
-      const ax = tr.left + Math.min(tr.width * 0.18, 60)
-      const ay = tr.top - 4
-      const cx = r.left + r.width / 2
-      const cy = r.top + r.height / 2
-      const ring = r.width / 2 + pad + 6
-      const d = Math.hypot(cx - ax, cy - ay)
-      const len = Math.max(40, d - ring)
-      const a = Math.atan2(cy - ay, cx - ax)
-      // The painting is a square with the arrow across its middle band: the box is that band (the picture fills its width).
-      const h = arrowArt ? len * 0.3 : Math.max(22, Math.min(48, len * 0.32))
-      const w = { left: `${ax.toFixed(1)}px`, top: `${(ay - h / 2).toFixed(1)}px`, width: `${len.toFixed(1)}px`, height: `${h.toFixed(1)}px`, transform: `rotate(${a.toFixed(4)}rad)` }
-      const o = arrow.value
-      if (!o || o.left !== w.left || o.top !== w.top || o.width !== w.width || o.transform !== w.transform) arrow.value = w
-    }
   }
   if (hud.prepStop) {
     const bar = document.querySelector<HTMLElement>('.skill-bar')?.getBoundingClientRect()
-    const bottom = bar && bar.height > 0 ? `${Math.round(window.innerHeight - bar.top + 12)}px` : '22vh'
+    // On a phone the skills reach up to the lesson's words: then under the words, never on them.
+    const words = spotText.value?.getBoundingClientRect(), go = document.querySelector<HTMLElement>('[data-prep-continue]')?.offsetHeight ?? 0
+    const under = words && words.height > 0 ? window.innerHeight - words.bottom - go - 10 : Infinity
+    const bottom = bar && bar.height > 0 ? `${Math.round(Math.max(8, Math.min(window.innerHeight - bar.top + 12, under)))}px` : '22vh'
     if (goAt.value.bottom !== bottom) goAt.value = { bottom }
   }
   if (hud.bagHint || hud.prepStop) spotRaf = requestAnimationFrame(followSpot)
@@ -216,7 +279,7 @@ const followSpot = (): void => {
 watch(() => hud.bagHint || hud.prepStop, (on) => {
   cancelAnimationFrame(spotRaf)
   if (on) followSpot()
-  else { spot.value = null; arrow.value = null; hud.bagHintText = '' }
+  else { spot.value = null; hud.bagHintText = '' }
 }, { immediate: true })
 watch(() => flow.modal, (m) => { if (m) { hud.bagHint = false; hud.prepStop = false } })
 onUnmounted(() => cancelAnimationFrame(spotRaf))
@@ -281,37 +344,14 @@ onUnmounted(() => clearTimeout(popTimer))
   height: 1.3em
   margin: 0 0.15em
   vertical-align: -0.2em
-// The arrow: laid along the line from the words to the portrait (its own box turned about its tail), nudging toward the portrait.
-.bag-spot__arrow
+// The hand comes from the lower right, its fingertip on the face.
+.bag-spot__hand
   position: fixed
-  transform-origin: 0 50%
-  filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.5))
-  animation: bag-arrow-in 0.35s 0.15s ease-out both
-  img, svg
-    display: block
+  transform: rotate(-24deg)
+  transform-origin: 50% 12%
+  :deep(svg)
     width: 100%
     height: 100%
-    object-fit: contain
-  img
-    object-fit: cover
-    animation: bag-arrow-nudge 0.9s 0.5s ease-in-out infinite
-  path
-    fill: var(--bc-gold)
-    stroke: var(--bc-ink)
-    stroke-width: 3
-    stroke-linejoin: round
-    vector-effect: non-scaling-stroke
-@keyframes bag-arrow-in
-  from
-    opacity: 0
-@keyframes bag-arrow-nudge
-  0%, 100%
-    translate: 0 0
-  50%
-    translate: 6% 0
-@media (prefers-reduced-motion: reduce)
-  .bag-spot__arrow img, .bag-spot__arrow svg
-    animation: none
 @keyframes bag-spot-in
   from
     opacity: 0
@@ -338,6 +378,38 @@ onUnmounted(() => clearTimeout(popTimer))
 @media (prefers-reduced-motion: reduce)
   .bag-spot__go
     animation: none
+
+.hero-frame__bars .is-filling
+  transform-origin: 0 50%
+  z-index: 2
+// Behind the bars while they fill: red over life, blue over mana, two beats.
+.hero-frame__flare
+  position: absolute
+  z-index: -1
+  left: 20%
+  right: -14%
+  top: -12%
+  bottom: 8%
+  opacity: 0
+  pointer-events: none
+  background: radial-gradient(closest-side, rgba(255, 90, 66, 0.95), transparent) 50% 0 / 100% 62% no-repeat, radial-gradient(closest-side, rgba(72, 160, 255, 0.95), transparent) 50% 100% / 100% 62% no-repeat
+  animation: hero-flare 1100ms ease-out both
+@keyframes hero-flare
+  0%
+    opacity: 0
+    transform: scale(0.7)
+  14%
+    opacity: 1
+    transform: scale(1.12)
+  38%
+    opacity: 0.45
+    transform: scale(1)
+  56%
+    opacity: 0.95
+    transform: scale(1.08)
+  100%
+    opacity: 0
+    transform: scale(1.15)
 
 // ── The medallion ────────────────────────────────────────────────────────────
 .hero-frame__face

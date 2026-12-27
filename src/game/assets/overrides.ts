@@ -1,4 +1,5 @@
 import overrides from 'virtual:asset-overrides'
+import { GUILD_UI } from '@/use/guildUi'
 
 /**
  * ─── Drop-in assets ──────────────────────────────────────────────────────────
@@ -44,6 +45,12 @@ export const UI_ART = byName(overrides.ui, 'images/ui')
  *  `class-<class id>`, `slot-<item slot>`, `mark-<mark id>`, `boss-<finale leader kind>` (the "Try Boss again" heads). A missing one
  *  keeps its vector glyph. */
 export const ICON_ART = byName(overrides.icons, 'images/icons')
+// The Guild Enamel interface (#307) wears its own icons, portraits and pictures: same names, its own folder.
+if (GUILD_UI) {
+  for (const [map, files, dir] of [
+    [ICON_ART, overrides.guildIcons, 'icons'], [PORTRAIT_ART, overrides.guildPortraits, 'portraits'], [UI_ART, overrides.guildUi, 'ui']
+  ] as const) for (const [name, url] of byName(files, `images/guild/${dir}`)) map.set(name, url)
+}
 /** The painted logo badge (`emblem`) and mascot (`mascot`), shown by the loader. */
 export const LOGO_ART = byName(overrides.logo, 'images/logo')
 /** The painted landmarks of the world map, by node id (`<town>-ruined` for a

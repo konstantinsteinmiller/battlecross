@@ -1,6 +1,6 @@
 import { fileURLToPath, URL } from 'node:url'
 import { resolve, dirname, relative } from 'node:path'
-import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, renameSync } from 'node:fs'
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 
 import { defineConfig, loadEnv, type Plugin } from 'vite'
@@ -118,7 +118,12 @@ const OVERRIDE_DIRS = {
   // The painted landmarks of the world map (`LANDMARK_ART`): a missing one keeps its drawing.
   landmarks: { dir: 'public/images/landmarks', exts: IMAGE_EXTS },
   // The boss attacks' recorded sounds (roadmap #249, `BOSS_SFX_FILES`): a missing one keeps the synthesised sound.
-  bossSfx: { dir: 'public/audio/boss-sfx', exts: ['.ogg'] }
+  bossSfx: { dir: 'public/audio/boss-sfx', exts: ['.ogg'] },
+  // The Guild Enamel interface's own icons, portraits and pictures (roadmap #307): they stand in for the ones of the same name while
+  // VITE_APP_GUILD_ENAMEL_UI is on (`game/assets/overrides.ts`); a build without the flag leaves the folder out (`guildArtPlugin`).
+  guildIcons: { dir: 'public/images/guild/icons', exts: IMAGE_EXTS },
+  guildPortraits: { dir: 'public/images/guild/portraits', exts: IMAGE_EXTS },
+  guildUi: { dir: 'public/images/guild/ui', exts: IMAGE_EXTS }
 } as const
 // Spoken dialogue lines: one sub-folder per language, a file per line id
 // (`dlg.sunfordSmith.hello.1.ogg`). Listed as `<lang>/<file>`.
@@ -137,7 +142,7 @@ const scanVoice = (): string[] => {
   return out.sort()
 }
 const scanOverrides = (): Record<keyof typeof OVERRIDE_DIRS | 'voice', string[]> => {
-  const out = { sfx: [] as string[], music: [] as string[], textures: [] as string[], items: [] as string[], skills: [] as string[], portraits: [] as string[], ui: [] as string[], icons: [] as string[], logo: [] as string[], landmarks: [] as string[], bossSfx: [] as string[], voice: scanVoice() }
+  const out = { sfx: [] as string[], music: [] as string[], textures: [] as string[], items: [] as string[], skills: [] as string[], portraits: [] as string[], ui: [] as string[], icons: [] as string[], logo: [] as string[], landmarks: [] as string[], bossSfx: [] as string[], guildIcons: [] as string[], guildPortraits: [] as string[], guildUi: [] as string[], voice: scanVoice() }
   for (const [key, { dir, exts }] of Object.entries(OVERRIDE_DIRS)) {
     const abs = fileURLToPath(new URL(`./${dir}`, import.meta.url))
     if (!existsSync(abs)) continue
@@ -148,6 +153,24 @@ const scanOverrides = (): Record<keyof typeof OVERRIDE_DIRS | 'voice', string[]>
   }
   return out
 }
+/** The Guild Enamel interface (roadmap #307): its loading bar and its class go into the page itself; a build without it carries none of its
+ *  pictures. DEV: `?ui=old` / `?ui=new` wins over the flag, as in `use/guildUi.ts`. */
+const guildArtPlugin = (on: boolean): Plugin => {
+  let out = ''
+  let build = false
+  return {
+    name: 'guild-art',
+    configResolved: (c) => { out = resolve(c.root, c.build.outDir); build = c.command === 'build' },
+    transformIndexHtml: (html, ctx) => {
+      const arm = build ? null : /[?&]ui=(old|new)\b/.exec(ctx.originalUrl ?? '')?.[1]
+      if (arm ? arm !== 'new' : !on) return html
+      const css = readFileSync(fileURLToPath(new URL('./src/assets/css/guild/splash.css', import.meta.url)), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').trim()
+      return { html: html.replace(/<html(?=[\s>])/, '<html class="guild"'), tags: [{ tag: 'style', children: css, injectTo: 'head' }] }
+    },
+    closeBundle: () => { if (build && !on) rmSync(resolve(out, 'images/guild'), { recursive: true, force: true }) }
+  }
+}
+
 const assetOverridesPlugin = (): Plugin => {
   const ID = 'virtual:asset-overrides'
   const RESOLVED = '\0' + ID
@@ -470,6 +493,7 @@ export default defineConfig(({ mode, command }) => {
 
   // Drop-in art/audio overrides (see `assetOverridesPlugin`).
   plugins.push(assetOverridesPlugin())
+  plugins.push(guildArtPlugin(env.VITE_APP_GUILD_ENAMEL_UI === 'true'))
 
   // The art bench's export endpoint (dev server only, see the plugin).
   plugins.push(artSheetsExportPlugin())

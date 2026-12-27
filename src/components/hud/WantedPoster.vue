@@ -50,6 +50,9 @@ onUnmounted(() => { if (timer) clearTimeout(timer) })
   cursor: pointer
   transform: rotate(2.5deg)
   filter: drop-shadow(0 6px 0 rgba(15, 12, 25, 0.35))
+  // On a phone the skills stand in this corner: the poster hangs beside them.
+  @media (max-height: 520px)
+    right: 31vw
 .wanted-enter-active
   animation: wanted-in 380ms var(--bc-ease-pop) both
 .wanted-leave-active

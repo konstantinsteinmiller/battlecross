@@ -254,7 +254,7 @@ onUnmounted(stopCapture)
         FModal(v-if="askReset" :model-value="true" :title="t('iap.ignore')" :is-closable="false" surface="parchment" tone="gold" data-ignore-ask)
           p.opt-hint {{ t('iap.ignoreAsk') }}
           template(#footer)
-            FButton(:label="t('cancel')" type="secondary" size="md" data-ignore-no @click="askReset = false")
+            FButton(:label="t('cancel')" type="danger" size="md" data-ignore-no @click="askReset = false")
             FButton(:label="t('iap.ignore')" type="success" size="md" data-ignore-yes @click="confirmReset")
 
     div(v-else-if="currentTab === 'audio'").flex.flex-col.justify-between.items-center
