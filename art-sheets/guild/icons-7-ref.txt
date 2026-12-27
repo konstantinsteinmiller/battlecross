@@ -1,0 +1,28 @@
+row 1, column 1: concentric rings collapsing inward: a dark outer disc, an orange middle ring and a white-hot centre
+row 1, column 2: a conical glass laboratory flask with a cork, one third full of red liquid with two small bubbles in it
+row 1, column 3: two fat droplets of liquid side by side, a red one on the left and a blue one on the right, with a small arrowhead between them pointing right
+row 1, column 4: a round red flask with a small white shield shape on its glass
+row 1, column 5: one fat red droplet of liquid in the middle, circled by two curved arrows that chase each other
+row 1, column 6: a red playing-card heart with a white plus sign on it and a small gold arrow pointing up at its upper right
+row 1, column 7: a tilted green flask with a curved arrow drooping downward above it
+row 2, column 1: a flat red playing-card heart shape with one small white droplet mark on it
+row 2, column 2: a happy round red blob with two big white eyes and a smile, a little cork on top of its head
+row 2, column 3: a round red cartoon face with angry slanted brows, two dot eyes and a zigzag row of teeth
+row 2, column 4: a red playing-card heart with a gold lightning bolt across it
+row 2, column 5: a wide steel bowl-shaped cauldron full of red liquid, with three round red bubbles rising above it
+row 2, column 6: a white droplet in the middle of a circle with a triangle drawn inside it, on a pale round disc
+row 2, column 7: a wide red breaking wave with a single red droplet above its crest
+row 3, column 1: a solid red heart ringed by eight short gold rays
+row 3, column 2: a puffy white cloud with a small red droplet hanging under it
+row 3, column 3: a red shield with a white droplet in its centre
+row 3, column 4: a red heart cut by one grey diagonal slash with a tiny gold bead at its end
+row 3, column 5: a large red droplet pierced by a thin grey needle, with a white highlight
+row 3, column 6: a steel pistol pointing right with a small four-pointed spark at its muzzle
+row 3, column 7: a small boxy steel gun turret with one short barrel pointing right and a round lens, on a wooden tripod base
+row 4, column 1: a steel boot with a flame jet blasting out under it and a small gold arrow pointing up
+row 4, column 2: a steel nozzle on the left blowing a wide solid cone to the right, with three streak lines inside the cone
+row 4, column 3: a pale blue six-pointed ice crystal inside a thick circular arrow
+row 4, column 4: a glass thermometer full to the top with red liquid, with a small gold lightning bolt at its upper right
+row 4, column 5: a round steel grenade with a dark cap on top and a gold zig-zag spark across its face
+row 4, column 6: a round crosshair scope with a white arrow passing straight through its middle
+row 4, column 7: a thick vertical beam with a white core coming down from the top edge onto a flat oval of ground, with a white six-pointed burst where it lands

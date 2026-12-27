@@ -1,0 +1,28 @@
+row 1, column 1: a golden-brown hawk swooping down at the viewer, broad feathered wings spread wide, a hooked yellow beak and sharp eyes
+row 1, column 2: a honey-brown bear's head seen from the front: round ears with pale insides, a pale muzzle, a dark nose and small fierce eyes
+row 1, column 3: a shield shape covered in short fur stripes
+row 1, column 4: a necklace of three white wolf fangs hanging from a dark cord, two small green beads between them
+row 1, column 5: three leaf-green spirit wolves' heads charging forward side by side, the middle one in front
+row 1, column 6: a steel spearhead pointing up on a short wooden shaft, a green paw print engraved on its blade
+row 1, column 7: a leaf-green spirit wolf's head seen from the front, jaws wide open in a howl with white fangs showing
+row 2, column 1: a leaf-green spirit wolf's head seen from the front, wearing a small gold crown between its ears
+row 2, column 2: a curved hunting horn of pale bone with a gold mouthpiece, a small gold crescent moon above it
+row 2, column 3: an orange wolf head with two long red claw slashes across it
+row 2, column 4: a red heart with a small orange wolf head inside it
+row 2, column 5: a brown charging beast with three grey speed lines behind it and a gold lightning bolt
+row 2, column 6: two small orange wolf heads side by side above a gold summoning circle
+row 2, column 7: a red fanged jaw shape pointing up with a small white eye in its middle
+row 3, column 1: a gold ring holding an orange wolf head with a faint green glow
+row 3, column 2: a faceted diamond-shaped crystal prism, its left half flame orange and its right half ice blue, a pale facet down its middle
+row 3, column 3: four round orbs, red, blue, gold and stone grey, set evenly around a thin white ring
+row 3, column 4: a thick spear of clear blue ice pointing to the right, a broad diamond-shaped ice head, small ice spikes jutting from its shaft
+row 3, column 5: a jagged gold lightning bolt with three small sparks crackling off it
+row 3, column 6: a rounded brown lump of coal split by a burst of glowing red-orange cracks, a hot gold core in the middle, a small blue water drop above it
+row 3, column 7: a big round grey boulder with a few cracks across its face, a small puff of dust behind it
+row 4, column 1: a cloud with a snowflake and a lightning bolt falling from it
+row 4, column 2: two crossing ribbons of light, one blue and one red, a gold four-pointed star where they cross
+row 4, column 3: a burst of four long pointed rays, red, blue, gold and grey, from a bright white star in the centre
+row 4, column 4: a six-sided blue crystal shield with a pale hexagonal facet in its centre
+row 4, column 5: a white comet flying up and to the right, its wide tail half red flame and half blue ice
+row 4, column 6: a short wooden staff with a glowing white orb on top, four small coloured orbs, red, blue, gold and grey, floating around the orb
+row 4, column 7: an orange flame above a cracked ground line with a small gold spark

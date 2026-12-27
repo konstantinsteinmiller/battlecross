@@ -1,0 +1,28 @@
+row 1, column 1: a steel coil standing upright with a gold lightning bolt branching off its top
+row 1, column 2: a six-sided steel armour shell seen from the front, with one wide visor slot across it
+row 1, column 3: a steel shield with a white thermometer on it, filled halfway with red
+row 1, column 4: a stubby grey cannon with a glowing orange plasma ball at its muzzle
+row 1, column 5: a grey round gauge with a red needle at the limit, ringed by gold rays
+row 1, column 6: four small round grey drones at the corners around a glowing orange core
+row 1, column 7: concentric dark and blue rings pulled to a white centre, short grey arrows pointing inward from the corners
+row 2, column 1: a blue lens with a white core and a small gold four-pointed spark at its upper right
+row 2, column 2: a grey storm cloud with a thick gold lightning bolt and short grey rain streaks
+row 2, column 3: one tall sharp rock spike rising from a flat ground line, with a small spike on each side of it
+row 2, column 4: a big round boulder rolling to the right with three short speed lines behind it
+row 2, column 5: a wall of five rounded stone blocks in two staggered rows
+row 2, column 6: a solid block of layered rock with a thick arrow pointing down into it
+row 2, column 7: a jagged zigzag shock line above a flat ground line, with two curved ripple arcs between them
+row 3, column 1: a dark round hole in the ground with a thick white spiral swirling down into it
+row 3, column 2: a shield made of stone, with a branching crack line running down it
+row 3, column 3: a mountain peak split by a jagged crack, with a white fist above it
+row 3, column 4: a rounded standing stone statue with two dot eyes, a straight mouth line and one crack at its top right
+row 3, column 5: an egg-shaped rock split open with pointed blue crystals inside
+row 3, column 6: two slabs of ground split apart by a zigzag crack down the middle, with a small pointed wedge of molten yellow rock rising in the gap
+row 3, column 7: a stone block cracking apart, three small pieces falling from it
+row 4, column 1: a brown boulder on a cracked ground line with two gold shock ripples
+row 4, column 2: a grey granite boulder with a small red heart on its face
+row 4, column 3: a long grey spear flying to the upper right with a blue crystal head and white glints
+row 4, column 4: a brown shield with a grey mountain peak in its centre
+row 4, column 5: a blue globe with a brown boulder resting on its face
+row 4, column 6: a brown boulder above a huge red jagged crack in the ground and a gold burst
+row 4, column 7: a lime-green arrow flying to the right with three curly wind lines trailing behind it

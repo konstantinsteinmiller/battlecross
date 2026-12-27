@@ -1,0 +1,28 @@
+row 1, column 1: a crest: a violet crescent curving to the right, with three short speed lines trailing on its left; its colour: violet (about #9c7bff)
+row 1, column 2: a crest: a friendly glowing periwinkle wisp with two dot eyes rising from an open lantern; its colour: periwinkle (about #7f9cff)
+row 1, column 3: a crest: a steel knight's helmet with a face opening, topped with a short rounded plume; its colour: amber (about #ffb04a)
+row 1, column 4: a crest: one big curling sea teal wave breaking to the right, with a small white snowflake in its curl; its colour: sea teal (about #3ad8c8)
+row 1, column 5: a crest: a lime-green arrow flying to the right with three curling wind streaks behind it; its colour: lime (about #c4f05a)
+row 1, column 6: a fire flower: one closed bloom shaped like a candle flame, orange-red outside with a glowing yellow heart, on a short dark red-brown stem; its colour: orange (about #ff6a2a)
+row 1, column 7: a sprig of frosted mint: two broad cool-blue leaves below and one pale ice-blue leaf standing upright between them, with a small white frost sparkle at its tip; its colour: sky blue (about #bfe8ff)
+row 2, column 1: a cave mushroom that glows: three mushrooms of different heights growing together on pale cream stems, their domed caps bright cyan with a few pale glowing spots; its colour: teal (about #5fe8ff)
+row 2, column 2: a clump of grey-green moss growing over a rounded grey stone, with two small pale sage-green buds on top of it; its colour: grey (about #a8b8a0)
+row 2, column 3: a night flower: a slim stem bowed over like a shepherd's crook, with two pale violet bell-shaped blossoms hanging from it; its colour: violet (about #c8a8ff)
+row 2, column 4: a dark thorn sprig: five sharp near-black purple thorns standing up like a crown, with one closed deep-purple bud in their middle; its colour: violet (about #8a3aa8)
+row 2, column 5: a healing herb, freshly picked: one flower with eight plump golden-yellow petals round an orange-brown centre, on a short green stem with two pointed green leaves; its colour: gold (about #ffd23a)
+row 2, column 6: a sprig of fern: five slim fronds fanning up and out from one point at the bottom, alternating bright lime green and deeper green; its colour: green (about #9ef06a)
+row 2, column 7: adamant: one hard cut gem of deep crimson-pink metal, an octahedron (two pyramids base to base), wide at the middle, sharp at top and bottom; its colour: pink (about #b8406e)
+row 3, column 1: aetherite: a cluster of three violet crystal spikes rising from one base, the middle one tallest, a faint lilac glow around them; its colour: violet (about #9468f0)
+row 3, column 2: demonglass: one jagged splinter of dark crimson glass, tall and broken-edged, its top edge glowing orange-red like an ember; its colour: red (about #8a1a2a)
+row 3, column 3: a gold nugget: one soft, blobby, lumpy nugget of rich yellow gold with little dimples and a curved shine; rounded like poured metal, no facets; its colour: gold (about #e8b830)
+row 3, column 4: mythic ichor: one teardrop of amber-gold resin that glows from inside, a small bubble caught in it; its colour: gold (about #c8a020)
+row 3, column 5: raw iron ore: a rough, angular chunk of dull grey-brown rock with rusty orange-brown specks and one pale chipped facet; the only ore that is plain rock; its colour: grey (about #8a7a70)
+row 3, column 6: mithril: one upright six-sided prism of bright cyan-teal metal with a pointed cap, standing tall, a cool pale shine down one face; its colour: teal (about #6ad8e8)
+row 3, column 7: raw silver: two smooth, rounded pebbles of pale silver-white metal, a small one behind a big one, soft bright highlights; round, no facets; its colour: grey (about #c8d4e0)
+row 4, column 1: the head and shoulders of a road bandit: a young human outlaw with a tanned, stubbly face and a mean squint, a bright red bandana tied tight over his head with its knot; its colour: tanned skin (about #e2b08a)
+row 4, column 2: the head of a sturdy, good-natured brown pack mule seen from the front: two very long upright ears, a pale cream muzzle with dark nostrils, gentle dark eyes; its colour: mule brown (about #8a6a4e)
+row 4, column 3: a shield tilted forward with a six-pointed impact burst at its upper right edge
+row 4, column 4: a shield with a cross-shaped rib, sitting in the middle of a solid round disc of light
+row 4, column 5: a pale sword pointing up and to the right, in front of eight short solid light rays arranged in a ring
+row 4, column 6: a shield with a small red playing-card heart shape on its face
+row 4, column 7: a round shield flying to the upper right, with short curved motion arcs bouncing off it in a zigzag

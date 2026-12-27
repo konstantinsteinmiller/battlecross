@@ -35,7 +35,7 @@ ICONS = {
     'glyphs2': ['bag', 'map', 'book', 'sword', 'shield', 'armor', 'boots', 'flask', '=mark-flask-mana', 'chest', 'coin', 'gem', 'gift', 'anvil', 'home', 'bolt', 'skull', '=mark-potion-health', '=mark-potion-mana', None],
 }
 PICTURES = {'portrait': 'hero-tunic', 'portrait-leather': 'hero-leather', 'portrait-plate': 'hero-plate', 'portrait-robe': 'hero-robe'}
-SCENES = [f'arm-{i}' for i in range(1, 6)] + [f'chapter-{c}' for c in ('0', '1', '2', '3', '4', 'hollows', 'deal')]
+SCENES = [f'arm-{i}' for i in range(1, 6)] + ['opening'] + [f'chapter-{c}' for c in ('1', '2', '3', '4', 'hollows', 'deal')]
 BACKDROPS = ['bg-inventory', 'bg-skills', 'bg-trade', 'bg-forge', 'bg-alchemy', 'bg-ore']
 
 
@@ -180,13 +180,13 @@ for sheet, names in SHEETS.items():
 if os.path.exists(f'{SRC}/statbadge.png') and (not only or 'statbadge' in only):
     im = keyed(f'{SRC}/statbadge.png'); ys, xs = np.where(im[..., 3] > 60); im = im[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
     print('statbadge', im.shape[1::-1], save(Image.fromarray(im), f'{PARTS}/badge.webp', 440, 92))
-    # The enamel between the frame's rims alone, in violet: the experience already won. Not the gems, not the shield.
+    # The enamel between the frame's rims alone, in ivory white (owner, 2026-12-27): the experience already won. Not the gems, not the shield.
     a = im[:, :928].astype(np.float32); yy, xx = np.mgrid[0:a.shape[0], 0:928]
     k = np.clip((a[..., 2] - a[..., 0] - 6) / 30, 0, 1) * (a[..., 3] / 255) * (yy > 90)
     for x, y in ((475, 95), (88, 526), (860, 526)): k *= np.abs(xx - x) + np.abs(yy - y) > 100
     k *= ~((yy > 740) & (np.abs(xx - 475) < 170))
     l = np.clip((0.3 * a[..., 0] + 0.55 * a[..., 1] + 0.15 * a[..., 2]) / 105, 0, 1)[..., None]
-    c = np.array((134, 58, 208), np.float32) * (1 - l) + np.array((226, 172, 255), np.float32) * l
+    c = np.array((176, 180, 190), np.float32) * (1 - l) + np.array((255, 253, 246), np.float32) * l
     save(Image.fromarray(np.concatenate([c, np.clip(k * 1.3, 0, 1)[..., None] * 255], -1).astype(np.uint8), 'RGBA'), f'{PARTS}/badge-xp.webp', 440)
 if os.path.exists(f'{SRC}/bars.png') and (not only or 'bars' in only):
     im = keyed(f'{SRC}/bars.png'); k = im.shape[1] / 1344
@@ -267,6 +267,97 @@ for i, names in enumerate(json.load(open(os.path.join(os.path.dirname(__file__),
         solid = np.where((np.asarray(part)[:round(part.height * .6), :, 3] > 128).any(0))[0]; mid = (solid[0] + solid[-1]) / 2
         out.paste(part, (round(side / 2 - (mid + part.width / 2) / 2), side - part.height)); face(out, name)
     print(f'sculpts-{i}', names)
+# The statuses, emblems, herbs, ores, skills and items: 28 to a sheet, seven by four, in the order of icons.json (`icon-sheets.py`).
+def matte(raw, bg=(255, 0, 255)):
+    """Cut from the magenta by what the icon's own colour is a few pixels further in, so violet and pink ones keep theirs."""
+    a = raw.astype(np.float32); d = np.sqrt(((a - np.array(bg, np.float32)) ** 2).sum(-1)); back = d < 60
+    inner = ~ndimage.binary_dilation(back, iterations=4)
+    gap, at = ndimage.distance_transform_edt(~inner, return_indices=True)
+    own = a[at[0], at[1]] - np.array(bg, np.float32); p = a - np.array(bg, np.float32)
+    al = np.clip((p * own).sum(-1) / np.maximum((own ** 2).sum(-1), 1), 0, 1)
+    # A line too thin to have an inside: by the pink in it alone.
+    thin = gap > 9; al[thin] = np.clip(1 - (np.minimum(a[..., 0], a[..., 2]) - a[..., 1] - 24) / 208, 0, 1)[thin]
+    al[inner] = 1; al[al < 0.06] = 0
+    c = np.array(bg, np.float32) + p / np.maximum(al, 0.12)[..., None]
+    mix = np.clip((al - 0.35) / 0.5, 0, 1)[..., None]; near = np.where(thin[..., None], c, a[at[0], at[1]]); c = near * (1 - mix) + c * mix
+    # Its colour then has the ground's pink in it: out.
+    spill = np.clip(np.minimum(c[..., 0], c[..., 2]) - c[..., 1], 0, None) * thin; c[..., 0] -= spill; c[..., 2] -= spill
+    c[inner] = a[inner]
+    return np.dstack([np.clip(c, 0, 255), al * 255]).astype(np.uint8)
+
+
+# Pink of their own next to pink of the ground: the old picture is no guide for these, the ground's is taken out all the same.
+GLOWS = {'class-shadow', 'haloWard', 'retribution', 'droneSwarm', 'plasmaCannon', 'summonVanguard', 'orbitalBeam', 'elementalConvergence', 'spellweave', 'thunderStampede', 'risingDragon', 'oraclesHourglass', 'frostfireComet', 'pyroclasm'}
+
+
+def pinkish(a, tight=1.0):
+    """How much of the ground's pink is in a colour, 0 to 1: as much red as blue and far less green. Violet has less red, rose less blue."""
+    r, g, b = (a[..., k].astype(np.float32) for k in range(3))
+    return np.where((r > b * 0.92 * tight) & (b > r * 0.5) & (r > 150), np.clip(np.minimum(r, b) - g, 0, 255) / 255, 0)
+
+
+def unglow(part, name):
+    """A glow or a white speed line painted over the magenta is pink all through: seen through again, in its own colour. Only what hangs
+    together with the outside, and not where the old picture is pink or violet itself."""
+    short = name.split('/')[1]; old = f'{ROOT}/public/images/{name}.webp'
+    if short not in GLOWS and os.path.exists(old):
+        o = np.asarray(Image.open(old).convert('RGBA')); r, g, b = (o[..., k].astype(int) for k in range(3))
+        if ((o[..., 3] > 128) & (b > g + 45) & (r > g + 30)).sum() > 0.012 * o.shape[0] * o.shape[1]: return part
+    pad = np.pad(part, ((2, 2), (2, 2), (0, 0))); m = pinkish(pad[..., :3], 1.0); al = pad[..., 3] / 255
+    hit = (m > 0.16) & (al > 0.05); lab, n = ndimage.label(hit | (al < 0.5)); hit &= np.isin(lab, np.unique(lab[al < 0.05]))
+    if hit.sum() < 40: return part
+    m = np.where(ndimage.binary_dilation(hit, iterations=3), m, 0); keep = np.clip(1 - m * 1.15, 0, 1); c = pad[..., :3].astype(np.float32)
+    own = (c - (1 - keep[..., None]) * np.array((255, 0, 255), np.float32)) / np.maximum(keep, 0.15)[..., None]; own = np.clip(own, 0, 255)
+    pad = pad.copy(); on = m > 0; pad[..., :3][on] = own[on]; pad[..., 3] = np.clip(al * keep * 255, 0, 255).astype(np.uint8)
+    FIXED.append(short); return pad[2:-2, 2:-2]
+
+
+FIXED = []
+
+
+def lit(im):
+    """Its lights up to full and its colours a little stronger: at 20 to 50 px on a tile of the same colour a painted icon is dim."""
+    a = np.asarray(im).astype(np.float32); c = a[..., :3] / 255; on = a[..., 3] > 128
+    if not on.any(): return im
+    c = c * min(1.35, 0.98 / max(np.percentile(c.max(-1)[on], 92), 0.3)); grey = c.mean(-1, keepdims=True); c = np.clip(grey + (c - grey) * 1.12, 0, 1) ** 0.88
+    return Image.fromarray(np.dstack([c * 255, a[..., 3:]]).astype(np.uint8))
+
+
+def contour(im, width=5.0, ink=(28, 16, 14)):
+    """A dark line round it, so gold stands off a gold tile: drawn small it is a good pixel wide."""
+    a = np.asarray(im).astype(np.float32); al = a[..., 3] / 255
+    line = np.clip(width + 0.5 - ndimage.distance_transform_edt(al < 0.5), 0, 1) * 0.94
+    out = al + line * (1 - al); c = (a[..., :3] * al[..., None] + np.array(ink, np.float32) * (line * (1 - al))[..., None]) / np.maximum(out, 1e-3)[..., None]
+    return Image.fromarray(np.dstack([np.clip(c, 0, 255), out * 255]).astype(np.uint8))
+
+
+def icon(part, name):
+    """In the middle of its square, as large as the old one was; a status lies in a round chip, so its corners stay inside it."""
+    im = Image.fromarray(part); old = f'{ROOT}/public/images/{name}.webp'; fill = 0.92
+    if os.path.exists(old):
+        o = Image.open(old).convert('RGBA'); ys, xs = np.where(np.asarray(o)[..., 3] > 60); fill = min(0.96, max(0.84, max(np.ptp(xs), np.ptp(ys)) / o.width))
+    if name.startswith('icons/'):
+        ys, xs = np.where(part[..., 3] > 60); r = np.hypot(xs - part.shape[1] / 2, ys - part.shape[0] / 2).max() * 2 / max(im.size); fill = min(fill, 1 / r)
+    return square(im, 192, fill) if name.startswith('items/') else contour(square(lit(im), 192, min(fill, 0.92)))
+
+
+for i, names in enumerate(json.load(open(os.path.join(os.path.dirname(__file__), 'icons.json'), encoding='utf8')), 1):
+    p = f'{SRC}/icons-{i}.png'
+    if (only and f'icons-{i}' not in only and 'icons' not in only) or not os.path.exists(p): continue
+    im = matte(np.asarray(Image.open(p).convert('RGB'))); H, W = im.shape[:2]; lab, n = ndimage.label(im[..., 3] > 60)
+    cells = [[] for _ in range(28)]; wide = []
+    for q, s in enumerate(ndimage.find_objects(lab)):
+        if (lab[s] == q + 1).sum() < 60: continue
+        cy, cx = (s[0].start + s[0].stop) / 2, (s[1].start + s[1].stop) / 2; k = min(3, int(cy / H * 4)) * 7 + min(6, int(cx / W * 7)); cells[k].append((s, q + 1))
+        if s[1].stop - s[1].start > W / 7 * 1.12 or s[0].stop - s[0].start > H / 4 * 1.12: wide.append(k + 1)
+    if wide: print(f'!! icons-{i}: two have grown together near', wide)
+    for name, c in zip(names, cells):
+        if not c: print(f'!! icons-{i}: empty cell', name); continue
+        y0, y1, x0, x1 = min(s[0].start for s, _ in c), max(s[0].stop for s, _ in c), min(s[1].start for s, _ in c), max(s[1].stop for s, _ in c)
+        part = im[y0:y1, x0:x1].copy(); here = lab[y0:y1, x0:x1]; part[..., 3][(here > 0) & ~np.isin(here, [q for _, q in c])] = 0
+        save(icon(unglow(part, name), name), f'{PUB}/{name}.webp', q=84)
+    if any(cells[len(names):]): print(f'!! icons-{i}: something in an empty cell')
+    print(f'icons-{i}', len(names), 'glow freed:' if FIXED else '', *FIXED); FIXED.clear()
 # The poster, the arms on the table (one picture a stage), the chapters' pictures, the edges of the screen.
 if os.path.exists(f'{SRC}/wanted.png') and (not only or 'wanted' in only):
     im = keyed(f'{SRC}/wanted.png'); ys, xs = np.where(im[..., 3] > 60)
@@ -292,7 +383,7 @@ for name in SCENES:
     if name in FRAMED: w, h = im.size; m = FRAMED[name]; im = im.crop((round(w * m), round(h * m), round(w * (1 - m)), round(h * (1 - m))))
     if name in BEND: im = bent(im, *BEND[name])
     # A chapter fills the whole screen: at 720 it was blurred on every phone.
-    print(name, save(im, f'{PUB}/ui/{name}.webp', *((1440, 74) if name.startswith('chapter') else (720, 82))))
+    print(name, save(im, f'{PUB}/ui/{name}.webp', *((1440, 74) if name.startswith('chapter') else (675, 82) if name == 'opening' else (720, 82))))
 # The painted edges of the screen (a life running out, frost, venom, fire): the painting on black, over a mist of its own colour that is
 # thickest at the rim, or it was lost on bright grass. The middle is clear.
 EDGES = {'danger': (0.66, 0.03, 0.06), 'frost': (0.42, 0.74, 0.95), 'venom': (0.16, 0.52, 0.08), 'fire': (0.86, 0.28, 0.02)}

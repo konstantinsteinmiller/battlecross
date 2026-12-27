@@ -1,0 +1,28 @@
+row 1, column 1: a soft boot with a small white wing at its heel
+row 1, column 2: a small running figure leaving three speed streaks behind it
+row 1, column 3: one arrow passing straight through two hollow rings in a row
+row 1, column 4: a funnel-shaped tornado with an arrow spiralling down into it
+row 1, column 5: a wide eye whose pupil is a crosshair
+row 1, column 6: a thick arrow pointing up, springing off a swirl of wind
+row 1, column 7: a drawn bow with a small gold lightning bolt on its string
+row 2, column 1: a cloud with arrows falling from it
+row 2, column 2: two small wind wisps with spiral tails circling a bow
+row 2, column 3: a curved bow aimed up at a big gold five-pointed star
+row 2, column 4: a huge arrow splitting a cloud in two
+row 2, column 5: two orange arrows flying side by side to the upper right, each trailing pale blue wind curls
+row 2, column 6: a blue wave streaking to the right under eight short gold rays
+row 2, column 7: a blue spiral whirlwind cut by a grey diagonal slash, with a small gold spark
+row 3, column 1: a pale blue disc wrapped in a white spiral of wind
+row 3, column 2: a blue ring around a white ring around a dark centre, ringed by eight short gold rays
+row 3, column 3: a grey storm cloud with an orange arrow dropping out of it and grey rain streaks
+row 3, column 4: a pale blue crystal sword sweeping a curved arc, a small white snowflake at the arc's end
+row 3, column 5: a long jagged blue icicle pointing up and to the right
+row 3, column 6: a single fang made of blue ice
+row 3, column 7: a steel breastplate with a blue six-pointed snowflake on its front
+row 4, column 1: a blue sword pointing right with ice shards streaming behind it
+row 4, column 2: a blue heart cut with facets like a crystal
+row 4, column 3: a flat oval on the ground with frost spikes around its rim
+row 4, column 4: a solid blue ice cube cracking apart, four pointed ice shards flying off its corners
+row 4, column 5: a tall faceted blue ice crystal split down the middle by a jagged dark crack, three chips flying off its sides
+row 4, column 6: a snow-capped peak with a big white burst of snow exploding on its top, blue ice chunks flying off it
+row 4, column 7: a knight's helmet carved from clear blue ice, two long frost horns sweeping up from its sides

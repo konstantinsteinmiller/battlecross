@@ -24,7 +24,7 @@ import WantedSheet from './WantedSheet.vue'
 const { t } = useI18n()
 const label = computed(() => (chapterCard.say ? t(chapterCard.say) : chapterCard.n === 0 ? t('chapter.prologue') : t('chapter.n', { n: chapterCard.n })))
 const hold = (): number => (chapterCard.say ? SCENE_HOLD_S : CHAPTER_HOLD_S)
-/** Its painting (`chapter-0` … `chapter-4`, the Hollows' mouth, the wagon in the night); '': the plain black. */
+/** Its painting (`chapter-1` … `chapter-4`, the Hollows' mouth, the wagon in the night); '': the plain black. */
 const SCENES: Record<string, string> = { 'assault.ready': 'chapter-hollows', 'level.dealCard': 'chapter-deal' }
 const scene = computed(() => UI_ART.get(chapterCard.say ? SCENES[chapterCard.say] ?? '' : `chapter-${chapterCard.n}`) ?? '')
 const clock = ref(0)

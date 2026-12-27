@@ -1,0 +1,28 @@
+row 1, column 1: a sword and a baton crossed under a gold crown
+row 1, column 2: an unrolled white scroll with lines of writing and a bold red wax seal
+row 1, column 3: a red playing-card heart wearing a small gold crown
+row 1, column 4: three knight's helmets in a group: one larger in front, two smaller steel ones behind it at left and right
+row 1, column 5: a big gold knight's helmet with a face opening and a small crown on top
+row 1, column 6: a tall dark pole with a large purple pennant flag and a small gold star on the flag
+row 1, column 7: a gold crown with a small steel helmet sitting under it
+row 2, column 1: three steel helmets, one big in front and two small behind it, with a gold glow
+row 2, column 2: a gold crown with a bold red diagonal bar across a small round mark, like a forbidding sign
+row 2, column 3: a gold crown with a small red heart beneath it
+row 2, column 4: a gold crown above a bold upward arrow, surrounded by white rays
+row 2, column 5: an hourglass with gold end plates, sitting in the middle of a solid round disc
+row 2, column 6: a jagged lightning bolt with two faint ghostly copies of itself trailing behind it to the lower left
+row 2, column 7: a white round clock face with two hands, with two small fast-forward triangles at its lower right
+row 3, column 1: a wide almond-shaped eye whose round pupil is a small clock face with two hands
+row 3, column 2: a white clock face with a wobbly, bent outline and two bent hands, with one short wavy line at its upper left and one at its lower right
+row 3, column 3: a big round soap bubble with a small white clock face floating inside it
+row 3, column 4: two thick arrows stacked one above the other, the upper pointing right and the lower pointing left
+row 3, column 5: a thick circular arrow that nearly closes on itself, with a solid dot in the middle of the circle
+row 3, column 6: a solid round disc with one thick white spiral line on it
+row 3, column 7: a white round clock face with a six-pointed ice crystal at its upper right edge
+row 4, column 1: a white round clock face with two hands, with a curved arrow hooking back around its upper left
+row 4, column 2: a white round clock face with two thick upright pause bars across its middle
+row 4, column 3: a round clock face torn open by a thick red diagonal rip, with a small gold spark where it splits
+row 4, column 4: a white clock face ringed by eight solid gold rays, the hands at a crisp angle
+row 4, column 5: three round energy orbs in a row, big orange then medium blue then small white, trailing to the right like an echo
+row 4, column 6: a pale blue bubble holding a small white clock inside it, a faint frost sheen on the bubble
+row 4, column 7: a stout hourglass with orange sand and a small gold four-pointed star beside it

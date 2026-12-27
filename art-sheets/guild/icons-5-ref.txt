@@ -1,0 +1,28 @@
+row 1, column 1: a purple crescent moon with a few small gold stars and a faint white wisp of mist
+row 1, column 2: a white skull with a dagger stabbed through it from the side
+row 1, column 3: a white skull crossed by one thick red diagonal slash with a small red spark
+row 1, column 4: a teardrop-shaped ball of flame with a yellow core, flying up and to the right, with three short streaks behind it
+row 1, column 5: a flame with a thick white plus sign on its lower half
+row 1, column 6: a tall, narrow column of flame with a yellow core, rising from a flat ground line
+row 1, column 7: a stubby red paper tube tilted to the right with a gold spark fizzing at its short fuse
+row 2, column 1: a flame with a yellow core, with two white four-pointed sparks beside it, one large and one small
+row 2, column 2: a folding steel hand fan with an orange flame flaring up above it
+row 2, column 3: a nine-pointed explosion burst with a smaller yellow nine-pointed burst in its middle
+row 2, column 4: a bold circle of five small flames seen from above
+row 2, column 5: a flame inside an infinity loop
+row 2, column 6: a round cratered boulder falling toward the lower left, with three streaks behind it at the upper right and a flat ground line below
+row 2, column 7: one big flame with two smaller flames jumping off it along curved arcs
+row 3, column 1: a firebird with spread orange wings, a gold body and a red flame tail
+row 3, column 2: a big orange flame sitting on top of three flat curved shock waves of fire
+row 3, column 3: a red heart with a small orange flame burning on its upper half
+row 3, column 4: a long spear flying to the upper right, its tip a gold spiked sun burst
+row 3, column 5: a purple shield with a small orange flame on its face, soft grey ash flakes around it
+row 3, column 6: a round orb with orange outer glow, a gold middle ring and a white-hot centre
+row 3, column 7: a twelve-pointed gold star bursting out of an orange sphere with a white-hot centre
+row 4, column 1: a steel knight's helmet with a face opening, topped with a short rounded plume
+row 4, column 2: a gold crown with five points and one red jewel, with two white four-pointed sparks above it
+row 4, column 3: a round target of three rings, with four short crosshair ticks at top, bottom, left and right
+row 4, column 4: a bow with a white arrow nocked and a tiny gold crown on its grip
+row 4, column 5: a shield with a small gold crown on its face
+row 4, column 6: a gold horn blowing to the right, with three small dots converging on its mouth
+row 4, column 7: a swallow-tailed flag on a wooden pole, with one gold five-pointed star on the cloth

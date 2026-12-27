@@ -1,0 +1,28 @@
+row 1, column 1: an orange flame with a small blue water drop in front of it, ringed by short gold rays
+row 1, column 2: a grey storm cloud with a thick gold lightning bolt and short grey rain streaks
+row 1, column 3: an orange disc wrapped in a white spiral of energy, ringed by short gold rays
+row 1, column 4: a blue disc with a big white eight-pointed star, ringed by short gold rays
+row 1, column 5: an orange disc split by a huge ice-blue eight-pointed star with a white-hot centre
+row 1, column 6: a friendly flame-shaped periwinkle wisp with two dot eyes, streaking to the right with two short speed lines behind it
+row 1, column 7: two small friendly white ghost shapes side by side, one with a small heart
+row 2, column 1: a small grey gravestone with three little periwinkle wisps rising above it
+row 2, column 2: two small periwinkle wisps side by side, a small gold heart floating between them
+row 2, column 3: a periwinkle wisp rising out of a small brown mound of earth
+row 2, column 4: a gold hanging lantern with a warm glow inside its glass, short white rays shining around it
+row 2, column 5: a small white sheet ghost wailing with a wide open round mouth, curved sound arcs beside it
+row 2, column 6: a small gold hanging lantern in front of a pale blue shield
+row 2, column 7: an open clay pot with its lid off, three small periwinkle wisps rising out of it
+row 3, column 1: a gold hanging lantern with a small white clock beside it
+row 3, column 2: a swarm of four small periwinkle wisps of different sizes flying together
+row 3, column 3: a row of three small white sheet ghosts following a small gold lantern
+row 3, column 4: a white sheet ghost with two dark eyes slashed by a bold red diagonal rip
+row 3, column 5: a white sheet ghost holding a small red heart on its front
+row 3, column 6: three white sheet ghosts in a triangle, one big in front and two small behind
+row 3, column 7: a white sheet ghost with an open mouth and two grey sound arcs on each side
+row 4, column 1: a hanging gold lantern with a bright glow, surrounded by white rays
+row 4, column 2: a white skull with a curved grey scythe blade sweeping over it and a small gold spark
+row 4, column 3: an open jade-green palm facing forward, fingers up, three short motion lines beside it
+row 4, column 4: a steel chest plate with a raised centre ridge and a brown leather belt across its waist
+row 4, column 5: a jade-trousered leg kicking up and to the right, a wooden sandal on the foot, two short speed lines behind it
+row 4, column 6: a big gold tiger paw print: one wide pad and four round toe pads
+row 4, column 7: a white crane standing tall on one leg, its wings half raised and a yellow beak

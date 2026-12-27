@@ -1,0 +1,28 @@
+row 1, column 1: a clenched jade-green fist above a curling blue water wave
+row 1, column 2: four small clenched jade-green fists punching together in a cluster
+row 1, column 3: a clenched jade-green fist driving upward, a wide pale green ribbon curling up behind it
+row 1, column 4: a single long white feather, slanting, with a dark quill down its middle
+row 1, column 5: a jade-sleeved leg sweeping round in a high spinning kick, a wide pale curved swoosh following the foot
+row 1, column 6: a clenched jade-green fist with three red claw slashes above it
+row 1, column 7: an open jade-green palm raised above a grey mountain with a snowy peak
+row 2, column 1: an orange clenched fist with a red serpent-shaped flame curling above it and a gold impact burst
+row 2, column 2: a blue disc with three calm white wave lines across it
+row 2, column 3: two orange clenched fists, one behind the other, with gold impact lines at the upper right
+row 2, column 4: a blue faceted gem with a small white shield on its face
+row 2, column 5: a white disc with a dark centre ringed by eight short gold rays
+row 2, column 6: an orange open palm raised up in front of gold rays
+row 2, column 7: a single pink musical eighth note with a small gold spark at its tip
+row 3, column 1: a big gold five-pointed star shining above a small wooden stage
+row 3, column 2: a pink drum with a white top, two wooden drumsticks crossed above it
+row 3, column 3: a gold crescent moon with a small pink musical note and two tiny white stars
+row 3, column 4: a pink musical note with a long wavy pale ribbon trailing from it
+row 3, column 5: a pink lute with a wooden neck, crossed with a steel sword
+row 3, column 6: a pink heart with a white musical note on it
+row 3, column 7: a pink lute with three small gold sparks flying from its strings
+row 4, column 1: a green plus sign with a white musical note on it
+row 4, column 2: a pink brass horn, its bell flaring wide to the upper right, a gold four-pointed sparkle at its mouth
+row 4, column 3: two pale hands clapping together, two small gold sparkles around them
+row 4, column 4: a pink lute with a wooden neck under a big bursting gold firework
+row 4, column 5: an orange musical note split by two bold red jagged lines
+row 4, column 6: an orange musical note ringed by eight short gold rays
+row 4, column 7: a red musical note beside a small orange war banner

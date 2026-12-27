@@ -2108,12 +2108,11 @@ Built to the owner's answers: two choices, 750 gold, all four sold (the knight t
 
 Chosen by default, say if you want any of it otherwise:
 
-- **The font stays as it is.** The question whether to change it is still open. **Recommended:** keep it, it was redrawn for the game on 2026-12-26.
-- **Experience is the violet enamel in the avatar's frame**, running round from the level's shield. The picture shows no experience at all.
+- **Decided (owner, 2026-12-27): the font stays** as it was redrawn on 2026-12-26.
+- **Decided (owner, 2026-12-27), done: experience is ivory white** round the avatar, running from the level's shield.
 - **Parchment windows are navy now**, in a timber frame with gold corners; ivory is kept for cards and rows that hold much text.
 - **Green, orange and teal plates are deeper than painted**, so that light words reach 4.5 to 1 on them.
-- **"The texture of this image" (#307):** the roadmap has no picture with it. The textures come from the Guild Enamel sheets. Send it if you meant another.
-- **The items and the skills keep their paintings**, in the new frames.
+- **Items, skills, statuses and emblems are painted anew**, each after its old picture, so nobody has to learn them again.
 
 Second round (2026-12-27), chosen by default, say if you want any of it otherwise:
 
@@ -2123,8 +2122,7 @@ Second round (2026-12-27), chosen by default, say if you want any of it otherwis
 - **Life and mana wait about a second at a level-up on screen**, until the lights reach the bars; in the fight they are full at once.
 - **The chapter cards lie on paintings** (the town, the forest, the castle town, the fortress, the goblin cave, the wagon at night); the old look keeps
   the black.
-- **Open: the picture behind the opening words.** Gemini refused it twice (the recruit in the snow under the elder dragon), so those words are still on
-  black. **Recommended:** a picture of the game's own first scene, or another motif without the dragon; say which.
+- **Decided (owner, 2026-12-27), done: a small picture over the opening words** (the recruit alone in the snow), no longer one behind them.
 - **Every portrait is painted after its sculpt**, the bosses' heads too. The mysterious wanderer keeps a black hood with only the eyes in it, though the sculpt
   has a face: it would give the secret away.
 - **The hero's level-up, the tapping hands, the red mule bar, the place pictures on buttons and the brew button changed in the old look too.**

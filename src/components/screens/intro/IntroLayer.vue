@@ -5,10 +5,11 @@
     div.intro__veil(:style="{ opacity: introView.veil }" aria-hidden="true")
     //- #281: before the film, on the black, the hero's sentence of how it began (in his or her own voice).
     //- Half-way through the sentence the black goes and the words slide to the foot of the screen while the voice runs on.
-    div.intro__prelude(v-if="introView.preluding || introView.sub > 0" :class="{ 'is-low': !introView.preluding }" :style="{ opacity: introView.preluding ? introView.prelude : introView.sub }" aria-live="polite" data-intro-prelude)
-      //- The guild look: what he tells of, painted, behind his words.
-      img.intro__scene(v-if="scene" :src="scene" alt="" draggable="false")
-      p.intro__prelude-line {{ t(PRELUDE_KEY) }}
+    div.intro__prelude(v-if="introView.preluding || introView.sub > 0" :class="{ 'is-low': !introView.preluding, 'has-scene': !!scene }" :style="{ opacity: introView.preluding ? introView.prelude : introView.sub }" aria-live="polite" data-intro-prelude)
+      div.intro__prelude-words
+        //- The guild look: what he tells of, a small painting over his words.
+        img.intro__scene(v-if="scene" :src="scene" alt="" draggable="false")
+        p.intro__prelude-line {{ t(PRELUDE_KEY) }}
     //- "Prologue" (the chapter card's gold title, its chime from the runner) over "A few hours later…", on the last fade to black.
     div.intro__card(:style="{ opacity: introView.label }" aria-live="polite")
       ChapterTitle.intro__chapter(v-if="introView.label > 0.05" :text="t('chapter.prologue')" data-intro-chapter)
@@ -30,9 +31,10 @@
         SpeechBubble.intro-warm__bubble.is-own(:text="t('intro.later')" tone="npc" tail :style="{ '--paper': '#f3e2c4', '--paper-lo': '#d9bf94' }")
         div.intro__stick(v-if="touch")
           TouchStick
-        div.intro__prelude
-          img.intro__scene(v-if="scene" :src="scene" alt="")
-          p.intro__prelude-line {{ t(PRELUDE_KEY) }}
+        div.intro__prelude(:class="{ 'has-scene': !!scene }")
+          div.intro__prelude-words
+            img.intro__scene(v-if="scene" :src="scene" alt="")
+            p.intro__prelude-line {{ t(PRELUDE_KEY) }}
         div.intro__card
           ChapterTitle.intro__chapter(:text="t('chapter.prologue')")
           p.intro__later {{ t('intro.later') }}
@@ -63,7 +65,7 @@ import { UI_ART } from '@/game/assets/overrides'
 
 const { t, locale } = useI18n()
 const touch = touchFirst()
-const scene = UI_ART.get('chapter-0') ?? ''
+const scene = UI_ART.get('opening') ?? ''
 
 const onDown = (e: KeyboardEvent): void => {
   if (e.code !== 'Space') return
@@ -175,33 +177,35 @@ onUnmounted(() => {
     background: transparent
     .intro__scene
       opacity: 0
-    .intro__prelude-line
+    .intro__prelude-words
       transform: translateY(calc(50vh - 50% - clamp(4.5rem, 14vh, 8rem)))
+    .intro__prelude-line
       font-size: clamp(1rem, 3.2vmin, 1.4rem)
       text-shadow: 0 0.06em 0 #000, 0 0 0.5em #000, 0 0 1em rgba(0, 0, 0, 0.8)
+  // The picture and the words together stand in the middle: the words half the picture's height lower.
+  &.has-scene:not(.is-low) .intro__prelude-words
+    transform: translateY(calc(var(--scene-w) * 9 / 32 + 0.6rem))
+.intro__prelude-words
+  // Small on purpose (owner, 2026-12-27): 400 px at most, the whole width on a phone held upright, less on a low screen.
+  --scene-w: min(400px, 100vw, 88vh)
+  position: relative
+  transition: transform 0.7s cubic-bezier(0.3, 0.7, 0.2, 1)
 .intro__scene
   position: absolute
-  inset: 0
-  width: 100%
-  height: 100%
+  left: 50%
+  bottom: calc(100% + 1.2rem)
+  box-sizing: border-box
+  width: var(--scene-w)
+  max-width: none
+  aspect-ratio: 16 / 9
+  margin-left: calc(var(--scene-w) / -2)
   object-fit: cover
   user-select: none
-  transition: opacity 0.7s ease
-  animation: intro-near 14s ease-out both
-  // Dark at its foot, where the words stand.
-  -webkit-mask-image: linear-gradient(180deg, #000 50%, rgba(0, 0, 0, 0.22) 92%)
-  mask-image: linear-gradient(180deg, #000 50%, rgba(0, 0, 0, 0.22) 92%)
-@keyframes intro-near
-  from
-    transform: scale(1.02)
-  to
-    transform: scale(1.16) translateY(1.5%)
-@media (prefers-reduced-motion: reduce)
-  .intro__scene
-    animation: none
+  // Gone before the words have slid far.
+  transition: opacity 0.25s ease
 .intro__prelude-line
   position: relative
-  transition: transform 0.7s cubic-bezier(0.3, 0.7, 0.2, 1), font-size 0.7s ease
+  transition: font-size 0.7s ease
   margin: 0
   max-width: 40rem
   color: #f3e6cc
@@ -211,6 +215,10 @@ onUnmounted(() => {
   text-align: center
   text-wrap: balance
   text-shadow: 0 0.06em 0 #000
+// Held upright the words are as wide as the screen: they stay above the stick.
+@media (orientation: portrait)
+  .intro.is-touch .intro__prelude.is-low .intro__prelude-words
+    transform: translateY(calc(50vh - 50% - 13rem))
 .intro__later
   margin: 0
   color: var(--bc-gold-hi, #ffe9a8)

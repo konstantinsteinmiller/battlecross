@@ -76,7 +76,7 @@ import { heroChoice } from '@/game/heroChoice'
 import { introPlaying } from '@/game/intro/state'
 import { isGamePaused } from '@/use/useGamePause'
 import { FIRST_BLADE } from '@/game/data/items'
-import { prependBaseUrl } from '@/utils/function'
+import { ICON_ART } from '@/game/assets/overrides'
 import { paintSteps } from './paintWarm'
 
 const { t } = useI18n()
@@ -90,7 +90,7 @@ const boot = computed(() => hud.phase === 'boot')
 const quiet = computed(() => !introPlaying.value && (boot.value || heroChoice.open || flow.loading || isGamePaused.value))
 /** Fills the pieces above do not bring in their first state (from a trace of a whole level: what was still built in play). */
 const FILLS = ['steps', 'sheen', 'halo', 'disc', 'sweep', 'glow', 'glass'] as const
-const FILL_IMG = prependBaseUrl('images/icons/ore-gold.webp')
+const FILL_IMG = ICON_ART.get('ore-gold') ?? ''
 
 const step = ref(-1)
 let raf = 0

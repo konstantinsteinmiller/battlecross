@@ -46,6 +46,22 @@ describe('the painted parts', () => {
     expect(readdirSync(parts).map(f => f.replace('.webp', '')).filter(n => !used.has(n))).toEqual([])
   })
 
+  it('every status, emblem, skill and item on the painter\'s list is there, and stands clear in its square', async () => {
+    const names = (JSON.parse(readFileSync(resolve(root, 'tools/guild-ui/icons.json'), 'utf8')) as string[][]).flat()
+    expect(new Set(names).size).toBe(names.length)
+    const bad: string[] = []
+    const look = async (n: string): Promise<void> => {
+      const file = resolve(root, `public/images/guild/${n}.webp`)
+      if (!existsSync(file)) { bad.push(`${n}: missing`); return }
+      const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+      let rim = 0, full = 0
+      for (let y = 0; y < info.height; y++) for (let x = 0; x < info.width; x++) if (data[(y * info.width + x) * 4 + 3]! > 128) { full++; if (!x || !y || x === info.width - 1 || y === info.height - 1) rim++ }
+      if (info.width !== 192 || info.height !== 192 || rim || full < 192 * 192 * 0.06) bad.push(`${n}: ${info.width}x${info.height}, ${rim} on the rim, ${full} painted`)
+    }
+    for (let i = 0; i < names.length; i += 32) await Promise.all(names.slice(i, i + 32).map(look))
+    expect(bad).toEqual([])
+  }, 60_000)
+
   it('the corners that are kept are smaller than the part they are cut from', async () => {
     const seen = new Set<string>()
     for (const m of out.matchAll(/border-image-slice: ([\d. ]+?)(?: fill)?;\s*border-image-source: url\("@\/assets\/guild\/([\w-]+)\.webp"\)/g)) {

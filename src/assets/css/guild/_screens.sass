@@ -269,7 +269,7 @@
     filter: drop-shadow(0 0 0.06em #fff3c9) drop-shadow(0 0 0.06em #fff3c9)
 
   // ── The chapters' cards ────────────────────────────────────────────────────
-  // Cream words in ink on the title's red banner; a sentence stands on the painting's dark foot.
+  // Cream words in ink on the title's red banner; a sentence stands on the painting's dark foot, the opening words under theirs.
   .chapter-title
     filter: none
     letter-spacing: 0.03em
@@ -288,8 +288,10 @@
     font-style: normal
     color: #fff6e0
     text-shadow: var(--bc-text-outline), 0 0.1em 0.6em rgba(0, 0, 0, 0.9)
-  .intro__prelude:not(.is-low) .intro__prelude-line
-    transform: translateY(calc(50vh - 50% - clamp(3.6rem, 13vh, 7.5rem)))
+  // The small painting over the opening words, in a thin gold rim.
+  .intro__scene
+    border: 2px solid #d9a441
+    outline: 1px solid #6d4616
   .intro__later
     color: #fff6e0
     text-shadow: var(--bc-text-outline)

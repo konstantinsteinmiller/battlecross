@@ -1,0 +1,28 @@
+row 1, column 1: a horn-shaped megaphone pointing right, with two curved solid sound arcs in front of its mouth
+row 1, column 2: a shield seen from the side with three bold curved push arcs spreading out in front of it
+row 1, column 3: three gold chain links curving inward to a small shield in the centre
+row 1, column 4: a small pale castle tower with three battlements and an arched door, standing in front of a solid half-dome, with one four-pointed star above it
+row 1, column 5: a tall shield with a short arrow bouncing back off its face
+row 1, column 6: a shield with two small arrows striking it and one big arrow of light bouncing back out, gold rays behind it
+row 1, column 7: a cracked steel shield that still stands, with a small red heart showing in the crack
+row 2, column 1: a fist-sized boulder cracked in two by a jagged gold fissure, short grey rays shooting out of the crack
+row 2, column 2: a steel shield with a small solid red heart in its centre and thick bands of plate around the rim
+row 2, column 3: a tall glowing shield with a small cross on it, wrapped in a ring of eight gold rays
+row 2, column 4: a huge war hammer with a square head coming down from the upper left, a gold star burst under the head
+row 2, column 5: a steel shield with a thick gold boss in the middle and a vertical and a horizontal rib, solid and unbroken
+row 2, column 6: a long sword pointing upward in front of eight solid gold rays arranged in a ring
+row 2, column 7: a crescent shape curving to the right, with three short horizontal speed lines trailing on its left
+row 3, column 1: a steel dagger pointing up and to the right, with a red four-pointed star at its tip
+row 3, column 2: three steel four-pointed throwing stars spread in a fan
+row 3, column 3: a steel dagger pointing up and to the right, with one fat green droplet falling from its blade
+row 3, column 4: a small cloak shape with a zigzag hem and two round eye holes, leaning away from two short speed lines on its left
+row 3, column 5: a three-pronged grappling hook with a curling rope tail
+row 3, column 6: a round black bomb with a short fuse and a spark, half covered by one puffy solid cloud
+row 3, column 7: a steel dagger beside a small closed eye drawn as a curved line
+row 4, column 1: a round crosshair with a violet crescent moon in its middle
+row 4, column 2: three short steel blades pointing outward from a small round hub, evenly spaced like a three-armed pinwheel
+row 4, column 3: a steel dagger crossed with a thick circular arrow
+row 4, column 4: a soft violet cloud with three green bubbles rising and a small bell-shaped flower in front
+row 4, column 5: three thick grey speed streaks trailing behind a dagger, with a small red droplet at the tip
+row 4, column 6: a large round eye with a tiny black pupil and a small red four-pointed spark at its upper right
+row 4, column 7: three daggers arranged in a circle like a pinwheel, points chasing each other, grey

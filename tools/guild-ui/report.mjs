@@ -43,6 +43,14 @@ const faces = `<section id="portraits"><h2>Portraits</h2><p class="soft">In each
   const pic = (k, ext, alt) => existsSync(join(DIR, 'faces', `${n}-${k}.${ext}`)) ? `<img loading="lazy" src="ui-guild/faces/${n}-${k}.${ext}" alt="${esc(said(n))}, ${alt}">` : '<i>none</i>'
   return `<figure>${pic('old', 'webp', 'before')}${pic('sculpt', 'jpg', 'sculpt')}${pic('new', 'webp', 'after')}<figcaption>${esc(said(n))}</figcaption></figure>`
 }).join('')}</div></section>`
+// Every small picture: the old one and the new one, by what it is.
+const FAMILIES = { 'icons/status': 'Statuses', 'icons/class': 'Class emblems', 'icons/herb': 'Herbs', 'icons/ore': 'Ores', 'icons/head': 'Heads in the chase', skills: 'Skills', items: 'Items' }
+const small = JSON.parse(readFileSync(join(ROOT, 'tools/guild-ui/icons.json'), 'utf8')).flat()
+const painted = small.filter(n => existsSync(join(ROOT, 'public/images/guild', `${n}.webp`)))
+const icons = `<section id="icons"><h2>Icons</h2><p class="soft">In each pair: before, after. ${painted.length} of ${small.length} are painted.</p>${Object.entries(FAMILIES).map(([k, t]) => `<h3>${t}</h3><div class="icons">${painted.filter(n => n.startsWith(k)).map(n => {
+  const name = said(n.split('/')[1].replace(/^(status|class|herb|ore|head)-/, ''))
+  return `<figure><img loading="lazy" src="../public/images/${n}.webp" alt="${esc(name)}, before"><img loading="lazy" src="../public/images/guild/${n}.webp" alt="${esc(name)}, after"><figcaption>${esc(name)}</figcaption></figure>`
+}).join('')}</div>`).join('')}</section>`
 const intro = (notes.intro ?? []).map(p => `<p>${esc(p)}</p>`).join('')
 const open = notes.open?.length ? `<section id="open"><h2>Open points</h2><ul>${notes.open.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>` : ''
 writeFileSync(join(ROOT, 'reports/ui-guild-307.html'), `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Battlecross: the new interface, before and after</title><style>
@@ -54,13 +62,14 @@ nav a{display:inline-block;color:inherit;text-decoration:none;padding:7px 11px;f
 main{max-width:1720px;margin:0 auto;padding:32px 20px 90px}h1{font-size:36px;line-height:1.15;margin:0 0 12px}h2{font-size:28px;margin:60px 0 10px;border-bottom:3px solid var(--gold);padding-bottom:6px}h3{font-size:19px;margin:26px 0 6px}p{margin:0 0 10px;max-width:78ch}.soft{color:var(--soft);font-size:15px}
 .pair{all:unset;box-sizing:border-box;display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;cursor:zoom-in}.pair[disabled]{cursor:default}.pair:focus-visible{outline:3px solid var(--navy);outline-offset:4px}.pair span{display:block;position:relative;min-width:0}.pair b{display:block;font-size:14px;color:var(--soft)}.pair img{display:block;width:100%;height:auto;border-radius:4px}
 .none{border:2px dashed var(--line);padding:34px;text-align:center;color:var(--soft)}.faces{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:14px;margin-top:16px}.faces figure{margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--paper);border:1px solid var(--line);padding:8px}.faces img{width:100%;display:block;background:#1f3350}.faces i{display:grid;place-items:center;color:var(--soft)}.faces figcaption{grid-column:1/-1;font-size:15px;color:var(--soft)}.faces figcaption::first-letter{text-transform:uppercase}
+.icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}.icons figure{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--paper);border:1px solid var(--line);padding:6px}.icons img{width:100%;display:block;background:#1f3350}.icons figcaption{grid-column:1/-1;font-size:13px;color:var(--soft);overflow-wrap:anywhere}
 [hidden]{display:none!important}
 dialog{border:0;padding:0;background:#111;color:#fff;max-width:100vw;max-height:100vh;width:100vw;height:100vh}dialog::backdrop{background:#000c}.big{position:relative;height:calc(100vh - 56px);display:grid;place-items:center}.big img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.bar{height:56px;display:flex;align-items:center;gap:16px;padding:0 18px}.bar input{flex:1;accent-color:var(--gold)}.bar button{font:600 15px "Segoe UI",sans-serif;padding:8px 14px;cursor:pointer}
 @media(max-width:760px){.pair{grid-template-columns:1fr}}
 </style></head><body>
-<header><div class="dev" role="group" aria-label="Device">${Object.entries(DEVICES).map(([d, n], i) => `<button data-d="${d}" aria-pressed="${i === 0}">${n}</button>`).join('')}</div><div><nav>${SECTIONS.map(([t]) => `<a href="#${slug(t)}">${esc(t)}</a>`).join('')}<a href="#portraits">Portraits</a>${open ? '<a href="#open">Open points</a>' : ''}</nav></div></header>
+<header><div class="dev" role="group" aria-label="Device">${Object.entries(DEVICES).map(([d, n], i) => `<button data-d="${d}" aria-pressed="${i === 0}">${n}</button>`).join('')}</div><div><nav>${SECTIONS.map(([t]) => `<a href="#${slug(t)}">${esc(t)}</a>`).join('')}<a href="#portraits">Portraits</a><a href="#icons">Icons</a>${open ? '<a href="#open">Open points</a>' : ''}</nav></div></header>
 <main><h1>The new interface, before and after</h1>${intro}<p class="soft">Pick a device at the top. Click a pair to lay both pictures over each other and slide between them.</p>
-${body}${faces}${open}</main>
+${body}${faces}${icons}${open}</main>
 <dialog><div class="bar"><strong></strong><span>Before</span><input type="range" min="0" max="100" value="50" aria-label="Between before and after"><span>After</span><button>Close</button></div><div class="big"><img alt="Before"><img alt="After"></div></dialog>
 <script>
 const $=(s,r=document)=>r.querySelector(s),all=s=>[...document.querySelectorAll(s)],dlg=$('dialog'),[o,n]=dlg.querySelectorAll('img'),r=$('input',dlg)
