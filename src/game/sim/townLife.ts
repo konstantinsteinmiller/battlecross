@@ -91,6 +91,9 @@ const DAYS: Readonly<Record<TownJob, ActDef[]>> = {
   bard: [A('station', 7, 'sing', [12, 18]), A('treat', 1, 'drink', [4, 6], undefined, 'mug'), A('wander', 1, 'stand', [2, 3])]
 }
 
+/** This near his place (m) he stops walking and turns to it: the rest is sitting down, leaning or reaching for the work. */
+const SETTLE_TURN = 0.22
+
 const enum Phase { Choose, Go, Settle, Do, Leave }
 
 export interface TownLifePerson {
@@ -221,7 +224,7 @@ const view: TownPoseView = { pose: 'stand', prop: '', t: 0, lead: false, emote: 
 export const townPose = (sim: Sim, unitId: number): TownPoseView | undefined => {
   const p = lives.get(sim)?.byUnit.get(unitId)
   if (!p) return undefined
-  const settled = p.phase === Phase.Do || p.phase === Phase.Settle
+  const settled = p.phase === Phase.Do || (p.phase === Phase.Settle && p.unit.anim !== 'walk')
   view.pose = p.greet > 0 ? 'wave' : p.held === 2 ? (p.pose.startsWith('sit') ? p.pose : 'listen') : p.held === 1 ? (p.pose.startsWith('sit') && settled ? p.pose : 'stand') : settled ? p.pose : 'stand'
   view.prop = p.greet > 0 || p.held ? (p.pose.startsWith('sit') && settled ? p.prop : '') : settled ? p.prop : ''
   view.t = p.t
@@ -360,10 +363,11 @@ export const stepTownLife = (sim: Sim, dt: number): void => {
         // The last half metre onto a seat or against a wall: no walls in the way of it.
         const d = Math.hypot(p.sx - u.x, p.sz - u.z)
         const step = dt * 1.4
+        // On his feet until he is there, the way he goes, and only then turned to it: they used to slide the whole way in, seated already (#298).
+        const steps = d > SETTLE_TURN
         if (d <= step) { u.x = p.sx; u.z = p.sz; p.phase = Phase.Do; p.t = 0 } else { u.x += ((p.sx - u.x) / d) * step; u.z += ((p.sz - u.z) / d) * step }
-        u.facing = turnToward(u.facing, p.sf, dt * 8)
-        // (Up to a bed is a step or two, not a shuffle.)
-        u.anim = p.pose === 'hoe' && p.phase === Phase.Settle ? 'walk' : 'idle'
+        u.facing = turnToward(u.facing, steps ? Math.atan2(p.sx - u.x, p.sz - u.z) : p.sf, dt * 8)
+        u.anim = steps ? 'walk' : 'idle'
         break
       }
       case Phase.Do:
@@ -372,7 +376,7 @@ export const stepTownLife = (sim: Sim, dt: number): void => {
       case Phase.Leave: {
         const d = Math.hypot(p.sx - u.x, p.sz - u.z)
         const step = dt * 1.4
-        const walks = p.pose === 'hoe' && d > step
+        const walks = d > step
         if (walks) u.facing = turnToward(u.facing, Math.atan2(p.sx - u.x, p.sz - u.z), dt * 8)
         u.anim = walks ? 'walk' : 'idle'
         if (d <= step) { u.x = p.sx; u.z = p.sz; release(life, p); idle(p, 0.6 + p.rng() * 2) } else { u.x += ((p.sx - u.x) / d) * step; u.z += ((p.sz - u.z) / d) * step }

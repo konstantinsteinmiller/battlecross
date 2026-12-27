@@ -129,7 +129,7 @@ export const spider = (v: RigView, u: Unit, time: number, speed: number, dt0: nu
   ch.fill(0)
   const a = u.action, kind = a ? a.id : ''
   const b = beatsOf(u, 0.09)
-  const walking = u.anim === 'walk' && speed > 0.3 && !b.on
+  const walking = v.go && speed > 0.3 && !b.on
   pose(v, s, time, walking ? speed : 0, dt)
   v.hopY = v.leapK = 0
   const h = Math.min(1, b.hit), back = 1 - b.out

@@ -67,6 +67,18 @@ export interface RigView {
   push: number
   /** Speed along its own heading, m/s. */
   fwd: number
+  /** What the legs go by (`travel` in `anim.ts`, #298): how fast the body moves over the ground, and whether it is on its feet for it. */
+  vx: number
+  vz: number
+  go: boolean
+  /** The way it really covered, eased, and where it was drawn last. */
+  wentX: number
+  wentZ: number
+  goX: number
+  goZ: number
+  /** Shoved along by the crowd: for how long (s), and how much of the stride the legs of a swing take up. */
+  pushT: number
+  pushK: number
   /** Death: the body has finished fading. */
   gone: boolean
   /** Signature colour for its effects. */
@@ -551,6 +563,15 @@ export const makeRigView = (u: Unit, heroLook?: Look, by: RigDresser | null = dr
     z: u.z,
     capeX: NaN,
     capeZ: NaN,
+    vx: 0,
+    vz: 0,
+    go: false,
+    wentX: 0,
+    wentZ: 0,
+    goX: u.x,
+    goZ: u.z,
+    pushT: 0,
+    pushK: 0,
     fxAct: null,
     fxDone: false,
     fxHit: false,

@@ -521,7 +521,7 @@ export const quad = (v: RigView, u: Unit, time: number, speed: number, dt0: numb
   const real = dt > 1e-4 ? Math.hypot(u.x - s.x, u.z - s.z) / dt : 0
   s.x = u.x; s.z = u.z
   const going = charging && real < 30 ? Math.max(speed, real) : speed
-  const walking = going > 0.3 && (u.anim === 'walk' || charging)
+  const walking = going > 0.3 && (v.go || charging)
   s.speed += (going - s.speed) * (s.speed < 0.3 ? 1 : 1 - Math.exp(-dt * 10))
   const b = beatsOf(u, 0.12)
   let acting = b.on && !(charging && walking)
@@ -530,7 +530,7 @@ export const quad = (v: RigView, u: Unit, time: number, speed: number, dt0: numb
 
   if (walking && !acting) {
     pickGait(s, s.speed, q.H * fit, dt)
-    const back = u.vx * Math.sin(v.yaw) + u.vz * Math.cos(v.yaw) < -0.3 * speed ? -1 : 1
+    const back = v.vx * Math.sin(v.yaw) + v.vz * Math.cos(v.yaw) < -0.3 * speed ? -1 : 1
     s.ph = (s.ph + back * s.speed * dt / (strideOf(s) * q.H * fit) + 1) % 1
     stride(q, s)
     if (charging) { ch[HX]! += 0.35; ch[HF]! += 0.06 * q.H }

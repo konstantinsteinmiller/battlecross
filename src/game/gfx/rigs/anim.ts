@@ -251,7 +251,7 @@ const humanoid = (v: RigView, u: Unit, time: number, dt: number, speed: number):
     v.lastAction = a
     if (a) beginClip(v, u, a)
   }
-  const moving = u.anim === 'walk' && speed > 0.3
+  const moving = v.go && speed > 0.3
   const s = clipTime(v, u, dt, moving && !a)
   const clip = v.clip
   v.walkK += ((moving && s < 0 ? 1 : 0) - v.walkK) * Math.min(1, dt * 12)
@@ -276,6 +276,10 @@ const humanoid = (v: RigView, u: Unit, time: number, dt: number, speed: number):
       // The chest rides the stride's counter-turn a little, so the swing breathes with the steps.
       T[torRy] = T[torRy]! + (W[torRy]! - v.set.stance[torRy]! * 0.5) * 0.35
       v.walkK = 1
+    } else if (v.pushK > 0.01) {
+      // Shoved along by the crowd as he strikes: his feet step under him.
+      walkPose(v, W)
+      for (const c of RUN_LOWER) T[c] = T[c]! + (W[c]! - T[c]!) * v.pushK
     }
   } else {
     // A townsperson at work plays their loop in place of the plain stance (`townClips.ts`).
@@ -658,7 +662,7 @@ const dragon = (v: RigView, u: Unit, time: number, speed: number): void => {
   if (!st) { st = { last: time, turn: 0, ch: {} }; dragonStates.set(v, st) }
   const dt = clamp(time - st.last, 0, 0.1)
   st.last = time
-  const walking = u.anim === 'walk' && speed > 0.3
+  const walking = v.go && speed > 0.3
   const a = u.action
   const kind = a ? a.id : ''
   const b = beatsOf(u, 0.16)
@@ -1006,7 +1010,7 @@ const mimic = (v: RigView, u: Unit, time: number): void => {
   const r = v.rig
   const a = u.action
   const air = !!a && (a.id === 'leap' || a.id === 'jump')
-  const hunting = u.anim === 'walk' || air
+  const hunting = v.go || air
   // Shut: a chest. A real one (the lab's) lifts its lid when it is opened, and that is all it does.
   if (!u.awake || u.kind === 'chest') {
     const k = a?.id === 'open' ? easeOut(clamp01(a.t / Math.max(0.05, a.hitAt))) * (1 - clamp01((a.t - a.end + 0.3) / 0.3)) : 0
@@ -1104,6 +1108,43 @@ const MIMIC_HALF = 0.315
 /** Those that fall and die with their own joints: no tilting of the whole body. */
 const JOINTED: ReadonlySet<string> = new Set(['beast', 'spider', 'wyvern', 'humanoid', 'naga', 'dragon'])
 
+/** Slower than this (m/s) the legs stand; faster than `SHOVE_MAX` it is no shove by the crowd but a leap, a blink or a ride. */
+const SHOVE_MIN = 0.45
+const SHOVE_MAX = 4
+
+/**
+ * What the legs go by, so that nobody glides (#298). The sim measures a body's speed over its step, but a scene that puts a figure
+ * where it belongs (`u.x = u.px = …`, the gunslinger's run, the dance round the fire, whoever moves between two steps) leaves none:
+ * the feet stood still under a figure that ran. So one who walks and has no speed is given the one he is seen to cover. And one who
+ * stands or strikes and is shoved along by the crowd steps with it; a blow's knockback, a leap or a seat on a cart is no walk.
+ */
+const travel = (v: RigView, u: Unit, x: number, z: number, dt: number): void => {
+  const sp = Math.hypot(u.vx, u.vz)
+  if (dt > 1e-4) {
+    let mx = (x - v.goX) / dt, mz = (z - v.goZ) / dt
+    // Put elsewhere, or out of the picture until now: no way he went.
+    if (!(Math.hypot(mx, mz) < 22)) mx = mz = 0
+    const k = 1 - Math.exp(-dt * 14)
+    v.wentX += (mx - v.wentX) * k
+    v.wentZ += (mz - v.wentZ) * k
+    v.goX = x
+    v.goZ = z
+  }
+  const walks = u.anim === 'walk'
+  const seen = walks && sp < 0.3
+  v.vx = seen ? v.wentX : u.vx
+  v.vz = seen ? v.wentZ : u.vz
+  const shoved = u.alive && sp > SHOVE_MIN && sp < SHOVE_MAX && !u.stunt && !u.carried && Math.abs(u.kx) + Math.abs(u.kz) < 0.3 &&
+    (u.action ? u.action.id === 'attack' && !u.walkAtk : u.anim === 'idle') && !u.statuses.some(s => OFF_FEET.has(s.id))
+  v.pushT = Math.min(0.2, Math.max(0, v.pushT + (shoved ? dt : -dt * 2)))
+  const pushed = v.pushT > 0.08
+  v.go = walks || (pushed && !u.action)
+  v.pushK += ((pushed && u.action ? 1 : 0) - v.pushK) * Math.min(1, dt * 12)
+}
+
+/** Not on his own feet: nothing steps. */
+const OFF_FEET: ReadonlySet<string> = new Set(['knockup', 'knockdown', 'frozen', 'stasis', 'petrify', 'stun'])
+
 /**
  * Pose a rig for this frame. `x`, `z` are the interpolated position; `dt` is
  * the frame's EFFECT time (slowed, never stopped, by a hit-stop).
@@ -1111,7 +1152,8 @@ const JOINTED: ReadonlySet<string> = new Set(['beast', 'spider', 'wyvern', 'huma
 export const animate = (v: RigView, u: Unit, x: number, z: number, time: number, dt: number): void => {
   const rig = v.rig
   const root = rig.root
-  const speed = Math.hypot(u.vx, u.vz)
+  travel(v, u, x, z, dt)
+  const speed = Math.hypot(v.vx, v.vz)
   if (u.alive && v.l2 > 0) {
     // A body on two legs: its stride follows from its speed, so that no foot slides (`gait.ts`).
     const was = v.gaitV
@@ -1121,7 +1163,7 @@ export const animate = (v: RigView, u: Unit, x: number, z: number, time: number,
     v.push += (want - v.push) * Math.min(1, dt * 12)
     // Setting off: from the nearer foot's middle of the stride, with the other one on its way.
     if (v.walkK < 0.02 && speed > 0.3 && was !== v.gaitV) v.phase = (Math.round(v.phase / Math.PI - 0.1) + 0.1) * Math.PI
-    const back = u.vx * Math.sin(v.yaw) + u.vz * Math.cos(v.yaw) < -0.3 * speed ? -1 : 1
+    const back = v.vx * Math.sin(v.yaw) + v.vz * Math.cos(v.yaw) < -0.3 * speed ? -1 : 1
     v.phase += back * strideTurn(v, speed * dt, pace(v, v.gaitV))
   } else if (u.alive) v.phase += speed * dt * (v.family === 'beast' ? 3.4 : 4.2) / Math.max(0.6, v.scale)
 
@@ -1163,7 +1205,7 @@ export const animate = (v: RigView, u: Unit, x: number, z: number, time: number,
   if (dy > Math.PI) dy -= TAU
   else if (dy < -Math.PI) dy += TAU
   v.yawRate = dt > 1e-4 ? clamp(dy / dt, -12, 12) : 0
-  v.fwd = u.vx * Math.sin(v.yaw) + u.vz * Math.cos(v.yaw)
+  v.fwd = v.vx * Math.sin(v.yaw) + v.vz * Math.cos(v.yaw)
 
   // (Its anim state may be taken over at once by a fight: it still stands up first.)
   v.crouch = u.anim === 'spawn' ? 1 - smooth(0.12, 0.6, u.animT) : Math.max(0, v.crouch - dt * 3)

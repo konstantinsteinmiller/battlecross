@@ -613,8 +613,8 @@ const stepMoves = (sim: Sim, s: CameoState, dt: number): void => {
       continue
     }
     if (!m.back && Math.abs(m.tx - m.fx) + Math.abs(m.tz - m.fz) > 1e-3) u.facing = Math.atan2(m.tx - m.fx, m.tz - m.fz)
-    // A run and the beast's bounds are strides; his leaps are a flip in the air, legs together; a step back is a slide.
-    if (!u.action) u.anim = m.flips || m.back ? 'idle' : 'walk'
+    // A run and the beast's bounds are strides; his leaps are a flip in the air, legs together; a hop back is one spring, a step back is steps.
+    if (!u.action) u.anim = m.flips || (m.back && m.high > 0) ? 'idle' : 'walk'
     if (m.high <= 0) { u.stunt = undefined; continue }
     // Over the treetops the whole way: a flat-topped arc (the body is high above the canopy for most of the flight, down only at its ends), and the leap out of the picture climbs fast.
     const lift = m.rise ? m.high * Math.pow(k, 0.55) : m.high * Math.pow(Math.sin(Math.PI * k), 0.45)
