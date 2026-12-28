@@ -62,7 +62,7 @@ const { t } = useI18n()
   align-self: stretch
   margin-top: 0.3rem
 .veil__play
-  width: min(92vw, 52vh)
+  width: min(77vw, 54vh)
   margin-top: 0.3rem
 .veil-enter-active, .veil-leave-active
   transition: opacity 200ms ease-out

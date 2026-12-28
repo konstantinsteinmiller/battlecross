@@ -2,7 +2,7 @@
  * The loading-screen clicker's pure rules: which monster comes when, how tough
  * it is. No DOM, no canvas, no storage: unit-tested alone.
  */
-export const MONSTER_KINDS = ['goblin', 'treant', 'elemental', 'golem', 'wolf', 'dragon', 'demon', 'wraith', 'titan'] as const
+export const MONSTER_KINDS = ['goblin', 'treant'] as const
 export type MonsterKind = (typeof MONSTER_KINDS)[number]
 
 export interface Monster {

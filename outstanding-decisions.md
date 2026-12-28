@@ -2149,3 +2149,10 @@ Chosen by default, say if you want any of it otherwise:
 - **The dot of ż, ċ and İ is round, not a petal** like the i's: a slanted petal would read as the accent of ź, ć and Í.
 - **Open: the Chinese and Japanese font files grew by about a third** through the round corners (300 to 480 KB each; loaded only in that language).
   **Recommended:** accept it.
+
+### A 3D mini-game in the loading screen (2026-12-28)
+
+- **Decided by the owner:** real 3D with a small WebGL drawer of our own, hero and monsters only (no ground, no shadows); weak devices and devices
+  without a graphics chip get logo and bar, nothing else. Built. The page is about 37 KB compressed (was 17).
+- **Open: two monsters instead of nine.** Goblin and treant take turns; each further one adds 7 to 10 KB to the first page.
+  **Recommended:** leave it at two.

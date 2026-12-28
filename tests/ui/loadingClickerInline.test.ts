@@ -13,12 +13,12 @@ describe('the mini-game is part of the first HTML document', () => {
   const inline = clickerInline(root)
   const page = injectClicker(html, inline)
 
-  it('index.html is the source: a canvas on the splash, the marker right after the splash markup', () => {
-    expect(html).toContain('<canvas class="s-play" id="s-play" aria-hidden="true"></canvas>')
+  it('index.html is the source: a place on the splash, the marker right after the splash markup', () => {
+    expect(html).toContain('<div class="s-play" id="s-play" aria-hidden="true"></div>')
     expect(html.indexOf(CLICKER_MARKER)).toBeGreaterThan(html.indexOf('id="s-play"'))
     expect(html.indexOf(CLICKER_MARKER)).toBeLessThan(html.indexOf('<div id="app">'))
   })
-  it('the built page carries the script after the canvas and before the app, once, and closes cleanly', () => {
+  it('the built page carries the script after its place and before the app, once, and closes cleanly', () => {
     expect(page).not.toContain(CLICKER_MARKER)
     expect(page.split(inline.tag)).toHaveLength(2)
     expect(page.indexOf(inline.tag)).toBeGreaterThan(page.indexOf('id="s-play"'))
@@ -27,8 +27,8 @@ describe('the mini-game is part of the first HTML document', () => {
     expect(inline.code).toContain('__bcClicker')
     expect(inline.code).not.toMatch(/localStorage|sessionStorage|indexedDB|document\.cookie/)
   })
-  it('stays small: the page gains a few KB', () => {
-    expect(gzipSync(inline.code).length).toBeLessThan(15_000)
+  it('stays small: three figures and their little drawer, no engine', () => {
+    expect(gzipSync(inline.code).length).toBeLessThan(36_000)
   })
   it('the policy names its hash only where inline scripts would otherwise be blocked', () => {
     const strict = buildCsp({}, [inline.hash])

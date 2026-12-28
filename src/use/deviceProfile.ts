@@ -54,7 +54,7 @@ export type DeviceClass = 'weak' | 'normal'
  *     drivers name a PowerVR only by its series (`Rogue GE8320`): "Rogue" alone
  *     counts (owner, 2026-12-15: the GE8320 is a weak device).
  *   · Intel HD/UHD 5xx/6xx — the integrated part in a decade of cheap laptops.
- *   · llvmpipe / SwiftShader / "Software" — no GPU at all. Nothing that lands
+ *   · llvmpipe / SwiftShader / "Software" / Windows' "Basic Render Driver" — no GPU at all. Nothing that lands
  *     here can afford full resolution, by definition.
  */
 const WEAK_GPU = new RegExp([
@@ -69,6 +69,7 @@ const WEAK_GPU = new RegExp([
   'llvmpipe',
   'swiftshader',
   'software\\s*rasterizer',
+  'basic render',
   // Intel's integrated line reports as `Intel(R) UHD Graphics 620` — the
   // vendor word is separated from the part by a `(R)` and a comma, so the part
   // number carries the match on its own. Iris and Arc are deliberately absent.
@@ -91,6 +92,8 @@ const WEAK_GPU = new RegExp([
 const readRenderer = (): string => {
   try {
     if (typeof document === 'undefined') return ''
+    // The loading screen's mini-game has asked already (`utils/loadingClicker`): no second context.
+    if (window.__bcGpu) return window.__bcGpu
     const probe = document.createElement('canvas')
     probe.width = 1
     probe.height = 1
@@ -119,27 +122,17 @@ const readRenderer = (): string => {
 export const classifyRenderer = (renderer: string): DeviceClass =>
   WEAK_GPU.test(renderer) ? 'weak' : 'normal'
 
-let cached: DeviceClass | null = null
-let cachedRenderer = ''
-
 /**
- * `weak` when the device has told us something that makes a full-resolution
- * canvas a bad opening bet. Resolved on the first call and remembered.
+ * The whole verdict on the device this runs on, given its GPU's name (`''`: not known, only the rest counts). The loading screen's
+ * mini-game asks it too, before anything else has run: one rule for what is weak.
  *
  * `?device=weak|normal` pins it, for QA and for A/B arms — there is otherwise
  * no way to see what a Chromebook is shown from a desk.
  */
-export const deviceClass = (): DeviceClass => {
-  if (cached) return cached
-
+export const classOf = (renderer: string): DeviceClass => {
   let pinned: string | null = null
   try { pinned = new URLSearchParams(window.location.search).get('device') } catch { /* no window */ }
-  if (pinned === 'weak' || pinned === 'normal') {
-    cached = pinned
-    return cached
-  }
-
-  cachedRenderer = readRenderer()
+  if (pinned === 'weak' || pinned === 'normal') return pinned
   const nav = typeof navigator === 'undefined'
     ? undefined
     : navigator as Navigator & { deviceMemory?: number }
@@ -148,8 +141,24 @@ export const deviceClass = (): DeviceClass => {
   // full resolution. `undefined` is most browsers and is not evidence.
   const tinyRam = typeof nav?.deviceMemory === 'number' && nav.deviceMemory <= 2
   const fewCores = typeof nav?.hardwareConcurrency === 'number' && nav.hardwareConcurrency <= 2
+  return classifyRenderer(renderer) === 'weak' || tinyRam || fewCores ? 'weak' : 'normal'
+}
 
-  cached = (classifyRenderer(cachedRenderer) === 'weak' || tinyRam || fewCores) ? 'weak' : 'normal'
+let cached: DeviceClass | null = null
+let cachedRenderer = ''
+
+/**
+ * `weak` when the device has told us something that makes a full-resolution
+ * canvas a bad opening bet. Resolved on the first call and remembered.
+ */
+export const deviceClass = (): DeviceClass => {
+  if (!cached) {
+    // A pinned class needs no context to be asked for.
+    let pinned = false
+    try { pinned = /[?&]device=(weak|normal)\b/.test(window.location.search) } catch { /* no window */ }
+    if (!pinned) cachedRenderer = readRenderer()
+    cached = classOf(cachedRenderer)
+  }
   return cached
 }
 

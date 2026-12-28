@@ -299,10 +299,10 @@ describe('the painted badge (#65)', () => {
       expect(flat(sassRule(v))).toEqual(flat(cssRule(h)))
     }
     expect(sassRule('.play').width).toBe(cssRule('.s-play').width)
-    expect(cssRule('.s-play')['aspect-ratio']).toBe('4 / 3')
+    expect(cssRule('.s-play')['aspect-ratio']).toBe('5 / 3')
     expect(staticSvg).toBeTruthy()
-    expect(html).toContain('<canvas class="s-play" id="s-play" aria-hidden="true"></canvas>')
-    expect(vue).toContain('LoadingClicker.play(first-load)')
+    expect(html).toContain('<div class="s-play" id="s-play" aria-hidden="true"></div>')
+    expect(vue).toContain('LoadingClicker.play')
   })
 
   it('pans the tile on a promoted layer in both copies', () => {

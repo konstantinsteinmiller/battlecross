@@ -1125,3 +1125,18 @@ window still took 676 ms.
 
 The start of the app with and without the scenery file, four runs each in turn: 12.7 and 14.7 s of long frames on average, single runs from 9 to 18 s
 (other programs were busy). No cost to be seen. Not measured: a throttled CPU with the final build, and a real phone.
+
+## 2026-12-28: the loading screen's mini-game in real 3D (#314)
+
+Production build, headed Chrome with a graphics chip, phone view (844x390 at 3x), a tap every 0.4 s, the app's own code held back:
+
+| CPU | First picture after the first paint | Script a picture | Share of the time |
+|---|---|---|---|
+| as it is | 284 ms | 0.3 ms | 0.7 % |
+| 4x slowed | 270 ms | 1.5 ms | 5.8 % |
+| 6x slowed | 604 ms | 3.1 ms | 14.4 % |
+
+Over a 15 Mbit/s line it starts 0.5 s after the page is asked for. The start screen with and without it (2x slowed, in turn): 9.1 to 14.1 s with (3 runs),
+11.5 to 17.4 s without (4 runs). The runs differ by more than the mini-game could cost: no slowdown to be seen, none ruled out below a second or two.
+Page: 41.8 KB gzip. Weak devices and those without a graphics chip get no canvas at all; a device whose pictures cost over 7 ms gets half as many, then none.
+Not measured: a real phone.

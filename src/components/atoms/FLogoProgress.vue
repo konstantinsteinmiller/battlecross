@@ -24,7 +24,7 @@
           div.rail(aria-hidden="true" :style="railStyle")
             <svg class="gem" viewBox="0 0 14 20" aria-hidden="true" focusable="false"><path d="M7 1L13 10L7 19L1 10Z" fill="#fff0cc" stroke="#141a33" stroke-width="2.2" stroke-linejoin="round"/><path d="M7 5L10 10L7 15Z" fill="#ffa733"/><path d="M4.5 9L7 4.5" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></svg>
         //- Under the bar, its room kept by the static splash's `.s-play`.
-        LoadingClicker.play(first-load)
+        LoadingClicker.play
         Transition(name="hint-fade")
           div.stuck-hint(v-if="showStuckHint") {{ t('loading.tooLong') }}
 </template>
@@ -405,7 +405,7 @@ const onBackdropGone = (): void => {
     transform: translateX(100%)
 // The mini-game's place under the bar.
 .play
-  width: min(92vw, 58vh)
+  width: min(77vw, 61vh)
 .track
   background: linear-gradient(#232936, #161a22)
 .lit
