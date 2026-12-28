@@ -104,19 +104,20 @@ describe('the errand', () => {
 })
 
 describe('every piece can be found', () => {
-  it('eight pieces, any six make the map whole; each zone lays all its pieces on walkable ground across many seeds', () => {
+  it('eight pieces, any six make the map whole', () => {
     expect(MAP_PIECES).toHaveLength(8)
     expect(new Set(MAP_PIECES.map(p => p.id)).size).toBe(8)
     expect(PIECES_NEEDED).toBe(6)
-    for (const zone of ['plains', 'hollows', 'woods', 'outskirts', 'temple'] as const) {
-      const ids = piecesIn(zone, [])
-      expect(ids.length).toBeGreaterThan(0)
-      for (let seed = 1; seed <= 60; seed++) {
-        const plan = generateZone(ZONES[zone], seed, { pieces: ids })
-        expect(plan.pieces!.map(p => p.id), `${zone} seed ${seed}`).toEqual(ids)
-        const reach = walkableFrom(plan.w, plan.h, plan.solid, plan.sealed, plan.start)
-        for (const p of plan.pieces!) expect(reach[cellOf(p.z) * plan.w + cellOf(p.x)], `${zone} seed ${seed} ${p.id}`).toBe(1)
-      }
+  })
+  // One test a zone: sixty whole zones each, together longer than one test may take.
+  it.each(['plains', 'hollows', 'woods', 'outskirts', 'temple'] as const)('%s lays all its pieces on walkable ground across many seeds', (zone) => {
+    const ids = piecesIn(zone, [])
+    expect(ids.length).toBeGreaterThan(0)
+    for (let seed = 1; seed <= 60; seed++) {
+      const plan = generateZone(ZONES[zone], seed, { pieces: ids })
+      expect(plan.pieces!.map(p => p.id), `${zone} seed ${seed}`).toEqual(ids)
+      const reach = walkableFrom(plan.w, plan.h, plan.solid, plan.sealed, plan.start)
+      for (const p of plan.pieces!) expect(reach[cellOf(p.z) * plan.w + cellOf(p.x)], `${zone} seed ${seed} ${p.id}`).toBe(1)
     }
   })
 })
