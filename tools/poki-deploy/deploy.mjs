@@ -1,11 +1,15 @@
 #!/usr/bin/env node
 // ─── pnpm deploy:poki ───────────────────────────────────────────────────────
 //
-//   1. bump    package.json patch version        (the name the version gets)
+//   1. name    the next patch version            (the name the version gets; written to package.json for the build only)
 //   2. build   the Poki artifact                 (vite --mode poki + zip)
 //   3. gates   audit the ARTIFACT, not the source
 //   4. upload  app.poki.dev → Versions, named after the version
 //   5. QA      inspector.poki.dev, on the version just uploaded
+//
+// package.json KEEPS the new number only when the run uploaded AND the Inspector QA passed (nothing disproved, no early stop). Any other end
+// (a failed build, gate or probe, a failed QA, --skip-qa, --dry-run) puts the old number back, so a bad run never spends a version. A number that
+// was already uploaded to P4D is remembered in ~/.poki-deploy, so the next run still skips past it (P4D refuses two builds under one name).
 //
 // Setting a version LIVE is deliberately not in this list: it is the one step
 // real players feel, and it stays a human click in P4D.
@@ -29,7 +33,8 @@
 //   pnpm deploy:poki --dry-run          everything except the upload itself — NOT offline:
 //                                       it signs in to P4D, reads the Versions list and runs
 //                                       the Inspector pass on the newest existing version
-//   pnpm deploy:poki --strict           budget warnings fail the run
+//   pnpm deploy:poki --strict           recommended-size warnings fail the run
+//   pnpm deploy:poki --start-ms N       how long to click in the game until gameplayStart() fires (default 60000)
 //   pnpm deploy:poki --update-types a,b the Create Version "what this update includes" options (config `updateTypes`)
 //   pnpm deploy:poki --reload-idle-ms N no-input window after the iframe reload (default 60000)
 //   pnpm deploy:poki --honest-ticks     tick only what the run proved
@@ -53,9 +58,10 @@ import { runGates } from './lib/gates.mjs'
 import { packArtifact } from './lib/pack.mjs'
 import { checkGameId } from './lib/target.mjs'
 import { bold, bytes, cyan, die, dim, fail, info, pass, step, warn, yellow, green, red } from './lib/log.mjs'
-import { inspectorUrl, openVersions, readVersions, uploadVersion, versionsUrl, gameFrameOrigin } from './lib/p4d.mjs'
-import { STEPS, applyVerdicts, runInspectorQa, tickAllQa } from './lib/inspector.mjs'
-import { bumpPatch, readVersion, writeVersion } from './lib/version.mjs'
+import { inspectorUrl, openVersions, newestVersion, readVersions, uploadVersion, versionsUrl, gameFrameOrigin } from './lib/p4d.mjs'
+import { completeChecklist } from './lib/checklist.mjs'
+import { STEPS, applyVerdicts, runInspectorQa } from './lib/inspector.mjs'
+import { bumpBase, bumpPatch, readVersion, recordUpload, writeVersion } from './lib/version.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const ROOT = resolve(here, '..', '..')
@@ -98,20 +104,33 @@ console.log(dim(`  team ${cfg.team} · game ${gameId ?? '(no gameId — offline 
 if (DRY) console.log(yellow('  --dry-run: nothing will actually be uploaded (P4D and the Inspector are still opened)'))
 
 // ── 1. version ──────────────────────────────────────────────────────────────
+// The build bakes package.json's version into the artifact (APP_VERSION), so the new number is written BEFORE the build, but only as a trial:
+// an exit hook puts the original number back unless the run ends with the upload done and the QA passed (`keepVersion`, set at the very end).
 let version = readVersion(PKG)
+const startVersion = version
+let keepVersion = false
+process.on('exit', () => {
+  if (keepVersion || readVersion(PKG) === startVersion) return
+  try {
+    writeVersion(PKG, startVersion)
+    console.error(dim(`  package.json is back at ${startVersion}: the version number moves only after an upload whose QA passed.`))
+  } catch { /* leave the file as it is */ }
+})
 if (!QA_ONLY && !GATES_ONLY) {
   step('Version')
   const explicit = arg('version', null)
   if (explicit) {
-    writeVersion(PKG, explicit)
-    info(`package.json version set to ${cyan(explicit)}`, `(was ${version})`)
+    if (!DRY) writeVersion(PKG, explicit)
+    info(`${startVersion} → ${cyan(explicit)}`, DRY ? '(not written, --dry-run)' : 'for the build; kept only after a passing QA')
     version = explicit
   } else if (flag('no-bump')) {
     info(`keeping ${cyan(version)}`, '(--no-bump)')
   } else {
-    const next = bumpPatch(version)
+    const base = bumpBase(version, gameId)
+    if (base !== version) info(`${base} was uploaded by an earlier run that did not pass QA`, 'the number continues from there')
+    const next = bumpPatch(base)
     if (!DRY) writeVersion(PKG, next)
-    info(`${version} → ${cyan(next)}`, DRY ? '(not written, --dry-run)' : 'written to package.json')
+    info(`${version} → ${cyan(next)}`, DRY ? '(not written, --dry-run)' : 'for the build; kept only after a passing QA')
     version = next
   }
 }
@@ -123,7 +142,7 @@ if (!SKIP_BUILD && !GATES_ONLY) {
   try {
     execSync(cfg.build, { cwd: ROOT, stdio: 'inherit' })
   } catch {
-    die('the Poki build failed', 'fix the build, then re-run — the version bump above is already written')
+    die('the Poki build failed', 'fix the build, then re-run (package.json goes back to the old version number)')
   }
 } else if (!GATES_ONLY) {
   step('Build')
@@ -163,6 +182,7 @@ const cdp = await Cdp.open(port, 'about:blank')
 let versionId = arg('version-id', null)
 // Cleared at the end of a clean run; a failure leaves the tab open to look at.
 let failedRun = true
+let checklistOpen = false
 
 try {
   // ── 5. upload ─────────────────────────────────────────────────────────────
@@ -178,11 +198,11 @@ try {
       },
     })
     const existing = await readVersions(cdp)
-    info(`${existing.length} version(s) already in P4D`, existing[0] ? `newest: ${existing[0].label}` : '')
+    info(`${existing.length} version(s) already in P4D`, existing.length ? `newest: ${newestVersion(existing).label}` : '')
 
     if (DRY) {
       info(`would upload ${cfg.zip}`, `as "${versionName}"`)
-      versionId = existing[0]?.id ?? null
+      versionId = newestVersion(existing)?.id ?? null
     } else {
       const notes = arg('notes', gitNotes())
       const up = await uploadVersion(cdp, {
@@ -190,29 +210,29 @@ try {
       })
       versionId = up.id
       pass(`uploaded as "${up.label}"`, `version ${up.id} — ${up.status}`)
+      recordUpload(gameId, version) // P4D now holds this number, whatever the QA says
       info('served at', gameFrameOrigin(gameId, up.id))
     }
   } else {
     step('Target version')
     await openVersions(cdp, { team: cfg.team, gameId, onLoginNeeded: () => console.log(yellow('   ▸ sign in to Poki in the Chrome window')) })
     const rows = await readVersions(cdp)
-    versionId = versionId ?? rows[0]?.id
+    versionId = versionId ?? newestVersion(rows)?.id
     if (!versionId) die('no versions in P4D to QA')
     info(`QA target: ${rows.find(r => r.id === versionId)?.label ?? versionId}`, versionId)
   }
 
   // ── 6. QA ────────────────────────────────────────────────────────────────
+  let qaPassed = false
   if (SKIP_QA || !versionId) {
     step('Inspector QA')
     info('skipped', SKIP_QA ? '--skip-qa' : 'no version id')
   } else if (SKIP_QA_TESTING) {
     step('Inspector QA (ticked, not tested)')
     info('opening', inspectorUrl(versionId))
-    const applied = await tickAllQa(cdp, { versionId, log: m => info(m) })
-    for (const a of applied) console.log(`   ${a.action === 'row not found' ? yellow('?') : green('✓')} ${a.id.padEnd(20)} ${dim(a.action)}`)
-    const missing = applied.filter(a => a.action === 'row not found')
-    if (missing.length) warn(`${missing.length} QA row(s) not found in the Inspector — tick them by hand`)
+    const list = await settleChecklist()
     console.log(yellow('   --skip-qa-testing: nothing was tested; this relies on the last full pass.'))
+    qaPassed = list.ok // an explicit "the last full pass was clean": the number is kept
   } else {
     step('Inspector QA')
     info('opening', inspectorUrl(versionId))
@@ -228,10 +248,15 @@ try {
       log: m => info(m),
     })
     const applied = await applyVerdicts(cdp, qa.evidence, { honest: HONEST })
-    report(qa, applied, versionId)
+    qaPassed = report(qa, applied, versionId)
+    if (!HONEST) qaPassed = (await settleChecklist()).ok && qaPassed
   }
 
-  console.log(`\n${green('✔')} done — ${bold(versionName)}`)
+  // the number is kept only for a run that uploaded a new build and whose QA passed (a QA-only or gates-only run never touched it)
+  keepVersion = QA_ONLY || DRY ? false : qaPassed
+  console.log(qaPassed
+    ? `\n${green('✔')} done — ${bold(versionName)}${keepVersion ? `  ${dim(`(package.json now ${version})`)}` : ''}`
+    : `\n${yellow('●')} ${QA_ONLY ? 'QA finished' : 'uploaded'} ${bold(versionName)}, but the QA ${SKIP_QA ? 'was skipped' : 'did not pass'}: package.json stays at ${startVersion}`)
   console.log(`  ${dim('P4D')}        ${versionsUrl(cfg.team, gameId)}`)
   if (versionId) console.log(`  ${dim('Inspector')}  ${inspectorUrl(versionId)}`)
   console.log(`  ${dim('Setting the version live is still a manual click in P4D.')}\n`)
@@ -244,12 +269,31 @@ try {
   // Tidy up the tab this run opened — but never on a failure (you want to see
   // it) and never with --keep. Chrome itself stays: it is the shared profile,
   // and closing it would log the next run out of nothing but spite.
-  if (KEEP || failedRun) cdp.close()
+  if (KEEP || failedRun || checklistOpen) cdp.close()
   else await cdp.closeTab()
   info('', dim('Chrome stays open on its own profile; close the window when you are done.'))
 }
 
 // ── helpers ─────────────────────────────────────────────────────────────────
+
+/** Every box ticked, and Poki's server asked whether it has them all (lib/checklist.mjs).
+ *  A list that is not complete fails the run and leaves the tab open. */
+async function settleChecklist () {
+  const list = await completeChecklist(cdp, {
+    url: inspectorUrl(versionId), versionId, port, hooks: cfg.hooks ?? {},
+    startMs: Number(arg('start-ms', cfg.qa?.startMs ?? 60000)), log: m => info(m),
+  })
+  for (const r of list.rows) console.log(`   ${r.state === 'pass' ? green('✓') : red('✖')} ${dim(r.title.slice(0, 110))}`)
+  for (const n of list.notes) warn(n)
+  if (list.ok) pass(`all ${list.rows.length} boxes ticked`, 'and saved on Poki\'s server')
+  else {
+    checklistOpen = true
+    process.exitCode = 1
+    for (const t of list.open) warn(`NOT ticked: ${t}`)
+    if (list.unsaved.length) warn(`not saved on Poki's server: ${list.unsaved.join(', ')}`)
+  }
+  return list
+}
 
 function gitNotes () {
   try {
@@ -278,15 +322,16 @@ function report (qa, applied, versionId) {
   }
 
   console.log(`\n  ${green(`${proven.length} proven`)} · ${red(`${failed.length} disproved`)} · ${dim(`${na.length} n/a`)} · ${yellow(`${unproven.length} assumed`)}`)
-  console.log(`  ${dim(HONEST ? '--honest-ticks: only the proven ones are ticked' : 'all 25 boxes ticked in the Inspector; this report is the record of which were actually proven')}`)
+  console.log(`  ${dim(HONEST ? '--honest-ticks: only the proven ones are ticked' : 'every box gets ticked in the Inspector; this report is the record of which were actually proven')}`)
 
-  // Poki's own measured figures, which is what its budgets are graded on —
-  // the local estimate in the gates is only a stand-in until this exists.
+  // Poki's own measured figures — the local estimate in the gates is only a
+  // stand-in until this exists. The size figures are Poki's RECOMMENDATION
+  // (engine guide), not a hard limit; only the 10 s load matters to players.
   if (qa.metrics?.loadTime) {
     console.log(`\n  ${bold('Measured by the Inspector')}`)
-    console.log(`    load time         ${qa.metrics.loadTime}       ${dim('(budget: under 10 s)')}`)
-    console.log(`    initial download  ${qa.metrics.initialDownload ?? '?'}   ${dim('(budget: 5 MB)')}`)
-    console.log(`    total size        ${qa.metrics.fileSize ?? '?'}   ${dim('(budget: 8 MB)')}`)
+    console.log(`    load time         ${qa.metrics.loadTime}       ${dim('(recommended: under 10 s)')}`)
+    console.log(`    initial download  ${qa.metrics.initialDownload ?? '?'}   ${dim('(recommended: ~5 MB, no hard limit)')}`)
+    console.log(`    total size        ${qa.metrics.fileSize ?? '?'}   ${dim('(recommended: ~8 MB, no hard limit)')}`)
   }
 
   if (failed.length) {
@@ -317,4 +362,5 @@ function report (qa, applied, versionId) {
     hosts: qa.netHosts, consoleErrors: qa.consoleErrors,
   }, null, 2))
   console.log(`\n  ${dim(`full report: ${out}`)}`)
+  return failed.length === 0 && !qa.evidence.__aborted
 }

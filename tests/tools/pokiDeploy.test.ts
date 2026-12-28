@@ -330,3 +330,23 @@ describe('release gates (lib/gates.mjs)', () => {
     expect(gate(makeDist('devtools-clean', 'console.log("ok")')).level).toBe('pass')
   })
 })
+
+describe('which version is meant', () => {
+  it('takes the version uploaded last, not the live one Poki lists on top', async () => {
+    const { newestVersion } = await import(pathToFileURL(join(TOOL, 'lib/p4d.mjs')).href)
+    const rows = [
+      { id: 'live', text: 'Battlecross 0.2.8 12 Dec 2026, 10:00' },
+      { id: 'new', text: 'Battlecross 0.3.1 26 Dec 2026, 21:15' },
+      { id: 'old', text: 'Battlecross 0.3.0 26 Dec 2026, 09:40' }
+    ]
+    expect(newestVersion(rows).id).toBe('new')
+    expect(newestVersion([])).toBeUndefined()
+  })
+
+  it('compares version numbers as numbers', async () => {
+    const { isNewer } = await import(pathToFileURL(join(TOOL, 'lib/version.mjs')).href)
+    expect(isNewer('0.3.10', '0.3.9')).toBe(true)
+    expect(isNewer('0.3.9', '0.3.10')).toBe(false)
+    expect(isNewer('0.3.9', '0.3.9')).toBe(false)
+  })
+})
