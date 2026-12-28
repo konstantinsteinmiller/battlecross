@@ -71,14 +71,19 @@
       DealStamp(:n="stamps" :text="t('smith.stamp')" tone="gold")
 
     //- The anvil: three strikes on the glow (D123).
-    div.anvil(v-if="game" role="dialog" :aria-label="t('smith.forge')" @pointerdown.self.prevent)
+    div.anvil(v-if="game" :class="{ 'is-painted': art }" :style="art" role="dialog" :aria-label="t('smith.forge')" @pointerdown.self.prevent)
       div.anvil__card
         template(v-if="!game.result")
           p.anvil__step {{ t('smith.strikes', { n: game.hits.length + 1, max: STRIKES }) }}
           div.anvil__bar(ref="bar")
-            div.anvil__spot(:style="{ left: `${(game.spot - game.half) * 100}%`, width: `${game.half * 200}%` }")
-            div.anvil__glow(:style="{ left: `${pos * 100}%` }")
-            span.anvil__mark(v-for="(h, i) in game.marks" :key="i" :style="{ left: `${h * 100}%` }")
+            div.anvil__well
+              div.anvil__spot(:style="{ left: `${(game.spot - game.half) * 100}%`, width: `${game.half * 200}%` }")
+              div.anvil__glow(:style="{ left: `${pos * 100}%` }")
+              span.anvil__mark(v-for="(h, i) in game.marks" :key="i" :style="{ left: `${h * 100}%` }")
+          //- The painted anvil: the hammer comes down with every strike.
+          div.anvil__scene(v-if="art" aria-hidden="true")
+            span.anvil__hammer(:key="game.hits.length" :class="{ 'is-blow': game.hits.length }")
+            span.anvil__blow(v-if="game.hits.length && game.hits[game.hits.length - 1] > 0" :key="`b${game.hits.length}`")
           div.anvil__scores
             span.anvil__score(v-for="(s, i) in game.hits" :key="i" :class="scoreClass(s)") {{ '★'.repeat(s >= 0.85 ? 3 : s >= 0.5 ? 2 : s > 0 ? 1 : 0) || '·' }}
           p.anvil__hint {{ t('smith.hint') }}
@@ -111,6 +116,7 @@ import { SMITH_LINES, smithItemId } from '@/game/data/items'
 import { RECIPES, RECIPE_BY_ID, STRIKES, SWEEP, gradeOf, spotHalf, strikeScore, type Grade } from '@/game/data/smithing'
 import { flow } from '@/game/flow'
 import { sfx } from '@/game/audio/sfx'
+import { pictureVars } from '@/game/assets/pictures'
 import { fmt } from '@/utils/format'
 import FButton from '@/components/atoms/FButton.vue'
 import IconCoin from '@/components/icons/IconCoin.vue'
@@ -121,6 +127,8 @@ import { burst, shake, thunk } from '@/components/game/fx'
 import TradeFrame from './TradeFrame.vue'
 
 const { t } = useI18n()
+/** The guild look's anvil, hammer, blow and bar; none: the drawn bar alone. */
+const art = pictureVars({ '--scene': 'forge-anvil', '--hammer': 'smith-hammer', '--blow': 'whack-star', '--gauge': 'gauge-smith' })
 const npc = computed(() => flow.npc)
 const frame = ref<InstanceType<typeof TradeFrame> | null>(null)
 const stamps = ref(0)
@@ -389,6 +397,9 @@ onUnmounted(() => {
   border-radius: var(--bc-r-pill)
   background: linear-gradient(90deg, var(--bc-slate-lo), var(--bc-slate), var(--bc-slate-lo))
   overflow: hidden
+.anvil__well
+  position: absolute
+  inset: 0
 .anvil__spot
   position: absolute
   top: 0

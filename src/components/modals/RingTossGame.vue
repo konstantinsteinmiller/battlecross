@@ -13,19 +13,50 @@
         @pointercancel="release"
         @pointerleave="release"
       )
-        span.ring__stake
-        span.ring__head(
-          v-for="(d, i) in RING_DEPTHS"
-          :key="i"
-          :data-head="i"
-          :class="{ 'is-rung': rung === i }"
-          :style="{ bottom: `${headBottom(d)}%`, transform: `translateX(${(sway[i] ?? 0) * 40}%) scale(${1.15 - d * 0.5})` }"
-        )
-        span.ring__ring(v-if="phase === 'fly' || landed" :style="{ bottom: `${ringBottom}%` }" :class="{ 'is-in': rung >= 0 }")
-        //- The power bar fills while held.
-        span.ring__power(v-if="phase === 'aim' || phase === 'fly'" role="meter" :aria-label="t('ring.power')" :aria-valuenow="Math.round(power * 100)")
-          span.ring__power-fill(:style="{ transform: `scaleY(${power})` }")
-          span.ring__power-mark(v-for="d in RING_DEPTHS" :key="d" :style="{ bottom: `${d * 100}%` }")
+        //- The painted stall: the heads stand on their plates down the lane, a rung one wears the ring round its neck.
+        template(v-if="art")
+          img.ring__stall(:src="art.stall" alt="" draggable="false")
+          img.ring__plate(v-for="d in RING_DEPTHS" :key="d" :src="art.plate" alt="" draggable="false" :style="spot(d)")
+          span.ring__hydra(
+            v-for="(d, i) in RING_DEPTHS"
+            :key="i"
+            :data-head="i"
+            :class="{ 'is-rung': rung === i }"
+            :style="{ ...spot(d), zIndex: 9 - i, transform: `translateX(${((sway[i] ?? 0) * 150).toFixed(1)}%)` }"
+          )
+            img.ring__half(v-if="rung === i" :src="art.back" alt="" draggable="false")
+            img.ring__wood(v-show="rung !== i" :src="art.head" alt="" draggable="false")
+            img.ring__wood(v-show="rung === i" :src="art.hit" alt="" draggable="false")
+            img.ring__half(v-if="rung === i" :src="art.front" alt="" draggable="false")
+          span.ring__throw(v-if="phase === 'fly' || (landed && rung < 0)" :class="{ 'is-flying': phase === 'fly' }" :style="{ ...spot(thrown), zIndex: phase === 'fly' ? 12 : 6 }")
+            img(:src="art.back" alt="" draggable="false")
+            img(:src="art.front" alt="" draggable="false")
+          span.ring__gauge(
+            v-if="phase === 'aim' || phase === 'fly'"
+            role="meter"
+            :aria-label="t('ring.power')"
+            :aria-valuenow="Math.round(power * 100)"
+            :style="{ backgroundImage: `url('${art.gauge}')` }"
+          )
+            span.ring__well
+              span.ring__well-fill(:style="{ transform: `scaleY(${power})` }")
+              //- As high as the power may miss by.
+              span.ring__band(v-for="d in RING_DEPTHS" :key="d" :style="{ bottom: `${(d - RING_DEPTH_TOL) * 100}%`, height: `${RING_DEPTH_TOL * 200}%` }")
+              img.ring__pointer(:src="art.arrow" alt="" draggable="false" :style="{ bottom: `${power * 100}%` }")
+        template(v-else)
+          span.ring__stake
+          span.ring__head(
+            v-for="(d, i) in RING_DEPTHS"
+            :key="i"
+            :data-head="i"
+            :class="{ 'is-rung': rung === i }"
+            :style="{ bottom: `${headBottom(d)}%`, transform: `translateX(${(sway[i] ?? 0) * 40}%) scale(${1.15 - d * 0.5})` }"
+          )
+          span.ring__ring(v-if="phase === 'fly' || landed" :style="{ bottom: `${ringBottom}%` }" :class="{ 'is-in': rung >= 0 }")
+          //- The power bar fills while held.
+          span.ring__power(v-if="phase === 'aim' || phase === 'fly'" role="meter" :aria-label="t('ring.power')" :aria-valuenow="Math.round(power * 100)")
+            span.ring__power-fill(:style="{ transform: `scaleY(${power})` }")
+            span.ring__power-mark(v-for="d in RING_DEPTHS" :key="d" :style="{ bottom: `${d * 100}%` }")
       p.ring__say(aria-live="polite" :class="{ 'is-good': good, 'is-bad': phase === 'over' && !good }") {{ say }}
       p.ring__prize(v-for="l in lines" :key="l") {{ l }}
       template(v-if="phase === 'idle' || phase === 'over'")
@@ -60,10 +91,11 @@ import { useI18n } from 'vue-i18n'
 import FModal from '@/components/molecules/FModal.vue'
 import FButton from '@/components/atoms/FButton.vue'
 import { closeModal } from '@/game/flow'
-import { RING_DEPTHS, RING_FLIGHT, RING_RINGS, dealHeads, headSway, ringHit, ringPower, ringScore, type RingHead } from '@/game/fair'
+import { RING_DEPTHS, RING_DEPTH_TOL, RING_FLIGHT, RING_RINGS, dealHeads, headSway, ringHit, ringPower, ringScore, type RingHead } from '@/game/fair'
 import { fairBlock, fairFeeNow, settleRing, startFair } from '@/game/state/fair'
 import { profile } from '@/game/state/profile'
 import { sfx } from '@/game/audio/sfx'
+import { UI_ART } from '@/game/assets/overrides'
 import { fmt } from '@/utils/format'
 import { cappedNote, topLines } from './fairText'
 
@@ -76,7 +108,8 @@ const block = computed(() => { void profile.gold; return fairBlock() })
 const capped = computed(() => { void profile.meta.fair.full.ring; return cappedNote(t, 'ring') })
 
 let heads: RingHead[] = dealHeads(1)
-const sway = ref<number[]>(heads.map(h => headSway(h, 0)))
+/** Before a round they stand apart, so all three are seen. */
+const sway = ref<number[]>([-0.75, 0.7, -0.05])
 const tosses = ref<boolean[]>([])
 const score = computed(() => ringScore(tosses.value))
 const power = ref(0)
@@ -98,6 +131,19 @@ onBeforeUnmount(stop)
 
 /** Where a head of this depth stands on the table, % from the bottom. */
 const headBottom = (d: number): number => 8 + d * 78
+
+// ── The painted stall (the guild look; without its pictures the drawn table) ──
+const PICTURES = { stall: 'ring-stall', plate: 'ring-plate', head: 'ring-head', hit: 'ring-head-hit', back: 'ring-back', front: 'ring-front', gauge: 'gauge-power', arrow: 'ring-arrow' } as const
+const art = Object.values(PICTURES).every(n => UI_ART.has(n))
+  ? Object.fromEntries(Object.entries(PICTURES).map(([k, n]) => [k, UI_ART.get(n)!])) as Record<keyof typeof PICTURES, string>
+  : null
+/** Where a power lands on the painted lane: how high on the picture, and how small it is there (`--k`; the lane runs together at 67 %). */
+const spot = (p: number): Record<string, string> => {
+  const b = Math.min(47, 4 + p * 48)
+  return { bottom: `${b.toFixed(1)}%`, '--k': ((67 - b) / 46.2).toFixed(3) }
+}
+/** The power the ring in the air is on its way to. */
+const thrown = ref(0)
 
 const say = computed(() => {
   if (phase.value === 'over') return result.value
@@ -152,8 +198,9 @@ const release = (): void => {
   sfx('swing')
   phase.value = 'fly'
   ringBottom.value = 4
+  thrown.value = 0
   // The ring flies up the middle to the depth the power reached.
-  requestAnimationFrame(() => { ringBottom.value = headBottom(p) })
+  requestAnimationFrame(() => { ringBottom.value = headBottom(p); thrown.value = p })
   timer = window.setTimeout(() => land(hit), RING_FLIGHT * 1000)
 }
 
@@ -308,9 +355,96 @@ onBeforeUnmount(() => { window.removeEventListener('keydown', onKeyDown); window
   right: 0
   height: 2px
   background: rgba(255, 255, 255, 0.8)
+// ── The painted stall. Green on the power bar: let go here. Everything on the lane is sized by the stall's height times `--k`, its distance.
+.ring__stall
+  position: absolute
+  inset: 0
+  width: 100%
+  height: 100%
+  object-fit: cover
+.ring__plate, .ring__hydra, .ring__throw
+  position: absolute
+  left: 50%
+  pointer-events: none
+.ring__plate
+  height: calc(18% * var(--k))
+  aspect-ratio: 505 / 342
+  translate: -50% 50%
+.ring__hydra
+  height: calc(46% * var(--k))
+  aspect-ratio: 2 / 5
+  margin-bottom: -0.2rem
+  translate: -50% 0
+  will-change: transform
+.ring__wood
+  position: absolute
+  left: 50%
+  bottom: 0
+  height: 100%
+  width: auto
+  max-width: none
+  translate: -50% 0
+.ring__half
+  position: absolute
+  left: -10%
+  bottom: 30%
+  width: 120%
+  max-width: none
+  animation: ring-on 0.28s cubic-bezier(0.4, 0, 0.8, 0.6)
+.ring__throw
+  height: calc(14% * var(--k))
+  aspect-ratio: 500 / 312
+  translate: -50% 50%
+  img
+    position: absolute
+    inset: 0
+    width: 100%
+    height: 100%
+  &.is-flying
+    transition: bottom 0.5s linear, height 0.5s linear
+    animation: ring-fly 0.5s linear
+.ring__gauge
+  position: absolute
+  z-index: 13
+  right: 2.1rem
+  top: 5%
+  height: 90%
+  aspect-ratio: 338 / 1246
+  background: center / 100% 100% no-repeat
+.ring__well
+  position: absolute
+  inset: 9% 15%
+.ring__well-fill
+  position: absolute
+  inset: 0
+  background: linear-gradient(0deg, #e0a84a, #ff6a3a)
+  transform-origin: bottom
+.ring__band
+  position: absolute
+  left: 0
+  right: 0
+  border-radius: 0.15rem
+  background: linear-gradient(180deg, #8fe07a, #3f9a45)
+  box-shadow: 0 0 0 1px rgba(20, 12, 24, 0.75)
+  opacity: 0.8
+.ring__pointer
+  position: absolute
+  left: 105%
+  width: 1.9rem
+  max-width: none
+  translate: 0 50%
+@keyframes ring-on
+  from
+    bottom: 78%
+@keyframes ring-fly
+  0%, 100%
+    transform: none
+  50%
+    transform: translateY(-190%) rotate(8deg)
 @media (prefers-reduced-motion: reduce)
-  .ring__ring
+  .ring__ring, .ring__throw.is-flying
     transition-duration: 0.01ms
+    animation: none
 @media (max-height: 30rem)
   .ring__lead
     display: none

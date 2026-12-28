@@ -1,10 +1,11 @@
 <template lang="pug">
   FModal(:model-value="true" :title="t('battle.title')" surface="parchment" tone="gold" @update:model-value="leave")
-    div.bat(data-item-battle :class="`is-${phase}`")
+    div.bat(data-item-battle :class="[`is-${phase}`, { 'is-painted': art }]" :style="art")
       p.bat__lead {{ t('battle.lead') }}
       p.bat__row {{ t('battle.row', { n: row, max: BATTLE_ROW }) }}
       //- Sitting down: the fee, or why not.
       template(v-if="phase === 'idle' || phase === 'over'")
+        div.bat__duel.is-bare(v-if="art" aria-hidden="true")
         p.bat__result(v-if="phase === 'over'" :class="{ 'is-bad': !won }" aria-live="polite") {{ won ? t('battle.won', { n: fmt(xp) }) : t('battle.lost') }}
         p.bat__prize(v-if="prize") {{ prize.item ? t('gamble.prize', { item: t(`item.${prize.item}.name`) }) : t('gamble.prizeGold', { n: fmt(prize.gold) }) }}
         FButton.bat__start(:label="phase === 'over' ? t('battle.again') : t('battle.fee', { n: fmt(fee) })" type="success" size="md" icon="coin" :is-disabled="!!block" @click="sit")
@@ -60,7 +61,11 @@ import { flow } from '@/game/flow'
 import { BATTLE_MIN_ITEMS, BATTLE_POINTS, BATTLE_ROW, battleFee, battleRound, gamblerItem } from '@/game/gamble'
 import { ITEM_BY_ID, TIER_COLOR, sellValue, type ItemDef } from '@/game/data/items'
 import { sfx } from '@/game/audio/sfx'
+import { pictureVars } from '@/game/assets/pictures'
 import { fmt } from '@/utils/format'
+
+/** The guild look's gambling table; none: the plain window. */
+const art = pictureVars({ '--scene': 'battle-table' })
 
 const { t } = useI18n()
 

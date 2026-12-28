@@ -1,4 +1,5 @@
 // Inside the windows: rows, tags, results, the board, the settings, the games' trays, the notices with a card of their own.
+@use 'sass:list'
 @use 'part' as *
 
 :root.guild.guild
@@ -255,11 +256,69 @@
     gap: 0.25rem clamp(0.6rem, 3vmin, 1.4rem)
   .whack__hole
     aspect-ratio: 5 / 4
+  // A phone lying down: the picture needs the height; the count lies on its upper edge, an empty line takes no room.
+  .whack__say:empty, .ring__say:empty
+    display: none
+  @media (max-height: 30rem)
+    .whack.is-play .whack__pips, .whack.is-play .whack__note, .ring.is-aim .ring__note, .ring.is-fly .ring__note
+      display: none
+    .whack__stats, .ring__stats
+      position: relative
+      z-index: 14
+      margin-bottom: -1.9rem
+      padding: 0.2rem 0.9rem
+      +tip
+    // … and the button on its lower one.
+    .whack__pips
+      position: relative
+      z-index: 14
+      margin-bottom: -1.6rem
+    .whack__start, .ring__start
+      position: relative
+      z-index: 14
+      margin-top: -3.4rem
+  // The painted yard: the barrels stand on its three steps, the farther row the smaller. Each hole keeps its whole share as the target.
+  .whack__grid.is-yard
+    display: block
+    position: relative
+    isolation: isolate
+    width: min(36rem, 100%, 78vh)
+    aspect-ratio: 4 / 3
+    +part('window', 64, $u: calc(var(--gu) * 0.5), $fill: false)
+    @media (max-aspect-ratio: 1/1)
+      width: 100%
+      aspect-ratio: 8 / 7
+  .whack__grid.is-yard .whack__hole
+    position: absolute
+    aspect-ratio: auto
+    width: calc(27% * var(--k))
+    height: calc(31% * var(--k))
+    translate: -50% 0
+    overflow: visible
+    @each $row, $at in (0: (61%, 0.84, 25%), 1: (36%, 0.95, 28.5%), 2: (8%, 1.08, 32%))
+      @each $col, $side in (1: -1, 2: 0, 3: 1)
+        &:nth-of-type(#{$row * 3 + $col})
+          bottom: list.nth($at, 1)
+          --k: #{list.nth($at, 2)}
+          left: calc(50% + #{$side} * #{list.nth($at, 3)})
   .ring__table, .arm__arms
     border-radius: 0
   .arm__table, .arm__arms, .ring__table
     border-color: var(--bc-brass)
     box-shadow: 0 0 0 1px var(--bc-ink), inset 0 0 0 1px var(--bc-ink)
+  // The stall fills the window's width; standing up it is as high as wide.
+  .ring
+    width: min(42rem, 100%)
+  .ring__table:has(.ring__stall)
+    width: min(100%, 90vh)
+    height: auto
+    aspect-ratio: 16 / 9
+    background: var(--bc-night)
+    border: 0
+    box-shadow: none
+    +part('window', 64, $u: calc(var(--gu) * 0.5), $fill: false)
+    @media (max-aspect-ratio: 1/1)
+      aspect-ratio: 1
   .ring__power
     border: 1px solid var(--bc-brass)
     border-radius: 0
@@ -275,6 +334,161 @@
     border: 0
     border-radius: 0
     +square('row', 30, 200)
+  // Painted cards on the fortune teller's velvet: as large as the table holds them; its goods look out at the sides.
+  .mem.has-cards .card__back
+    background: var(--card-back) center / 100% 100% no-repeat
+    border-image: none
+  .mem.has-cards .card__face
+    background: var(--card-face) center / 100% 100% no-repeat
+    border-image: none
+  .mem.has-cards .card.is-found .card__face
+    box-shadow: none
+    filter: drop-shadow(0 0 0.2em var(--hue)) drop-shadow(0 0 0.35em var(--hue))
+  .mem.is-painted
+    width: 100%
+  .mem.is-painted .mem__table
+    --tw: min(38rem, 82vw, 100vh)
+    --th: calc(var(--tw) * 0.5625)
+    --gap: clamp(0.2rem, 1vmin, 0.4rem)
+    --card: min(calc((var(--th) - 1.6rem) / var(--rows) - var(--gap)), calc((var(--tw) - 1.6rem) / var(--cols) - var(--gap)))
+    width: var(--tw)
+    height: var(--th)
+    grid-template-columns: repeat(var(--cols), var(--card))
+    align-content: center
+    justify-content: center
+    gap: var(--gap)
+    +part('window', 64, $u: calc(var(--gu) * 0.5), $fill: false)
+    background: var(--scene) center / cover no-repeat border-box
+    box-sizing: border-box
+    @media (max-aspect-ratio: 1/1)
+      --th: calc(var(--tw) * 1.05)
+  @media (max-height: 30rem)
+    .mem.is-painted .mem__table
+      --tw: min(82vw, 100vh)
+    .mem.is-painted .mem__table.is-bare
+      --tw: min(82vw, 84vh)
+    .mem.is-painted.is-play .mem__row
+      display: none
+  // The sand's bar: painted ends that keep their shape, a middle that stretches; the sand lies in its well.
+  .is-painted .is-gauge
+    --gh: clamp(1.5rem, 5.4vmin, 2.1rem)
+    height: var(--gh)
+    border: 0
+    box-shadow: none
+    border-radius: 0
+    overflow: visible
+    background: var(--bc-night) content-box
+    box-sizing: border-box
+    padding: calc(var(--gh) * 0.18) calc(var(--gh) * 0.5)
+    border-image: var(--gauge) 0 100 0 100 fill / 0 calc(var(--gh) * 0.909)
+  .is-painted .is-gauge > span
+    position: absolute
+    inset: calc(var(--gh) * 0.2) calc(var(--gh) * 0.52)
+    height: auto
+  .cups__sand
+    position: relative
+  // The gambler's counter: the cups stand on its blue runner, the wins of the row above them on the curtain.
+  .cups.is-painted
+    width: min(40rem, 100%)
+  .cups.is-painted .cups__table
+    width: min(100%, 92vh)
+    height: auto
+    aspect-ratio: 16 / 9
+    margin-top: 0
+    +part('window', 64, $u: calc(var(--gu) * 0.5), $fill: false)
+    background: var(--scene) center / cover no-repeat border-box
+    @media (max-aspect-ratio: 1/1)
+      aspect-ratio: 4 / 3
+  .cups.is-painted .cups__slot
+    bottom: 24%
+    height: 48%
+  .cups.is-painted .cups__cup
+    height: 82%
+  .cups.is-painted .cups__gem
+    width: auto
+    height: 30%
+    bottom: 6%
+    border: 0
+    border-radius: 0
+    box-shadow: none
+    transform: translateX(-50%)
+    background: var(--gem) center bottom / contain no-repeat
+    filter: drop-shadow(0 0 0.5rem rgba(255, 90, 150, 0.9))
+  @media (max-height: 30rem)
+    .cups.is-painted .cups__table
+      width: min(100%, 88vh)
+    .cups.is-painted.is-pick .cups__note, .cups.is-painted .cups__say:empty
+      display: none
+    .cups.is-painted .cups__pips
+      position: relative
+      z-index: 4
+      margin-bottom: -1.7rem
+    .cups.is-painted .cups__row
+      display: none
+    .cups.is-painted .cups__start
+      position: relative
+      z-index: 4
+      margin-top: -3.4rem
+  // The gambler's cloth: his piece lies on the crimson half, the hero's on the blue one.
+  .bat.is-painted
+    width: min(40rem, 100%)
+  .bat.is-painted .bat__duel
+    display: grid
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)
+    align-items: center
+    justify-items: center
+    gap: 0
+    width: min(100%, 78vh)
+    aspect-ratio: 2 / 1
+    padding: 0 9%
+    box-sizing: border-box
+    +cream
+    +part('window', 64, $u: calc(var(--gu) * 0.5), $fill: false)
+    background: var(--scene) center / cover no-repeat border-box
+  .bat.is-painted .bat__cell
+    width: clamp(3.6rem, 17vmin, 6rem)
+  // What a piece is and what it is worth: on a dark sign, or a violet word was lost on the blue cloth.
+  .bat.is-painted .bat__side
+    gap: 0.15rem
+  .bat.is-painted .bat__tier, .bat.is-painted .bat__value
+    padding: 0.1em 0.8em
+    +tip
+  @media (max-height: 30rem)
+    .bat.is-painted.is-round
+      display: grid
+      grid-template-columns: 1.35fr 1fr
+      align-items: center
+      justify-items: center
+      column-gap: 0.9rem
+      width: 100%
+      .bat__row
+        display: none
+      .bat__score
+        grid-column: 1
+        order: 1
+      .bat__duel
+        grid-column: 1
+        grid-row: 2 / span 3
+        width: 100%
+      .bat__cap:not(.bat__side .bat__cap)
+        grid-column: 2
+        grid-row: 1
+      .bat__bag
+        grid-column: 2
+        grid-row: 2 / span 2
+        max-height: 38vh
+      .bat__lay
+        grid-column: 2
+        grid-row: 4
+    .bat.is-painted.is-reveal .bat__row
+      display: none
+    .bat.is-painted.is-reveal .bat__duel
+      width: min(100%, 104vh)
+    .bat.is-painted .bat__duel.is-bare
+      width: min(100%, 92vh)
+      & ~ .bat__start
+        position: relative
+        margin-top: -3.4rem
   .job::before
     border: 0
     border-radius: 0

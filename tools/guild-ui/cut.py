@@ -409,3 +409,64 @@ for name in BACKDROPS:
     p = f'{SRC}/{name}.png'
     if (only and name not in only) or not os.path.exists(p): continue
     print(name, save(Image.open(p).convert('RGB'), f'{PUB}/ui/{name}.webp', 1080, 80))
+# The town's games (owner, 2026-12-28): pictures of `images/ui`, by the names the games ask for. (name, height) in reading order.
+GAMES = {
+    'fair-parts': [('ring', 0), ('ring-plate', 150), ('ring-arrow', 110), ('cups-gem', 220), ('whack-mallet', 300), ('whack-star', 260), ('sand-glass', 180), ('smith-hammer', 300)],
+    'fair-gauges': [('gauge-sand', 110), ('gauge-power', 620), ('gauge-smith', 130)],
+    'ring-heads': [('ring-head', 520), ('ring-head-hit', 520)],
+    'whack-imps': [('whack-imp', 340), ('whack-imp-hit', 340), ('whack-gold', 340), ('whack-gold-hit', 340)],
+    'cards': [('card-back', 420), ('card-face', 420)],
+}
+for sheet, names in GAMES.items():
+    p = f'{SRC}/{sheet}.png'
+    if (only and sheet not in only) or not os.path.exists(p): continue
+    im = keyed(p); bs, lab = boxes(im, 0.004); H, W = im.shape[:2]
+    if sheet == 'fair-parts': bs.sort(key=lambda b: (int((b[1] + b[3]) / H), b[0] + b[2]))
+    if len(bs) != len(names): print(f'!! {sheet}: {len(bs)} shapes for {len(names)} names', [b[:4] for b in bs])
+    # Awake and beaten stand on the same spot: cut to one size, foot on foot, middle on middle.
+    if sheet == 'ring-heads':
+        foot = [((lab[b[3] - 60:b[3] - 20] == b[4]).any(0).nonzero()[0][[0, -1]]).mean() for b in bs]
+        half = max(max(f - b[0], b[2] - f) for f, b in zip(foot, bs)); top = max(b[3] - b[1] for b in bs)
+        bs = [[round(f - half), b[3] - top, round(f + half), b[3], b[4]] for f, b in zip(foot, bs)]
+    for b, (name, h) in zip(bs, names):
+        part = im[b[1]:b[3], b[0]:b[2]].copy(); here = lab[b[1]:b[3], b[0]:b[2]]; part[..., 3][(here != b[4]) & (here > 0)] = 0
+        if name == 'ring':                                               # its far half goes behind the neck it is on, its near half before it
+            for half, cutaway in (('ring-back', slice(part.shape[0] // 2, None)), ('ring-front', slice(None, part.shape[0] // 2))):
+                a = part.copy(); a[cutaway, :, 3] = 0; print(half, save(Image.fromarray(a), f'{PUB}/ui/{half}.webp', 150, 88))
+            continue
+        print(sheet, name, save(Image.fromarray(part), f'{PUB}/ui/{name}.webp', h, 88))
+for name in ('ring-stall', 'whack-yard', 'memory-table', 'cups-counter', 'battle-table', 'forge-anvil'):
+    p = f'{SRC}/{name}.png'
+    if (only and name not in only) or not os.path.exists(p): continue
+    print(name, save(Image.open(p).convert('RGB'), f'{PUB}/ui/{name}.webp', 1080, 78))   # 720 was stretched on a phone's 3x screen
+# The world map's places: each as large as its old picture and on the same foot, so the map's pins and names still fit.
+LANDMARKS = {
+    'landmarks-1': (4, 2, ['sunford', 'sunford-ruined', 'oakhaven', 'oakhaven-ruined', 'ironhold', 'ironhold-ruined', 'silverbridge', 'bastion']),
+    'landmarks-2': (4, 2, ['arena', 'plains', 'hollows', 'woods', 'outskirts', 'crags', 'mines']),
+    'landmarks-3': (3, 2, ['tundra', 'temple', 'citadel', 'peak', 'fortress', 'rift']),
+}
+for sheet, (cols, rows, names) in LANDMARKS.items():
+    p = f'{SRC}/{sheet}.png'
+    if (only and sheet not in only) or not os.path.exists(p): continue
+    os.makedirs(f'{PUB}/landmarks', exist_ok=True)
+    im = keyed(p); bs, lab = boxes(im, 0.00002); H, W = im.shape[:2]
+    for i, name in enumerate(names):
+        # Everything whose middle lies in the cell: a place may have a loose spark or rock.
+        mine = [b for b in bs if int((b[0] + b[2]) / 2 / W * cols) == i % cols and int((b[1] + b[3]) / 2 / H * rows) == i // cols]
+        x0, y0, x1, y1 = min(b[0] for b in mine), min(b[1] for b in mine), max(b[2] for b in mine), max(b[3] for b in mine)
+        part = im[y0:y1, x0:x1].copy(); part[..., 3][~np.isin(lab[y0:y1, x0:x1], [b[4] for b in mine])] = 0
+        ox0, oy0, ox1, oy1 = Image.open(f'public/images/landmarks/{name}.webp').convert('RGBA').getchannel('A').getbbox()
+        k = min((ox1 - ox0) / (x1 - x0), (oy1 - oy0) / (y1 - y0))
+        small = Image.fromarray(part).resize((round((x1 - x0) * k), round((y1 - y0) * k)), Image.LANCZOS)
+        out = Image.new('RGBA', (384, 384)); out.paste(small, (round((ox0 + ox1 - small.width) / 2), oy1 - small.height))
+        out.save(f'{PUB}/landmarks/{name}.webp', quality=86, method=6); print(sheet, name, small.size)
+# The game's logo, as large in its square as the old one.
+if (not only or 'wordmark' in only) and os.path.exists(f'{SRC}/wordmark.png'):
+    os.makedirs(f'{PUB}/logo', exist_ok=True)
+    part = Image.fromarray(keyed(f'{SRC}/wordmark.png')); part = part.crop(part.getchannel('A').point(lambda v: 255 if v > 24 else 0).getbbox())
+    k = min(922 / part.width, 872 / part.height); part = part.resize((round(part.width * k), round(part.height * k)), Image.LANCZOS)
+    out = Image.new('RGBA', (1024, 1024)); out.paste(part, ((1024 - part.width) // 2, (1024 - part.height) // 2))
+    out.save(f'{PUB}/logo/wordmark.webp', quality=86, method=6); print('wordmark', part.size)
+# The world map's painting. It is a tracing of the old one: the ways, the water and the bridges baked from that one hold for it too.
+if (not only or 'map' in only) and os.path.exists(f'{SRC}/map.png'):
+    im = Image.open(f'{SRC}/map.png').convert('RGB').resize((2048, 1152), Image.LANCZOS); im.save(f'{PUB}/ui/map.webp', quality=80, method=6); print('map', im.size)

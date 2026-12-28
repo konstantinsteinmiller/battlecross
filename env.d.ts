@@ -22,6 +22,8 @@ declare module 'virtual:asset-overrides' {
     guildUi: string[]
     guildItems: string[]
     guildSkills: string[]
+    guildLandmarks: string[]
+    guildLogo: string[]
     voice: string[]
   }
   export default overrides

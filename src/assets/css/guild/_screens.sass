@@ -228,6 +228,75 @@
       box-shadow: none
   .anvil__bar
     +bar(2.4rem)
+  // The painted anvil: the bar of riveted steel over it, the hammer coming down with every strike.
+  .anvil.is-painted .anvil__card
+    width: min(40rem, 100%)
+  .anvil__scene
+    position: relative
+    width: min(100%, 72vh)
+    aspect-ratio: 2 / 1
+    +part('window', 64, $u: calc(var(--gu) * 0.5), $fill: false)
+    background: var(--scene) center / cover no-repeat border-box
+    overflow: hidden
+  .anvil__hammer
+    position: absolute
+    left: 25%
+    bottom: 45%
+    width: 25%
+    aspect-ratio: 1
+    background: var(--hammer) center / contain no-repeat
+    transform-origin: 15% 92%
+    transform: rotate(-38deg)
+    &.is-blow
+      animation: anvil-blow 0.42s ease-out
+  .anvil__blow
+    position: absolute
+    left: 50%
+    top: 40%
+    width: 24%
+    aspect-ratio: 1
+    background: var(--blow) center / contain no-repeat
+    translate: -50% -50%
+    opacity: 0
+    animation: anvil-star 0.42s ease-out
+  @keyframes anvil-blow
+    0%
+      transform: rotate(-48deg)
+    28%, 45%
+      transform: rotate(38deg)
+    100%
+      transform: rotate(-38deg)
+  @keyframes anvil-star
+    0%, 20%
+      opacity: 0
+      scale: 0.4
+    32%
+      opacity: 1
+      scale: 1.05
+    100%
+      opacity: 0
+      scale: 1.2
+  .anvil.is-painted .anvil__bar
+    --gh: clamp(2.1rem, 8vmin, 3rem)
+    height: var(--gh)
+    border: 0
+    box-shadow: none
+    background: none
+    overflow: visible
+    border-image: var(--gauge) 0 110 0 110 fill / 0 calc(var(--gh) * 0.846)
+  .anvil.is-painted .anvil__well
+    inset: calc(var(--gh) * 0.26) calc(var(--gh) * 0.62)
+  @media (max-height: 30rem)
+    .anvil.is-painted .anvil__card
+      gap: 0.3rem
+      padding: 0.6rem 1rem
+    .anvil.is-painted .anvil__scene
+      width: min(100%, 68vh)
+    .anvil.is-painted .anvil__hint
+      display: none
+  @media (prefers-reduced-motion: reduce)
+    .anvil__hammer.is-blow, .anvil__blow
+      animation: none
   .teach__tab
     +tinted(var(--c), 0.5em)
     opacity: 0.8

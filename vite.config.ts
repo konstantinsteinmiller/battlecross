@@ -125,7 +125,9 @@ const OVERRIDE_DIRS = {
   guildPortraits: { dir: 'public/images/guild/portraits', exts: IMAGE_EXTS },
   guildUi: { dir: 'public/images/guild/ui', exts: IMAGE_EXTS },
   guildItems: { dir: 'public/images/guild/items', exts: IMAGE_EXTS },
-  guildSkills: { dir: 'public/images/guild/skills', exts: IMAGE_EXTS }
+  guildSkills: { dir: 'public/images/guild/skills', exts: IMAGE_EXTS },
+  guildLandmarks: { dir: 'public/images/guild/landmarks', exts: IMAGE_EXTS },
+  guildLogo: { dir: 'public/images/guild/logo', exts: IMAGE_EXTS }
 } as const
 // Spoken dialogue lines: one sub-folder per language, a file per line id
 // (`dlg.sunfordSmith.hello.1.ogg`). Listed as `<lang>/<file>`.
@@ -144,7 +146,7 @@ const scanVoice = (): string[] => {
   return out.sort()
 }
 const scanOverrides = (): Record<keyof typeof OVERRIDE_DIRS | 'voice', string[]> => {
-  const out = { sfx: [] as string[], music: [] as string[], textures: [] as string[], items: [] as string[], skills: [] as string[], portraits: [] as string[], ui: [] as string[], icons: [] as string[], logo: [] as string[], landmarks: [] as string[], bossSfx: [] as string[], guildIcons: [] as string[], guildPortraits: [] as string[], guildUi: [] as string[], guildItems: [] as string[], guildSkills: [] as string[], voice: scanVoice() }
+  const out = { sfx: [] as string[], music: [] as string[], textures: [] as string[], items: [] as string[], skills: [] as string[], portraits: [] as string[], ui: [] as string[], icons: [] as string[], logo: [] as string[], landmarks: [] as string[], bossSfx: [] as string[], guildIcons: [] as string[], guildPortraits: [] as string[], guildUi: [] as string[], guildItems: [] as string[], guildSkills: [] as string[], guildLandmarks: [] as string[], guildLogo: [] as string[], voice: scanVoice() }
   for (const [key, { dir, exts }] of Object.entries(OVERRIDE_DIRS)) {
     const abs = fileURLToPath(new URL(`./${dir}`, import.meta.url))
     if (!existsSync(abs)) continue
@@ -155,6 +157,12 @@ const scanOverrides = (): Record<keyof typeof OVERRIDE_DIRS | 'voice', string[]>
   }
   return out
 }
+/** Which look this page wears: the flag's; on a dev server the address wins. */
+const guildLook = (on: boolean, build: boolean, url = ''): boolean => {
+  const arm = build ? null : /[?&]ui=(old|new)\b/.exec(url)?.[1]
+  return arm ? arm === 'new' : on
+}
+
 /** The Guild Enamel interface (roadmap #307): its loading bar and its class go into the page itself; a build without it carries none of its
  *  pictures. DEV: `?ui=old` / `?ui=new` wins over the flag, as in `use/guildUi.ts`. */
 const guildArtPlugin = (on: boolean): Plugin => {
@@ -164,8 +172,7 @@ const guildArtPlugin = (on: boolean): Plugin => {
     name: 'guild-art',
     configResolved: (c) => { out = resolve(c.root, c.build.outDir); build = c.command === 'build' },
     transformIndexHtml: (html, ctx) => {
-      const arm = build ? null : /[?&]ui=(old|new)\b/.exec(ctx.originalUrl ?? '')?.[1]
-      if (arm ? arm !== 'new' : !on) return html
+      if (!guildLook(on, build, ctx.originalUrl)) return html
       const css = readFileSync(fileURLToPath(new URL('./src/assets/css/guild/splash.css', import.meta.url)), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').trim()
       return { html: html.replace(/<html(?=[\s>])/, '<html class="guild"'), tags: [{ tag: 'style', children: css, injectTo: 'head' }] }
     },
@@ -173,7 +180,7 @@ const guildArtPlugin = (on: boolean): Plugin => {
       if (!build) return
       if (!on) { rmSync(resolve(out, 'images/guild'), { recursive: true, force: true }); return }
       // With it on, the old picture of the same name is never asked for (`game/assets/overrides.ts`): it does not ship.
-      for (const dir of ['icons', 'portraits', 'ui', 'items', 'skills']) {
+      for (const dir of ['icons', 'portraits', 'ui', 'items', 'skills', 'landmarks', 'logo']) {
         const own = resolve(out, 'images/guild', dir)
         if (existsSync(own)) for (const f of readdirSync(own)) rmSync(resolve(out, 'images', dir, f), { force: true })
       }
@@ -181,10 +188,11 @@ const guildArtPlugin = (on: boolean): Plugin => {
   }
 }
 
-const assetOverridesPlugin = (): Plugin => {
+const assetOverridesPlugin = (guild: boolean): Plugin => {
   const ID = 'virtual:asset-overrides'
   const RESOLVED = '\0' + ID
   let base = '/'
+  let build = false
   // What the voice folders held when the list was last handed out (dev): a page load compares against it.
   let voiceSeen = ''
   return {
@@ -199,8 +207,11 @@ const assetOverridesPlugin = (): Plugin => {
     // The painted logo badge and mascot, written into the static splash when
     // they exist (`src/game/art/splashArt.ts`), under the build's base like
     // LOGO_ART's URLs.
-    configResolved: (c) => { base = c.base },
-    transformIndexHtml: { order: 'pre', handler: (html) => injectSplashArt(html, scanOverrides().logo, base) },
+    configResolved: (c) => { base = c.base; build = c.command === 'build' },
+    transformIndexHtml: { order: 'pre', handler: (html, ctx) => {
+      const { logo, guildLogo } = scanOverrides()
+      return guildLogo.length && guildLook(guild, build, ctx.originalUrl) ? injectSplashArt(html, guildLogo, base, 'images/guild/logo') : injectSplashArt(html, logo, base)
+    } },
     configureServer(server) {
       // The painted art and the drop-in sounds only: the voice takes (12,000+ files) are fetched by URL when a line plays and are NOT watched
       // (a watch handle per file took 26 s of every cold start, and `voice:gen` writing there stalled the server). A new recording needs a reload:
@@ -502,7 +513,7 @@ export default defineConfig(({ mode, command }) => {
   const plugins = []
 
   // Drop-in art/audio overrides (see `assetOverridesPlugin`).
-  plugins.push(assetOverridesPlugin())
+  plugins.push(assetOverridesPlugin(env.VITE_APP_GUILD_ENAMEL_UI === 'true'))
   plugins.push(guildArtPlugin(env.VITE_APP_GUILD_ENAMEL_UI === 'true'))
 
   // The art bench's export endpoint (dev server only, see the plugin).

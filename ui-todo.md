@@ -23,13 +23,19 @@ The new frames hold them, so nothing is missing on screen; these pictures would 
 - [x] **The status icons, class emblems, herbs, ores, skills and items** (2026-12-27: 1,100 on 40 sheets, `icons-1` to `icons-40`). How:
   `tools/guild-ui/icon-sheets.py` lays the sheets from the old paintings and their descriptions, `ui-307.mjs` paints them, `cut.py icons` cuts them. A new
   item or skill: `icon-sheets.py --new`, paint, cut.
-- [ ] **The world map's painting and its landmarks**: the new frames and plates lie on the old map.
-- [ ] **The loading screen's two fighters** and the logo.
-- [ ] **The ring toss** (`RingTossGame.vue`, asked for by the owner 2026-12-27): the whole game is still drawn in code: green blobs on sticks before a
-  flat green and brown fade. To paint, in the look of the arm-wrestle's table:
-  - the stall behind it (a fairground booth in the open, boards and cloth, room for three heads one behind the other)
-  - the wooden hydra's head and neck, carved and painted, one picture used at three sizes; if possible a second one for "ringed" (eyes shut or a
-    grin), as the heads sway and a ringed one shows it
-  - the ring (rope or wood), as it lies in the hand, flies and hangs round a neck: front half and back half apart, so the neck stands inside it
-  - the power bar's frame and its three marks, and the stake in the middle where a head takes the ring
-- [ ] **The other fair games' props**: the imps and the memory cards are still drawn in code. (The arm-wrestle and the imps' barrels are painted.)
+- [x] **The world map's painting and its landmarks**: the map over its own lines (`map`), the 21 places, burned ones too (`landmarks-1` to `-3`).
+  The new map is a tracing: water, roads and bridges lie where the old one had them, so the baked ways hold (compared 2026-12-28).
+- [x] **The loading screen's logo** (`wordmark`).
+- [x] **The loading screen's mini-game** (2026-12-28): not painted but real 3D, the game's own hero, goblin and treant
+  (`src/utils/loadingClicker`; the figures come out of the game with `tools/loader-figures`). Weak devices see logo and bar only.
+
+### The town's games (owner, 2026-12-28: "go through the other mini-games and paint art for it")
+
+- [x] **The arm wrestle** (2026-12-27): the forge, five stages of the bout.
+- [x] **The ring toss**: the stall (`ring-stall`), the wooden hydra's head awake and beaten (`ring-heads`), the rope ring in a front and a back half, the target plates on the
+  lane (`fair-parts`), the upright power bar (`fair-gauges`).
+- [x] **The imps**: red and golden, each cheeky and hit (`whack-imps`), the three steps the barrels stand on (`whack-yard`), the mallet and the hit star (`fair-parts`).
+- [x] **The memory stand**: the card's back and face (`cards`), the velvet table (`memory-table`), the sand timer (`fair-gauges`).
+- [x] **The cup stand**: its counter (`cups-counter`), the gem (`fair-parts`); the barrels are painted already.
+- [x] **The item battle**: the gambler's table (`battle-table`).
+- [x] **The smith's three strikes**: the anvil (`forge-anvil`), the bar (`fair-gauges`), the hammer (`fair-parts`).

@@ -9,7 +9,9 @@
         span {{ t('whack.lives', { n: lives }) }}
         span {{ t('whack.time', { n: Math.ceil(left) }) }}
       //- The barrels: tap where an imp sticks its head out; the gold ones bite back.
-      div.whack__grid(:style="BARREL")
+      div.whack__grid(:style="BARREL" :class="{ 'is-yard': art }")
+        span.whack__scene(v-if="art" aria-hidden="true")
+          img.whack__yard(:src="art.yard" alt="" draggable="false")
         button.whack__hole(
           v-for="(h, i) in holes"
           :key="i"
@@ -20,8 +22,17 @@
           :aria-label="t('whack.barrel', { n: i + 1 })"
           @pointerdown.prevent="whack(i)"
         )
-          span.whack__imp
+          span.whack__imp(v-if="!art")
+          span.whack__face(v-else)
+            span.whack__imp(v-if="!imps")
+            //- All four faces wait in every barrel: a swapped picture came a moment late, and a golden imp looked red.
+            template(v-else)
+              img(v-for="(src, k) in imps" :key="k" :class="{ 'is-face': k === (h.gold ? 2 : 0) + (h.bonk ? 1 : 0) }" :src="src" alt="" draggable="false")
           span.whack__barrel
+          //- The mallet comes down on it, the blow flashes up.
+          template(v-if="art && struck && struck.hole === i")
+            img.whack__star(v-if="struck.hit" :key="`s${struck.n}`" :src="art.star" alt="" draggable="false")
+            img.whack__mallet(:key="`m${struck.n}`" :src="art.mallet" alt="" draggable="false")
       p.whack__say(aria-live="polite" :class="{ 'is-good': won === true, 'is-bad': won === false }") {{ say }}
       p.whack__prize(v-for="l in lines" :key="l") {{ l }}
       template(v-if="phase !== 'play'")
@@ -65,6 +76,14 @@ import { UI_ART } from '@/game/assets/overrides'
 /** The cup stand's painted barrel, for the look that draws the holes with it. */
 const cup = UI_ART.get('cup')
 const BARREL = cup ? { '--barrel': `url('${cup}')` } : undefined
+
+/** The guild look's painted yard, mallet and blow, and its imps (red, red hit, golden, golden hit); none: the drawn ones. */
+const pictures = (names: string[]): string[] | null => (names.every(n => UI_ART.has(n)) ? names.map(n => UI_ART.get(n)!) : null)
+const [yard, star, mallet] = pictures(['whack-yard', 'whack-star', 'whack-mallet']) ?? []
+const art = yard && star && mallet ? { yard, star, mallet } : null
+const imps = pictures(['whack-imp', 'whack-imp-hit', 'whack-gold', 'whack-gold-hit'])
+/** The last blow, for the mallet: a new `n` starts its swing again. */
+const struck = ref<{ hole: number; n: number; hit: boolean } | null>(null)
 
 const { t } = useI18n()
 
@@ -113,6 +132,7 @@ const sit = (): void => {
   left.value = WHACK_SECONDS
   won.value = null
   timedOut.value = false
+  struck.value = null
   lines.value = []
   paid.value = 0
   phase.value = 'play'
@@ -143,6 +163,7 @@ const tick = (now: number): void => {
 const whack = (i: number): void => {
   if (phase.value !== 'play') return
   const h = holes[i]!
+  struck.value = { hole: i, n: (struck.value?.n ?? 0) + 1, hit: h.up && !h.bonk }
   if (!h.up || h.bonk) { sfx('swing'); return }
   h.bonk = true
   if (h.gold) {
@@ -304,9 +325,96 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
     border-color: #6a4a10
   .is-bonk &
     transform: translateY(25%) scaleY(0.75)
-@media (prefers-reduced-motion: reduce)
+// ── The painted yard ──
+.whack__scene
+  position: absolute
+  inset: 0
+  overflow: hidden
+  background: linear-gradient(180deg, #17120f, #3a2a1e 26%)
+.whack__yard
+  position: absolute
+  left: 50%
+  bottom: 0
+  height: 76%
+  width: auto
+  min-width: 100%
+  max-width: none
+  translate: -50% 0
+  object-fit: cover
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 14%)
+  mask-image: linear-gradient(180deg, transparent, #000 14%)
+// Clipped at the barrel's rim: an imp that is down is inside.
+.whack__face
+  position: absolute
+  z-index: 1
+  left: 14%
+  right: 14%
+  top: -14%
+  bottom: 44%
+  overflow: hidden
+  img
+    position: absolute
+    left: 50%
+    bottom: 0
+    height: 100%
+    max-width: none
+    translate: -50% 0
+    visibility: hidden
+    &.is-face
+      visibility: visible
+    transform: translateY(105%)
+    transition: transform 0.08s ease-out
+  .is-up & img
+    transform: translateY(8%)
+  .is-bonk & img
+    transform: translateY(28%) scaleY(0.86)
   .whack__imp
+    left: 6%
+    right: 6%
+    bottom: 0
+    height: 88%
+.whack__star, .whack__mallet
+  position: absolute
+  z-index: 4
+  max-width: none
+  pointer-events: none
+.whack__star
+  left: 14%
+  top: -24%
+  width: 72%
+  z-index: 3
+  animation: whack-star 0.3s ease-out both
+.whack__mallet
+  left: 48%
+  top: -58%
+  width: 74%
+  transform-origin: 14% 92%
+  animation: whack-mallet 0.34s both
+@keyframes whack-star
+  from
+    transform: scale(0.4)
+  45%
+    transform: scale(1.1)
+    opacity: 1
+  to
+    transform: scale(1.25)
+    opacity: 0
+// Painted with its head to the upper right: turned to the left it comes down on the barrel.
+@keyframes whack-mallet
+  from
+    transform: rotate(20deg)
+  25%, 55%
+    transform: rotate(-62deg)
+    opacity: 1
+  to
+    transform: rotate(-20deg)
+    opacity: 0
+@media (prefers-reduced-motion: reduce)
+  .whack__imp, .whack__face img
     transition-duration: 0.01ms
+  .whack__star, .whack__mallet
+    animation: none
+    opacity: 0
 @media (max-height: 30rem)
   .whack__lead
     display: none

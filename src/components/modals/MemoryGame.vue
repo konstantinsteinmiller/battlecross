@@ -1,6 +1,6 @@
 <template lang="pug">
   FModal(:model-value="true" :title="t('memory.title')" surface="parchment" tone="gold" @update:model-value="leave")
-    div.mem(data-memory :class="`is-${phase}`")
+    div.mem(data-memory :class="[`is-${phase}`, { 'is-painted': art, 'has-cards': deck }]" :style="{ ...art, ...deck }")
       p.mem__lead {{ t('memory.lead') }}
       p.mem__row {{ t('memory.row', { n: row, max: MEMORY_ROW }) }} · {{ t('memory.pairs', { n: round.pairs, s: round.seconds }) }}
       //- The bets, before a round and after one.
@@ -23,9 +23,9 @@
         p.mem__note(v-if="profile.gold < stakes[0]") {{ t('memory.noGold') }}
       //- The sand glass and the table.
       template(v-else)
-        div.mem__sand(role="timer" :aria-label="`${Math.ceil(left)}`")
+        div.mem__sand.is-gauge(role="timer" :aria-label="`${Math.ceil(left)}`")
           span.mem__sand-fill(:style="{ transform: `scaleX(${left / round.seconds})` }")
-      div.mem__table(v-if="cards.length" :style="{ '--cols': cols, '--rows': Math.ceil(cards.length / cols) }")
+      div.mem__table(v-if="cards.length || art" :class="{ 'is-bare': !cards.length }" :style="{ '--cols': cols, '--rows': Math.ceil(cards.length / cols) || 1 }")
         button.card(
           v-for="(c, i) in cards"
           :key="i"
@@ -64,7 +64,12 @@ import { MEMORY_PEEK, MEMORY_ROW, dealMemory, memoryRound, memoryStakes } from '
 import { PLANTS } from '@/game/data/plants'
 import { ELIXIRS } from '@/game/data/elixirs'
 import { sfx } from '@/game/audio/sfx'
+import { pictureVars } from '@/game/assets/pictures'
 import { fmt } from '@/utils/format'
+
+/** The guild look's velvet table with its sand bar, and its cards; none: the drawn ones. */
+const art = pictureVars({ '--scene': 'memory-table', '--gauge': 'gauge-sand' })
+const deck = pictureVars({ '--card-back': 'card-back', '--card-face': 'card-face' })
 
 const { t } = useI18n()
 

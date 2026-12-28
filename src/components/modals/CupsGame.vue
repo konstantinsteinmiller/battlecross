@@ -1,6 +1,6 @@
 <template lang="pug">
   FModal(:model-value="true" :title="t('cups.title')" surface="parchment" tone="gold" @update:model-value="leave")
-    div.cups(data-cups :class="[`is-${phase}`, { 'is-hit': won === true, 'is-miss': won === false }]")
+    div.cups(data-cups :style="art" :class="[`is-${phase}`, { 'is-painted': art, 'is-hit': won === true, 'is-miss': won === false }]")
       p.cups__lead {{ t('cups.lead') }}
       //- The row of wins: five pips, and what the next win pays.
       div.cups__pips(role="img" :aria-label="t('cups.row', { n: row, max: CUPS_ROW })")
@@ -24,7 +24,7 @@
           span.cups__cup
             img.cups__img(:src="cupSrc" alt="" draggable="false")
             span.cups__num {{ s + 1 }}
-      div.cups__sand(v-if="phase === 'pick'" role="timer" :aria-label="`${Math.ceil(left)}`")
+      div.cups__sand.is-gauge(v-if="phase === 'pick'" role="timer" :aria-label="`${Math.ceil(left)}`")
         span.cups__sand-fill(:style="{ transform: `scaleX(${left / CUPS_PICK_SECONDS})` }")
       p.cups__say(aria-live="polite" :class="{ 'is-bad': phase === 'over' && !won, 'is-good': phase === 'over' && won }") {{ say }}
       p.cups__prize(v-if="phase === 'over' && prize") {{ prize.item ? t('gamble.prize', { item: t(`item.${prize.item}.name`) }) : t('gamble.prizeGold', { n: fmt(prize.gold) }) }}
@@ -67,7 +67,11 @@ import { CUP_SVG } from '@/game/art/brandRefs'
 import { cupsBlock, cupsFree, profile, settleCups, startCups } from '@/game/state/profile'
 import { CUPS_ANTE, CUPS_BONUS_ROW, CUPS_PEEK, CUPS_PICK_SECONDS, CUPS_ROW, cupsNearMiss, cupsPayout, cupsRound, dealCups, type CupsRound } from '@/game/gamble'
 import { sfx } from '@/game/audio/sfx'
+import { pictureVars } from '@/game/assets/pictures'
 import { fmt } from '@/utils/format'
+
+/** The guild look's counter, gem and sand bar; none: the drawn stand. */
+const art = pictureVars({ '--scene': 'cups-counter', '--gem': 'cups-gem', '--gauge': 'gauge-sand' })
 
 const { t } = useI18n()
 

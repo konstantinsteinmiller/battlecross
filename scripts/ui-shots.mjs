@@ -26,7 +26,7 @@ const PARTS = {
   hud: 'loading,hero-choice,intro,fight-start,level-up-1,level-up-2,level-up-3,level-up-4,world-bars,hud-full,hud-target,hud-elite,hud-boss,hud-low,hud-toasts,toast-item,hud-hurt,hud-leave,prompt-chest,prompt-mine,stop-potion,stop-roll,stop-king,coach,wanted,bark,siege-hud,assault-hud,chase-hud,under-hud,ride-hud,celebrate,arena-banner,ads-blocked,chapter,chapter-king,veil',
   windows: 'pause,options-1,options-2,options-3,options-4,options-5,select,help,results-win,results-loss,second-wind,camp-pick,mentor-card,king-hoard,exit-portal,unlock,arena-unlock,arena-start,king-call,woods-call,siege,cheat,ending,hero-character,hero-skills,hero-bag,hero-journal',
   town: 'town,town-talk,town-choices,town-map,board,contracts,map,leaderboard,map-pick',
-  tables: 'quick-sell,shop,trainer,healer,alchemy,smith,sell-ore,memory,item-battle,cups,whack,ring-toss,arm,arm-play'
+  tables: 'quick-sell,shop,trainer,healer,alchemy,smith,sell-ore,memory,item-battle,cups,whack,whack-play,ring-toss,ring-play,ring-hit,arm,arm-play,memory-play,cups-play,battle-play,smith-play'
 }
 const pick = l => (l ? new Set(l.split(',').flatMap(x => PARTS[x]?.split(',') ?? [x])) : null)
 let only = pick(ONLY)
@@ -50,7 +50,7 @@ const settled = () => page.evaluate(() => new Promise(done => {
   const look = () => (performance.now() - t > 1800 || !document.getAnimations().some(a => a.playState === 'running' && a.effect?.getComputedTiming().endTime < 5000) ? done() : setTimeout(look, 60))
   look()
 }))
-const snap = async (id) => { if (!wants(id)) return; if (id !== 'hud-hurt' && id !== 'hud-toasts' && id !== 'toast-item' && id !== 'arm-play' && id !== 'world-bars' && !id.startsWith('level-up') && !id.startsWith('chapter') && id !== 'loading') await settled(); await page.screenshot({ path: join(OUT, `${id}.jpg`), type: 'jpeg', quality: 90 }) }
+const snap = async (id) => { if (!wants(id)) return; if (id !== 'hud-hurt' && id !== 'hud-toasts' && id !== 'toast-item' && !/-(play|hit)$/.test(id) && id !== 'world-bars' && !id.startsWith('level-up') && !id.startsWith('chapter') && id !== 'loading') await settled(); await page.screenshot({ path: join(OUT, `${id}.jpg`), type: 'jpeg', quality: 90 }) }
 /** FONTS=1: what is really drawn. Every text in sight whose letters came from another font than the game's own, by view. */
 const strays = {}
 let looked = 0
@@ -243,7 +243,7 @@ try {
   await shot('veil', `(() => { const f = window.__game.flow; f.loading = true; f.loadProgress = 0.62; f.loadingNode = 'sunford' })()`, { ms: 1100, undo: `(() => { window.__game.flow.loading = false })()` })
 
   // ── The town ───────────────────────────────────────────────────────────────
-  if (any('town', 'leaderboard', 'town-talk', 'town-choices', 'town-map', 'board', 'contracts', 'shop', 'trainer', 'healer', 'alchemy', 'smith', 'sell-ore', 'memory', 'item-battle', 'cups', 'whack', 'ring-toss', 'arm', 'arm-play', 'lesson', 'map', 'map-pick', 'quick-sell')) {
+  if (any('town', 'leaderboard', 'town-talk', 'town-choices', 'town-map', 'board', 'contracts', 'shop', 'trainer', 'healer', 'alchemy', 'smith', 'sell-ore', 'memory', 'item-battle', 'cups', 'whack', 'whack-play', 'ring-toss', 'ring-play', 'ring-hit', 'arm', 'arm-play', 'memory-play', 'cups-play', 'battle-play', 'smith-play', 'lesson', 'map', 'map-pick', 'quick-sell')) {
     if (!inTown) await page.evaluate(async () => {
       const p = await import('/src/game/state/profile.ts')
       p.clearNode('plains'); p.profile.world.flags.push('undercroftDone', 'mapSeen')
@@ -296,9 +296,22 @@ try {
     await modal('item-battle', 'itemBattle', { ms: 1700 })
     await modal('cups', 'cups', { ms: 1700 })
     await modal('whack', 'whack', { ms: 1700 })
+    // In play: the game is started as a player would, then its own state is set to the moment the picture is about.
+    const play = (start, moment, ms = 300, has = 'stop') => async () => {
+      await page.locator(start).first().click({ force: true, timeout: 2500 }); await wait(ms)
+      if (moment) await page.evaluate(([sel, m, has]) => { let c = document.querySelector(sel).__vueParentComponent; while (c && !(has in (c.setupState ?? {}))) c = c.parent; new Function('s', m)(c.setupState) }, [...moment, has])
+      await wait(120)
+    }
+    await modal('whack-play', 'whack', { ms: 1700, act: play('[data-whack-start]', ['[data-whack]', 's.stop(); [[0, 0, 0], [2, 1, 0], [4, 0, 1], [6, 0, 0], [8, 1, 1]].forEach(([i, gold, bonk]) => Object.assign(s.holes[i], { up: true, gold: !!gold, bonk: !!bonk })); s.struck = { hole: 4, n: 1, hit: true }']) })
     await modal('ring-toss', 'ring', { ms: 3500 })
+    await modal('ring-play', 'ring', { ms: 1700, act: play('[data-ring-start]', ['[data-ring]', 's.stop(); s.sway = [-0.7, 0.8, 0.1]; s.power = 0.6']) })
+    await modal('ring-hit', 'ring', { ms: 1700, act: play('[data-ring-start]', ['[data-ring]', 's.stop(); s.sway = [0.1, -0.6, 0.7]; s.power = 0.35; s.tosses = [true]; s.rung = 0; s.landed = true']) })
     await modal('arm', 'arm', { ms: 1700 })
     await modal('arm-play', 'arm', { ms: 1700, act: () => page.locator('[data-arm-start]').click({ force: true, timeout: 2500 }) })
+    await modal('memory-play', 'memory', { ms: 1700, act: play('[data-stake]', ['[data-memory]', 's.stop(); const twin = s.cards.indexOf(s.cards[0], 1); s.found = new Set([s.cards[0]]); s.up = [twin === 1 ? 2 : 1]']) })
+    await modal('cups-play', 'cups', { ms: 1700, act: play('[data-cups-start]', ['[data-cups]', "s.stop(); s.phase = 'peek'"]) })
+    await modal('battle-play', 'itemBattle', { ms: 1700, before: `window.__game.profile.inv.items = [...new Set([...window.__game.profile.inv.items, ...(await import('/src/game/data/items.ts')).ITEMS.filter((_, i) => i % 9 === 0).slice(0, 12).map(i => i.id)])]`, act: play('.bat__start', ['[data-item-battle]', 's.pick = s.bag[0]; s.lay()'], 300, 'lay') })
+    await modal('smith-play', 'smithing', { before: npc('smith') + `; window.__game.profile.inv.oresFound = ['iron']`, after: clear, ms: 1700, act: play('.smith__metal', ['.smith', 's.game = { recipe: s.recipes[0].id, spot: 0.5, half: 0.09, speed: 1, hits: [1], marks: [0.3], result: null }; s.pos = 0.66'], 300, 'game') })
     log('the town is done')
     if (any('map', 'map-pick', 'leaderboard')) {
       await page.evaluate(() => window.__game.openMap())

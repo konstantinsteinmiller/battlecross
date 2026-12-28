@@ -39,14 +39,15 @@ export const splashArtFiles = (files: readonly string[]): Partial<Record<SplashA
 /**
  * The splash with the painted art written in. `base` is the URL prefix public
  * files are served under ('/' in dev). The lockup's box gets `has-art` (which
- * hides the code-drawn badge) only when the painted badge is there.
+ * hides the code-drawn badge) only when the painted badge is there. `dir`: the folder of the
+ * files (the Guild Enamel look has a logo of its own, `images/guild/logo`).
  */
-export const injectSplashArt = (html: string, files: readonly string[], base = '/'): string => {
+export const injectSplashArt = (html: string, files: readonly string[], base = '/', dir = 'images/logo'): string => {
   const art = splashArtFiles(files)
   if (!art.emblem && !art.wordmark) return html
   // The painted wordmark is the whole logo: the badge alone is not needed.
   if (art.wordmark) delete art.emblem
-  const url = (f: string): string => `${base}images/logo/${f}`
+  const url = (f: string): string => `${base}${dir}/${f}`
   const preloads = (Object.values(art) as string[])
     .map(f => `<link rel="preload" as="image" href="${url(f)}" fetchpriority="high">`)
     .join('\n  ')
