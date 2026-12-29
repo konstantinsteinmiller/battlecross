@@ -167,12 +167,13 @@ export const setupRun = (o: RunOpts): { sim: Sim; plan: ZonePlan } => {
   return { sim, plan }
 }
 
-/** One decision of the reference player (call a few times a second).
- *  `explore`: the completionist's route (every branch and chest first). */
 /** Scratch for the bot's reachability checks. */
 const botWay: number[] = []
 
-export const botThink = (sim: Sim, explore = false): void => {
+/** One decision of the reference player (call a few times a second).
+ *  `explore`: the completionist's route (every branch and chest first).
+ *  `errand`: asked instead while no foe is awake (the training run's own route, `bot/level.ts`); true: it has given its order. */
+export const botThink = (sim: Sim, explore = false, errand?: (sim: Sim) => boolean): void => {
   const h = sim.hero
   const u = h.unit
   if (!u.alive) return
@@ -209,7 +210,7 @@ export const botThink = (sim: Sim, explore = false): void => {
   // awake early) cannot be reached yet, and chasing him only presses the hero into the wall. The cart first, as a player does.
   if (foe && sim.cart && !sim.cart.open && !sim.cart.moving && findPath(sim.grid, u.x, u.z, foe.x, foe.z, botWay) <= 0) foe = undefined
   if (!foe) {
-    if (explore && exploreStep(sim)) return
+    if (errand ? errand(sim) : explore && exploreStep(sim)) return
     // The first level's palisade (#194): its key first, then the gate.
     const gg = gateGoal(sim)
     if (gg) {
