@@ -18,6 +18,7 @@ import { LINK_STEP, linkGeo } from '@/game/gfx/linkGeo'
 import { crooked, Lightning, MOST_PIECES } from '@/game/gfx/lightning'
 import { phoenixGeometry } from '@/game/gfx/phoenix'
 import { drawFx, SIGN } from '@/game/gfx/skillFx'
+import { LUMPS, Spit, landSpit } from '@/game/gfx/spitFx'
 import { Star } from '@/game/gfx/star'
 import { TimeBubble } from '@/game/gfx/timeBubble'
 import { Tethers } from '@/game/gfx/tether'
@@ -457,5 +458,52 @@ describe('ground an enemy has set alight', () => {
     const host = { sprites: { emit: none }, heads: { emit: none }, decals: { add: () => { throw new Error('a sign') } }, props: { add: none }, weak: false, bare: false, later: none, ring: () => { throw new Error('a ring') } } as unknown as KitHost
     expect(drawFx(new FxKit(host), { t: 'fx', id: 'field:burning', by: 'voidDragon', x: 0, z: 0, r: 1.35, dur: 6, foe: true, color: '#c87aff' }, null, 1)).toBe(true)
     drawFx(new FxKit(host), { t: 'fx', id: 'burst:ember', by: 'voidDragon', x: 0, z: 0, r: 1.4, color: '#c87aff' }, null, 1)
+  })
+})
+
+describe('what a great beast spits', () => {
+  it('leaves its mouth wherever the head is, in one body, and comes down on the mark on time', () => {
+    const s = new Spit()
+    s.spit('venom', '#9ccc24', 7, 0, 2.6, 0, 6, 2, 0.5)
+    // (The first word of the real mouth moves what has already left.)
+    s.update(1 / 60)
+    s.mouth(0.4, 4, -0.5)
+    s.update(1 / 60)
+    const head = s.at(0)!
+    expect(Math.hypot(head.x - 0.4, head.y - 4, head.z + 0.5)).toBeLessThan(0.9)
+    for (let i = 0; i < 27; i++) {
+      s.mouth(0.4 + i * 0.01, 4 - i * 0.03, -0.5)
+      s.update(1 / 60)
+      // Each lump touches the next: it never falls into balls.
+      for (let j = 1; j < LUMPS; j++) { const a = s.at(j - 1), b = s.at(j); if (a && b) expect(Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z)).toBeLessThan(a.r + b.r) }
+    }
+    const down = s.at(0)!
+    expect(Math.hypot(down.x - 6, down.z - 2)).toBeLessThan(1)
+    expect(down.y).toBeLessThan(1.2)
+    for (let i = 0; i < 3; i++) s.update(1 / 60)
+    expect(s.at(0)).toBeNull()
+    for (let i = 0; i < 20; i++) s.update(1 / 60)
+    expect(s.live).toBe(false)
+  })
+
+  it('is thrown up again inside what it hurts, and no further', () => {
+    const s = new Spit()
+    for (const body of ['venom', 'fire'] as const) {
+      s.burst(body, '#ff7a2a', 0, 0, 2.2)
+      let far = 0
+      for (let i = 0; i < 60; i++) { s.update(1 / 60); for (let j = 0; j < LUMPS; j++) { const l = s.at(j); if (l) far = Math.max(far, Math.hypot(l.x, l.z)) } }
+      expect(far, body).toBeGreaterThan(1.5)
+      expect(far, body).toBeLessThan(2.5)
+      expect(s.live).toBe(false)
+    }
+  })
+
+  it('leaves a pool of venom, or burnt ground, as wide as the blow', () => {
+    for (const [body, kind] of [['venom', DECAL.acid], ['fire', DECAL.scorch]] as const) {
+      const marks: Array<{ kind: number; r: number }> = [], none = (): void => {}
+      const host = { sprites: { emit: none }, heads: { emit: none }, decals: { add: (d: never) => { marks.push(d) } }, props: { add: none }, weak: false, bare: false, later: none, ring: none, flash: none } as unknown as KitHost
+      landSpit(new FxKit(host), null, body, 0, 0, 2.2, '#ff7a2a')
+      expect(marks.filter(m => m.kind === kind), body).toMatchObject([{ r: 2.2 }])
+    }
   })
 })

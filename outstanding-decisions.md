@@ -2170,14 +2170,14 @@ Chosen by default, say if you want any of it otherwise:
 
 ### The attack effects (#322, 2026-12-29)
 
-Judge them in `/#/vfx-lab` (dev server): old and new side by side, a verdict and a note for each, "Copy change requests" collects them.
+Judge them in `/#/vfx-lab` (dev server): a verdict and a note for each, "Copy change requests" collects them.
 
 - **WebGPU was not used:** three.js' WebGPU renderer cannot run the shaders the game is made of; the whole renderer would have to be rewritten first. Reasons and
   figures in `PERF-LEDGER.md`. **Recommended:** stay on WebGL 2.
 - **The hit count ("×5")** shows from two struck on, for the hero's skills only, not for plain blows. Say if you want it from three, or not at all.
-- **The old effects** (`src/game/gfx/vfxBefore`, dev only) go once you have judged the new ones.
+- **The old effects** are deleted (your word, 2026-12-29); they are in git at `834ec6bf`.
 
-## Attack effects, dragons and the Hydra (#322, 2026-12-29): two questions open
+## Attack effects, dragons and the Hydra (#322, 2026-12-29): one question open
 
-- Should the effects that still look drawn (dust clouds, earth cracks, holy clouds and pillars) get the same realistic treatment? Default: they stay.
-- May the old effects (`src/game/gfx/vfxBefore`, only for the comparison in `/vfx-lab`) be deleted once they are judged? Default: they stay.
+- Which of the effects that still look drawn get the realistic treatment? They are listed by look in `roadmap.md` #326 and in the lab under "Still drawn". Default: they stay.
+- Decided: the current effects stay as they are, the old ones are deleted, the Hydra spits great gushes of venom and fire out of its own mouth.

@@ -1211,6 +1211,9 @@ bodies). "Draw" is one picture of the effects to its last pixel, 16 drawn in a r
   made of them. A second WebGPU canvas over the game would lose the depth (effects behind bodies) and would be missing in Poki's playtest videos.
   The effects keep to WebGL 2 with the effects ladder's rungs instead. Not measured here.
 - Open: a real phone.
+- The old set was deleted on 2026-12-29 (in git at `834ec6bf`); `measure()` now compares the effects with none.
+- The Hydra's gush (`spitFx.ts`, one draw, twelve lumps melted together per pixel), without a chip at 640x360 on the lowest rung, median of 14 pictures with
+  and without it: venom +4 ms, fire +11 ms while it flies (0.7 s), +0.3 to 2 ms once it has landed. Nothing measurable with a chip.
 
 Later the same day, fire redrawn after the owner's first change request (`fireNoise.ts`: noise from one 128x128 tile instead of drawn tongues):
 

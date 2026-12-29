@@ -51,6 +51,7 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref, shallowRef } from 
 import { useI18n } from 'vue-i18n'
 import { mountVfxLab, type LabGround, type VfxLab } from '@/game/gfx/vfxLab'
 import type { ReelAsk } from '@/game/gfx/fxReel'
+import { DRAWN_FX } from '@/game/gfx/drawnFx'
 import { ENEMIES } from '@/game/data/enemies'
 import { CLASS_IDS, PRESTIGE_IDS, SKILL_BY_ID } from '@/game/data/skills'
 
@@ -64,11 +65,14 @@ const words = (s: string): string => s.replace(/([A-Z])/g, ' $1').toLowerCase()
 
 const SPEEDS = [0.1, 0.25, 0.5, 1]
 const GROUNDS: LabGround[] = ['grass', 'snow', 'sand', 'night']
-type Filter = 'all' | 'open' | 'change' | 'good' | 'again'
-const FILTERS: Array<{ id: Filter; title: string }> = [{ id: 'all', title: 'All' }, { id: 'open', title: 'Open' }, { id: 'change', title: 'Change' }, { id: 'good', title: 'Good' }, { id: 'again', title: 'Reworked' }]
+type Filter = 'all' | 'open' | 'change' | 'good' | 'again' | 'drawn'
+const FILTERS: Array<{ id: Filter; title: string }> = [{ id: 'all', title: 'All' }, { id: 'open', title: 'Open' }, { id: 'change', title: 'Change' }, { id: 'good', title: 'Good' }, { id: 'again', title: 'Reworked' }, { id: 'drawn', title: 'Still drawn' }]
+/** Which still have flat, outlined pieces, by look (#326). */
+const drawn = new Map(DRAWN_FX.flatMap(g => g.ids.split(' ').map(id => [id, g.look] as const)))
 
 /** What was redone after its first verdicts, and when. (An enemy's charged blow is asked for by its data.) */
 const ROUND = '2026-12-29T20:00:00Z'
+const HYDRA_ROUND = '2026-12-29T23:30:00Z'
 const REDONE = new Set([
   'fireball', 'firecracker', 'phoenixFlight', 'supernova', 'royalDecree', 'decreeOfSilence', 'imperialAscension', 'wispSwarm', 'infernoWave',
   ...['voidDragon', 'elderDragon', 'hydra'].flatMap(b => [1, 0.55, 0.2].map(hp => `boss:${b}:${hp}`))
@@ -87,7 +91,7 @@ const listOf: Entry[] = [
   })))
 ]
 const charged = new Set(ENEMIES.flatMap(e => e.abilities.flatMap((a, i) => a.charged ? [`foe:${e.id}:${i}`] : [])))
-const entries: Entry[] = listOf.map(e => REDONE.has(e.id) || charged.has(e.id) ? { ...e, redone: ROUND } : e)
+const entries: Entry[] = listOf.map(e => REDONE.has(e.id) || charged.has(e.id) ? { ...e, redone: e.id.startsWith('boss:hydra') ? HYDRA_ROUND : ROUND } : e)
 
 const KEY = 'bc-vfx-notes'
 const notes = reactive<Record<string, Note>>({})
@@ -98,7 +102,7 @@ const find = ref('')
 const filter = ref<Filter>('all')
 /** Judged before it was last redone. */
 const again = (e: Entry): boolean => !!e.redone && !!notes[e.id]?.v && (notes[e.id]!.at ?? '') < e.redone
-const fits = (e: Entry, f: Filter): boolean => f === 'all' || (f === 'again' ? again(e) : false) || (notes[e.id]?.v || 'open') === f
+const fits = (e: Entry, f: Filter): boolean => f === 'all' || (f === 'again' ? again(e) : f === 'drawn' ? drawn.has(e.id) : false) || (notes[e.id]?.v || 'open') === f
 const countOf = (f: Filter): number => entries.filter(e => fits(e, f)).length
 const listed = computed(() => {
   const q = find.value.trim().toLowerCase()
@@ -106,7 +110,9 @@ const listed = computed(() => {
 })
 const groups = computed(() => {
   const by = new Map<string, Entry[]>()
-  for (const e of listed.value) by.set(e.group, [...(by.get(e.group) ?? []), e])
+  // (Those still drawn by what they look like: one answer may do for all of a look.)
+  const of = (e: Entry): string => (filter.value === 'drawn' ? drawn.get(e.id) ?? e.group : e.group)
+  for (const e of listed.value) by.set(of(e), [...(by.get(of(e)) ?? []), e])
   return [...by].map(([title, items]) => ({ title, items }))
 })
 
@@ -216,6 +222,7 @@ onBeforeUnmount(() => {
   background: #151b38
 .vlab__filters
   display: flex
+  flex-wrap: wrap
   gap: 0.25rem
   margin-top: 0.4rem
   button

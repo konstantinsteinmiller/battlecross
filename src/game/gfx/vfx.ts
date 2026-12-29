@@ -5,6 +5,7 @@ import { Cracker } from './cracker'
 import { FireWave, type Sector } from './fireWave'
 import { Phoenix } from './phoenix'
 import { Lightning, MOST_PIECES, type BoltSpec } from './lightning'
+import { landSpit, shedSpit, Spit, VENOM } from './spitFx'
 import { Star, type StarSpec } from './star'
 import { TimeBubble } from './timeBubble'
 import { MOST_LINKS, Tethers, type TetherSpec } from './tether'
@@ -209,6 +210,8 @@ const moteLook = (color: string, trail: string, size: number): ShotLook =>
 const OWN_TRAIL: Partial<Record<El, ShotLook>> = {}
 /** Skills that bring a star of their own. */
 const STARS = new Set(['supernova', 'sunfall', 'solarJudgment', 'blindingFlash'])
+/** Beasts whose spit is a gush of their own. */
+const SPITTERS = new Set(['hydra'])
 /** A firecracker sticks this far before a body's middle, toward the camera. */
 const STUCK = 0.34
 
@@ -257,6 +260,7 @@ export class Vfx implements KitHost {
   /** Wisps called so far: the next one comes from another side. */
   private souls = 0
   private stars: Star[] = []
+  private spits: Spit[] = []
   private bubbles: TimeBubble[] = []
   private storm: Lightning
 
@@ -300,7 +304,7 @@ export class Vfx implements KitHost {
    * The few big models with a program of their own. `prepare` makes the ones these skills need, hidden, while the place loads (its shader
    * pass compiles them); a skill learned on the way makes its own on the first cast.
    */
-  prepare(skills: Iterable<string>): void {
+  prepare(skills: Iterable<string>, foes: Iterable<string> = []): void {
     // (Every elite's charged blow rolls out as one of these.)
     this.spare(this.walls, () => new FireWave())
     for (const id of skills) {
@@ -310,7 +314,17 @@ export class Vfx implements KitHost {
       if (STARS.has(id)) this.spare(this.stars, () => new Star())
       if (id === 'timeBubble') this.spare(this.bubbles, () => new TimeBubble())
     }
+    // (Two heads may spit at once, and each gush is thrown up again where it lands.)
+    for (const id of foes) if (SPITTERS.has(id)) while (this.spits.length < 3) this.addSpit()
   }
+
+  private addSpit(): Spit { const s = new Spit(); this.spits.push(s); this.root.add(s.mesh); return s }
+  /** One that is free (never more than four: a fifth takes the oldest one's). */
+  private spitOf(): Spit { return this.spits.find(s => !s.live) ?? (this.spits.length < 4 ? this.addSpit() : this.spits.reduce((a, b) => (b.t > a.t ? b : a))) }
+  /** Is one still leaving this beast's mouth? */
+  spitting(unit: number): boolean { return this.spits.some(s => s.live && s.flying && s.by === unit) }
+  /** Its mouth is here in this frame (world). */
+  spitFrom(unit: number, x: number, y: number, z: number): void { for (const s of this.spits) if (s.live && s.flying && s.by === unit) s.mouth(x, y, z) }
 
   private spare<T extends { live: boolean; readonly mesh: Mesh }>(pool: T[], make: () => T): T {
     let p = pool.find(q => !q.live)
@@ -373,6 +387,11 @@ export class Vfx implements KitHost {
     }
     this.storm.update(dt)
     for (const b of this.bubbles) b.update(dt)
+    for (const s of this.spits) {
+      if (!s.live) continue
+      s.update(dt)
+      if (s.live && s.flying) shedSpit(k, s, dt)
+    }
     for (const s of this.stars) {
       if (!s.live) continue
       s.update(dt)
@@ -1121,6 +1140,13 @@ export class Vfx implements KitHost {
   /** Play a sim `fx` event. */
   play(e: Extract<SimEvent, { t: 'fx' }>, heightOf: (unit: number) => number, bodyOf?: (unit: number) => Rider | undefined): void {
     const id = e.id
+    // A great beast's gush of venom or fire, out of its own mouth (`spitFx.ts`).
+    if (id.startsWith('spit:') || id.startsWith('spat:')) {
+      const body = id.endsWith('fire') ? 'fire' : 'venom'
+      if (id.startsWith('spit:')) this.spitOf().spit(body, body === 'fire' ? e.color ?? '#ff7a2a' : VENOM, e.unit ?? 0, e.x, 2.6, e.z, e.x2 ?? e.x, e.z2 ?? e.z, e.dur ?? 0.5, 1.22)
+      else landSpit(this.kit, this.spitOf(), body, e.x, e.z, e.r ?? 2.2, e.color ?? '#ff7a2a')
+      return
+    }
     // What a skill, an enemy or a boss does is drawn in its element's own language (#322); the rest of the world's effects below.
     const dressed = drawFx(this.kit, e, (e.unit ? bodyOf?.(e.unit) : undefined) ?? null, e.unit ? heightOf(e.unit) : 1.2)
     if (dressed && !id.startsWith('field:')) return
@@ -2071,7 +2097,7 @@ export class Vfx implements KitHost {
     this.props.clear()
     this.tethers.clear()
     this.storm.clear()
-    for (const p of [...this.crackers, ...this.birds, ...this.walls, ...this.stars, ...this.bubbles]) p.stop()
+    for (const p of [...this.crackers, ...this.birds, ...this.walls, ...this.stars, ...this.bubbles, ...this.spits]) p.stop()
     this.particles.clear()
     this.sprites.clear()
     this.heads.clear()
@@ -2089,7 +2115,7 @@ export class Vfx implements KitHost {
     this.decals.dispose()
     this.props.dispose()
     this.storm.dispose()
-    for (const p of [...this.crackers, ...this.birds, ...this.walls, ...this.stars, ...this.bubbles]) p.dispose()
+    for (const p of [...this.crackers, ...this.birds, ...this.walls, ...this.stars, ...this.bubbles, ...this.spits]) p.dispose()
     this.particles.dispose()
     this.sprites.dispose()
     this.heads.dispose()

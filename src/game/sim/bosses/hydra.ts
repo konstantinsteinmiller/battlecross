@@ -203,10 +203,10 @@ const hydra: BossScript = {
       // Venom or fire, by turns.
       const fire = (u.boss!.n++ % 2) === 1
       const col = fire ? FIRE : COLOR
-      sim.emit({ t: 'fx', id: fire ? 'lob:ember' : 'lob:venom', x: u.x + Math.sin(u.facing) * MOUTH, z: u.z + Math.cos(u.facing) * MOUTH, x2: act.x, z2: act.z, dur: 0.5, color: col, sfx: fire ? 'hydraFire' : 'hydraVenom' })
+      sim.emit({ t: 'fx', id: fire ? 'spit:fire' : 'spit:venom', unit: u.id, x: u.x + Math.sin(u.facing) * MOUTH, z: u.z + Math.cos(u.facing) * MOUTH, x2: act.x, z2: act.z, dur: 0.5, color: col, sfx: fire ? 'hydraFire' : 'hydraVenom' })
       sim.after(0.5, () => {
         if (!u.alive) return
-        sim.emit({ t: 'fx', id: 'quake', x: act.x, z: act.z, r: SPIT_R, color: col, sfx: '-' })
+        sim.emit({ t: 'fx', id: fire ? 'spat:fire' : 'spat:venom', x: act.x, z: act.z, r: SPIT_R, color: col, sfx: '-' })
         for (const t of sim.inCircle(other(u), act.x, act.z, SPIT_R, hitsBuf)) {
           strikeFor(sim, u, t, 1.3, fire ? 'fire' : 'poison')
           applyStatus(sim, t, fire ? 'burn' : 'poison', 3, u.s.baseDmg * 0.15, u, { type: fire ? 'fire' : 'poison', quiet: true })

@@ -85,7 +85,9 @@ export const DECAL = {
   /** Blown into ripples. */
   dunes: 32,
   /** Scored by a blade. */
-  scored: 33
+  scored: 33,
+  /** A pool of acid, wet and boiling, eating what it lies on. */
+  acid: 34
 } as const
 export type Decal = (typeof DECAL)[keyof typeof DECAL]
 
@@ -192,10 +194,30 @@ void main() {
   float in_ = smoothstep(0.0, 0.34, edge + (fine - 0.5) * 0.55);
   // It goes in patches, from nowhere in particular.
   in_ *= smoothstep(0.0, 0.3, vB.z * 1.35 - big * 0.42);
-  if (in_ < 0.01) discard;
+  if (in_ < 0.01 && shape < 33.5) discard;
   vec3 col = vC;
   float all = in_;
-  if (shape < 27.5) {
+  if (shape > 33.5) {
+    // One pool, its rim lobed as it ran; it sinks back into its middle as it dries. Swells roll through it and catch the light.
+    float rim = (k * (0.94 - 0.3 * (1.0 - vB.z)) - l) * vR + (big - 0.5) * 1.1 + (fine - 0.5) * 0.35 - 0.12;
+    if (rim < 0.0) discard;
+    vec2 m = w * 0.13 + seed * vec2(3.1, 6.7);
+    vec2 roll = vec2(uTime * 0.05, -uTime * 0.04);
+    float h0 = fireAt(m + roll).r + 0.5 * fireAt(m * 2.1 - roll * 2.0).g;
+    float hx = fireAt(m + roll + vec2(0.02, 0.0)).r + 0.5 * fireAt((m + vec2(0.02, 0.0)) * 2.1 - roll * 2.0).g;
+    float hy = fireAt(m + roll + vec2(0.0, 0.02)).r + 0.5 * fireAt((m + vec2(0.0, 0.02)) * 2.1 - roll * 2.0).g;
+    float dome = 1.0 - smoothstep(0.0, 0.3, rim);
+    vec2 slope = vec2(h0 - hx, h0 - hy) * 5.0 + p / max(l, 0.05) * dome * 0.8;
+    float lit = dot(slope, vec2(-0.55, 0.83));
+    col = mix(vC * vec3(0.3, 0.42, 0.16), vC, clamp(0.55 + lit * 0.6 + (h0 - 0.75) * 0.5, 0.0, 1.0));
+    // Boiling: round blisters come up and are gone.
+    float cell = fireAt(w * 0.21 + vec2(seed, uTime * 0.09)).g;
+    float blister = smoothstep(0.66, 0.7, cell) - smoothstep(0.74, 0.8, cell);
+    col = mix(col, vD, blister * 0.7);
+    col = mix(col, vD, smoothstep(0.42, 0.62, lit));
+    col = mix(vC * 0.1, col, smoothstep(0.02, 0.1, rim));
+    all = smoothstep(0.0, 0.03, rim) * mix(0.0, 0.92, smoothstep(0.0, 0.35, vB.z));
+  } else if (shape < 27.5) {
     float vein = 1.0 - abs(fine * 2.0 - 1.0) * 2.4;
     float heat = vein * 0.75 + (big - 0.5) * 0.9 + 0.2 - (1.0 - vB.z) * 1.7 - smoothstep(0.8, 6.0, (k - l) * vR) * 0.35;
     heat = max(heat, (1.0 - smoothstep(0.0, 0.5, abs(edge - 0.2 + (fine - 0.5) * 0.5))) * (0.7 - (1.0 - vB.z) * 2.0));

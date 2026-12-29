@@ -131,12 +131,14 @@ export const trackUnit = (vfx: Vfx, v: RigView, u: Unit): void => {
         const def = ENEMY_BY_ID[u.kind]
         const col = def?.abilities[a.ability]?.color ?? def?.color ?? v.color
         if ((k === 'shot' || k === 'volley') && (v.held === 'bow' || v.held === 'sling')) vfx.wind(_p.x, _p.z, _p.x + dx * 1.2, _p.z + dz * 1.2, '#ffffff')
-        else vfx.castFlash(_p.x, _p.y - groundAt(_p.x, _p.z), _p.z, col, u.rank === 'boss')
+        else if (!vfx.spitting(u.id)) vfx.castFlash(_p.x, _p.y - groundAt(_p.x, _p.z), _p.z, col, u.rank === 'boss')
       }
     }
   }
 
   if (v.family === 'dragon' && u.alive) breathe(vfx, v, u)
+  // (What it spits leaves its mouth, wherever the head is while the gush lasts.)
+  if (vfx.spitting(u.id) && tipOf(v, false, _p)) vfx.spitFrom(u.id, _p.x, _p.y, _p.z)
 
   // ── A jump no legs made (a blink, a shadowstep): the wind of it ──
   if (v.lastX !== v.lastX) { v.lastX = u.x; v.lastZ = u.z }

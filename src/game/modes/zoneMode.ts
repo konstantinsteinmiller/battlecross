@@ -1227,7 +1227,7 @@ export class ZoneMode implements GameMode {
 
     performance.mark('zone:rigs-built')
     m.vfx = new Vfx(m.scene)
-    m.vfx.prepare(loadoutActive().filter(id => typeof id === 'string'))
+    m.vfx.prepare(loadoutActive().filter(id => typeof id === 'string'), kinds)
     if (m.terrain) setFxGround(m.terrain.theme.ground[0])
     m.orbs = new StackOrbs(m.scene)
     m.markers = new Markers(m.scene)
@@ -2354,7 +2354,7 @@ export class ZoneMode implements GameMode {
           if (e.id.startsWith('cameo:')) { this.cameoSound(e.id.slice(6), e.x, e.z); break }
           // A boss attack's recorded sound replaces the generic one of its effect (`-`: the attack's own sound covers it).
           if (e.sfx === QUIET || (e.sfx && playBossSfx(e.sfx, this.pan(e.x)))) { /* played, or kept quiet */ } else this.fxSound(e.id, e.x)
-          if (e.id.startsWith('burst:') || e.id === 'slam' || e.id === 'quake' || e.id === 'blast') this.cam.addTrauma(TRAUMA_HEAVY * (e.id === 'quake' ? 1 : 0.55))
+          if (e.id.startsWith('burst:') || e.id === 'slam' || e.id === 'quake' || e.id === 'blast' || e.id.startsWith('spat:')) this.cam.addTrauma(TRAUMA_HEAVY * (e.id === 'quake' || e.id.startsWith('spat:') ? 1 : 0.55))
           break
         case 'bossSfx':
           playBossSfx(e.id, this.pan(e.x))

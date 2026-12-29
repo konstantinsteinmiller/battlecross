@@ -154,12 +154,13 @@ Every action must provide immediate visual and auditory feedback.
    - **A treant's roots are wood** (`rootFx.ts`): the ground cracks open, clods fly, roots as thick as an arm stand up out of it and sink back; one winds up round whoever is held. Every treant has its own bark. The roots never reach past the blow.
    - **Dragons move like animals** (`rigs/dragon.ts`): in the air the elbow leads up and the hand flicks out, the body heaves after every downstroke, the hind legs hang and trail with loose claws and reach out to land. On the ground every attack starts in the feet: a step, a brace or a push, the trunk behind it, the head last.
    - **The Hydra shows the heads it has** (`rigs/hydra.ts`): three to seven necks, each moving on its own; the head that acts is the one that strikes or spits. A cut head falls and leaves a raw stump, fire shuts it black, two new heads rise. With none left the body lies open.
+   - **The Hydra spits like the colossus it is** (`spitFx.ts`): one great gush of thick, wet venom or burning pitch out of the open mouth of the head that acts, as wide as a man is tall, that thins and tears behind; it breaks over the whole marked circle in a crown, open in the middle so the hero is seen, and leaves a boiling pool or burnt ground.
    - **A star** (`star.ts`): Supernova swells, boils, falls into itself to a white point and goes up in a wall of fire; the sun of Sunfall, Solar Judgment and Blinding Flash is the same star in gold.
    - **No two skills of time look alike:** Temporal Stasis an hourglass and hanging sand, Echo Bolt three clock hands and rings that run back in, Haste Field a race track, Time Bubble a dome you see into, Paradox Shift two crossing ribbons and two arrows, Time Loop an arrow after its own tail and climbing hoops, Chrono Rewind a clock running backward, Time Stop a great clock that stops at twelve, Time Shear two hands that cut two tears, Echo Volley hands that are drawn out and strike again, Stasis Field a sundial, Time Collapse an armillary sphere that falls into a point. A test compares their pictures.
    - **What flies leans along its way** (the sky rocket: nose up, level, nose down), and it goes off where it comes down.
    - **What is called stands in nobody:** a summoned creature comes out on the nearest free spot beside whoever stands there.
 
-   Every struck body gets four ticks round its feet; two or more struck by one attack show the count ("×5") on a badge. Enemies strike in their own colour. A new skill needs a row in `gfx/skillFx.ts` (`tests/game/attackVfx.test.ts` asks for it). All of it, old and new side by side: `/vfx-lab` (DEV).
+   Every struck body gets four ticks round its feet; two or more struck by one attack show the count ("×5") on a badge. Enemies strike in their own colour. A new skill needs a row in `gfx/skillFx.ts` (`tests/game/attackVfx.test.ts` asks for it). All of it can be seen in `/vfx-lab` (DEV).
 
 ---
 
