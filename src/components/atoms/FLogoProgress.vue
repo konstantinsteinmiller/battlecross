@@ -436,6 +436,13 @@ const onBackdropGone = (): void => {
 .hint-fade-enter-from
   opacity: 0
 
+// Still until a graphics chip has answered (why: index.html, `lively`; #315).
+html:not(.lively)
+  .backdrop-grid, .fill::after
+    animation-play-state: paused
+  .fill, .rail
+    transition-property: none
+
 @media (prefers-reduced-motion: reduce)
   .backdrop-grid
     animation: none

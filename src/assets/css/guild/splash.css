@@ -6,4 +6,6 @@ html.guild :is(.s-bar, .loader .bar)::after { display: none; }
 html.guild :is(.s-track, .s-lit, .loader .track, .loader .lit) { inset: 0; border-radius: 0; clip-path: polygon(0 50%, var(--p) 0, calc(100% - var(--p)) 0, 100% 50%, calc(100% - var(--p)) 100%, var(--p) 100%); }
 html.guild :is(.s-track, .loader .track) { background: linear-gradient(#1a120d, #33261c); }
 html.guild :is(.s-fill, .loader .fill) { background: linear-gradient(rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 18%), linear-gradient(#4fc3b3 0, #2b9c8f 50%, #1e766d 50%, #0f4a45 100%); }
-html.guild :is(.s-gem, .loader .gem) { transform: translate(50%, -50%); }
+/* The painted jewel in place of the drawn crystal (`art-sheets/guild/loader-gem.png`). */
+html.guild :is(.s-gem, .loader .gem) { height: 360%; aspect-ratio: 125 / 144; transform: translate(50%, -50%); background: url(loader-gem.webp) center / contain no-repeat; }
+html.guild :is(.s-gem, .loader .gem) path { display: none; }

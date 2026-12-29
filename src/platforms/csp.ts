@@ -212,7 +212,7 @@ const leaderboardOrigin = (raw: string | undefined): string | null => {
 
 const CSP_DIRECTIVES = [
   'default-src', 'script-src', 'style-src', 'img-src',
-  'connect-src', 'frame-src', 'media-src', 'font-src'
+  'connect-src', 'frame-src', 'media-src', 'font-src', 'worker-src'
 ] as const
 
 /**
@@ -309,7 +309,9 @@ export const buildCsp = (env: Record<string, string>, inlineScriptHashes: readon
     // without it silenced every dropped-in song and jingle.
     'media-src': adWaterfallBuild || isCrazyWeb ? ['https:', 'blob:'] : ['blob:'],
     // The consent wall + many partner CDNs serve webfonts.
-    'font-src': adWaterfallBuild ? ['https:', 'data:'] : ['data:']
+    'font-src': adWaterfallBuild ? ['https:', 'data:'] : ['data:'],
+    // The loading mini-game plays on a worker made of the page's own inline script (utils/loadingClicker): a `blob:` of our own text.
+    'worker-src': adWaterfallBuild ? ['https:', 'blob:'] : ['blob:']
   }
 
   return CSP_DIRECTIVES.map(dir => {

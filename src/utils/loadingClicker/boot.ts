@@ -1,4 +1,4 @@
-import { isRunning, mountClicker } from './index'
+import { isRunning, mountClicker, serve, setOwnText } from './index'
 
 /**
  * The mini-game's inline entry: bundled into index.html by `scripts/clickerInline.mjs` and run the moment the parser reaches it, right
@@ -9,6 +9,12 @@ declare global {
   interface Window { __bcClicker?: { mount: typeof mountClicker, running: () => boolean } }
 }
 
-window.__bcClicker = { mount: mountClicker, running: isRunning }
-const el = document.getElementById('s-play')
-if (el && !isRunning()) mountClicker(el)
+if (typeof document === 'undefined') {
+  // The same text on a worker (`viaWorker`): only the game, no page.
+  serve(globalThis as unknown as Parameters<typeof serve>[0])
+} else {
+  setOwnText(document.currentScript?.textContent ?? '')
+  window.__bcClicker = { mount: mountClicker, running: isRunning }
+  const el = document.getElementById('s-play')
+  if (el && !isRunning()) mountClicker(el)
+}

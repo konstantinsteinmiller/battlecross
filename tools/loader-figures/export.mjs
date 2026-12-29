@@ -24,7 +24,7 @@ for (const [id, anims] of Object.entries(plan)) {
     const m = (f) => import(`/src/game/gfx/${f}.ts`)
     const cat = await m('rigs/labCatalogue'), rigs = await m('rigs/index'), an = await m('rigs/anim'), asm = await m('sculpt/assemble'), fine = await m('sculpt/fine'), glb = await m('sculpt/glb'), gr = await m('ground')
     const low = window.__lowSet ??= await glb.loadFine(glb.lowFile)
-    const c = cat.labCharacters().find(x => x.id === id), look = cat.labLook(c)
+    const c = cat.labCharacters().find(x => x.id === id), look = (await m('sculpt/reference')).sculptLook(id)   // (a foe's too: its fists turn with what they hold)
     const enemy = id !== 'hero-m', yaw = enemy ? -(Math.PI / 2 - .55) : Math.PI / 2 - .55
     const res = { meshes: [], frames: {} }
     for (const [aid, times] of Object.entries(anims)) {

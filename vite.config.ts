@@ -174,6 +174,8 @@ const guildArtPlugin = (on: boolean): Plugin => {
     transformIndexHtml: (html, ctx) => {
       if (!guildLook(on, build, ctx.originalUrl)) return html
       const css = readFileSync(fileURLToPath(new URL('./src/assets/css/guild/splash.css', import.meta.url)), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').trim()
+        // The jewel on the bar's head comes with the page: a picture asked for on its own would pop in late.
+        .replace('url(loader-gem.webp)', () => `url(data:image/webp;base64,${readFileSync(fileURLToPath(new URL('./src/assets/css/guild/loader-gem.webp', import.meta.url))).toString('base64')})`)
       return { html: html.replace(/<html(?=[\s>])/, '<html class="guild"'), tags: [{ tag: 'style', children: css, injectTo: 'head' }] }
     },
     closeBundle: () => {

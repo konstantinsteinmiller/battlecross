@@ -235,6 +235,10 @@
          (src/utils/loadingClicker): its place is folded away before the first paint, logo and bar stand alone. */
       .s-play { position: relative; width: min(77vw, 61vh); aspect-ratio: 5 / 3; touch-action: manipulation; }
       .no-play .s-play { display: none; }
+      /* The loader stands still, the bar stepping with the real progress, until a graphics chip has answered (`lively`, set by the
+         mini-game's first question, src/utils/loadingClicker). Whatever moves makes the browser put the whole screen together anew
+         for every picture; without a chip that took half of the time the loader is there for (roadmap #315). FLogoProgress.vue too. */
+      html:not(.lively) .s-grid, html:not(.lively) .s-fill::after { animation-play-state: paused; }
       .s-track { background: linear-gradient(#232936, #161a22); }
       .s-lit { overflow: hidden; }
       .s-fill {

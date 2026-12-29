@@ -347,14 +347,21 @@ describe('buildCsp', () => {
     })
   })
 
+  // The loading mini-game's worker is a blob of the page's own inline script: without this it falls back to the busy page.
+  it('worker-src allows blob: on every build', () => {
+    for (const env of [baseEnv(), { VITE_APP_GLITCH: 'true' }, { VITE_APP_CRAZY_WEB: 'true' }, { VITE_APP_YANDEX: 'true' }, { VITE_APP_PLAYGAMA: 'true' }]) {
+      expect(buildCsp(env).match(/worker-src ([^;]+)/)![1]!.split(/\s+/)).toContain('blob:')
+    }
+  })
+
   describe('directive ordering and shape', () => {
-    it('emits all 8 standard directives separated by "; "', () => {
+    it('emits all 9 standard directives separated by "; "', () => {
       const csp = buildCsp(baseEnv())
-      for (const dir of ['default-src', 'script-src', 'style-src', 'img-src', 'connect-src', 'frame-src', 'media-src', 'font-src']) {
+      for (const dir of ['default-src', 'script-src', 'style-src', 'img-src', 'connect-src', 'frame-src', 'media-src', 'font-src', 'worker-src']) {
         expect(csp).toContain(dir)
       }
       // Should be separated by "; " (semicolon + space) per CSP convention.
-      expect(csp.split('; ').length).toBe(8)
+      expect(csp.split('; ').length).toBe(9)
     })
 
     it('every directive starts with "self"', () => {
