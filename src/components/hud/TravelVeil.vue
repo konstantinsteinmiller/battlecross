@@ -4,7 +4,7 @@
       //- The boot splash's backdrop (FLogoProgress), so every loading screen looks alike.
       div.veil__grid(aria-hidden="true")
       //- The place itself behind its name (the guild look): the plain backdrop is for the first start only.
-      img.veil__place(v-if="place" :key="place" :src="place" alt="" draggable="false")
+      img.veil__place(v-if="place" :key="place" :class="{ 'is-late': late, 'is-in': came }" :src="place" :decoding="late ? 'async' : 'sync'" alt="" draggable="false" @load="came = true")
       div.veil__card
         span.veil__kicker {{ flow.encounter ? t('encounter.kicker') : t('travel.to') }}
         span.veil__name {{ flow.encounter ? t(`encounter.title.${flow.encounter.kind}`) : flow.loadingLabel ? t(flow.loadingLabel) : flow.loadingNode ? t(`node.${flow.loadingNode}.name`) : '' }}
@@ -16,18 +16,24 @@
 /** The veil over a journey: the next place is built behind it (time-sliced),
  *  and its bar is the build's real progress. */
 import { useI18n } from 'vue-i18n'
-import { computed, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { flow } from '@/game/flow'
-import { UI_ART } from '@/game/assets/overrides'
-import { holdImage } from '@/game/assets/uiPreload'
+import { holdPainting, paintingReady, placePainting } from '@/game/assets/journeyArt'
 import FBar from '@/components/atoms/FBar.vue'
 import LoadingClicker from '@/components/atoms/LoadingClicker.vue'
 
 const { t } = useI18n()
 /** The painting of where he goes ('': none, an encounter on the road). */
-const place = computed(() => (flow.encounter || !flow.loadingNode ? '' : UI_ART.get(`place-${flow.loadingNode}`) ?? ''))
-// Fetched as soon as the place is named; the veil fades in over it.
-watch(place, p => { if (p) holdImage(p) }, { immediate: true })
+const place = computed(() => (flow.encounter ? '' : placePainting(flow.loadingNode)))
+/** Not in hand yet (nothing said where he would go, or the line is slow): it fades in when it comes, it does not jump in. */
+const late = ref(false)
+const came = ref(false)
+// Made ready before the journey (`journeyArt.ts`): then it is in the veil's first picture.
+watch(place, (p) => {
+  came.value = false
+  late.value = !!p && !paintingReady(p)
+  if (p) void holdPainting(p)
+}, { immediate: true })
 </script>
 
 <style scoped lang="sass">
@@ -59,6 +65,11 @@ watch(place, p => { if (p) holdImage(p) }, { immediate: true })
   object-fit: cover
   user-select: none
   animation: veil-near 9s ease-out both
+  &.is-late
+    opacity: 0
+    transition: opacity 260ms ease-out
+  &.is-late.is-in
+    opacity: 1
 @keyframes veil-near
   from
     transform: scale(1.01)

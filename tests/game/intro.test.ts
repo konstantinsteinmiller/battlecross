@@ -122,7 +122,7 @@ describe('the first boot (#189)', () => {
     const runner = read('game/intro/runner.ts')
     expect(runner).toMatch(/export const prepareIntro/)
     expect(runner).toMatch(/const pre = prepared/)
-    expect(runner).toMatch(/building\.then\(async \(lvl\) => \{\s*await enterFirstLevel\(lvl\)/)
+    expect(runner).toMatch(/building\.then\(async \(lvl\) => \{[^}]*holdMusic\(\)\s*await enterFirstLevel\(lvl\)/)
     // …built when the screen is black and the game's loop is stopped, never beside a live scene (the ground is a global).
     expect(runner).toMatch(/introView\.veil >= 1\) \{\s*app\.setWanted\(false\)\s*building = buildFirstLevel\(\)/)
     expect(read('game/flow.ts')).toMatch(/export const startFirstLevel = async \(\): Promise<void> => \{\s*const mode = await buildNode\('plains'/)
@@ -148,7 +148,7 @@ describe('the music: the fight\'s own cue (#209)', () => {
     // …which starts when the player's part is over (#217): the place's own music until then.
     expect(runner).toMatch(/const cueTime = \(\): number => \(clock\.t - PRE_S\) \* FILM_RATE - INTRO_FIGHT_AT/)
     // (#281: after the hero's sentence on black, when the boot's scene was prepared.)
-    expect(runner).toMatch(/if \(pre && !over\) \{ startGameMusic\(\)/)
+    expect(runner).toMatch(/if \(pre && !over\) \{ void prepareMusic\('introFight'\); startGameMusic\(\)/)
     expect(runner).toMatch(/if \(!cueOn && t >= PRE_S\) \{ cueOn = true; startIntroMusic\(cueTime, FILM_RATE\) \}/)
   })
 

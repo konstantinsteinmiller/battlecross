@@ -6,7 +6,8 @@ import { isPlatformAudioMuted } from '@/use/useGamePauseAudio'
 import { isMobileAudioMuted } from '@/use/useMobileAudioMute'
 
 import { ref, onMounted, watch, onUnmounted } from 'vue'
-import { currentMusic, isMusicRunning, playMusic, setCueClock, stopMusic, type TrackId } from '@/game/audio/music'
+import { idleTask } from '@/utils/idleQueue'
+import { currentMusic, isMusicRunning, playMusic, prepareMusic, setCueClock, stopMusic, type TrackId } from '@/game/audio/music'
 
 // We keep the audio instance outside the hook so it's a true Singleton
 const bgMusic = ref<HTMLAudioElement | null>(null)
@@ -34,6 +35,36 @@ const shouldPlay = ref(false)
 /** Set by `useMusic()` — see the assignment there for why it exists. */
 let restartTrack: (() => void) | null = null
 let retrackSynth: (() => void) | null = null
+/**
+ * ─── No music is made under a loading screen (#325) ─────────────────────────
+ *
+ * The next place's song used to be composed and its hall built while the veil was still up, a hiccup in the bar's last second. Now
+ * the wish is only written down there (`holdMusic`); what played before plays on. Once the hero stands in the place the song is
+ * made ready over a few frames and takes over (`landMusic`). A cue cut to a picture does not wait: its film is already running.
+ */
+let held = false
+let landing = 0
+/** Set by `useMusic()`: start or change to what is wanted now; make it ready first. */
+let sound: (() => void) | null = null
+let makeWanted: (() => Promise<void>) | null = null
+export const holdMusic = (): void => { held = true; landing++ }
+export const landMusic = async (): Promise<void> => {
+  if (!held) return
+  const me = ++landing
+  await makeWanted?.()
+  // (Off again meanwhile, or a cue has let it go.)
+  if (me !== landing) return
+  letMusicGo()
+  // The visit's end has its jingle: its hall is built in a quiet moment, not as the last foe falls. (One to a visit: a hall is used up.)
+  idleTask(`music:jingles:${me}`, async () => { await prepareMusic('victory'); await prepareMusic('defeat') }, 60, { quiet: true })
+}
+const letMusicGo = (): void => {
+  if (!held) return
+  held = false
+  landing++
+  sound?.()
+}
+
 /** True while the synthesized score (not a drop-in file) is the music source. */
 let usingSynth = false
 /** Which place is on screen — picks the track of the score. */
@@ -86,6 +117,7 @@ export const setMusicTrack = (id: TrackId): void => {
 export const startIntroMusic = (clock: () => number, rate = 1): void => {
   setCueClock(clock, rate)
   introCue.value = true
+  letMusicGo()
   // (Asked again while it plays, the sequencer leaves it alone.)
   retrackSynth?.()
 }
@@ -127,6 +159,7 @@ export const startSceneCue = (clock: () => number): void => {
   // Held, the cue's film is "past its end": nothing (re)starts it until the world moves again.
   setCueClock(() => (sceneHeld() ? Infinity : clock()))
   introCue.value = true
+  letMusicGo()
   retrackSynth?.()
 }
 
@@ -312,7 +345,7 @@ export const useMusic = () => {
       // No drop-in music file → the composed score (`game/audio/songs.ts`).
       usingSynth = true
       bgMusic.value.pause()
-      if (blocked()) return
+      if (blocked() || held) return
       playMusic(synthTrack())
       isPlaying.value = true
       return
@@ -341,7 +374,7 @@ export const useMusic = () => {
   const continueMusic = () => {
     if (!shouldPlay.value) return
     if (usingSynth) {
-      if (!blocked()) {
+      if (!blocked() && !held) {
         playMusic(synthTrack())
         isPlaying.value = true
       }
@@ -400,7 +433,17 @@ export const useMusic = () => {
   }
   restartTrack = startBattleMusic
   retrackSynth = () => {
-    if (usingSynth && shouldPlay.value && isPlaying.value) playMusic(synthTrack())
+    if (!held && usingSynth && shouldPlay.value && isPlaying.value) playMusic(synthTrack())
+  }
+  sound = () => {
+    if (!shouldPlay.value) return
+    if (isPlaying.value && (!usingSynth || isMusicRunning())) retrackSynth?.()
+    else loadAndPlayTrack()
+  }
+  makeWanted = async () => {
+    const id = synthTrack()
+    // (The song playing on into this place needs nothing.)
+    if (shouldPlay.value && !blocked() && currentMusic() !== id) await prepareMusic(id)
   }
 
   const stopBattleMusic = () => {

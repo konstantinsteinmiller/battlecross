@@ -1249,6 +1249,23 @@ Later the same day, fire redrawn after the owner's first change request (`fireNo
 - Triangles, all seven necks counted: under 22,600 high poly, under 5,400 low poly, 8,606 drawn. A neck that is not there is drawn at size 0.
 - NOT known: a real weak phone. The runs at 4x CPU slowdown were thrown away: the empty scene alone swung between 60 and 240 ms.
 
+## Journeys without waiting: paintings, item pictures, music (#325, 2026-12-29)
+
+Phone view 844x390 at 2x, 9 Mbit/s, 90 ms, 4x CPU slowdown, desktop chip; two runs each way (from the map; from the Goblin King's card).
+
+| | before | after |
+|---|---|---|
+| Loading screen really visible after the press | 682 / 754 ms | 175 / 143 ms |
+| Its painting there | 831 / 867 ms after the screen | in its first picture |
+| Item pictures of the place card | came in one by one | all 17 there as it opened |
+| New song's reverb | built under the loading screen | 0.4 to 1.4 s after landing, three parts of 35 to 77 ms |
+
+- **Kept: the reverb in three parts.** Handing one whole room to the browser holds the page 64 to 175 ms in one piece; three rooms with delays 45 to 57 ms each. The sound differs by about -43 dB.
+- The late loading screen had three causes: a 120 ms cap on waiting for the first picture, a class toggled off the map (770 elements restyled, 278 ms), and the building starting before the fade was visible (`veilSeen`).
+- Boss song: asked for 11 s after landing, last of all, nothing else open (`musicLanding.test.ts` holds the order).
+- Trap for probes: `timeout N node probe.mjs` kills the browser at N seconds and Playwright reports it as "Page crashed" with 0xc0000005. Compare the time with the limit before looking for a crash in the game.
+- NOT known: a real phone.
+
 ## Story arc 2 sculpted (#324, 2026-12-29)
 
 - Download: `cast.bin` 1,596 kB to 1,765 kB (+168 kB), fetched after the first level's file, which did not change. The other model packs did not change.

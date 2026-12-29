@@ -84,7 +84,26 @@ const watchNet = (): void => {
 }
 /** Is the connection quiet: no task of ours in flight, nothing landed lately? */
 const netQuiet = (): boolean =>
-  busy === 0 && (typeof performance === 'undefined' || performance.now() - lastNet >= QUIET_MS)
+  busy === 0 && outside === 0 && (typeof performance === 'undefined' || performance.now() - lastNet >= QUIET_MS)
+
+/**
+ * A load the queue did not start (the art's drip, the voices, the figures that wait for play): while one is in flight the connection
+ * is not quiet. The observer above only hears of a download once it is over. Given up on after `LOAD_CAP_MS`.
+ */
+const LOAD_CAP_MS = 45000
+let outside = 0
+export const trackLoad = <T>(p: Promise<T>): Promise<T> => {
+  outside++
+  let open = true
+  const end = (): void => { if (open) { open = false; clearTimeout(late); outside-- } }
+  const late = setTimeout(end, LOAD_CAP_MS)
+  p.then(end, end)
+  return p
+}
+
+/** True while nothing at all may start: a loading screen is up, and has the CPU and the line to itself (#325). */
+let stopped: () => boolean = () => false
+export const setIdleStop = (fn: () => boolean): void => { stopped = fn }
 
 type IdleWindow = Window & {
   requestIdleCallback?: (cb: (d: { didTimeout: boolean }) => void, o?: { timeout: number }) => number
@@ -115,7 +134,7 @@ const schedule = (): void => {
     timer = null
     // Forced by the timeout (or no idle callbacks at all) while play is
     // struggling: not now. Looked at again shortly.
-    if ((!idle || idle.didTimeout) && holding()) {
+    if (stopping() || ((!idle || idle.didTimeout) && holding())) {
       timer = setTimeout(() => { timer = null; schedule() }, HOLD_POLL_MS)
       return
     }
@@ -134,6 +153,7 @@ const schedule = (): void => {
   else timer = setTimeout(go, 50)
 }
 
+const stopping = (): boolean => { try { return stopped() } catch { return false } }
 const holding = (): boolean => { try { return hold() } catch { return false } }
 
 /**
@@ -187,4 +207,6 @@ export const __resetIdleQueue = (): void => {
   idleHandle = null
   lastNet = -Infinity
   hold = () => false
+  stopped = () => false
+  outside = 0
 }

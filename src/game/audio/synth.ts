@@ -1702,14 +1702,13 @@ export const loadSfxOverrides = (): void => {
       .catch(e => console.warn(`[sfx] drop-in "${name}" could not be loaded — keeping the synth`, e))
   }
   // The bosses' own (1 MB) once the player plays; the film's drake is heard before that (#315-2).
-  const boss = (id: string, url: string): void => {
+  const boss = (id: string, url: string): Promise<void> =>
     fetch(url)
       .then(r => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`HTTP ${r.status}`))))
       .then(buf => decoder.decodeAudioData(buf))
       .then(ab => { bossBuffers.set(id, ab) })
       .catch(e => console.warn(`[sfx] boss sound "${id}" could not be loaded — keeping the old sound`, e))
-  }
-  for (const [id, url] of BOSS_SFX_FILES) if (FILM_SFX.test(id)) boss(id, url); else afterStart(() => boss(id, url))
+  for (const [id, url] of BOSS_SFX_FILES) if (FILM_SFX.test(id)) void boss(id, url); else afterStart(() => boss(id, url))
 }
 const FILM_SFX = /^(sky|ed[A-Z]|roarSkyfire$|roarElderDragon$)/
 

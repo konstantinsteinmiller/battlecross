@@ -1,7 +1,9 @@
-import { audio, audioAllowed } from './engine'
-import { getSong, makeOut, playStep, playJingleNotes, stepSeconds, type Out, type Song, type SongId, type TrackId } from './songs'
+import { audio, audioAllowed, audioContext } from './engine'
+import { getSong, makeOut, prepareHall, playStep, playJingleNotes, stepSeconds, type Out, type Song, type SongId, type TrackId } from './songs'
 import { MUSIC_FILES } from '../assets/overrides'
 import { registerHtmlAudio, unregisterHtmlAudio } from '@/use/useAssets'
+import { idleTask } from '@/utils/idleQueue'
+import { createPacer, nextFrame } from '../engine/slicer'
 
 export type { TrackId, SongId }
 
@@ -181,6 +183,19 @@ const endOfPass = (): void => {
   stepIdx = song.loopBar * song.barSteps
 }
 
+/** The next song of the rotation is made ready this long before it takes over (s). */
+const NEXT_AHEAD_S = 20
+/** The pass (its song) whose follower has been seen to. */
+let nextFor: Song | null = null
+const readyNext = (): void => {
+  if (!song || OWN_SONG(playing)) return
+  const left = (song.steps.length - stepIdx) * stepSeconds(song)
+  if (left > NEXT_AHEAD_S) { nextFor = null; return }
+  if (nextFor === song) return
+  nextFor = song
+  if (shouldRotate(area, playing, played + left)) void prepareMusic(songFor(area ?? 'town', (slot + 1) % ROTATION_SIZE))
+}
+
 const tick = (): void => {
   const a = audio()
   if (!a || !song || !out) return
@@ -198,6 +213,7 @@ const tick = (): void => {
     played += spb
     stepIdx++
   }
+  readyNext()
 }
 
 // A track asked for before the first gesture waits here. Activation lands on
@@ -240,23 +256,50 @@ let fileGain: GainNode | null = null
 // song up into noise. The bytes become an object URL the element plays from, so nothing is left to arrive. A file that
 // cannot be fetched falls back to streaming from its own URL.
 const wholeFiles = new Map<string, Promise<string>>()
-const wholeFile = (url: string): Promise<string> => {
+/** The files whose bytes are here (or that will never come whole): their song starts at once. */
+const landed = new Set<string>()
+/** `low`: fetched ahead, behind everything else on the line. */
+const wholeFile = (url: string, low = false): Promise<string> => {
   let p = wholeFiles.get(url)
   if (!p) {
     p = typeof fetch !== 'function' || typeof URL.createObjectURL !== 'function'
       ? Promise.resolve(url)
-      : fetch(url)
+      : fetch(url, low ? { priority: 'low' } : undefined)
         .then(r => (r.ok ? r.blob() : Promise.reject(new Error(`HTTP ${r.status}`))))
         .then(b => URL.createObjectURL(b))
         .catch(() => url)
+    void p.then(() => landed.add(url))
     wholeFiles.set(url, p)
   }
   return p
 }
-/** Fetch every music file ahead of its song (the boot, in an idle moment): a song never waits at its start. */
-export const preloadMusicFiles = (urls: Iterable<string>): void => { for (const u of urls) void wholeFile(u) }
-/** Every dropped-in song and jingle, fetched whole in the background. */
-export const warmMusicFiles = (): void => preloadMusicFiles(MUSIC_FILES.values())
+/** Where the music files stand in the background queue: behind everything else, the boss's song last of all (#325). */
+const FILE_RANK = 98
+const BOSS_FILE_RANK = 99
+/**
+ * Every dropped-in song and jingle, fetched whole in the background so that a song never waits at its start. Quiet tasks: one at a
+ * time, only while nothing else is loading, never under a loading screen (`utils/idleQueue.ts`).
+ */
+export const warmMusicFiles = (): void => {
+  for (const [id, url] of MUSIC_FILES) idleTask(`music:${id}`, () => wholeFile(url, true), id === 'boss' ? BOSS_FILE_RANK : FILE_RANK, { quiet: true })
+}
+
+/**
+ * Make a song ready before it is asked for (#325): composed, and its hall built over several frames, so that its first bar holds
+ * nothing up. The place's own as the hero has landed, the rotation's next one shortly before its turn. A recorded song needs its
+ * file only (`warmMusicFiles`). Never rejects.
+ */
+export const prepareMusic = async (id: SongId): Promise<void> => {
+  try {
+    const ctx = audioContext()
+    if (!ctx || MUSIC_FILES.has(id)) return
+    const { reverb } = getSong(id)
+    await nextFrame()
+    await prepareHall(ctx, reverb, createPacer(() => PREP_MS), nextFrame)
+  } catch { /* the song makes its own when it starts */ }
+}
+/** The share of a frame the preparing may take (ms). */
+const PREP_MS = 4
 
 const startFile = (url: string, loop: boolean, fadeIn = 0.35): { el: HTMLAudioElement; gain: GainNode } | null => {
   const a = audio()
@@ -390,6 +433,12 @@ export const playMusic = (id: TrackId): void => {
   }
   area = id
   if (isMusicRunning() && keepsPlaying(id, playing, slot)) return
+  // A recorded song still on its way (a boss met early, on a slow line): what plays goes on until it is here, then it takes over.
+  const file = OWN_SONG(id) && !CUE(id) ? MUSIC_FILES.get(id as SongId) : undefined
+  if (file && isMusicRunning() && !landed.has(file)) {
+    void wholeFile(file).then(() => { if (area === id && isMusicRunning()) playMusic(id) })
+    return
+  }
   const switching = isMusicRunning()
   const [fadeOut, fadeIn] = CUE(id) ? CROSSFADE.toCue : id === 'boss' || id === 'chase' ? CROSSFADE.toBoss : playing === 'boss' || playing === 'chase' ? CROSSFADE.fromBoss : CROSSFADE.area
   // A boss fight (or a cue) ends on the zone's own theme, not in the middle of the rotation.

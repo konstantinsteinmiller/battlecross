@@ -14,9 +14,9 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { sfx } from '@/game/audio/sfx'
-import { CHAPTER_HOLD_S, CHAPTER_IN_S, CHAPTER_OUT_S, CHAPTER_SKIP_AT, SCENE_HOLD_S, chapterCard, chapterDue, endChapter } from '@/game/state/chapter'
+import { CHAPTER_HOLD_S, CHAPTER_IN_S, CHAPTER_OUT_S, CHAPTER_SKIP_AT, SCENE_HOLD_S, chapterCard, endChapter } from '@/game/state/chapter'
 import { UI_ART } from '@/game/assets/overrides'
-import { holdImage } from '@/game/assets/uiPreload'
+import { SCENE_ART, chapterPainting, holdPainting } from '@/game/assets/journeyArt'
 import ChapterTitle from '@/components/atoms/ChapterTitle.vue'
 import WantedSheet from './WantedSheet.vue'
 
@@ -24,14 +24,13 @@ import WantedSheet from './WantedSheet.vue'
 const { t } = useI18n()
 const label = computed(() => (chapterCard.say ? t(chapterCard.say) : chapterCard.n === 0 ? t('chapter.prologue') : t('chapter.n', { n: chapterCard.n })))
 const hold = (): number => (chapterCard.say ? SCENE_HOLD_S : CHAPTER_HOLD_S)
-/** Its painting (`chapter-1` … `chapter-4`, the Hollows' mouth, the wagon in the night); '': the plain black. */
-const SCENES: Record<string, string> = { 'assault.ready': 'chapter-hollows', 'level.dealCard': 'chapter-deal' }
-const scene = computed(() => UI_ART.get(chapterCard.say ? SCENES[chapterCard.say] ?? '' : `chapter-${chapterCard.n}`) ?? '')
+/** Its painting (`chapter-1` … `chapter-4`, the Hollows' mouth, the wagon in the night); '': the plain black. Made ready a few
+ *  seconds before by whatever leads to the card (`assets/journeyAhead.ts`). */
+const scene = computed(() => (chapterCard.say ? UI_ART.get(SCENE_ART[chapterCard.say] ?? '') ?? '' : chapterPainting(chapterCard.n)))
 const clock = ref(0)
 let out = -1
 let raf = 0
 let last = 0
-let held = 0
 
 const veil = computed(() => (out >= 0 ? Math.max(0, 1 - (clock.value - out) / CHAPTER_OUT_S) : Math.min(1, clock.value / (CHAPTER_IN_S * 0.6))))
 const title = computed(() => (out >= 0 ? veil.value : Math.min(1, Math.max(0, (clock.value - CHAPTER_IN_S * 0.4) / CHAPTER_IN_S))))
@@ -58,6 +57,7 @@ const onKey = (e: KeyboardEvent): void => {
 
 watch(() => chapterCard.seq, () => {
   if (chapterCard.n < 0) return
+  if (scene.value) void holdPainting(scene.value)
   stop()
   clock.value = 0
   out = -1
@@ -66,12 +66,8 @@ watch(() => chapterCard.seq, () => {
   window.addEventListener('keydown', onKey, true)
   raf = requestAnimationFrame(tick)
 })
-onMounted(() => {
-  chapterCard.mounted++
-  // The next chapter's painting, in hand before its card is due.
-  held = window.setTimeout(() => { holdImage(UI_ART.get(`chapter-${[1, 2, 3, 4].find(n => chapterDue(n)) ?? ''}`)) }, 9000)
-})
-onUnmounted(() => { chapterCard.mounted--; window.clearTimeout(held); stop() })
+onMounted(() => { chapterCard.mounted++ })
+onUnmounted(() => { chapterCard.mounted--; stop() })
 </script>
 
 <style scoped lang="sass">

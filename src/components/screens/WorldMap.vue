@@ -2,7 +2,7 @@
   div.wmap(
     ref="root"
     :style="artHold(held)"
-    :class="{ 'is-paused': isGamePaused, 'is-rushing': rushing, 'is-moving': moving, 'is-alarm': alarm, 'wmap--low': low, 'wmap--tiny': scale < 0.47, 'wmap--full': touch, 'wmap--column': column }"
+    :class="{ 'is-paused': still, 'is-rushing': rushing, 'is-moving': moving, 'is-alarm': alarm, 'wmap--low': low, 'wmap--tiny': scale < 0.47, 'wmap--full': touch, 'wmap--column': column }"
     @pointerdown.capture="skipWalk"
   )
     div.wmap__top(ref="topEl")
@@ -220,6 +220,8 @@ import { siegeBell } from '@/game/state/siege'
 import { seek } from '@/game/coach/seek'
 import { onboard } from '@/game/coach/state'
 import { isVeteran } from '@/game/coach/reveal'
+import { makeReady, paintingsTo } from '@/game/assets/journeyAhead'
+import { warmItems } from '@/game/assets/preload'
 import { closeMap, flow, hiddenTrainer, meetMerchant, openFoundChest, openUnlock, startEncounter, travel, visitHiddenTrainer } from '@/game/flow'
 import { isNodeLockedByDemo } from '@/use/useFullVersion'
 import { hud } from '@/game/state/hud'
@@ -447,20 +449,17 @@ const nodes = computed<NodeView[]>(() => MAP.map((n) => {
 }))
 
 const sel = computed(() => nodes.value.find(n => n.id === selected.value) ?? null)
-const drops = computed(() => {
-  const s = sel.value
-  if (!s?.zone) return []
-  // An invaded zone's boss pair, once the Oracle's Lens shows who holds it.
-  const ids = lensBoss.value ? [...(AFTER_BOSS_DROPS[s.zone.id] ?? [])] : itemsOfZone(s.zone.id).map(i => i.id)
-  return ids.map(id => ({ id, owned: profile.inv.items.includes(id) }))
-})
-/** The Oracle's Lens (afterplay B7): the boss (or finale leader) of the picked invaded zone ('' none). */
-const lensBoss = computed(() => {
-  const s = sel.value
+const drops = computed(() => dropIds(sel.value).map(id => ({ id, owned: profile.inv.items.includes(id) })))
+/** The Oracle's Lens (afterplay B7): the boss (or finale leader) of an invaded zone ('' none). */
+const lensOf = (s: NodeView | null | undefined): string => {
   if (!s?.zone || !s.invaded || !flags.value.has(ORACLE_LENS_FLAG)) return ''
   const inv = INVASION[s.zone.id]
   return inv.boss ?? inv.finale.leader
-})
+}
+const lensBoss = computed(() => lensOf(sel.value))
+/** What a place's card lists as found there: an invaded zone's boss pair, once the Oracle's Lens shows who holds it. */
+const dropIds = (s: NodeView | null | undefined): string[] =>
+  !s?.zone ? [] : lensOf(s) ? [...(AFTER_BOSS_DROPS[s.zone.id] ?? [])] : itemsOfZone(s.zone.id).map(i => i.id)
 /** The Rift's heart waits for the Hydra's fire key (afterplay B9). */
 const keyLocked = computed(() => sel.value?.id === 'rift' && profile.world.afterplay && !sel.value.enterable && !!sel.value.lockedBy && flags.value.has(invadedFlag(sel.value.lockedBy)) && !flags.value.has(HYDRA_KEY_FLAG))
 const trainer = computed(() => (sel.value ? hiddenTrainer(sel.value.id) : null))
@@ -639,6 +638,14 @@ const dragClick = (e: MouseEvent): void => {
   e.preventDefault()
 }
 
+/**
+ * Everything on the map stands still under a window. The class reaches every element of the sheet (some 770), so it is left alone
+ * once a journey begins: a window closed by "to the Woods" took it off just as the loading screen covered the map, and that screen
+ * came up 0.3 s later for it at a 4x slowed CPU (#325).
+ */
+const still = ref(isGamePaused.value)
+watch([isGamePaused, () => flow.loading], ([paused, loading]) => { if (!loading) still.value = paused })
+
 // ── The hero on the map ──────────────────────────────────────────────────────
 /** Where the hero stands at a place: in front of it, a step to the left. */
 const REST: Pt = [-42, 14]
@@ -652,6 +659,15 @@ const RUSH = 1.8
 const ARRIVE = 62
 /** Nothing jumps out this close to a place. */
 const SAFE = 110
+/** So near a place its card's item pictures and its loading screen's painting are made ready (#325): two to four seconds before he
+ *  can press Enter there. The card opens first, so its pictures go first. */
+const AHEAD = 420
+let readyFor: NodeId | '' = ''
+const readyPlace = (id: NodeId): void => {
+  if (readyFor === id || !isOpen(id)) return
+  readyFor = id
+  void warmItems(dropIds(nodes.value.find(n => n.id === id))).then(() => makeReady(paintingsTo(id)))
+}
 
 /** His spot on the sheet (sheet units), kept here and written to the save when he stops. */
 const hero = { x: 0, y: 0, facing: 1 }
@@ -844,6 +860,8 @@ const nearestPlace = (x: number, y: number): { id: NodeId; d: number } => {
  *  `silent`: where he stands when the map opens (no card pops up). */
 const notePlace = (silent = false): void => {
   const near = nearestPlace(hero.x, hero.y)
+  // (On his way to a place he was sent to, that one is it: not those he passes.)
+  if (!pending && near.d < AHEAD) readyPlace(near.id)
   const at: NodeId | '' = near.d < ARRIVE && isOpen(near.id) ? near.id : ''
   if (at === hereNode.value) return
   const was = hereNode.value
@@ -970,6 +988,7 @@ const pick = (id: NodeId): void => {
     if (path && pending === id) return
   }
   selected.value = id
+  readyPlace(id)
   const p = nodeAt(id)
   const there = Math.hypot(p[0] - hero.x, p[1] - hero.y) < ARRIVE
   // A place behind a story lock shows why at once; any other is walked to.
@@ -1015,6 +1034,7 @@ const go = async (id: NodeId): Promise<void> => {
   if (flow.loading) return
   if (isNodeLockedByDemo(id)) { openUnlock('map'); return }
   cardOpen.value = false
+  readyPlace(id)
   const p = nodeAt(id)
   if (Math.hypot(p[0] - hero.x, p[1] - hero.y) >= ARRIVE && !calm) {
     const arrived = await new Promise<boolean>((resolve) => {

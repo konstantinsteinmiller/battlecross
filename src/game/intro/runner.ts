@@ -22,7 +22,8 @@ import { createSlicer, nextFrame, steadyFrames } from '../engine/slicer'
 import { stopSpeech } from '../audio/speech'
 import { setZoneFog } from '../gfx/terrain'
 import { trackForTheme } from '../audio/themes'
-import { setMusicTrack, startGameMusic, startIntroMusic, stopIntroMusic } from '@/use/useSound'
+import { holdMusic, landMusic, setMusicTrack, startGameMusic, startIntroMusic, stopIntroMusic } from '@/use/useSound'
+import { prepareMusic } from '../audio/music'
 import { INTRO_FIGHT_AT } from '../audio/songs'
 import { isGamePaused } from '@/use/useGamePause'
 import { INTRO_TIP, introBoot, introLevelUp, introOver, introPlayable, introWake, warmIntroOverlay } from './state'
@@ -813,7 +814,7 @@ export const runIntro = (next: GameMode | null = null): Promise<void> => new Pro
     introView.sub = subLeft > 0 ? 1 : 0
     if (!keep) stopSpeech()
     noteStep(keep ? 'prelude' : 'prelude-skipped', 'intro')
-    if (pre && !over) { startGameMusic(); app.setWanted(true); introView.ready = true; introPlayable.value = true }
+    if (pre && !over) { void prepareMusic('introFight'); startGameMusic(); app.setWanted(true); introView.ready = true; introPlayable.value = true }
   }
   preludeEnd = afterPrelude
 
@@ -846,6 +847,8 @@ export const runIntro = (next: GameMode | null = null): Promise<void> => new Pro
       // The loop stops for the build; the level is entered (and the loop restarted) when it is ready.
       if (!building) { app.setWanted(false); building = buildFirstLevel() }
       const ready = building.then(async (lvl) => {
+        // Its music once the black has lifted (#325).
+        holdMusic()
         await enterFirstLevel(lvl)
         // Its HUD's first painting held the picture for 0.5–1.8 s just as he came to (#312): it is had here, the world standing still,
         // behind a black that lets a trace through (what is wholly covered the browser would not paint yet).
@@ -866,6 +869,7 @@ export const runIntro = (next: GameMode | null = null): Promise<void> => new Pro
           if (k > 0) return
           window.clearInterval(lift)
           introView.ready = false
+          void landMusic()
           resolve()
         }, 30)
       })

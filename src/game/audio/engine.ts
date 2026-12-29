@@ -96,6 +96,9 @@ export const audio = (): AudioGraph | null => {
   return audioUnlocked() ? { ctx: c, sfx: sfxBus, music: musicBus, voice: voiceBus } : null
 }
 
+/** The context the sounds are made in, still locked or not (to make something ready for it); null where there is none. */
+export const audioContext = (): AudioContext | null => { audio(); return ctx }
+
 /**
  * Duck the music for `seconds` (a voice line, a sting): down DUCK_DB in 50 ms,
  * back over 400 ms once the last overlapping duck has ended.

@@ -1,7 +1,7 @@
 import { reactive, watch } from 'vue'
 import { xpToNext, xpToReach } from './data/progression'
 import { app, type GameMode } from './engine/app'
-import { afterPaint } from './engine/slicer'
+import { veilSeen } from '@/utils/veilSeen'
 import { createInput, type Input } from './engine/input'
 import { AMBUSH_KIND, FACTIONS, REP_HOSTILE, questOfNode, type FactionId } from './data/quests'
 import { NODE_BY_ID, TOWNS, ZONES, foundFlag, hiddenTrainerOf, visitLevel, type NodeId, type NpcDef, type ThemeId, type TownId } from './data/zones'
@@ -37,6 +37,8 @@ import { HOLLOWS_GIFT, HOLLOWS_GIFT_BARK, HOLLOWS_GIFT_ROW, HOLLOWS_TEACHER, HOL
 import { giftCard } from './coach/giftCard'
 import { BLOOD_GIFT, BLOOD_GIFT_BARK, BLOOD_GIFT_ROW, BLOOD_TEACHER_CLS, CHIEF_QUEST, isCampBloodTeacher, isPlainsBloodTeacher } from './sim/chiefDeal'
 import { playJingle } from './audio/music'
+import { UI_ART } from './assets/overrides'
+import { SCENE_ART, holdPainting } from './assets/journeyArt'
 import { flushSaveNow } from '@/use/useSaveStatus'
 import { resumeMusicAfterAd, setMusicTrack, startGameMusic } from '@/use/useSound'
 import { exposeAnalytics } from '@/use/useAnalytics'
@@ -344,7 +346,7 @@ export const startDescent = async (then: () => void): Promise<void> => {
   flow.loadingLabel = 'under.place'
   descentThen = then
   try {
-    await afterPaint()
+    await veilSeen()
     app.setWanted(false)
     descentNext = true
     const mode = await buildNode('hollows', (p) => { flow.loadProgress = p })
@@ -378,7 +380,7 @@ export const startUndercroft = async (): Promise<void> => {
   flow.loadingNode = 'hollows'
   flow.loadingLabel = 'under.place'
   try {
-    await afterPaint()
+    await veilSeen()
     app.setWanted(false)
     underNext = true
     const mode = await buildNode('hollows', (p) => { flow.loadProgress = p })
@@ -953,7 +955,7 @@ export const travel = async (node: NodeId): Promise<void> => {
   try {
     // The veil is on screen before the build starts, and the old scene stops
     // drawing behind it: the build gets the whole CPU.
-    await afterPaint()
+    await veilSeen()
     app.setWanted(false)
     // The Hollows' first entry opens on the besieged gate (#204); the entry proper follows it.
     assaultNext = assaultOnEntry(node)
@@ -1030,7 +1032,7 @@ export const startEncounter = async (e: EncounterSpec): Promise<void> => {
   flow.encounter = e
   saveProfile()
   try {
-    await afterPaint()
+    await veilSeen()
     app.setWanted(false)
     const mode = await buildNode(e.zone, (p) => { flow.loadProgress = p }, e)
     flow.node = e.zone
@@ -1502,7 +1504,7 @@ const startCelebration = async (then: () => void): Promise<void> => {
   flow.loadingLabel = ''
   partyThen = then
   try {
-    await afterPaint()
+    await veilSeen()
     app.setWanted(false)
     partyNext = true
     const mode = await buildNode('hollows', (p) => { flow.loadProgress = p })
@@ -1657,6 +1659,8 @@ const offerChiefDeal = (): '' | 'asked' | 'later' => {
   if (!talkCodeReady()) { void loadTalk().catch(() => {}); return 'later' }
   fieldTalk = true
   chiefTalk = true
+  // (Selling the teachers ends on a painted card: ready before the answer, #325.)
+  void holdPainting(UI_ART.get(SCENE_ART['level.dealCard'] ?? ''))
   if (startDecision(CHIEF_QUEST)) return 'asked'
   fieldTalk = false
   chiefTalk = false

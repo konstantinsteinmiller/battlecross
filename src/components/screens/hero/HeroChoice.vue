@@ -34,6 +34,7 @@
  * `gameplayStart` waits for.
  */
 import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
+import { splashLeft } from '@/utils/splashLeft'
 import { useI18n } from 'vue-i18n'
 import { heroChoice, heroChoiceShown } from '@/game/heroChoice'
 import { flow } from '@/game/flow'
@@ -62,19 +63,10 @@ type Stage = 'wait' | 'open' | 'picked' | 'done'
 const stage = ref<Stage>('wait')
 
 // ── The loader has left ──────────────────────────────────────────────────────
-// Three layers load: the static splash in index.html, the loader card and
-// its backdrop (`FLogoProgress`). Once all are gone (the backdrop may still
-// be fading, no longer taking input) the scene is the backdrop.
+// (`utils/splashLeft.ts`: then the scene is the backdrop.)
 const SPLASH_CAP_MS = 20000
 const splashGone = ref(false)
 const t0 = performance.now()
-const splashLeft = (): boolean => {
-  const fixed = document.getElementById('static-splash')
-  if (fixed && !fixed.classList.contains('hidden')) return false
-  if (document.querySelector('.loader')) return false
-  const el = document.querySelector('.splash-backdrop')
-  return !el || getComputedStyle(el).pointerEvents === 'none'
-}
 let pollId = 0
 const poll = (): void => {
   if (splashLeft() || performance.now() - t0 > SPLASH_CAP_MS) { splashGone.value = true; return }

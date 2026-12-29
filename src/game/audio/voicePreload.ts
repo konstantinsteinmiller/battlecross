@@ -8,6 +8,7 @@ import { ZONES } from '../data/zones'
 import type { ConversationDef } from '../dialog/types'
 import { lineIdsOf, pinVoices, preloadVoices } from './speech'
 import { VOICE_FILES } from '../assets/overrides'
+import { trackLoad } from '@/utils/idleQueue'
 
 /**
  * ─── Voices ready before they are spoken (roadmap #211) ──────────────────────
@@ -102,5 +103,5 @@ let run = 0
 export const preloadPlaceVoices = (node: string, lang: string): void => {
   const me = ++run
   const { soon, rest } = voiceIdsFor(node, lang, id => VOICE_FILES.has(`${lang}/${id}`) || VOICE_FILES.has(`${lang}/${id}__f`))
-  void preloadVoices([...soon, ...rest], lang, () => me !== run)
+  void trackLoad(preloadVoices([...soon, ...rest], lang, () => me !== run))
 }

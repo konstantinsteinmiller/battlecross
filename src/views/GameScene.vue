@@ -44,7 +44,8 @@ import { talk } from '@/game/talk'
 import { coach } from '@/game/coach'
 import { isGamePaused, isAdShowing, isVisibilityHidden, isPlatformPaused } from '@/use/useGamePause'
 import { isGameplayLive, syncGameplayLifecycle } from '@/use/useGameplayLifecycle'
-import { startGameMusic } from '@/use/useSound'
+import { holdMusic, landMusic, startGameMusic } from '@/use/useSound'
+import { useJourneyAhead } from '@/use/useJourneyAhead'
 import { getAudioContext } from '@/use/useAssets'
 import { afterPaint, yieldToBrowser } from '@/game/engine/slicer'
 import { toggleGameMute } from '@/use/useGameMute'
@@ -55,7 +56,8 @@ import { PREVIEW_ON } from '@/game/previewFlags'
 import GameHud from '@/components/hud/GameHud.vue'
 import { SCREEN_CHUNKS, queueScreens } from '@/components/screens/chunks'
 import { queueEarlyArt } from '@/game/assets/preload'
-import { setIdleHold, startIdleQueue } from '@/utils/idleQueue'
+import { whenSplashLeft } from '@/utils/splashLeft'
+import { setIdleHold, setIdleStop, startIdleQueue } from '@/utils/idleQueue'
 import { exposePerf, perfHudOn, perfSnapshot } from '@/game/engine/perfReport'
 import { isDebug } from '@/use/useMatch'
 import { useI18n } from 'vue-i18n'
@@ -213,10 +215,14 @@ onMounted(async () => {
   await afterPaint()
   getAudioContext()
   await yieldToBrowser()
+  // (The wish now, the song once the start's loading screen has gone, #325.)
+  holdMusic()
   startGameMusic()
+  void whenSplashLeft().then(() => { if (!flow.loading) void landMusic() })
   // The songs are fetched whole before they are wanted, and the place's recordings (its cries, its people) are fetched and
   // decoded in the background while the player plays, not when a line comes up (#211).
-  // (The boss song is 0.9 MB and the first boss is minutes away: not before the player plays, #315-2.)
+  // (The boss song is 0.9 MB and the first boss is minutes away: not before the player plays, #315-2, and then as the last of all
+  // that loads in the background, #325.)
   afterStart(() => import('@/game/audio/music').then(m => m.warmMusicFiles()))
   warmVoices()
   // What this place does not show yet (the screens' chunks, the town's code,
@@ -230,6 +236,8 @@ onMounted(async () => {
   // never has an idle period, and the queue's timeout fed it ~140 loads into
   // its first fight. A pause, a menu or a result screen lets them through.
   setIdleHold(() => app.running && app.frameMs > IDLE_HOLD_MS)
+  // Nothing at all beside a loading screen (#325).
+  setIdleStop(() => flow.loading)
   startIdleQueue()
   exposePerf()
   // Where the session goes, and where it ends (#Analytics-1: the Poki playtests' per-level data).
@@ -244,6 +252,18 @@ const stopPlays = watch(() => (flow.screen === 'zone' || flow.screen === 'town')
   if (on) playsTimer = window.setTimeout(() => { stopPlays(); playerPlays() }, PLAYS_AFTER_MS)
 }, { immediate: true })
 onUnmounted(() => window.clearTimeout(playsTimer))
+
+// The next journey's painting is made ready while he still stands where it begins; the next place's music once he has landed (#325).
+useJourneyAhead()
+/** The veil has faded and the place has drawn a few frames. */
+const LANDED_MS = 350
+let landTimer = 0
+watch(() => flow.loading, (on) => {
+  window.clearTimeout(landTimer)
+  if (on) holdMusic()
+  else landTimer = window.setTimeout(() => { void landMusic() }, LANDED_MS)
+}, { flush: 'sync' })
+onUnmounted(() => window.clearTimeout(landTimer))
 
 /** The recordings of the place on screen, fetched and decoded in the background (#211). Not under the intro or a build. */
 const warmVoices = (): void => {

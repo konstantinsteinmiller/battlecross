@@ -1,7 +1,7 @@
 import { mulberry32, type Rng } from '../sim/rng'
 import { makeOut, playEvents, type ChanSpec, type Ev, type Inst, type Mix, type Out } from './voices'
 
-export { makeOut, PERCUSSION, OSC_BUDGET, OSC_BUDGET_BOSS } from './voices'
+export { makeOut, prepareHall, PERCUSSION, OSC_BUDGET, OSC_BUDGET_BOSS } from './voices'
 export type { Ev, Inst, Out } from './voices'
 
 /**

@@ -130,6 +130,7 @@ import { townShot } from '../state/townMap'
 import { loadTownView } from '../gfx/townLoader'
 import { mapImages, prefetchLikely, prefetchNow, queueEarlyArt, warmCampCards } from '../assets/preload'
 import { idleTask } from '@/utils/idleQueue'
+import { prepareMusic } from '../audio/music'
 import { StillCull } from '../gfx/cull'
 import { BAKE_TILE, StillBake } from '../gfx/stillBake'
 import { townExitAt } from '../sim/townCells'
@@ -1825,6 +1826,8 @@ export class ZoneMode implements GameMode {
     prefetchLikely(this.setup.zone ?? this.setup.town ?? 'arena')
     // The first visit's camp: its three skill cards are ready before the cage opens.
     if (this.sim.camp) warmCampCards()
+    // The gunslinger's scene has a cue cut to it: its hall is built before he rides in (#325).
+    if (this.cameo) idleTask('music:cameo', () => prepareMusic('introFight'), 30)
     hud.phase = this.setup.kind === 'town' ? 'town' : 'play'
     this.syncHud(true)
   }

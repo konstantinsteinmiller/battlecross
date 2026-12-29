@@ -4,7 +4,7 @@ import { CAMP_LESSONS } from '../sim/camp'
 import { heroOutfit, heroPortraitId } from '../art/heroPortrait'
 import { TOWNS, type TownId } from '../data/zones'
 import { CLASS_IDS, skillsOf, type ClassId } from '../data/skills'
-import { idleTask, rerankIdle } from '@/utils/idleQueue'
+import { idleTask, rerankIdle, trackLoad } from '@/utils/idleQueue'
 
 /**
  * ─── Painted images, by when they are needed (roadmap #36) ───────────────────
@@ -154,13 +154,16 @@ export const prefetchLikely = (node: string, delayMs = 2000, gapMs = 60): void =
   const next = (): void => {
     const url = queue.shift()
     if (!url) return
-    void warmImage(url).then(() => { dripping.push(setTimeout(next, gapMs)) })
+    void trackLoad(warmImage(url)).then(() => { dripping.push(setTimeout(next, gapMs)) })
   }
   for (let i = 0; i < LANES; i++) dripping.push(setTimeout(next, delayMs))
 }
 
 /** Put one image at the head of the queue (the map's art when a zone is won). */
 export const prefetchNow = (url: string | undefined): void => { void warmImage(url) }
+
+/** The pictures of these items, ready before what lists them opens (a place's card on the world map, #325). */
+export const warmItems = async (ids: readonly string[]): Promise<void> => { await Promise.all(ids.map(id => warmImage(ITEM_ART.get(id)))) }
 
 // ─── The early art, on the idle queue (roadmap #142, D149) ───────────────────
 

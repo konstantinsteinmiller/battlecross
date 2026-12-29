@@ -1,3 +1,5 @@
+import { trackLoad } from '@/utils/idleQueue'
+
 /**
  * ─── What waits until the player plays (#315-2, #315-3) ──────────────────────
  *
@@ -5,11 +7,12 @@
  * fetched beside the start and made it longer on a slow line. They come in here, and are run once the first place has been on
  * screen for a moment (`GameScene.vue` calls `playerPlays`); from then on at once. Each is a load that is cached on its own.
  */
+
 const waiting: Array<() => unknown> = []
 let playing = false
 
 const run = (fn: () => unknown): void => {
-  try { void Promise.resolve(fn()).catch(() => { /* a load that failed is asked for again by whoever needs it */ }) } catch { /* the same */ }
+  try { void trackLoad(Promise.resolve(fn())).catch(() => { /* a load that failed is asked for again by whoever needs it */ }) } catch { /* the same */ }
 }
 
 export const afterStart = (fn: () => unknown): void => { if (playing) run(fn); else waiting.push(fn) }

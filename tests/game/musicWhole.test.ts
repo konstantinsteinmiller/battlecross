@@ -14,7 +14,7 @@ describe('music files', () => {
   })
 
   it('are fetched ahead in the background at boot, and a file that cannot be fetched still streams', () => {
-    expect(src).toMatch(/export const warmMusicFiles = \(\): void => preloadMusicFiles\(MUSIC_FILES\.values\(\)\)/)
+    expect(src).toMatch(/for \(const \[id, url\] of MUSIC_FILES\) idleTask\(`music:\$\{id\}`, \(\) => wholeFile\(url, true\)/)
     expect(readFileSync('src/views/GameScene.vue', 'utf8')).toContain('m.warmMusicFiles()')
     expect(src).toMatch(/\.catch\(\(\) => url\)/)
   })
