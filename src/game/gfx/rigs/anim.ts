@@ -17,7 +17,9 @@ import { gait, pace, stepStaff, strideTurn, type Load } from './gait'
 import { DEEPER, bossCast, menace, windOf } from './windup'
 import { TAU, beat, beatsOf, clamp, clamp01, lerp, smooth } from './beats'
 import { posePet } from './petPose'
-import { dragonBody, dragonFall, muleStride, quad, quadDeath, quadMule } from './quad'
+import { dragon, dragonDeath } from './dragon'
+import { hydra, hydraDeath } from './hydra'
+import { muleStride, quad, quadDeath, quadMule } from './quad'
 import { spider, spiderDeath } from './spider'
 import { flyer, flyerDeath } from './flyer'
 import { limbsUp, lowest, TRUNK } from './contact'
@@ -28,6 +30,7 @@ import { sampleLoop } from './townClips'
 import { pickaxeMesh } from './handProps'
 import { DYING_FALL_S, TWITCH_S, WAVE_S } from '../../sim/fallen'
 import { tipSword } from './wounds'
+import { isSnake, poseSnake, snakeLies } from './snake'
 
 /**
  * ─── Animation ───────────────────────────────────────────────────────────────
@@ -551,6 +554,7 @@ const humanoid = (v: RigView, u: Unit, time: number, dt: number, speed: number):
     v.coil += dt * (1.5 + (moving ? speed * 2.6 / v.scale : 0))
     const wind = clip && s >= 0 ? s < 1 ? smooth(0, v.clipS * 0.8, s) * (1 - smooth(v.clipS, 1, s)) : 0 : 0
     slither(v, O[hipRx]! + O[pitch]!, wind, clip && s >= 0 ? smooth(v.clipS, 1, s) * (1 - smooth(1.2, 1.9, s)) : 0, 0)
+    if (isSnake(v)) { v.trail = v.trailOff = 0; poseSnake(v, u, time, [O[torRx]!, O[torRy]!, O[torRz]!], hurtPitch) }
   }
 
   v.rootZ = O[rootZ]!
@@ -621,281 +625,6 @@ const apply = (v: RigView, r: Rig, P: Pose): void => {
 
 // ─── Creatures ───────────────────────────────────────────────────────────────
 
-// ─── The dragon (#74) ───────────────────────────────────────────────────────
-//
-// Its own performance, not the wolf's: a body of chains (a neck of two, a tail
-// of three, legs of shoulder or thigh, shin and foot) driven the way an animal
-// moves, every channel eased by a spring so nothing snaps:
-//
-//   walk     a four-beat gait (hind, fore, hind, fore): a leg lifts, folds at
-//            the knee and swings through, the foot stays flat; the body dips
-//            on each footfall and rolls over the planted shoulder; the head is
-//            held steady against it; a wave runs down the tail, and the tail
-//            swings out wide on a turn
-//   idle     it breathes (the chest rises, the neck lifts, the jaw parts on
-//            the breath out), looks about slowly, the wings settle
-//   bite     the neck draws back in an S with the jaw wide, then strikes
-//            through, snaps shut, and the body follows the head
-//   breath   it rears and draws breath (wings lift, chest swells), thrusts
-//            the head down at the ground and sweeps it across the cone
-//   stomp    it rears onto its hind legs, forelegs up and folded, wings flung
-//            wide, then comes down with its whole weight, forelegs planted,
-//            wings beating down, and the body rocks back up as it settles
-//   charge   head low, horns first, wings folded tight, a fast gallop
-//   roar     (meteors, a summons, rage) up on its haunches, wings spread,
-//            head thrown back, jaw wide, the whole body shaking with it
-
-interface DragonState { last: number; turn: number; ch: Record<string, number> }
-const dragonStates = new WeakMap<RigView, DragonState>()
-
-/** Ease channel `k` of `st` toward `to` at `rate` per second (a critically damped feel). */
-const ease = (st: DragonState, k: string, to: number, rate: number, dt: number): number => {
-  const cur = st.ch[k] ?? to
-  const v = cur + (to - cur) * (1 - Math.exp(-rate * dt))
-  st.ch[k] = v
-  return v
-}
-
-const isElder = (u: Unit): boolean => u.kind === 'elderDragon'
-
-const dragon = (v: RigView, u: Unit, time: number, speed: number): void => {
-  const r = v.rig
-  let st = dragonStates.get(v)
-  if (!st) { st = { last: time, turn: 0, ch: {} }; dragonStates.set(v, st) }
-  const dt = clamp(time - st.last, 0, 0.1)
-  st.last = time
-  const walking = v.go && speed > 0.3
-  const a = u.action
-  const kind = a ? a.id : ''
-  const b = beatsOf(u, 0.16)
-  const breathing = b.on && kind === 'cone'
-  // (The Elder Dragon's tail sweep behind it: `elderDragon.ts` strikes from a place, `animStyle` 2, with no one before it.)
-  const lash = b.on && kind === 'slam' && isElder(u) && u.animStyle === 2
-  const stomp = b.on && !lash && (kind === 'slam' || kind === 'smash' || kind === 'leap')
-  const roar = b.on && (kind === 'enrage' || kind === 'summon' || kind === 'heal' || kind === 'barrage')
-  const charge = b.on && kind === 'charge'
-  const bite = b.on && !breathing && !lash && !stomp && !roar && !charge
-  const amp = ease(st, 'amp', walking || charge ? Math.min(1.25, speed / 3) : 0, 6, dt)
-  const ph = v.phase * 0.5
-  const cyc = ph / TAU
-  // A turn swings the tail out the other way, and the neck leads into it.
-  st.turn += (v.yawRate - st.turn) * (1 - Math.exp(-4 * dt))
-
-  // ── The breath, and a slow look about ──
-  const br = Math.sin(time * 1.9 + v.phase)
-  const lookY = Math.sin(time * 0.37 + v.phase * 3) * 0.28 + Math.sin(time * 0.91) * 0.08
-
-  // ── Targets: rest, then the gait, then the action on top ──
-  let bodyX = 0
-  let bodyY = br * 0.012
-  let bodyZ = 0
-  let bodyRoll = 0
-  let neckX = -br * 0.03
-  let neck2X = 0
-  let neckY = lookY * 0.45
-  let headX = br * 0.02
-  let headY = lookY * 0.55
-  let headZ = 0
-  let jaw = 0.04 + Math.max(0, -br) * 0.07
-  let wingUp = Math.sin(time * 0.8 + v.phase) * 0.04
-  let wingBack = 0
-  let wingFlap = 0
-  let tailX = -0.06
-  let tailLift = 0
-  let tailY = 0
-  let frontHip = 0
-  let frontKnee = 0
-  let hindHip = 0
-  let hindKnee = 0
-  let rear = 0
-  let shake = 0
-
-  // ── Flight (Skyfire): the script holds it in the air ──
-  const fb = u.boss
-  // (Or it flies off after its decision, `sim/spare.ts`: lifted like a stunt.)
-  const off = !fb && !!u.beaten && (u.stunt?.lift ?? 0) > 0.05
-  const flying = off || (!!fb && fb.alt > 0.15)
-  if (flying) {
-    const sub = fb ? fb.sub : 'climb'
-    const diving = sub === 'pass'
-    const landing = sub === 'land'
-    // A wingbeat: slow and deep climbing and hovering, a glide with the wings swept back on the dive.
-    const beat = Math.sin(time * (diving ? 3 : 6.2) + v.phase)
-    wingUp = diving ? 0.2 + beat * 0.08 : 0.55 + beat * 0.75
-    wingBack = diving ? 0.55 : landing ? -0.35 : -0.05
-    wingFlap = 0
-    // Legs drawn up under it; out for the landing.
-    frontHip = landing ? -0.2 : -0.9
-    frontKnee = landing ? 0.3 : 1.4
-    hindHip = landing ? 0.1 : 0.8
-    hindKnee = landing ? 0 : -0.5
-    // Nose up as it climbs, down into the dive, flared for the landing.
-    bodyX = sub === 'rise' || sub === 'climb' ? -0.3 : diving ? 0.22 : landing ? -0.38 : 0
-    bodyY = beat * 0.06
-    neckX = diving ? 0.35 : -0.15
-    neck2X = diving ? 0.2 : 0
-    headX = diving ? 0.35 : 0.1
-    // Breathing fire down the lane.
-    jaw = diving ? 0.75 : 0.12
-    tailX = diving ? -0.2 : 0.15
-    tailLift = 0
-  }
-
-  // (Its trunk's own gait and its feet: `dragonBody`.) The head held steady against it: the neck takes the sway out.
-  neckY += -0.08 * amp * Math.sin(cyc * TAU * 2)
-  headY += 0.06 * amp * Math.sin(cyc * TAU * 2)
-  wingBack += 0.3 * amp
-  wingUp += 0.05 * amp * Math.sin(cyc * TAU * 4)
-
-  if (b.on && !flying) {
-    if (bite) {
-      // Draw back in an S, jaw wide; strike through; the body follows the head.
-      neckX += beat(b, -0.42, 0.42)
-      neck2X += beat(b, -0.3, 0.32)
-      headX += beat(b, 0.38, -0.12)
-      jaw = beat(b, 0.75, 0.02) + 0.04
-      // The haunches load, then drive it forward over a step of all four feet.
-      bodyX += beat(b, -0.1, 0.1)
-      bodyY += beat(b, -0.07, -0.05)
-      bodyZ += beat(b, -0.16, 0.44)
-      wingUp += beat(b, 0.3, -0.12)
-      tailLift += beat(b, -0.15, 0.2)
-    } else if (breathing) {
-      // Rear and draw breath, then thrust the head down at the ground and sweep it across.
-      const sweep = b.hit > 0 ? Math.sin((a ? a.t - a.hitAt : 0) * 3.2) * 0.38 * (1 - b.out) : 0
-      bodyX += beat(b, -0.2, 0.1)
-      bodyY += beat(b, 0.07, 0)
-      neckX += beat(b, -0.5, 0.3)
-      neck2X += beat(b, -0.35, 0.25)
-      headX += beat(b, -0.3, 0.22)
-      neckY += sweep * 0.55
-      headY += sweep * 0.45
-      jaw = beat(b, 0.12, 0.85) + 0.04
-      wingUp += beat(b, 0.45, 0.2)
-      wingBack += beat(b, -0.25, 0)
-      bodyZ += beat(b, -0.1, 0.1)
-      shake += 0.6 * b.hit * (1 - b.out)
-    } else if (lash) {
-      // The tail is cocked high to one side, the head looking back over the shoulder at them; then it whips round, the body with it.
-      neckY += beat(b, -0.55, 0.3)
-      headY += beat(b, -0.6, 0.3)
-      neckX += beat(b, -0.2, 0.1)
-      jaw = beat(b, 0.4, 0.5) + 0.04
-      bodyY += beat(b, -0.14, -0.04)
-      bodyRoll += beat(b, 0.1, -0.08)
-      wingUp += beat(b, 0.5, 0.1)
-      tailLift += beat(b, -0.3, 0.05)
-      tailY = beat(b, 0.62, -0.75)
-    } else if (stomp) {
-      // Up onto the hind legs, forelegs folded high, wings flung wide... then the whole weight down.
-      bodyX += beat(b, -0.5, 0.14)
-      bodyY += beat(b, 0.3, -0.1)
-      rear = b.coil * (1 - Math.min(1, b.hit))
-      bodyZ += beat(b, -0.12, 0.08)
-      neckX += beat(b, -0.35, 0.4)
-      neck2X += beat(b, -0.2, 0.2)
-      headX += beat(b, -0.25, 0.25)
-      jaw = beat(b, 0.45, 0.65) + 0.04
-      wingUp += beat(b, 0.8, -0.45)
-      wingBack += beat(b, -0.4, 0.1)
-      wingFlap += beat(b, 0.3, -0.5)
-      tailX += beat(b, 0.3, -0.15)
-      tailLift += beat(b, -0.35, 0.25)
-    } else if (charge) {
-      // Head low, horns first, wings folded tight.
-      neckX += beat(b, 0.15, 0.45)
-      neck2X += beat(b, 0.1, 0.25)
-      headX += beat(b, 0.3, 0.2)
-      bodyX += beat(b, 0.12, 0.08)
-      wingBack += beat(b, 0.5, 0.6)
-      wingUp += beat(b, -0.2, -0.25)
-      tailLift += beat(b, 0.1, 0.2)
-      jaw = beat(b, 0.3, 0.45) + 0.04
-      bodyZ += beat(b, -0.1, 0.1)
-    } else if (roar) {
-      // Up on its haunches, wings spread, head thrown back, jaw wide, shaking with it.
-      bodyX += beat(b, -0.32, -0.22)
-      bodyY += beat(b, 0.16, 0.1)
-      neckX += beat(b, -0.45, -0.55)
-      neck2X += beat(b, -0.25, -0.3)
-      headX += beat(b, -0.2, -0.45)
-      jaw = beat(b, 0.35, 0.95) + 0.04
-      wingUp += beat(b, 0.7, 0.85)
-      wingBack += beat(b, -0.3, -0.35)
-      wingFlap += Math.sin(time * 14) * 0.08 * b.hit
-      tailLift += beat(b, -0.2, -0.3)
-      shake += 1.2 * b.hit * (1 - b.out)
-    }
-  }
-  // Beaten (#321): down on its chest, the wings hanging, the neck low and the head up just enough to look at the hero.
-  if (u.beaten && u.beaten.k > 0 && !flying) {
-    const k = inOut(clamp01(u.beaten.k))
-    bodyY -= 0.42 * k
-    bodyX += 0.12 * k
-    neckX = lerp(neckX, 0.72 - br * 0.05, k)
-    neck2X = lerp(neck2X, 0.3, k)
-    headX = lerp(headX, -0.62 + br * 0.03, k)
-    neckY *= 1 - k
-    headY *= 1 - 0.7 * k
-    jaw = lerp(jaw, 0.2 + Math.max(0, -br) * 0.1, k)
-    wingUp = lerp(wingUp, -0.55, k)
-    wingBack = lerp(wingBack, 0.2, k)
-    tailX = lerp(tailX, -0.2, k)
-  }
-  if (u.flinch > 0) { headX -= 0.3 * u.flinch; neckX -= 0.2 * u.flinch; jaw += 0.25 * u.flinch }
-  if (v.dazed > 0.01) { headZ += Math.sin(time * 4.2 + v.phase) * 0.3 * v.dazed; neckX += 0.25 * v.dazed }
-  const sh = shake > 0 ? Math.sin(time * 47) * 0.015 * shake : 0
-
-  // ── Ease every channel: a body this size never snaps ──
-  const fast = b.on ? 18 : 7
-  const E = (k: string, to: number, rate = fast): number => ease(st!, k, to, rate, dt)
-  const bx = E('bodyX', bodyX)
-  const by = E('bodyY', bodyY)
-  const bz = E('bodyZ', bodyZ)
-  const roll = E('roll', bodyRoll, 8) + sh * 0.6
-  if (flying) { pose(r, 'body', bx + sh, 0, roll); nudge(r, 'body', 0, by, bz) }
-  else dragonBody(v, u, { x: 0, y: by, z: bz, pitch: bx + sh, roll, walk: walking || charge ? speed : 0, back: v.fwd < -0.3 * speed ? -1 : 1, rear: E('rear', rear, 22), far: bite || charge ? 0.55 : 0 }, b.on ? a : walking ? 1 : 0, dt)
-  // The neck and head lag the body a little: the head arrives last.
-  pose(r, 'neck', E('neckX', neckX - bx * 0.4), E('neckY', neckY + st.turn * 0.06, 6), 0)
-  pose(r, 'neck2', E('neck2X', neck2X, fast * 0.8), E('neck2Y', neckY * 0.6, 5), 0)
-  pose(r, 'head', E('headX', headX - bx * 0.3, fast * 0.7), E('headY', headY, 4), E('headZ', headZ, 6))
-  pose(r, 'jaw', E('jaw', jaw, b.on ? 26 : 8), 0, 0)
-  // Wings: spread or folded, a beat when it lands, a breath of their own.
-  const wu = E('wingUp', wingUp, b.on ? 10 : 4)
-  const wb = E('wingBack', wingBack, 5)
-  const wf = E('wingFlap', wingFlap, 14)
-  pose(r, 'wingL', 0, -wb, -(wu + wf))
-  pose(r, 'wingR', 0, wb, wu + wf)
-  // The tail: a wave down its length that follows the gait, swung out by a turn, lifted by the action.
-  const swing = -st.turn * 0.12
-  for (let k = 1; k <= 3; k++) {
-    const lag = k * 0.65
-    const wave = Math.sin(cyc * TAU * 2 - lag) * (0.12 + 0.06 * k) * amp + Math.sin(time * 1.3 - lag + v.phase) * 0.07 * k * (1 - amp)
-    pose(r, 'tail' + k, E('tailX' + k, (tailX + tailLift) * (k === 1 ? 1 : 0.5), 6 - k), E('tailY' + k, wave + swing * k + tailY * (k === 1 ? 0.7 : 1), b.on && tailY ? 16 : 7 - k), 0)
-  }
-  // In the air its legs hang as the flight has them.
-  if (flying) for (const leg of ['FL', 'FR', 'BL', 'BR']) {
-    const front = leg[0] === 'F'
-    const h = E('hip' + leg, front ? frontHip : hindHip, 16)
-    const kn = E('knee' + leg, front ? frontKnee : hindKnee, 16)
-    pose(r, 'leg' + leg, h, 0, 0)
-    pose(r, 'shin' + leg, kn, 0, 0)
-    pose(r, 'foot' + leg, -(h + kn) * 0.9, 0, 0)
-  }
-
-  v.rootZ = 0
-  v.hopY = 0
-  v.leapK = 0
-  v.pitch = 0
-  v.roll = 0
-  v.trail = bite && b.hit > 0 && b.out < 0.25 ? 1 - b.out * 4 : 0
-  v.trailOff = 0
-  v.trailHeavy = true
-  // The stomp lands: the whole body squashes into the ground.
-  if (b.on && b.hit >= 1 && v.hopFrom < 1 && stomp) squash(v, 0.16)
-  v.hopFrom = b.on ? Math.min(1, b.hit) : 0
-}
-
 // ─── A rider in the saddle (#74) ────────────────────────────────────────────
 
 /**
@@ -929,24 +658,6 @@ export const poseRider = (v: RigView, u: Unit, time: number): void => {
   // The club: raised, drawn back to throw, and thrown; held high to blow the horn.
   pose(r, 'armR', -0.6 - throwing * 2 + thrown * 2.6 - horn * 1.8, 0, -0.25)
   pose(r, 'foreR', -0.5 - throwing * 0.6, 0, 0)
-}
-
-/** The dragon dies: a last lift of the head, then the chest and the haunches come down, the wings after them, the neck and the head last. */
-const dragonDeath = (v: RigView, u: Unit, dt: number): void => {
-  const r = v.rig, side = u.id % 2 ? 1 : -1
-  let st = dragonStates.get(v)
-  if (!st) { st = { last: 0, turn: 0, ch: {} }; dragonStates.set(v, st) }
-  const k = clamp01(u.deadT / 0.85)
-  dragonFall(v, k, side, dt)
-  const cry = Math.sin(Math.PI * smooth(0, 0.5, k)), neck = smooth(0.35, 0.92, k), lie = smooth(0.45, 1, k)
-  const E = (n: string, to: number, rate = 16): number => ease(st, n, to, rate, dt)
-  pose(r, 'neck', E('neckX', -0.35 * cry + 0.95 * neck), E('neckY', side * 0.22 * neck), 0)
-  pose(r, 'neck2', E('neck2X', -0.2 * cry + 0.5 * neck), E('neck2Y', side * 0.25 * neck), 0)
-  pose(r, 'head', E('headX', -0.25 * cry - 1.05 * neck), E('headY', side * 0.2 * neck), E('headZ', side * 0.2 * neck))
-  pose(r, 'jaw', E('jaw', 0.75 * cry + 0.14 * neck), 0, 0)
-  const wu = E('wingUp', 0.5 * cry - 0.8 * lie, 9), wb = E('wingBack', 0.25 * lie, 6)
-  pose(r, 'wingL', 0, -wb, -wu); pose(r, 'wingR', 0, wb, wu)
-  for (let n = 1; n <= 3; n++) pose(r, 'tail' + n, E('tailX' + n, n === 1 ? -0.34 * lie : 0.16 * lie, 8), E('tailY' + n, side * 0.18 * n * lie, 5), 0)
 }
 
 /**
@@ -1237,7 +948,8 @@ export const animate = (v: RigView, u: Unit, x: number, z: number, time: number,
         flyer(v, u, time, speed, dt)
         break
       case 'dragon':
-        dragon(v, u, time, speed)
+        // (The stomp lands: the whole body squashes into the ground.)
+        if ((v.rig.bones.socket ? hydra : dragon)(v, u, time, speed)) squash(v, 0.16)
         break
       case 'spider':
         spider(v, u, time, speed, dt)
@@ -1280,7 +992,7 @@ export const animate = (v: RigView, u: Unit, x: number, z: number, time: number,
     if (v.family === 'beast') quadDeath(v, u, dt)
     if (v.family === 'spider') spiderDeath(v, u, dt)
     if (v.family === 'wyvern') flyerDeath(v, u, dt)
-    if (v.family === 'dragon') dragonDeath(v, u, dt)
+    if (v.family === 'dragon') (v.rig.bones.socket ? hydraDeath : dragonDeath)(v, u, dt)
     if (v.family === 'beast' || v.family === 'dragon') {
       v.rootY = Math.max(0, -lowest(v.rig, 0, TRUNK) - 0.05)
       limbsUp(v.rig, smooth(0.15, 0.6, u.deadT), v.rootY)
@@ -1497,6 +1209,7 @@ const limp = (v: RigView, u: Unit, dt: number): void => {
   apply(v, v.rig, O)
   const rise = settleDown(v, lies)
   if (v.family === 'naga') slither(v, O[hipRx]!, 0, 0, smooth(0.1, 0.5, u.deadT))
+  if (isSnake(v)) snakeLies(v, smooth(0.1, 0.6, u.deadT))
   // What trails him lies down with him.
   for (const [b, x] of [['cape', 0.05], ['cape2', 0]] as const) pose(v.rig, b, lerp(0.15, x, shut), 0, 0)
   v.rootZ = v.rootY = v.pitch = v.roll = v.spin = 0

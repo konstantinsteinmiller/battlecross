@@ -5,6 +5,8 @@ import {
   RigBuilder, board, cap, ell, gradY, lathe, lens, limb, mixHex, paintBy, rbox, rcone, rcyl, rock, rod, sph, spike, stripUv, tone, torus, tube,
   type Rig, type V3
 } from '../kit'
+import { HEAD_BONES, HYDRA_BODY_Y, LINK, NECKS, SOCKET_Q, ofNeck, type HeadBone } from './hydraRig'
+import { buildSnake } from './snakeRig'
 
 /**
  * ─── Things that are not people ──────────────────────────────────────────────
@@ -30,7 +32,7 @@ const FIST: V3 = [Math.PI / 2, 0, 0]
 const DARK = '#1b1626'
 const MOUTH_RED = '#7a2030'
 const TONGUE = '#d8707a'
-const BONE_WHITE = '#f4ecd8'
+export const BONE_WHITE = '#f4ecd8'
 
 const clamp01 = (x: number): number => (x < 0 ? 0 : x > 1 ? 1 : x)
 
@@ -85,7 +87,7 @@ export const plate = (pts: Array<[number, number]>, thick: number): BufferGeomet
  * and a brow drawn down over the inner corner. `tilt` slants the eye (inner
  * corner low), the look of something that means it.
  */
-const glare = (b: RigBuilder, bone: string, x: number, y: number, z: number, r: number, iris: string, o: { brow?: string; tilt?: number; socket?: string; yaw?: number } = {}): void => {
+export const glare = (b: RigBuilder, bone: string, x: number, y: number, z: number, r: number, iris: string, o: { brow?: string; tilt?: number; socket?: string; yaw?: number } = {}): void => {
   const tilt = o.tilt ?? 0.32
   b.mirror((s) => {
     const yaw = s * (o.yaw ?? 0.25)
@@ -988,15 +990,14 @@ export const buildElemental = (variant: ElementalVariant): Rig => {
 
 // ─── Naga ────────────────────────────────────────────────────────────────────
 
-type NagaVariant = 'naga' | 'oracle' | 'serpent' | 'seaDemon' | 'hydraSpawn' | 'leviathan'
+type NagaVariant = 'naga' | 'oracle' | 'serpent' | 'seaDemon' | 'leviathan'
 
 const NAGA: Record<NagaVariant, { scale: string; belly: string; fin: string; eye: string; gold: string }> = {
   naga: { scale: '#2fb0a0', belly: '#d8f4e4', fin: '#1f7a8a', eye: '#ffe07a', gold: '#d9a83a' },
   oracle: { scale: '#26c8b0', belly: '#eafff4', fin: '#6a4fe0', eye: '#e8d0ff', gold: '#ffd24a' },
   serpent: { scale: '#1f6a9a', belly: '#bfe8f4', fin: '#0f3a6a', eye: '#7fffd0', gold: '#c9a24a' },
-  // The Breaking's serpents (afterplay §6), placeholder looks: a sea-demon in drowned black-teal, a hydra spawn in bile green.
+  // The Breaking's serpents (afterplay §6): a sea-demon in drowned black-teal (the hydra's spawn has a rig of its own, `snakeRig.ts`).
   seaDemon: { scale: '#1a3a44', belly: '#6a9aa0', fin: '#a02a3a', eye: '#ff5a4a', gold: '#5a6a6a' },
-  hydraSpawn: { scale: '#3a7a2a', belly: '#c8e0a0', fin: '#7a2a1a', eye: '#ffd24a', gold: '#8a8a3a' },
   // The Leviathan (afterplay §5.5), placeholder: a great sea-serpent in deep-water blue with coral fins.
   leviathan: { scale: '#1e4a7a', belly: '#9ac8e0', fin: '#e05a4a', eye: '#ffe07a', gold: '#3a6a8a' }
 }
@@ -1065,8 +1066,8 @@ export const buildNaga = (variant: NagaVariant): Rig => {
     b.part('handL', sph(0.13, 10, 8), '#7fe8ff', { p: [0, 0.06, 0.16], glow: true })
     b.part('head', torus(0.22, 0.025, 5, 16), P.gold, { p: [0, 0.5, -0.04], r: [Math.PI / 2 + 0.3, 0, 0] })
     for (let k = 0; k < 5; k++) b.part('head', spike(0.025, 0.12, 4), P.gold, { p: [Math.cos(k * 0.6 + 1.6) * 0.22, 0.5 + Math.sin(k * 0.6 + 1.6) * 0.06, -0.04], r: [0, 0, k * 0.6 - 1.2], outline: false })
-  } else {
-    // A trident.
+  } else if (variant !== 'leviathan') {
+    // A trident (the Leviathan strikes with its claws).
     b.part('weapon', rcyl(0.024, 1, 0.012, 8, 2), P.gold, { p: [0, 0, 0.3], r: [Math.PI / 2, 0, 0] })
     b.part('weapon', rbox(0.2, 0.04, 0.04, 0.5, 6, 4), P.gold, { p: [0, 0, 0.78] })
     for (let k = -1; k <= 1; k++) b.part('weapon', rcone(0.03, 0.006, 0.22, 0.006, 6), '#e8f4ff', { p: [k * 0.08, 0, 0.9], r: [Math.PI / 2, 0, 0] })
@@ -1116,19 +1117,74 @@ const wing = (b: RigBuilder, bone: string, s: -1 | 1, span: number, chord: numbe
 
 // ─── Wyvern and dragon ───────────────────────────────────────────────────────
 
-type WyvernVariant = 'wyvern' | 'matriarch' | 'spiritHawk' | 'harpy' | 'hatchling'
+type WyvernVariant = 'wyvern' | 'matriarch' | 'spiritHawk' | 'hatchling'
 
 /** Hide, belly, wing skin and eye. The Beastcaller's hawk (#86) is the small wyvern in a hawk's browns. */
 const WYVERN_TONES: Record<WyvernVariant, [string, string, string, string]> = {
   wyvern: ['#d8683a', '#ffd9a8', '#b8482a', '#ffe07a'],
   matriarch: ['#8a3a6a', '#f4c8e0', '#5a1a4a', '#ff8ad8'],
   spiritHawk: ['#b8864a', '#f4e4c0', '#7a5a34', '#ffe07a'],
-  // The Breaking's fliers (afterplay §6), placeholder looks: a harpy in dusk-violet feathers, a drake hatchling in young amber.
-  harpy: ['#7a4a8a', '#e8d0e0', '#4a2a5a', '#ffe07a'],
+  // The Breaking's drake hatchling (afterplay §6), in young amber.
   hatchling: ['#c9782a', '#ffe0a8', '#8a3a1a', '#ff4a2a']
 }
 
-/** Every flier here is one mesh on one rig (owner, 2026-12-24): the pack hawk is the Wyvern Matriarch in browns, and small. */
+/** One feathered wing in down and three rows of quills, lying flat behind the arm; the root sits at the bone. */
+const featherWing = (b: RigBuilder, bone: string, s: -1 | 1, down: string, quill: string, tip: string, claw: string): void => {
+  const E: V3 = [s * 0.25, 0.025, 0.09], H: V3 = [s * 0.51, 0.07, 0.03]
+  const arm = (a: V3, c: V3, r: number): void => { b.painted(bone, shade(between(rod(r, Math.hypot(c[0] - a[0], c[1] - a[1], c[2] - a[2]), 7), a, c), down, 0.8, 1.1), {}) }
+  arm([0, 0, 0], E, 0.055); arm(E, H, 0.042)
+  // (Each quill lies a little over the last: none share a plane.)
+  const feather = (at: V3, to: number, len: number, w: number, c: string, y: number): void => {
+    b.part(bone, plate([[-w, 0], [-w, -0.62 * len], [0, -len], [w, -0.62 * len], [w, 0]], 0.014), c, { p: [at[0], at[1] + y, at[2]], r: [0.06, -s * to, s * 0.12] })
+  }
+  for (let i = 0; i < 6; i++) { const k = i / 5; feather(H, 1.45 - 1.35 * k, 0.55 - 0.12 * k, 0.048, i % 2 ? tone(tip, 1.12) : tip, 0.004 * (i % 3)) }
+  for (let i = 0; i < 6; i++) { const k = i / 6; feather([H[0] + (0.02 * s - H[0]) * k, 0.05 - 0.04 * k, 0.05], 0.12 - 0.2 * k, 0.4, 0.05, i % 2 ? quill : tone(quill, 0.9), -0.02 + 0.005 * (i % 3)) }
+  for (let i = 0; i < 7; i++) { const k = i / 7; feather([H[0] * (1 - k), 0.085 - 0.05 * k, 0.07], 0.2, 0.2, 0.04, i % 2 ? down : tone(down, 1.12), 0.008 + 0.012 * (i % 2)) }
+  b.part(bone, spike(0.02, 0.11, 5), claw, { p: [H[0] + s * 0.05, H[1] + 0.02, H[2] + 0.03], r: [1.1, 0, -s * 0.9] })
+}
+
+/** The harpy (#324): a fierce bird-woman leaning into the wind, on the wyvern's bone names in places of her own, so she flies and stoops as it does. */
+export const buildHarpy = (): Rig => {
+  const down = '#74488a', quill = '#5c386e', tip = '#3a2348', lilac = '#c9add0', skin = '#e2b48c', shank = '#e2ab48', claw = '#3a3034', strap = '#7a4a2c'
+  const b = new RigBuilder()
+  b.bone('root', null, [0, 0, 0])
+  b.bone('body', 'root', [0, 0.9, 0])
+  b.bone('neck', 'body', [0, 0.23, 0.15])
+  b.bone('head', 'neck', [0, 0.11, 0.055])
+  b.bone('tail', 'body', [0, -0.1, -0.26])
+  const feathers = (g: BufferGeometry): BufferGeometry => coat(g, lilac, down, quill)
+  b.painted('body', feathers(ell(0.155, 0.146, 0.17, 12, 8)), { p: [0, -0.1, -0.15], r: [0.5, 0, 0] })
+  b.painted('body', feathers(cap(0.12, 0.16, 10, 3)), { p: [0, -0.02, -0.08], r: [0.65, 0, 0] })
+  b.painted('body', feathers(ell(0.17, 0.15, 0.15, 12, 9)), { p: [0, 0.11, 0.04], r: [0.45, 0, 0] })
+  b.part('body', torus(0.135, 0.022, 5, 14), strap, { p: [0, 0.045, -0.01], r: [2.2, 0, 0], s: [1.1, 1.0, 1] })
+  b.painted('neck', shade(limb(0.065, 0.055, 0.12, 8, 2), skin, 0.8, 1), { p: [0, 0.07, 0.03], r: [0.35, 0, 0] })
+  b.mirror((s, t) => {
+    b.bone('wing' + t, 'body', [s * 0.16, 0.19, 0.06])
+    b.bone('leg' + t, 'body', [s * 0.108, -0.16, -0.13])
+    featherWing(b, 'wing' + t, s, down, quill, tip, claw)
+    b.painted('leg' + t, feathers(ell(0.095, 0.15, 0.11, 9, 7)), { p: [0, -0.06, 0.03], r: [-0.25, 0, 0] })
+    b.painted('leg' + t, shade(limb(0.04, 0.028, 0.2, 6, 2), shank, 0.8, 1.05), { p: [s * 0.01, -0.27, 0.03], r: [0.45, 0, 0] })
+    for (let k = -1; k <= 1; k++) {
+      b.part('leg' + t, limb(0.024, 0.02, 0.09, 5, 1), shank, { p: [s * 0.01 + k * 0.045, -0.39, 0.06], r: [1.35, k * 0.5, 0] })
+      b.part('leg' + t, spike(0.018, 0.1, 5), claw, { p: [s * 0.01 + k * 0.075, -0.45, 0.115], r: [2.7, 0, k * -0.2], outline: false })
+    }
+    b.part('leg' + t, spike(0.018, 0.1, 5), claw, { p: [s * 0.01, -0.43, -0.09], r: [3.3, 0, 0], outline: false })
+  })
+  for (let k = -2; k <= 2; k++) b.part('tail', plate([[-0.05, 0], [-0.055, -0.4], [0, -0.58], [0.055, -0.4], [0.05, 0]], 0.014), k % 2 ? quill : tone(quill, 0.82), { p: [k * 0.02, 0.006 * Math.abs(k), 0], r: [-0.32, -k * 0.27, 0] })
+  // The head: a stern face under a crest of long feathers.
+  b.painted('head', shade(ell(0.125, 0.15, 0.135, 12, 9), skin, 0.8, 1.05), { p: [0, 0.14, 0.04] })
+  b.part('head', spike(0.024, 0.08, 4), tone(skin, 0.92), { p: [0, 0.11, 0.185], r: [1.9, 0, 0], outline: false })
+  b.part('head', ell(0.034, 0.008, 0.012, 7, 4), '#8a4a48', { p: [0, 0.045, 0.158], outline: false })
+  b.painted('head', shade(sph(0.136, 12, 8), quill, 0.8, 1.1), { p: [0, 0.2, -0.035] })
+  for (let r = 0; r < 4; r++) for (let k = -2; k <= 2; k++) {
+    const back = 0.15 - 0.62 * r - 0.1 * Math.abs(k)
+    b.part('head', spike(0.045, 0.24 - 0.02 * Math.abs(k), 4), (r + k) % 2 ? tip : quill, { p: [k * 0.05, 0.33 - 0.055 * r - 0.02 * Math.abs(k), 0.05 - 0.07 * r], r: [back - 0.35, 0, -k * 0.3] })
+  }
+  glare(b, 'head', 0.052, 0.155, 0.13, 0.03, '#ffb02a', { brow: tip })
+  return b.build({ height: 1.75 })
+}
+
+/** Every other flier here is one mesh on one rig (owner, 2026-12-24): the pack hawk is the Wyvern Matriarch in browns, and small. */
 export const buildWyvern = (variant: WyvernVariant = 'wyvern'): Rig => {
   const [hide, belly, skin, eye] = WYVERN_TONES[variant]
   const horn = '#f4e8d0'
@@ -1168,16 +1224,14 @@ export const buildWyvern = (variant: WyvernVariant = 'wyvern'): Rig => {
   return b.build({ height: 1.9 })
 }
 
-type DragonVariant = 'void' | 'ally' | 'drake' | 'hydra' | 'elder'
+type DragonVariant = 'void' | 'ally' | 'drake' | 'elder'
 
 const DRAGON: Record<DragonVariant, { hide: string; top: string; belly: string; skin: string; skinEdge: string; horn: string; hornBase: string; glow: string; mouth: string }> = {
   // The Void Dragon: near-black violet, lit only where it means harm.
   void: { hide: '#22113e', top: '#3e2474', belly: '#7a66a8', skin: '#1e0c3c', skinEdge: '#5a32a0', horn: '#efe6f8', hornBase: '#3a2a4a', glow: '#c87aff', mouth: '#2a0a24' },
   ally: { hide: '#5a3aa8', top: '#8a6ae0', belly: '#e0d0f8', skin: '#3a2478', skinEdge: '#9a7ae8', horn: '#f8f0ff', hornBase: '#6a5a80', glow: '#e0a8ff', mouth: '#4a1a3a' },
   drake: { hide: '#1e4a52', top: '#2f7a7a', belly: '#9ad0c0', skin: '#123a40', skinEdge: '#3fa0a0', horn: '#e0f0e8', hornBase: '#2a4a48', glow: '#5ff0e0', mouth: '#1a2a2a' },
-  // The Breaking's dragons (afterplay §5.6-5.7), placeholders: the Hydra in bile green with no wings (its
-  // heads are the script's, one drawn), the Elder Dragon in ember red and old bone.
-  hydra: { hide: '#2a5a24', top: '#4a8a3a', belly: '#c8e0a0', skin: '#1a3a18', skinEdge: '#7ac05a', horn: '#e8e0c0', hornBase: '#4a4a2a', glow: '#b8ff5a', mouth: '#2a1a0a' },
+  // The Breaking's Elder Dragon (afterplay §5.7) in ember red and old bone.
   elder: { hide: '#5a1a12', top: '#8a2a1a', belly: '#e8b080', skin: '#3a0e0a', skinEdge: '#ff6a3a', horn: '#f4ead8', hornBase: '#5a4a3a', glow: '#ffb03a', mouth: '#2a0a06' }
 }
 
@@ -1196,7 +1250,7 @@ const curl = (b: RigBuilder, bone: string, pts: V3[], r0: number, r1: number, ba
 
 /**
  * The dragons are ONE mesh on one rig in colours of their own (owner, 2026-12-24): the Void Dragon, the ally, the Elder Dragon and
- * the intro's drake; the foes' `scale` makes them bigger or smaller. Only the Hydra is built without wings.
+ * the intro's drake; the foes' `scale` makes them bigger or smaller. (The Hydra is a figure of its own: `buildHydra`.)
  */
 export const buildDragon = (variant: DragonVariant): Rig => {
   const P = DRAGON[variant]
@@ -1213,8 +1267,8 @@ export const buildDragon = (variant: DragonVariant): Rig => {
   b.bone('tail2', 'tail1', [0, 0, -0.52])
   b.bone('tail3', 'tail2', [0, 0, -0.46])
   const hide = (g: BufferGeometry): BufferGeometry => coat(g, P.belly, P.hide, P.top)
-  // ── Wings: big, membrane dark with a lit leading edge, veins of light (the Hydra has none) ──
-  if (variant !== 'hydra') b.mirror((s, t) => {
+  // ── Wings: big, membrane dark with a lit leading edge, veins of light ──
+  b.mirror((s, t) => {
     // Held up and swept back at rest: a dragon spreads, it does not hang its wings out flat.
     b.bone('wing' + t, 'body', [s * 0.32, 0.36, -0.02], [0, s * 0.28, s * 0.42])
     wing(b, 'wing' + t, s, 1.75, 1.05, P.skin, P.hide, P.horn, { edge: P.skinEdge, vein: P.glow })
@@ -1303,6 +1357,100 @@ export const buildDragon = (variant: DragonVariant): Rig => {
   }
   b.painted('tail3', gradY(plate([[0, 0.1], [0.24, -0.08], [0.06, -0.2], [0, -0.42], [-0.06, -0.2], [-0.24, -0.08]], 0.035), P.skin, P.skinEdge), { p: [0, 0.03, -0.56] })
   return b.build({ height: 2.4 })
+}
+
+// ─── The Hydra ───────────────────────────────────────────────────────────────
+
+const HYDRA = { hide: '#2f6a2a', top: '#57a13f', belly: '#cfd6a4', fin: '#7a2430', finEdge: '#c2485a', horn: '#d8cbb0', hornBase: '#5a4a3a', glow: '#b8ff5a', mouth: '#5a1420', eye: '#ffd23a', flesh: '#a32a30', bone: '#f0e4c8', char: '#241a16' }
+
+/**
+ * The Hydra (owner, 2026-12-29: "a full redesign"): a broad, wingless bulk on four pillars of legs, and round its shoulders seven
+ * sockets for seven long necks (`hydraRig.ts`), each with a head of its own. The fight says which of them are there.
+ */
+export const buildHydra = (): Rig => {
+  const P = HYDRA
+  const b = new RigBuilder()
+  b.bone('root', null, [0, 0, 0])
+  b.bone('body', 'root', [0, HYDRA_BODY_Y, 0])
+  b.bone('tail1', 'body', [0, 0.02, -0.62])
+  b.bone('tail2', 'tail1', [0, 0, -0.52])
+  b.bone('tail3', 'tail2', [0, 0, -0.46])
+  const hide = (g: BufferGeometry): BufferGeometry => coat(g, P.belly, P.hide, P.top)
+  // ── The body: a barrel of a chest, a hump the necks grow from, heavy haunches ──
+  const chest = ell(0.56, 0.52, 0.5, 14, 9)
+  const [lo, hi] = yRange(chest)
+  paintBy(chest, (x, y, z) => {
+    const k = (y - lo) / (hi - lo)
+    if (z > 0.12 && Math.abs(x) < 0.34 && k < 0.72) return Math.abs(Math.sin(y * 17)) > 0.86 ? tone(P.belly, 0.74) : P.belly
+    return k < 0.24 ? P.belly : mixHex(P.hide, P.top, clamp01((k - 0.24) / 0.76))
+  })
+  b.painted('body', chest, { p: [0, 0.02, 0.24] })
+  b.painted('body', hide(ell(0.42, 0.3, 0.36, 11, 7)), { p: [0, 0.18, 0.28] })
+  b.painted('body', hide(ell(0.5, 0.44, 0.52, 12, 8)), { p: [0, -0.02, -0.3] })
+  b.part('body', sph(0.1, 8, 6), P.glow, { p: [0, -0.02, 0.71], glow: true, outline: false })
+  for (let k = 0; k < 5; k++) b.painted('body', gradY(spike(0.07 - k * 0.004, 0.24 - k * 0.02, 5), P.fin, P.finEdge), { p: [0, 0.46 - Math.max(0, k - 1) * 0.035, -0.02 - k * 0.16], r: [-0.6, 0, 0] })
+  // ── Four pillars: broad, bowed outward, clawed ──
+  for (const [n, x, z] of [['legFL', -0.43, 0.34], ['legFR', 0.43, 0.34], ['legBL', -0.43, -0.4], ['legBR', 0.43, -0.4]] as const) {
+    const s = x < 0 ? -1 : 1, front = n[3] === 'F', shin = 'shin' + n.slice(3), foot = 'foot' + n.slice(3)
+    b.bone(n, 'body', [x, -0.2, z])
+    b.bone(shin, n, [s * 0.02, -0.2, front ? 0.02 : -0.05])
+    b.bone(foot, shin, [0, front ? -0.32 : -0.33, front ? 0.03 : 0.06])
+    b.painted(n, hide(ell(front ? 0.2 : 0.24, front ? 0.28 : 0.31, front ? 0.22 : 0.28, 9, 6)), { p: [s * 0.03, -0.03, 0] })
+    b.painted(shin, shade(limb(0.135, 0.11, front ? 0.32 : 0.33, 8, 2), P.hide, 0.7, 1.08), front ? {} : { r: [-0.12, 0, 0] })
+    b.painted(foot, shade(ell(0.17, 0.08, 0.21, 8, 5), P.hide, 0.5, 0.9), { p: [0, 0.01, 0.06] })
+    for (let k = -1; k <= 1; k++) b.painted(foot, gradY(spike(0.038, 0.14, 4), P.hornBase, P.horn), { p: [k * 0.085, -0.01, 0.25], r: [1.65, k * 0.25, 0], outline: false })
+  }
+  // ── The tail, thick at the root ──
+  b.painted('tail1', shade(rcone(0.36, 0.22, 0.64, 0.02, 9), P.hide, 0.8, 1.35), { p: [0, 0, -0.26], r: [-Math.PI / 2, 0, 0] })
+  b.painted('tail2', shade(rcone(0.22, 0.125, 0.58, 0.015, 8), P.hide, 0.8, 1.35), { p: [0, 0, -0.24], r: [-Math.PI / 2, 0, 0] })
+  b.painted('tail3', shade(rcone(0.125, 0.02, 0.6, 0.012, 7), P.hide, 0.8, 1.35), { p: [0, 0, -0.26], r: [-Math.PI / 2, 0, 0] })
+  for (const [bone, y, z, k] of [['tail1', 0.31, -0.14, 0], ['tail1', 0.26, -0.42, 1], ['tail2', 0.19, -0.14, 2], ['tail2', 0.15, -0.36, 3]] as const) b.painted(bone, gradY(spike(0.06 - k * 0.007, 0.2 - k * 0.02, 5), P.fin, P.finEdge), { p: [0, y, z], r: [-0.6, 0, 0] })
+  b.painted('tail3', gradY(plate([[0, 0.1], [0.17, -0.1], [0, -0.42], [-0.17, -0.1]], 0.035), P.fin, P.finEdge), { p: [0, 0.03, -0.56] })
+  // ── Seven necks, each the same ──
+  for (let k = 0; k < NECKS.length; k++) hydraNeck(b, k)
+  return b.build({ height: 2.6 })
+}
+
+const hydraNeck = (b: RigBuilder, k: number): void => {
+  const P = HYDRA, n = (x: HeadBone): string => ofNeck(x, k), slot = NECKS[k]!
+  const e = new Euler().setFromQuaternion(SOCKET_Q[k]!)
+  b.bone(n('socket'), 'body', [...slot.p], [e.x, e.y, e.z])
+  b.bone(n('cut'), n('socket'), [0, 0, 0])
+  b.bone(n('sear'), n('socket'), [0, 0, 0])
+  b.bone(n('neck'), n('socket'), [0, 0, 0])
+  b.bone(n('neck2'), n('neck'), [0, LINK, 0])
+  b.bone(n('neck3'), n('neck2'), [0, LINK, 0])
+  b.bone(n('neck4'), n('neck3'), [0, LINK, 0])
+  b.bone(n('head'), n('neck4'), [0, LINK, 0])
+  b.bone(n('jaw'), n('head'), [0, -0.04, 0.1])
+  // The neck: one skin from the shoulders to the skull, pale plates in front (`shareNecks` gives it its joints).
+  const neck = lathe([[0.31, -0.1], [0.25, 0.04], [0.215, 0.18], [0.195, 0.36], [0.18, 0.54], [0.168, 0.74], [0.16, 0.95], [0.12, 1.2]], 7)
+  b.painted(n('neck'), paintBy(neck, (x, y, z) => z > Math.abs(x) * 0.9 ? tone(P.belly, Math.abs(Math.sin(y * 19)) > 0.8 ? 0.76 : 1) : mixHex(P.hide, P.top, clamp01(0.3 - z * 3.4))))
+  for (let i = 0; i < 4; i++) b.painted(n(HEAD_BONES[1 + i]!), gradY(spike(0.05, 0.19 - i * 0.012, 3), P.fin, P.finEdge), { p: [0, 0.17, -0.225 + i * 0.013], r: [-1.05, 0, 0] })
+  // The skull, a broad blunt snout, horns that curl back, a frill at the cheek.
+  const h = n('head'), hide = (g: BufferGeometry): BufferGeometry => coat(g, P.belly, P.hide, P.top)
+  b.painted(h, hide(ell(0.21, 0.17, 0.245, 8, 5)), { p: [0, 0.08, 0.07] })
+  b.painted(h, hide(rbox(0.28, 0.175, 0.42, 0.5, 8, 5)), { p: [0, 0.04, 0.33] })
+  b.part(h, ell(0.11, 0.025, 0.23, 6, 3), P.mouth, { p: [0, -0.04, 0.31], outline: false })
+  b.mirror((s) => {
+    b.painted(h, shade(rbox(0.12, 0.06, 0.2, 0.5, 5, 4), P.hide, 0.75, 1.2), { p: [s * 0.11, 0.185, 0.18], r: [0.2, s * 0.2, s * 0.3] })
+    b.part(h, lens(0.066, 0.048, 0.028, 5, 4), DARK, { p: [s * 0.12, 0.135, 0.25], r: [0, s * 0.3, -s * 0.42], outline: false })
+    b.part(h, lens(0.052, 0.032, 0.024, 5, 4), P.eye, { p: [s * 0.122, 0.132, 0.258], r: [0, s * 0.3, -s * 0.42], glow: true, outline: false })
+    // (One horn, curled back as it grows.)
+    const horn = lathe([[0.062, -0.04], [0.054, 0.14], [0.038, 0.3], [0.02, 0.44], [0, 0.54]], 5), hp = horn.attributes.position!
+    for (let i = 0; i < hp.count; i++) { const y = Math.max(0, hp.getY(i)); hp.setXYZ(i, hp.getX(i) + s * (0.34 * y - 0.5 * y * y), hp.getY(i) - 0.7 * y * y, hp.getZ(i) - 0.25 * y - 1.25 * y * y) }
+    horn.computeVertexNormals()
+    b.painted(h, gradY(horn, P.hornBase, P.horn), { p: [s * 0.1, 0.2, -0.02] })
+    b.painted(h, gradY(lathe([[0, -0.012], [0.19, 0], [0, 0.012]], 5), P.fin, P.finEdge), { p: [s * 0.2, 0.06, -0.06], r: [Math.PI / 2 - 0.2, s * 0.5, 0] })
+    for (let i = 0; i < 3; i++) b.part(h, lathe([[0.02, -0.035], [0, 0.04]], 3), BONE_WHITE, { p: [s * (0.105 - i * 0.008), -0.05, 0.26 + i * 0.1], r: [Math.PI, 0, 0], outline: false })
+  })
+  b.painted(n('jaw'), shade(ell(0.12, 0.05, 0.25, 7, 4), P.belly, 0.72, 0.98), { p: [0, -0.04, 0.18] })
+  // What is left when it is cut: a stub of it, and on that raw flesh and a bone, or, burnt shut, a black crust with a last glow in it.
+  b.painted(n('socket'), shade(rcone(0.236, 0.196, 0.22, 0.004, 6), P.hide, 0.8, 1.1), { p: [0, 0.01, 0], outline: false })
+  b.painted(n('cut'), gradY(ell(0.215, 0.075, 0.215, 6, 3), tone(P.flesh, 0.6), P.flesh), { p: [0, 0.125, 0] })
+  b.part(n('cut'), sph(0.065, 5, 3), P.bone, { p: [0, 0.185, 0], outline: false })
+  b.painted(n('sear'), gradY(ell(0.225, 0.07, 0.225, 7, 3), P.char, tone(P.char, 1.7)), { p: [0, 0.12, 0] })
+  b.part(n('sear'), lathe([[0.075, 0], [0.11, 0.012], [0.145, 0]], 6), '#ff6a1c', { p: [0, 0.172, 0], glow: true, outline: false })
 }
 
 // ─── Aether-Tech turrets ─────────────────────────────────────────────────────
@@ -1559,17 +1707,18 @@ export const CREATURE_BUILDS: Record<string, () => Rig> = {
   oracle: () => buildNaga('oracle'),
   serpent: () => buildNaga('serpent'),
   seaDemon: () => buildNaga('seaDemon'),
-  hydraSpawn: () => buildNaga('hydraSpawn'),
+  hydraSpawn: () => buildSnake('hydraSpawn'),
+  viper: () => buildSnake('viper'),
   leviathan: () => buildNaga('leviathan'),
   wyvern: () => buildWyvern('wyvern'),
   matriarch: () => buildWyvern('matriarch'),
   spiritHawk: () => buildWyvern('spiritHawk'),
-  harpy: () => buildWyvern('harpy'),
+  harpy: () => buildHarpy(),
   hatchling: () => buildWyvern('hatchling'),
   dragon: () => buildDragon('void'),
   drake: () => buildDragon('drake'),
   ally: () => buildDragon('ally'),
-  hydra: () => buildDragon('hydra'),
+  hydra: () => buildHydra(),
   elderDragon: () => buildDragon('elder'),
   gatling: () => buildTurret('gatling'),
   rocket: () => buildTurret('rocket')

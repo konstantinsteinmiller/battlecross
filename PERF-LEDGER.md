@@ -1189,3 +1189,17 @@ Endless animations without a graphics chip (SwiftShader, 1366x768, median time a
 
 One moving layer over a large painted sheet has all of it put together anew, whatever its own size. So with `html.no-chip` the map's life and the danger
 frame stand still; the small glows stay.
+
+## The seven-necked Hydra (2026-12-29)
+
+- One page, 844x390 at 2x, desktop chip, profile of 4 s each: nobody 233 frames, Void Dragon 225, nobody 218, Hydra 242, nobody 242 (all at 60 fps; idle share with the Hydra 10.7 ms a frame, with the dragon 5.9 ms). The Hydra is no dearer than the dragon.
+- Its animation alone (vitest, no slowdown): 0.06-0.08 ms a frame for 85 bones, the Void Dragon 0.03-0.06 ms for 34.
+- Triangles, all seven necks counted: under 22,600 high poly, under 5,400 low poly, 8,606 drawn. A neck that is not there is drawn at size 0.
+- NOT known: a real weak phone. The runs at 4x CPU slowdown were thrown away: the empty scene alone swung between 60 and 240 ms.
+
+## Story arc 2 sculpted (#324, 2026-12-29)
+
+- Download: `cast.bin` 1,596 kB to 1,765 kB (+168 kB), fetched after the first level's file, which did not change. The other model packs did not change.
+- Triangles, low poly against drawn: Elder Dragon 4,424 / 6,852, cobra 1,312 / 1,712, Frost Giant 1,980 / 1,604, Pit Lord 1,880 / 1,512. Every one within 1.25 times (tested).
+- Still one merged mesh each, so the same number of draws. The Centaur Raider is the exception: it now carries a rider on a horse's body, as the Warchief does.
+- NOT measured: frame time with a full pack of them, or on a real phone.

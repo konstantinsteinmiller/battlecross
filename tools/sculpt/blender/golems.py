@@ -93,25 +93,6 @@ def colossus_figure(char):
     A('spine', where(shell(t, -0.004, 0.022), lambda P: np.maximum(np.abs(P[:, 0]) - 0.030, np.maximum(P[:, 2] + 0.05, 0.530 - P[:, 1])), k=0.004), 220, 56, 'torso', 'metal', 0.0066, smooth=20)
     A('strapA', hoop((0.484, 0.690, 0.0), (0.1, 1, 0), (0.106, 0.110), 0.013, 1.9), 220, 56, 'armR', 'leather', 0.0062, mirror=True, smooth=22)
     return F
-def gargoyle_figure(char):
-    F = Figure(char); A = maker(F)
-    t = golem_body(A, 3)
-    sk = U(even(boulder((0, 1.090, 0.030), (0.150, 0.130, 0.145), 93, 12, None, 0.86)), block((0, 1.030, 0.110), (0.095, 0.038, 0.080), 0.024), k=0.018)
-    for q in (1, -1): sk = U(sk, ball((q * 0.060, 1.142, 0.150), (0.062, 0.024, 0.040), rot=(14, 0, -22 * q)), k=0.012)
-    sk = cut(sk, block((0, 1.040, 0.190), (0.084, 0.0055, 0.040), 0.002), k=0.003)
-    A('head', sk, 800, 170, 'head', 'top', 0.0062, smooth=14)
-    A('fang', U(lock((0.052, 1.030, 0.186), (0.056, 1.055, 0.196), (0.054, 1.086, 0.190), 0.013, 0.012, (0, 0, 1), end=0.08)), 30, 8, 'head', 'gold', 0.0034, mirror=True, smooth=26)
-    A('nose', ball((0, 1.088, 0.176), (0.030, 0.024, 0.024)), 50, 14, 'head', 'top', 0.0046, smooth=24)
-    A('horn', chain([(0.095, 1.150, 0.0, 0.040), (0.165, 1.180, 0.0, 0.034), (0.200, 1.235, 0.010, 0.022), (0.190, 1.290, 0.025, 0.005)], k=0.012), 200, 48, 'head', 'bottom', 0.0060, mirror=True, smooth=18)
-    golem_eyes(A, sk, 0.058, 1.112, 0.030, 0.012, 18, 0.004)
-    A('slab', U(boulder((0.415, 1.010, 0.0), (0.165, 0.052, 0.155), 97, 12, (0, 0, 10)), *[ball((0.415 + dx, 1.060, dz), 0.018) for dx in (-0.07, 0.07) for dz in (-0.08, 0.08)]), 360, 84, w_pad, 'bottom', 0.0072, mirror=True, smooth=16)
-    core_disc(A, t, role='top', gem=True, rays=5)
-    r = np.array([0.110, 0.900, -0.200]); T = [r + np.array(q) for q in ((0.120, 0.215, -0.120), (0.250, 0.130, -0.190), (0.265, -0.030, -0.170), (0.170, -0.150, -0.110), (0.05, -0.170, -0.04))]
-    A('wing', web(r, T, 0.0085, 0.018, 0.30), 460, 100, 'torso', 'bottom', 0.0066, mirror=True, smooth=20)
-    A('belt', where(shell(t, -0.004, 0.020), lambda P: np.abs(P[:, 1] - 0.505) - 0.028, k=0.003), 300, 84, 'torso', 'leather', 0.0068, smooth=20)
-    A('strapA', hoop((0.484, 0.690, 0.0), (0.1, 1, 0), (0.106, 0.110), 0.014, 1.9), 220, 56, 'armR', 'leather', 0.0062, mirror=True, smooth=22)
-    A('claw', U(*[lock((0.200 + d, 0.040, 0.205), (0.200 + d, 0.038, 0.225), (0.200 + d, 0.006, 0.245), 0.018, 0.018, (0, 1, 0), end=0.1) for d in (-0.076, 0, 0.076)]), 66, 18, 'footR', 'metal', 0.0040, mirror=True, smooth=26)
-    return F
 def cinder_figure(char):
     F = Figure(char); A = maker(F)
     t = golem_body(A, 5, 0.78)
@@ -188,4 +169,4 @@ def cyclops_figure(char):
     sku = cut(sku, *[ball(k0 + (q * 0.020, -0.004, 0.038), (0.0145, 0.0155, 0.020)) for q in (1, -1)], ball(k0 + (0, -0.028, 0.038), (0.006, 0.009, 0.014)), k=0.002)
     A('skull', sku, 330, 84, 'hips', 'gold', 0.0042, smooth=20, tone=lambda p, n: 0.35 if p[2] < k0[2] + 0.030 and p[2] > k0[2] + 0.01 and abs(abs(p[0]) - 0.020) < 0.013 and abs(p[1] - k0[1] + 0.004) < 0.014 else 1.0)
     return F
-for _c, _m in (('ironGolem', iron_figure), ('ironColossus', colossus_figure), ('gargoyle', gargoyle_figure), ('cinderGolem', cinder_figure), ('cyclops', cyclops_figure)): creature('enemy:' + _c, 'golems.py', _m, 15000 if _c in ('ironColossus', 'cinderGolem', 'cyclops') else 10000)
+for _c, _m in (('ironGolem', iron_figure), ('ironColossus', colossus_figure), ('cinderGolem', cinder_figure), ('cyclops', cyclops_figure)): creature('enemy:' + _c, 'golems.py', _m, 15000 if _c in ('ironColossus', 'cinderGolem', 'cyclops') else 10000)

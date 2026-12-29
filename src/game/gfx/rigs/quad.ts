@@ -33,8 +33,9 @@ export const WING = 15, UNDER = 16
 /** The first leg's channels; per leg: its paw's height and place (along Z, from where it stands), the paw folded back, and how far the
  *  leg hangs free of the ground, with its three angles and its spread then (from the pose as built). */
 export const LEG = 17
-export const FY = 0, FZ = 1, FOLD = 2, FREE = 3, F1 = 4, F2 = 5, F3 = 6, FS = 7
-export const PER = 8
+/** (`FX`: its place across, outward from where it stands is the leg's own side.) */
+export const FY = 0, FZ = 1, FOLD = 2, FREE = 3, F1 = 4, F2 = 5, F3 = 6, FS = 7, FX = 8
+export const PER = 9
 const CHANNELS = LEG + PER * 4
 
 /** The gaits: when in the stride each leg lands (FL, FR, BL, BR), how long it stays down, the ground it covers meanwhile (hip
@@ -58,6 +59,8 @@ export interface QuadState {
   recoil: Recoil
   /** The side it falls to. */
   side: number
+  /** A dragon's legs, as measured (`dragonBody`). */
+  rig?: QuadRig
 }
 const states = new WeakMap<Rig, QuadState>()
 export const quadState = (r: Rig): QuadState => {
@@ -391,7 +394,7 @@ const lash = (q: QuadRig, b: Beats): void => {
 }
 
 /** Before a charge: the head low, the weight back, a forefoot raking the ground. */
-const paw = (q: QuadRig, b: Beats, t: number): void => {
+export const paw = (q: QuadRig, b: Beats, t: number): void => {
   const H = q.H, k = b.coil * (1 - Math.min(1, b.hit))
   ch[BY]! -= 0.12 * H * k
   ch[BZ]! -= 0.2 * H * k
@@ -417,8 +420,7 @@ const turnTo = (rig: Rig, name: string, rx: number, ry: number, rz: number): voi
 }
 
 export const applyQuad = (rig: Rig, q: QuadRig, c: Float32Array): void => {
-  // (A dragon has a trunk of one piece, and its own neck, wings and tail: `dragonBody`.)
-  const body = rig.bones.body!, rump = rig.bones.rump, own = !rump
+  const body = rig.bones.body!, rump = rig.bones.rump
   _b.set(c[BX]!, q.bodyY + c[BY]!, q.bodyZ + c[BZ]!)
   body.position.copy(rig.rest.body!.p); body.position.x += c[BX]!; body.position.y += c[BY]!; body.position.z += c[BZ]!
   _qb.setFromEuler(_e.set(c[PITCH]!, c[YAW]!, c[ROLL]!))
@@ -437,7 +439,7 @@ export const applyQuad = (rig: Rig, q: QuadRig, c: Float32Array): void => {
     // The paw's place, seen from the hip in the trunk's own frame.
     const qp = l.hind ? _qr : _qb
     _h.copy(rest).applyQuaternion(qp).add(l.hind ? _r : _b)
-    _t.set(rest.x, c[i + FY]!, l.footZ + c[i + FZ]!).sub(_h).applyQuaternion(_qi.copy(qp).invert())
+    _t.set(rest.x + c[i + FX]!, c[i + FY]!, l.footZ + c[i + FZ]!).sub(_h).applyQuaternion(_qi.copy(qp).invert())
     const spread = Math.atan2(_t.x, Math.max(0.02, -_t.y))
     const ty = -Math.hypot(_t.x, _t.y), tz = _t.z
     const up = c[PITCH]! + (l.hind && rump ? c[BEND]! : 0)
@@ -476,7 +478,8 @@ export const applyQuad = (rig: Rig, q: QuadRig, c: Float32Array): void => {
     rig.bones['shin' + name]!.quaternion.setFromAxisAngle(X, r2 - r1)
     rig.bones['foot' + name]!.quaternion.setFromAxisAngle(X, r3 - r2)
   }
-  if (own) return
+  // (A dragon has its own neck, wings and tail: `dragon.ts`.)
+  if (rig.dragon) return
   const head = rig.bones.head
   if (head) { head.position.copy(rig.rest.head!.p); head.position.z += c[HF]! }
   turnTo(rig, 'head', c[HX]!, c[HY]!, c[HZ]!)
@@ -657,62 +660,75 @@ const dragons = new WeakMap<object, QuadRig>()
 const measured = (r: Rig): QuadRig => {
   const known = dragons.get(r.rest)
   if (known) return known
-  const at = r.rest.body!.p, legs = {} as QuadRig['legs']
+  const at = r.rest.body!.p, back = r.rest.rump?.p, legs = {} as QuadRig['legs']
   let H = 0
   for (const name of QUAD_LEGS) {
     const h = r.rest['leg' + name]!.p, k = r.rest['shin' + name]!.p, f = r.rest['foot' + name]!.p
-    const sole = Math.max(0.03, at.y + h.y + k.y + f.y)
+    // (The hind legs hang from the loins.)
+    const hind = name[0] === 'B', oy = at.y + (hind && back ? back.y : 0), oz = at.z + (hind && back ? back.z : 0)
+    const sole = Math.max(0.03, oy + h.y + k.y + f.y)
     legs[name] = {
-      hind: name[0] === 'B', side: name[1] === 'L' ? -1 : 1, hipY: h.y, hipZ: h.z,
+      hind, side: name[1] === 'L' ? -1 : 1, hipY: h.y, hipZ: h.z,
       l1: Math.hypot(k.y, k.z), l2: Math.hypot(f.y, f.z), l3: sole, a1: Math.atan2(-k.z, -k.y), a2: Math.atan2(-f.z, -f.y), a3: 0,
-      footZ: at.z + h.z + k.z + f.z, kneeY: 0, hockY: 0
+      footZ: oz + h.z + k.z + f.z, kneeY: 0, hockY: 0
     }
-    H = Math.max(H, at.y + h.y)
+    H = Math.max(H, oy + h.y)
   }
   const p = r.mesh.geometry.attributes.position!, j = r.mesh.geometry.attributes.skinIndex!, ib = r.mesh.skeleton.bones.indexOf(r.bones.body!)
   let half = 0, low = Infinity
   for (let i = 0; i < p.count; i++) if (j.getX(i) === ib) { half = Math.max(half, Math.abs(p.getX(i))); low = Math.min(low, p.getY(i)) }
-  const q: QuadRig = { legs, H, bodyY: at.y, bodyZ: at.z, rumpY: 0, rumpZ: 0, half, belly: at.y - low, bendFrom: 0, bendTo: 0 }
+  const q: QuadRig = { legs, H, bodyY: at.y, bodyZ: at.z, rumpY: back?.y ?? 0, rumpZ: back?.z ?? 0, half, belly: at.y - low, bendFrom: 0, bendTo: 0 }
   dragons.set(r.rest, q)
   return q
 }
 
-/** What the dragon's own performance (`anim.ts`) asks of its trunk: offsets (rig units) and turns (rad), on top of its gait. */
-export interface DragonBody { x: number; y: number; z: number; pitch: number; roll: number; walk: number; back: number; rear: number; far: number }
+/** What the dragon's own performance (`dragon.ts`) asks of its trunk: offsets (rig units) and turns (rad), on top of its gait; and what
+ *  the attack does with the body and the four feet (`feet` writes it into `ch`). */
+export interface DragonBody { x: number; y: number; z: number; pitch: number; roll: number; walk: number; back: number; feet?: (q: QuadRig) => void }
 
 /**
- * The trunk on its four feet: it walks on them (`walk` how fast, m/s, `back` −1 backwards), leans and drives over them where they stand, steps
- * into a bite (`far`, hip heights) and rears on the hind pair (`rear` 0 … 1). Returns the trunk's pitch.
+ * The trunk on its four feet: it walks, trots or gallops on them (`walk` how fast, m/s, `back` −1 backwards), or stands and does what
+ * `feet` says: the legs are solved from the hips down to wherever that puts the paws. Returns the trunk's pitch.
  */
 export const dragonBody = (v: RigView, u: Unit, d: DragonBody, key: unknown, dt: number): number => {
   const r = v.rig, q = measured(r), s = quadState(r)
+  s.rig = q
   ch.fill(0)
   if (d.walk > 0.3) {
-    s.mix = [1, 0, 0]
+    pickGait(s, d.walk, q.H * v.scale * r.mesh.scale.y, dt)
     s.ph = (s.ph + d.back * d.walk * dt / (strideOf(s) * q.H * v.scale * r.mesh.scale.y) + 1) % 1
     stride(q, s)
     ch[PITCH]! *= 0.7
+    // Into a turn: the haunches after the shoulders.
+    const bend = clamp(v.yawRate * 0.05, -0.22, 0.22)
+    ch[BENDY]! -= bend; ch[ROLL]! -= bend * 0.35
   } else {
     const turning = smooth(0.25, 1.2, Math.abs(v.yawRate))
-    if (turning > 0 && !d.rear) shuffle(q, s.blend.last * 0.45, turning)
+    if (turning > 0) shuffle(q, s.blend.last * 0.45, turning)
   }
   s.blend.last += dt
   ch[BX]! += d.x; ch[BY]! += d.y; ch[BZ]! += d.z; ch[PITCH]! += d.pitch; ch[ROLL]! += d.roll
-  if (d.far > 0) lungeFeet(q, beatsOf(u, 0.16), d.far)
-  if (d.rear > 0) each((i, front, side) => {
-    if (!front) return
-    ch[i + FREE] = d.rear
-    ch[i + F1] = -0.55 - side * 0.12; ch[i + F2] = 0.5 + side * 0.1; ch[i + F3] = 0.7; ch[i + FS] = side * 0.06
-  })
+  d.feet?.(q)
   if (v.crouch > 0) ch[BY]! -= 0.4 * q.H * v.crouch
   const c = s.recoil, hurt = recoil(c, u.flinch, v.hitYaw, v.yaw, dt, 2.6)
   if (hurt > 1e-3) { ch[BZ]! += c.z * q.H; ch[BX]! += c.x * q.H; ch[BY]! -= hurt * 0.5 * q.H; ch[ROLL]! -= c.x * 0.9; ch[PITCH]! += c.z * 0.7 }
   if (v.dazed > 0.01) {
     const t = s.blend.last * 2.6
-    ch[BY]! -= 0.16 * q.H * v.dazed; ch[BX]! += Math.sin(t) * 0.14 * q.H * v.dazed; ch[ROLL]! += Math.sin(t + 0.6) * 0.07 * v.dazed
+    ch[BY]! -= 0.12 * q.H * v.dazed; ch[BX]! += Math.sin(t) * 0.12 * q.H * v.dazed; ch[ROLL]! += Math.sin(t + 0.6) * 0.07 * v.dazed
   }
   show(r, q, s, key, dt)
   return s.blend.out[PITCH]!
+}
+
+/** In the air: nothing under its feet. `fill` writes the trunk and the four hanging legs into `ch`. */
+export const airBody = (v: RigView, u: Unit, fill: (q: QuadRig) => void, dt: number): void => {
+  const r = v.rig, q = measured(r), s = quadState(r)
+  ch.fill(0)
+  fill(q)
+  s.blend.last += dt
+  const c = s.recoil, hurt = recoil(c, u.flinch, v.hitYaw, v.yaw, dt, 2.6)
+  if (hurt > 1e-3) { ch[BZ]! += c.z * q.H; ch[BX]! += c.x * q.H; ch[BY]! -= hurt * 0.5 * q.H; ch[ROLL]! -= c.x * 1.4; ch[PITCH]! += c.z * 0.9 }
+  show(r, q, s, 'air', dt)
 }
 
 /** It is felled: the forelegs give, the chest comes down, the haunches after, and it settles over one side on its belly, the feet

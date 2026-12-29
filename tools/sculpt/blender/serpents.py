@@ -13,7 +13,7 @@ def w_serp(p):
 w_neck = lambda p: mix(bone('torso'), bone('head'), smooth01(ramp(p[1], 0.86, 0.95)))
 def w_sarm(p): return mix(mix(bone('torso'), bone('armR'), ramp(p[0] + max(0.0, 0.73 - p[1]), 0.120, 0.240)), bone('foreR'), smooth01(ramp(p[1], 0.665, 0.595)))
 
-def serp_body(A, char, chest=1.0, waist=1.0, fem=False, belly=True, tail_tip=(0, 0.075, -1.13)):
+def serp_body(A, char, chest=1.0, waist=1.0, fem=False, belly=True, tail_tip=(0, 0.075, -1.13), plates=1.0):
     q = 0.86 if fem else 1.0
     body = turned([(0.02, 0.150, 0.165, 0.10), (0.12, 0.170, 0.185, 0.14), (0.26, 0.165 * waist, 0.172, 0.150), (0.42, 0.138 * waist, 0.132, 0.128), (0.55, 0.142 * waist * q, 0.128, 0.120), (0.68, 0.182 * chest * q, 0.140, 0.138), (0.78, 0.196 * chest * q, 0.128, 0.142), (0.85, 0.120, 0.088, 0.100), (0.885, 0.080, 0.070, 0.080)], 2.2, r=0.02)
     tl = chain([(0, 0.150, -0.030, 0.152), (0, 0.128, -0.220, 0.132), (0, 0.112, -0.440, 0.112), (0, 0.090, -0.700, 0.086), (0, 0.070, -0.920, 0.056), (*tail_tip, 0.020)], k=0.03)
@@ -27,8 +27,8 @@ def serp_body(A, char, chest=1.0, waist=1.0, fem=False, belly=True, tail_tip=(0,
         return 'bottom' if n[2] < -0.45 and p[1] > 0.30 and abs(p[0]) < 0.10 or p[2] < -0.15 and n[1] > 0.80 else 'top'
     A('trunk', f, 3000, 900, w_serp, role, 0.0076, smooth=15, plane=0.062, tone=lambda p, n: 0.84 + 0.18 * ramp(p[1], 0.04, 0.30))
     # The belly's plates: a layer of their own, so their edge is a clean line.
-    g = lambda P: np.maximum(np.abs(P[:, 0]) - (0.112 - 0.17 * np.maximum(P[:, 1] - 0.62, 0)) * q, np.maximum(0.015 - P[:, 2], P[:, 1] - 0.868))
-    pl = scutes(grown(f, 0.0045), lambda P: P[:, 1] + 0.16 * np.abs(P[:, 0]), 0.072, 0.0050, lambda P: np.clip((0.80 - P[:, 1]) / 0.03, 0, 1))
+    g = lambda P: np.maximum(np.abs(P[:, 0]) - (0.112 - 0.17 * np.maximum(P[:, 1] - 0.62, 0)) * q * plates, np.maximum(0.015 - P[:, 2], P[:, 1] - 0.868))
+    pl = scutes(grown(f, 0.0045 if plates == 1.0 else 0.0085), lambda P: P[:, 1] + 0.16 * np.abs(P[:, 0]), 0.072, 0.0050, lambda P: np.clip((0.80 - P[:, 1]) / 0.03, 0, 1))
     A('belly', where(shell(pl, -0.012, 0.0), g, k=0.003), 900, 'inlay', w_serp, 'trim', 0.0060, smooth=15, inlay=('trunk', g), tone=lambda p, n: (0.84 + 0.18 * ramp(p[1], 0.04, 0.30)) * (0.90 + 0.12 * (1 - saw((p[1] + 0.16 * abs(p[0])) / 0.072)) if p[1] < 0.80 else 1.0))
     return f
 def serp_arms(A, char, k=1.0, claws=True, left='open', bulk=1.0):
@@ -160,16 +160,6 @@ def demon_figure(char):
     lf = lambda a, b, w: lock(a, (np.array(a) + np.array(b)) / 2 + (0, 0.018, 0), b, w, 0.006, (0, 0.6, 1), end=0.1)
     A('weed', U(lf((-0.180, 0.830, 0.03), (-0.300, 0.925, 0.05), 0.026), lf((-0.170, 0.835, 0.0), (-0.255, 0.965, -0.01), 0.024), lf((-0.190, 0.820, 0.05), (-0.285, 0.800, 0.115), 0.022)), 130, 34, 'torso', 'wing', 0.0048, smooth=20)
     return F
-def hydraling_figure(char):
-    F = Figure(char); A = big_head(maker(F))
-    t = serp_body(A, char, 1.0); serp_arms(A, char); h = serp_head(A, 1.15, 1.06, wide=1.04)
-    ear_fin(A, 0.86, n=3, up=1.15)
-    crest(A, [((0, 1.215, 0.10), (0, 1.350, 0.075)), ((0, 1.215, 0.0), (0, 1.400, -0.060)), ((0, 1.150, -0.085), (0, 1.300, -0.195)), ((0, 1.040, -0.090), (0, 1.140, -0.235)), ((0, 0.930, -0.095), (0, 0.985, -0.215))], low_=84, tris=420)
-    A('ridge', row_of(t, [(0, 1.0, z) for z in (-0.20, -0.32, -0.44, -0.56, -0.68, -0.80, -0.92)], (0, -1, 0), (0.055, 0.062, 0.062, 0.058, 0.052, 0.046, 0.036), 0.026, (0, 0, -0.7), 0.012), 240, 66, w_serp, 'cape', 0.0054, smooth=20)
-    sash(A, t); waist_belt(A, t, 0.560, 0.018, lift=0.0175)
-    A('sashB', where(shell(t, -0.0075, 0.0072), lambda P: np.maximum(np.abs((-P[:, 0] * 0.60 - (P[:, 1] - 0.655) * 0.80)) - 0.020, np.maximum(0.50 - P[:, 1], P[:, 1] - 0.842)), k=0.003), 420, 104, w_serp, 'leather', 0.0052, smooth=20)
-    A('collar', hoop((0, 0.845, -0.004), (0, 1, 0.20), (0.122, 0.116), 0.0155, 1.5), 300, 80, 'torso', 'leather', 0.0056, smooth=22)
-    return F
 def scale_rows(form, y0, y1, step, n, d_of, w=0.034, long_=0.062):
     """Overlapping pointed scales down a back."""
     R = []
@@ -178,21 +168,6 @@ def scale_rows(form, y0, y1, step, n, d_of, w=0.034, long_=0.062):
             a = math.radians(-62 + 124 * (i + 0.5 * (j % 2)) / (n - 0.5)); d = np.array([math.sin(a), 0.12, -math.cos(a)])
             R.append((np.array([0, y, 0.0]) + d * 0.05, d, (math.sin(a) * 0.1, -1, 0.05), long_))
     return tufts(form, R, w, 0.012, 0.004, 0.008)
-def leviathan_figure(char):
-    F = Figure(char); A = big_head(maker(F))
-    t = serp_body(A, char, 1.10, 1.05); serp_arms(A, char, 1.02, bulk=1.10); h = serp_head(A, 1.2, 1.12, 'eyeGlow', 'glow', wide=1.06)
-    A('scales', scale_rows(t, 0.44, 0.84, 0.068, 5, None), 900, 190, w_serp, 'bottom', 0.0056, smooth=18)
-    ear_fin(A, 1.10)
-    an = [chain([(q * 0.070, 1.200, 0.010, 0.026), (q * 0.105, 1.290, -0.020, 0.022), (q * 0.118, 1.370, -0.055, 0.015), (q * 0.105, 1.445, -0.060, 0.004)], k=0.008) for q in (1, -1)]
-    an += [chain([(q * 0.104, 1.285, -0.018, 0.017), (q * 0.158, 1.335, -0.020, 0.013), (q * 0.180, 1.395, -0.030, 0.004)], k=0.006) for q in (1, -1)]
-    A('antler', U(*an, k=0.006), 420, 100, 'head', 'cape', 0.0054, smooth=20)
-    A('horn', spike((0, 1.205, 0.110), (0, 1.320, 0.080), 0.022), 40, 10, 'head', 'bottom', 0.0044, smooth=20)
-    crest(A, [((0, 1.200, -0.02), (0, 1.350, -0.120)), ((0, 1.110, -0.090), (0, 1.230, -0.230)), ((0, 0.985, -0.088), (0, 1.070, -0.265))])
-    crest(A, [((0, 0.900, -0.105), (0, 0.960, -0.275)), ((0, 0.780, -0.125), (0, 0.800, -0.285)), ((0, 0.640, -0.115), (0, 0.630, -0.255)), ((0, 0.520, -0.110), (0, 0.490, -0.200))], name='backFin', w='torso', low_=56)
-    A('armFin', web([(0.272, 0.640, -0.030), (0.268, 0.600, -0.030), (0.262, 0.560, -0.026)], [(0.345, 0.700, -0.095), (0.352, 0.625, -0.105), (0.318, 0.562, -0.080)], 0.0046, 0.0085, 0.3), 170, 38, 'foreR', 'cape', 0.0046, mirror=True, smooth=22)
-    A('beard', U(*[lock((x, 1.010, 0.235 - abs(x) * 0.6), (x * 1.1, 0.965, 0.250 - abs(x) * 0.6), (x * 0.9, 0.915, 0.235 - abs(x) * 0.6), 0.016, 0.010, (0, 0, 1), end=0.06) for x in (-0.038, 0.0, 0.038)]), 110, 28, 'head', 'trim', 0.0044, smooth=20)
-    tail_fin(A, k=1.15); sash(A, t); cuff(A, 'leather', y=0.700, r=0.070, tall=0.012, low_=44, name='armlet', w='armR')
-    return F
 def tide_figure(char):
     F = Figure(char); A = big_head(maker(F))
     t = serp_body(A, char, 1.02); serp_arms(A, char); h = serp_head(A, 1.1, 0.98, 'eyeGlow', 'glow')
@@ -203,6 +178,6 @@ def tide_figure(char):
     A('shell', bent(cut(ball((0.222, 0.792, 0.0), (0.092, 0.066, 0.090)), ball((0.215, 0.735, 0), (0.090, 0.060, 0.086)), k=0.004), fan, 0.006), 420, 92, 'armR', 'ribbon', 0.0052, mirror=True, smooth=18)
     collar(A, r=0.015, flat=1.2); cuff(A); tail_fin(A, k=1.05)
     return F
-for _c, _m in (('naga', naga_figure), ('nagaOracle', oracle_figure), ('seaDemon', demon_figure), ('hydraSpawn', hydraling_figure), ('leviathan', leviathan_figure), ('tideSerpent', tide_figure), ('chimeraTail', hydraling_figure)):
+for _c, _m in (('naga', naga_figure), ('nagaOracle', oracle_figure), ('seaDemon', demon_figure), ('tideSerpent', tide_figure)):
     creature('enemy:' + _c, 'serpents.py', _m, 15000 if _c in ('leviathan', 'tideSerpent') else 10000)
     if _c != 'nagaOracle': HELD_FINE['enemy:' + _c] = 'trident'

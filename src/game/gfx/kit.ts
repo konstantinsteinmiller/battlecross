@@ -10,6 +10,7 @@ import type { MeshBasicMaterial } from 'three'
 import type { Cape } from './cloth/capeSim'
 import { jointQuad, type QuadRig } from './rigs/quadRig'
 import { jointSpider, type SpiderRig } from './rigs/spiderRig'
+import { jointDragon, type DragonRig } from './rigs/dragonRig'
 import { jointFlyer, type FlyerRig } from './rigs/flyerRig'
 
 /**
@@ -520,6 +521,8 @@ export interface Rig {
   spider?: SpiderRig
   /** A flier's (`rigs/flyerRig.ts`). */
   flyer?: FlyerRig
+  /** A dragon's (`rigs/dragonRig.ts`). */
+  dragon?: DragonRig
 }
 
 export class RigBuilder {
@@ -614,7 +617,8 @@ export class RigBuilder {
     const skins = og && og !== geometry ? [geometry, og] : [geometry]
     const quad = jointQuad(this.bones, skins)
     const spider = quad ? undefined : jointSpider(this.bones, skins)
-    const flyer = quad || spider ? undefined : jointFlyer(this.bones, skins)
+    const dragon = quad || spider ? undefined : jointDragon(this.bones, skins)
+    const flyer = quad || spider || dragon ? undefined : jointFlyer(this.bones, skins)
     root.updateMatrixWorld(true)
     const skeleton = new Skeleton(this.bones)
     const mesh = new SkinnedMesh(geometry, mats)
@@ -652,7 +656,7 @@ export class RigBuilder {
       rest[b.name] = { p: b.position.clone(), q: b.quaternion.clone() }
     }
     const tris = (geometry.index ? geometry.index.count : geometry.attributes.position!.count) / 3
-    return { root: group, mesh, outline, bones, rest, material, glowMaterial, height: opts.height ?? 1.5, tris, ...(quad ? { quad } : {}), ...(spider ? { spider } : {}), ...(flyer ? { flyer } : {}) }
+    return { root: group, mesh, outline, bones, rest, material, glowMaterial, height: opts.height ?? 1.5, tris, ...(quad ? { quad } : {}), ...(spider ? { spider } : {}), ...(flyer ? { flyer } : {}), ...(dragon ? { dragon } : {}) }
   }
 }
 
@@ -678,7 +682,7 @@ export const cloneRig = (t: Rig): Rig => {
   const material = rigToon()
   if (Array.isArray(m.material)) m.material = [material, t.glowMaterial]
   else if (m.material === t.material) m.material = material
-  return { root, mesh: m, outline, bones, rest: t.rest, material, glowMaterial: t.glowMaterial, height: t.height, tris: t.tris, ...(t.quad ? { quad: t.quad } : {}), ...(t.spider ? { spider: t.spider } : {}), ...(t.flyer ? { flyer: t.flyer } : {}) }
+  return { root, mesh: m, outline, bones, rest: t.rest, material, glowMaterial: t.glowMaterial, height: t.height, tris: t.tris, ...(t.quad ? { quad: t.quad } : {}), ...(t.spider ? { spider: t.spider } : {}), ...(t.flyer ? { flyer: t.flyer } : {}), ...(t.dragon ? { dragon: t.dragon } : {}) }
 }
 
 // ─── Pose helpers ────────────────────────────────────────────────────────────

@@ -159,4 +159,34 @@ describe('the Hydra (afterplay §5.6)', () => {
     expect(u.alive).toBe(false)
     expect(sim.events.some(e => e.t === 'bark' && e.key === 'dlg.bark.hydra.death.1')).toBe(true)
   })
+
+  it('every head and every stump has a neck of its own, through cuts, fire and regrowth', () => {
+    const sim = arena()
+    const u = hydra(sim)
+    const s = hydraOf(u)!
+    const sound = (): void => {
+      expect(s.on.length).toBe(s.heads.length)
+      expect(s.cut.length).toBe(s.stumps.length)
+      expect(new Set(s.on).size).toBe(s.on.length)
+      for (const k of s.on) { expect(k).toBeGreaterThanOrEqual(0); expect(k).toBeLessThan(7) }
+      expect(s.shut.some(k => s.on.includes(k))).toBe(false)
+    }
+    sound()
+    expect(s.on).toEqual([0, 1, 2])
+    for (let i = 0; i < 6; i++) {
+      cut(sim, u); sound()
+      if (i % 2) { hit(sim, u, 1, 'fire'); sound() }
+      step(sim, HYDRA_TUNING.REGROW + 0.2); sound()
+    }
+    expect(s.heads.length).toBeLessThanOrEqual(HYDRA_TUNING.MAX_HEADS)
+  })
+
+  it('a different head acts each time, and always one that is there', () => {
+    const sim = arena()
+    const u = hydra(sim)
+    const s = hydraOf(u)!, seen = new Set<number>()
+    u.boss!.next = 0
+    for (let i = 0; i < 40; i++) { step(sim, 0.5); if (s.heads.length) { seen.add(s.acting); expect(s.on).toContain(s.acting) } }
+    expect(seen.size).toBeGreaterThanOrEqual(3)
+  })
 })

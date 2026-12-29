@@ -7,8 +7,9 @@ import { cloneRig, type Rig } from '../kit'
 import { CHEST_LOOK, setChestSculptor, type ChestSculptor } from '../chest'
 import { coatKey, PET_BUILD, PET_MODEL, PET_SCALE, type PetKind } from './pets'
 import { petMove, type PetMove } from './petPose'
-import { buildBeast, buildBoar, buildPetDog, buildCart, buildMule, buildWagon, CART_MULE_Z, WAGON_MULE_Z, buildDragon, buildElemental, buildGolem, buildMimic, buildNaga, buildSpider, buildTreant, buildTurret, buildWyvern } from './creatures'
+import { buildBeast, buildBoar, buildPetDog, buildCart, buildMule, buildWagon, CART_MULE_Z, WAGON_MULE_Z, buildDragon, buildHarpy, buildHydra, buildElemental, buildGolem, buildMimic, buildNaga, buildSpider, buildTreant, buildTurret, buildWyvern } from './creatures'
 import { clipSet, styleOf, type ClipSet, type Style } from './clips'
+import { buildSnake } from './snakeRig'
 import { buildHumanoid, WEAPON_EDGE, WEAPON_REACH, type Held, type Look, type OffHand } from './humanoid'
 import { LOOKS, lookKey } from './looks'
 import { N, type Clip, type Pose } from './pose'
@@ -200,6 +201,8 @@ export interface RigView {
   fxAct: Action | null
   fxDone: boolean
   fxHit: boolean
+  /** The last puff of its breath (`combatFx.ts`); -1: it is not breathing. */
+  fxPuff: number
   trailWas: boolean
   trailOffWas: boolean
   /** Where the unit was at the last frame (NaN: not seen yet). */
@@ -280,15 +283,18 @@ const specFor = (rig: string, look: string, foe = false): Spec => {
       return { key: 'elem:' + v, family: 'humanoid', build: () => buildElemental(v), float: 0.22, held: 'wand', ghost: false }
     }
     case 'naga': {
-      const v = look === 'oracle' || look === 'serpent' || look === 'seaDemon' || look === 'hydraSpawn' || look === 'leviathan' ? look : 'naga'
-      return { key: 'naga:' + v, family: 'naga', build: () => buildNaga(v), float: 0, held: v === 'oracle' ? 'wand' : 'sword', ghost: false }
+      if (look === 'hydraSpawn' || look === 'viper') return { key: 'naga:' + look, family: 'naga', build: () => buildSnake(look), float: 0, held: 'none', ghost: false }
+      const v = look === 'oracle' || look === 'serpent' || look === 'seaDemon' || look === 'leviathan' ? look : 'naga'
+      return { key: 'naga:' + v, family: 'naga', build: () => buildNaga(v), float: 0, held: v === 'oracle' ? 'wand' : v === 'leviathan' ? 'none' : 'sword', ghost: false }
     }
     case 'wyvern': {
-      const v = look === 'matriarch' || look === 'harpy' || look === 'hatchling' ? look : 'wyvern'
+      if (look === 'harpy') return { key: 'wyvern:harpy', family: 'wyvern', build: buildHarpy, float: 0.5, held: 'none', ghost: false }
+      const v = look === 'matriarch' || look === 'hatchling' ? look : 'wyvern'
       return { key: 'wyvern:' + v, family: 'wyvern', build: () => buildWyvern(v), float: 0.5, held: 'none', ghost: false }
     }
     case 'dragon': {
-      const v = look === 'ally' ? 'ally' : look === 'drake' ? 'drake' : look === 'hydra' ? 'hydra' : look === 'elderDragon' ? 'elder' : 'void'
+      const v = look === 'ally' ? 'ally' : look === 'drake' ? 'drake' : look === 'elderDragon' ? 'elder' : 'void'
+      if (look === 'hydra') return { key: 'dragon:hydra', family: 'dragon', build: buildHydra, float: 0, held: 'none', ghost: false }
       return { key: 'dragon:' + v, family: 'dragon', build: () => buildDragon(v), float: 0, held: 'none', ghost: false }
     }
     case 'voidlord':
@@ -577,6 +583,7 @@ export const makeRigView = (u: Unit, heroLook?: Look, by: RigDresser | null = dr
     fxAct: null,
     fxDone: false,
     fxHit: false,
+    fxPuff: -1,
     trailWas: false,
     trailOffWas: false,
     lastX: NaN,

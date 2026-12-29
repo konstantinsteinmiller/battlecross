@@ -734,7 +734,7 @@ const BASE_ENEMIES: readonly EnemyDef[] = [
   }),
   D({
     // Hit and run: it keeps its distance with the bow and rides through the hero.
-    id: 'centaurRaider', rank: 'normal', rig: 'humanoid', look: 'centaurRaider', scale: 1.12, r: 0.55, h: 1.6,
+    id: 'centaurRaider', rank: 'normal', rig: 'beast', look: 'centaur', rider: 'centaurRaider', scale: 1.3, r: 0.55, h: 1.6,
     hp: 1.1, dmg: 1.05, armor: 1.4, speed: 4.4, style: 'ranged', type: 'pierce', range: 9, interval: 1.8, windup: 0.45,
     shotFx: 'arrow', aggro: 11, keep: 6.5, reward: 1.2, color: '#c98a4a',
     abilities: [
@@ -798,7 +798,7 @@ const BASE_ENEMIES: readonly EnemyDef[] = [
   }),
   D({
     // The chimera's serpent tail, cut off at 30 %: a weak snake that fights on.
-    id: 'chimeraTail', rank: 'weak', rig: 'naga', look: 'serpent', scale: 0.9, r: 0.45, h: 1.2,
+    id: 'chimeraTail', rank: 'weak', rig: 'naga', look: 'viper', scale: 0.9, r: 0.45, h: 1.2,
     hp: 0.9, dmg: 0.9, armor: 1, resist: 0.3, speed: 3.6, style: 'melee', type: 'poison', range: 1.9, interval: 1.2, windup: 0.32,
     aggro: 14, reward: 0.4, color: '#6ad84a', abilities: []
   }),

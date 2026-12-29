@@ -73,7 +73,7 @@ export const lowest = (r: Rig, pitch = 0, only?: readonly string[]): number => {
 }
 
 const LIMBS: ReadonlyArray<readonly string[]> = [['armL', 'foreL', 'handL'], ['armR', 'foreR', 'handR'], ['legL', 'shinL', 'footL'], ['legR', 'shinR', 'footR'],
-  ...['FL', 'FR', 'BL', 'BR'].map(k => ['leg' + k, 'shin' + k, 'foot' + k]), ['neck', 'neck2', 'head'], ['head'], ['tail1', 'tail2', 'tail3'], ['wingL'], ['wingR'], ['tail'], ['hairB']]
+  ...['FL', 'FR', 'BL', 'BR'].map(k => ['leg' + k, 'shin' + k, 'foot' + k, 'toe' + k]), ['neck', 'neck2', 'head'], ['head'], ['tail1', 'tail2', 'tail3'], ['wingL', 'wing2L', 'wing3L', 'wing4L'], ['wingR', 'wing2R', 'wing3R', 'wing4R'], ['tail'], ['hairB']]
 /** How deep something may press into the grass (rig units). */
 const GRASS = 0.03
 
@@ -86,7 +86,8 @@ export const limbsUp = (r: Rig, w: number, up = 0): void => {
   _inv.copy(r.root.matrixWorld).invert()
   for (const limb of LIMBS) {
     const top: Object3D | undefined = r.bones[limb[0]!]
-    if (!top?.parent) continue
+    // (The Hydra's necks are laid down by its own pose.)
+    if (!top?.parent || (limb[0] === 'neck' && r.bones.socket)) continue
     for (let pass = 0; pass < 2; pass++) {
       const low = under(r, h, limb, 0)
       const deep = -GRASS - up - low

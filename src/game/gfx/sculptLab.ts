@@ -9,7 +9,7 @@ import { makeBlobShadow } from './markers'
 import { Trails } from './trails'
 import { animate } from './rigs/anim'
 import { disposeRigView, makeRigView, type RigView } from './rigs/index'
-import { driveAnim, isMule, labAnims, labUnit, type LabAnim, type LabChar } from './rigs/labCatalogue'
+import { driveAnim, labDrop, isMule, labAnims, labUnit, type LabAnim, type LabChar } from './rigs/labCatalogue'
 import type { Look } from './rigs/humanoid'
 import type { Unit } from '../sim/types'
 import { assemble, dressRig, type Assembled, type SculptLine } from './sculpt/assemble'
@@ -198,7 +198,7 @@ export const mountSculptLab = (host: HTMLElement): SculptLab => {
       animate(a.v, a.u, a.x, 0, time, dt)
       // The animator stands a body on the ground's height there (`gfx/ground.ts`): whatever level the game last loaded.
       // The lab's turntable is flat.
-      a.v.rig.root.position.y -= groundAt(a.x, 0)
+      a.v.rig.root.position.y -= groundAt(a.x, 0) + labDrop(a.u)
       trails.feed(a.u.id * 2 + (actors.indexOf(a) + 1) * 100, a.v, false, a.v.trail, a.v.color, a.v.trailHeavy)
     }
     trails.update(dt)

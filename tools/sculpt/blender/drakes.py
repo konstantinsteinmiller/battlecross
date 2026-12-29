@@ -1,5 +1,5 @@
 """
-Dragons on theirs (body, two neck bones, head, jaw, three tail bones, wings, four legs), the three-headed hydra on the same without
+Dragons on theirs (body, two neck bones, head, jaw, three tail bones, wings, four legs), the Hydra (one neck modelled; the game sets it on all seven sockets) without
 wings, and the wyvern (nine bones). A `Spine` is a line through a neck, a back and a tail: it gives the form, where along it a point lies,
 which way its belly faces, its plates and its crest. Roles: 'top' hide, 'bottom' darker back, 'trim' belly, 'cape' spikes, 'metal' horns
 and claws, 'wing' skin, 'glow'/'eyeGlow'.
@@ -43,7 +43,7 @@ def w_dleg(top, up, low, ft, ys):
     a, b, c, d, e, f = ys
     return lambda p: mix(bone('body'), bone(up), smooth01(ramp(p[1], a, b))) if p[1] > c else mix(bone(up), bone(low), smooth01(ramp(p[1], c, d))) if p[1] > e else mix(bone(low), bone(ft), smooth01(ramp(p[1], e, f)))
 
-def dragon_head(A, eye='eyeGlow', mat='glow', beard=True, ears=False, long_=1.0, horns='swept', teeth=6, jawbone='jaw', low_k=1.0, fierce=1.0):
+def dragon_head(A, eye='eyeGlow', mat='glow', beard=True, ears=False, long_=1.0, horns='swept', teeth=6, jawbone='jaw', low_k=1.0, fierce=1.0, front=0.0):
     """A dragon's head as it sits on the rig (skull at y 1.42, z .90, the snout to z 1.50)."""
     zt = 1.03 + 0.42 * long_
     sk = U(ball((0, 1.430, 0.905), (0.168, 0.142, 0.190)), ball((0, 1.385, 0.960), (0.158, 0.100, 0.150)), k=0.05)
@@ -56,7 +56,7 @@ def dragon_head(A, eye='eyeGlow', mat='glow', beard=True, ears=False, long_=1.0,
     A('jaw', where(jw, lambda P: P[:, 1] - 1.326, k=0.008), 620, int(112 * low_k), jawbone, lambda p, n: 'trim' if n[1] < -0.35 else 'top', 0.0082, smooth=15, plane=0.055)
     A('gum', block((0, 1.330, (1.00 + zt) / 2 - 0.02), (0.086, 0.016, (zt - 1.00) / 2 - 0.01), 0.008), 80, 20, 'head', 'fixed', 0.0080, col=GUM, smooth=26)
     X = lambda z: 0.108 * (1 - 0.14 * (z - 1.02) / 0.4) - 0.018; Z = np.linspace(1.08, zt - 0.035, teeth)
-    T = [lock((X(z), 1.352, z), (X(z) + 0.004, 1.325, z + 0.002), (X(z) - 0.002, 1.352 - (0.082 if i in (teeth - 1, teeth - 3) else 0.056), z), 0.0165, 0.0150, (0, 0, 1), end=0.06) for i, z in enumerate(Z)] + [lock((0.030, 1.355, zt - 0.006), (0.030, 1.326, zt - 0.002), (0.028, 1.298, zt - 0.008), 0.0140, 0.0130, (0, 0, 1), end=0.06)]
+    T = [lock((X(z), 1.352, z), (X(z) + 0.004, 1.325, z + 0.002), (X(z) - 0.002, 1.352 - (0.082 if i in (teeth - 1, teeth - 3) else 0.056), z), 0.0165, 0.0150, (0, 0, 1), end=0.06) for i, z in enumerate(Z)] + [lock((0.030, 1.355 + front * 0.5, zt - 0.006 - front), (0.030, 1.326, zt - 0.002 - front), (0.028, 1.298, zt - 0.008 - front), 0.0140, 0.0130, (0, 0, 1), end=0.06)]
     A('teeth', U(*T), 36 * len(T) // 2, 7 * len(T), 'head', 'fixed', 0.0052, col=TOOTH, mirror=True, smooth=26)
     A('fang', U(*[lock((X(z) - 0.006, 1.300, z), (X(z) + 0.006, 1.335, z), (X(z) + 0.004, 1.300 + L, z), 0.0160, 0.0145, (0, 0, 1), end=0.06) for z, L in ((zt - 0.075, 0.088), (1.20, 0.066))]), 40, 14, jawbone, 'fixed', 0.0052, col=TOOTH, mirror=True, smooth=26)
     slit_eye(A, sk, 0.134, 1.470, (0.80, 0.18, 0.57), 1.62, 16, eye, mat, pupil=mat == 'flat')
@@ -122,30 +122,53 @@ def void_dragon(char):
     leg = ball((0.330, 0.680, 0.340), (0.150, 0.205, 0.185)); L = [[((2.0, y, z), (-1, 0, 0)) for y, z in l] for l in (((0.780, 0.300), (0.730, 0.330), (0.690, 0.310), (0.640, 0.350)), ((0.730, 0.330), (0.745, 0.390), (0.710, 0.430)), ((0.690, 0.310), (0.670, 0.260)))]
     A('veinLeg', cracks(grown(leg, 0.012), [[((0.80, a[1], a[2]), d) for a, d in l] for l in L], 0.0115, 0.2), 170, 44, w_dleg('body', 'legFR', 'shinFR', 'footFR', (0.86, 0.70, 0.52, 0.34, 0.16, 0.07)), 'glow', 0.0074, mirror=True, smooth=26, mat='glow')
     return F
+HYDRA_NECK0 = (1.18, 0.46)   # the middle socket (y, z): `rigs/hydraRig.ts`
 def hydra_figure(char):
-    """Three necks on one body: the middle one on the rig's neck, the others beside it, following it half way."""
-    F = Figure(char); A = maker(F); sp, f, w = dragon_body(A)
-    A('trunk', f, 2700, 560, w, lambda p, n: 'bottom' if n[1] > 0.70 or (p[2] > 0.55 and n[2] < -0.6) else 'top', 0.0118, smooth=15, plane=0.090, tone=lambda p, n: 0.84 + 0.20 * ramp(p[1], 0.45, 1.0))
-    step = 0.115; g = sp.belly(0.58, 0.04, 2.30, 0.05)
-    A('belly', where(shell(sp.plates(f, step), -0.018, 0.0), g, k=0.004), 1200, 'inlay', w, 'trim', 0.0098, smooth=15, inlay=('trunk', g), tone=tone_plates(sp, step)); dragon_legs(A, spur=False, claw='cape')
+    """A broad wingless bulk, and ONE neck with its head on the middle socket: the game sets it on the other six (`repeatHeads`)."""
+    F = Figure(char); A = maker(F)
+    sp = Spine([(0, 0.86, 0.62, 0.300), (0, 0.86, 0.34, 0.440), (0, 0.84, 0.0, 0.430), (0, 0.80, -0.36, 0.400), (0, 0.80, -0.64, 0.330), (0, 0.80, -1.02, 0.245), (0, 0.80, -1.45, 0.165), (0, 0.795, -1.90, 0.100), (0, 0.79, -2.25, 0.050), (0, 0.79, -2.48, 0.018)])
+    f = U(sp.form(0.06), ball((0, 0.830, 0.270), (0.520, 0.470, 0.440)), ball((0, 1.090, 0.270), (0.420, 0.240, 0.330)), k=0.09)
+    for q in (1, -1): f = U(f, ball((q * 0.340, 0.930, 0.260), (0.240, 0.270, 0.280)), ball((q * 0.240, 0.850, -0.380), (0.270, 0.300, 0.330)), k=0.07)
+    w = lambda p: bone('body') if p[2] > -0.52 else mix(bone('body'), bone('tail1'), smooth01(ramp(-p[2], 0.54, 0.74))) if p[2] > -0.95 else mix(bone('tail1'), bone('tail2'), smooth01(ramp(-p[2], 1.04, 1.24))) if p[2] > -1.40 else mix(bone('tail2'), bone('tail3'), smooth01(ramp(-p[2], 1.50, 1.70)))
+    A('trunk', f, 1700, 500, w, lambda p, n: 'bottom' if n[1] > 0.66 or (p[2] > 0.60 and n[2] < -0.7) else 'top', 0.0126, smooth=15, plane=0.105, tone=lambda p, n: 0.82 + 0.22 * ramp(p[1], 0.45, 1.15))
+    step = 0.125; g0 = sp.belly(0.62, 0.10, 2.30, 0.05)
+    # The pale chest between the shoulders: plates across it, one above the other, arched like the neck's.
+    chest = lambda P: np.maximum(np.maximum(np.abs(P[:, 0]) - 0.36 - 0.10 * np.clip(1.0 - P[:, 1], 0, 1), 0.40 - P[:, 2]), P[:, 1] - 1.12)
+    g = lambda P: np.minimum(g0(P), chest(P))
+    bands = lambda P: np.where((P[:, 2] > 0.40) & (chest(P) < 0.05), (P[:, 1] + 0.30 * np.abs(P[:, 0])) / 0.135, (lambda s, a, b, r: -(s - 0.35 * np.abs(a)) / step)(*sp.at(P)))
+    A('belly', where(shell(bent(grown(f, 0.007), lambda P: 0.009 * (saw(-bands(P)) - 0.5) * 2, 0.009), -0.018, 0.0), g, k=0.004), 1100, 'inlay', w, 'trim', 0.0104, smooth=15, inlay=('trunk', g), tone=lambda p, n: 0.88 + 0.17 * (1 - float(saw(-bands(np.array([p], float)))[0])))
+    front = U(ball((0.440, 0.650, 0.320), (0.215, 0.250, 0.245)), cone((0.445, 0.580, 0.330), (0.455, 0.380, 0.355), 0.180, 0.145), cone((0.455, 0.400, 0.355), (0.450, 0.110, 0.385), 0.142, 0.128), ball((0.475, 0.410, 0.340), (0.135, 0.120, 0.130)), k=0.035)
+    back = U(ball((0.440, 0.630, -0.400), (0.245, 0.300, 0.290), rot=(-14, 0, 0)), cone((0.445, 0.500, -0.380), (0.455, 0.360, -0.450), 0.200, 0.150), cone((0.455, 0.370, -0.450), (0.450, 0.200, -0.500), 0.145, 0.120), cone((0.450, 0.200, -0.495), (0.450, 0.070, -0.400), 0.120, 0.118), k=0.035)
+    A('legF', front, 380, 130, w_dleg('body', 'legFR', 'shinFR', 'footFR', (0.88, 0.72, 0.52, 0.32, 0.17, 0.08)), 'top', 0.0104, mirror=True, smooth=15, plane=0.085)
+    A('legB', back, 380, 130, w_dleg('body', 'legBR', 'shinBR', 'footBR', (0.88, 0.72, 0.48, 0.32, 0.17, 0.08)), 'top', 0.0104, mirror=True, smooth=15, plane=0.085)
+    for nm, c, b in (('footF', (0.450, 0.050, 0.400), 'footFR'), ('footB', (0.450, 0.050, -0.375), 'footBR')):
+        t, c_ = dtoes(c, 1.30); A(nm, ground(t), 300, 76, b, 'top', 0.0092, mirror=True, smooth=16); A('claw' + nm[-1], c_, 66, 18, b, 'metal', 0.0066, mirror=True, smooth=26)
     s1 = sp.s[-1]
-    A('crest', sp.crest(f, np.linspace(0.14, s1 - 0.25, 20), lambda i: 0.060 + 0.035 * math.sin(math.pi * min(1, (i + 3) / 16)), lambda i: 0.036 - 0.0006 * i, 0.55), 560, 140, w, 'cape', 0.0086, smooth=20)
-    A('tailTip', plate([(0, 0.05), (0.115, -0.10), (0, -0.32), (-0.115, -0.10)], (0, 0.790, -2.28), (1, 0, 0), (0, 0, 1), 0.030, 0.010), 90, 20, 'tail3', 'cape', 0.0090, smooth=16)
-    dragon_head(A, 'gold', 'flat', beard=False, ears=True, long_=0.62, horns='curl', teeth=4)
-    # The side necks and heads: modelled on the right, mirrored whole.
-    side = [(0.530, 1.290, 0.830, 0.118), (0.500, 1.180, 0.760, 0.130), (0.400, 1.030, 0.640, 0.150), (0.270, 0.900, 0.480, 0.195), (0.160, 0.820, 0.300, 0.230)]
-    s2 = Spine(side, n=50); f2 = s2.form(0.05, 5); ws = lambda p: mix(bone('body'), mix(bone('neck'), bone('neck2'), smooth01(ramp(p[1], 1.05, 1.22))), smooth01(ramp(p[1], 0.88, 1.06)))
-    A('sideNeck', f2, 1000, 180, ws, lambda p, n: 'bottom' if n[2] < -0.65 else 'top', 0.0108, mirror=True, smooth=15, plane=0.080)
-    g2 = s2.belly(0.58, 0.03, 0.62, 0.05); A('sideBelly', where(shell(s2.plates(f2, 0.095), -0.018, 0.0), g2, k=0.004), 520, 'inlay', ws, 'trim', 0.0092, mirror=True, smooth=15, inlay=('sideNeck', g2), tone=tone_plates(s2, 0.095))
-    A('sideCrest', s2.crest(f2, np.linspace(0.05, 0.62, 7), 0.062, 0.030, 0.55), 180, 42, ws, 'cape', 0.0080, mirror=True, smooth=20)
-    k = 0.86; c0 = Vector((0, 1.420, 0.880)); M = Matrix.Translation(Vector((0.548, 1.375, 0.880))) @ Matrix.Rotation(math.radians(20), 4, 'Y') @ Matrix.Rotation(math.radians(6), 4, 'X') @ Matrix.Translation(-c0 * k); I = (M @ Matrix.Scale(k, 4)).inverted()
+    A('crest', sp.crest(f, np.linspace(0.70, s1 - 0.25, 15), lambda i: 0.150 - 0.0060 * i, lambda i: 0.058 - 0.0020 * i, 0.55, sink=0.045), 260, 75, w, 'cape', 0.0090, smooth=20)
+    A('tailTip', plate([(0, 0.05), (0.135, -0.10), (0, -0.36), (-0.135, -0.10)], (0, 0.790, -2.30), (1, 0, 0), (0, 0, 1), 0.034, 0.010), 90, 20, 'tail3', 'cape', 0.0090, smooth=16)
+    c = np.array(touch(f, (0, 0.800, 2.0), (0, 0, -1), 2.0)); A('gem', ball(tuple(c + (0, 0, 0.004)), (0.105, 0.105, 0.052)), 160, 40, 'body', 'glow', 0.0090, smooth=34, mat='glow')
+    # The neck, straight up as built; the game shares its skin out among its four joints by height.
+    y0, z0 = HYDRA_NECK0
+    nk = Spine([(0, y0 + y, z0, r) for y, r in ((-0.16, 0.285), (0.0, 0.256), (0.14, 0.230), (0.30, 0.206), (0.50, 0.188), (0.70, 0.176), (0.90, 0.168), (1.08, 0.164), (1.22, 0.130))], front=(0, 0, 1)); fn = nk.form(0.04, 5)
+    # Folds round it, a hand apart: it bends at them (and the light version keeps its rings there).
+    fold = lambda P: 0.0075 * np.cos((P[:, 1] - y0) * 2 * math.pi / 0.16); fn = bent(fn, fold, 0.008)
+    A('neck', fn, 380, 84, 'neck', lambda p, n: 'top', 0.0118, smooth=15, plane=0.075, tone=lambda p, n: 0.90 + 0.16 * ramp(-n[2], -0.2, 0.9))
+    gn = nk.belly(0.72, 0.02, 1.26, 0.05); A('neckBelly', where(shell(grown(fn, 0.016), -0.027, 0.0), gn, k=0.006), 420, 'inlay', 'neck', 'trim', 0.0104, smooth=24, inlay=('neck', gn), tone=lambda p, n: 0.93 + 0.13 * math.cos((p[1] - y0) * 2 * math.pi / 0.16))
+    A('neckCrest', nk.crest(fn, np.linspace(0.38, 1.18, 5), 0.120, 0.044, -0.55, sink=0.045), 60, 15, 'neck', 'cape', 0.0088, smooth=20)
+    k = 1.16; M = Matrix.Translation(Vector((0, y0 + 1.12, z0))) @ Matrix.Translation(Vector((0, -1.38, -0.80)) * k); I = (M @ Matrix.Scale(k, 4)).inverted()
     bk = lambda p: tuple(I @ Vector(p)); nb = lambda n: tuple((I.to_3x3() @ Vector(tuple(n))).normalized())
-    def B(name, form, tris, low_, w_, role, h, mirror=False, tone=None, **kw):
+    def B(name, form, tris, low_, w_, role, h, **kw):
         r0 = role
         if callable(role): role = lambda p, n: r0(bk(p), nb(n))
-        A('s' + name[0].upper() + name[1:], placed(U(form, mirrored(form)) if mirror else form, M, k), int(tris * (1.5 if mirror else 0.75)), low_ if not isinstance(low_, int) else low_ * (2 if mirror else 1), 'neck2', role, h * 0.92, mirror=True, **kw)
-    dragon_head(B, 'gold', 'flat', beard=False, ears=True, long_=0.62, horns='curl', teeth=4, low_k=0.72)
-    c = np.array(touch(f, (0, 0.735, 2.0), (0, 0, -1), 2.0)); A('gem', ball(tuple(c + (0, 0, -0.022)), (0.092, 0.092, 0.050)), 200, 44, 'body', 'glow', 0.0084, smooth=34, mat='glow')
+        A(name, placed(form, M, k), {'head': 440, 'jaw': 120, 'horn': 80, 'earFin': 56, 'teeth': 64, 'fang': 36}.get(name, max(16, int(tris * 0.3))), {'head': (100, 22), 'jaw': 34, 'horn': 20, 'earFin': 16, 'gum': 8, 'teeth': 15, 'fang': 7, 'glint': 2, 'rim': 8, 'eye': 8, 'pupil': 6}.get(name, low_), w_, role, h * 1.05, **kw)
+    dragon_head(B, 'gold', 'flat', beard=False, ears=True, long_=0.66, horns='curl', teeth=4, low_k=0.42, front=0.034)
+    # What a cut leaves: raw flesh round a bone; or, burnt shut, a black crust with a last glow in its cracks.
+    ring = lambda y, r, t: chain([(r * math.cos(a), y, z0 + r * math.sin(a), t) for a in np.linspace(0, 2 * math.pi, 13)], k=0.008)
+    A('stub', cone((0, y0 - 0.230, z0), (0, y0 - 0.075, z0), 0.222, 0.188), 44, 14, 'socket', 'top', 0.0100, smooth=30)
+    A('cutFlesh', U(ball((0, y0 + 0.125, z0), (0.196, 0.060, 0.196)), ring(y0 + 0.150, 0.170, 0.026), k=0.012), 60, 20, 'cut', 'fixed', 0.0100, col=(0.300, 0.022, 0.030), smooth=24)
+    A('cutBone', ball((0, y0 + 0.180, z0 - 0.02), (0.058, 0.040, 0.058)), 20, 8, 'cut', 'fixed', 0.0080, col=TOOTH, smooth=26)
+    A('searCrust', bent(U(ball((0, y0 + 0.120, z0), (0.206, 0.062, 0.206)), ring(y0 + 0.140, 0.176, 0.030), k=0.012), lambda P: 0.008 * np.sin(P[:, 0] * 60) * np.sin(P[:, 2] * 55), 0.010), 64, 20, 'sear', 'fixed', 0.0100, col=(0.020, 0.013, 0.010), smooth=14)
+    A('searGlow', U(*[chain([(0.02 * math.cos(a), y0 + 0.180, z0 + 0.02 * math.sin(a), 0.012), (0.09 * math.cos(a + 0.25), y0 + 0.176, z0 + 0.09 * math.sin(a + 0.25), 0.011), (0.150 * math.cos(a), y0 + 0.158, z0 + 0.150 * math.sin(a), 0.007)], k=0.004) for a in np.linspace(0.3, 2 * math.pi + 0.3, 6)[:-1]]), 50, 10, 'sear', 'fixed', 0.0064, col=(1.0, 0.130, 0.012), smooth=30, mat='glow')
     return F
 def wyvern_figure(char):
     F = Figure(char); A = maker(F)

@@ -466,6 +466,81 @@ bracers, big bare green feet with three toes and cloth wraps round the ankles`
     ref: 'art-3d/sculpt/looks/pet-hen.png',
     who: `a farmyard hen: a plump round body in warm white feathers laid in broad overlapping wedges, folded wings with a pale golden-beige edge, a short fanned tail, a full breast, a small head with a bright red serrated comb and red wattles, a short yellow beak, round orange-brown eyes with black pupils, two short yellow scaly legs with three toes forward and one back. A plain farm hen`, beast: true,
     pose: 'standing still and upright on both legs, wings folded, beak closed'
+  },
+  // Arc 2, the invasion (#324). `-2`: painted anew, beside the sheet the first sculpt was made from.
+  {
+    id: 'enemy-harpy',
+    ref: 'art-3d/sculpt/looks/arc2-harpy.png',
+    who: `a harpy, a flying enemy, half bird and half woman, fierce and wild, a monster and no beauty (the attached picture is only her colours): a sharp stern face with a pointed nose, fierce amber eyes and a crest of long swept-back dark violet feathers instead of hair; the whole chest and belly covered in thick lilac plumage under a plain brown leather harness with a bronze buckle; two very big feathered bird wings, dusk violet with dark tips, instead of arms; feathered thighs, scaly bird legs with huge hooked talons, a fan of long tail feathers`,
+    beast: true,
+    pose: 'in the air with both wings spread straight out to the sides, legs hanging'
+  },
+  {
+    id: 'enemy-elderDragon',
+    ref: 'art-3d/sculpt/looks/arc2-elderDragon.png',
+    who: `the Elder Dragon, thousands of years old, the last boss of the whole game: a colossal four-legged dragon with a scarred ember-crimson hide and heavy overlapping dark armour plates along neck and back, a broad bone-coloured belly with molten orange light between the plates, a massive old head with a heavy bone brow, a short beard of bone spikes under the jaw and a crown of six thick ivory horns, one of them broken off, burning amber eyes, torn wing edges, two huge folded wings with charred black fingers and glowing ember veins, thick pillar legs with ivory claws, a heavy tail ending in a club of bone spikes`,
+    beast: true,
+    pose: 'standing square and still on four straight legs, mouth almost closed, the wings half folded'
+  },
+  {
+    id: 'enemy-leviathan-2',
+    ref: 'art-3d/sculpt/looks/arc2-leviathan.png',
+    who: `the Leviathan, a gigantic sea dragon, a boss that rises out of the flood: an upright enormously thick serpent body in deep-blue armour scales with a wide pale-blue plated belly, a huge flat crocodile-like dragon head with a very long jaw full of long teeth, glowing cyan eyes, two great branching coral-red antlers, a mane of big red webbed fins round the throat like a collar, a tall red sail fin down the whole back, two big webbed flipper claws instead of arms, barnacles and scars on the shoulders, from the waist down a very thick long tail in coils with a great red fluke`,
+    beast: true,
+    pose: 'upright and still on the coil of its tail, the flippers held a little away from the body, mouth almost closed'
+  },
+  {
+    id: 'enemy-gargoyle-2',
+    ref: 'art-3d/sculpt/looks/arc2-gargoyle.png',
+    who: `a gargoyle, an enemy: a cathedral statue of dark violet-grey stone come alive, with chips, cracks and a little moss, a snarling bat-like head with a flat nose, big pointed ears and two long curved horns, glowing violet eyes, tusks; two GREAT stone bat wings standing up behind the shoulders, taller than the head; a glowing violet gem in a carved ring in the chest, big stone arms with claws, a carved stone loincloth, short thick legs with clawed feet`,
+    beast: true,
+    pose: 'standing upright and still, the arms held a little away from the body, empty hands, the wings half open behind it'
+  },
+  {
+    id: 'enemy-hydraSpawn-2',
+    ref: 'art-3d/sculpt/looks/arc2-hydraSpawn.png',
+    who: `a hydra spawn, an enemy: a young two-headed swamp serpent, one thick upright body of moss-green scales with a pale yellow-green plated belly that splits at the chest into TWO strong necks side by side, each with its own dragon-like snake head: dark-red frill, yellow slit eyes, dripping fangs, the left head venom green at the mouth, the right head ember orange; no arms at all; a dark-red ridge down the back, from the middle down a thick long tail in coils`,
+    beast: true,
+    pose: 'upright and still on the coil of its tail, both heads looking forward, mouths almost closed'
+  },
+  {
+    id: 'enemy-chimeraTail-2',
+    ref: 'art-3d/sculpt/looks/arc2-hydraSpawn.png',
+    who: `a big venomous snake, an enemy, the cut-off tail of a chimera: a thick bright-green snake without arms and without legs, rearing up like a cobra with a spread hood, a pale cream belly with plates, a broad flat viper head with two small horns over the brow, yellow slit eyes, two long fangs; the hind end of the body wears a torn ring of orange lion fur; the attached picture shows only the colours`,
+    beast: true,
+    pose: 'reared up and still on the coil of its body, looking forward, mouth almost closed'
+  },
+  {
+    id: 'enemy-drakeHatchling-2',
+    ref: 'art-3d/sculpt/looks/arc2-drakeHatchling.png',
+    who: `a drake hatchling, a baby dragon, a small enemy: a chubby round amber-orange body with a big pale cream belly, a very big round head with a short blunt snout, huge red-orange eyes under a stubborn brow, two little horn stubs, one small tooth over the lip, small frills at the cheeks, two leathery wings a bit too small for it, two short sturdy legs with little claws, a short thick tail with a leaf-shaped tip, a broken piece of cream egg shell still sitting on its back`,
+    beast: true,
+    pose: 'in the air with both wings spread straight out to the sides, legs hanging'
+  },
+  {
+    id: 'enemy-cyclopsBrute',
+    ref: 'art-3d/sculpt/looks/arc2-cyclopsBrute.png',
+    who: `a young cyclops, a big brutish enemy: ONE single huge amber eye in the middle of the forehead and no other eyes, one thick brow over it, a bald lumpy head with a short horn stub, small ears, a broad flat nose, an underbite with two blunt tusks; ochre-tan skin, a heavy bare belly and chest with a fur strap across, a collar of bones and teeth, a big fur hide round the waist held by a rope with a skull, thick leather wraps on the forearms, big bare feet`
+  },
+  {
+    id: 'enemy-frostGiant',
+    ref: 'art-3d/sculpt/looks/arc2-frostGiant.png',
+    who: `a frost giant, a big enemy: pale ice-blue skin with darker blue war paint, a stern broad face with glowing ice-white eyes, a huge beard of white hair ending in icicles, a dark iron helmet with two bone horns, crystals of blue ice growing out of both shoulders and forearms, a bare chest with a thick grey-white fur over one shoulder, a dark brown leather belt with an iron ring, a fur kilt, legs wrapped in fur, big fur boots`
+  },
+  {
+    id: 'enemy-frostJarl',
+    ref: 'art-3d/sculpt/looks/arc2-frostJarl.png',
+    who: `the Frost Jarl, king of the frozen north, a boss: blue-grey skin, glowing ice-blue eyes, a long braided white beard with iron rings, a tall crown made of jagged clear blue ice shards on a dark iron band; massive dark blue-black steel plate armour with silver knot borders and frost creeping over it, a big round frost rune glowing in the breastplate, shoulder plates with long ice crystals growing out of them, a heavy white bear fur over the shoulders and a dark blue torn cape, dark steel gauntlets and boots with fur at the top`
+  },
+  {
+    id: 'enemy-imp',
+    ref: 'art-3d/sculpt/looks/arc2-imp.png',
+    who: `an imp, a small nasty demon, a weak enemy: a thin hunched body with a round belly, bright scarlet-orange skin with darker stripes on the back, a head too big for it with very long ears standing out sideways, two tiny horns, big yellow eyes, a wide grin full of small teeth, a long pointed nose, thin arms with big clawed hands, short legs with hoofed feet, small ragged bat wings, a long thin tail with an arrow tip, a torn black loincloth with a rusty chain as a belt`
+  },
+  {
+    id: 'enemy-pitLord',
+    ref: 'art-3d/sculpt/looks/arc2-pitLord.png',
+    who: `the Pit Lord, a demon warlord: a huge heavy body with a bull neck, dark maroon skin cracked like cooled lava with glowing orange cracks on chest and arms, a broad bull-like demon face with a heavy jaw and big tusks, burning orange eyes, two great curved bull horns with gold rings, a short beard of fire, one massive spiked black iron shoulder plate, a wide black iron belt with a gold demon face, a torn dark loincloth, black iron greaves over hoofed feet, spiked iron bracers`
   }
 ]
 

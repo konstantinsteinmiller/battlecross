@@ -44,6 +44,8 @@ const SLAM_R = 3
 const SLAM_WARN = 0.9
 const SPIT_R = 2.2
 const SPIT_WARN = 1
+/** How far before its middle a head spits from (the picture alone). */
+const MOUTH = 2.2
 
 /** What the script keeps between steps. */
 interface HyState {
@@ -55,6 +57,15 @@ interface HyState {
   window: number
   rising: number
   rounds: number
+  /** For the picture alone: the neck (0..6) each head sits on, and each stump; the necks fire has shut; the one that acts, and the one
+   *  struck last and how long ago; the turn the acting heads take. */
+  on: number[]
+  cut: number[]
+  shut: number[]
+  acting: number
+  struck: number
+  struckT: number
+  turn: number
   /** The burning patches the braziers left: where, and seconds left. */
   px: number[]; pz: number[]; pt: number[]
 }
@@ -62,7 +73,7 @@ const states = new WeakMap<BossState, HyState>()
 const state = (b: BossState): HyState => {
   let s = states.get(b)
   if (!s) {
-    s = { heads: [], stumps: [], window: 0, rising: 0, rounds: 0, px: [], pz: [], pt: [] }
+    s = { heads: [], stumps: [], window: 0, rising: 0, rounds: 0, on: [], cut: [], shut: [], acting: 0, struck: -1, struckT: 9, turn: 0, px: [], pz: [], pt: [] }
     states.set(b, s)
   }
   return s
@@ -70,14 +81,24 @@ const state = (b: BossState): HyState => {
 
 const hitsBuf: Unit[] = []
 
-const grow = (u: Unit, s: HyState, n: number): void => {
-  for (let i = 0; i < n && s.heads.length < MAX_HEADS; i++) s.heads.push(u.s.maxHp * HEAD_HP)
+/** The necks a new head comes up on: the one it was cut from first, then the nearest that is free. */
+const NEAR: ReadonlyArray<readonly number[]> = [[0, 5, 6, 1, 2, 3, 4], [1, 3, 5, 0, 6, 2, 4], [2, 4, 6, 0, 5, 1, 3], [3, 1, 5, 0, 6, 2, 4], [4, 2, 6, 0, 5, 1, 3], [5, 0, 1, 3, 6, 2, 4], [6, 0, 2, 4, 5, 1, 3]]
+
+const grow = (u: Unit, s: HyState, n: number, from = -1): void => {
+  for (let i = 0; i < n && s.heads.length < MAX_HEADS; i++) {
+    s.heads.push(u.s.maxHp * HEAD_HP)
+    const free = (k: number): boolean => !s.on.includes(k) && !s.cut.includes(k)
+    const k = (from < 0 ? [0, 1, 2, 3, 4, 5, 6] : NEAR[from]!).find(free) ?? NEAR[0]!.find(x => !s.on.includes(x))!
+    s.on.push(k)
+    s.shut = s.shut.filter(x => x !== k)
+  }
 }
 
 /** A stump seared shut: it will not grow back. */
 const sear = (sim: Sim, u: Unit, s: HyState): void => {
   if (!s.stumps.length) return
   s.stumps.shift()
+  s.shut.push(s.cut.shift()!)
   sim.emit({ t: 'fx', id: 'burst:ember', x: u.x, z: u.z, r: 1.6, color: FIRE, sfx: 'hydraSear' })
 }
 
@@ -100,9 +121,12 @@ const hurt = (sim: Sim, u: Unit, amount: number, type: string): number => {
   let k = 0
   for (let i = 1; i < s.heads.length; i++) if (s.heads[i]! < s.heads[k]!) k = i
   s.heads[k]! -= amount
+  s.struck = s.on[k]!
+  s.struckT = 0
   if (s.heads[k]! <= 0) {
     s.heads.splice(k, 1)
     s.stumps.push(REGROW)
+    s.cut.push(...s.on.splice(k, 1))
     sim.emit({ t: 'fx', id: 'burst:venom', x: u.x, z: u.z, r: 2, color: COLOR, sfx: 'hydraCut' })
     if (!s.heads.length) {
       // No head left: the body sinks, open.
@@ -136,17 +160,20 @@ const hydra: BossScript = {
     if (!s.heads.length || b.next > 0) return !s.heads.length
     const d = Math.hypot(tgt.x - u.x, tgt.z - u.z)
     // More heads, more often; faster as it rages.
+    const next = (): void => { s.acting = s.on[s.turn++ % s.on.length]! }
     const every = (b.phase >= 3 ? 2.2 : b.phase >= 2 ? 2.7 : 3.2) / Math.sqrt(s.heads.length / START_HEADS)
     if (d < SLAM_R + u.r + 1) {
       b.next = every
       const x = u.x + ((tgt.x - u.x) / Math.max(0.01, d)) * Math.min(d, u.r + 1.2)
       const z = u.z + ((tgt.z - u.z) / Math.max(0.01, d)) * Math.min(d, u.r + 1.2)
+      next()
       move(sim, u, 'slam', SLAM_WARN, 0.4, tgt, x, z, 1)
       warn(sim, u, { shape: 'circle', x, z, r: SLAM_R, w: 0, a: 0, dur: SLAM_WARN, wind: SLAM_WARN })
       return true
     }
     if (d < 13 && hasLineOfSight(sim.grid, u.x, u.z, tgt.x, tgt.z)) {
       b.next = every
+      next()
       move(sim, u, 'lob', SPIT_WARN, 0.3, tgt, tgt.x, tgt.z, 1)
       warn(sim, u, { shape: 'circle', x: tgt.x, z: tgt.z, r: SPIT_R, w: 0, a: 0, dur: SPIT_WARN + 0.5, wind: SPIT_WARN })
       return true
@@ -176,7 +203,7 @@ const hydra: BossScript = {
       // Venom or fire, by turns.
       const fire = (u.boss!.n++ % 2) === 1
       const col = fire ? FIRE : COLOR
-      sim.emit({ t: 'fx', id: fire ? 'lob:ember' : 'lob:venom', x: u.x, z: u.z, x2: act.x, z2: act.z, dur: 0.5, color: col, sfx: fire ? 'hydraFire' : 'hydraVenom' })
+      sim.emit({ t: 'fx', id: fire ? 'lob:ember' : 'lob:venom', x: u.x + Math.sin(u.facing) * MOUTH, z: u.z + Math.cos(u.facing) * MOUTH, x2: act.x, z2: act.z, dur: 0.5, color: col, sfx: fire ? 'hydraFire' : 'hydraVenom' })
       sim.after(0.5, () => {
         if (!u.alive) return
         sim.emit({ t: 'fx', id: 'quake', x: act.x, z: act.z, r: SPIT_R, color: col, sfx: '-' })
@@ -197,6 +224,7 @@ const hydra: BossScript = {
   },
   tick(sim, u, dt) {
     const s = state(u.boss!)
+    s.struckT += dt
     // The burning patches: a Hydra standing in one has every stump seared.
     for (let i = s.pt.length - 1; i >= 0; i--) {
       s.pt[i]! -= dt
@@ -212,7 +240,7 @@ const hydra: BossScript = {
         // Up again, if a phase line cut the window short.
         const b = u.boss!
         if (b.mode === 'dazed') { b.mode = ''; removeStatus(u, 'stun'); removeStatus(u, 'vulnerable') }
-        s.stumps.length = 0
+        s.stumps.length = s.cut.length = s.shut.length = 0
         s.rising = RISING
         grow(u, s, START_HEADS)
         sim.emit({ t: 'fx', id: 'summon', x: u.x, z: u.z, color: COLOR, sfx: 'hydraRegrow' })
@@ -225,7 +253,7 @@ const hydra: BossScript = {
       s.stumps[i]! -= dt
       if (s.stumps[i]! > 0) continue
       s.stumps.splice(i, 1)
-      grow(u, s, 2)
+      grow(u, s, 2, s.cut.splice(i, 1)[0])
       sim.emit({ t: 'fx', id: 'summon', x: u.x, z: u.z, color: COLOR, sfx: 'hydraRegrow' })
     }
     // Its guard: whole while open, nothing reaches the body otherwise (the heads take it, `hurt`).
@@ -263,8 +291,6 @@ BOSS_HURT.hydra = (sim, u, amount, type) => hurt(sim, u, amount, type)
 
 export const HYDRA_SCRIPTS: Record<string, BossScript> = { hydra }
 export const HYDRA_TUNING = { START_HEADS, MAX_HEADS, HEAD_HP, REGROW, WINDOW, PATCH_R, SLAM_R, SLAM_WARN, SPIT_WARN }
+export type HydraNow = Readonly<Omit<HyState, 'px' | 'pz' | 'pt'>>
 /** The heads, stumps and window as they stand (tests, the view). */
-export const hydraOf = (u: Unit): { heads: readonly number[]; stumps: readonly number[]; window: number; rounds: number } | undefined => {
-  const s = u.boss ? states.get(u.boss) : undefined
-  return s ? { heads: s.heads, stumps: s.stumps, window: s.window, rounds: s.rounds } : undefined
-}
+export const hydraOf = (u: Unit): HydraNow | undefined => u.boss ? states.get(u.boss) : undefined

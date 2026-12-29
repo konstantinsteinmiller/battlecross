@@ -6,9 +6,9 @@ high-poly figure side by side in every animation.
 
 Budgets: high poly about 15,000 triangles; low poly about as many as the drawn figure, at most 1.25 times.
 
-Done: 190 of 190 models, 80 sculpted whole and 110 put together from the kit.
+Done: 194 of 194 models, 84 sculpted whole and 110 put together from the kit.
 
-## Sculpted whole (80)
+## Sculpted whole (84)
 
 | Character | Drawn | Low poly | High poly |
 |---|---|---|---|
@@ -44,7 +44,7 @@ Done: 190 of 190 models, 80 sculpted whole and 110 put together from the kit.
 | Bore Mole (`enemy:boreMole`) | 3,168 | 3,098 | 11,668 |
 | Treant (`enemy:treant`) | 4,066 | 2,348 | 9,794 |
 | Spider (`enemy:spider`) | 2,380 | 1,522 | 6,624 |
-| Brood Spider (`enemy:broodSpider`) | 2,500 | 2,078 | 8,734 |
+| Brood Spider (`enemy:broodSpider`) | 2,500 | 3,082 | 14,696 |
 | Elder Treant (`enemy:elderTreant`) | 4,494 | 2,566 | 9,772 |
 | Grove Shaman (`enemy:groveShaman`) | 4,066 | 2,504 | 9,764 |
 | Fire Elemental (`enemy:fireElemental`) | 2,116 | 1,510 | 6,356 |
@@ -54,27 +54,31 @@ Done: 190 of 190 models, 80 sculpted whole and 110 put together from the kit.
 | Naga (`enemy:naga`) | 3,318 | 3,192 | 10,172 |
 | Naga Oracle (`enemy:nagaOracle`) | 3,338 | 3,228 | 9,798 |
 | Void Stalker (`enemy:voidStalker`) | 3,778 | 2,722 | 9,812 |
-| Wyvern, Harpy, Drake Hatchling, Wyvern Matriarch, Pack Hawk (`enemy:wyvern`, `enemy:harpy`, `enemy:drakeHatchling`, `enemy:wyvernMatriarch`, `minion:packHawk`) | 2,574 | 1,734 | 8,754 |
-| Void Dragon, Void Drake, Elder Dragon, Dragon Ally (`enemy:voidDragon`, `enemy:voidDrake`, `enemy:elderDragon`, `minion:dragonAlly`) | 6,852 | 4,132 | 14,690 |
+| Wyvern, Wyvern Matriarch, Pack Hawk (`enemy:wyvern`, `enemy:wyvernMatriarch`, `minion:packHawk`) | 2,574 | 1,734 | 8,754 |
+| Void Dragon, Void Drake, Dragon Ally (`enemy:voidDragon`, `enemy:voidDrake`, `minion:dragonAlly`) | 6,852 | 4,132 | 14,690 |
 | Voidling (`enemy:voidling`) | 2,116 | 1,052 | 4,068 |
 | Void Lord (`enemy:voidLord`) | 2,080 | 2,546 | 15,094 |
 | Hellhound (`enemy:hellhound`) | 3,904 | 3,166 | 9,772 |
 | Frost Hellhound (`enemy:frostHellhound`) | 3,904 | 3,166 | 9,772 |
-| Gargoyle (`enemy:gargoyle`) | 2,584 | 2,846 | 9,818 |
+| Gargoyle (`enemy:gargoyle`) | 2,584 | 3,222 | 9,806 |
+| Harpy (`enemy:harpy`) | 3,838 | 2,696 | 9,722 |
 | Corrupted Treant (`enemy:corruptedTreant`) | 4,066 | 2,504 | 9,764 |
+| Centaur Raider (`enemy:centaurRaider`) | 3,702 | 1,724 | 7,540 |
 | Sphinx Acolyte (`enemy:sphinxAcolyte`) | 3,754 | 2,480 | 9,760 |
 | Sea Demon (`enemy:seaDemon`) | 3,318 | 3,298 | 10,162 |
-| Hydra Spawn (`enemy:hydraSpawn`) | 3,318 | 3,202 | 10,176 |
+| Drake Hatchling (`enemy:drakeHatchling`) | 2,574 | 2,028 | 9,918 |
+| Hydra Spawn (`enemy:hydraSpawn`) | 2,734 | 2,350 | 9,482 |
 | Chimera (`enemy:chimera`) | 4,780 | 2,726 | 9,808 |
-| Chimera Tail (`enemy:chimeraTail`) | 3,318 | 3,202 | 10,176 |
+| Chimera Tail (`enemy:chimeraTail`) | 1,712 | 1,312 | 8,694 |
 | Centaur Warchief (`enemy:centaurWarchief`) | 3,702 | 1,724 | 7,540 |
 | Cyclops (`enemy:cyclops`) | 2,804 | 3,456 | 14,860 |
 | Sphinx (`enemy:sphinx`) | 3,848 | 3,558 | 14,712 |
-| Leviathan (`enemy:leviathan`) | 3,318 | 3,448 | 13,268 |
-| Hydra (`enemy:hydra`) | 6,392 | 4,954 | 14,672 |
+| Leviathan (`enemy:leviathan`) | 2,918 | 3,502 | 14,072 |
+| Hydra (`enemy:hydra`) | 8,606 | 2,188 | 8,576 |
+| Elder Dragon (`enemy:elderDragon`) | 6,852 | 4,424 | 14,672 |
 | Thornfather (`enemy:thornfather`) | 4,306 | 2,726 | 12,874 |
 | Broodling (`enemy:broodling`) | 2,380 | 1,522 | 6,624 |
-| Brood Mother (`enemy:broodMother`) | 2,500 | 2,078 | 8,734 |
+| Brood Mother (`enemy:broodMother`) | 2,500 | 3,082 | 14,696 |
 | Cinder Golem (`enemy:cinderGolem`) | 2,776 | 2,234 | 14,674 |
 | Frost Howler (`enemy:frostHowler`) | 3,964 | 3,014 | 9,768 |
 | Tide Serpent (`enemy:tideSerpent`) | 3,318 | 3,262 | 12,404 |
@@ -95,7 +99,7 @@ Done: 190 of 190 models, 80 sculpted whole and 110 put together from the kit.
 
 ## Put together from the kit (110)
 
-171 parts, loaded once (`art-3d/sculpt/kit/high.glb`, `low.glb`); `src/game/gfx/sculpt/recipes.ts` says who wears what. High poly up to 18,500.
+200 parts, loaded once (`art-3d/sculpt/kit/high.glb`, `low.glb`); `src/game/gfx/sculpt/recipes.ts` says who wears what. High poly up to 18,500.
 
 | Character | Drawn | Low poly | High poly | Parts |
 |---|---|---|---|---|
@@ -107,15 +111,15 @@ Done: 190 of 190 models, 80 sculpted whole and 110 put together from the kit.
 | Captain, Outlaw Captain (`look:captain`, `enemy:outlawCaptain`) | 2,072 | 2,420 | 15,896 | face_bearded, eyes_bearded, helm_crest, beard_short, body_plate, legs, boots_plate, pads_plate, bracers, hand_r, fist_l, held_sword, off_shield |
 | Caravan Turncoat (`look:caravanTurncoat`) | 2,546 | 2,032 | 13,604 | face_broad, eyes_broad, under_short, bandana, beard_short, body_coat, legs, boots_cuffed, gauntlets, hand_r, hand_l, emblem, held_sword |
 | Celeb Goblin (`look:celebGoblin`) | 1,586 | 1,736 | 11,080 | face_goblin, eyes_goblin, bandana, body_goblin, legs_goblin, bracers_goblin, hand_r, hand_l |
-| Centaur Raider (`look:centaurRaider`, `enemy:centaurRaider`) | 2,210 | 2,204 | 11,722 | face_stern, glow_stern, hair_long, body_hunter, legs, boots_cuffed, gauntlets, hand_r, hand_l, quiver, held_bow |
+| Centaur Raider (`look:centaurRaider`) | 2,210 | 2,348 | 12,352 | face_stern, glow_stern, hair_long, beard_short, body_hunter, legs, boots_cuffed, bracers, hand_r, hand_l, quiver, held_bow |
 | Centaur Warchief (`look:centaurWarchief`) | 2,340 | 2,632 | 16,950 | face_broad, glow_broad, helm_horned, beard_full, body_leather, legs, boots_cuffed, pads_leather, cape_fur, gauntlets, hand_r, hand_l, quiver, held_bow |
 | Child (`look:child`) | 1,790 | 1,710 | 10,488 | face_calm, eyes_calm, hair_spiky, body_shirt, legs, boots_cuffed, hand_r, hand_l |
 | Child F (`look:childF`) | 1,866 | 1,692 | 10,792 | face_f, eyes_f, hair_long, body_dress, boots_plain, hand_r, hand_l |
 | Chronicler (`look:chronicler`) | 1,944 | 1,712 | 11,596 | face_broad, eyes_broad, beard_long, body_robe, boots_plain, cape_drape, hand_r, hand_l, held_staff |
 | Cultist (`look:cultist`, `enemy:cultist`) | 1,848 | 1,892 | 11,892 | face_stern, glow_stern, hood_trim, body_mage, boots_plain, hand_r, hand_l, held_staff |
-| Cyclops Brute (`look:cyclopsBrute`, `enemy:cyclopsBrute`) | 1,436 | 1,470 | 9,678 | face_broad, glow_broad, body_rags, legs_rags, hand_r, hand_l, held_club |
-| Demon, High Demon (`look:demon`, `enemy:highDemon`) | 1,688 | 1,972 | 13,190 | face_demon, glow_demon, horns, body_bare, legs_demon, bracers_spiked, hand_r, hand_l, wings, tail_demon, held_axe |
-| Demon Miner (`look:demonMiner`, `enemy:demonMiner`) | 1,732 | 1,832 | 12,242 | face_demon, glow_demon, horns, beard_square, body_leather, legs, boots_cuffed, gauntlets, hand_r, hand_l, held_hammer |
+| Cyclops Brute (`look:cyclopsBrute`, `enemy:cyclopsBrute`) | 1,436 | 1,756 | 11,930 | face_cyclops, glow_cyclops, body_hide, legs_bare, hand_r, hand_l, held_club |
+| Demon, High Demon (`look:demon`, `enemy:highDemon`) | 1,688 | 2,060 | 14,614 | face_demon, glow_demon, horns_ram, body_bare, legs_hoof, bracers_spiked, hand_r, hand_l, wings, tail_demon, held_axe, bone_spikes, sigil, fur_shins |
+| Demon Miner (`look:demonMiner`, `enemy:demonMiner`) | 1,732 | 2,110 | 12,884 | face_demon, glow_demon, horns_stub, lamp, beard_ember, body_smith, legs, boots_cuffed, gauntlets, hand_r, hand_l, held_hammer, ore_basket |
 | Doom Knight (`look:doomKnight`, `enemy:doomKnight`) | 1,978 | 1,790 | 14,102 | greathelm, greathelm_glow, body_dread, legs, boots_plate, pads_dread, cape_drape, bracers_dread, hand_r, hand_l, held_greatsword |
 | Dwarf (`look:dwarf`) | 1,986 | 1,950 | 12,466 | face_bearded, eyes_bearded, helm_miner, beard_full, body_smith, legs, boots_cuffed, hand_r, hand_l, held_hammer |
 | Dwarf Guard (`look:dwarfGuard`) | 2,102 | 2,316 | 14,818 | face_bearded, eyes_bearded, helm_miner, beard_full, body_guard, legs, boots_plate, bracers, hand_r, fist_l, held_axe, off_shield |
@@ -129,8 +133,8 @@ Done: 190 of 190 models, 80 sculpted whole and 110 put together from the kit.
 | Freed Herbalist (`look:freedHerbalist`) | 2,006 | 1,832 | 11,050 | face_f, eyes_f, hair_long, body_dress, boots_plain, hand_r, hand_l, held_flask |
 | Freed Peddler (`look:freedPeddler`) | 1,914 | 2,046 | 13,342 | face_old, eyes_old, under_short, hat_felt, beard_grey, body_tinker, legs, boots_cuffed, hand_r, hand_l |
 | Frost Disciple (`look:frostDisciple`) | 2,146 | 2,184 | 14,606 | face_calm, eyes_calm, hair_neat, beard_short, body_plate, legs, boots_plate, cape_drape, bracers, hand_r, hand_l, held_sword |
-| Frost Giant (`look:frostGiant`, `enemy:frostGiant`) | 1,696 | 1,872 | 12,460 | face_broad, eyes_broad, helm_horned, beard_full, body_rags, legs_rags, hand_r, hand_l, held_club |
-| Frost Jarl (`look:frostJarl`, `enemy:frostJarl`) | 2,428 | 2,352 | 17,256 | face_bearded, eyes_bearded, hair_smooth, crown, beard_full, body_dread, legs, boots_plate, pads_dread, cape_fur, bracers_dread, hand_r, hand_l, held_hammer |
+| Frost Giant (`look:frostGiant`, `enemy:frostGiant`) | 1,604 | 1,980 | 16,490 | face_broad, glow_broad, under_mane, helm_horned, beard_full, body_frost, thighs, boots_fur, hand_r, hand_l, held_club |
+| Frost Jarl (`look:frostJarl`, `enemy:frostJarl`) | 2,336 | 2,628 | 18,480 | face_stern, glow_stern, hair_smooth, crown_ice, crown_ice_glow, beard_braids, body_dread, legs, boots_plate, pads_dread, cape_frost, bracers_dread, hand_r, hand_l, held_hammer, ice_pads, rune_chest, fur_shins |
 | Frost Thane (`look:frostThane`, `enemy:frostThane`) | 2,154 | 2,590 | 16,966 | face_broad, glow_broad, helm_horned, beard_full, body_leather, legs, boots_cuffed, pads_leather, cape_fur, gauntlets, hand_r, fist_l, held_axe, off_shield |
 | Goblin King (`look:goblinKing`, `enemy:goblinKing`) | 2,064 | 2,174 | 12,970 | face_goblin, eyes_goblin, crown, body_king, legs_rags, cape_royal, hand_r, hand_l, held_club |
 | Goblin Slinger (`look:goblinSlinger`, `enemy:goblinSlinger`) | 1,658 | 1,850 | 11,232 | face_goblin, eyes_goblin, bandana, body_goblin, legs_goblin, bracers_goblin, hand_r, hand_l, held_sling |
@@ -155,7 +159,7 @@ Done: 190 of 190 models, 80 sculpted whole and 110 put together from the kit.
 | Oak Weapons (`look:oakWeapons`) | 1,818 | 1,974 | 12,328 | face_fStern, eyes_fStern, under_ponytail, bandana, body_vest, legs, boots_cuffed, hand_r, hand_l, held_sword |
 | Order Guard (`look:orderGuard`, `enemy:orderGuard`) | 2,072 | 2,398 | 15,960 | face_broad, eyes_broad, helm_guard, body_guard, legs, boots_plate, pads_plate, bracers, hand_r, fist_l, held_sword, off_shield |
 | Peddler (`look:peddler`) | 1,814 | 2,050 | 12,132 | face_f, eyes_f, under_long, cap, body_vest, legs, boots_cuffed, hand_r, hand_l, off_tome |
-| Pit Lord (`look:pitLord`, `enemy:pitLord`) | 1,512 | 1,792 | 11,510 | face_demon, glow_demon, horns, body_bare, legs_demon, bracers_spiked, hand_r, hand_l, tail_demon, held_axe |
+| Pit Lord (`look:pitLord`, `enemy:pitLord`) | 1,512 | 1,880 | 15,458 | face_demon, glow_demon, horns_banded, beard_ember, body_pit, legs_hoof, greaves, bracers_pit, hand_r, hand_l, tail_demon, held_axe, pit_glow, pad_pit |
 | Rift Knight (`look:riftKnight`, `enemy:riftKnight`) | 1,978 | 1,790 | 14,102 | greathelm, greathelm_glow, body_dread, legs, boots_plate, pads_dread, cape_drape, bracers_dread, hand_r, hand_l, held_greatsword |
 | Royal Guard, Guard, Knight Champion (`look:royalGuard`, `minion:guard`, `minion:knightChampion`) | 2,072 | 2,428 | 15,458 | face_stern, eyes_stern, helm_guard, body_guard, legs, boots_plate, pads_plate, bracers, hand_r, fist_l, held_sword, off_shield |
 | Royal Mage, Mage (`look:royalMage`, `minion:mage`) | 1,868 | 1,908 | 11,964 | face_calm, eyes_calm, under_short, wizard, body_mage, boots_plain, hand_r, hand_l, held_staff |

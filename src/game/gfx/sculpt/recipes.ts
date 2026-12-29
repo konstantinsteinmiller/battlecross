@@ -11,20 +11,20 @@ import { roleColors, type Role } from './roles'
  */
 export interface Recipe { parts: string[]; palette: Partial<Record<Role, string>> }
 
-type Face = 'hero' | 'stern' | 'calm' | 'broad' | 'old' | 'bearded' | 'f' | 'fStern' | 'goblin' | 'demon' | 'skull'
+type Face = 'hero' | 'stern' | 'calm' | 'broad' | 'old' | 'bearded' | 'f' | 'fStern' | 'goblin' | 'demon' | 'skull' | 'cyclops'
 type Body = 'hero' | 'shirt' | 'vest' | 'tunic' | 'dress' | 'robe' | 'mage' | 'royal' | 'shaman' | 'leather' | 'coat' | 'scout' | 'hunter' | 'plate' | 'guard' | 'dread' | 'warden'
-  | 'smith' | 'farmer' | 'tinker' | 'rags' | 'goblin' | 'bare' | 'bone' | 'king'
+  | 'smith' | 'farmer' | 'tinker' | 'rags' | 'goblin' | 'bare' | 'bone' | 'king' | 'frost' | 'hide' | 'pit'
 
 interface Pick {
   face?: Face
   /** The hair and what is on the head, by part name ('' for neither). */
   head?: string
-  beard?: 'full' | 'square' | 'long' | 'short' | 'grey' | ''
+  beard?: 'full' | 'square' | 'long' | 'short' | 'grey' | 'braids' | 'ember' | ''
   body?: Body
   legs?: string
   boots?: string
   pads?: 'plate' | 'leather' | 'dread' | ''
-  cape?: 'roll' | 'drape' | 'cowl' | 'fur' | 'royal' | 'torn' | ''
+  cape?: 'roll' | 'drape' | 'cowl' | 'fur' | 'royal' | 'torn' | 'frost' | ''
   arms?: string
   held?: string
   plus?: string
@@ -139,13 +139,17 @@ const PICKS: Readonly<Record<string, Pick>> = {
   cultist: { face: 'stern', head: 'hood_trim', body: 'mage' },
   necromancer: { face: 'old', head: 'hood_deep', body: 'mage' },
   syndicate: { face: 'stern', head: 'hoodHair_short hood_deep', body: 'scout', cape: 'cowl' },
-  frostGiant: { face: 'broad', head: 'helm_horned', beard: 'full', body: 'rags', legs: 'legs_rags', boots: '' },
-  frostJarl: { face: 'bearded', head: 'hair_smooth crown', beard: 'full', body: 'dread', pads: 'dread', cape: 'fur' },
+  // ── Story arc 2's giants and demons, after their own sheets (#324, `giants.py`) ──
+  frostGiant: { face: 'broad', head: 'under_mane helm_horned', beard: 'full', body: 'frost', legs: 'thighs', boots: 'boots_fur', paint: { headCol: '#7d8692', headTrim: '#5c6470', trim: '#9aa3ae', bottom: '#5c4634', belt: '#5a3c2a', metal: '#8f98a4', boot: '#5e4330' } },
+  frostJarl: { face: 'stern', head: 'hair_smooth crown_ice crown_ice_glow', beard: 'braids', body: 'dread', pads: 'dread', cape: 'frost', plus: 'ice_pads rune_chest fur_shins', paint: { metal: '#5f7fa6', headCol: '#39424f', trim: '#a9c4dc', top: '#2f4a72', gold: '#c39a4e', cape: '#2b4368', glow: '#63e6ff' } },
   frostThane: { face: 'broad', head: 'helm_horned', beard: 'full', body: 'leather', pads: 'leather', cape: 'fur' },
-  centaurRaider: { face: 'stern', head: 'hair_long', body: 'hunter' },
+  centaurRaider: { face: 'stern', head: 'hair_long', beard: 'short', body: 'hunter', arms: 'bracers' },
   centaurWarchief: { face: 'broad', head: 'helm_horned', beard: 'full', body: 'leather', pads: 'leather', cape: 'fur' },
-  cyclopsBrute: { face: 'broad', head: '', body: 'rags', legs: 'legs_rags', boots: '' },
-  demonMiner: { head: 'horns', beard: 'square', body: 'leather' },
+  cyclopsBrute: { face: 'cyclops', head: '', body: 'hide', legs: 'legs_bare', paint: { skin: '#d6a06e', upper: '#d6a06e', fore: '#d6a06e', hand: '#d6a06e', legs: '#d6a06e', boot: '#c8925f', shin: '#d6a06e', blush: '#c98260', lid: '#bd875a', skinLo: '#bd875a', bottom: '#5b4030', brow: '#4a2f20', leather: '#7a4c30' } },
+  demonMiner: { face: 'demon', head: 'horns_stub lamp', beard: 'ember', body: 'smith', arms: 'gauntlets', plus: 'ore_basket', paint: { beard: '#ff8a2a', trim: '#6b4630', headCol: '#2e2224', glow: '#ff9a34' } },
+  imp: { face: 'demon', head: 'horns', body: 'bare', paint: { metal: '#8b909c', trim: '#7a4c30', bottom: '#5a2026' } },
+  demon: { face: 'demon', head: 'horns_ram', body: 'bare', legs: 'legs_hoof', plus: 'bone_spikes sigil fur_shins', paint: { headCol: '#2c2026', beard: '#3a2028', glow: '#ffb02e' } },
+  pitLord: { face: 'demon', head: 'horns_banded', beard: 'ember', body: 'pit', legs: 'legs_hoof', boots: 'greaves', arms: 'bracers_pit', plus: 'pit_glow pad_pit', paint: { skin: '#8c3444', skinLo: '#702836', lid: '#702836', blush: '#8c3444', upper: '#8c3444', hand: '#8c3444', fore: '#8c3444', legs: '#8c3444', headCol: '#46302a', beard: '#ff8420', metal: '#4b4e59', gold: '#dba445', belt: '#5c3b28', bottom: '#3f2f26', leather: '#5a4030', glow: '#ff7f1e' } },
   archDemon: { head: 'horns', body: 'dread', pads: 'dread' }
 }
 
@@ -277,7 +281,7 @@ export const recipeOf = (id: string, l: Look): Recipe => {
   const pads = k.pads ?? (l.pauldrons ? body === 'dread' ? 'dread' : steel ? 'plate' : 'leather' : '')
   const cape = k.cape ?? (l.cape ? steel ? 'drape' : l.head === 'hood' ? 'cowl' : 'drape' : '')
   const beard = k.beard ?? (l.beard ? (['full', 'square', 'short'] as const)[of(key, 3)]! : '')
-  const barefoot = body === 'goblin' || body === 'rags' || body === 'bare' || bone
+  const barefoot = body === 'frost' || body === 'hide' || body === 'pit' || body === 'goblin' || body === 'rags' || body === 'bare' || bone
   // Under a long skirt there are only boots: trousers would come through the cloth where the hips swing.
   const skirted = body === 'mage' || body === 'robe' || body === 'dress'
   const legs = k.legs ?? (skirted ? '' : body === 'goblin' ? 'legs_goblin' : body === 'rags' ? goblin ? 'legs_goblin' : 'legs_rags' : body === 'bare' ? 'legs_demon' : bone ? 'legs_bone' : 'legs')

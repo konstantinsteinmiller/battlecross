@@ -6,7 +6,7 @@ def w_farm(p):
     if p[1] > 0.77: return mix(bone('torso'), bone('armR'), ramp(p[0], 0.20, 0.29))
     if p[1] > 0.64: return mix(bone('armR'), bone('foreR'), smooth01(ramp(p[1], 0.75, 0.67)))
     return mix(bone('foreR'), bone('handR'), smooth01(ramp(p[1], 0.62, 0.57)))
-def drop(top=0.965, wide=0.300, deep=0.255, y0=0.0, seed=5, cuts=0, waist=0.0):
+def wisp(top=0.965, wide=0.300, deep=0.255, y0=0.0, seed=5, cuts=0, waist=0.0):
     """The body: broad at the shoulders, a point at the foot, cut in facets."""
     f = turned([(y0, 0.010, 0.010, 0.010), (0.20, 0.115, 0.108, 0.108), (0.42, wide * 0.80 - waist, deep * 0.80, deep * 0.80), (0.64, wide * 0.985, deep, deep), (0.78, wide * 0.93, deep * 0.92, deep * 0.92), (0.87, wide * 0.68, deep * 0.66, deep * 0.66), (top, wide * 0.42, deep * 0.44, deep * 0.44)], 2.0, r=0.006)
     if not cuts: return f
@@ -46,7 +46,7 @@ def rocks_on(f, spots, r, seed=70):
     return U(*out)
 
 def fire_figure(char):
-    F = Figure(char); A = maker(F); f = drop(cuts=26)
+    F = Figure(char); A = maker(F); f = wisp(cuts=26)
     for q in (1, -1): f = U(f, ball((q * 0.105, 0.780, 0.165), (0.120, 0.072, 0.070)), ball((q * 0.215, 0.850, 0.0), (0.110, 0.075, 0.100)), k=0.03)
     A('trunk', f, 1500, 330, 'torso', lambda p, n: 'bottom' if p[1] < 0.27 + 0.06 * math.sin(p[0] * 40) else 'top', 0.0088, smooth=12, tone=lambda p, n: 0.84 + 0.22 * ramp(p[1], 0.10, 0.85))
     arm = U(ball((0.325, 0.835, 0), (0.082, 0.080, 0.080)), cone((0.335, 0.825, 0), (0.345, 0.720, 0), 0.070, 0.058), cone((0.345, 0.710, 0), (0.340, 0.605, 0.004), 0.066, 0.052), k=0.025)
@@ -62,7 +62,7 @@ def fire_figure(char):
     flame_crown(A, role=lambda p, n: 'glow' if p[1] < 1.305 - 0.35 * abs(p[0]) else 'gold' if p[1] < 1.44 - 0.45 * abs(p[0]) else 'dark')
     return F
 def voidling_figure(char):
-    F = Figure(char); A = maker(F); f = drop(cuts=30, wide=0.310, seed=8)
+    F = Figure(char); A = maker(F); f = wisp(cuts=30, wide=0.310, seed=8)
     A('trunk', f, 1200, 330, 'torso', lambda p, n: 'bottom' if p[1] < 0.40 + 0.08 * math.sin(p[0] * 26) else 'top', 0.0088, smooth=9, tone=lambda p, n: 0.86 + 0.22 * ramp(p[1], 0.10, 0.85) + 0.10 * n[1])
     A('heart', where(shell(f, -0.01, 0.007), lambda P: np.maximum(_inpoly(P[:, 0] - 0.060, P[:, 1] - 0.560, [(-0.044, 0.0), (-0.024, 0.036), (0.016, 0.044), (0.044, 0.014), (0.032, -0.034), (-0.014, -0.042)]), -P[:, 2])), 90, 26, 'torso', 'eyeGlow', 0.0052, smooth=30, mat='glow')
     A('vein', cracks(f, [[((x, y, 1.0), (0, 0, -1)) for x, y in L] for L in (((0.085, 0.605), (0.120, 0.680), (0.105, 0.735)), ((0.050, 0.515), (0.030, 0.430), (0.050, 0.350)), ((0.010, 0.565), (-0.060, 0.590)))], 0.0080, 0.0), 130, 36, 'torso', 'glow', 0.0050, smooth=26, mat='glow')
@@ -94,7 +94,7 @@ def homunculus_figure(char):
     flame_crown(A, role=lambda p, n: 'ribbon' if p[1] < 1.320 - 0.30 * abs(p[0]) else 'glow', tall=0.280)
     return F
 def ember_figure(char):
-    F = Figure(char); A = maker(F); f = drop(cuts=26, waist=0.012, seed=12)
+    F = Figure(char); A = maker(F); f = wisp(cuts=26, waist=0.012, seed=12)
     for q in (1, -1): f = U(f, ball((q * 0.215, 0.850, 0.0), (0.115, 0.080, 0.100)), k=0.03)
     A('trunk', f, 1200, 270, 'torso', lambda p, n: 'bottom' if p[1] < 0.24 + 0.05 * math.sin(p[0] * 40) else 'top', 0.0088, smooth=11, tone=lambda p, n: 0.84 + 0.22 * ramp(p[1], 0.10, 0.75))
     edge = lambda P: 0.655 + 0.030 * (np.abs(saw(np.arctan2(P[:, 0], P[:, 2]) * 1.6 + 0.5) - 0.5) * 4 - 1)

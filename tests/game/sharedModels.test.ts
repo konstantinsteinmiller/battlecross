@@ -32,7 +32,7 @@ describe('characters that share a model', () => {
     ['look:rebelGnome', 'look:gnome'], ['minion:rebelGnome', 'look:gnome'], ['look:royalArcher', 'look:banditArcher'], ['minion:archer', 'look:banditArcher'],
     ['minion:packWolf', 'enemy:wolf'], ['minion:packBear', 'enemy:denBear'], ['enemy:bearCub', 'enemy:denBear'],
     ['minion:dragonAlly', 'enemy:voidDragon'], ['enemy:elderDragon', 'enemy:voidDragon'], ['enemy:voidDrake', 'enemy:voidDragon'],
-    ['minion:packHawk', 'enemy:wyvernMatriarch'], ['enemy:wyvern', 'enemy:wyvernMatriarch'], ['enemy:harpy', 'enemy:wyvernMatriarch'], ['enemy:drakeHatchling', 'enemy:wyvernMatriarch']
+    ['minion:packHawk', 'enemy:wyvernMatriarch'], ['enemy:wyvern', 'enemy:wyvernMatriarch'], ['enemy:drakeHatchling', 'enemy:wyvernMatriarch']
   ])('%s has the drawn mesh of %s', (a, b) => {
     expect(shape(a)).toEqual(shape(b))
     expect(bones(a)).toEqual(bones(b))

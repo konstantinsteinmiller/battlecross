@@ -147,7 +147,7 @@ Look here before modelling anything: most of a new figure exists already.
 | `monsters.py` | what monsters are made of: `spike`, `boulder`, `web` (fins, wing skin), `studs`, `scutes`, `cracks`, `plates_gap` with `plates_low` (stone with light in its joints), `monster_fist`, `Made` (a low piece laid out corner by corner) |
 | `mule.py` | the mule with its harness, and with the raiders' hat |
 | `hounds.py`, `bigbeasts.py` | hounds, the stalker, the Frost Howler; the chimera, both sphinxes, Tusker, the Bore Mole, the centaur's horse |
-| `drakes.py` | dragons, the hydra, the wyvern: `Spine` (a body along a line, with its belly, plates and crest), wings, heads, feet |
+| `drakes.py` | dragons, the hydra, the wyvern: `Spine` (a body along a line, with its belly, plates and crest), wings, heads, feet. The Hydra's file holds ONE neck and head on the middle socket; `repeatHeads` (`rigs/hydraRig.ts`) sets it on the other six, so every triangle there counts seven times |
 | `serpents.py`, `spiders.py`, `golems.py`, `trees.py`, `spirits.py`, `machines.py` | nagas and sea serpents; spiders; golems, the gargoyle, the cyclops; treants; elementals, voidlings, the Void Lord; turrets |
 | `townsfolk.py` | shirts, dresses, robes, aprons, straw and felt hats, crown, goggles, plate armour, closed helmet, demon, skeleton, rags, the Void Warden's plate, chain and keys |
 
@@ -371,3 +371,22 @@ Tools:
 | Rust-red dragons came to 25,000 triangles | `cap` in `creature` holds every monster to its budget |
 | "Drawn" in the lab was a sculpt | The game's own dresser is on once a level has loaded. Whatever measures the drawn rig passes `null` as the dresser |
 | The animation check took a minute a monster | It moved every corner of the mesh. Now only those at joints, 30 times faster, same numbers |
+
+### Story arc 2 (#324, 2026-12-29)
+
+New files: `invaders.py` (harpy, Elder Dragon, Leviathan, gargoyle, cobra, hydra spawn, drake hatchling, each a sculpt of its own) and
+`giants.py` (Frost Giant, Frost Jarl, Cyclops Brute, Pit Lord, High Demon, Demon Miner: a few new kit parts each, `Body` and `Face` in `recipes.ts`).
+
+| What happened | Rule |
+|---|---|
+| The Elder Dragon's belly plates hung in rags in the air, 40 cm before its breast | A form answers at most `FAR` (6 cm) and a soft `U(..., k)` lowers that to about 2.3 cm. Whatever is pushed out of it (`plates`, `grown`, `bent`) stays under 2 cm: grow + depth |
+| A photo from the front did not show it | Look at every big creature from the side as well, before the tests |
+| A tooth of a necklace flew off | `touch` looks 40 cm ahead and no further: start the ray that close |
+| Veins floated off the breast when the neck moved | What lies on a skin gets that skin's own weight function, not a bone |
+| Older kit figures failed on a rebuild | All files share one namespace (`run.py`), the last one wins. Grep a helper's name before giving it one |
+| A grey slab floated under the Frost Giant's club | `buckle` is a name the low version builds a prong for. A clasp of another shape gets another name |
+| Low figures came out too heavy | The kit's low version may cost 1.23 times the drawn figure (`LOW_OVER_DRAWN`), a whole sculpt 1.25 times: count before painting details |
+| A chest groove came out as two pits | A groove needs about nine points along the form, not its two ends |
+| A mirrored brow fought with itself in the middle | Mirrored halves begin at x = 0 exactly, they do not overlap |
+| A thinned wing skin folded over itself (0.1 mm) | Change the grid (`h`) a little and rebuild. Changing the triangles moves every other piece's share too |
+| Signs on demons | A burning eye. No pentagrams, no crosses |

@@ -1,10 +1,12 @@
 import { EQUIP_SLOTS, type EquipSlot } from '../../data/items'
 import { ENEMIES, ENEMY_BY_ID, MINIONS } from '../../data/enemies'
+import { newBossState } from '../../sim/bosses/kit'
 import type { Action, StatusId, Unit } from '../../sim/types'
 import { ABILITY_CAST, SKILL_CAST, type CastName } from './clips'
 import type { Held, Look } from './humanoid'
 import { LOOKS, heroLook } from './looks'
 import type { PetAct } from './petPose'
+import { hydraShown } from './hydra'
 import { PET_COATS, PET_KINDS, PET_MODEL, PET_PACE, type PetKind } from './pets'
 import { TOWN_LOOP_NAMES, townLoop } from './townClips'
 import type { RigView } from './index'
@@ -144,6 +146,36 @@ export const SCRIPT_MOVES: Readonly<Record<string, ReadonlyArray<readonly [id: s
   mimic: [['jump', 0.7, 0.6, 1, 'Jump']]
 }
 
+/** A scripted dragon's flight, stage by stage as its script flies it (`sim/bosses/skyfire.ts`, `elderDragon.ts`): stage, seconds, height at its end (m). */
+const FLIGHTS: Readonly<Record<string, ReadonlyArray<readonly [sub: string, dur: number, alt: number]>>> = {
+  skyfire: [['rise', 1.3, 7], ['move', 0.6, 7], ['warn', 1.5, 7], ['pass', 1.5, 2.2], ['climb', 0.7, 7], ['land', 1.5, 0]],
+  elderDragon: [['rise', 1.2, 7], ['hover', 3.4, 7], ['land', 1.5, 0]]
+}
+/** How much of the height the lab's stage leaves out, so the whole flight stays in the picture. */
+export const labDrop = (u: Unit): number => u.boss?.mode === 'air' ? u.boss.alt * 0.5 : 0
+const flightOf = (c: LabChar): (typeof FLIGHTS)[string] | undefined => c.kind === 'enemy' ? FLIGHTS[ENEMY_BY_ID[c.ref]?.script ?? ''] : undefined
+const flyAt = (c: LabChar, u: Unit, t: number): void => {
+  let from = 0
+  for (const [sub, dur, alt] of flightOf(c) ?? []) {
+    if (t < dur) {
+      const b = u.boss ??= newBossState(ENEMY_BY_ID[c.ref]!.script!), k = t / dur
+      b.mode = 'air'; b.sub = sub; b.modeT = t
+      b.alt = sub === 'pass' ? Math.max(alt, from - t * 14) : sub === 'land' ? from * (1 - k) ** 1.6 : from + (alt - from) * k ** 0.8
+      return
+    }
+    t -= dur; from = alt
+  }
+}
+
+/** What the Hydra's fight makes of its necks, second by second (`sim/bosses/hydra.ts`): who is there, what was cut, what was burnt shut. */
+const HYDRA_ANIMS: ReadonlyArray<readonly [id: string, name: string, period: number]> = [['hydra:seven', 'Seven heads', 6], ['hydra:cut', 'A head cut, two grow back', 5], ['hydra:sear', 'A stump burnt shut', 4], ['hydra:down', 'No heads left: down, then three rise', 6]]
+const hydraAt = (u: Unit, what: string, t: number): void => {
+  if (what === 'seven') hydraShown.set(u, { on: [0, 1, 2, 3, 4, 5, 6] })
+  else if (what === 'cut') hydraShown.set(u, t < 0.6 ? {} : t < 2.6 ? { on: [0, 2], cut: [1], stumps: [2.6 - t], struck: 1, struckT: t - 0.6 } : { on: [0, 2, 1, 3] })
+  else if (what === 'sear') hydraShown.set(u, t < 0.6 ? {} : t < 2.2 ? { on: [0, 2], cut: [1], stumps: [8 - t], struck: 1, struckT: t - 0.6 } : { on: [0, 2], shut: [1] })
+  else hydraShown.set(u, t < 0.4 ? {} : t < 3.4 ? { heads: [], on: [], cut: [0, 1, 2], stumps: [8, 8, 8], window: 3.4 - t } : { rising: 5 - t })
+}
+
 /** The action's timing: when it lands and when it ends (seconds). */
 interface Timing { hitAt: number; end: number }
 
@@ -178,6 +210,9 @@ export const labAnims = (c: LabChar, v: RigView): LabAnim[] => {
     })
   }
   if (e?.script) SCRIPT_MOVES[e.script]?.forEach(([, wind, rec, , name], i) => out.push({ id: `move:${i}`, name: `${name} (boss move)`, kind: 'cast', period: wind + rec + 0.8 }))
+  const flight = flightOf(c)
+  if (flight) out.push({ id: 'flight', name: 'Flight', kind: 'move', period: flight.reduce((a, f) => a + f[1], 0) + 0.9 })
+  if (v.rig.bones.socket) for (const [id, name, period] of HYDRA_ANIMS) out.push({ id, name, kind: 'move', period })
   if (humanoid && c.kind !== 'enemy' && c.kind !== 'minion') {
     // Every cast clip (a clip set builds them as they are first asked for, so its own list is only the ones played so far).
     for (const name of Object.keys(CAST_ACTION).sort() as CastName[]) out.push({ id: `cast:${name}`, name: words(name), kind: 'cast', period: CAST.end + 0.8 })
@@ -222,8 +257,10 @@ export const driveAnim = (c: LabChar, v: RigView, u: Unit, anim: LabAnim, t: num
   u.anim = 'idle'
   u.action = null
   u.flinch = Math.max(0, u.flinch - 0.05)
+  hydraShown.delete(u)
   u.alive = true
   u.deadT = 0
+  if (u.boss?.mode === 'air') { u.boss.mode = ''; u.boss.sub = ''; u.boss.alt = 0 }
   if (anim.kind !== 'react') u.statuses.length = 0
   if (anim.kind !== 'town') v.loop = null
   if (v.pet) { v.pet.move.act = 'none'; v.pet.move.glad = 0 }
@@ -231,6 +268,8 @@ export const driveAnim = (c: LabChar, v: RigView, u: Unit, anim: LabAnim, t: num
   const fwd = (sp: number): void => { u.anim = 'walk'; u.vx = Math.sin(u.facing) * sp; u.vz = Math.cos(u.facing) * sp }
   switch (kind) {
     case 'walk': fwd(v.pet ? PET_PACE[v.pet.kind][0] : 2.2); break
+    case 'flight': flyAt(c, u, t); break
+    case 'hydra': hydraAt(u, arg, t); break
     case 'open': u.action = roundAction(v, 'open', t, { hitAt: 0.6, end: 2.6 }); break
     case 'run': fwd(v.pet ? PET_PACE[v.pet.kind][1] : 5.2); break
     case 'act': v.pet!.move.act = arg as PetAct; v.pet!.move.actT = t; v.pet!.move.glad = arg === 'sit' || arg === 'bow' ? 1 : 0; break

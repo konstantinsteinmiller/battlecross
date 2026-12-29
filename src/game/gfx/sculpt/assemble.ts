@@ -7,6 +7,8 @@ import type { Rig } from '../kit'
 import type { Look } from '../rigs/humanoid'
 import { shareOut } from '../rigs/quadRig'
 import { shareSpider } from '../rigs/spiderRig'
+import { shareDragon } from '../rigs/dragonRig'
+import { repeatHeads } from '../rigs/hydraRig'
 import { shareFlyer } from '../rigs/flyerRig'
 import { addGrips, gripsOf, withGrips, type Grips } from './grips'
 import { FACE_PIVOTS, onFace, rebindFace, type FacePivots } from './proportions'
@@ -100,7 +102,8 @@ export const assemble = (src: SculptGeo, look: Look | null, boneNames: readonly 
   const bones = boneNames.includes('handR') ? withGrips(boneNames) : [...boneNames]
   // A cape of cloth is bound to a net of its own bones, after all the others.
   const cloth = look && opts.cape ? clothCape(src) : null
-  const L = cloth?.geo ?? src
+  // The Hydra's one modelled neck, on every socket it has.
+  const L = cloth?.geo ?? (boneNames.includes('socket_1') ? repeatHeads(src) : src)
   const capeAt = bones.length
   if (cloth) bones.push(...CLOTH_BONES)
   const roleLin = ROLES.map(r => { _c.set(rc[r]); return [_c.r, _c.g, _c.b] as const })
@@ -233,11 +236,12 @@ export const dressRig = (rig: Rig, a: Assembled, style: DressStyle = {}): void =
     addCape(rig, a.cape.net, a.cape.body(rig))
   }
   // An animal's sculpt was made for legs of one bone: shared out among its joints, once (the ink hull has the same skin).
-  if ((rig.quad || rig.spider || rig.flyer) && !jointed.has(a)) {
+  if ((rig.quad || rig.spider || rig.flyer || rig.dragon) && !jointed.has(a)) {
     jointed.add(a)
     if (rig.quad) shareOut(a.geometry, rig.mesh.skeleton.bones, rig.quad)
     if (rig.spider) shareSpider(a.geometry, rig.mesh.skeleton.bones, rig.spider)
     if (rig.flyer) shareFlyer(a.geometry, rig.mesh.skeleton.bones, rig.flyer)
+    if (rig.dragon) shareDragon(a.geometry, rig.mesh.skeleton.bones, rig.dragon)
   }
   rig.mesh.geometry = a.geometry
   rig.mesh.material = [rig.material, rig.glowMaterial]

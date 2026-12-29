@@ -159,6 +159,10 @@ export const motionStretch = (c: LabChar, look: Look | null, a: Assembled, dt = 
   const body: Stretch = { max: 1, min: 1, worstMax: '', worstMin: '' }
   let frames = 0
   let time = 0
+  // (A neck the Hydra has not got just now is drawn at size 0, one that grows is small: neither is a tear.)
+  const necks = v.rig.bones.socket ? bones.map(b => /^(?:neck|head|jaw|cut|sear)/.test(b.name)) : null
+  const away = new Uint8Array(bones.length)
+  const gone = (i: number): boolean => { for (let k = 0; k < 4; k++) if (sw.getComponent(i, k) > 0.005 && away[si.getComponent(i, k)]) return true; return false }
   for (const an of labAnims(c, v)) {
     for (let t = 0; t < an.period; t += dt) {
       driveAnim(c, v, u, an, t)
@@ -166,11 +170,13 @@ export const motionStretch = (c: LabChar, look: Look | null, a: Assembled, dt = 
       animate(v, u, 0, 0, time, dt)
       if (an.id === 'react:death' && t > 1.2) break
       v.rig.root.updateMatrixWorld(true)
+      if (necks) { const whole = bones[0]!.matrixWorld.getMaxScaleOnAxis(); bones.forEach((b, i) => { away[i] = necks[i] && b.matrixWorld.getMaxScaleOnAxis() < whole * 0.6 ? 1 : 0 }) }
       // (The skinned point comes back in the mesh's own space: its scale and the root's, the unit's size or a squash, are not in it.)
       frames++
       if (!skin.pose()) continue
       for (const i of used) { skin.at(i, p); skinned[i * 3] = p.x; skinned[i * 3 + 1] = p.y; skinned[i * 3 + 2] = p.z }
       for (const [i, j, d, jt] of edges) {
+        if (necks && (gone(i) || gone(j))) continue
         p.fromArray(skinned, i * 3); qv.fromArray(skinned, j * 3)
         const r = p.distanceTo(qv) / d
         const s = jt ? joint : body

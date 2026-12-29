@@ -53,10 +53,10 @@ export const LOOKS: Readonly<Record<string, Look>> = {
   cultist: L({ skin: '#cdb8d6', top: '#4a2a6a', bottom: '#2f1c44', head: 'hood', hair: '#3a1f55', outfit: 'robe', held: 'staff', trim: '#b04adf', glow: '#d28bff', eyeGlow: '#d28bff' }),
 
   // ── Tier 4 ──
-  frostGiant: L({ skin: '#9fd4f2', top: '#5a7a9a', bottom: '#3f5a78', head: 'horns', hair: '#e8f4ff', outfit: 'rags', held: 'club', trim: '#e8f4ff', bulk: 1.25, beard: '#e8f4ff' }),
+  frostGiant: L({ skin: '#9fd4f2', top: '#5a7a9a', bottom: '#3f5a78', head: 'horns', hair: '#e8f4ff', outfit: 'rags', held: 'club', trim: '#e8f4ff', bulk: 1.25, beard: '#e8f4ff', eyeGlow: '#d4f3ff' }),
   skeleton: L({ skin: BONE, top: BONE, bottom: '#bdb6a2', head: 'skull', outfit: 'bare', held: 'sword', metal: '#9aa4b8', eyeGlow: '#7dff8a' }),
   necromancer: L({ skin: '#b8c8b0', top: '#2a2438', bottom: '#1c1828', head: 'hood', hair: '#1c1828', outfit: 'robe', held: 'scythe', trim: '#7d5fe0', eyeGlow: '#9f7bff', glow: '#9f7bff' }),
-  frostJarl: L({ skin: '#8fc8ee', top: '#34506e', bottom: '#263a52', head: 'crown', hair: '#f4fbff', outfit: 'plate', held: 'hammer', pauldrons: true, trim: '#bfe6ff', bulk: 1.28, beard: '#f4fbff', cape: '#e8f4ff', metal: '#bfe6ff' }),
+  frostJarl: L({ skin: '#8fc8ee', top: '#34506e', bottom: '#263a52', head: 'crown', hair: '#f4fbff', outfit: 'plate', held: 'hammer', pauldrons: true, trim: '#bfe6ff', bulk: 1.28, beard: '#f4fbff', cape: '#e8f4ff', metal: '#bfe6ff', eyeGlow: '#7fe8ff' }),
 
   // ── Tier 5 ──
   demon: L({ skin: '#d8404a', top: '#3a1c24', bottom: '#2a141c', head: 'horns', hair: '#2a141c', outfit: 'bare', held: 'axe', trim: '#ffb04a', bulk: 1.2, eyeGlow: '#ffd84a', tail: '#b8303a', wings: '#7a1c28', metal: '#4a3038' }),

@@ -9,7 +9,7 @@ import { makeBlobShadow } from './markers'
 import { Trails } from './trails'
 import { animate } from './rigs/anim'
 import { disposeRigView, makeRigView, type RigView } from './rigs/index'
-import { driveAnim, labAnims, labCharacters, labLook, labUnit, type LabAnim, type LabChar } from './rigs/labCatalogue'
+import { driveAnim, labDrop, labAnims, labCharacters, labLook, labUnit, type LabAnim, type LabChar } from './rigs/labCatalogue'
 import { compressedFormat, dressAsModel, takeMergeMs, textureBytes, type CrowdMode } from './labCrowd'
 import type { BufferGeometry } from 'three'
 import type { Held } from './rigs/humanoid'
@@ -184,6 +184,7 @@ export const mountLab3d = (host: HTMLElement): Lab3d => {
     driveAnim(char, v, u, anim, t)
     time += dt
     animate(v, u, 0, 0, time, dt)
+    v.rig.root.position.y -= labDrop(u)
     trails.feed(u.id * 2, v, false, v.trail, v.color, v.trailHeavy)
     trails.feed(u.id * 2 + 1, v, true, v.trailOff, v.color, v.trailHeavy)
     trails.update(dt)
