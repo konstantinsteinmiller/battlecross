@@ -151,6 +151,10 @@ const separated = (P: number[][], Q: number[][], eps: number): boolean => {
   return false
 }
 
+/** From how many faces of one direction on only near ones are compared, and the side of a square in metres. */
+const NEAR_FROM = 200
+const NEAR_M = 1
+
 /**
  * Every pair of triangles that face the same way, lie in one plane (within
  * `tol`) and overlap there by more than `eps` (metres).
@@ -166,36 +170,68 @@ export const findFights = (tris: Tri[], tol = 0.006, eps = 0.004, limit = 200): 
     else buckets.set(key, [t])
   }
   const out: Fight[] = []
+  /** Does `a` (the lower of the two along their direction) fight `b`? True once there are enough. */
+  const pair = (a: Tri, b: Tri): boolean => {
+    if (a.nx * b.nx + a.ny * b.ny + a.nz * b.nz < 0.9995) return false
+    if (a.look !== undefined && a.look === b.look) return false
+    if (Math.max(b.ax, b.bx, b.cx) < Math.min(a.ax, a.bx, a.cx) - tol || Math.min(b.ax, b.bx, b.cx) > Math.max(a.ax, a.bx, a.cx) + tol) return false
+    if (Math.max(b.ay, b.by, b.cy) < Math.min(a.ay, a.by, a.cy) - tol || Math.min(b.ay, b.by, b.cy) > Math.max(a.ay, a.by, a.cy) + tol) return false
+    if (Math.max(b.az, b.bz, b.cz) < Math.min(a.az, a.bz, a.cz) - tol || Math.min(b.az, b.bz, b.cz) > Math.max(a.az, a.bz, a.cz) + tol) return false
+    // B's corners must lie on A's plane.
+    const da = Math.abs(a.nx * b.ax + a.ny * b.ay + a.nz * b.az - a.d)
+    const db = Math.abs(a.nx * b.bx + a.ny * b.by + a.nz * b.bz - a.d)
+    const dc = Math.abs(a.nx * b.cx + a.ny * b.cy + a.nz * b.cz - a.d)
+    const gap = Math.max(da, db, dc)
+    if (gap > tol) return false
+    // Into the plane's own 2D frame.
+    const ax = Math.abs(a.nx), ay = Math.abs(a.ny), az = Math.abs(a.nz)
+    const drop = ax > ay && ax > az ? 0 : ay > az ? 1 : 2
+    const pr = (x: number, y: number, z: number): number[] => (drop === 0 ? [y, z] : drop === 1 ? [x, z] : [x, y])
+    const P = [pr(a.ax, a.ay, a.az), pr(a.bx, a.by, a.bz), pr(a.cx, a.cy, a.cz)]
+    const Q = [pr(b.ax, b.ay, b.az), pr(b.bx, b.by, b.bz), pr(b.cx, b.cy, b.cz)]
+    if (separated(P, Q, eps)) return false
+    out.push({ a, b, gap })
+    return out.length >= limit
+  }
   for (const list of buckets.values()) {
     list.sort((p, q) => p.d - q.d)
-    for (let i = 0; i < list.length; i++) {
-      const a = list[i]!
-      const amin = [Math.min(a.ax, a.bx, a.cx), Math.min(a.ay, a.by, a.cy), Math.min(a.az, a.bz, a.cz)]
-      const amax = [Math.max(a.ax, a.bx, a.cx), Math.max(a.ay, a.by, a.cy), Math.max(a.az, a.bz, a.cz)]
-      for (let j = i + 1; j < list.length; j++) {
-        const b = list[j]!
-        if (b.d - a.d > tol) break
-        if (a.nx * b.nx + a.ny * b.ny + a.nz * b.nz < 0.9995) continue
-        if (a.look !== undefined && a.look === b.look) continue
-        if (Math.max(b.ax, b.bx, b.cx) < amin[0]! - tol || Math.min(b.ax, b.bx, b.cx) > amax[0]! + tol) continue
-        if (Math.max(b.ay, b.by, b.cy) < amin[1]! - tol || Math.min(b.ay, b.by, b.cy) > amax[1]! + tol) continue
-        if (Math.max(b.az, b.bz, b.cz) < amin[2]! - tol || Math.min(b.az, b.bz, b.cz) > amax[2]! + tol) continue
-        // B's corners must lie on A's plane.
-        const da = Math.abs(a.nx * b.ax + a.ny * b.ay + a.nz * b.az - a.d)
-        const db = Math.abs(a.nx * b.bx + a.ny * b.by + a.nz * b.bz - a.d)
-        const dc = Math.abs(a.nx * b.cx + a.ny * b.cy + a.nz * b.cz - a.d)
-        const gap = Math.max(da, db, dc)
-        if (gap > tol) continue
-        // Into the plane's own 2D frame.
-        const ax = Math.abs(a.nx), ay = Math.abs(a.ny), az = Math.abs(a.nz)
-        const drop = ax > ay && ax > az ? 0 : ay > az ? 1 : 2
-        const pr = (x: number, y: number, z: number): number[] => (drop === 0 ? [y, z] : drop === 1 ? [x, z] : [x, y])
-        const P = [pr(a.ax, a.ay, a.az), pr(a.bx, a.by, a.bz), pr(a.cx, a.cy, a.cz)]
-        const Q = [pr(b.ax, b.ay, b.az), pr(b.bx, b.by, b.bz), pr(b.cx, b.cy, b.cz)]
-        if (separated(P, Q, eps)) continue
-        out.push({ a, b, gap })
-        if (out.length >= limit) return out
+    if (list.length <= NEAR_FROM) {
+      for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length && list[j]!.d - list[i]!.d <= tol; j++) if (pair(list[i]!, list[j]!)) return out
+      continue
+    }
+    // Many faces of one direction (a level's ground): only those that share a square metre of the map are compared. A pair that shares
+    // several is looked at in the first of them. What covers many squares is compared with everything.
+    const cell = (v: number): number => Math.floor(v / NEAR_M)
+    const cells = new Map<number, number[]>()
+    const x0: number[] = [], z0: number[] = [], wide: number[] = []
+    const isWide = new Uint8Array(list.length)
+    list.forEach((t, i) => {
+      const xa = cell(Math.min(t.ax, t.bx, t.cx) - tol), xb = cell(Math.max(t.ax, t.bx, t.cx) + tol)
+      const za = cell(Math.min(t.az, t.bz, t.cz) - tol), zb = cell(Math.max(t.az, t.bz, t.cz) + tol)
+      x0.push(xa)
+      z0.push(za)
+      if ((xb - xa + 1) * (zb - za + 1) > 36) { wide.push(i); isWide[i] = 1; return }
+      for (let x = xa; x <= xb; x++) for (let z = za; z <= zb; z++) {
+        const key = x * 65536 + z, c = cells.get(key)
+        if (c) c.push(i)
+        else cells.set(key, [i])
       }
+    })
+    for (const [key, ids] of cells) {
+      for (let p = 0; p < ids.length; p++) {
+        const i = ids[p]!, a = list[i]!
+        for (let q = p + 1; q < ids.length; q++) {
+          const j = ids[q]!, b = list[j]!
+          if (b.d - a.d > tol) break
+          if (Math.max(x0[i]!, x0[j]!) * 65536 + Math.max(z0[i]!, z0[j]!) !== key) continue
+          if (pair(a, b)) return out
+        }
+      }
+    }
+    for (const i of wide) {
+      const a = list[i]!
+      for (let j = i + 1; j < list.length && list[j]!.d - a.d <= tol; j++) if (pair(a, list[j]!)) return out
+      for (let j = i - 1; j >= 0 && a.d - list[j]!.d <= tol; j--) if (!isWide[j] && pair(list[j]!, a)) return out
     }
   }
   return out

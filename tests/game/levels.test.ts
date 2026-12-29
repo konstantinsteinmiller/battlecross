@@ -155,35 +155,54 @@ describe('the plan: everything a visit holds can be walked to', () => {
     })
   })
 
-  it('a zone keeps its rim, and the plan is the same for the same seed', () => {
-    everyPlan((plan, zone, tag) => {
-      for (let i = 0; i < plan.w; i++) {
-        expect(plan.solid[i], tag).toBe(1)
-        expect(plan.solid[(plan.h - 1) * plan.w + i], tag).toBe(1)
+  // One case per zone here and below: all zones in one case took 20 to 26 s, and outran the limit on a busy machine.
+  for (const zone of ZONE_IDS) {
+    it(`${zone} keeps its rim, and the plan is the same for the same seed`, () => {
+      for (const seed of SEEDS) {
+        const plan = generateZone(ZONES[zone], seed), tag = `${zone}#${seed}`
+        for (let i = 0; i < plan.w; i++) {
+          expect(plan.solid[i], tag).toBe(1)
+          expect(plan.solid[(plan.h - 1) * plan.w + i], tag).toBe(1)
+        }
+        for (let j = 0; j < plan.h; j++) {
+          expect(plan.solid[j * plan.w], tag).toBe(1)
+          expect(plan.solid[j * plan.w + plan.w - 1], tag).toBe(1)
+        }
+        const again = generateZone(ZONES[zone], plan.seed)
+        expect(Array.from(again.kind), tag).toEqual(Array.from(plan.kind))
+        expect(Array.from(again.sealed), tag).toEqual(Array.from(plan.sealed))
+        expect(again.chests, tag).toEqual(plan.chests)
+        expect(again.optionalPacks, tag).toEqual(plan.optionalPacks)
+        expect(again.puzzle, tag).toEqual(plan.puzzle)
       }
-      for (let j = 0; j < plan.h; j++) {
-        expect(plan.solid[j * plan.w], tag).toBe(1)
-        expect(plan.solid[j * plan.w + plan.w - 1], tag).toBe(1)
-      }
-      const again = generateZone(ZONES[zone], plan.seed)
-      expect(Array.from(again.kind), tag).toEqual(Array.from(plan.kind))
-      expect(Array.from(again.sealed), tag).toEqual(Array.from(plan.sealed))
-      expect(again.chests, tag).toEqual(plan.chests)
-      expect(again.optionalPacks, tag).toEqual(plan.optionalPacks)
-      expect(again.puzzle, tag).toEqual(plan.puzzle)
     })
-  })
+  }
 
-  it('the packs of a seed are what they were before the zone held anything else', () => {
-    // The feature pass draws from its own stream. This is the fingerprint of
-    // every pack (place, size, kinds) of every zone on ten seeds, with and
-    // without the tutorial and an ambush, taken from the generator as it was
-    // BEFORE chests, water and caves existed (commit 779df68). The balance
-    // and determinism tests ride on these packs staying byte-identical.
-    // A zone with branches (roadmap #70) has rock either side of its chain:
-    // the chain is the same, set in by that margin, so it is measured from it.
-    let h = 2166136261
-    for (const zone of ZONE_IDS) {
+  // The feature pass draws from its own stream. This is the fingerprint of
+  // every pack (place, size, kinds) of every zone on ten seeds, with and
+  // without the tutorial and an ambush, taken from the generator as it was
+  // BEFORE chests, water and caves existed (commit 779df68). The balance
+  // and determinism tests ride on these packs staying byte-identical.
+  // A zone with branches (roadmap #70) has rock either side of its chain:
+  // the chain is the same, set in by that margin, so it is measured from it.
+  // The first level's opening pack stands up to 3 m further north (the cry for help and the cages come before the fight).
+  // #74: the Hollows' finale is the Goblin King on Tusker now, and the old
+  // bosses lead the middle pack of four zones (D85).
+  // #103: five zones are laid out in shapes of their own (gorge, halls,
+  // fields, switchbacks, the lake), so their packs stand elsewhere.
+  // #120: every zone has a layout of its own (lava tongues, the path round
+  // the Peak, galleries, courts, the castle, the Rift's islands).
+  // #EXT-3/#EXT-2: the Hollows' packs now hold the shaman, bomb goblin and shield brute (and set fights per section), so the hash moved.
+  // #playtest-weakspots: a stretch with a small pack between every two camps, and the Hollows' cart run, so every pack moved.
+  // The Hollows' cart tunnel four times as long: its map grew by 48 rows, so its packs stand further down.
+  // The Hollows longer again (owner, 2026-12-05): six clearings instead of four, the overseer always in the first camp (one more foe where it has no plain goblin).
+  const PACKS: Record<ZoneId, number> = {
+    plains: 3104595969, hollows: 3345201333, woods: 1009091842, outskirts: 2999415703, crags: 1589396772, mines: 916281749,
+    tundra: 2849944517, temple: 4231792335, citadel: 2392255642, peak: 2345376711, fortress: 3615524451, rift: 1218328757
+  }
+  for (const zone of ZONE_IDS) {
+    it(`the packs of a seed in ${zone} are what they were before the zone held anything else`, () => {
+      let h = 2166136261
       for (const seed of [1, 2, 3, 5, 7, 11, 42, 77, 1234, 99991]) {
         for (const o of [{}, { tutorial: true }, { ambush: 'orderGuard', extra: 1 }]) {
           const plan = generateZone(ZONES[zone], seed, o)
@@ -199,19 +218,11 @@ describe('the plan: everything a visit holds can be walked to', () => {
           for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619)
         }
       }
-    }
-    // The first level's opening pack stands up to 3 m further north (the cry for help and the cages come before the fight).
-    // #74: the Hollows' finale is the Goblin King on Tusker now, and the old
-    // bosses lead the middle pack of four zones (D85).
-    // #103: five zones are laid out in shapes of their own (gorge, halls,
-    // fields, switchbacks, the lake), so their packs stand elsewhere.
-    // #120: every zone has a layout of its own (lava tongues, the path round
-    // the Peak, galleries, courts, the castle, the Rift's islands).
-    // #EXT-3/#EXT-2: the Hollows' packs now hold the shaman, bomb goblin and shield brute (and set fights per section), so the hash moved.
-    // #playtest-weakspots: a stretch with a small pack between every two camps, and the Hollows' cart run, so every pack moved.
-    // The Hollows' cart tunnel four times as long: its map grew by 48 rows, so its packs stand further down.
-    // The Hollows longer again (owner, 2026-12-05): six clearings instead of four, the overseer always in the first camp (one more foe where it has no plain goblin).
-    expect(h >>> 0).toBe(3114369416)
+      expect(h >>> 0, zone).toBe(PACKS[zone])
+    })
+  }
+
+  it('the plains show the packs they are known for on seed 77', () => {
     expect(generateZone(ZONES.plains, 77).packs.map(p => p.kinds)).toEqual([
       ['goblinSlinger', 'goblin', 'goblin'], ['goblinSlinger', 'goblin'], ['banditChief', 'bandit', 'goblinSlinger']
     ])
