@@ -69,3 +69,7 @@ for one that is missing.
 - [x] **The cup stand**: its counter (`cups-counter`), the gem (`fair-parts`); the barrels are painted already.
 - [x] **The item battle**: the gambler's table (`battle-table`).
 - [x] **The smith's three strikes**: the anvil (`forge-anvil`), the bar (`fair-gauges`), the hammer (`fair-parts`).
+
+### Skills (owner, 2026-12-29)
+
+- [x] **The firecracker** (`icon-firecracker`): a bundle of powder sticks with its fuse nearly burnt down, for both looks (`guild/skills`, `skills`).

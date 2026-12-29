@@ -4,6 +4,7 @@ import {
 } from 'three'
 import { glowTexture } from './textures'
 import { groundAt } from './ground'
+import { FIRE_GLSL, fireNoise } from './fireNoise'
 
 /**
  * ─── Pooled additive particles ───────────────────────────────────────────────
@@ -270,7 +271,13 @@ export class Particles {
 export const SHAPE = {
   streak: 0, star: 1, slash: 2, ring: 3, needle: 4, shard: 5, bolt: 6, bubble: 7, cross: 8, puff: 9, claw: 10, dot: 11, band: 12, flame: 13,
   /** A shot's body: round at its head (+x), drawn out to a point behind, a white-hot eye in it. */
-  comet: 14
+  comet: 14,
+  /** Drawn like the characters, flat tones on ink: a cloud of dust or smoke, a tongue of flame, a straight stroke, a curl of wind (#322). */
+  cloud: 15, blaze: 16, bar: 17, swoosh: 18,
+  /** Living fire (`blaze` too): a churning ball with its flames torn off behind it (head at +x, aspect 0.5), and burning gas that cools to smoke. */
+  fireball: 19, gas: 20,
+  /** A round of aether: a slim glowing slug at the head (+x), the air it splits, two strands wound round its way behind it (aspect 0.3; `rot` is its clock). */
+  slug: 21
 } as const
 export type Shape = (typeof SHAPE)[keyof typeof SHAPE]
 
@@ -282,8 +289,11 @@ attribute vec4 iMisc;   // shape, aspect (width / length), additive 0..1, age 0.
 varying vec2 vUv;
 varying vec4 vColor;
 varying vec3 vMisc;
+varying float vSeed;
 void main() {
   vUv = position.xy;
+  // (An aligned sprite has no use for its angle: fire takes it as its place in the noise, or its clock.)
+  vSeed = iDir.w;
   vColor = iColor;
   vMisc = iMisc.xzw;
   vec4 mv = modelViewMatrix * vec4(iPos.xyz, 1.0);
@@ -304,6 +314,59 @@ varying vec2 vUv;
 varying vec4 vColor;
 uniform float uFxLight;
 varying vec3 vMisc;
+varying float vSeed;
+${FIRE_GLSL}
+/** Fire's three bodies: rgb and cover; glow: the light round it. */
+vec4 fire(float shape, vec2 p, float age, out float glow) {
+  glow = 0.0;
+  if (shape < 16.5) {
+    // A tongue of flame: broad at its foot (-x), torn to rags at its tip.
+    float u = p.x * 0.5 + 0.5;
+    float run = vSeed * 1.7 - age * 0.9;
+    float a = fireAt(vec2(u * 0.3 + run, vSeed * 0.37 + p.y * 0.12)).r - 0.5;
+    float y = p.y + a * 1.3 * u;
+    float b = fireAt(vec2(u * 0.55 + run * 1.6, y * 0.32 + vSeed)).g - 0.5;
+    float w = 0.8 * sin(3.14159 * pow(clamp(u, 0.0, 1.0), 0.6)) * (1.0 - 0.35 * u);
+    float h = 1.0 - abs(y) / max(w, 0.02) + b * (0.7 + 1.5 * u) - 0.35 * u - 0.55 * age;
+    float edge = smoothstep(1.0, 0.86, max(abs(p.x), abs(p.y)));
+    return vec4(fireRamp(clamp(h * 1.05 + 0.08, 0.0, 1.0), vColor.rgb), smoothstep(-0.02, 0.2, h) * edge);
+  }
+  if (shape < 19.5) {
+    // The ball. In half widths: x -2..2, the ball's middle at 1.08.
+    vec2 q = vec2(p.x * 2.0, p.y);
+    float s = clamp((1.08 - q.x) / 3.08, 0.0, 1.0);
+    vec2 c = vec2(q.x - 1.08, q.y);
+    float r = length(c) / 0.58;
+    // Its skin bulges toward the eye, and all of it streams backwards.
+    float bulge = 1.0 + 0.5 * min(r * r, 1.0);
+    vec2 at = vec2(c.x * 0.2 * bulge + vSeed * 0.85, c.y * 0.24 * bulge + 0.21);
+    float big = fireAt(at).r;
+    float fine = fireAt(at * 1.9 + vec2(vSeed * 0.6, big * 0.22)).g;
+    float n = big * 0.55 + fine * 0.45 - 0.5;
+    float ball = 1.0 - r;
+    // The tail: narrower and more torn the farther back.
+    float y = q.y + (big - 0.5) * 1.5 * s;
+    float tail = (1.0 - abs(y) / max(0.6 * pow(1.0 - s, 0.75), 0.02)) * step(0.001, s) - s * 0.75;
+    float h = max(ball * 1.2, tail * 0.95) + n * (1.15 + 1.7 * s);
+    float edge = smoothstep(1.0, 0.88, max(abs(p.x), abs(p.y)));
+    float heart = smoothstep(0.7, 0.05, length(c - vec2(0.06, 0.0)) / 0.58) * 0.34;
+    glow = 0.5 * pow(max(0.0, 1.0 - length(vec2(max(c.x, c.x * 0.45), c.y)) / 0.98), 2.0);
+    return vec4(fireRamp(clamp(h * 0.7 + heart + 0.04 + n * 0.75, 0.0, 1.0), vColor.rgb), smoothstep(-0.02, 0.24, h) * edge);
+  }
+  // Burning gas: a billow that rolls, white-hot, orange, veins in the smoke, and is eaten away from its edge.
+  vec2 o = vec2(vSeed * 0.731, vSeed * 0.417);
+  float r = length(p);
+  float big = fireAt(p * 0.2 + o - vec2(0.0, age * 0.12)).r;
+  float fine = fireAt(p * 0.42 + o * 2.0 + vec2(big * 0.16, -age * 0.3)).g;
+  float n = big * 0.6 + fine * 0.4 - 0.5;
+  float d = (1.0 - r) * 1.25 + n * 1.5 - 0.06 - 1.05 * smoothstep(0.4, 1.0, age);
+  float heat = d * 0.55 + 0.62 - age * 2.1 + n * 0.85;
+  // (It turns with its angle; the light stays above it.)
+  float up = p.x * sin(vSeed) + p.y * cos(vSeed);
+  vec3 smoke = mix(vec3(0.012, 0.009, 0.01), vec3(0.085, 0.066, 0.062), clamp(0.45 + up * 0.4 + n * 1.3, 0.0, 1.0));
+  glow = 0.3 * max(0.0, 1.0 - age * 2.4) * pow(max(0.0, 1.0 - r), 1.5);
+  return vec4(mix(smoke, fireRamp(clamp(heat, 0.0, 1.0), vColor.rgb), smoothstep(-0.02, 0.2, heat)), smoothstep(0.0, 0.3, d) * mix(1.0, 0.5, smoothstep(0.25, 0.7, age)) * smoothstep(1.0, 0.92, r));
+}
 /**
  * The shapes with an edge (a star, a cut, a ring, a needle, a shard, a bolt, a bubble, a cross, a claw). x: how much is covered,
  * y: how much of that is the white-hot core. t: how thick it is drawn, 1 its ink line, less the body inside that line.
@@ -349,6 +412,29 @@ vec2 edged(float shape, vec2 p, float r, float age, float t) {
     float w = 0.22 * (1.0 - len * 0.7) * t;
     return vec2(smoothstep(w, w * 0.8, thin) * step(len, 0.8 + 0.2 * t), smoothstep(w * 0.4, w * 0.2, thin));
   }
+  if (shape > 14.5) {
+    if (shape < 15.5) {
+      // A cloud: five billows of different sizes, each lit on its upper left.
+      float s = 0.78 + 0.22 * t;
+      float o = 9.0, li = 9.0;
+      for (int i = 0; i < 5; i++) {
+        vec3 b = i == 0 ? vec3(0.0, 0.24, 0.6) : i == 1 ? vec3(-0.5, -0.02, 0.42) : i == 2 ? vec3(0.5, 0.0, 0.4) : i == 3 ? vec3(-0.18, -0.36, 0.48) : vec3(0.3, -0.36, 0.44);
+        float w = b.z * s + 0.06 * (t - 0.6);
+        o = min(o, length(p - b.xy) - w);
+        li = min(li, max(length(p - b.xy - vec2(-0.07, 0.09)) - w * 0.62, 0.0) + (b.y < -0.1 ? 1.0 : 0.0));
+      }
+      return vec2(smoothstep(0.03, -0.03, o), 0.22 * smoothstep(0.04, 0.0, li));
+    } else if (shape < 17.5) {
+      // A stroke with square shoulders and pointed ends.
+      float w = min(1.0, (1.0 - abs(p.x)) * 9.0) * (0.3 + 0.7 * t);
+      return vec2(smoothstep(w, w * 0.84, abs(p.y)) * step(abs(p.x), 1.0), smoothstep(w * 0.5, w * 0.36, abs(p.y)));
+    }
+    // A curl: a stroke bent up at its head, thin at both ends.
+    float bend = p.y - 0.55 * p.x * p.x + 0.3;
+    float w = 0.26 * (1.0 - p.x * p.x) * (0.3 + 0.7 * t);
+    float eye = abs(length(p - vec2(0.62, 0.2)) - 0.2) - 0.07 * t;
+    return vec2(max(smoothstep(w, w * 0.8, abs(bend)) * step(abs(p.x), 1.0), smoothstep(0.0, -0.03, eye) * step(0.0, p.x)), smoothstep(w * 0.5, w * 0.3, abs(bend)));
+  }
   if (shape > 13.5) {
     // Comet: a drop, round at its head (+x) and drawn out to a point.
     vec2 q = (p - vec2(0.2, 0.0)) / (0.5 + 0.5 * t) + vec2(0.2, 0.0);
@@ -370,6 +456,57 @@ void main() {
   float a = 0.0;
   // How much of the sprite is its white-hot core.
   float core = 0.0;
+  if (shape > 20.5) {
+    // In half widths: x -1..1 along its way, y to the same scale (a slug keeps its shape).
+    vec2 q = vec2(p.x, p.y * 0.3);
+    if (abs(q.y) > 0.05 + 0.26 * smoothstep(1.0, 0.2, p.x) ) discard;
+    // The slug: a pointed nose, straight flanks, a flat foot.
+    float u = (0.93 - q.x) / 0.5;
+    float w = 0.052 * (1.0 - pow(max(0.0, 1.0 - u * 1.9), 2.0));
+    float slug = max(abs(q.y) - w, max(q.x - 0.93, 0.43 - q.x));
+    float body = smoothstep(0.006, -0.006, slug);
+    float ring = body * smoothstep(0.016, 0.008, min(abs(q.x - 0.5), abs(q.x - 0.58)));
+    float heart = smoothstep(-0.004, -0.03, slug);
+    // Two strands wound round its way: one passes before the other, thinner and paler the farther behind.
+    float back = clamp((0.43 - q.x) / 1.4, 0.0, 1.0);
+    float on = step(q.x, 0.45) * (1.0 - smoothstep(0.55, 1.0, back));
+    float turn = q.x * 17.0 + vSeed * 20.0;
+    float wide = 0.028 + 0.085 * smoothstep(0.0, 0.5, back);
+    float s1 = abs(q.y - sin(turn) * wide), s2 = abs(q.y + sin(turn) * wide);
+    float thick = 0.02 * (1.0 - 0.6 * back);
+    float near = cos(turn);
+    float strands = max(smoothstep(thick, thick * 0.4, s1) * (0.72 + 0.28 * near), smoothstep(thick, thick * 0.4, s2) * (0.72 - 0.28 * near)) * on;
+    // The straight thread in the middle: where it has just been.
+    float thread = smoothstep(0.02 * (1.0 - back), 0.0, abs(q.y)) * on * 0.8 * (1.0 - back);
+    // The air it splits: a bow wave, open behind.
+    float bow = abs(abs(q.y) - (0.97 - q.x) * 0.42 - 0.012);
+    bow = smoothstep(0.012, 0.0, bow) * smoothstep(0.42, 0.9, q.x) * step(q.x, 0.985) * 0.75;
+    float ink = smoothstep(0.018, 0.006, slug) * (1.0 - body);
+    float glow = exp(-pow(max(slug, 0.0) * 13.0, 1.0)) * 0.5 * vColor.a * uFxLight;
+    float cover = clamp(max(max(body, ink * 0.8), max(strands, max(thread, bow))), 0.0, 1.0) * vColor.a;
+    vec3 col = mix(vColor.rgb, vec3(1.0), clamp(max(max(heart, ring), max(thread, bow * 0.6)) + strands * 0.25, 0.0, 1.0));
+    col = mix(col, vColor.rgb * 0.12, ink * (1.0 - max(strands, thread)));
+    glow *= 1.0 - cover;
+    if (cover + glow < 0.004) discard;
+    gl_FragColor = vec4(col, 1.0);
+    #include <colorspace_fragment>
+    gl_FragColor = vec4(gl_FragColor.rgb * cover + vColor.rgb * glow, cover + glow * 0.3);
+    return;
+  }
+  if ((shape > 15.5 && shape < 16.5) || shape > 18.5) {
+    // Fire holds its own shape, without a line round it: a dark red rim keeps it apart from snow.
+    // (What no flame can reach is thrown away before the noise is read: half of a quad, on a chipless device half the cost.)
+    if (shape > 19.5 ? length(p) > 1.0 : shape > 18.5 ? abs(p.y) > 0.38 + 0.31 * (p.x + 1.0) : abs(p.y) > 1.05 - 0.45 * p.x) discard;
+    float glow;
+    vec4 f = fire(shape, p, age, glow);
+    float cover = f.a * smoothstep(0.0, 0.6, vColor.a);
+    glow *= vColor.a * uFxLight * (1.0 - cover);
+    if (cover + glow < 0.004) discard;
+    gl_FragColor = vec4(f.rgb, 1.0);
+    #include <colorspace_fragment>
+    gl_FragColor = vec4(gl_FragColor.rgb * cover + vColor.rgb * glow, cover);
+    return;
+  }
   if (shape < 0.5) {
     // Streak: a lens along x, brightest at the head.
     float w = max(0.9 * (1.0 - p.x * p.x), 1e-3);
@@ -379,7 +516,7 @@ void main() {
     // A shape with an edge covers what is behind it, inside an ink line: as light alone it burned out to white on snow and sand.
     // It goes by growing thin, not by turning to glass: half-seen ink is only mud. (A bubble is glass.)
     bool glass = shape > 6.5 && shape < 7.5;
-    float left = glass || shape > 13.5 ? 1.0 : smoothstep(0.0, 0.8, vColor.a);
+    float left = glass || (shape > 13.5 && shape < 14.5) ? 1.0 : smoothstep(0.0, 0.8, vColor.a);
     float seen = glass ? vColor.a : smoothstep(0.0, 0.3, vColor.a);
     vec2 ink = edged(shape, p, r, age, 0.35 + 0.65 * left);
     vec2 body = edged(shape, p, r, age, 0.6 * (0.35 + 0.65 * left));
@@ -520,7 +657,7 @@ export class Sprites {
     g.instanceCount = 0
     this.geo = g
     const m = new ShaderMaterial({
-      uniforms: { uFxLight: fxLight }, vertexShader: SPRITE_VERT, fragmentShader: SPRITE_FRAG, transparent: true, depthWrite: false, side: DoubleSide,
+      uniforms: { uFxLight: fxLight, uFire: { value: fireNoise() } }, vertexShader: SPRITE_VERT, fragmentShader: SPRITE_FRAG, transparent: true, depthWrite: false, side: DoubleSide,
       blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor
     })
     this.mesh = new Mesh(g, m)

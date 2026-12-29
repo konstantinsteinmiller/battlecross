@@ -250,6 +250,14 @@ Flames, ice, light, smoke and drops are solid painted shapes with a clear edge, 
   JOBS[`icons-${i}`].prompt = JOBS[`icons-${i}`].prompt.replace('@@CELLS@@', () => `\n${what.join('\n')}`)
 }
 
+// The firecracker again (owner, 2026-12-29: 'looks like a cheap drawing'), as the bundle that is stuck to an enemy in the fight. Four to choose from.
+JOBS['icon-firecracker'] = p(`Paint four different versions of ONE skill icon of a fantasy game, in a strict grid of two by two, each big and filling most of its cell, wide gaps between them.
+The first attached picture shows three icons of the same set (firecracker, fireball, smoke bomb); the new ones must be of exactly that hand and finish, only richer. The icon: a powder charge about to
+go off, a chunky bundle of three fat sticks wrapped in worn, creased crimson waxed paper with dull gold foil ends, tied tight with two turns of rough cord, tilted to the right. One thick braided fuse curls out of the top and has burnt down
+almost to the sticks; at its end a fierce white-hot spark throws a crown of long golden needles of sparks. The red paper has begun to swell and split: thin cracks with bright orange fire behind them run down from the top. It must feel
+like the last second before a big explosion. Real materials, clear bevelled planes of light and shadow, light from above, a thin dark brown edge, bold and readable very small.
+Sparks and fire are solid painted shapes with a clear edge, never a soft glow. The four differ in how far the fuse has burnt, in the tilt and in how wide the cracks are.`, [join(OUT, 'icon-firecracker-ref.jpg'), join(OUT, 'glyphs2.png')], `No letters, no numbers, no captions, no tiles, no plates or frames behind the icons, no grid lines, no smoke, no drop shadow. The background is one flat, pure magenta (#FF00FF) everywhere; no magenta or hot pink inside the icons.`)
+
 if (args.includes('--list')) { for (const k of Object.keys(JOBS)) console.log(existsSync(join(OUT, `${k}.png`)) ? '✔' : ' ', k); process.exit(0) }
 const cfg = loadConfig(ROOT), g = cfg.gemini, count = ledger(g.usageFile)
 let refused = false

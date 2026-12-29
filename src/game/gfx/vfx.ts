@@ -1,3 +1,15 @@
+import { SKILL_BY_ID } from '../data/skills'
+import { Decals, DECAL } from './fxDecals'
+import { elOf, elOfSkill, elOfType, FxKit, LOOK, type Body as Rider, type El, type KitHost } from './fxKit'
+import { Cracker } from './cracker'
+import { FireWave, type Sector } from './fireWave'
+import { Phoenix } from './phoenix'
+import { Lightning, MOST_PIECES, type BoltSpec } from './lightning'
+import { Star, type StarSpec } from './star'
+import { TimeBubble } from './timeBubble'
+import { MOST_LINKS, Tethers, type TetherSpec } from './tether'
+import { Props, type PropKind } from './fxProps'
+import { drawCast, drawFx } from './skillFx'
 import {
   AdditiveBlending, CircleGeometry, Color, CylinderGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, NormalBlending,
   PlaneGeometry, SphereGeometry, Vector3, type Scene
@@ -65,6 +77,8 @@ export interface ImpactOpts {
   /** The target's radius, metres (a bigger body takes a bigger mark). */
   size: number
   toHero: boolean
+  /** The skill that dealt it: the hit is drawn in its element. */
+  skill?: string
   /** The struck unit: one full burst on it at a time (none given: every blow is drawn whole). */
   tgt?: number
   /** Draw it in this colour instead of the damage type's own. */
@@ -91,10 +105,10 @@ const basic = (additive: boolean, map = false): MeshBasicMaterial => new MeshBas
 interface Ring { x: number; z: number; y: number; r0: number; r1: number; t: number; dur: number; seed: number; color: Color }
 interface Arc { x: number; z: number; a: number; r: number; half: number; breath: boolean; t: number; dur: number; color: Color }
 /** Something standing on the ground for a while; `pillar`: the column of light over it, `light` how strong that is. */
-interface Field { x: number; z: number; r: number; fx: string; foe: boolean; t: number; dur: number; color: Color; hex: string; pillar: Mesh | null; light: number }
+interface Field { /** Fire that touches the next patch: one lane, no rim of its own. */ joined?: boolean; x: number; z: number; r: number; fx: string; foe: boolean; t: number; dur: number; color: Color; hex: string; pillar: Mesh | null; light: number; /** Its element, if somebody's: what rises off it. */ el?: El }
 interface Disc extends Pooled { r: number }
 interface Beam extends Pooled { w: number; seed: number }
-interface Orb extends Pooled { x0: number; y0: number; z0: number; x1: number; y1: number; z1: number; trail: string; size: number; arc: number; kind: string; px: number; py: number; pz: number }
+interface Orb extends Pooled { x0: number; y0: number; z0: number; x1: number; y1: number; z1: number; trail: string; size: number; arc: number; kind: string; px: number; py: number; pz: number; el?: El }
 
 /**
  * What a projectile is made of, built in layers the way a hand-made effect is:
@@ -111,7 +125,7 @@ interface Orb extends Pooled { x0: number; y0: number; z0: number; x1: number; y
  * of its element (embers, smoke, frost, wisps of shadow, drops). It lands as
  * its element (`hit`) through the same `impact` as a blow.
  */
-type Body = 'energy' | 'point' | 'matter'
+type Body = 'energy' | 'point' | 'matter' | 'slug' | 'soul'
 type Wake = 'fire' | 'smoke' | 'frost' | 'shadow' | 'holy' | 'venom' | 'water' | 'arcane' | 'dust' | 'leaf' | 'blood' | 'air'
 interface ShotLook {
   color: string
@@ -127,7 +141,8 @@ interface ShotLook {
 }
 const SHOTS: Record<string, ShotLook> = {
   fireball: { color: '#ffb02a', size: 0.5, trail: '#ff6a1a', spark: '#ffd27a', body: 'energy', wake: ['fire', 'smoke'], hit: 'fire' },
-  aether: { color: '#7ff4ff', size: 0.26, trail: '#4ff0c8', spark: '#e8ffff', body: 'energy', wake: ['arcane'], hit: 'beam', spin: SHAPE.ring },
+  soul: { color: '#7f9cff', size: 0.34, trail: '#5a78ff', spark: '#e0f0ff', body: 'soul', wake: [], hit: 'holy' },
+  aether: { color: '#7ff4ff', size: 0.26, trail: '#4ff0c8', spark: '#e8ffff', body: 'slug', wake: [], hit: 'beam' },
   bolt: { color: '#b8a8ff', size: 0.3, trail: '#8a6aff', spark: '#e8e0ff', body: 'energy', wake: ['arcane'], hit: 'beam', spin: SHAPE.star },
   bullet: { color: '#fff0c0', size: 0.2, trail: '#ffd27a', spark: '#ffffff', body: 'point', wake: ['air'], hit: 'pierce', blow: 'pierce' },
   arrow: { color: '#f4e8d0', size: 0.2, trail: '#e8dcc0', spark: '#ffffff', body: 'point', wake: ['air'], hit: 'pierce', blow: 'pierce' },
@@ -153,6 +168,23 @@ const SHOTS: Record<string, ShotLook> = {
 }
 /** Every kind of projectile the effects know (the effects bench shoots them all). */
 export const SHOT_KINDS = Object.keys(SHOTS)
+
+/** What a shot IS: a solid thing drawn along its way (`fxProps.ts`). `point`: it stands along y and flies tip first; `roll`: turns a second. */
+interface ShotThing { kind: PropKind; size: number; point?: boolean; yaw?: number; roll?: number; tumble?: number; flat?: boolean; tint?: string; glow?: number }
+const THING_OF_SHOT: Readonly<Record<string, ShotThing>> = {
+  arrow: { kind: 'arrow', size: 1, glow: 0.3 }, spear: { kind: 'lance', size: 1.2, glow: 0.3 }, drill: { kind: 'lance', size: 1.2, roll: 12, tint: '#c8ccd8', glow: 0.2 },
+  rock: { kind: 'rock', size: 0.75, tumble: 8, glow: 0 }, bomb: { kind: 'bomb', size: 0.85, tumble: 5, glow: 0.2 }, rocket: { kind: 'rocket', size: 0.85, roll: 5, glow: 0.4 },
+  flask: { kind: 'flask', size: 0.75, tumble: 8, glow: 0.5 }, icicle: { kind: 'crystal', size: 1.1, point: true, glow: 0.8 }, roots: { kind: 'root', size: 0.9, tumble: 6 },
+  venom: { kind: 'drop', size: 0.85, point: true, glow: 0.6 }, water: { kind: 'drop', size: 0.75, point: true, glow: 0.7 }, geyser: { kind: 'drop', size: 0.9, point: true, glow: 0.7 },
+  meteor: { kind: 'rock', size: 1.7, tumble: 5, tint: '#6a4034', glow: 0.3 }
+}
+const THING_OF_SKILL: Readonly<Record<string, ShotThing>> = {
+  starFan: { kind: 'star', size: 0.95, flat: true, yaw: 22, glow: 0.7 }, echoBolt: { kind: 'hand', size: 1.05, point: true, glow: 0.9 }, echoVolley: { kind: 'gear', size: 0.7, yaw: 6, glow: 0.9 },
+  sharpNote: { kind: 'note', size: 1.1, glow: 0.9 }, boulderRoll: { kind: 'rock', size: 2, tumble: 9, tint: '#9a7a54', glow: 0 }, rimeLance: { kind: 'crystal', size: 1.7, point: true, glow: 0.8 },
+  sunbolt: { kind: 'sun', size: 1, roll: 8, glow: 1 }, galeArrow: { kind: 'arrow', size: 1.5, glow: 0.6 }, piercingGale: { kind: 'arrow', size: 1.8, glow: 0.7 }, galeSpirits: { kind: 'arrow', size: 1, glow: 0.7 },
+  shockGrenade: { kind: 'bomb', size: 0.9, tumble: 6, glow: 0.4 }, exoSuit: { kind: 'rocket', size: 0.9, roll: 5, glow: 0.4 },
+  droneSwarm: { kind: 'rocket', size: 0.7, roll: 5, glow: 0.5 }, hexBolt: { kind: 'skull', size: 0.8, glow: 0.8 }
+}
 const shotOf = (fx: string): ShotLook => SHOTS[fx] ?? SHOTS.bolt!
 const _ink = new Color()
 const inks = new Map<string, string>()
@@ -173,13 +205,24 @@ const inkOf = (c: string): string => {
 const moteLook = (color: string, trail: string, size: number): ShotLook =>
   ({ color, size, trail, spark: '#ffffff', body: 'energy', wake: ['arcane'], hit: 'beam' })
 
-export class Vfx {
+/** A bolt in each element's own colours. */
+const OWN_TRAIL: Partial<Record<El, ShotLook>> = {}
+/** Skills that bring a star of their own. */
+const STARS = new Set(['supernova', 'sunfall', 'solarJudgment', 'blindingFlash'])
+/** A firecracker sticks this far before a body's middle, toward the camera. */
+const STUCK = 0.34
+
+export class Vfx implements KitHost {
   readonly root = new Group()
   readonly particles: Particles
   readonly sprites: Sprites
   readonly trails: Trails
   readonly teles: Telegraphs
   readonly loot: LootBeams
+  /** Patterns on the ground, solid things, and the language that speaks with them (#322). */
+  readonly decals: Decals
+  readonly props: Props
+  readonly kit: FxKit
   private risen = new LevelUpFx()
   /** The heads of everything in flight, redrawn from scratch each frame. */
   readonly heads: Sprites
@@ -207,8 +250,17 @@ export class Vfx {
   /** Beats of an effect that come a moment after its first (smoke after the fire). */
   private queue: Array<{ at: number; fn: () => void }> = []
   private time = 0
+  private tethers: Tethers
+  private crackers: Cracker[] = []
+  private birds: Phoenix[] = []
+  private walls: FireWave[] = []
+  /** Wisps called so far: the next one comes from another side. */
+  private souls = 0
+  private stars: Star[] = []
+  private bubbles: TimeBubble[] = []
+  private storm: Lightning
 
-  constructor(scene: Scene) {
+  constructor(scene: Scene | Group) {
     this.particles = new Particles(this.lowPools ? 700 : 1500)
     this.sprites = new Sprites(this.lowPools ? 320 : 760)
     this.heads = new Sprites(this.lowPools ? 96 : 192)
@@ -217,6 +269,11 @@ export class Vfx {
     scene.add(this.root)
     this.trails = new Trails(scene, this.lowPools)
     this.teles = new Telegraphs(scene)
+    this.decals = new Decals(this.root, this.lowPools ? 40 : 72, this.bare)
+    this.props = new Props(this.root, this.lowPools ? 28 : 44, (x, y, z, size, color, seed) => this.standingFlame(x, y, z, size, color, seed), MOST_LINKS[this.lowPools ? 'weak' : 'strong'])
+    this.tethers = new Tethers(this.props, MOST_LINKS[this.lowPools ? 'weak' : 'strong'])
+    this.storm = new Lightning(this.root, MOST_PIECES[this.lowPools ? 'weak' : 'strong'])
+    this.kit = new FxKit(this)
     this.loot = new LootBeams(this.particles, this.sprites, this.lowPools)
     this.root.add(this.loot.root, this.risen.root)
     this.warmPools()
@@ -239,8 +296,114 @@ export class Vfx {
     }
   }
 
+  /**
+   * The few big models with a program of their own. `prepare` makes the ones these skills need, hidden, while the place loads (its shader
+   * pass compiles them); a skill learned on the way makes its own on the first cast.
+   */
+  prepare(skills: Iterable<string>): void {
+    // (Every elite's charged blow rolls out as one of these.)
+    this.spare(this.walls, () => new FireWave())
+    for (const id of skills) {
+      if (id === 'firecracker') this.spare(this.crackers, () => new Cracker())
+      if (id === 'phoenixFlight') this.spare(this.birds, () => new Phoenix())
+      if (id === 'infernoWave' || id === 'fanTheFlames' || id === 'supernova') this.spare(this.walls, () => new FireWave())
+      if (STARS.has(id)) this.spare(this.stars, () => new Star())
+      if (id === 'timeBubble') this.spare(this.bubbles, () => new TimeBubble())
+    }
+  }
+
+  private spare<T extends { live: boolean; readonly mesh: Mesh }>(pool: T[], make: () => T): T {
+    let p = pool.find(q => !q.live)
+    if (!p) { p = make(); pool.push(p); this.root.add(p.mesh) }
+    return p
+  }
+
+  /** A chain from one to another, thrown out (`tether.ts`). */
+  tether(s: TetherSpec): void { this.tethers.add(s) }
+
+  /** A lit firecracker, stuck to a body or lying at x, z; the ring under it fills as the fuse burns. */
+  fuse(body: Rider | null, x: number, z: number, h: number, r: number, dur: number): void {
+    const c = this.spare(this.crackers, () => new Cracker())
+    c.start(body, body ? 0 : x, Math.max(0.5, h * 0.62), (body ? 0 : z) + STUCK, dur)
+    c.r = r
+  }
+
+  /** The phoenix flies from one place to another. */
+  phoenix(x0: number, z0: number, x1: number, z1: number): void { this.spare(this.birds, () => new Phoenix()).start(x0, z0, x1, z1) }
+
+  /** A wall of fire (or of what `s` says, in the wedge it says) runs out from a place, `h` metres high. */
+  firewall(x: number, z: number, r: number, h: number, color: string, dur: number, s?: Sector): void { this.spare(this.walls, () => new FireWave()).start(x, z, r, h, color, dur, this.bare, s) }
+
+  /** Lightning strikes from one point to another. */
+  lightning(s: BoltSpec): void { this.storm.strike(s) }
+
+  /** A star hangs in the air, or comes down. */
+  star(s: StarSpec): void { this.spare(this.stars, () => new Star()).start(s) }
+
+  /** A dome of slow time. */
+  bubble(x: number, z: number, r: number, dur: number, color: string): void { this.spare(this.bubbles, () => new TimeBubble()).start(x, z, r, dur, color) }
+
+  /** What the big models shed as they go. */
+  private bigOnes(dt: number): void {
+    const k = this.kit
+    for (const c of this.crackers) {
+      if (!c.live) continue
+      const beat = c.update(dt, groundAt)
+      if (!c.live) continue
+      const e = c.ember
+      // Its reach, and a ring that gets there with the bang.
+      this.teles.stamp(MARK.field, c.px, c.pz - STUCK, 0, 0.045, c.r, 0, 0, 0, Math.min(1, c.k * 12), '#ff9a2a')
+      this.teles.stamp(MARK.ring, c.px, c.pz - STUCK, 0, 0.05, Math.max(0.3, c.r * c.k), 0, 3, 0.15, 1, c.k > 0.8 ? '#fff0b8' : '#ffc24a')
+      this.heads.stamp({ x: e.x, y: e.y, z: e.z, dx: 1, dy: 0, dz: 0, color: '#ffd24a', size: 0.6 + Math.random() * 0.4, aspect: 1, rot: Math.random() * 6, life: 1, shape: SHAPE.star })
+      this.heads.stamp({ x: e.x, y: e.y, z: e.z, dx: 1, dy: 0, dz: 0, color: '#ffffff', size: 0.2 + Math.random() * 0.12, aspect: 1, rot: Math.random() * 6, life: 1, shape: SHAPE.star })
+      if (Math.random() < dt * (this.low ? 30 : 80)) {
+        const a = Math.random() * 6.283
+        const v = 1.4 + Math.random() * 2.6
+        this.sprites.emit({ x: e.x, y: e.y, z: e.z, vx: Math.sin(a) * v, vy: 1 + Math.random() * 3, vz: Math.cos(a) * v, color: Math.random() < 0.4 ? '#fff0b0' : '#ffa02a', size: 0.7, sizeEnd: 0.25, aspect: 0.26, align: true, life: 0.2 + Math.random() * 0.22, gravity: 9, shape: SHAPE.streak, hold: 0.5 })
+      }
+      if (beat && !this.bare) this.flash(e.x, e.y - 0.5, e.z, '#ff7a2a', 1.1, 0.1)
+    }
+    for (const b of this.birds) {
+      if (!b.live) continue
+      b.update(dt, groundAt)
+      if (!b.live) continue
+      const n = b.flying ? 3 : 1
+      for (let i = 0; i < n; i++) if (Math.random() < dt * (this.low ? 20 : 42)) k.blaze(b.at.x + (Math.random() - 0.5) * 2.4, b.at.y - 0.1 + (Math.random() - 0.5) * 0.4, b.at.z + (Math.random() - 0.5) * 1.2, 0.8 + Math.random() * 0.7, 0.4, 0, 1.2, 0, Math.random() < 0.4)
+      if (Math.random() < dt * 30) k.shed('fire', b.at.x + (Math.random() - 0.5) * 3, b.at.y, b.at.z + (Math.random() - 0.5) * 1.5, 0.5, 1)
+    }
+    this.storm.update(dt)
+    for (const b of this.bubbles) b.update(dt)
+    for (const s of this.stars) {
+      if (!s.live) continue
+      s.update(dt)
+      if (!s.live) continue
+      // Drops of fire off its skin.
+      if (Math.random() < dt * (this.low ? 14 : 40)) {
+        const a = Math.random() * 6.283, u = s.at, sx = Math.sin(a), sy = Math.cos(a)
+        this.sprites.emit({ x: u.x + sx * u.r, y: u.y - groundAt(u.x, u.z) + sy * u.r, z: u.z + 0.2, vx: sx * 2.4, vy: sy * 2.4 + 0.6, color: Math.random() < 0.4 ? '#fff0b0' : '#ffa02a', size: 0.16, sizeEnd: 0.04, aspect: 0.4, align: true, life: 0.5, gravity: 3, shape: SHAPE.streak })
+      }
+    }
+    for (const w of this.walls) {
+      if (!w.live) continue
+      const was = w.front
+      w.update(dt)
+      // (Only fire throws tongues of flame.)
+      if (!w.live || w.front - was < dt || w.sector?.body) continue
+      for (let i = 0; i < 3; i++) if (Math.random() < dt * (this.low ? 16 : 40)) {
+        const a = w.sector ? w.sector.a + (Math.random() - 0.5) * 1.9 * w.sector.half : Math.random() * 6.283
+        const s = Math.sin(a), c = Math.cos(a)
+        const v = Math.min(9, (w.front - was) / Math.max(1e-3, dt))
+        k.tinted('fire', w.sector ? w.hex : undefined, () => k.blaze(w.x + s * w.front, w.h * (0.5 + Math.random() * 0.5), w.z + c * w.front, 0.7 + Math.random() * 0.8, 0.42, s * v * 0.8, 2.2, c * v * 0.8, Math.random() < 0.3))
+      }
+    }
+  }
+
+  get weak(): boolean { return this.low }
+  get bare(): boolean { return fxLevel() >= 2 }
+  flash(x: number, y: number, z: number, color: string, size = 0.9, life = 0.12): void { this.particles.flash(x, y, z, color, size, life) }
+
   /** Run `fn` `delay` seconds from now, on the effects' own clock. */
-  private later(delay: number, fn: () => void): void {
+  later(delay: number, fn: () => void): void {
     this.queue.push({ at: this.time + delay, fn })
   }
 
@@ -343,7 +506,7 @@ export class Vfx {
    * meteor from the sky, a mote a prop throws), drawn like a projectile of
    * `kind` (`SHOTS`); without one, as a mote of light in its colours.
    */
-  orb(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, size: number, color: string, trail: string, dur: number, arc = 0, kind = ''): void {
+  orb(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, size: number, color: string, trail: string, dur: number, arc = 0, kind = '', el?: El): void {
     let p = this.orbs.find(q => !q.active)
     if (!p) {
       const mat = basic(false)
@@ -353,13 +516,13 @@ export class Vfx {
       p = { mesh, mat, t: 0, dur, active: false, x0, y0, z0, x1, y1, z1, trail, size, arc, kind, px: x0, py: y0, pz: z0 }
       this.orbs.push(p)
     }
-    Object.assign(p, { active: true, t: 0, dur, x0, y0, z0, x1, y1, z1, trail, size, arc, kind, px: x0, py: y0, pz: z0 })
+    Object.assign(p, { active: true, t: 0, dur, x0, y0, z0, x1, y1, z1, trail, size, arc, kind, px: x0, py: y0, pz: z0, el })
     p.mat.color.set(color)
     p.mat.opacity = 1
     p.mesh.scale.setScalar(size)
     p.mesh.position.set(x0, y0 + groundAt(x0, z0), z0)
     // Only a lump of matter is a mesh; light is drawn by its head (`flight`).
-    p.mesh.visible = !!kind && shotOf(kind).body === 'matter'
+    p.mesh.visible = !!kind && shotOf(kind).body === 'matter' && !THING_OF_SHOT[kind]
   }
 
   /**
@@ -560,6 +723,7 @@ export class Vfx {
     // A plain blow is drawn warm, not white: white is nothing at all on snow.
     const col = o.color ?? (o.toHero && (o.type === 'physical' || o.type === 'pierce') ? '#ff6a6a' : o.type === 'physical' || o.type === 'true' ? '#ffe9a0' : TYPE_COLOR[o.type] ?? '#ffffff')
     if (o.dot) { this.tick(o, col); return }
+    const el: El = o.skill ? elOfSkill(o.skill) : elOfType(o.type)
     const k = 1.25 * (o.crit ? 1.5 : o.heavy ? 1.22 : 1) * Math.min(1.5, Math.max(0.85, 0.7 + o.size * 0.55))
     // One burst per target at a time (#fix-3): a blow that lands while the last one still stands there, or one of a run of small
     // quick ones, is a dim spark. A critical hit always bursts.
@@ -569,7 +733,9 @@ export class Vfx {
       if (this.burstAt.size > 300) this.burstAt.clear()
       this.burstAt.set(o.tgt, now)
     }
-    if (this.impactsLeft <= 0) { ps.flash(o.x, o.y, o.z, col, 1.1 * k, 0.1); return }
+    // Everyone struck wears the mark, however many there are: the ground under him says "this one was hit", and by what.
+    if (o.tgt) this.decals.add({ kind: DECAL.struck, x: o.x + o.dx * o.size * 0.55, z: o.z + o.dz * o.size * 0.55, r: Math.max(0.85, o.size * 2.1), color: o.toHero ? '#ff4a4a' : LOOK[el].c, light: LOOK[el].l, dur: o.heavy ? 0.42 : 0.3, open: 0.09, fade: 0.14 })
+    if (this.impactsLeft <= 0) { ps.flash(o.x, o.y, o.z, col, 0.8 * k, 0.08); sp.emit({ x: o.x, y: o.y, z: o.z, color: LOOK[el].c, size: 0.8 * k, sizeEnd: 1.1 * k, rot: Math.random(), life: 0.16, shape: LOOK[el].pop, hold: 0.45 }); return }
     this.impactsLeft--
     const { x, y, z, dx, dz } = o
     // Across the blow, on the ground.
@@ -589,7 +755,8 @@ export class Vfx {
       }
     }
 
-    switch (o.type) {
+    if (el !== 'steel') { this.kit.pop(el, x, y, z, 0.85 * k); this.kit.shed(el, x, y, z, 0.9 * k, o.heavy || o.crit ? 5 : 3, dx, dz) }
+    switch (el === 'steel' ? o.type : '') {
       case 'physical':
       case 'pierce':
       case 'true': {
@@ -621,67 +788,7 @@ export class Vfx {
         }
         break
       }
-      case 'fire': {
-        // Tongues of flame that climb, and embers.
-        for (let i = 0; i < this.n(6); i++) {
-          sp.emit({ x: x + rnd() * 0.4, y: y - 0.1, z: z + rnd() * 0.4, vx: rnd() * 2 + dx * 1.5, vy: 2.6 + Math.random() * 2.6, vz: rnd() * 2 + dz * 1.5, color: i % 2 ? '#ffd27a' : col, size: 0.5 * k, sizeEnd: 0.14, aspect: 0.5, align: true, stretch: 0.02, life: 0.3 + Math.random() * 0.15, drag: 1.5, shape: SHAPE.streak })
-        }
-        sp.emit({ x, y, z, color: '#ffb02a', size: 0.5 * k, sizeEnd: 1.5 * k, life: 0.2, shape: SHAPE.ring })
-        ps.sparks(x, y, z, '#ffd27a', this.n(5), 5 * k, 0.14)
-        break
-      }
-      case 'frost': {
-        // A crystal that blooms and needles of ice off it.
-        sp.emit({ x, y, z, color: '#e8f8ff', size: 0.8 * k, sizeEnd: 1.4 * k, rot: Math.random() * 1.1, spin: 1.5, life: 0.24, shape: SHAPE.shard, hold: 0.4 })
-        for (let i = 0; i < this.n(6); i++) {
-          const a = (i / 6) * Math.PI * 2 + Math.random() * 0.5
-          sp.emit({ x, y, z, vx: Math.cos(a) * 5 * k, vy: Math.sin(a) * 3 + 1, vz: Math.sin(a) * 5 * k, color: col, size: 0.42 * k, sizeEnd: 0.1, aspect: 0.3, align: true, life: 0.24, drag: 5, shape: SHAPE.needle })
-        }
-        break
-      }
-      case 'holy': {
-        // A cross of light, a halo, rays that rise.
-        sp.emit({ x, y, z, color: col, size: 1.1 * k, sizeEnd: 1.6 * k, life: 0.22, shape: SHAPE.cross, hold: 0.45 })
-        sp.emit({ x, y, z, color: '#ffffff', size: 0.4 * k, sizeEnd: 1.3 * k, life: 0.22, shape: SHAPE.ring })
-        for (let i = 0; i < this.n(5); i++) sp.emit({ x: x + rnd() * 0.7, y: y - 0.2, z: z + rnd() * 0.7, vy: 3.2 + Math.random() * 2, color: '#fff2a8', size: 0.5, sizeEnd: 0.1, aspect: 0.22, align: true, life: 0.36, shape: SHAPE.streak })
-        break
-      }
-      case 'poison':
-      case 'acid': {
-        // A splash, and bubbles that float up out of it.
-        sp.emit({ x, y, z, color: col, size: 0.9 * k, sizeEnd: 1.7 * k, life: 0.26, shape: SHAPE.puff, add: 0.35 })
-        for (let i = 0; i < this.n(6); i++) sp.emit({ x: x + rnd() * 0.6, y: y + rnd() * 0.3, z: z + rnd() * 0.6, vx: rnd() * 1.6 + dx, vy: 1 + Math.random() * 1.8, vz: rnd() * 1.6 + dz, color: col, size: 0.16 + Math.random() * 0.2, sizeEnd: 0.34, life: 0.4 + Math.random() * 0.25, drag: 1.5, shape: SHAPE.bubble, add: 0.6 })
-        break
-      }
-      case 'temporal': {
-        // Ripples in the air, one inside the other.
-        sp.emit({ x, y, z, color: col, size: 0.4 * k, sizeEnd: 1.5 * k, life: 0.28, shape: SHAPE.ring })
-        sp.emit({ x, y, z, color: '#ffffff', size: 0.2 * k, sizeEnd: 0.9 * k, life: 0.34, shape: SHAPE.ring, hold: 0.5 })
-        for (let i = 0; i < this.n(4); i++) {
-          const a = (i / 4) * Math.PI * 2
-          sp.emit({ x: x + Math.cos(a) * 0.5, y: y + Math.sin(a) * 0.5, z, vx: -Math.cos(a) * 2, vy: -Math.sin(a) * 2, color: col, size: 0.22, sizeEnd: 0.05, life: 0.28, shape: SHAPE.dot })
-        }
-        break
-      }
-      case 'beam': {
-        // Forks of light.
-        for (let i = 0; i < this.n(4); i++) sp.emit({ x, y, z, color: i % 2 ? '#ffffff' : col, size: 0.95 * k, sizeEnd: 1.3 * k, aspect: 0.6, rot: (i / 4) * Math.PI + Math.random() * 0.6, life: 0.11 + Math.random() * 0.05, shape: SHAPE.bolt, hold: 0.5 })
-        this.spray(o, this.n(5), 10 * k, col, 1.4, 0.26, 3)
-        break
-      }
-      case 'shadow': {
-        // Claws out of a dark that swallows the light for a beat.
-        sp.emit({ x, y, z, color: '#1c0f33', size: 0.8 * k, sizeEnd: 1.3 * k, life: 0.22, shape: SHAPE.puff, add: 0 })
-        for (let i = 0; i < 3; i++) sp.emit({ x: x + rnd() * 0.2, y: y + rnd() * 0.2, z, color: col, size: 0.9 * k, sizeEnd: 1.25 * k, rot: (i / 3) * Math.PI * 2 + Math.random(), spin: 3, life: 0.2, shape: SHAPE.claw, add: 0.75, hold: 0.4 })
-        this.spray(o, this.n(5), 6 * k, '#e0b8ff', 1.2, 0.22)
-        break
-      }
-      case 'blood': {
-        // Drops, thrown the way the blow went, that fall.
-        sp.emit({ x, y, z, color: col, size: 0.7 * k, sizeEnd: 1.3 * k, life: 0.2, shape: SHAPE.puff, add: 0.2 })
-        for (let i = 0; i < this.n(7); i++) sp.emit({ x, y, z, vx: dx * 4 + rnd() * 4, vy: 1.5 + Math.random() * 3, vz: dz * 4 + rnd() * 4, color: col, size: 0.26, sizeEnd: 0.1, aspect: 0.4, align: true, stretch: 0.02, life: 0.4, gravity: 12, shape: SHAPE.streak, add: 0.25 })
-        break
-      }
+      default:
     }
     if (o.crit) {
       // Gold on top of whatever it was.
@@ -740,7 +847,10 @@ export class Vfx {
     }
   }
 
-  /** A skill begins: its colour gathers on the ground under the caster, and light spirals in. */
+  /** A skill begins: its element gathers at the caster's feet (and a song starts). */
+  cast(skill: string, x: number, z: number, h: number, big: boolean, body?: Rider): void { drawCast(this.kit, skill, body ?? null, x, z, h, big) }
+
+  /** Something else begins: its colour gathers on the ground, and light spirals in. */
   castStart(x: number, z: number, color: string, big = false): void {
     this.ring(x, z, big ? 2.2 : 1.5, 0.35, color, big ? 0.34 : 0.24, 0.07)
     this.disc(x, z, big ? 1.8 : 1.2, color, big ? 0.4 : 0.28)
@@ -759,6 +869,8 @@ export class Vfx {
 
   /** The air a dash leaves behind: streaks along the way it went. */
   wind(x0: number, z0: number, x1: number, z1: number, color: string): void {
+    // (Not where a phoenix carries him: that leaves fire.)
+    if (this.birds.some(b => b.live && b.flying)) return
     const dx = x1 - x0
     const dz = z1 - z0
     const len = Math.hypot(dx, dz)
@@ -1007,23 +1119,40 @@ export class Vfx {
   }
 
   /** Play a sim `fx` event. */
-  play(e: Extract<SimEvent, { t: 'fx' }>, heightOf: (unit: number) => number): void {
+  play(e: Extract<SimEvent, { t: 'fx' }>, heightOf: (unit: number) => number, bodyOf?: (unit: number) => Rider | undefined): void {
     const id = e.id
+    // What a skill, an enemy or a boss does is drawn in its element's own language (#322); the rest of the world's effects below.
+    const dressed = drawFx(this.kit, e, (e.unit ? bodyOf?.(e.unit) : undefined) ?? null, e.unit ? heightOf(e.unit) : 1.2)
+    if (dressed && !id.startsWith('field:')) return
     const c = e.color ?? '#ffffff'
     const ps = this.particles
     if (id.startsWith('burst:')) { this.burst(e.x, e.z, e.r ?? 2, id.slice(6), e.color); return }
     if (id.startsWith('impact:')) { this.shotHit(id.slice(7), e.x, 0.9, e.z, e.color); return }
     if (id.startsWith('fall:')) {
+      const el = e.by && SKILL_BY_ID[e.by] ? elOfSkill(e.by) : undefined
+      if (el === 'spirit') {
+        // A wisp does not drop: it comes out of the dusk round about and swoops down in a curve, each from another side.
+        const a = (this.souls++ * 2.4) % (Math.PI * 2)
+        this.orb(e.x + Math.sin(a) * 4.2, 3.4, e.z + Math.cos(a) * 3.4, e.x, 0.8, e.z, SHOTS.soul!.size * 0.9, LOOK[el].c, LOOK[el].c, e.dur ?? 0.4, 0.3, 'soul', el)
+        return
+      }
       const s = shotOf(id.slice(5))
-      this.orb(e.x + 3, 15, e.z - 2, e.x, 0.4, e.z, s.size, s.color, s.trail, e.dur ?? 0.9, 0, id.slice(5))
+      this.orb(e.x + 3, 15, e.z - 2, e.x, 0.4, e.z, s.size, el ? LOOK[el].c : s.color, el ? LOOK[el].c : s.trail, e.dur ?? 0.9, 0, id.slice(5), el)
       return
     }
     if (id.startsWith('lob:')) {
+      const el = e.by && SKILL_BY_ID[e.by] ? elOfSkill(e.by) : undefined
+      if (el === 'spirit') { this.orb(e.x, 1.2, e.z, e.x2 ?? e.x, 0.9, e.z2 ?? e.z, SHOTS.soul!.size, LOOK[el].c, LOOK[el].c, e.dur ?? 0.4, 0.5, 'soul', el); return }
       const s = shotOf(id.slice(4))
-      this.orb(e.x, 1.2, e.z, e.x2 ?? e.x, 0.3, e.z2 ?? e.z, s.size, s.color, s.trail, e.dur ?? 0.4, 3, id.slice(4))
+      this.orb(e.x, 1.2, e.z, e.x2 ?? e.x, 0.3, e.z2 ?? e.z, s.size, el ? LOOK[el].c : s.color, el ? LOOK[el].c : s.trail, e.dur ?? 0.4, 3, id.slice(4), el)
       return
     }
-    if (id.startsWith('field:')) { this.field(id.slice(6), e.x, e.z, e.r ?? 2, e.dur ?? 3, c, e.foe); return }
+    if (id.startsWith('field:')) {
+      const el = elOf(e.by, id)
+      const own = !!el && !!e.by && !!SKILL_BY_ID[e.by]
+      this.field(id.slice(6), e.x, e.z, e.r ?? 2, e.dur ?? 3, own ? LOOK[el].c : c, e.foe, el || undefined, !dressed)
+      return
+    }
     const h = e.unit ? heightOf(e.unit) : 1.2
     if (id.startsWith('cameo:')) { this.cameo(id.slice(6), e, c, h); return }
     switch (id) {
@@ -1031,57 +1160,6 @@ export class Vfx {
         // The Bore Mole's coming-up place (#playtest-weakspots round 2 #11): a gold ring swelling outward, sent again and again while it is fixed.
         this.ring(e.x, e.z, (e.r ?? 2.4) * 0.35, e.r ?? 2.4, '#ffd24a', 0.55, 0.09)
         break
-      case 'rootTell': {
-        // The treant gathers itself: the ground at its feet trembles, dust lifts along the way the roots will go.
-        this.ring(e.x, e.z, 2.2, 0.6, c, e.dur ?? 1.2)
-        for (let k = 0; k < this.n(8); k++) {
-          const off = (e.a ?? 0) + (Math.random() - 0.5) * 0.9
-          this.sprites.emit({ x: e.x + Math.sin(off) * 0.8, y: 0.2, z: e.z + Math.cos(off) * 0.8, vx: Math.sin(off) * 0.9, vy: 0.5, vz: Math.cos(off) * 0.9, color: '#6b5a3a', size: 0.5, sizeEnd: 1.3, life: 0.9, drag: 1.2, shape: SHAPE.puff, add: 0, hold: 0.2 })
-        }
-        break
-      }
-      case 'rootLane': {
-        // One root stretches out of an arm along its lane: knot after knot of bark runs to the tip, a leaf-green point at the end and dust behind it.
-        const a = e.a ?? 0
-        const R = e.r ?? 10
-        const sx = Math.sin(a)
-        const cz = Math.cos(a)
-        const segs = 11
-        for (let k = 0; k < segs; k++) {
-          const d = 1 + (k / (segs - 1)) * (R - 1)
-          this.later(k * 0.022, () => {
-            this.sprites.emit({ x: e.x + sx * d, y: 0.45, z: e.z + cz * d, color: k % 3 === 0 ? '#4f8f3a' : '#6e4e28', size: R / segs * 1.5, sizeEnd: R / segs * 1.2, aspect: 0.22, life: e.dur ?? 0.5, dx: sx, dy: 0.18, dz: cz, add: 0, hold: 0.7, shape: SHAPE.streak })
-            if (k % 2 === 0) this.sprites.emit({ x: e.x + sx * d, y: 0.2, z: e.z + cz * d, vy: 0.8, color: '#8a7a54', size: 0.5, sizeEnd: 1.1, life: 0.5, drag: 2, shape: SHAPE.puff, add: 0, hold: 0.15 })
-          })
-        }
-        this.later(segs * 0.022, () => this.sprites.emit({ x: e.x + sx * R, y: 0.45, z: e.z + cz * R, color: '#9be06a', size: 0.9, sizeEnd: 0.2, life: 0.45, shape: SHAPE.dot, hold: 0.3 }))
-        break
-      }
-      case 'rootGrip': {
-        // Roots break out of the ground and close round the spot; they hold for the seconds named, then sink back into the earth.
-        const dur = Math.max(0.5, e.dur ?? 3)
-        const R = e.r ?? 1.5
-        this.ring(e.x, e.z, R * 0.4, R * 1.3, c, 0.35)
-        for (let k = 0; k < this.n(9); k++) {
-          const a = (k / 9) * Math.PI * 2 + Math.random() * 0.4
-          const x = e.x + Math.cos(a) * R * 0.7
-          const z = e.z + Math.sin(a) * R * 0.7
-          const lx = -Math.cos(a) * 0.4
-          const lz = -Math.sin(a) * 0.4
-          const root = (size: number, size2: number, life: number, color: string, aspect: number): void => {
-            this.sprites.emit({ x, y: 0.2 + size2 * 0.4, z, color, size, sizeEnd: size2, aspect, life, dx: lx, dy: 1, dz: lz, add: 0, hold: 0.9, shape: SHAPE.streak })
-          }
-          root(0.3, 1.9, 0.22, '#5a3f22', 0.16)
-          this.later(0.22, () => root(1.9, 1.9, Math.max(0.1, dur - 0.55), '#5a3f22', 0.16))
-          this.later(0.22, () => root(0.5, 0.5, Math.max(0.1, dur - 0.55), '#4f8f3a', 0.3))
-          this.later(Math.max(0.3, dur - 0.33), () => root(1.9, 0.2, 0.33, '#5a3f22', 0.16))
-        }
-        for (let k = 0; k < this.n(8); k++) {
-          const a = Math.random() * Math.PI * 2
-          this.sprites.emit({ x: e.x, y: 0.2, z: e.z, vx: Math.cos(a) * 2, vy: 2 + Math.random() * 2, vz: Math.sin(a) * 2, color: '#5a4a2c', size: 0.3, sizeEnd: 0.08, aspect: 0.5, life: 0.5, gravity: 11, shape: SHAPE.streak, align: true, add: 0 })
-        }
-        break
-      }
       case 'webLay': {
         // Strands fly from the spider to the spot and settle as a web: spokes and rings that stay as long as the web does.
         const x2 = e.x2 ?? e.x
@@ -1479,13 +1557,21 @@ export class Vfx {
   }
 
   /** A lingering ground field's standing visual (its life is in `fieldLife`). */
-  field(fx: string, x: number, z: number, r: number, dur: number, color: string, foe = false): void {
-    this.ring(x, z, r * 0.5, r, color, 0.4)
-    if (fx === 'pillar' || fx === 'orbital') {
+  field(fx: string, x: number, z: number, r: number, dur: number, color: string, foe = false, el?: El, open = true): void {
+    const alight = fx === 'burning' && foe && dur < 60
+    if (open && !alight) this.ring(x, z, r * 0.5, r, color, 0.4)
+    // What an enemy sets alight is burnt ground with fire standing on it, inside its toothed rim; where patches meet they are one, without (#322: a lane
+    // the dragon had burnt was a row of drawn discs).
+    if (alight) this.decals.add({ kind: DECAL.scorch, x, z, r: r * 1.08, color: color === '#ffffff' ? '#ff6a1c' : color, light: '#ffd24a', dur: Math.min(dur, 30), open: 0.16, fade: Math.min(0.8, dur * 0.3) })
+    if (fx === 'orbital') {
       // (The column stands on the field's own mark: one rim, not two.)
-      this.pillar(x, z, r, fx === 'orbital' ? 16 : 5, color, dur, 1, foe)
+      this.pillar(x, z, r, 16, color, dur, 0.4, foe)
       this.fields[this.fields.length - 1]!.fx = fx
-    } else this.stand(x, z, r, color, dur, fx, foe)
+    } else {
+      const f = this.stand(x, z, r, color, dur, fx, foe)
+      f.el = el
+      if (alight) for (const o of this.fields) if (o !== f && o.fx === fx && o.foe && o.dur < 60 && Math.hypot(o.x - x, o.z - z) < (o.r + r) * 0.8) o.joined = f.joined = true
+    }
   }
 
   // ─── Per frame ─────────────────────────────────────────────────────────────
@@ -1517,7 +1603,8 @@ export class Vfx {
         const k = Math.min(1, p.lobT / p.lob)
         vy = Math.cos(k * Math.PI) * Math.PI * (2.2 + p.lob * 2.4) / p.lob
       }
-      if (s.body === 'matter') {
+      const thing = THING_OF_SKILL[p.skill] ?? THING_OF_SHOT[p.fx]
+      if (s.body === 'matter' && !thing) {
         let m = this.shots.get(p)
         if (!m) {
           m = this.shotPool.pop()
@@ -1536,7 +1623,9 @@ export class Vfx {
         m.rotation.x += dt * 9
         m.rotation.z += dt * 5
       }
-      this.flight(s, x, p.y, z, p.vx, vy, p.vz, size, p.color || s.color, dt)
+      const el = p.skill ? elOfSkill(p.skill) : null
+      // (A plain bolt trails its caster's element, not the violet of the first one ever thrown.)
+      this.flight(el === 'spirit' && s.body === 'energy' ? SHOTS.soul! : s === SHOTS.bolt && el && el !== 'steel' ? (OWN_TRAIL[el] ??= { ...s, trail: LOOK[el].c, spark: LOOK[el].l }) : s, x, p.y, z, p.vx, vy, p.vz, size, el && el !== 'steel' ? LOOK[el].c : p.color || s.color, dt, thing, i, el ?? undefined)
     }
   }
 
@@ -1544,7 +1633,7 @@ export class Vfx {
    * One frame of something in flight at (x, y, z) going (vx, vy, vz): its head
    * (stamped for this frame only), the ribbon it leaves and its wake.
    */
-  private flight(s: ShotLook, x: number, y: number, z: number, vx: number, vy: number, vz: number, size: number, color: string, dt: number): void {
+  private flight(s: ShotLook, x: number, y: number, z: number, vx: number, vy: number, vz: number, size: number, color: string, dt: number, thing?: ShotThing, n = 0, el?: El): void {
     const hd = this.heads
     const sp = this.sprites
     const speed = Math.hypot(vx, vy, vz) || 1
@@ -1553,12 +1642,43 @@ export class Vfx {
     const uz = vz / speed
     const t = this.time
     // ── The head ──
-    if (s.body === 'energy') {
+    if (thing) {
+      const yaw = Math.atan2(ux, uz)
+      const k = LOOK[el ?? elOf(undefined, 'lob:' + (s.wake.includes('fire') ? 'ember' : s.hit === 'physical' ? 'rock' : s.hit === 'poison' ? 'venom' : s.hit === 'frost' ? 'frost' : 'arrow')) as El] ?? LOOK.steel
+      const turn = t + n * 0.7
+      this.props.stamp({
+        kind: thing.kind, x, y, z, size: thing.size * (size > s.size ? 1.1 : 1), color: thing.tint ?? color, light: k.l, glow: thing.glow ?? 0.5,
+        yaw: thing.flat ? turn * (thing.yaw ?? 0) : yaw + (thing.yaw ? turn * thing.yaw : 0),
+        pitch: thing.flat ? Math.PI / 2 : thing.point ? Math.PI / 2 - Math.asin(uy) : thing.tumble ? turn * thing.tumble : -Math.asin(uy),
+        roll: thing.roll ? turn * thing.roll : 0
+      })
+      if (s.wake.includes('fire')) hd.stamp({ x: x - ux * (0.3 + thing.size * 0.75), y: y - uy * (0.3 + thing.size * 0.75), z: z - uz * (0.3 + thing.size * 0.75), dx: -ux, dy: -uy, dz: -uz, color: s.trail, size: 1.2 + thing.size * 1.7, aspect: 0.62, rot: (t % 200) * -1.1 + n * 3.7, life: 1, shape: SHAPE.blaze })
+    } else if (s.wake.includes('fire') && s.body === 'energy') {
+      // A ball of fire: it churns, and its flames are torn off backwards. (`rot` is its clock; its middle lies 0.27 of its length before the sprite's.)
+      const len = size * 5 * (0.97 + 0.03 * Math.sin(t * 31 + n))
+      hd.stamp({ x: x - ux * len * 0.27, y: y - uy * len * 0.27, z: z - uz * len * 0.27, dx: ux, dy: uy, dz: uz, color, size: len, aspect: 0.5, rot: (t % 200) + n * 3.7, life: 1, shape: SHAPE.fireball })
+    } else if (s.body === 'energy') {
       const flick = 0.9 + 0.1 * Math.sin(t * 47 + x * 3)
       const len = (size * 3.4 + speed * 0.04) * flick
       // A dark rim, the coloured body, a white-hot eye: it holds its shape before snow and sky (light alone does not).
       hd.stamp({ x: x - ux * len * 0.18, y: y - uy * len * 0.18, z: z - uz * len * 0.18, dx: ux, dy: uy, dz: uz, color, size: len, aspect: 0.6, life: 1, shape: SHAPE.comet })
       if (s.spin !== undefined) hd.stamp({ x, y, z, color: s.spark, size: size * 1.9, rot: t * (s.spin === SHAPE.claw ? 9 : 4), life: 1, shape: s.spin, add: s.spin === SHAPE.bubble ? 0.6 : 1 }, 0.85)
+    } else if (s.body === 'soul') {
+      // A will-o'-the-wisp: cold fire round a pale heart, and somebody looking out of it. (The ball lies 0.27 of its length before the sprite's middle.)
+      const len = size * 5.4 * (0.95 + 0.05 * Math.sin(t * 19 + n))
+      hd.stamp({ x: x - ux * len * 0.27, y: y - uy * len * 0.27, z: z - uz * len * 0.27, dx: ux, dy: uy, dz: uz, color, size: len, aspect: 0.56, rot: (t * 0.7) % 200 + size * 9 + n * 3.7, life: 1, shape: SHAPE.fireball })
+      for (const side of [-1, 1]) hd.stamp({ x: x + ux * 0.06 + side * size * 0.27, y: y + size * 0.16, z: z + uz * 0.06 + 0.12, dx: 0, dy: 1, dz: 0, color: '#10164a', size: size * 0.62, aspect: 0.6, life: 1, shape: SHAPE.dot, add: 0 })
+      const r = this.low ? 0.5 : 1
+      // Licks of it stay hanging in the air and go out, one after another; sparks of its light drift down.
+      if (Math.random() < dt * 40 * r) sp.emit({ x: x - ux * 0.5 + (Math.random() - 0.5) * 0.2, y: y + (Math.random() - 0.5) * 0.2, z: z - uz * 0.5 + (Math.random() - 0.5) * 0.2, vx: ux * 1.2, vy: 0.9 + Math.random() * 0.6, vz: uz * 1.2, color, size: size * 2.1, sizeEnd: size * 0.5, aspect: 0.6, align: true, rot: Math.random() * 40, life: 0.34 + Math.random() * 0.14, drag: 1, shape: SHAPE.blaze, hold: 0.3 })
+      if (Math.random() < dt * 26 * r) sp.emit({ x: x - ux * 0.6, y, z: z - uz * 0.6, vx: (Math.random() - 0.5) * 0.9, vy: -0.3, vz: (Math.random() - 0.5) * 0.9, color: s.spark, size: 0.16, sizeEnd: 0.03, life: 0.55, shape: SHAPE.dot })
+      return
+    } else if (s.body === 'slug') {
+      // A round of aether, and rings of split air it leaves standing. (Its foot is where it is; the strands trail behind.)
+      const len = size * 10.5
+      hd.stamp({ x: x - ux * len * 0.2, y: y - uy * len * 0.2, z: z - uz * len * 0.2, dx: ux, dy: uy, dz: uz, color, size: len, aspect: 0.3, rot: (t * 1.4 + n * 0.37) % 10, life: 1, shape: SHAPE.slug })
+      if (Math.random() < dt * (this.low ? 16 : 34)) sp.emit({ x: x - ux * 0.7, y: y - uy * 0.7, z: z - uz * 0.7, color, size: 0.16, sizeEnd: 0.62, life: 0.24, shape: SHAPE.ring, hold: 0.1 })
+      return
     } else if (s.body === 'point') {
       // The shaft along the flight, the point a glint.
       hd.stamp({ x: x - ux * 0.35, y: y - uy * 0.35, z: z - uz * 0.35, dx: ux, dy: uy, dz: uz, color, size: Math.max(0.9, size * 4.2), aspect: 0.75, life: 1, shape: SHAPE.needle, add: 0.55 })
@@ -1576,7 +1696,8 @@ export class Vfx {
     const seg = speed * dt * 2.2 + 0.2
     const width = s.body === 'point' ? 0.1 : size * 1.2
     const plain = s.body === 'point' && !s.wake.includes('fire')
-    sp.emit({
+    // (A ball of fire trails flames, no ribbon.)
+    if (!s.wake.includes('fire') || s.body === 'point') sp.emit({
       x: x - ux * seg * 0.5, y: y - uy * seg * 0.5, z: z - uz * seg * 0.5, dx: ux, dy: uy, dz: uz,
       color: plain ? '#ffffff' : s.trail, size: seg, sizeEnd: seg,
       aspect: Math.min(1, width / seg), life: plain ? 0.12 : 0.2, hold: 0, shape: SHAPE.band, add: plain ? 0.25 : 0
@@ -1588,7 +1709,7 @@ export class Vfx {
     for (const w of s.wake) {
       switch (w) {
         case 'fire':
-          if (chance(45)) sp.emit({ x: x + jx(), y: y + jx(), z: z + jx(), vx: -ux * 2 + (Math.random() - 0.5) * 1.5, vy: 1.4 + Math.random() * 2, vz: -uz * 2 + (Math.random() - 0.5) * 1.5, color: Math.random() < 0.5 ? s.spark : s.trail, size: 0.32 * (0.6 + size), sizeEnd: 0.06, aspect: 0.4, align: true, stretch: 0.03, life: 0.28 + Math.random() * 0.2, drag: 2, shape: SHAPE.streak })
+          if (chance(45)) sp.emit({ x: x + jx(), y: y + jx(), z: z + jx(), vx: -ux * 2 + (Math.random() - 0.5) * 1.5, vy: 1.4 + Math.random() * 2, vz: -uz * 2 + (Math.random() - 0.5) * 1.5, color: Math.random() < 0.5 ? s.spark : s.trail, size: 0.6 * (0.6 + size), sizeEnd: 0.12, aspect: 0.62, align: true, rot: Math.random() * 40, life: 0.28 + Math.random() * 0.2, drag: 2, shape: SHAPE.blaze, hold: 0.4 })
           if (chance(40)) this.particles.emit({ x, y, z, vx: (Math.random() - 0.5) * 0.8, vy: 0.5 + Math.random() * 0.6, vz: (Math.random() - 0.5) * 0.8, color: s.trail, size: size * 1.7, sizeEnd: 0.05, life: 0.22 + Math.random() * 0.12 })
           break
         case 'smoke':
@@ -1649,7 +1770,7 @@ export class Vfx {
     for (const s of u.statuses) {
       switch (s.id) {
         case 'burn':
-          if (chance(24)) { const [x, z] = around(1.05); sp.emit({ x, y: 0.2 + Math.random() * u.h * 0.7, z, vx: (Math.random() - 0.5) * 0.4, vy: 1.8 + Math.random() * 1.4, vz: (Math.random() - 0.5) * 0.4, color: Math.random() < 0.5 ? '#ffd27a' : '#ff6a1a', size: 0.8, sizeEnd: 0.1, aspect: 0.45, align: true, stretch: 0.03, life: 0.42, drag: 1.4, shape: SHAPE.streak }) }
+          if (chance(24)) { const [x, z] = around(1.05); sp.emit({ x, y: 0.2 + Math.random() * u.h * 0.7, z, vx: (Math.random() - 0.5) * 0.4, vy: 1.8 + Math.random() * 1.4, vz: (Math.random() - 0.5) * 0.4, color: '#ff6a1c', size: 0.6 + u.r * 0.7, sizeEnd: 0.2, aspect: 0.62, align: true, rot: Math.random() * 40, life: 0.42, drag: 1.4, shape: SHAPE.blaze, hold: 0.5 }) }
           if (chance(3)) { const [x, z] = around(0.5); sp.emit({ x, y: u.h * 0.9, z, vy: 1, color: '#4a4440', size: 0.4, sizeEnd: 0.9, life: 0.8, shape: SHAPE.puff, add: 0, hold: 0.2 }) }
           break
         case 'poison':
@@ -1748,8 +1869,50 @@ export class Vfx {
     this.sprites.emit({ x, y, z, color: s.spark, size: s.size * 1.2, sizeEnd: s.size * 4.5, life: 0.22, shape: SHAPE.ring })
   }
 
+  /** A flame that stands (a post of the fire pillar, the ring of fire): a tall one and a smaller, hotter one before it, both alive. */
+  private standingFlame(x: number, y: number, z: number, size: number, color: Color, seed: number): void {
+    const clock = -(this.time % 200) * 0.9 + (seed % 7)
+    const hd = this.heads
+    hd.stamp({ x, y: y + size * 0.72, z, dx: Math.sin(this.time * 3 + seed) * 0.12, dy: 1, dz: 0, color, size: size * 1.9, aspect: 0.62, rot: clock, life: 1, shape: SHAPE.blaze })
+    if (!this.low) hd.stamp({ x: x + size * 0.12, y: y + size * 0.42, z: z + 0.12, dx: Math.sin(this.time * 4 + seed + 2) * 0.16, dy: 1, dz: 0, color, size: size * 1.2, aspect: 0.7, rot: clock * 1.3 + 3, life: 1, shape: SHAPE.blaze })
+  }
+
+  /** Ground an enemy has set alight: flames stand on it in its own colour, one lit after the other, and smoke goes up. */
+  private burnOn(p: Field, dt: number): void {
+    const edge = Math.min(1, p.t / 0.3, (p.dur - p.t) / 0.6)
+    const own = p.hex !== '#ffffff'
+    if (Math.random() < dt * (this.low ? 7 : 15) * Math.min(2.4, 0.4 + p.r * 0.45) * Math.max(0, edge)) {
+      const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * p.r * 0.95
+      const size = (0.95 + Math.random() * 0.75) * (1.15 - 0.4 * d / p.r)
+      this.kit.tinted('fire', own ? p.hex : undefined, () => this.kit.blaze(p.x + Math.cos(a) * d, 0.2 + size * 0.2, p.z + Math.sin(a) * d, size, 0.45 + Math.random() * 0.25, 0, 1.7 + Math.random() * 1.3, 0, Math.random() < 0.3))
+    }
+    if (!this.low && Math.random() < dt * 0.9) this.sprites.emit({ x: p.x + (Math.random() - 0.5) * p.r, y: 0.8, z: p.z + (Math.random() - 0.5) * p.r, vy: 1.1, color: '#2e2830', size: 0.6, sizeEnd: 1.7, life: 1.1, shape: SHAPE.puff, add: 0, hold: 0.15 })
+  }
+
   /** What a standing field does each frame, by its kind. */
   private fieldLife(p: Field, dt: number): void {
+    if (p.fx === 'pillar') {
+      // The column itself: great tongues of flame climbing out of it, one after the other.
+      if (Math.random() < dt * (this.low ? 16 : 30)) {
+        const a = Math.random() * Math.PI * 2
+        const d = Math.sqrt(Math.random()) * p.r * 0.7
+        this.kit.blaze(p.x + Math.cos(a) * d, 0.4 + Math.random() * 0.6, p.z + Math.sin(a) * d, 1.7 + Math.random(), 0.5, 0, 7 + Math.random() * 3, 0, Math.random() < 0.35)
+      }
+      return
+    }
+    if (p.fx === 'burning' && p.foe && p.dur < 60) {
+      this.burnOn(p, dt)
+      return
+    }
+    if (p.el && p.el !== 'fire' && p.el !== 'poison' && p.fx !== 'orbital') {
+      // Its element rises off it, a little at a time.
+      if (Math.random() < dt * (this.low ? 2.5 : 5) * Math.min(2, 0.5 + p.r * 0.3)) {
+        const a = Math.random() * Math.PI * 2
+        const d = Math.sqrt(Math.random()) * p.r * 0.9
+        this.kit.shed(p.el, p.x + Math.cos(a) * d, 0.3, p.z + Math.sin(a) * d, 0.6, 1)
+      }
+      return
+    }
     const x = p.x
     const z = p.z
     const r = p.r
@@ -1763,7 +1926,7 @@ export class Vfx {
       case 'burning':
       case 'pillar':
       case 'ember':
-        if (chance(26)) { const [fx, fz] = at(); sp.emit({ x: fx, y: 0.1, z: fz, vx: (Math.random() - 0.5) * 0.6, vy: 1.8 + Math.random() * 2, vz: (Math.random() - 0.5) * 0.6, color: Math.random() < 0.5 ? '#ffd27a' : '#ff6a1a', size: 0.55 + Math.random() * 0.3, sizeEnd: 0.1, aspect: 0.45, align: true, stretch: 0.03, life: 0.4 + Math.random() * 0.2, drag: 1.5, shape: SHAPE.streak }) }
+        if (chance(26)) { const [fx, fz] = at(); sp.emit({ x: fx, y: 0.1, z: fz, vx: (Math.random() - 0.5) * 0.6, vy: 1.8 + Math.random() * 2, vz: (Math.random() - 0.5) * 0.6, color: '#ff6a1c', size: 0.9 + Math.random() * 0.5, sizeEnd: 0.3, aspect: 0.62, align: true, rot: Math.random() * 40, life: 0.42 + Math.random() * 0.2, drag: 1.5, shape: SHAPE.blaze, hold: 0.5 }) }
         if (chance(5)) { const [fx, fz] = at(); sp.emit({ x: fx, y: 0.5, z: fz, vy: 0.8, color: '#3a3430', size: 0.6, sizeEnd: 1.5, life: 1, shape: SHAPE.puff, add: 0, hold: 0.2 }) }
         break
       case 'venom':
@@ -1837,7 +2000,7 @@ export class Vfx {
       }
       // It fades in and out at its ends.
       const edge = Math.max(0, Math.min(1, p.t / 0.18, (p.dur - p.t) / 0.4))
-      this.teles.stamp(MARK.field, p.x, p.z, 0, 0.045, p.r, p.foe ? 1 : 0, 0, p.t / p.dur, edge * (0.5 + 0.5 * p.light), p.color)
+      if (!p.joined) this.teles.stamp(MARK.field, p.x, p.z, 0, 0.045, p.r, p.foe ? 1 : 0, 0, p.t / p.dur, edge * (0.5 + 0.5 * p.light), p.color)
       if (p.pillar) {
         ;(p.pillar.material as MeshBasicMaterial).opacity = (0.55 + 0.15 * Math.sin(this.time * 14)) * p.light * edge
         p.pillar.rotation.y += dt * 2.5
@@ -1859,20 +2022,26 @@ export class Vfx {
       if (!p.active) continue
       p.t += dt
       const k = Math.min(1, p.t / p.dur)
-      const x = p.x0 + (p.x1 - p.x0) * k
-      const z = p.z0 + (p.z1 - p.z0) * k
+      // (A wisp never flies straight: it swings out to its side and home again.)
+      const off = p.kind === 'soul' ? Math.sin(k * Math.PI) * Math.sin(k * Math.PI * 1.5 + 0.5) * 0.2 : 0
+      const x = p.x0 + (p.x1 - p.x0) * k + (p.z1 - p.z0) * off
+      const z = p.z0 + (p.z1 - p.z0) * k - (p.x1 - p.x0) * off
       const y = p.y0 + (p.y1 - p.y0) * k + Math.sin(k * Math.PI) * p.arc
       p.mesh.position.set(x, y + groundAt(x, z), z)
       p.mesh.rotation.x += dt * 7
       const hex = '#' + p.mat.color.getHexString()
       const look = p.kind ? shotOf(p.kind) : moteLook(hex, p.trail, p.size)
       const inv = 1 / Math.max(1e-4, dt)
-      this.flight(look, x, y, z, (x - p.px) * inv, (y - p.py) * inv, (z - p.pz) * inv, p.size, hex, dt)
+      this.flight(look, x, y, z, (x - p.px) * inv, (y - p.py) * inv, (z - p.pz) * inv, p.size, hex, dt, p.kind ? THING_OF_SHOT[p.kind] : undefined, 0, p.el)
       p.px = x
       p.py = y
       p.pz = z
       if (k >= 1) { p.active = false; p.mesh.visible = false }
     }
+    this.decals.update(dt)
+    this.tethers.update(dt)
+    this.bigOnes(dt)
+    this.props.update(dt)
     this.particles.update(dt)
     this.sprites.update(dt)
     this.trails.update(dt)
@@ -1898,6 +2067,11 @@ export class Vfx {
     this.queue = []
     for (const [, m] of this.shots) { m.visible = false; this.shotPool.push(m) }
     this.shots.clear()
+    this.decals.clear()
+    this.props.clear()
+    this.tethers.clear()
+    this.storm.clear()
+    for (const p of [...this.crackers, ...this.birds, ...this.walls, ...this.stars, ...this.bubbles]) p.stop()
     this.particles.clear()
     this.sprites.clear()
     this.heads.clear()
@@ -1912,6 +2086,10 @@ export class Vfx {
     this.planeGeo.dispose()
     this.orbGeo.dispose()
     this.pillarGeo.dispose()
+    this.decals.dispose()
+    this.props.dispose()
+    this.storm.dispose()
+    for (const p of [...this.crackers, ...this.birds, ...this.walls, ...this.stars, ...this.bubbles]) p.dispose()
     this.particles.dispose()
     this.sprites.dispose()
     this.heads.dispose()

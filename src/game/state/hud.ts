@@ -222,6 +222,8 @@ export type HudEvent =
    */
   | { t: 'reward'; x: number; y: number; z: number; icon: 'coin' | 'potion' | 'mana' | 'heal'; amount?: number; key?: string; slot?: number }
   /** Coins picked up in the world: they pop out where they lay and fly to the coins badge (`FloatLayer`). */
+  /** How many one attack of his struck (from two on), on a badge over the middle of them (#322). */
+  | { t: 'tally'; x: number; y: number; z: number; n: number }
   | { t: 'coins'; x: number; y: number; z: number; n: number }
   | { t: 'flash'; color: string; strength: number }
   /** A blow on the hero: `strength` for the red frame, `from` whoever dealt it (the arc that points at them); `cry` (#284): he cries out, a hard cry for a `hard` blow (`audio/hitCry.ts`). */

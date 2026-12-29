@@ -510,7 +510,18 @@ export class Sim {
     this.zone = o.zone
   }
 
+  /** What is acting right now (a skill's id, or `kind:ability`): every effect sent out names it, those due later too. View only. */
+  cause = ''
+
+  /** Run `fn` as `cause`. */
+  as(cause: string, fn: () => void): void {
+    const was = this.cause
+    this.cause = cause
+    try { fn() } finally { this.cause = was }
+  }
+
   emit(e: SimEvent): void {
+    if (e.t === 'fx' && this.cause && !e.by) e.by = this.cause
     if (this.events.length < 400) this.events.push(e)
     if (e.t === 'tele') {
       // Those that have landed go; this one stays until it lands.
@@ -532,7 +543,8 @@ export class Sim {
 
   /** Run `fn` after `sec` seconds of SIM time (it stops with a pause or hit-stop). */
   after(sec: number, fn: () => void): void {
-    this.timers.push({ t: this.time + sec, fn })
+    const cause = this.cause
+    this.timers.push({ t: this.time + sec, fn: cause ? () => this.as(cause, fn) : fn })
   }
 
   runTimers(): void {

@@ -358,6 +358,15 @@ for i, names in enumerate(json.load(open(os.path.join(os.path.dirname(__file__),
         save(icon(unglow(part, name), name), f'{PUB}/{name}.webp', q=84)
     if any(cells[len(names):]): print(f'!! icons-{i}: something in an empty cell')
     print(f'icons-{i}', len(names), 'glow freed:' if FIXED else '', *FIXED); FIXED.clear()
+# One icon painted again, in four designs: the chosen quarter (0 to 3, row by row), for both looks of the interface.
+for sheet, quarter, names in (('icon-firecracker', 2, ('guild/skills/firecracker', 'skills/firecracker')),):
+    p = f'{SRC}/{sheet}.png'
+    if (only and sheet not in only) or not os.path.exists(p): continue
+    im = matte(np.asarray(Image.open(p).convert('RGB'))); H, W = im.shape[0] // 2, im.shape[1] // 2
+    part = im[quarter // 2 * H:quarter // 2 * H + H, quarter % 2 * W:quarter % 2 * W + W]; ys, xs = np.where(part[..., 3] > 60)
+    part = unglow(part[ys.min():ys.max() + 1, xs.min():xs.max() + 1].copy(), names[0])
+    for n in names: save(contour(square(lit(Image.fromarray(part)), 192, 0.94)), f'{ROOT}/public/images/{n}.webp', q=84)
+    print(sheet, *names)
 # The poster, the arms on the table (one picture a stage), the chapters' pictures, the edges of the screen.
 if os.path.exists(f'{SRC}/wanted.png') and (not only or 'wanted' in only):
     im = keyed(f'{SRC}/wanted.png'); ys, xs = np.where(im[..., 3] > 60)

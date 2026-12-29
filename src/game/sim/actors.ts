@@ -408,8 +408,9 @@ export const fire = (sim: Sim, o: FireOpts): Projectile => {
 
 const burst = (sim: Sim, p: Projectile, src: Unit | null, direct: Unit | null): void => {
   const other: Team = p.team === 0 ? 1 : 0
+  const by = p.skill || src?.kind
   if (p.aoe > 0) {
-    sim.emit({ t: 'fx', id: 'burst:' + p.fx, x: p.x, z: p.z, r: p.aoe, color: p.color })
+    sim.emit({ t: 'fx', id: 'burst:' + p.fx, x: p.x, z: p.z, r: p.aoe, color: p.color, by })
     const near = sim.inCircle(other, p.x, p.z, p.aoe, hits)
     for (let i = 0; i < near.length; i++) {
       const t = near[i]!
@@ -422,9 +423,9 @@ const burst = (sim: Sim, p: Projectile, src: Unit | null, direct: Unit | null): 
       if (p.status && direct.alive) applyStatus(sim, direct, p.status.id, p.status.dur, p.status.v, src, { type: p.status.type })
       if (p.basic && src === sim.hero?.unit) heroOnHit?.(sim, direct, p.dmg)
     }
-    sim.emit({ t: 'fx', id: 'impact:' + p.fx, x: p.x, z: p.z, color: p.color })
+    sim.emit({ t: 'fx', id: 'impact:' + p.fx, x: p.x, z: p.z, color: p.color, by })
   } else {
-    sim.emit({ t: 'fx', id: 'impact:' + p.fx, x: p.x, z: p.z, color: p.color })
+    sim.emit({ t: 'fx', id: 'impact:' + p.fx, x: p.x, z: p.z, color: p.color, by })
   }
 }
 
@@ -543,7 +544,7 @@ export const addField = (sim: Sim, o: FieldOpts): Field => {
   f.v = o.v ?? 0
   f.skill = o.skill ?? ''
   f.color = o.color
-  sim.emit({ t: 'fx', id: 'field:' + o.fx, x: o.x, z: o.z, r: o.r, dur: o.dur, color: o.color, foe: o.src.team === 1 && ((o.dmg ?? 0) > 0 || o.kind === 'web') })
+  sim.emit({ t: 'fx', id: 'field:' + o.fx, x: o.x, z: o.z, r: o.r, dur: o.dur, color: o.color, foe: o.src.team === 1 && ((o.dmg ?? 0) > 0 || o.kind === 'web'), by: o.skill || sim.cause || o.src.kind })
   return f
 }
 

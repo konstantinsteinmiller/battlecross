@@ -122,6 +122,45 @@ Every action must provide immediate visual and auditory feedback.
 
    The rim is the real hit area, it is full exactly at the strike, and a cancelled blow's mark fades in 0.18 s. With reduced motion the marks do not pulse or turn. `tests/game/indicators.test.ts` plays real attacks against it.
 
+6. **The Language of the Elements (2026-12-29, #322):** an attack says three things: whose element it is, what happens, and whom it struck. Flat colour on ink, solid things with weight, no glow that burns out on snow.
+
+   | Element | Colour | Left on the ground | Things |
+   |---|---|---|---|
+   | Steel | Cream | Thrown dashes | Swords, shields, arrows |
+   | Fire | Orange, yellow heart | Burnt ground, embers dying in it | Living fire without an ink line (`fireNoise.ts`): a churning ball, torn flames, burning gas that cools to smoke |
+   | Ice | Ice blue | A snowflake | Crystals standing up |
+   | Lightning | White stroke in blue air, yellow ground | A tree of forks, white-hot, then char | Strokes from the sky with their branches |
+   | Holy | Gold | A sun | Rays, hammer, halo |
+   | Shadow | Violet, dark middle | Inward tongues of gloom | Dark clouds, skulls |
+   | Poison, blood | Green, red | A splash | Flasks, drops |
+   | Earth | Ochre | Deep cracks | Slabs, spikes, rocks |
+   | Wind | Mint | A spiral | Swooshes, feathers |
+   | Nature | Leaf green | A wreath of leaves | Beasts' heads, vines |
+   | Time | Cyan and brass | Its own mark for every skill (below) | Clock hands, hourglass, armillary sphere, gears |
+   | Spirit | Periwinkle | A ring of wisps | Lanterns, skulls |
+   | Song | Pink | Wavy staves | Notes, hearts |
+   | Tech | Turquoise | Honeycomb | Gears, rockets |
+   | Command | Amber | A crown | Banners, crowns |
+   | Water, sand | Blue, sand | Ripples, a spiral | Waves, tentacles |
+
+   - **The charged blow of every elite and boss** (`surgeFx.ts`, 2026-12-29): one front leaves the attacker and runs to the true rim of the marked wedge, and the ground of exactly that wedge shows what it was. Nine kinds, by who strikes: a wall of flame (dragons, demons, the Chimera), the same in violet (what comes from the void), rime with ice standing in it, broken ground with slabs thrown on edge (brutes, golems, beasts), a flying cut and the furrows it leaves (bandits), roots in rows (treants), a breaking wave, rolling sand, a gush of venom.
+   - **Ground set alight by an enemy** is soot and standing flames in the fire's own colour inside its toothed rim; patches that touch are one burning lane, without a rim each. The sky drake breathes down on it without a gap as it flies over.
+   - **A chain is a chain** (`linkGeo.ts`, `tether.ts`): oval links, every second one a quarter turned, each hanging in the eye of the next. It is thrown out, snaps taut, goes with whoever hangs on it; a grapple is hauled in again.
+   - **What ticks is a clock** (`cracker.ts`): the firecracker is a bundle of powder sticks; its fuse is burnt down exactly when it goes off, its beats quicken, cracks glow from the cap downward, and a ring on the ground reaches its true radius with the bang.
+   - **A wave is one front** (`fireWave.ts`): an unbroken wall of fire rolls from the caster to the true radius, burnt ground behind it; never single flames set out in rings.
+   - **The phoenix** (`phoenix.ts`): every feather a blade of its own, crimson to gold, tail eyes, its tips burning; under 4,000 triangles, one draw.
+   - **Lightning** (`lightning.ts`): one crooked channel, its branches thinner and gone sooner; the way opens downward, the stroke burns white, and the same way lights up again once or twice.
+   - **Souls are flames with a face** (the Soulwarden): a wisp is a blue flame that weaves on its way and streams out behind, never a ball; what it strikes burns up blue.
+   - **A treant's roots are wood** (`rootFx.ts`): the ground cracks open, clods fly, roots as thick as an arm stand up out of it and sink back; one winds up round whoever is held. Every treant has its own bark. The roots never reach past the blow.
+   - **Dragons move like animals** (`rigs/dragon.ts`): in the air the elbow leads up and the hand flicks out, the body heaves after every downstroke, the hind legs hang and trail with loose claws and reach out to land. On the ground every attack starts in the feet: a step, a brace or a push, the trunk behind it, the head last.
+   - **The Hydra shows the heads it has** (`rigs/hydra.ts`): three to seven necks, each moving on its own; the head that acts is the one that strikes or spits. A cut head falls and leaves a raw stump, fire shuts it black, two new heads rise. With none left the body lies open.
+   - **A star** (`star.ts`): Supernova swells, boils, falls into itself to a white point and goes up in a wall of fire; the sun of Sunfall, Solar Judgment and Blinding Flash is the same star in gold.
+   - **No two skills of time look alike:** Temporal Stasis an hourglass and hanging sand, Echo Bolt three clock hands and rings that run back in, Haste Field a race track, Time Bubble a dome you see into, Paradox Shift two crossing ribbons and two arrows, Time Loop an arrow after its own tail and climbing hoops, Chrono Rewind a clock running backward, Time Stop a great clock that stops at twelve, Time Shear two hands that cut two tears, Echo Volley hands that are drawn out and strike again, Stasis Field a sundial, Time Collapse an armillary sphere that falls into a point. A test compares their pictures.
+   - **What flies leans along its way** (the sky rocket: nose up, level, nose down), and it goes off where it comes down.
+   - **What is called stands in nobody:** a summoned creature comes out on the nearest free spot beside whoever stands there.
+
+   Every struck body gets four ticks round its feet; two or more struck by one attack show the count ("×5") on a badge. Enemies strike in their own colour. A new skill needs a row in `gfx/skillFx.ts` (`tests/game/attackVfx.test.ts` asks for it). All of it, old and new side by side: `/vfx-lab` (DEV).
+
 ---
 
 ## 3. Game Structure & Narrative Engine

@@ -85,6 +85,14 @@ export const stepEffectsLadder = (dt: number): void => {
   if (fastT > UP_AFTER && level > 0) { setLevel(level - 1); fastT = 0 }
 }
 
+/** The effects lab: hold one rung (null: let it move again). */
+export const pinFxLevel = (l: number | null): void => {
+  if (l === null) { __resetEffectsLadder(); return }
+  started = true
+  pinned = true
+  setLevel(l)
+}
+
 /** Test seam: back to the start, nothing pinned. */
 export const __resetEffectsLadder = (): void => {
   started = false

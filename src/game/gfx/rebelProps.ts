@@ -7,6 +7,7 @@ import type { Sim } from '../sim/world'
 import { celVC, outlineMat } from './cel'
 import { sculptProp, type PropGeo } from './sculpt/propDraw'
 import { groundAt } from './ground'
+import { linkGeo, LINK_STEP } from './linkGeo'
 import { board, lineOf, merge, paint, rbox, rcyl, sph, xform } from './kit'
 import type { Vfx } from './vfx'
 
@@ -26,6 +27,9 @@ export interface RebelPieceGeo { lit: BufferGeometry[] }
 
 const OAK = '#7a5434'
 const OAK2 = '#5d3e24'
+/** How thick a link is (1: 0.6 m long). */
+const LINK = 0.3
+
 const IRON = '#3e3a3a'
 const IRON2 = '#575050'
 const ROCK = '#77706a'
@@ -35,7 +39,6 @@ const ORE = '#9a7a52'
 /** The height of the ring on a post, and of the chain's other end at the gnome (m). */
 const RING_Y = 0.78
 const CUFF_Y = 0.42
-const LINKS = 9
 
 /** The band the chain's ring hangs on. */
 const band = (): BufferGeometry[] => [P(rcyl(0.19, 0.07, 0.02, 10, 1), IRON, [0, RING_Y, 0]), P(rbox(0.1, 0.16, 0.06, 0.4, 4, 4), IRON2, [0, RING_Y - 0.02, 0.19])]
@@ -50,21 +53,26 @@ const post = (): RebelPieceGeo => withBand(sculptProp(['chainPost'])) ?? ({
   ]
 })
 
-/** A chain from the post's ring to the gnome's cuff, `dx`, `dz` away (the post is the origin): links alternately turned, sagging. */
+/** A chain from the post's ring to the gnome's cuff, `dx`, `dz` away (the post is the origin): links alternately turned, sagging, each hanging in the next. */
 const chain = (dx: number, dz: number): RebelPieceGeo => {
   const len = Math.hypot(dx, dz)
   const ry = Math.atan2(dx, dz)
   const lit: BufferGeometry[] = []
   const ux = dx / len
   const uz = dz / len
-  // Start just outside the band, end at the cuff.
-  const s0 = 0.28
+  // Start in the band, end at the cuff.
+  const s0 = 0.19
   const s1 = len - 0.12
-  for (let q = 0; q < LINKS; q++) {
-    const k = q / (LINKS - 1)
+  const n = Math.max(2, Math.round((s1 - s0) / (LINK_STEP * LINK)))
+  const size = (s1 - s0) / (n * LINK_STEP)
+  const high = (k: number): number => RING_Y + (CUFF_Y - RING_Y) * k - Math.sin(k * Math.PI) * 0.1
+  for (let q = 0; q < n; q++) {
+    const k = (q + 0.5) / n
     const d = s0 + (s1 - s0) * k
-    const y = RING_Y + (CUFF_Y - RING_Y) * k - Math.sin(k * Math.PI) * 0.1
-    lit.push(P(rbox(0.1, 0.05, 0.17, 0.4, 4, 3), q % 2 ? IRON : IRON2, [ux * d, y, uz * d], [0, ry, q % 2 ? Math.PI / 2 : 0]))
+    // (Turned about its own length first, then along the sag, then toward the gnome.)
+    const link = xform(linkGeo(8, 4), [0, 0, 0], [0, 0, Math.PI * (0.25 + (q % 2) * 0.5)], size)
+    xform(link, [0, 0, 0], [-Math.atan2(high(k + 0.5 / n) - high(k - 0.5 / n), (s1 - s0) / n), 0, 0])
+    lit.push(P(link, q % 2 ? IRON : IRON2, [ux * d, high(k), uz * d], [0, ry, 0]))
   }
   // The cuff on the gnome's wrist.
   lit.push(P(rbox(0.2, 0.13, 0.2, 0.4, 4, 4), IRON, [ux * (len - 0.02), CUFF_Y, uz * (len - 0.02)], [0, ry, 0]))

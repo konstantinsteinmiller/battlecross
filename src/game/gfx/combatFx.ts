@@ -3,6 +3,7 @@ import { ENEMY_BY_ID } from '../data/enemies'
 import { SKILL_BY_ID } from '../data/skills'
 import type { Unit } from '../sim/types'
 import type { RigView } from './rigs'
+import { sweepOf } from './rigs/dragon'
 import { TYPE_COLOR, type Blow, type Vfx } from './vfx'
 import { groundAt } from './ground'
 import { trailStyleOf } from './trails'
@@ -45,6 +46,40 @@ export const blowOf = (v: RigView | undefined): Blow => {
 
 const trailColor = (v: RigView, u: Unit): string =>
   u.s.atkType === 'physical' || u.s.atkType === 'pierce' || u.s.atkType === 'true' ? v.color : TYPE_COLOR[u.s.atkType]
+
+/** Puffs a second of a dragon's fire; down its lane it breathes with all it has. */
+const PUFFS = 34
+const DIVE_PUFFS = 62
+
+/**
+ * A dragon breathes: the fire comes out of its mouth, wherever the head is in this frame, and goes where the script burns the ground
+ * (diving down its lane; across the cone, with the sweep).
+ */
+const breathe = (vfx: Vfx, v: RigView, u: Unit): void => {
+  const b = u.boss, a = u.action
+  const diving = b?.mode === 'air' && b.sub === 'pass'
+  const blowing = !diving && !v.rig.bones.socket && a?.id === 'cone' && a.t >= a.hitAt && a.t < a.hitAt + (a.ability < 0 ? 1.5 : 0.4) && a.t < a.end
+  if (!diving && !blowing) { v.fxPuff = -1; return }
+  const n = Math.floor(diving ? b.modeT * (vfx.weak ? PUFFS : DIVE_PUFFS) : a!.t * PUFFS)
+  if (n === v.fxPuff) return
+  // (After a slow frame at most three at once.)
+  const count = v.fxPuff < 0 || n < v.fxPuff ? 1 : Math.min(diving ? 5 : 3, n - v.fxPuff)
+  v.fxPuff = n
+  if (!tipOf(v, false, _p)) return
+  const x = _p.x, z = _p.z, y = Math.max(0.4, _p.y - groundAt(x, z))
+  const def = ENEMY_BY_ID[u.kind]
+  const color = (a && a.ability >= 0 ? def?.abilities[a.ability]?.color : undefined) ?? def?.color ?? v.color
+  vfx.kit.tinted('fire', color, () => {
+    for (let k = 0; k < count; k++) {
+      // (It strikes the ground under the head, for he flies as fast as it falls, and the lane burns from there.)
+      if (diving) { vfx.kit.flames(x, y, z, b.dx * 11, -y / 0.24, b.dz * 11, 0.27, n + k, 1.9); if ((n + k) % 3 === 0) vfx.kit.later(0.22, () => vfx.kit.splash(x + b.dx * 2.8, z + b.dz * 2.8, b.dx, b.dz)) }
+      else {
+        const dir = u.facing + sweepOf(u), r = 13
+        vfx.kit.flames(x, y, z, Math.sin(dir) * r, -y / 0.42, Math.cos(dir) * r, 0.4, n + k)
+      }
+    }
+  })
+}
 
 export const trackUnit = (vfx: Vfx, v: RigView, u: Unit): void => {
   const key = u.id * 2
@@ -89,7 +124,7 @@ export const trackUnit = (vfx: Vfx, v: RigView, u: Unit): void => {
       // A hero's skill leaves his hands in its own colour.
       const def = SKILL_BY_ID[a.id]
       if (def && tipOf(v, false, _p)) vfx.castFlash(_p.x, _p.y - groundAt(_p.x, _p.z), _p.z, def.color, def.cast >= 0.4)
-    } else if (a.ability >= 0) {
+    } else if (a.ability >= 0 || v.rig.bones.socket) {
       // An enemy's ability that is thrown, shot or called down.
       const k = a.id
       if ((k === 'shot' || k === 'volley' || k === 'lob' || k === 'line' || k === 'barrage' || k === 'rain' || k === 'spears' || k === 'smash' || k === 'summon' || k === 'heal') && tipOf(v, k === 'lob' || k === 'smash', _p)) {
@@ -100,6 +135,8 @@ export const trackUnit = (vfx: Vfx, v: RigView, u: Unit): void => {
       }
     }
   }
+
+  if (v.family === 'dragon' && u.alive) breathe(vfx, v, u)
 
   // ── A jump no legs made (a blink, a shadowstep): the wind of it ──
   if (v.lastX !== v.lastX) { v.lastX = u.x; v.lastZ = u.z }

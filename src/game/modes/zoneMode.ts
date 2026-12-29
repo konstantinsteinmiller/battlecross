@@ -141,6 +141,7 @@ import { nearChest, orderOpen, pickChest } from '../sim/interact'
 import { mimicable } from '../sim/mimic'
 import { nearOre, orderMine, pickOre } from '../sim/ores'
 import { barkQueued, barksWaiting, clearBarks, hud, hudLive, pushHud, sayBark, tickHud, type SkillSlotView, type TextKind } from '../state/hud'
+import { HitTally } from '../state/hitTally'
 import { onboard } from '../coach/state'
 import { KING_CAGE_FLAGS } from '../sim/kingCage'
 import { questOfNode } from '../data/quests'
@@ -1225,6 +1226,7 @@ export class ZoneMode implements GameMode {
 
     performance.mark('zone:rigs-built')
     m.vfx = new Vfx(m.scene)
+    m.vfx.prepare(loadoutActive().filter(id => typeof id === 'string'))
     if (m.terrain) setFxGround(m.terrain.theme.ground[0])
     m.orbs = new StackOrbs(m.scene)
     m.markers = new Markers(m.scene)
@@ -2210,7 +2212,7 @@ export class ZoneMode implements GameMode {
           const r = hit?.r ?? 0.45
           this.vfx.impact({
             x: e.x - bx * r * 0.55, y, z: e.z - bz * r * 0.55, dx: bx, dz: bz, type: e.type, blow: blowOf(by), heavy: e.heavy,
-            crit: e.crit, dot: e.dot, size: r, toHero: e.toHero, tgt: e.tgt
+            crit: e.crit, dot: e.dot, size: r, toHero: e.toHero, tgt: e.tgt, skill: e.skill && SKILL_BY_ID[e.skill] ? e.skill : undefined
           })
           if (!e.dot) {
             const on = this.views.get(e.tgt)?.v
@@ -2224,6 +2226,7 @@ export class ZoneMode implements GameMode {
           else if (e.toHero || mine || (e.src === 0 && !(e.dot && hit && hit.team === 0))) pushHud({ t: 'num', x: e.x, y: e.h + 0.3, z: e.z, amount: e.amount, kind })
           // A tick of damage over time is a number and a small mark: no freeze, no shake.
           if (e.dot) break
+          if (mine && e.skill && !e.toHero) this.tally.hit(e.skill, e.tgt, e.x, e.h, e.z, sim.time)
           if (e.toHero) {
             // #284: how hard it was decides his cry and how far his chest is thrown (`audio/hitCry.ts`); a blocked blow is no cry.
             const hard = isHardHit(e.amount, hero.s.maxHp, e.heavy && sim.get(e.src)?.rank === 'boss')
@@ -2311,7 +2314,7 @@ export class ZoneMode implements GameMode {
           if (def) sfx(castSoundOf(def), this.pan(e.x))
           else sfx('telegraph', this.pan(e.x), 0.7)
           // The skill's colour gathers under the caster as the cast begins.
-          if (def && e.src === hero.id) this.vfx.castStart(e.x, e.z, def.color, def.cast >= 0.4)
+          if (def && e.src === hero.id) this.vfx.cast(def.id, e.x, e.z, hero.h, def.cast >= 0.4, hero)
           // The skill has been used, once and for all: its button never bounces for attention (`coach/skillNudge.ts`).
           if (def && e.src === hero.id) markTip(usedTip(def.id))
           break
@@ -2344,7 +2347,7 @@ export class ZoneMode implements GameMode {
           }
           if (e.id === 'moleHereSay') { pushHud({ t: 'word', x: e.x, y: 1.6, z: e.z, key: 'under.here', kind: 'status' }); break }
           if (e.id === 'pitFall') { this.stepRow('raider-pit'); this.cam.addTrauma(TRAUMA_HEAVY * 0.35) }
-          this.vfx.play(e, id => sim.get(id)?.h ?? 1.2)
+          this.vfx.play(e, id => sim.get(id)?.h ?? 1.2, id => sim.get(id))
           if (e.id.startsWith('cameo:')) { this.cameoSound(e.id.slice(6), e.x, e.z); break }
           // A boss attack's recorded sound replaces the generic one of its effect (`-`: the attack's own sound covers it).
           if (e.sfx === QUIET || (e.sfx && playBossSfx(e.sfx, this.pan(e.x)))) { /* played, or kept quiet */ } else this.fxSound(e.id, e.x)
@@ -2583,6 +2586,8 @@ export class ZoneMode implements GameMode {
     }
     ev.length = 0
     this.flushGnomeNums(false)
+    const struckNow = this.tally.due(sim.time)
+    if (struckNow) pushHud({ t: 'tally', ...struckNow })
   }
 
   /**
@@ -2684,6 +2689,8 @@ export class ZoneMode implements GameMode {
   }
 
   /** The freed gnomes' blows on one foe, summed until `GNOME_NUM_S` has passed since the first: one number for the lot. */
+  /** How many each of his attacks struck (#322). */
+  private readonly tally = new HitTally()
   private gnomeNums = new Map<number, { amount: number; t: number; x: number; y: number; z: number }>()
   private gnomeNum(tgt: number, amount: number, x: number, y: number, z: number): void {
     const n = this.gnomeNums.get(tgt)

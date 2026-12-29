@@ -138,7 +138,11 @@ export const stepEnemy = (sim: Sim, u: Unit, dt: number): void => {
   if (def.fleeting && fadeAway(sim, u, def.fleeting, dt)) return
   // A scripted boss (#74): its script runs its phases and its moves; when it
   // lets the turn go, the generic fight below goes on with the def's abilities.
-  if (u.boss && stepBoss(sim, u, dt, pickTarget(sim, u))) return
+  if (u.boss) {
+    let used = false
+    sim.as(u.kind, () => { used = stepBoss(sim, u, dt, pickTarget(sim, u)) })
+    if (used) return
+  }
   if (isControlled(u) || u.action) return
   if (def.submerge && submerge(sim, u, def.submerge)) return
 
@@ -186,7 +190,7 @@ export const stepEnemy = (sim: Sim, u: Unit, dt: number): void => {
     for (let i = 0; i < def.abilities.length; i++) {
       const a = def.abilities[i]!
       if (!abilityReady(sim, u, a, i, tgt)) continue
-      startAbility(sim, u, a, i, tgt)
+      sim.as(`${u.kind}:${a.kind}`, () => startAbility(sim, u, a, i, tgt))
       u.aiT = ABILITY_GAP
       return
     }

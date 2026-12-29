@@ -7,6 +7,7 @@ import { setGround as layGround } from './ground'
 import { Markers } from './markers'
 import { MARK } from './telegraphs'
 import { SHOT_KINDS, Vfx, type Blow, type ImpactOpts } from './vfx'
+import { Reel, type ReelAsk } from './fxReel'
 
 /**
  * ─── The effects bench (DEV only) ────────────────────────────────────────────
@@ -34,6 +35,8 @@ export interface FxBench {
   marks(part?: 0 | 1): void
   play(e: Omit<Extract<SimEvent, { t: 'fx' }>, 't'>): void
   impact(o: Partial<ImpactOpts>): void
+  /** The real fight behind an effect (`fxReel.ts`): a skill cast at a pack, an enemy's attack at the hero, a boss left to fight. */
+  reel(ask: ReelAsk, w?: number): void
   death(big: number, color?: string): void
   pause(on: boolean): void
   step(dt: number, frames?: number): void
@@ -74,6 +77,25 @@ export const mountFxBench = (host: HTMLElement): FxBench => {
   const bodyGeo = new CapsuleGeometry(0.42, 0.7, 4, 12)
   const bodyMat = new MeshBasicMaterial({ color: '#8a8478' })
   let lanes: { x0: number; x1: number } = { x0: -8, x1: 8 }
+  let reel: Reel | null = null
+  const reelBodies = new Map<Unit, Mesh>()
+  const heroMat = new MeshBasicMaterial({ color: '#3f6fb8' })
+  const foeMat = new MeshBasicMaterial({ color: '#5f8a4a' })
+  const stepReel = (dt: number): void => {
+    if (!reel) return
+    reel.step(dt, vfx)
+    for (const u of reel.sim.units) {
+      let m = reelBodies.get(u)
+      if (!m) {
+        m = new Mesh(bodyGeo, u.team === 0 ? heroMat : foeMat)
+        m.scale.set(u.r / 0.42, u.h / 1.54, u.r / 0.42)
+        scene.add(m)
+        reelBodies.set(u, m)
+      }
+      m.visible = u.alive && !u.statuses.some(s => s.id === 'stealth')
+      m.position.set(u.x, u.h / 2, u.z)
+    }
+  }
   let paused = false
   let raf = 0
   let last = performance.now()
@@ -100,6 +122,7 @@ export const mountFxBench = (host: HTMLElement): FxBench => {
   }
 
   const tick = (dt: number): void => {
+    stepReel(dt)
     for (const p of shots) {
       p.x += p.vx * dt
       if (p.x > lanes.x1) p.x = lanes.x0
@@ -107,8 +130,8 @@ export const mountFxBench = (host: HTMLElement): FxBench => {
     for (const b of bodies) vfx.statusTells(b.u, dt)
     for (const f of laid) f()
     for (const m of markers) m.update(dt)
-    vfx.syncProjectiles(shots, 0, dt)
-    vfx.update(dt, 0)
+    if (!reel) vfx.syncProjectiles(shots, 0, dt)
+    vfx.update(dt, reel?.sim.time ?? 0)
     renderer.render(scene, camera)
   }
 
@@ -122,6 +145,9 @@ export const mountFxBench = (host: HTMLElement): FxBench => {
 
   const clear = (): void => {
     shots = []
+    reel = null
+    for (const m of reelBodies.values()) scene.remove(m)
+    reelBodies.clear()
     for (const b of bodies) scene.remove(b.mesh)
     bodies = []
     laid = []
@@ -223,6 +249,13 @@ export const mountFxBench = (host: HTMLElement): FxBench => {
     },
     impact(o) {
       vfx.impact({ x: 0, y: 0.9, z: 0, dx: 1, dz: 0, type: 'physical', blow: 'slash', heavy: false, crit: false, dot: false, size: 0.5, toHero: false, ...o })
+    },
+    reel(ask, w = 17) {
+      clear()
+      layGround(null)
+      reel = new Reel(ask)
+      ground.position.set(reel.at.x, 0, reel.at.z)
+      frame(reel.at.x, reel.at.z, w)
     },
     death(big, color = '#c04a3a') {
       vfx.death(view.x, view.z, 1.4, color, big)

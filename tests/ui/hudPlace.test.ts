@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { aboveBar, barkPlace, besideClose, clearOfNotice, freeSpot, type FloatBox } from '@/components/hud/hudPlace'
+import { aboveBar, barkPlace, besideClose, clearOfNotice, freeSpot, sideWalls, type FloatBox } from '@/components/hud/hudPlace'
 
 describe('a shout from off the screen', () => {
   const W = 1280, H = 720, w = 220, h = 70
@@ -62,6 +62,15 @@ describe('floating numbers and words', () => {
       on.push({ x: 400 + m.dx, y: 300 + m.dy, w, h, until: 1200 })
     }
     for (const a of on) for (const b of on) if (a !== b) expect(Math.abs(a.x - b.x) >= (a.w + b.w) / 2 - 1e-6 || Math.abs(a.y - b.y) >= (a.h + b.h) / 2 - 1e-6).toBe(true)
+  })
+  it('the hit count makes way for a number without leaving the screen', () => {
+    const W = 390
+    for (const x of [44, 120, 250, 300, W - 44]) {
+      const m = freeSpot([{ x, y: 300, w: 110, h: 60, until: 900 }, ...sideWalls(W)], x, 300, 84, 36, 100)
+      expect(m.dx !== 0 || m.dy !== 0, `at ${x}`).toBe(true)
+      expect(x + m.dx - 42, `at ${x}`).toBeGreaterThanOrEqual(0)
+      expect(x + m.dx + 42, `at ${x}`).toBeLessThanOrEqual(W)
+    }
   })
   it('a lone one keeps its place, and one that is gone takes none', () => {
     expect(freeSpot([], 400, 300, 90, 40, 0)).toEqual({ dx: 0, dy: 0 })

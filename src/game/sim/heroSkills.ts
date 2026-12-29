@@ -305,7 +305,7 @@ export const HERO_SKILLS: Record<string, SkillFn> = {
     for (const t of c.sim.inCircle(1, c.u.x, c.u.z, p.radius!, hits)) {
       if (!t.awake) continue
       // A chain of light from each enemy to the knight.
-      c.sim.emit({ t: 'fx', id: 'drain', x: t.x, z: t.z, x2: c.u.x, z2: c.u.z, color: '#fff2a8' })
+      c.sim.emit({ t: 'fx', id: 'drain', x: t.x, z: t.z, x2: c.u.x, z2: c.u.z, color: '#fff2a8', unit: t.id })
       const dealt = dealDamage(c.sim, c.u, t, pw(c, 'end') * pct(p.dmg), { type: 'holy', spell: true, skill: c.def.id })
       if (dealt <= 0 || !t.alive) continue
       applyStatus(c.sim, t, 'slow', p.dur!, pct(p.slow), c.u)
@@ -412,8 +412,8 @@ export const HERO_SKILLS: Record<string, SkillFn> = {
     if (!t) return
     const p = c.def.p
     const gap = t.r + c.u.r + 0.3
-    // The rope.
-    c.sim.emit({ t: 'fx', id: 'drain', x: c.u.x, z: c.u.z, x2: t.x, z2: t.z, color: '#d8d0ff' })
+    // The chain (`r`: he is the one who is hauled over).
+    c.sim.emit({ t: 'fx', id: 'drain', x: c.u.x, z: c.u.z, x2: t.x, z2: t.z, color: '#d8d0ff', ...(t.rank === 'boss' || t.rank === 'elite' ? { r: 1 } : {}) })
     if (t.rank === 'boss' || t.rank === 'elite') {
       // Too heavy to pull: the hook pulls YOU to it.
       const a = angleTo(t.x, t.z, c.u.x, c.u.z)
@@ -545,7 +545,7 @@ export const HERO_SKILLS: Record<string, SkillFn> = {
     const dmg = pw(c, 'int') * pct(p.dmg)
     const burnDps = (pw(c, 'int') * pct(p.burn) / p.burnDur!) * (1 + (c.u.s.mods.igniteBonus ?? 0))
     // The fuse: a ring of sparks on the target while it fizzes.
-    c.sim.emit({ t: 'fx', id: 'mark', x: t.x, z: t.z, color: '#ffb02a', unit: t.id, dur: p.delay })
+    c.sim.emit({ t: 'fx', id: 'mark', x: t.x, z: t.z, r: p.radius, color: '#ffb02a', unit: t.id, dur: p.delay })
     c.sim.after(p.delay!, () => {
       // It pops where the target is, or where it fell.
       const x = t.x
@@ -747,8 +747,8 @@ export const HERO_SKILLS: Record<string, SkillFn> = {
     const p = c.def.p
     const hx = c.u.x
     const hz = c.u.z
-    c.sim.emit({ t: 'fx', id: 'blink', x: hx, z: hz, color: c.def.color })
-    c.sim.emit({ t: 'fx', id: 'blink', x: t.x, z: t.z, color: c.def.color })
+    c.sim.emit({ t: 'fx', id: 'blink', x: hx, z: hz, x2: t.x, z2: t.z, color: c.def.color })
+    c.sim.emit({ t: 'fx', id: 'blink', x: t.x, z: t.z, x2: hx, z2: hz, color: c.def.color })
     placeNear(c.sim, c.u, t.x, t.z)
     if (t.rank !== 'boss') {
       t.x = hx
@@ -1005,8 +1005,10 @@ export const HERO_SKILLS: Record<string, SkillFn> = {
     applyStatus(c.sim, c.u, 'invulnerable', 0.3, 1, c.u, { quiet: true })
     c.sim.emit({ t: 'fx', id: 'burst:rocket', x: fromX, z: fromZ, r: 1.2, color: '#ff8a4a' })
     placeNear(c.sim, c.u, c.x, c.z)
-    c.sim.emit({ t: 'fx', id: 'dash', x: fromX, z: fromZ, x2: c.u.x, z2: c.u.z, color: c.def.color })
-    c.sim.emit({ t: 'fx', id: 'burst:rocket', x: c.u.x, z: c.u.z, r: p.radius, color: '#ff8a4a' })
+    // (`dur`: how long the rocket is seen flying; it goes off where it comes down. For the eye only.)
+    const fly = Math.max(0.26, Math.min(0.42, Math.hypot(c.u.x - fromX, c.u.z - fromZ) / 15))
+    c.sim.emit({ t: 'fx', id: 'dash', x: fromX, z: fromZ, x2: c.u.x, z2: c.u.z, dur: fly, color: c.def.color })
+    c.sim.emit({ t: 'fx', id: 'burst:rocket', x: c.u.x, z: c.u.z, r: p.radius, dur: fly, color: '#ff8a4a' })
     for (const t of c.sim.inCircle(1, c.u.x, c.u.z, p.radius!, hits)) {
       const dealt = dealDamage(c.sim, c.u, t, pw(c, 'skl') * pct(p.dmg), { type: 'fire', heavy: true, skill: c.def.id })
       if (dealt > 0 && t.alive) knockback(t, c.u.x, c.u.z, 4)
@@ -1812,7 +1814,7 @@ export const HERO_SKILLS: Record<string, SkillFn> = {
     const t = c.target
     if (!t) return
     const p = c.def.p
-    c.sim.emit({ t: 'fx', id: 'drain', x: t.x, z: t.z, x2: c.u.x, z2: c.u.z, color: c.def.color })
+    c.sim.emit({ t: 'fx', id: 'drain', x: t.x, z: t.z, x2: c.u.x, z2: c.u.z, color: c.def.color, unit: t.id })
     const odds = pct(t.hp < t.s.maxHp * 0.5 ? p.low : p.chance)
     if (soulOf(t) && c.sim.rng() < odds) {
       // Befriended: the foe counts as beaten (reward, group, quests) and its
@@ -2426,7 +2428,8 @@ Object.assign(HERO_SKILLS, {
     const t = c.target
     if (!t) return
     const p = c.def.p
-    c.sim.emit({ t: 'fx', id: 'burst:bolt', x: t.x, z: t.z, r: p.radius, color: c.def.color })
+    // (`dur`: when it comes again. For the eye only.)
+    c.sim.emit({ t: 'fx', id: 'burst:bolt', x: t.x, z: t.z, r: p.radius, dur: p.delay, color: c.def.color })
     burstAt(c, 'int', t.x, t.z, p.radius!, 1, { type: 'temporal', spell: true })
     // The same place, a moment later, softer: the echo.
     const x = t.x

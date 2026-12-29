@@ -1190,6 +1190,58 @@ Endless animations without a graphics chip (SwiftShader, 1366x768, median time a
 One moving layer over a large painted sheet has all of it put together anew, whatever its own size. So with `html.no-chip` the map's life and the danger
 frame stand still; the small glows stay.
 
+### 2026-12-29: #322, the new attack effects against the old ones
+
+Method: `/vfx-lab`, `window.__vfxlab.measure()`: the same fights for both sets of effects (ten heavy skills and the Elder Dragon, 2 s each at a fixed step, no
+bodies). "Draw" is one picture of the effects to its last pixel, 16 drawn in a row.
+
+| Machine | | Work a frame | Draw calls (most) | Triangles (most) | Draw |
+|---|---|---|---|---|---|
+| This PC, 1280x720 | old | 0.03 ms | 12 | 9,400 | 1.02 ms |
+| | new | 0.08 ms | 9 | 11,900 | 0.99 ms |
+| No graphics chip (SwiftShader), lowest rung, 640x360, two skills | old | 0.13 ms | 8 | 1,760 | 11.6 ms |
+| | new | 0.88 ms | 6 | 1,650 | 13.9 ms |
+
+- This PC's chip is too fast for the draw to show (an empty picture takes 1.01 ms too): not a proof for phones.
+- Without a chip the new marks cost about 2 ms more a picture while an effect stands. It was 4: a third of every mark's square is empty corner, now thrown away
+  first; the lowest rungs leave out the mark under the caster, the extra rings and flashes, and end the marks a third sooner.
+- The 47 solid shapes take 66 ms to build in all. One is made every eighth picture; made on first use, a skill's first cast cost up to 6 ms.
+  The largest single one still shows as one long picture (14 ms of work at worst without a chip) in the first seconds.
+- **WebGPU: not taken.** three.js' `WebGPURenderer` does not run `ShaderMaterial` / `onBeforeCompile` (its manual says so), and everything this game draws is
+  made of them. A second WebGPU canvas over the game would lose the depth (effects behind bodies) and would be missing in Poki's playtest videos.
+  The effects keep to WebGL 2 with the effects ladder's rungs instead. Not measured here.
+- Open: a real phone.
+
+Later the same day, fire redrawn after the owner's first change request (`fireNoise.ts`: noise from one 128x128 tile instead of drawn tongues):
+
+- No chip, lowest rung, both skills: 16.9 ms a picture (old effects 10.2 in the same run). The fireball alone 12.8 against 12.7. The fire's code in the shared
+  shader costs the other shapes too, about 3 of 23 ms on the judgment hammer.
+- What brought it down from 21.2: empty corners thrown away before the noise is read, 4 billows instead of 9 and one ground mark a heavy blow on the lowest rungs.
+- With a chip under 1 ms at 1280x720; the runs differ among themselves by more than old and new do.
+- `textureLod` instead of `texture2D` made no measurable difference here; kept, since reads that compare neighbours inside a branch may be worked out for all shapes.
+
+**Third round (chains, wave of fire, phoenix, lightning, star, time skills, new models), same method**
+
+| Machine | | Work a frame | Draw calls (most) | Triangles (most) | Draw |
+|---|---|---|---|---|---|
+| This PC, 1280x720, eight skills | old | 0.04 ms | 20 | 10,000 | 1.07 ms |
+| | new | 0.30 ms | 8 | 9,800 | 1.52 ms |
+| No graphics chip, lowest rung, 640x360, four skills | old | 0.12 ms | 20 | 9,900 | 13.2 ms |
+| | new, one program for all ground marks | 0.75 ms | 7 | 4,550 | 19.6 ms |
+| | **new, four programs** | 1.42 ms | 8 | 4,550 | **10.5 ms** |
+
+- **Kept: the ground marks are four programs instead of one with 27 patterns.** SwiftShader appears to run every branch of a shader, taken or not: a cheaper
+  branch for the burns alone saved nothing, the split halved it (Stormcall 25 to 13 ms, Inferno Wave 29 to 12, Time Stop 17 to 9). New patterns go into the pen
+  they belong to (`penOf`), never all into one.
+- The longest single picture (work, not drawing) is 16 ms here and 32 ms without a chip: the models are built one every eighth picture in the first seconds,
+  the dearest ones (sun, crown, shield, orrery) take 6 to 8 ms each. Not measured on a real phone.
+
+## Charged blows (2026-12-29)
+
+- What a wedge leaves on the ground is ONE mark of its own program (the fifth pen), not six discs laid over each other: every pixel of the wedge is painted once. On the lowest rungs the broken ground is laid in staggered rows (one look at a cell) instead of a search through nine.
+- A blow is one or two rolling walls (960 triangles each, 480 on the lowest rungs), one mark, at most 25 solid things and 160 loose bits (110 on weak devices); a test holds it to that.
+- Not measured on a real phone.
+
 ## The seven-necked Hydra (2026-12-29)
 
 - One page, 844x390 at 2x, desktop chip, profile of 4 s each: nobody 233 frames, Void Dragon 225, nobody 218, Hydra 242, nobody 242 (all at 60 fps; idle share with the Hydra 10.7 ms a frame, with the dragon 5.9 ms). The Hydra is no dearer than the dragon.

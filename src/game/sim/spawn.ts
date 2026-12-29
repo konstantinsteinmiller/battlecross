@@ -3,6 +3,7 @@ import { enemyDmg, enemyHp, heroMight, plainStats, scalePower } from './stats'
 import type { Unit } from './types'
 import { newBossState } from './bosses/kit'
 import type { Sim } from './world'
+import { isSolidAt } from './grid'
 import { pressureMul } from './pressure'
 
 /**
@@ -75,6 +76,26 @@ export const spawnEnemy = (sim: Sim, kind: string, x: number, z: number, group =
  * falls. Health is a share of the hero's; damage a share of the hero's hit
  * (Charisma for the royal troops, Skill for the machines).
  */
+/**
+ * The nearest place to (x, z) where a body `r` wide stands in nobody and in no wall: there, else round it, on the hero's side first. A skill
+ * is aimed at a foe, so what it calls was called INTO the foe, dead centre, where the pass that keeps bodies apart knows no way out.
+ */
+export const freeSpot = (sim: Sim, x: number, z: number, r: number, toX = x, toZ = z): [number, number] => {
+  const free = (px: number, pz: number): boolean => {
+    for (const [ox, oz] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]] as const) if (isSolidAt(sim.grid, px + ox, pz + oz)) return false
+    return !sim.units.some(u => u.alive && !u.carried && !u.passable && Math.hypot(u.x - px, u.z - pz) < (u.r + r) * 1.1)
+  }
+  if (free(x, z)) return [x, z]
+  const home = Math.atan2(toX - x, toZ - z)
+  for (let ring = 1; ring <= 8; ring++) for (let i = 0; i < 12; i++) {
+    const a = home + (i & 1 ? -1 : 1) * ((i + 1) >> 1) * (Math.PI / 6)
+    const px = x + Math.sin(a) * ring * 0.4
+    const pz = z + Math.cos(a) * ring * 0.4
+    if (free(px, pz)) return [px, pz]
+  }
+  return [x, z]
+}
+
 export const spawnMinion = (sim: Sim, kind: string, x: number, z: number, life: number, capped = true): Unit | null => {
   const def = MINIONS[kind]
   const h = sim.hero
@@ -97,6 +118,7 @@ export const spawnMinion = (sim: Sim, kind: string, x: number, z: number, life: 
     type: def.type
   })
   if (!machine) s.attackSpeed = 1 + (hs.mods.minionAttackSpeed ?? 0)
+  if (capped) [x, z] = freeSpot(sim, x, z, def.r, h.unit.x, h.unit.z)
   const u = sim.addUnit({
     kind, team: 0, rank: machine ? 'turret' : 'minion', level: h.level, x, z, r: def.r, h: def.h, s,
     ownerId: h.unit.id, life, facing: h.unit.facing

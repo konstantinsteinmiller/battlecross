@@ -33,7 +33,7 @@
       span.reward__text {{ r.text }}
       span.reward__icon
         IconCoin(v-if="r.icon === 'coin'")
-        GameIcon(v-else :name="r.icon === 'heal' ? 'heart' : 'flask'")
+        GameIcon(v-else :name="r.icon === 'hits' ? 'sword' : r.icon === 'heal' ? 'heart' : 'flask'")
     //- A find's icon, popping out where it dropped and flying to the bag.
     div.fly(v-for="f in flies" :key="f.id" :ref="el => launch(el, f)")
       ItemIcon(:id="f.item")
@@ -67,7 +67,7 @@ import { beatsWorn } from '@/game/state/profile'
 import { fmt } from '@/utils/format'
 import { UI_ART } from '@/game/assets/overrides'
 import { celebrateHud } from '@/game/state/celebrateHud'
-import { freeSpot, type FloatBox } from './hudPlace'
+import { freeSpot, sideWalls, type FloatBox } from './hudPlace'
 import { createHitMarks, edgeFrame, edgeOf, type EdgeKind, type HitMarks } from './hudMarks'
 import { CAM_PITCH } from '@/game/engine/camera'
 import { readyCries, speakCry } from '@/game/audio/speech'
@@ -202,28 +202,31 @@ const FLOAT_CRIT_MS = Math.round(1050 * 1.8)
 const FLOAT_SAY_MS = 1700
 /** A chest's reward badge stays 2.5 times as long as a number did (owner, 2026-12-14). */
 const REWARD_MS = Math.round(820 * 2.5)
-interface Reward { id: number; text: string; icon: 'coin' | 'potion' | 'mana' | 'heal'; x: number; y: number; slot: number; started: boolean }
+interface Reward { id: number; text: string; icon: 'coin' | 'potion' | 'mana' | 'heal' | 'hits'; x: number; y: number; slot: number; started: boolean }
+/** How many a blow struck is a glance, not something to read. */
+const TALLY_MS = 1150
 const rewards = ref<Reward[]>([])
 let rewardId = 0
 const showReward = (el: unknown, r: Reward): void => {
   if (!(el instanceof HTMLElement) || r.started) return
   r.started = true
+  const ms = r.icon === 'hits' ? TALLY_MS : REWARD_MS
   el.style.left = `${r.x}px`
   el.style.top = `${r.y}px`
   // One over the other: the first find lowest.
   const up = `calc(-50% - ${r.slot} * 2.5em)`
   const t0 = `translate(-50%, ${up})`
   const done = (): void => { rewards.value = rewards.value.filter(x => x.id !== r.id) }
-  if (typeof el.animate !== 'function') { const k = setTimeout(() => { timers.delete(k); done() }, REWARD_MS); timers.add(k); return }
+  if (typeof el.animate !== 'function') { const k = setTimeout(() => { timers.delete(k); done() }, ms); timers.add(k); return }
   const a = reduced
-    ? el.animate([{ opacity: 1, transform: t0 }, { opacity: 1, transform: t0, offset: 0.9 }, { opacity: 0, transform: t0 }], { duration: REWARD_MS, fill: 'both' })
+    ? el.animate([{ opacity: 1, transform: t0 }, { opacity: 1, transform: t0, offset: 0.9 }, { opacity: 0, transform: t0 }], { duration: ms, fill: 'both' })
     : el.animate([
       { opacity: 0, transform: `${t0} translate(0, 18px) scale(0.4)`, offset: 0 },
       { opacity: 1, transform: `${t0} translate(0, -4px) scale(1.16)`, offset: 0.07 },
       { opacity: 1, transform: `${t0} scale(1)`, offset: 0.13 },
       { opacity: 1, transform: `${t0} translate(0, -10px) scale(1)`, offset: 0.86 },
       { opacity: 0, transform: `${t0} translate(0, -26px) scale(0.92)`, offset: 1 }
-    ], { duration: REWARD_MS, easing: 'ease-out', fill: 'both' })
+    ], { duration: ms, easing: 'ease-out', fill: 'both' })
   a.onfinish = done
 }
 
@@ -384,6 +387,17 @@ onMounted(() => {
           const text = e.amount !== undefined ? `+${fmt(Math.max(1, Math.round(e.amount)))}` : e.key && te(e.key) ? t(e.key) : ''
           rewards.value = [...rewards.value.slice(-5), { id: ++rewardId, text, icon: e.icon, x: at.x, y: at.y, slot: e.slot ?? 0, started: false }]
         }
+      } else if (e.t === 'tally') {
+        const zone = currentZone()
+        if (zone && zone.project(e.x, e.y, e.z, at)) {
+          // One at a time: the newest count is the one that matters. Beside the numbers of the same blow, never over them.
+          const now = performance.now(), x = Math.min(window.innerWidth - 44, Math.max(44, at.x)), y = Math.max(at.y, underBand(at.x, 40) + 24)
+          const move = freeSpot([...resting, ...sideWalls(window.innerWidth)], x, y, 84, 36, now)
+          const box = resting[restAt] ?? (resting[restAt] = { x: 0, y: 0, w: 0, h: 0, until: 0 })
+          restAt = (restAt + 1) % 16
+          box.x = x + move.dx; box.y = y + move.dy; box.w = 84; box.h = 36; box.until = now + TALLY_MS
+          rewards.value = [...rewards.value.filter(r => r.icon !== 'hits'), { id: ++rewardId, text: `×${fmt(e.n)}`, icon: 'hits', x: x + move.dx, y: y + move.dy, slot: 0, started: false }]
+        }
       } else if (e.t === 'coins') {
         // Coins found in the world: out of where they lay, over to the coins badge, which takes them with a bump.
         const zone = currentZone()
@@ -523,7 +537,7 @@ html.no-chip .float-layer__low.on
   > :deep(svg), > :deep(img)
     width: 78%
     height: 78%
-.reward--potion .reward__icon, .reward--heal .reward__icon
+.reward--potion .reward__icon, .reward--heal .reward__icon, .reward--hits .reward__icon
   background: linear-gradient(180deg, var(--bc-red-hi) 0, var(--bc-red-hi) 46%, var(--bc-red) 46%, var(--bc-red) 100%)
   color: var(--bc-text)
 .reward--mana .reward__icon

@@ -596,7 +596,7 @@ const SKILL_BLURBS: Readonly<Record<string, string>> = {
   smokeBomb: 'a round black bomb with a short fuse and a spark, half covered by one puffy solid cloud',
   danceOfBlades: 'three short steel blades pointing outward from a small round hub, evenly spaced like a three-armed pinwheel',
   // Pyromancer
-  firecracker: 'a stubby red paper tube tilted to the right with a gold spark fizzing at its short fuse',
+  firecracker: 'a bundle of three fat red powder sticks tied together with cord, tilted to the right, a braided fuse burning down to them with a big gold spark, glowing cracks in the red paper',
   fanTheFlames: 'a folding steel hand fan with an orange flame flaring up above it',
   ringOfFire: 'a bold circle of five small flames seen from above',
   everflame: 'a flame inside an infinity loop',

@@ -1,6 +1,6 @@
 import {
   BufferAttribute, Color, DoubleSide, DynamicDrawUsage, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, ShaderMaterial,
-  type Scene
+  type Object3D
 } from 'three'
 import type { Action, Telegraph, Unit } from '../sim/types'
 import { CHARGED_TELE } from '../data/enemies'
@@ -290,7 +290,7 @@ export class Telegraphs {
   private cap = 0
   private time = 0
 
-  constructor(scene: Scene) {
+  constructor(scene: Object3D) {
     const g = new InstancedBufferGeometry()
     // A grid rather than one quad: each vertex is set down on the ground.
     const N = TESS

@@ -1,6 +1,6 @@
 import {
   BufferAttribute, BufferGeometry, Color, CustomBlending, DoubleSide, DynamicDrawUsage, Mesh, OneFactor,
-  OneMinusSrcAlphaFactor, ShaderMaterial, Vector3, type Bone, type Scene
+  OneMinusSrcAlphaFactor, ShaderMaterial, Vector3, type Bone, type Object3D
 } from 'three'
 import type { RigView } from './rigs'
 
@@ -192,7 +192,7 @@ export class Trails {
   private sub: number
   private clock = 0
 
-  constructor(scene: Scene, low = false) {
+  constructor(scene: Object3D, low = false) {
     const cap = low ? 10 : 22
     this.sub = low ? 2 : 4
     for (let i = 0; i < cap; i++) {

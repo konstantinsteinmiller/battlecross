@@ -461,7 +461,9 @@ export type SimEvent =
   | { t: 'swing'; src: number; style: 'melee' | 'ranged' | 'magic'; heavy: boolean }
   | { t: 'cast'; src: number; skill: string; x: number; z: number; tx: number; tz: number; sfx?: string }
   /** A one-shot visual: `id` names the effect, the rest place it (`foe`: an enemy's field that harms the hero, so it shows its teeth). */
-  | { t: 'fx'; id: string; x: number; z: number; x2?: number; z2?: number; r?: number; dur?: number; a?: number; color?: string; unit?: number; sfx?: string; foe?: boolean }
+  | { t: 'fx'; id: string; x: number; z: number; x2?: number; z2?: number; r?: number; dur?: number; a?: number; color?: string; unit?: number; sfx?: string; foe?: boolean
+    /** What it comes from, so the view can draw THAT and not just its kind (#322): a skill's id, or `kind:ability` of the enemy. Filled in by `Sim.emit`. */
+    by?: string; /** An elite's or a boss's charged blow (the picture alone). */ charged?: true }
   /** A boss attack's recorded sound (#249, `tools/boss-sfx-lab`), by attack id: wind-ups and blows that have no visual of their own. */
   | { t: 'bossSfx'; id: string; x: number; z: number }
   | { t: 'tele'; tele: Telegraph }

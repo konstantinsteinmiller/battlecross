@@ -637,7 +637,7 @@ WHAT EACH PANEL IS:
 Panel 1 (row 1, column 1): a teardrop-shaped ball of flame with a yellow core, flying up and to the right, with three short streaks behind it.
 Panel 2 (row 1, column 2): a flame with a thick white plus sign on its lower half. Keep this one compact, well away from its panel's four corners (the game crops it to a circle). Do NOT draw a circle, ring, disc or badge around or behind it.
 Panel 3 (row 1, column 3): a tall, narrow column of flame with a yellow core, rising from a flat ground line.
-Panel 4 (row 2, column 1): a stubby red paper tube tilted to the right with a gold spark fizzing at its short fuse.
+Panel 4 (row 2, column 1): a bundle of three fat red powder sticks tied together with cord, tilted to the right, a braided fuse burning down to them with a big gold spark, glowing cracks in the red paper.
 Panel 5 (row 2, column 2): a flame with a yellow core, with two white four-pointed sparks beside it, one large and one small. Keep this one compact, well away from its panel's four corners (the game crops it to a circle). Do NOT draw a circle, ring, disc or badge around or behind it.
 Panel 6 (row 2, column 3): a folding steel hand fan with an orange flame flaring up above it.
 

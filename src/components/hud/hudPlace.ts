@@ -31,6 +31,8 @@ export const clearOfNotice = (x: number, y: number, w: number, h: number, n: { l
 const SPOTS = [[0, 0], [0, -1], [1, 0], [-1, 0], [0, 1], [1, -1], [-1, -1], [0, -2], [1, 1], [-1, 1]] as const
 /** A box on the screen by its middle, and until when it is there. */
 export interface FloatBox { x: number; y: number; w: number; h: number; until: number }
+/** The two sides of a screen `w` wide as taken places: what must stay whole on it goes in with these. */
+export const sideWalls = (w: number): FloatBox[] => [-1000, w + 1000].map(x => ({ x, y: 0, w: 2000, h: 1e6, until: Infinity }))
 /**
  * How far to move a new number or word so that it does not come to rest on another ("Burning" lay on "58!", five of them at once):
  * its own place if that is free, else the nearest free one over it or beside it. All taken: its own place.

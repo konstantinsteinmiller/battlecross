@@ -171,12 +171,12 @@ export const resolveAbility = (sim: Sim, u: Unit, act: Action): void => {
     case 'root': {
       // Roots break out of the ground at the spot; whoever stands in them is held (one root on a hero at a time).
       const hold = a.status?.dur ?? 3
-      let held = false
+      let held: Unit | null = null
       for (const t of sim.inCircle(foe, act.x, act.z, r, hits)) {
         strike(sim, u, isRooted(t) ? { ...a, status: undefined } : a, t)
-        if (t.alive && isRooted(t)) held = true
+        if (t.alive && isRooted(t)) held ??= t
       }
-      sim.emit({ t: 'fx', id: 'rootGrip', x: act.x, z: act.z, r, dur: held ? hold : 0.7, color })
+      sim.emit({ t: 'fx', id: 'rootGrip', x: act.x, z: act.z, r, dur: held ? hold : 0.7, color, ...(held ? { x2: held.x, z2: held.z } : {}) })
       break
     }
     case 'rootLine': {
@@ -210,7 +210,7 @@ export const resolveAbility = (sim: Sim, u: Unit, act: Action): void => {
       break
     }
     case 'cone': {
-      sim.emit({ t: 'fx', id: a.fx === 'breath' ? 'breath' : 'cleave', x: u.x, z: u.z, r, a: act.a, color, dur: rad(a.w ?? 30) })
+      sim.emit({ t: 'fx', id: a.fx === 'breath' ? 'breath' : 'cleave', x: u.x, z: u.z, r, a: act.a, color, dur: rad(a.w ?? 30), ...(a.charged ? { charged: true as const } : {}) })
       for (const t of sim.inCone(foe, u.x, u.z, act.a, r, rad(a.w ?? 30), hits)) strike(sim, u, a, t)
       break
     }

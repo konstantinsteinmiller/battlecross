@@ -95,7 +95,7 @@ describe('one language, one draw', () => {
     const count = (): number => { let n = 0; v.root.traverse(() => { n++ }); return n }
     const before = count()
     for (let i = 0; i < 30; i++) v.ring(i, 0, 0.2, 2, '#ffffff', 0.5)
-    v.field('burning', 0, 0, 2, 3, '#ff7a1a', true)
+    v.field('venom', 0, 0, 2, 3, '#7be03a', true)
     v.arc(0, 0, 0, 2, 0.9, '#ffffff', 0.3)
     v.aura(0, 0, 2, '#ff5a5a', 0)
     v.update(1 / 60, 0)
@@ -119,6 +119,20 @@ describe('one language, one draw', () => {
     const b = v.teles.mesh.geometry.getAttribute('iB').array as Float32Array
     const teeth = Array.from({ length: live(v.teles) }, (_, i) => i).filter(i => b[i * 4] === MARK.field).map(i => b[i * 4 + 2])
     expect(teeth).toEqual([1, 0])
+  })
+
+  it('burning patches that touch are one lane without rims; one that stands alone keeps its teeth', () => {
+    const v = new Vfx(new Scene())
+    const rims = (): number => { v.update(1 / 60, 0); return shapes(v.teles).filter(q => q === MARK.field).length }
+    v.field('burning', 0, 0, 1.35, 6, '#c87aff', true)
+    expect(rims()).toBe(1)
+    for (let i = 1; i < 12; i++) v.field('burning', i * 1.1, 0, 1.35, 6, '#c87aff', true)
+    expect(rims()).toBe(0)
+    v.field('burning', 0, 9, 1.35, 6, '#c87aff', true)
+    expect(rims()).toBe(1)
+    // A fire that lasts the whole siege keeps its rim.
+    v.field('burning', 0, 20, 2, 1e9, '#ff7a1a', true)
+    expect(rims()).toBe(2)
   })
 
   it('no mark on the ground is made of added light: it burns out on snow and sand', () => {

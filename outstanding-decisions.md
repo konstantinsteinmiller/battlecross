@@ -2167,3 +2167,17 @@ Chosen by default, say if you want any of it otherwise:
   until both were talked to, or until the hero leaves by the gate or the marker.
 - **Without a graphics chip** the world map's clouds, birds and badges stand still (one moving thing cost 180 ms a picture, all still 26).
 - **Open: #315-6**, the start on a real weak phone, needs a Poki playtest of a version with these changes.
+
+### The attack effects (#322, 2026-12-29)
+
+Judge them in `/#/vfx-lab` (dev server): old and new side by side, a verdict and a note for each, "Copy change requests" collects them.
+
+- **WebGPU was not used:** three.js' WebGPU renderer cannot run the shaders the game is made of; the whole renderer would have to be rewritten first. Reasons and
+  figures in `PERF-LEDGER.md`. **Recommended:** stay on WebGL 2.
+- **The hit count ("×5")** shows from two struck on, for the hero's skills only, not for plain blows. Say if you want it from three, or not at all.
+- **The old effects** (`src/game/gfx/vfxBefore`, dev only) go once you have judged the new ones.
+
+## Attack effects, dragons and the Hydra (#322, 2026-12-29): two questions open
+
+- Should the effects that still look drawn (dust clouds, earth cracks, holy clouds and pillars) get the same realistic treatment? Default: they stay.
+- May the old effects (`src/game/gfx/vfxBefore`, only for the comparison in `/vfx-lab`) be deleted once they are judged? Default: they stay.

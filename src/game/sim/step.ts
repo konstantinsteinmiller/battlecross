@@ -91,13 +91,13 @@ const land = (sim: Sim, u: Unit): void => {
   if (a.slot >= 0) {
     const def = SKILL_BY_ID[a.id]
     const fn = HERO_SKILLS[a.id]
-    if (def && fn) fn({ sim, h: sim.hero, u, def: masteredDef(def, sim.hero.build.mastered), target: sim.live(a.targetId) ?? null, x: a.x, z: a.z, a: a.a })
+    if (def && fn) sim.as(a.id, () => fn({ sim, h: sim.hero, u, def: masteredDef(def, sim.hero.build.mastered), target: sim.live(a.targetId) ?? null, x: a.x, z: a.z, a: a.a }))
     // The goblin rush (#277): the first Shield Slam among it fells every one in reach, a shockwave (`zoneMode`).
     if (a.id === 'shieldSlam' && u === sim.hero.unit && rushSlam(sim) > 0) sim.emit({ t: 'fx', id: 'rushSlam', x: u.x, z: u.z, r: RUSH_SLAM_R })
     return
   }
-  if (a.ability === SCRIPTED) landScripted(sim, u, a)
-  else if (a.ability >= 0) resolveAbility(sim, u, a)
+  if (a.ability === SCRIPTED) sim.as(`${u.kind}:${a.id}`, () => landScripted(sim, u, a))
+  else if (a.ability >= 0) sim.as(`${u.kind}:${a.id}`, () => resolveAbility(sim, u, a))
 }
 
 export const stepSim = (sim: Sim, plan: ZonePlan, dt: number): void => {
