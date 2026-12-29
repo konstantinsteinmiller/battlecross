@@ -9,7 +9,7 @@ drawn with on a phone, no more.
 """
 import json, os, sys
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 from scipy import ndimage
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
@@ -22,7 +22,7 @@ SHEETS = {
     'window': [('window', 640)],
     'panels': [('card', 300), ('panel', 300), ('row', 300), ('tip', 300)],
     'titles': [('title-red', 240), ('title-blue', 240), ('ribbon', 240), ('tab-on', 170), ('tab', 170)],
-    'badges': [('shield', 220), ('level', 240), ('alert', 160), ('medal', 220), ('coin', 200), ('mana', 200), ('heart', 200), ('corner', 160)],
+    'badges': [('shield', 220), ('level', 240), ('alert', 160), ('medal', 220), ('coin', 200), ('mana', 100), ('heart', 100), ('corner', 160)],
     'strips': [('label', 180), ('select', 180), ('groove', 120)],
     'controls': [('thumb', 180), ('switch-on', 150), ('switch-off', 150), ('knob', 150), ('key', 180), ('stick', 300), ('pin', 240), ('seal', 200)],
     'avatar': [('avatar', 480)],
@@ -35,7 +35,7 @@ ICONS = {
     'glyphs2': ['bag', 'map', 'book', 'sword', 'shield', 'armor', 'boots', 'flask', '=mark-flask-mana', 'chest', 'coin', 'gem', 'gift', 'anvil', 'home', 'bolt', 'skull', '=mark-potion-health', '=mark-potion-mana', None],
 }
 PICTURES = {'portrait': 'hero-tunic', 'portrait-leather': 'hero-leather', 'portrait-plate': 'hero-plate', 'portrait-robe': 'hero-robe'}
-SCENES = [f'arm-{i}' for i in range(1, 6)] + ['opening'] + [f'chapter-{c}' for c in ('1', '2', '3', '4', 'hollows', 'deal')]
+SCENES = [f'arm-{i}' for i in range(1, 6)] + ['opening'] + [f'chapter-{c}' for c in ('1', '2', '3', '4', 'hollows', 'deal')] + [f'ending-{e}' for e in ('order', 'syndicate', 'circle', 'free', 'unbound')] + ['place-' + n for n in 'sunford oakhaven ironhold silverbridge bastion arena plains hollows woods outskirts crags mines tundra temple citadel peak fortress rift'.split()]
 BACKDROPS = ['bg-inventory', 'bg-skills', 'bg-trade', 'bg-forge', 'bg-alchemy', 'bg-ore']
 
 
@@ -72,14 +72,14 @@ def boxes(im, least=0.0012):
 
 
 # Painted, but no rule of the stylesheet asks for them: not shipped (tests/ui/guildUi.test.ts watches it).
-UNUSED = {'avatar', 'heart', 'mana', 'btn-off', 'btn-teal', 'coin', 'corner', 'crest', 'label', 'ribbon', 'scroll', 'shield-blue', 'slot-on', 'slot-round', 'switch-off', 'switch-on', 'knob', 'medal-teal', 'sq-teal'}
+UNUSED = {'avatar', 'btn-off', 'btn-teal', 'coin', 'corner', 'crest', 'label', 'ribbon', 'scroll', 'shield-blue', 'slot-on', 'slot-round', 'switch-off', 'switch-on', 'knob', 'medal-teal', 'sq-teal'}
 
 
-def save(im, path, h=0, q=90):
+def save(im, path, h=0, q=90, aq=95):
     if os.path.dirname(path) == PARTS and os.path.basename(path)[:-5] in UNUSED: return 'unused'
     if h and im.height > h: im = im.resize((round(im.width * h / im.height), h), Image.LANCZOS)
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    im.save(path, quality=q, method=6, alpha_quality=95)
+    im.save(path, quality=q, method=6, alpha_quality=aq)
     return im.size
 
 
@@ -383,7 +383,12 @@ for name in SCENES:
     if name in FRAMED: w, h = im.size; m = FRAMED[name]; im = im.crop((round(w * m), round(h * m), round(w * (1 - m)), round(h * (1 - m))))
     if name in BEND: im = bent(im, *BEND[name])
     # A chapter fills the whole screen: at 720 it was blurred on every phone.
-    print(name, save(im, f'{PUB}/ui/{name}.webp', *((1440, 74) if name.startswith('chapter') else (675, 82) if name == 'opening' else (720, 82))))
+    # Seen over the whole screen: made small first, then its edges drawn a little firmer (the sharpness probe called them blurred without).
+    if name.startswith(('ending', 'place')):
+        h = 1440 if name.startswith('ending') else 1080
+        if im.height > h: im = im.resize((round(im.width * h / im.height), h), Image.LANCZOS)
+        im = im.filter(ImageFilter.UnsharpMask(1.2, 90, 2))
+    print(name, save(im, f'{PUB}/ui/{name}.webp', *((1440, 74) if name.startswith(('chapter', 'ending')) else (1080, 74) if name.startswith('place') else (675, 82) if name == 'opening' else (720, 82))))
 # The painted edges of the screen (a life running out, frost, venom, fire): the painting on black, over a mist of its own colour that is
 # thickest at the rim, or it was lost on bright grass. The middle is clear.
 EDGES = {'danger': (0.66, 0.03, 0.06), 'frost': (0.42, 0.74, 0.95), 'venom': (0.16, 0.52, 0.08), 'fire': (0.86, 0.28, 0.02)}
@@ -404,7 +409,8 @@ for kind, mist in EDGES.items():
     # The painting over the mist.
     out = al + under * (1 - al)
     rgb = (c * al[..., None] + np.array(mist, np.float32) * (under * (1 - al))[..., None]) / np.maximum(out, 1e-3)[..., None]
-    print(name, save(Image.fromarray((np.dstack([np.clip(rgb, 0, 1), out * 0.97]) * 255).astype(np.uint8), 'RGBA'), f'{PUB}/ui/{name}.webp', 720, 80))
+    # (A mist: a third of the size at 60, and nobody sees which is which, #315-3.)
+    print(name, save(Image.fromarray((np.dstack([np.clip(rgb, 0, 1), out * 0.97]) * 255).astype(np.uint8), 'RGBA'), f'{PUB}/ui/{name}.webp', 720, 60, 60))
 for name in BACKDROPS:
     p = f'{SRC}/{name}.png'
     if (only and name not in only) or not os.path.exists(p): continue
@@ -416,6 +422,8 @@ GAMES = {
     'ring-heads': [('ring-head', 520), ('ring-head-hit', 520)],
     'whack-imps': [('whack-imp', 340), ('whack-imp-hit', 340), ('whack-gold', 340), ('whack-gold-hit', 340)],
     'cards': [('card-back', 420), ('card-face', 420)],
+    # Six designs for the loading bar's marker; the winged one is taken. It is written into the page itself, so it lies beside `splash.css`.
+    'loader-gem': [(None, 0), (None, 0), (None, 0), ('loader-gem', 126), (None, 0), (None, 0)],
 }
 for sheet, names in GAMES.items():
     p = f'{SRC}/{sheet}.png'
@@ -429,12 +437,13 @@ for sheet, names in GAMES.items():
         half = max(max(f - b[0], b[2] - f) for f, b in zip(foot, bs)); top = max(b[3] - b[1] for b in bs)
         bs = [[round(f - half), b[3] - top, round(f + half), b[3], b[4]] for f, b in zip(foot, bs)]
     for b, (name, h) in zip(bs, names):
+        if not name: continue
         part = im[b[1]:b[3], b[0]:b[2]].copy(); here = lab[b[1]:b[3], b[0]:b[2]]; part[..., 3][(here != b[4]) & (here > 0)] = 0
         if name == 'ring':                                               # its far half goes behind the neck it is on, its near half before it
             for half, cutaway in (('ring-back', slice(part.shape[0] // 2, None)), ('ring-front', slice(None, part.shape[0] // 2))):
                 a = part.copy(); a[cutaway, :, 3] = 0; print(half, save(Image.fromarray(a), f'{PUB}/ui/{half}.webp', 150, 88))
             continue
-        print(sheet, name, save(Image.fromarray(part), f'{PUB}/ui/{name}.webp', h, 88))
+        print(sheet, name, save(Image.fromarray(part), 'src/assets/css/guild/loader-gem.webp' if name == 'loader-gem' else f'{PUB}/ui/{name}.webp', h, 70 if name == 'loader-gem' else 88))
 for name in ('ring-stall', 'whack-yard', 'memory-table', 'cups-counter', 'battle-table', 'forge-anvil'):
     p = f'{SRC}/{name}.png'
     if (only and name not in only) or not os.path.exists(p): continue

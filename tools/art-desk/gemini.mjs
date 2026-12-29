@@ -391,7 +391,8 @@ export class Gemini extends DeskWindow {
         doneAt ??= Date.now()
         // The image can render a beat after the actions bar.
         if (Date.now() - doneAt > 8000) {
-          if (QUOTA.test(s.text)) throw fail('QUOTA', `Gemini says: ${s.text.slice(0, 300)}`)
+          // "tool call limit for this turn" is one answer that went wrong, not the account's limit (2026-12-29): asked again.
+          if (QUOTA.test(s.text) && !/limit for this turn/i.test(s.text)) throw fail('QUOTA', `Gemini says: ${s.text.slice(0, 300)}`)
           if (SIGNED_OUT.test(s.text)) throw fail('SIGNED_OUT', `Gemini says: ${s.text.slice(0, 300)}`)
           throw fail('NO_IMAGE', `Gemini answered without an image: ${s.text.slice(0, 300)}`, { counted: true, text: s.text })
         }

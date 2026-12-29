@@ -28,6 +28,36 @@ The new frames hold them, so nothing is missing on screen; these pictures would 
 - [x] **The loading screen's logo** (`wordmark`).
 - [x] **The loading screen's mini-game** (2026-12-28): not painted but real 3D, the game's own hero, goblin and treant
   (`src/utils/loadingClicker`; the figures come out of the game with `tools/loader-figures`). Weak devices see logo and bar only.
+- [x] **The loading bar's marker** (2026-12-28): a winged blue jewel (`loader-gem`, six designs on the sheet); it is written into the page itself, beside `splash.css`.
+
+### The journey's screen and the ends of the story (owner, 2026-12-29: #fix-10, #fix-13)
+
+Paint with `tools/art-desk/ui-307.mjs --only place-…,ending-…`, cut with `tools/guild-ui/cut.py`; the game shows the old blue screen (or the plain window)
+for one that is missing.
+
+- [x] `place-sunford`
+- [x] `place-oakhaven`
+- [x] `place-ironhold`
+- [x] `place-silverbridge`
+- [x] `place-bastion`
+- [x] `place-arena`
+- [x] `place-plains`
+- [x] `place-hollows`
+- [x] `place-woods`
+- [x] `place-outskirts`
+- [x] `place-crags`
+- [x] `place-mines`
+- [x] `place-tundra`
+- [x] `place-temple`
+- [x] `place-citadel`
+- [x] `place-peak`
+- [x] `place-fortress`
+- [x] `place-rift`
+- [x] `ending-order`
+- [x] `ending-syndicate`
+- [x] `ending-circle`
+- [x] `ending-free`
+- [x] `ending-unbound`
 
 ### The town's games (owner, 2026-12-28: "go through the other mini-games and paint art for it")
 
