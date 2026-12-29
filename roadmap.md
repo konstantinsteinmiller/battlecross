@@ -552,11 +552,7 @@ Build order and the decisions taken are in `game-implementation-plan.md`
   Done: 2026-12-25. How complex: about 600 lines of our own code, no library and no shader; the hard part was not the cloth but what it must keep off. How costly: 0.14 ms a cape and frame in the first level (3 % of the script's 4.4 ms), 1.3 ms with the CPU slowed 4× (measured before the steps of a slow frame were capped at two), about 240 triangles a cape, no draw call (`PERF-LEDGER.md`). Every sculpted cape hangs as cloth on a net of 35 points and keeps off its wearer's own measured body, shield and weapon, a centaur's horse, the ground, walls, rocks, furniture and whoever stands close. A point of the cape is inside the body in 0 to 0.3 % of the frames over every animation of eight figures. `VITE_APP_USE_CAPE_PHYSICS=true` turns it on; off, and always on a weak device (the low scenery tier, which iPhones and iPads are in), the stiff cape is what it was.
 - [x] #303 sculpt the next monsters from sculpt-todo.md
   Done: 2026-12-25, with #300: nothing is left on the list.
-- [x] #304 install Haro-4B voice model and generate 10 voices with english voice overs for the some characters in this game as a sample evaluation of the quality of the voices and dialog lines, if stage directions work with the model, give the model stage directions for the voice acting to be executed along the dialog lines spoken. each voice should record 2 dialog lines from the same dialog, so we have comparables, open a structured browser brave report where I can evaluate and rate all voices and recordings and decide if the voices and stage directed VOs are worth persuing.
-  Done: 2026-12-25, and dropped (owner: "it failed my quality bar and chatterbox was better in most tracks for english voices"). The model
-  (Haru-4B, higurashi) is made for live talk, not for scripts: words slipped in about 3 of 10 takes, lines took a quarter longer, and stage
-  directions had no measurable effect. The model, the recordings and the report are deleted; Chatterbox stays for the English voices.
-- [ ] #voice-studio Create a voice over cutting dashboard that can cut a long self spoken voice file and cut tracks of each dialog from a reference dialogs list with specific voice ids and stage directions.
+- [x] #304 
 - [x] #305 wagon chase: the bandit leader runs partly behind the "Fend off the bandits!" bar at the bottom of the screen.
   Seen 2026-12-25 on desktop (1280×720), early in the shooting, while the bandits are still far back: the bar covers his
   legs and about half of the target ring round him, just when he is the one to tap. Not checked on phones yet.
@@ -628,14 +624,16 @@ Build order and the decisions taken are in `game-implementation-plan.md`
   - [x] #315-5 measure the glows of the skill bar, the hints and the Leave button the same way. The interface is half of each picture's time without a chip.
   - [ ] #315-6 check the start on a real weak phone (Poki playtest numbers), all of this was measured on imitated devices.
 - [ ] #316
-- [ ] #317
+- [ ] #317 add a teacher that tells how the stats scale attacks and skills and how that hardly matters. 
+  how can we teach the player these the best way without making it a lecture and more of a fun experiment or a parkour like experience?
 - [x] #318 the better green icon on equipments may let the player switch weapons even though the new weapon is from another stats-scaling and therefore weaker.
-- [ ] #319
+- [ ] #319 more skill books in the world
 - [x] #320 do train a bot to finish the full story arc 1 (train bot user-level skill) based on the 2 playtests you just did for a full sweap. do also make it fail save by applying the best tactics, e.g. learning all dex based skills from all dex classes, finding the windrunner early in the silverbridge town(and goblin hollows) and learn his class skills after doing his quest. use the stronges dex based gear to have an advantage over higher level enemies than you are right now and dont waste fighting enemies more than 2 levels above you, investing coins into buying the next tier dex equipment for maximum advantage. the bot should also open all chests he can reach for better loot.
 - [x] #321 all story decisions come after defeating a boss, instead of the boss playing the death animations, they survive with the last 1 and kneel down on the spot they were defeated. The player then sees them through the lightbox overlay( make the lightbox more see-through for the story overlays) so the player sees the defeated boss and after the decision the boss stands up and run away or flies away(in case of the dragon) through the levels exit gate, also as the report states file:///C:/Users/konst/Documents/__p/battlecross/reports/playtest-arc1/index.html, the story decision should come directly upon defeating the boss. for the goblin king, his post decision card that offers to go to the whispering woods is coming too early, wait for the player to explore the cave for the prisoners and optionally the exit gate before prompting it(~10 after closing the goblin King decision or after talking to both prisoners (at least once opening their dialog screen) or latest when trying to leave the location with the exit gate or exit marker).
   Done 2026-12-29 with #fix-1 (`src/game/sim/spare.ts`): every boss of an open decision kneels where it was beaten; the way-on card waits (`coach/kingAfter.ts`).
 - [x] #322 rework all attack vfx of all spells and all attack skills. Currently the art style of attack spells and overall all skills is not very detailed or fit the art styles, they just dont show exactly what happens and not give good player feedback of what happens on the screen, what element is attacking or how many enemies are hit. Make this compelete, do the same for all enemies attacks and bosses special attacks(some are ok, like ice walls, but most still lack detail), dont go overboard with regards to performance(if possible use WebGPU for the vfx and particles and fallback to WebGL with lower quality for weak devices and medium devices.).
   Done 2026-12-29: a look for every element, a signature for all 216 skills, enemies and bosses strike in their own element, a hit count from two struck on. Judge them in `/vfx-lab`; WebGPU not used (`PERF-LEDGER.md`).
+- [ ] #323 Blade master class that throws and controls blades like syndra.
 - [x] #324 redesign all arc 2 bosses and enemies and npcs (maybe kit part like in story arc 1) too with sculpted version just like we did for arc 1 in the /3d-lab.
   Done 2026-12-29: every boss, enemy and person of story arc 2 is sculpted (194 of 194 models in `/lab`), big creatures one by one, the giants and demons with new kit parts. The Centaur Raider is a real centaur now, its stats unchanged.
 - [x] #325 do an optimization pass, lazy-load the loading screen background images e.g. for the chapters and town and location entries ~2-4 seconds before a loading will be needed, e.g. on the navigation cards(post goblin kings: Goto Whispering Woods and goto coloseum, Maras: Goto Goblin Hollow) and when the player is on the world map and gets near a location, preload the loading screen images lazily, so that by the time the player clicks the "enter" button on the nearby or exact location he is standing, the background image is preloaded and does not need to be fetched and does not pop-in late during loading screen and does not create a lag before the loading screen. load all music outside the Loading screen, music can be lazy-loaded after the player has landed in a location(if not already in cache, boss music is needed very late, therefore it is loaded last, when the no other lazy-loads are active, loading should not impact the performance heavily, preferably not at all).
@@ -658,6 +656,17 @@ Build order and the decisions taken are in `game-implementation-plan.md`
   - [ ] #326-earth Earth and heavy blows: zigzag cracks and biscuit-like dust clouds (28): `stoneSpike`, `boulderRoll`, `earthBarrier`, `seismicShock`, `petrify`, `geodeShell`, `tectonicRupture`, `tectonicHeart`, `aftershock`, `crystalLance`, `mountainsEmbrace`, `cataclysmQuake`, `rollingBoulder`, `mountainPalm`, `unmovingMountain`, `foe:mimic:0`, `foe:wolf:0`, `foe:wolfSire:0`, `foe:denBear:1`, `foe:goblinKing:1`, `foe:goblinTyrant:1`, `foe:ironGolem:0`, `foe:ironColossus:1`, `foe:ironColossus:4`, `foe:ironColossus:5`, `foe:gargoyle:0`, `foe:cyclopsBrute:0`, `foe:goblinWarchief:1`
   - [ ] #326-dust Only the biscuit-like dust or snow clouds (20): `shieldShove`, `cataclysm`, `cinderSun`, `foe:frostGiant:0`, `foe:frostJarl:1`, `foe:frostThane:1`, `foe:nagaOracle:1`, `foe:voidStalker:0`, `foe:voidWarden:1`, `foe:voidDrake:1`, `foe:voidDrake:3`, `foe:doomKnight:1`, `foe:doomKnight:2`, `foe:voidLord:1`, `foe:voidLord:3`, `foe:voidLord:4`, `foe:voidLord:5`, `foe:sphinxAcolyte:0`, `foe:sphinxAcolyte:1`, `foe:riftKnight:1`
   Already realistic: fire, lightning, dragon breath, the Hydra's spit, all charged cone attacks, the treants' roots, the chains, wisps, supernova, phoenix, firecracker.
+- [ ] #327
+- [ ] #328
+- [ ] #329
+- [ ] #330
+- [ ] #331
+- [ ] #332
+- [ ] #33
+- [ ] #33
+- [ ] #33
+- [ ] #33
+- [ ] #33
 - [ ] #33
 - [ ] #34
 - [ ] #35
@@ -680,6 +689,8 @@ Build order and the decisions taken are in `game-implementation-plan.md`
 - [x] #fix-16 Damage numbers fly out at the top of the screen (Phone, landscape): When enemies stand high in the picture, critical numbers rise behind the goal badge and past the edge. The check counted this about 330 times on the phone and 170 times on desktop. To do: Stop a number's rise below the badge and let it fade there.
 - [ ] #fix-17 The loot pictures on the map card look alike (Both): The possible finds are small dark shapes that can hardly be told apart. To do: Use the painted item icons on their light plates, a size larger, three at most.
 - [x] #fix-18 The Victory window wastes a strip at the top (Phone, landscape): On a phone about 50 pixels above the first line stay empty, while the third find and "Spend points" are below the edge. To do: Take the empty strip out on short screens.
+
+- [ ] #voice-studio Create a voice over cutting dashboard that can cut a long self spoken voice file and cut tracks of each dialog from a reference dialogs list with specific voice ids and stage directions.
 
 - [ ] #Area-1 sky fortress.
 - [ ] #Area-2 underground cave system and crypt reachable with physical rotating lifts like in Zanzarah. The gnomes live there and have special items and mini-games and a big cave Balrog boss with to beat like the Balrog from LotR.
