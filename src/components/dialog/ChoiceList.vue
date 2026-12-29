@@ -3,7 +3,7 @@
     li(v-for="(c, i) in choices" :key="c.id")
       button.choice(
         type="button"
-        :class="[c.tone ? `choice--${c.tone}` : '', { 'choice--end': c.icon === 'end', 'is-locked': c.locked.length > 0, 'is-used': c.used, 'is-focus': i === focus, 'is-denied': denied === c.id }]"
+        :class="[c.tone ? `choice--${c.tone}` : '', { 'choice--story': c.story, 'choice--end': c.icon === 'end', 'is-locked': c.locked.length > 0, 'is-used': c.used, 'is-focus': i === focus, 'is-denied': denied === c.id }]"
         :aria-disabled="c.locked.length > 0"
         :data-choice="c.id"
         @click="pick(c)"
@@ -26,7 +26,7 @@
 /**
  * What the hero can say (Gothic-style): the topics as a list, "End" last. A
  * choice that opens a window, pays or decides carries a glyph; a decision's
- * choices keep their tone colours; a locked one stays on the list and says
+ * choices keep their tone colours (brave gold, evil red, neutral purple), a topic of the main story is green, the way out orange; a locked one stays on the list and says
  * what is missing. Used one-time topics are gone, used permanent ones dimmed.
  */
 import { ref } from 'vue'
@@ -199,11 +199,21 @@ const hover = (e: PointerEvent, i: number): void => {
   --mark: var(--bc-white)
 .choice--ruthless .choice__text, .choice--cunning .choice__text
   text-shadow: var(--bc-text-outline-thin)
-// "End": the quiet one.
+// The main story: green, so it is picked first.
+.choice--story
+  --c-hi: var(--bc-green-lo)
+  --c: var(--bc-green-deep)
+  --c-lo: var(--bc-green-deep)
+  --on: var(--bc-white)
+  --on-soft: var(--bc-white)
+  --mark: var(--bc-white)
+  .choice__text
+    text-shadow: var(--bc-text-outline-thin)
+// "End": dark orange, no topic like the others.
 .choice--end
-  --c-hi: var(--bc-stone-hi)
-  --c: var(--bc-stone)
-  --c-lo: var(--bc-stone-lo)
+  --c-hi: var(--bc-orange-lo)
+  --c: var(--bc-orange-deep)
+  --c-lo: var(--bc-orange-deep)
   --on: var(--bc-white)
   --mark: var(--bc-white)
   .choice__text

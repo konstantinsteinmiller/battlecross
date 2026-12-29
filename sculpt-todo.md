@@ -95,7 +95,7 @@ Done: 190 of 190 models, 80 sculpted whole and 110 put together from the kit.
 
 ## Put together from the kit (110)
 
-151 parts, loaded once (`art-3d/sculpt/kit/high.glb`, `low.glb`); `src/game/gfx/sculpt/recipes.ts` says who wears what. High poly up to 18,500.
+171 parts, loaded once (`art-3d/sculpt/kit/high.glb`, `low.glb`); `src/game/gfx/sculpt/recipes.ts` says who wears what. High poly up to 18,500.
 
 | Character | Drawn | Low poly | High poly | Parts |
 |---|---|---|---|---|

@@ -27,7 +27,7 @@ import { UI_ART } from '@/game/assets/overrides'
  * here animates or reads a per-frame value.
  */
 interface Props {
-  /** `square` (a rounded square: skills, gear) or `round` (flasks, trinkets). */
+  /** `square` (a rounded square: skills, gear) or `round` (flasks, passive skills). */
   shape?: 'square' | 'round'
   /** The owner's colour — a class, an item tier: the inlay and the gem. */
   tint?: string

@@ -2,6 +2,7 @@ import { registerOneShotSource } from '@/use/useAssets'
 import { audio, canPlay, noise, pulse, midiHz, duckMusic } from './engine'
 import { setSfxPlayer, type SfxName } from './sfx'
 import { BOSS_SFX_FILES, SFX_FILES } from '../assets/overrides'
+import { afterStart } from '../afterStart'
 import { BOSS_SFX_TRIM } from './bossSounds'
 
 /**
@@ -125,7 +126,8 @@ const out = (pan: number, dirt = false, panTo?: number, panDur = 0): AudioNode |
   const v = a.ctx.createGain()
   if ((pan || panTo !== undefined) && 'createStereoPanner' in a.ctx) {
     const p = a.ctx.createStereoPanner()
-    p.pan.value = pan
+    // (A sound from far off the screen asks for more than a side: past ±1 the browser warns.)
+    p.pan.value = Math.max(-1, Math.min(1, pan))
     if (panTo !== undefined) p.pan.linearRampToValueAtTime(Math.max(-1, Math.min(1, panTo)), a.ctx.currentTime + panDur)
     v.connect(p)
     p.connect(dirt ? s.grit : bus)
@@ -250,9 +252,11 @@ const boom = (f0: number, f1: number, dur: number, vol: number, pan: number, at 
 }
 
 /** Inharmonic partials decaying at their own rates: a ring, a clang, a shard (not a tuned bell). */
+const HEARD_HZ = 17_000
 const metal = (f: number, dur: number, vol: number, pan: number, at = 0, bright = 1): void => {
   const P: Array<[number, number, number]> = [[1, 1, 1], [2.32, 0.6, 0.7], [3.76, 0.42, 0.5], [5.4, 0.28 * bright, 0.34], [6.91, 0.18 * bright, 0.24]]
-  for (const [r, v, d] of P) tone({ wave: 'sine', f0: f * r * (0.995 + Math.random() * 0.01), dur: dur * d, vol: vol * v, at, pan, attack: 0.002 })
+  // (Overtones nobody can hear are left out: a high sprinkle of metal asked the browser for tones up to 38 kHz.)
+  for (const [r, v, d] of P) if (f * r * pitch < HEARD_HZ) tone({ wave: 'sine', f0: f * r * (0.995 + Math.random() * 0.01), dur: dur * d, vol: vol * v, at, pan, attack: 0.002 })
 }
 
 /** Air, swept up and back, travelling across the field. */
@@ -1697,14 +1701,17 @@ export const loadSfxOverrides = (): void => {
       .then(ab => { fileBuffers.set(name, ab) })
       .catch(e => console.warn(`[sfx] drop-in "${name}" could not be loaded — keeping the synth`, e))
   }
-  for (const [id, url] of BOSS_SFX_FILES) {
+  // The bosses' own (1 MB) once the player plays; the film's drake is heard before that (#315-2).
+  const boss = (id: string, url: string): void => {
     fetch(url)
       .then(r => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`HTTP ${r.status}`))))
       .then(buf => decoder.decodeAudioData(buf))
       .then(ab => { bossBuffers.set(id, ab) })
       .catch(e => console.warn(`[sfx] boss sound "${id}" could not be loaded — keeping the old sound`, e))
   }
+  for (const [id, url] of BOSS_SFX_FILES) if (FILM_SFX.test(id)) boss(id, url); else afterStart(() => boss(id, url))
 }
+const FILM_SFX = /^(sky|ed[A-Z]|roarSkyfire$|roarElderDragon$)/
 
 /**
  * A boss attack's recorded sound (#249). False when there is none for `id` (not picked yet, not loaded, or this build cannot

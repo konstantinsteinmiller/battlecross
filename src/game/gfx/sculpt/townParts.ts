@@ -102,18 +102,23 @@ export interface Stamp {
 const hue = (c: Col | undefined): Color | null => (c === undefined ? null : typeof c === 'string' ? lc(c) : c)
 let buf = new Float32Array(3000)
 
+/** Parts that were placed without the colour one of their roles needs: they come out white (#315, the mined ore). A test keeps it empty. */
+export const bareParts = new Set<string>()
+
 /** A layer's corners in the colours of this stamp (into `buf`). */
-const tint = (L: PartLayer, roles: Array<Color | null>, dim: number): void => {
+const tint = (L: PartLayer, roles: Array<Color | null>, dim: number, id: string): void => {
+  let bare = false
   if (buf.length < L.col.length) buf = new Float32Array(L.col.length)
   for (let i = 0, j = 0; i < L.role.length; i++, j += 3) {
     const c = roles[L.role[i]!]
     if (c) tone(c, L.shade[i]!, buf, j)
-    else { buf[j] = L.col[j]!; buf[j + 1] = L.col[j + 1]!; buf[j + 2] = L.col[j + 2]! }
+    else { buf[j] = L.col[j]!; buf[j + 1] = L.col[j + 1]!; buf[j + 2] = L.col[j + 2]!; if (L.role[i]) bare = true }
     if (dim !== 1) { buf[j]! *= dim; buf[j + 1]! *= dim; buf[j + 2]! *= dim }
   }
+  if (bare) bareParts.add(id)
 }
 const into = (m: Mesher, L: PartLayer, id: string, o: Stamp, roles: Array<Color | null>, dim: number): void => {
-  tint(L, roles, dim)
+  tint(L, roles, dim, id)
   if (o.m) m.pushMatrix(o.m)
   else m.place(o.x ?? 0, o.y ?? 0, o.z ?? 0, o.ry ?? 0, o.s ?? 1)
   m.stamp(L.pos, L.nor, buf, L.idx, id)
@@ -174,7 +179,7 @@ export const stampBent = (m: Mesher, id: string, f: (x: number, y: number, z: nu
       for (const v of [a, b, c]) { bentN[v]! += _z.x; bentN[v + 1]! += _z.y; bentN[v + 2]! += _z.z }
     }
     for (let i = 0; i < L.pos.length; i += 3) { const l = Math.hypot(bentN[i]!, bentN[i + 1]!, bentN[i + 2]!) || 1; bentN[i]! /= l; bentN[i + 1]! /= l; bentN[i + 2]! /= l }
-    tint(L, roles, o.dim ?? 1)
+    tint(L, roles, o.dim ?? 1, id)
     m.stamp(bent.subarray(0, L.pos.length), bentN.subarray(0, L.pos.length), buf, L.idx, id)
   }
   return true

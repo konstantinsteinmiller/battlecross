@@ -137,6 +137,7 @@ export class Xray {
         const s = new SkinnedMesh(m.geometry, MATS[kind][0])
         s.bindMode = m.bindMode
         s.bind(m.skeleton, m.bindMatrix)
+        s.boundingSphere = m.boundingSphere
         dst = s
       } else dst = new Mesh(m.geometry, MATS[kind][0])
       dst.matrixAutoUpdate = false

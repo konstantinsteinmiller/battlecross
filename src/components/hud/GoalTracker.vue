@@ -111,7 +111,10 @@ const who = computed(() => (piece.value ? piece.value.key : goal.value ? `${goal
 // A zone's "clear" goal is the zone badge's own count: the chip steps aside for it too.
 // (#playtest-weakspots #3: the chip always names the next step, the clearing too: "Beat the next goblin camp", the count on the badge.)
 // #268: the chip says "Leave the area" too (a playtester missed the button alone), and a tap walks him to the way out's light.
-const visible = computed(() => props.sample || !flow.talk && !flow.modal && !flow.loading && !isAdShowing.value && !(!piece.value && goal.value?.id === 'boss' && !!hud.bossKey) && !pieceHides.value)
+const visible = computed(() => props.sample || !flow.talk && !flow.modal && !flow.loading && !isAdShowing.value && !(!piece.value && goal.value?.id === 'boss' && !!hud.bossKey) && !pieceHides.value && !hud.riseOn && !inFight.value)
+/** He is in the very fight the badge names: nothing over it (owner, 2026-12-29). A set piece's step and a walk stay. */
+const FIGHT_GOALS: ReadonlySet<string> = new Set(['clear', 'boss', 'king', 'fight', 'leave'])
+const inFight = computed(() => hud.atCamp && flow.screen === 'zone' && !piece.value && FIGHT_GOALS.has(goal.value?.id ?? ''))
 
 /**
  * A set piece's own step (#playtest-weakspots round 2 #1: the chip said "Beat the next goblin camp" with a 0/0 in the Undercroft and
@@ -417,18 +420,14 @@ const show = (e?: MouseEvent): void => {
     stroke-width: 2.2
   &.is-down .tw-stone
     fill: var(--bc-steel-lo)
-// The long line of the way out with the teachers wraps (the others are a few words and stay on one).
 .goal--accompany
   max-width: min(100%, 26rem)
   border-radius: var(--bc-r-lg)
-  .goal__text
-    white-space: normal
-    text-overflow: clip
+// A line too long for its place goes on in a second one, never into three dots (a town's narrow column read "Elder Mara knows the r…").
 .goal__text
   min-width: 0
-  white-space: nowrap
-  overflow: hidden
-  text-overflow: ellipsis
+  text-wrap: balance
+  overflow-wrap: anywhere
   animation: goal-in 420ms ease-out both
 .goal__key
   flex: 0 0 auto

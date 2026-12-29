@@ -153,7 +153,7 @@ export const makeOut = (ctx: BaseAudioContext, dest: AudioNode, mix: Mix): Out =
     }
     if (spec.pan && 'createStereoPanner' in ctx) {
       const p = ctx.createStereoPanner()
-      p.pan.value = spec.pan
+      p.pan.value = Math.max(-1, Math.min(1, spec.pan))
       tail.connect(p).connect(master)
       nodes.push(p)
     } else tail.connect(master)

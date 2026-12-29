@@ -1,4 +1,5 @@
 import { ITEM_BY_ID, TIER_COLOR, type EquipSlot } from '../../data/items'
+import { shieldOf } from './shields'
 import type { GearKind, HeadGear, Held, Look, OffHand } from './humanoid'
 import { heroOutfitOf, type HeroGender } from '../../art/heroPortrait'
 import { ITEM_PALETTE } from '../../data/itemPalette'
@@ -329,6 +330,7 @@ export const heroLook = (equipped: Record<EquipSlot, string | null>, gender: Her
     outfit,
     held: main ? HELD_OF[main.kind] ?? 'sword' : 'none',
     off: off ? OFF_OF[off.kind] ?? 'none' : 'none',
+    ...(off?.kind === 'shield' ? { shield: shieldOf(off.id, off.infernal) } : {}),
     pauldrons: outfit === 'plate',
     cape: tier >= 3 ? (bodyPal ? bodyPal[1] : trim) : '#c9483a',
     metal: mainTier >= 5 ? HERO_GOLD : mainTier >= 3 ? '#bfe6ff' : '#d8dde8',
@@ -343,5 +345,5 @@ export const lookKey = (l: Look): string =>
   [
     l.skin, l.hair, l.head, l.top, l.bottom, l.trim, l.outfit, l.held, l.off, l.metal, l.glow, l.ears, l.eyeGlow, l.cape,
     l.wings, l.tail, l.beard, l.pauldrons ? 1 : 0, l.bulk ?? 1, l.eye, l.cowl ? 1 : 0, l.hero ? 1 : 0, l.style, l.headCol,
-    l.headTrim, l.gloves, l.gloveTrim, l.gloveCol, l.boots, l.bootTrim, l.bootCol, l.fem ? 1 : 0, l.ribbon, l.fierce ? 1 : 0, l.edge ?? 0, l.headGem
+    l.headTrim, l.gloves, l.gloveTrim, l.gloveCol, l.boots, l.bootTrim, l.bootCol, l.fem ? 1 : 0, l.ribbon, l.fierce ? 1 : 0, l.edge ?? 0, l.headGem, l.shield && Object.values(l.shield).join()
   ].join('|')

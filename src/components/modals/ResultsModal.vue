@@ -15,6 +15,7 @@
           img.results__next-place(v-if="LANDMARK_ART.get(nextStop.id)" :src="LANDMARK_ART.get(nextStop.id)" alt="" draggable="false")
           span {{ t(nextStop.town ? 'results.nextTown' : 'results.next', { place: t(`node.${nextStop.id}.name`) }) }}
           GameIcon.results__next-icon(name="forward")
+        p.results__also(v-if="nextStop && nextStop.also" data-next-also) {{ t('results.nextTown', { place: t(`node.${nextStop.also}.name`) }) }}
         p.results__first(v-if="r.node === 'arena'" data-ladder-result)
           | {{ t('results.waves', { n: r.waves }) }}
           span.results__best(v-if="r.arenaNewBest") {{ t('results.newBest') }}
@@ -25,6 +26,8 @@
         //- Where this hero stands among everyone's: nothing at all on a build
         //- without a board, or before a placing can be stated as a number.
         RankBadge.results__rank(:score="lifetimeXp()")
+        //- (Over the loot: under it the advice was cut off by the buttons.)
+        p.results__tip(v-if="r.outcome === 'defeat'") {{ t('results.tip') }}
       div.results__take
         //- Triple the purse (#19): one rewarded video, the gold ×3 in total.
         FButton.results__purse(
@@ -42,7 +45,7 @@
             span.loot__icon
               ItemIcon(:id="it.id")
             span.loot__name {{ t(`item.${it.id}.name`) }}
-            span.loot__up(v-if="it.added && !equippedIn(it.id) && isUpgrade(it.id, profile.inv.equipped, profile.hero.attrs, profile.inv.upgrades)" :aria-label="t('results.better')")
+            span.loot__up(v-if="it.added && !equippedIn(it.id) && beatsWorn(it.id)" :aria-label="t('results.better')")
               GameIcon(name="up")
             span.loot__dup(v-if="!it.added")
               IconCoin.results__coin
@@ -72,7 +75,6 @@
             div.loot__card(v-if="inspected === i && it.added" data-inspect-card)
               ItemCard(:id="it.id" flat headless :against="equippedIn(it.id) ? null : wornAgainst(it.id)")
         //- (No "New on the map: …" line (owner): the map shows its new places itself.)
-        p.results__tip(v-if="r.outcome === 'defeat'") {{ t('results.tip') }}
         FButton.results__spend(v-if="profile.hero.points > 0" :label="t('results.spend', { n: profile.hero.points })" type="warning" :size="compact ? 'sm' : 'md'" icon="up" data-spend-points @click="openCharacter")
       //- The numbers, folded away until asked for (owner, #results): a player who wants them opens them.
       button.results__toggle(
@@ -146,7 +148,7 @@
  * Continue closes it FIRST and only then lets an interstitial play (see
  * `flow.leaveResults`), so an ad never sits on top of the result.
  */
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import ItemCard from '@/components/game/ItemCard.vue'
 import { wornAgainst } from '@/components/game/heroSheet'
 import { useI18n } from 'vue-i18n'
@@ -164,8 +166,7 @@ import IconCoin from '@/components/icons/IconCoin.vue'
 import ItemIcon from '@/components/art/ItemIcon.vue'
 import RankBadge from '@/components/molecules/RankBadge.vue'
 import GameIcon from '@/components/icons/GameIcon.vue'
-import { canEquip, equipItem, equippedIn, lifetimeXp, profile } from '@/game/state/profile'
-import { isUpgrade } from '@/game/data/upgrade'
+import { beatsWorn, canEquip, equipItem, equippedIn, lifetimeXp, profile, saveProfile } from '@/game/state/profile'
 import { sfx } from '@/game/audio/sfx'
 import { isTown, nextNode } from '@/game/coach/goal'
 import { windowHeight, windowWidth } from '@/use/useUser'
@@ -178,7 +179,21 @@ const compact = computed(() => windowHeight.value <= 520 && windowWidth.value > 
 const nextStop = computed(() => {
   if (!r.value || r.value.outcome !== 'victory' || !r.value.firstClear || r.value.siege || r.value.encounter) return null
   const id = nextNode()
-  return id ? { id, town: isTown(id) } : null
+  if (!id) return null
+  if (!isTown(id) || namedBefore < TOWN_NAMED) return { id, town: isTown(id), also: '' }
+  // The town has been named often enough: the story's next place is the way on, the town a second, smaller line (#fix-8).
+  const on = nextNode(true)
+  return on ? { id: on, town: false, also: id } : { id, town: true, also: '' }
+})
+/** A town not yet visited is named as THE way on this many times; after that it stands under the story's next place. */
+const TOWN_NAMED = 2
+const namedKey = (id: string): string => `named:${id}`
+const waiting = nextNode()
+const namedBefore = waiting ? profile.world.visits[namedKey(waiting)] ?? 0 : 0
+onMounted(() => {
+  if (!waiting || !nextStop.value || !isTown(waiting)) return
+  profile.world.visits[namedKey(waiting)] = namedBefore + 1
+  saveProfile()
 })
 /** The fallen-at boss's painted head (preloaded as its fight began), or '' for the skull glyph. */
 const bossHead = computed(() => (r.value?.bossRetry ? bossHeadSrc(r.value.bossRetry) : ''))
@@ -211,14 +226,26 @@ const takePurse = async (): Promise<void> => { if (await triplePurse()) { sfx('c
   align-items: center
   gap: inherit
   width: 100%
+// A short screen: the frame's rim already takes a part of the title's overhang, so the page gives only the rest.
+@media (max-height: 520px)
+  :global(.f-modal.results-modal .f-modal__content)
+    padding-top: max(0.2rem, calc(var(--fmodal-header-overlap, 0px) - var(--fmodal-rim, 0px)))
 // A landscape phone: the news on the left, the loot and the purse on the right, the numbers below.
 @media (max-height: 520px) and (orientation: landscape)
   .results
     display: grid
     grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr)
     align-items: start
+    grid-template-rows: auto 1fr
     column-gap: 0.7rem
     row-gap: 0.3rem
+  // Loot fills the right side; the fold for the numbers stands under the news (below the loot it was cut to a line by the window's edge).
+  .results__take
+    grid-column: 2
+    grid-row: 1 / span 2
+  .results__toggle
+    grid-column: 1
+    grid-row: 2
   .results__stats
     grid-column: 1 / -1
     grid-template-columns: repeat(auto-fit, minmax(5.2rem, 1fr))
@@ -271,6 +298,11 @@ const takePurse = async (): Promise<void> => { if (await triplePurse()) { sfx('c
   background: rgba(95, 208, 104, 0.22)
   color: var(--bc-on-accent)
   font-size: clamp(0.82rem, 3.4vmin, 1.05rem)
+  text-align: center
+.results__also
+  margin: 0
+  color: var(--bc-on-soft)
+  font-size: clamp(0.72rem, 2.8vmin, 0.9rem)
   text-align: center
 .results__next-place
   flex: 0 0 auto

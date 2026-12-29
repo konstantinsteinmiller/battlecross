@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { noGear } from '@/game/data/items'
-import { attrWeights, isUpgrade, itemScore, slotHasUpgrade } from '@/game/data/upgrade'
+import type { HeroBuild } from '@/game/sim/stats'
+import { attrWeights, blowWith, isUpgrade, itemScore, slotHasUpgrade } from '@/game/data/upgrade'
 import { ITEM_BY_ID } from '@/game/data/items'
 
 const STR_BUILD = { str: 25, dex: 5, int: 5, end: 10, skl: 5, cha: 5 }
@@ -30,6 +31,21 @@ describe('isUpgrade: the one "better" rule', () => {
     expect(isUpgrade('scholarsRobe', robeOverMail, STR_BUILD)).toBe(false)
     expect(isUpgrade('chainmailVest', mailOverRobe, STR_BUILD)).toBe(true)
     expect(isUpgrade('scholarsRobe', robeOverMail, INT_BUILD)).toBe(true)
+  })
+
+  it('a weapon is better exactly when this hero does more damage a second with it, whatever attribute it draws on', () => {
+    const DEX_BUILD = { str: 5, dex: 14, int: 5, end: 8, skl: 5, cha: 5 }
+    const eq = { ...noGear(), main: 'pickpocketsKnife' }
+    const build = { level: 5, attrs: DEX_BUILD, equipped: eq, passives: [], upgrades: {} } as unknown as HeroBuild
+    const now = blowWith(build, 'pickpocketsKnife')
+    const arms = Object.values(ITEM_BY_ID).filter(i => i!.weapon && i!.id !== 'pickpocketsKnife').map(i => i!.id)
+    for (const id of arms) expect(isUpgrade(id, eq, DEX_BUILD, {}, build), id).toBe(blowWith(build, id) > now + 1e-6)
+    // A simple Strength sword is worse in his hand, a legend of a sword is not (owner, 2026-12-29).
+    const strong = arms.filter(id => ITEM_BY_ID[id]!.weapon!.scale === 'str')
+    expect(strong.some(id => isUpgrade(id, eq, DEX_BUILD, {}, build))).toBe(true)
+    expect(isUpgrade('rustedShortsword', eq, DEX_BUILD, {}, build)).toBe(false)
+    expect(slotHasUpgrade('main', eq, ['rustedShortsword'], DEX_BUILD, {}, build)).toBe(false)
+    expect(slotHasUpgrade('main', eq, strong, DEX_BUILD, {}, build)).toBe(true)
   })
 
   it('a trinket is measured against the weaker of the two worn, or an empty one', () => {

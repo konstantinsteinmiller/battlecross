@@ -29,6 +29,21 @@ describe('work beside the game (#312)', () => {
     await wait
     expect(on).toBe(true)
   })
+  it('takes the same share of a slow device\'s long frames, not the same few milliseconds (#315)', async () => {
+    let now = 0
+    vi.spyOn(performance, 'now').mockImplementation(() => now)
+    const pace = createPacer(() => 4, 0.15)
+    // The first frame it waits for comes 100 ms after it began: from then on 15 ms of each.
+    now = 5
+    const wait = Promise.resolve(pace())
+    now = 100
+    frames[0]!()
+    await wait
+    now = 114
+    expect(pace(), 'inside its share').toBeUndefined()
+    now = 116
+    expect(pace()).toBeInstanceOf(Promise)
+  })
 })
 
 /** What three makes a program from, of what our materials differ in. */

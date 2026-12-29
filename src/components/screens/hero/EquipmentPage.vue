@@ -37,7 +37,7 @@
           @click="tapSocket(s)"
         )
           FSocket(
-            :shape="slotOf(s) === 'trinket' ? 'round' : 'square'"
+            shape="square"
             :tint="worn[s] ? tierOf(worn[s]) : undefined"
             :empty="!worn[s]"
             :gem="!!worn[s]"
@@ -101,7 +101,7 @@
             :selected="sel === it.id"
             :worn="!!equippedIn(it.id)"
             :fresh="profile.inv.fresh.includes(it.id)"
-            :better="!equippedIn(it.id) && isUpgrade(it.id, profile.inv.equipped, profile.hero.attrs, profile.inv.upgrades)"
+            :better="!equippedIn(it.id) && beatsWorn(it.id)"
             v-on="drag.handle({ id: it.id, from: 'bag' })"
             @click="tapCell(it.id)"
           )
@@ -156,10 +156,10 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { EQUIP_SLOTS, ITEM_BY_ID, TIER_COLOR, slotOf, type EquipSlot, type ItemDef, type ItemSlot } from '@/game/data/items'
-import { isUpgrade, slotHasUpgrade } from '@/game/data/upgrade'
+import { slotHasUpgrade } from '@/game/data/upgrade'
 import { forgeStep } from '@/game/data/forge'
 import {
-  buyHeroic, canEquip, computeStats, equipItem, equippedIn, fitsSlot, forgeInfernal, heroicBlock, heroicRank, infernalBlock, infernalForgeCost, markSeen, owns,
+  beatsWorn, buyHeroic, canEquip, computeStats, equipItem, equippedIn, fitsSlot, forgeInfernal, heroBuild, heroicBlock, heroicRank, infernalBlock, infernalForgeCost, markSeen, owns,
   profile, saveProfile, unequip, upgradeCost, upgradeItem, upgradeLevel
 } from '@/game/state/profile'
 import { heroicCost } from '@/game/data/relics'
@@ -235,7 +235,7 @@ const against = computed(() => (sel.value && !wornSlot.value ? wornAgainst(sel.v
 /** The sockets the bag holds something better for (the green arrow). */
 const upSlots = computed<Set<EquipSlot>>(() => {
   const inv = profile.inv
-  return new Set(EQUIP_SLOTS.filter(s => slotHasUpgrade(s, inv.equipped, inv.items, profile.hero.attrs, inv.upgrades)))
+  return new Set(EQUIP_SLOTS.filter(s => slotHasUpgrade(s, inv.equipped, inv.items, profile.hero.attrs, inv.upgrades, heroBuild())))
 })
 
 /** The sockets that would take the thing in hand (selected, or being dragged). */

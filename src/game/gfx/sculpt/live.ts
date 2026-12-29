@@ -8,6 +8,7 @@ import type { RigDresser, RigWho } from '../rigs/index'
 import { assemble, dressRig, type Assembled } from './assemble'
 import { CREATURE_MODEL, FINE_BUDGET, FINE_PALETTE, FINE_PIVOTS, modelOf } from './fine'
 import { kitGeo, kitOptions, type KitParts } from './kit'
+import { recipeOf } from './recipes'
 import { unpackSculpts } from './pack'
 import version from './pack.json'
 import type { SculptGeo } from './partGeo'
@@ -22,7 +23,7 @@ import type { SculptGeo } from './partGeo'
  *
  * The chests and the mimic are one sculpt (`sculptedChest`): a level's chests are props, not rigs, so they are cut out of the mimic's.
  */
-export interface Cast { whole: ReadonlyMap<string, SculptGeo>; kit: KitParts }
+export interface Cast { whole: ReadonlyMap<string, SculptGeo>; kit: KitParts; /** Some of it is still on its way (`loadFirstCast`). */ part?: boolean }
 
 /** The kit's parts are in the same file, under this. */
 export const KIT_PREFIX = 'kit/'
@@ -52,8 +53,26 @@ const read = async (file: string): Promise<Cast | null> => {
     return null
   }
 }
-/** Everybody, low poly: what the levels are played with. */
-export const loadCast = (): Promise<Cast | null> => load(`cast.bin?v=${version.v}`)
+/**
+ * Everybody, low poly: what the levels are played with. In two files (#315-1): `first.bin` holds whom the first level can show
+ * (`firstCast.ts`, `tests/ui/sculptPack.test.ts` packs both), `cast.bin` all the others. A new player's first level starts with the
+ * first one; the other comes while they play, into the same maps, so the level's dresser knows them from then on.
+ */
+const all = { whole: new Map<string, SculptGeo>(), kit: new Map<string, SculptGeo>(), part: true }
+const take = (c: Cast | null): boolean => {
+  if (!c) return false
+  for (const [id, g] of c.whole) all.whole.set(id, g)
+  for (const [id, g] of c.kit) all.kit.set(id, g)
+  return true
+}
+const first = (): Promise<Cast | null> => load(`first.bin?v=${version.first}`)
+export const loadFirstCast = async (): Promise<Cast | null> => take(await first()) ? all : null
+export const loadCast = async (): Promise<Cast | null> => {
+  const [a, b] = await Promise.all([first(), load(`cast.bin?v=${version.v}`)])
+  if (!a || !b) return null
+  if (all.part) { take(a); take(b); all.part = false }
+  return all
+}
 /** The hero's own parts, high poly: for where he is looked at closely. */
 export const loadHeroCast = (): Promise<Cast | null> => load(`hero.bin?v=${version.hero}`)
 
@@ -125,11 +144,17 @@ export const makeDresser = (c: Cast): RigDresser => {
     }
     // A sculpt that names a bone this rig has not is not its sculpt.
     if (a?.missingBones.length) { a.geometry.dispose(); a.outline.dispose(); a = null }
-    done.set(key, a)
+    // (Not here yet is not "never": asked again once the rest of the cast has come.)
+    if (a || !c.part) done.set(key, a)
     return a
   }
   const chest = c.whole.get('enemy-mimic')
   return {
+    has: (who) => {
+      if (!c.part) return true
+      const own = wholeOf(who.id)
+      return own ? c.whole.has(modelOf(own)) : !who.look || recipeOf(who.id, who.look).parts.every(p => c.kit.has(p))
+    },
     chest: tier => chest ? sculptedChest(chest, tier) : null,
     prewarm: (rig, who) => { of(rig, who) },
     fit: (rig, who) => { of(rig, who)?.cape?.body(rig) },

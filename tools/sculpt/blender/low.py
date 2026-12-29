@@ -80,6 +80,7 @@ def _high(char):
         elif getattr(o, '__code__', None):
             if id(o) not in seen: seen.add(id(o)); eat(o.__code__); todo += [c.cell_contents for c in o.__closure__ or ()]
         else: h.update(repr(o).encode())
+    if char.startswith('kit:shield'): h.update(open(os.path.join(KIT_ROOT, 'tools', 'sculpt', 'blender', 'shields.py'), 'rb').read())
     if FIGURES[char].__name__ != '<lambda>': eat(FIGURES[char].__code__)
     else:                                                # (a creature: whatever its file, a change of it counts)
         for f in ('monsters.py', *np.atleast_1d(CREATURE_FILE[char])) if char in CREATURE_FILE else ('beasts.py', 'critters.py'): h.update(open(os.path.join(KIT_ROOT, 'tools', 'sculpt', 'blender', f), 'rb').read())

@@ -253,7 +253,7 @@ const bed = (k: Kit, w: number, l: number, quilt: Col[], o: { messy?: boolean; s
     const px = w > 1.1 ? [-(pw / 2 + 0.03), pw / 2 + 0.03] : [0]
     for (const [i, x] of px.entries()) stamp(k, 'pillow', { x: x + (o.messy && i === 0 ? 0.06 : 0), y: 0.475, z: -l / 2 + 0.23, s: [pw / 0.5, 1, 1], ry: o.messy && i === 0 ? 0.18 : 0 })
     drape(d, -w / 2 + 0.02, -l / 2 + (o.messy ? 0.62 : 0.48), w / 2 - 0.02, l / 2 - 0.02, 0.5, quilt, { n: 7, lift: o.messy ? 0.05 : 0.025, drop: 0.2, sides: 'ew', out: 0.045, seed: o.seed ?? 1 })
-    stamp(k, 'sheetFold', { y: 0.505, z: -l / 2 + (o.messy ? 0.56 : 0.44), s: [w - 0.05, 1, 1] })
+    stamp(k, 'sheetFold', { y: 0.505, z: -l / 2 + (o.messy ? 0.56 : 0.44), s: [w - 0.05, 1, 1], a: '#fffaf0' })
     return
   }
   h.rbox(-w / 2, 0.14, -l / 2, w / 2, 0.34, l / 2, 0.025, { top: shade(wood, 1.1), side: wood })
@@ -413,7 +413,7 @@ const candle = (k: Kit, x: number, y: number, z: number, lit: boolean, tall = 0.
 
 /** A potted plant: a clay pot, soil, leaves (or a tall fern). */
 const plant = (k: Kit, s: number, fern: boolean, ruined: boolean): void => {
-  if (stamp(k, 'pot', { s })) {
+  if (stamp(k, 'pot', { s, a: '#c2683e' })) {
     stamp(k, fern ? 'fern' : 'leavesPot', { s: ruined ? [s, s * 0.6, s] : s, a: ruined ? '#7a6a3a' : '#4f9a44' })
     return
   }
@@ -521,7 +521,7 @@ const hearthKitchen = (k: Kit, L: Kit | null, top: number, o: { lit: boolean; st
 const washstand = (k: Kit, L: Kit | null): void => {
   if (stamp(k, 'washstand')) {
     if (!L) return
-    stamp(L, 'jug', { x: 0.24, y: 0.762, z: -0.15, s: 0.9 })
+    stamp(L, 'jug', { x: 0.24, y: 0.762, z: -0.15, s: 0.9, a: '#c9d8e8' })
     spar(L.detail, [-0.33, 0.64, -0.17], [-0.33, 0.64, 0.17], 0.022, OAK)
     hang(L.detail, -0.35, 0.12, -0.35, -0.12, 0.66, 0.36, '#ffffff', { pleats: 2, depth: 0.015, seed: 2 })
     return
@@ -1012,7 +1012,7 @@ const brazier = (k: Kit, lit: boolean): void => {
 
 /** A fire bucket: red, full of water, by the brazier. */
 const fireBucket = (m: Mesher): void => {
-  if (stampOn(m, 'fireBucket')) return
+  if (stampOn(m, 'fireBucket', { a: '#c9483a' })) return
   m.cyl(0, 0, 0, 0.13, 0.16, 0.28, 9, '#c9483a', '#5a8ac8')
   m.cyl(0, 0.27, 0, 0.165, 0.165, 0.03, 9, '#8a8f9a', '#5a8ac8')
   m.beam(-0.16, 0.3, 0, 0.0, 0.42, 0, 0.015, IRON)
@@ -1550,7 +1550,7 @@ const home = (f: Fit): void => {
         K.detail.cyl(x, 0.755, z, 0.045, 0.06, 0.035, 8, '#c98a5a', '#e8c070')
       }
       if (!stamp(K, 'loaf', { x: 0.02, y: 0.745, z: 0.16, ry: 0.3, s: 0.9 })) K.detail.ball(0.0, 0.8, 0.12, 0.1, '#d89a4a', 7, 4, 0.6)
-      if (!stamp(K, 'jug', { x: 0.04, y: 0.745, z: -0.14, s: 0.9 })) K.detail.cyl(0.05, 0.74, -0.12, 0.06, 0.07, 0.18, 8, '#c9d8e8', '#8ab8d8')
+      if (!stamp(K, 'jug', { x: 0.04, y: 0.745, z: -0.14, s: 0.9, a: '#c9d8e8' })) K.detail.cyl(0.05, 0.74, -0.12, 0.06, 0.07, 0.18, 8, '#c9d8e8', '#8ab8d8')
       candle(K, -0.05, 0.74, 0.0, true)
     } else {
       K.detail.pushMatrix(new Matrix4().makeRotationZ(1.9).setPosition(0.2, 0.83, 0.1))

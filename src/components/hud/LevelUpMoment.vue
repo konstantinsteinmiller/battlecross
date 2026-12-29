@@ -12,8 +12,10 @@
  * ─── A level gained: over the hero's head, and into his bars ─────────────────
  *
  * With the light round him in the world (`gfx/levelUpFx.ts`): the winged shield with his new level springs up over his head on a
- * turning sunburst, its words on a ribbon. Then red and blue lights fly out of it into his life and mana, and the bars fill up with
- * them (`HeroFrame.vue`): the eye is led from the hero to the corner, so nobody misses that he is whole again (owner, 2026-12-27).
+ * turning sunburst, its words on a ribbon. Then hearts and mana crystals fly out of it to the heart and the crystal in front of his
+ * two bars, which fill up with them (`HeroFrame.vue`): the eye is led from the hero to the corner, so nobody misses that he is whole
+ * again (owner, 2026-12-27). They are the bars' own signs, not balls of light: as red and blue balls they were taken for coins (owner,
+ * 2026-12-29). The objective badge steps aside meanwhile (`hud.riseOn`).
  * Transforms and opacity only; under reduced motion the shield fades in and out and nothing flies.
  */
 import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
@@ -41,8 +43,14 @@ const follow = (): void => {
   el.style.transform = `translate(${p.x.toFixed(1)}px, ${Math.max(h + 6, p.y).toFixed(1)}px)`
 }
 
-/** Lights out of the shield into a bar, on a bow, one after the other. */
-const stream = (to: Element | null, cls: string, side: number): void => {
+/** The bars' own signs (`FBar`'s cap), for the look without paintings; the guild's stylesheet lays its painted ones over the same box. */
+const SIGN = {
+  life: 'M12 21.500C3.300 15.200 2.100 10.100 4.500 7.200c2.200-2.700 6-2 7.500 1.100 1.500-3.100 5.300-3.800 7.500-1.100 2.400 2.900 1.200 8-7.500 14.300z',
+  mana: 'M12 1.800 18.400 9 15.600 19.600 12 22.200 8.400 19.600 5.600 9z'
+}
+
+/** Hearts or crystals out of the shield to the sign in front of a bar, on a bow, one after the other. */
+const stream = (to: Element | null, kind: keyof typeof SIGN, side: number): void => {
   const host = root.value
   const from = at.value?.querySelector('.rise__shield')?.getBoundingClientRect()
   const goal = to?.getBoundingClientRect()
@@ -50,23 +58,25 @@ const stream = (to: Element | null, cls: string, side: number): void => {
   const box = host.getBoundingClientRect()
   const x0 = from.left + from.width / 2 - box.left
   const y0 = from.top + from.height / 2 - box.top
-  for (let i = 0; i < 9; i++) {
-    const x1 = goal.left - box.left + goal.width * (0.12 + 0.76 * (i / 8))
-    const y1 = goal.top - box.top + goal.height / 2
-    const a = (i / 9) * Math.PI * 2 + side
+  // The sign stands just before the bar's left end.
+  const x1 = goal.left - box.left - goal.height * 0.5
+  const y1 = goal.top - box.top + goal.height / 2
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * Math.PI * 2 + side
     const out = from.width * (0.55 + (i % 3) * 0.16)
     const mx = x0 + (x1 - x0) * 0.45 + Math.cos(a) * 26
     const my = y0 + (y1 - y0) * 0.45 + side * (50 + (i % 4) * 22)
     const el = document.createElement('i')
-    el.className = `rise__light ${cls}`
+    el.className = `rise__light is-${kind}`
+    el.innerHTML = `<svg viewBox="0 0 24 24"><path d="${SIGN[kind]}"/></svg>`
     host.appendChild(el)
     const s = 0.8 + (i % 3) * 0.22
     el.animate([
       { transform: `translate(${x0}px, ${y0}px) scale(0.2)`, opacity: 0 },
       { transform: `translate(${x0 + Math.cos(a) * out}px, ${y0 + Math.sin(a) * out}px) scale(${s * 1.3})`, opacity: 1, offset: 0.26, easing: 'ease-in' },
       { transform: `translate(${mx}px, ${my}px) scale(${s})`, opacity: 1, offset: 0.68, easing: 'ease-in' },
-      { transform: `translate(${x1}px, ${y1}px) scale(${s * 0.7})`, opacity: 1 }
-    ], { duration: RISE_LAND_AT - RISE_FLY_AT, delay: i * 34, fill: 'both' }).onfinish = () => el.remove()
+      { transform: `translate(${x1}px, ${y1}px) scale(${s * 0.8})`, opacity: 1 }
+    ], { duration: RISE_LAND_AT - RISE_FLY_AT, delay: i * 46, fill: 'both' }).onfinish = () => el.remove()
   }
 }
 
@@ -75,16 +85,17 @@ watch(() => hud.rise?.id, () => {
   for (const x of timers) window.clearTimeout(x)
   timers.length = 0
   on.value = { ...hud.rise }
+  hud.riseOn = true
   void nextTick(follow)
-  timers.push(window.setTimeout(() => { on.value = null }, RISE_END))
+  timers.push(window.setTimeout(() => { on.value = null; hud.riseOn = false }, RISE_END))
   if (prefersReducedMotion() || typeof document.body.animate !== 'function') return
   timers.push(window.setTimeout(() => {
-    stream(document.querySelector('.hero-frame__hp'), 'is-life', -1)
-    stream(document.querySelector('.hero-frame__mana'), 'is-mana', 1)
+    stream(document.querySelector('.hero-frame__hp'), 'life', -1)
+    stream(document.querySelector('.hero-frame__mana'), 'mana', 1)
   }, RISE_FLY_AT))
 })
 onMounted(() => { stopTicker = addHudTicker(follow) })
-onUnmounted(() => { stopTicker?.(); for (const x of timers) window.clearTimeout(x) })
+onUnmounted(() => { hud.riseOn = false; stopTicker?.(); for (const x of timers) window.clearTimeout(x) })
 </script>
 
 <style scoped lang="sass">
@@ -147,17 +158,27 @@ onUnmounted(() => { stopTicker?.(); for (const x of timers) window.clearTimeout(
   line-height: 1.15
   white-space: nowrap
   animation: rise-words 2800ms both
-// The lights: a hot core in a coloured body with a dark rim.
+// A heart, a mana crystal: the sign in front of the bar it flies to.
 :deep(.rise__light)
   position: absolute
-  left: -0.55rem
-  top: -0.55rem
-  width: 1.1rem
-  height: 1.1rem
-  border-radius: 50%
+  --b: clamp(1.4rem, 5.6vmin, 2.2rem)
+  left: calc(var(--b) * -0.5)
+  top: calc(var(--b) * -0.5)
+  width: var(--b)
+  height: var(--b)
   opacity: 0
   will-change: transform, opacity
-  background: radial-gradient(circle, var(--bc-white) 0 24%, var(--l) 34% 62%, var(--bc-ink) 66% 70%, transparent 72%)
+  svg
+    display: block
+    width: 100%
+    height: 100%
+    overflow: visible
+  path
+    fill: var(--l)
+    stroke: var(--bc-ink)
+    stroke-width: 2.4
+    stroke-linejoin: round
+    paint-order: stroke
   &.is-life
     --l: var(--bc-red)
   &.is-mana
@@ -175,7 +196,7 @@ onUnmounted(() => { stopTicker?.(); for (const x of timers) window.clearTimeout(
     transform: translateY(0) scale(0.92) rotate(-2deg)
   20%, 24%
     transform: none
-  // It gives: a squeeze as the lights leave it.
+  // It gives: a squeeze as they leave it.
   28%
     transform: scale(1.16, 0.88)
   34%, 82%

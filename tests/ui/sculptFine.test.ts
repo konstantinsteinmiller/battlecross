@@ -37,6 +37,15 @@ const both = async (id: string): Promise<Array<[string, Assembled, SculptGeo]>> 
 }
 
 describe('the high-poly sculpts (#300)', () => {
+  it('a figure with hands gets its grips even when nobody names its look: no fist is left on the root, in the air when it falls', async () => {
+    const { bones, fine } = setup('enemy:goblin')
+    const a = assemble(await readLow('enemy:goblin'), null, bones, fine)
+    expect(a.missingBones).toEqual([])
+    const joint = a.geometry.attributes.skinIndex!, share = a.geometry.attributes.skinWeight!, root = bones.indexOf('root')
+    let onRoot = 0
+    for (let i = 0; i < joint.count; i++) if (share.getX(i) > 0 && joint.getX(i) === root) onRoot++
+    expect(onRoot).toBe(0)
+  })
   it.each(IDS)('%s: in budget, closed, on the rig\'s bones, and no tear in any animation', async (id) => {
     const { c, look, bones, fine } = setup(id)
     const checks = checkSculpt(c, look, await readFine(id), bones, FINE_BUDGET[id]!, fine)

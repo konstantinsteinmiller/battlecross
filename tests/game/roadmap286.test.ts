@@ -104,7 +104,7 @@ describe('#286 · the camp: the key waits on the answer, a sold cage is empty an
     expect(zone).toContain(`if (campSold(this.sim)) return !!this.sim.camp.blood?.asked`)
     const flow = src('src/game/flow.ts')
     expect(flow).toMatch(/onFinaleWon: \(\) => \{\n\s+\/\/[^\n]*\n\s+const chief = offerChiefDeal\(\)\n\s+if \(chief\) return chief === 'asked'/)
-    expect(flow).toContain(`if (kind === 'decision') { if (fieldTalk) { fieldTalk = false; if (chiefTalk) afterChiefTalk() } else afterVisit() }`)
+    expect(flow).toContain(`if (kind === 'decision') { if (fieldTalk) { fieldTalk = false; if (chiefTalk) afterChiefTalk(); else afterFieldTalk() } else afterVisit() }`)
     // The deal pays the Undercroft's experience the hero will not earn down there, and the cage empties under the black card.
     expect(flow).toContain(`grantXp(Math.round(xpToNext(profile.level) * UNDER_XP))\n  saveProfile()\n  void playSceneCard('level.dealCard')`)
   })

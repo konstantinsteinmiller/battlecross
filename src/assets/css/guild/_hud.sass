@@ -20,6 +20,11 @@
       padding-block: 0.45em
     &.is-done
       animation-name: guild-lit
+  // A place's picture fills the crest (at a glyph's size a town was a few dots).
+  .goal .goal__icon > .goal__place
+    width: 84%
+    height: 84%
+    margin-top: -8%
   .goal__icon
     +picture('shield')
     margin: -0.55em 0 -0.55em -0.75em
@@ -59,10 +64,13 @@
   .rise__shield
     clip-path: none
     background: art('level') center / contain no-repeat
-  .rise__light.is-life
-    --l: #ff4a3a
+  // The painted heart and crystal of his badge.
+  .rise__light
+    background: art('heart') center / contain no-repeat
+    svg
+      display: none
   .rise__light.is-mana
-    --l: #3f9dff
+    background-image: art('mana')
   .rise__n
     font-size: calc(var(--s) * 0.38)
     margin-top: -0.18em
@@ -71,6 +79,19 @@
     +part('title-red', 60, 190, 60, 190, calc(2.3em / 240))
     +on-gold
     padding: 0.5em 2.2em
+
+  // ── The edges ──────────────────────────────────────────────────────────────
+  // At a desk nothing covers a corner (no thumb, no notch): the badge, the place and the buttons sit close to the screen's edge.
+  .hud--mouse
+    --pad: calc(clamp(0.25rem, 0.8vmin, 0.4rem) * var(--hud-s, 1))
+    // The badge's rim is cut back at its corners, so it looks further in than it is.
+    .hero-frame
+      margin: -3px 0 0 -3px
+    // The room under and beside the buttons is a thumb's too.
+    .hud__br
+      bottom: calc(env(safe-area-inset-bottom, 0px) + var(--pad) + 0.4rem)
+    &.hud--town .hud__br
+      right: calc(env(safe-area-inset-right, 0px) + var(--pad))
 
   // ── The place ──────────────────────────────────────────────────────────────
   .zone
@@ -185,13 +206,9 @@
     width: 2.75em
     margin-block: -0.35em !important
     margin-inline-start: -0.45em
+  // (One running line, no flex: a flex gap stood before every colon and between a plus and its number.)
   .toast__text
-    display: inline-flex
-    flex-wrap: wrap
-    align-items: center
-    justify-content: center
-    column-gap: 0.4em
-    line-height: 1.2
+    line-height: 1.5
   .toast__up
     width: 1.9em
     height: 1.9em
@@ -211,6 +228,8 @@
   .toast__name
     +tinted(var(--tier), 0.42em)
     padding: 0.22em 0.65em
+    line-height: 1.2
+    vertical-align: middle
   .toast__up
     +medal('green')
     box-shadow: none

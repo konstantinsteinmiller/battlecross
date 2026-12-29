@@ -3,7 +3,7 @@
     ref="root"
     :class="[`bubble--${tone}`, emotion ? `is-${emotion}` : '', { 'has-tail': tail, 'is-typed': cue }]"
   )
-    div.bubble__body
+    div.bubble__body(:data-name="name || undefined")
       span.bubble__name(v-if="name") {{ name }}
       //- The typewriter writes these two spans directly: what is revealed, and
       //- the rest kept invisible in place, so the bubble never reflows as it types.
@@ -100,6 +100,16 @@ defineExpose({ el: root, reveal, length: (): number => chars.length })
   color: var(--bc-paper-ink)
   transform-origin: var(--tail-x) 100%
   animation: bubble-pop 240ms var(--bc-ease-pop) both
+  // At least as wide as its name's ribbon: under a short line the name ended in dots ("Nettle Quickh…").
+  &[data-name]::after
+    content: attr(data-name)
+    display: block
+    height: 0
+    overflow: hidden
+    visibility: hidden
+    padding: 0 1.4em
+    font-size: 0.8em
+    white-space: nowrap
 .bubble__name
   position: absolute
   top: 0

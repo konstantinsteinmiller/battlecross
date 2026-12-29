@@ -59,12 +59,21 @@ export const nextFrame = (capMs = 250): Promise<void> => new Promise((resolve) =
  * The gate for work done WHILE THE GAME IS PLAYED (roadmap #312): at most `budget()` ms of it a frame, then the next frame first.
  * `createSlicer` gives way to input only: `scheduler.yield` goes on before the page has painted, so a second of building behind its
  * gate was ten frames of 100 ms one after another, a hiccup at the start of every level (measured, `PERF-LEDGER.md`).
+ *
+ * `share`: on a slow device the work may take this part of a frame if that is more (up to `PACE_MOST`). 4 ms of every 100 ms frame
+ * kept a level's merge from ending for over a minute, on just the devices that need what it saves (#315).
  */
-export const createPacer = (budget: () => number): Slice => {
+export const PACE_MOST = 40
+export const createPacer = (budget: () => number, share = 0): Slice => {
   let start = performance.now()
+  let frame = 0
   return () => {
-    if (performance.now() - start < budget()) return
-    return nextFrame().then(() => { start = performance.now() })
+    if (performance.now() - start < Math.max(budget(), Math.min(PACE_MOST, frame * share))) return
+    return nextFrame().then(() => {
+      const now = performance.now()
+      frame = now - start
+      start = now
+    })
   }
 }
 

@@ -46,7 +46,7 @@ CHARS=look:miner ANIMS=idle,run,attack:0 OUT=<dir> node scripts/sculpt-lab-probe
 npx vitest run tests/ui/sculptFine.test.ts tests/ui/sculptGrip.test.ts tests/ui/weaponHold.test.ts
 SCULPT_TODO_WRITE=1 npx vitest run tests/ui/sculptTodo.test.ts
 
-# 6. The game's own files: public/models/cast.bin (everybody, low poly) and hero.bin (the hero's parts, high poly)
+# 6. The game's own files: public/models/first.bin (whom the first level shows, low poly), cast.bin (all the others) and hero.bin (the hero's parts, high poly)
 SCULPT_PACK_WRITE=1 npx vitest run tests/ui/sculptPack.test.ts   # then once more without the variable
 ```
 
@@ -55,7 +55,8 @@ SCULPT_PACK_WRITE=1 npx vitest run tests/ui/sculptPack.test.ts   # then once mor
 ## In the game
 
 `VITE_APP_HD_MODELS=true` (`src/game/gfx/sculpt/flag.ts`; on a dev server `?sculpt=0` or `?sculpt=1` for one visit) puts the low-poly cast
-into every level. `live.ts` fetches `cast.bin` while the ground is built and dresses each rig as it is made (`setRigDresser`). If the file
+into every level. `live.ts` fetches `first.bin` and `cast.bin` while the ground is built (a new
+player's film and first level start with `first.bin` alone, the other follows 4 s into play; a new figure there goes on the list in `firstCast.ts`) and dresses each rig as it is made (`setRigDresser`). If the file
 does not come, the whole level stays drawn, never half of it. Gear recolours a sculpt through its colour roles, as it does the drawn hero.
 The chests and the mimic change together: the dresser that sculpts the mimic also hands `gfx/chest.ts` the chest, cut out of that same mimic
 (`sculptedChest` in `live.ts`), in the level's colours. So one can never be sculpted while the other is drawn.
@@ -140,6 +141,7 @@ Look here before modelling anything: most of a new figure exists already.
 | `parts.py` | head and face, beard, hood (with `tuck` for the hair under it), cape, jerkin, belt, gauntlets, hands (open or fist), boots |
 | `rogues.py` | quiver, shoulder cape, strap, wizard hat, round cap, masks, leather cap, short sleeves, bare arms, arm bands, trousers and boots (`legs`) |
 | `held.py` | staff, sabre, axe, hammer, bow with string and arrow, shield |
+| `shields.py` | the hero's 20 shield forms, each after its icon; which item has which form and colours: `src/game/gfx/rigs/shields.ts` |
 | `beasts.py` | the wolf's body, mane, head and legs, with numbers for the pup; the bears |
 | `critters.py` | the treasure chest with the Mimic in it, the Crag Mole, the Stray Rat |
 | `monsters.py` | what monsters are made of: `spike`, `boulder`, `web` (fins, wing skin), `studs`, `scutes`, `cracks`, `plates_gap` with `plates_low` (stone with light in its joints), `monster_fist`, `Made` (a low piece laid out corner by corner) |

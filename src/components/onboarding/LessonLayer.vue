@@ -414,7 +414,10 @@ onUnmounted(() => {
     inset: -4px
     border-radius: inherit
     border: 3px solid #ffd84a
-    animation: lessons-breathe 1.2s ease-out infinite
+    animation: lessons-breathe 1.2s ease-out infinite paused
+  // (Only while it is lit: six unseen ones kept the browser at work in every picture, #315.)
+  &[style*="opacity: 1"]::after
+    animation-play-state: running
   // Where a drag starts: a quieter ring.
   &.is-soft
     border-color: rgba(255, 255, 255, 0.75)
@@ -432,7 +435,9 @@ onUnmounted(() => {
   box-shadow: 0 0 0 3px rgba(255, 233, 168, 0.95), 0 0 1.4rem 0.3rem rgba(255, 216, 74, 0.55)
   opacity: 0
   transition: opacity 220ms ease-out
-  animation: lessons-glow 1.6s ease-in-out infinite
+  animation: lessons-glow 1.6s ease-in-out infinite paused
+  &[style*="opacity: 1"]
+    animation-play-state: running
 .lessons__hand
   position: absolute
   left: 0

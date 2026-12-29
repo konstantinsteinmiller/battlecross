@@ -126,6 +126,8 @@ export interface AssaultState {
   sally: SallyState
   /** A weaker machine: fewer guards in each wave. */
   low: boolean
+  /** The goblins who jeer over the palisade in the film (unit ids); none once the play is on. */
+  jeer?: number[]
 }
 
 const SALT = 0x5ad3c71f
@@ -181,7 +183,7 @@ export const armAssault = (sim: Sim, o: { low?: boolean } = {}): void => {
     catapults: L.catapults.map(c => ({ state: 'ready', t: 0, dwell: 0, at: c.at })),
     ram: rams[0]!, rams,
     rebels, cries: { t: 0, n: 0 }, arrowT: 0.6, outcome: '', seed: (sim.seed ^ SALT) >>> 0,
-    sally: { state: 'idle', t: 0, wave: 0, guards: [], sent: 0, fallen: 0, held: false }, low: !!o.low
+    sally: { state: 'idle', t: 0, wave: 0, guards: [], sent: 0, fallen: 0, held: false }, low: !!o.low, jeer: placeJeerers(sim)
   }
 }
 
@@ -616,6 +618,41 @@ const stepRebels = (sim: Sim, dt: number): void => {
   }
 }
 
+/**
+ * The film's goblins behind the palisade (#fix-12): they look over it left and right of the gate and jeer at the storm, hopping and
+ * waving, each in its own time. (The archers do not: from above the towers' roofs hide them.) Gone when the play begins.
+ */
+const JEER_X = [-6.6, -5.1, 4.9, 6.3, 7.8]
+const JEER_LIFT = 0.8
+const placeJeerers = (sim: Sim): number[] => {
+  const [A, B] = ASSAULT_LAYOUT.towers
+  return JEER_X.map((dx) => {
+    const x = (A!.x + B!.x) / 2 + dx
+    const z = PAL_J * CELL - 0.35
+    const u = sim.addUnit({ kind: 'goblinSlinger', team: 1, rank: 'npc', level: 1, x, z, r: 0.2, h: 1.1, s: plainStats({ hp: 100, dmg: 0, speed: 3 }), facing: 0 })
+    u.x = u.px = x
+    u.z = u.pz = z
+    u.rooted = true
+    u.stunt = { lift: JEER_LIFT, flip: 0 }
+    return u.id
+  })
+}
+const stepJeerers = (sim: Sim): void => {
+  const a = sim.assault!
+  if (!a.jeer?.length) return
+  a.jeer.forEach((id, q) => {
+    const u = sim.get(id)
+    if (!u) return
+    if (a.phase !== 'panorama') { sim.dismiss(u); return }
+    const k = (a.t * 1.15 + q * 0.63) % 2.1
+    u.facing = u.aim = 0
+    u.stunt = { lift: JEER_LIFT + (k < 1.4 ? Math.abs(Math.sin(k * Math.PI / 0.7)) * 0.28 : 0), flip: 0 }
+    if (k >= 1.4) u.anim = 'idle'
+    else if (u.anim !== 'attack' || u.animT > 0.6) { u.anim = 'attack'; u.animT = 0 }
+  })
+  if (a.phase !== 'panorama') a.jeer = []
+}
+
 const stepArchers = (sim: Sim, dt: number): void => {
   const a = sim.assault!
   const L = ASSAULT_LAYOUT
@@ -727,6 +764,7 @@ export const stepAssault = (sim: Sim, dt: number): void => {
   for (const t of a.towers) if (t.down && t.fallT >= 0 && t.fallT < FALL_S + 0.5) t.fallT += dt
   stepCatapults(sim, dt)
   stepRams(sim, dt)
+  stepJeerers(sim)
   // Under the ram the hero walks with it, whatever the stick says.
   if (a.ram.riding && h.unit.alive) {
     const u = h.unit

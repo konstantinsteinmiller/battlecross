@@ -1,7 +1,7 @@
 <template lang="pug">
   //- Teleport to body so `position: fixed` is not trapped by an ancestor
   //- transform (the HUD layer scales).
-  Teleport(to="body")
+  Teleport(to="body" :disabled="ahead")
     Transition(name="screen" appear)
       div.screen(ref="rootEl" :class="`screen--${art}`" :style="artHold(held)" role="dialog" aria-modal="true" :aria-label="label")
         ScreenBackdrop(:name="art")
@@ -31,7 +31,7 @@
  * (`acquireModalOpen`: the game loop stands still behind it), plays the
  * window's open and close sounds, and Esc closes it.
  */
-import { onMounted, onUnmounted, ref } from 'vue'
+import { inject, onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import GameIcon from '@/components/icons/GameIcon.vue'
 import { sfx } from '@/game/audio/sfx'
@@ -39,6 +39,7 @@ import { acquireModalOpen } from '@/use/useModalState'
 import { artHold, useArtGate } from '@/use/useArtGate'
 import ScreenBackdrop from './ScreenBackdrop.vue'
 import type { BackdropName } from './backdrops'
+import { PAINTED_AHEAD } from './paintWarm'
 
 defineProps<{
   /** Which backdrop lies behind it. */
@@ -48,6 +49,7 @@ defineProps<{
 }>()
 const emit = defineEmits<{ (e: 'close'): void }>()
 const { t } = useI18n()
+const ahead = inject(PAINTED_AHEAD, false)
 // Opens once its pictures are in, or after ~300 ms regardless (D149).
 const rootEl = ref<HTMLElement | null>(null)
 const held = useArtGate(rootEl)
@@ -67,11 +69,13 @@ const onKey = (e: KeyboardEvent): void => {
 
 let release: (() => void) | null = null
 onMounted(() => {
+  if (ahead) return
   release = acquireModalOpen()
   sfx('uiOpen')
   window.addEventListener('keydown', onKey, true)
 })
 onUnmounted(() => {
+  if (ahead) return
   release?.()
   release = null
   sfx('uiClose')

@@ -17,7 +17,7 @@ import { ATTRS, ATTR_START, POINTS_PER_LEVEL, startAttrs, type Attr, type AttrBl
 import { AFTER_MAX_LEVEL, MASTERY_MIN_SKILLS, MAX_SKILL_RANK, addXp, levelCap, masteryEarned, rankLevel, rankPrice, xpToNext, xpToReach } from '../data/progression'
 import { ACTIVE_SLOTS, MAX_PASSIVE_SLOTS, PASSIVE_SLOTS, SKILL_BY_ID, meetsSkill, slotLevel, slotOpenAt, slotsOpenAt, priceOf as skillPriceOf, CLASSES, isPrestige } from '../data/skills'
 import { knowsParents, prestigeDerived, trialPassed } from '../data/prestige'
-import { attrWeights, isUpgrade, itemScore } from '../data/upgrade'
+import { attrWeights, blowWith, isUpgrade, itemScore } from '../data/upgrade'
 import { EQUIP_SLOTS, ITEM_BY_ID, noGear, priceOf as itemPriceOf, sellValue, sellable, slotOf, type EquipSlot } from '../data/items'
 import { FORGE_MAX, MAX_FORGE_LEVEL, clampForgeLevel, forgeCost } from '../data/forge'
 import { HERB_CAP, isPlant } from '../data/plants'
@@ -1105,18 +1105,25 @@ export const giveKingGift = (): string[] => {
 export const AUTO_EQUIP_OFF_TIP = 'woodsReached'
 /** A piece must beat the worn one by more than this (in `itemScore` points) to be put on by itself: strictly better, not a tie. */
 const AUTO_EQUIP_MARGIN = 0.5
+/** A weapon: at least this much more damage a second (a share of the worn one's). */
+const AUTO_BLOW = 0.03
 
 export const autoEquipOn = (): boolean => profile.tips[AUTO_EQUIP_OFF_TIP] !== true
 
 /** The bag holds a piece, not worn, that is better for this build than what it would replace (the bag lesson's reason to show). */
-export const bagHasUpgrade = (): boolean => profile.inv.items.some(id => !equippedIn(id) && isUpgrade(id, profile.inv.equipped, profile.hero.attrs, profile.inv.upgrades))
+/** How often the hero has walked into a town (kept beside the levels' visits, under a name of its own). */
+export const townVisitKey = (town: string): string => `in:${town}`
+export const townVisits = (town: string): number => profile.world.visits[townVisitKey(town)] ?? 0
+
+/** Would this piece beat what the hero wears? The green arrow's one question, asked with the whole hero (`data/upgrade.ts`). */
+export const beatsWorn = (id: string): boolean => isUpgrade(id, profile.inv.equipped, profile.hero.attrs, profile.inv.upgrades, heroBuild())
+export const bagHasUpgrade = (): boolean => profile.inv.items.some(id => !equippedIn(id) && beatsWorn(id))
 
 /**
  * Put on every piece in the bag that is strictly better for this build than what is worn, until the Woods (#playtest-weakspots
  * round 2 #9: players found gear and never wore it; the owner's rule: "a dexterity character goes for dexterity gear"). Better is the
  * bag's own build-weighted score (`data/upgrade.ts`: the attributes the build has put points into count most), by a margin. A weapon
- * is only swapped for one of the same style (melee, ranged, magic) whose attribute the build weighs at least as much as the worn
- * one's. Returns the pieces put on.
+ * is only swapped for one of the same style (melee, ranged, magic) he does clearly more damage with. Returns the pieces put on.
  */
 export const autoEquipBetter = (): string[] => {
   if (!autoEquipOn()) return []
@@ -1133,10 +1140,16 @@ export const autoEquipBetter = (): string[] => {
         if (slotOf(slot) !== it.slot) continue
         const worn = profile.inv.equipped[slot]
         const wornIt = worn ? ITEM_BY_ID[worn] : undefined
-        if (it.weapon && wornIt?.weapon && (it.weapon.style !== wornIt.weapon.style || w[it.weapon.scale] < w[wornIt.weapon.scale])) continue
+        let blow = 0
+        if (it.weapon && wornIt?.weapon) {
+          if (it.weapon.style !== wornIt.weapon.style) continue
+          const b = heroBuild()
+          blow = blowWith(b, id) / Math.max(1e-6, blowWith(b, worn!)) - 1
+          if (blow < AUTO_BLOW) continue
+        }
         // Mara's gifts (`data/kingCall.ts`) give way only to a piece of their own tier or better, not to the wooden buckler they replaced.
         if (wornIt && KING_CALL_GIFT.includes(worn!) && it.tier < wornIt.tier) continue
-        const gain = score(id) - (wornIt ? score(worn!) : -Infinity)
+        const gain = blow ? AUTO_EQUIP_MARGIN + blow * 100 : score(id) - (wornIt ? score(worn!) : -Infinity)
         if (gain > AUTO_EQUIP_MARGIN && (!best || gain > best.gain)) best = { id, slot, gain }
       }
     }
@@ -2212,6 +2225,10 @@ export const decideQuest = (questId: string, choiceId: string): boolean => {
   return true
 }
 
+/** The save's own note that the training run has played it (`autopilot.ts`, #320): such a save posts no score, ever. */
+export const TRAINED_TIP = 'trained'
+export const markTrained = (): void => { markTip(TRAINED_TIP) }
+export const wasTrained = (): boolean => profile.tips[TRAINED_TIP] === true
 export const markTip = (id: string): void => {
   if (profile.tips[id]) return
   profile.tips[id] = true

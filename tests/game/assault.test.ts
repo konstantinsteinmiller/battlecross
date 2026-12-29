@@ -41,6 +41,17 @@ const goto = (sim: Sim, x: number, z: number): void => {
 }
 
 describe('the besieged gate', () => {
+  it('goblins jeer over the palisade while the film runs, out of the fight, and are gone when the play begins (#fix-12)', () => {
+    const { sim, plan } = scene()
+    const ids = sim.assault!.jeer!
+    expect(ids.length).toBe(5)
+    const lifts = new Set<string>()
+    for (let i = 0; i < 60; i++) { stepSim(sim, plan, STEP); lifts.add((sim.get(ids[0]!)!.stunt?.lift ?? 0).toFixed(2)) }
+    expect(lifts.size, 'they hop').toBeGreaterThan(5)
+    for (const id of ids) expect(sim.get(id)).toMatchObject({ rank: 'npc', rooted: true })
+    play(sim, plan)
+    for (const id of ids) expect(sim.get(id)).toBeFalsy()
+  })
   it('a panorama first: the hero cannot move, then the play begins', () => {
     const { sim, plan } = scene()
     const u = sim.hero.unit

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { Scene, type Object3D } from 'three'
-import { setTownParts, type TownParts } from '@/game/gfx/sculpt/townParts'
+import { bareParts, setTownParts, type TownParts } from '@/game/gfx/sculpt/townParts'
 import { stubCanvas, trisOf, trisOfMesher, trisOfScene, findFights, describe1, type Tri } from './zfightTools'
 
 /** The towns' part of `zfight.test.ts`, for the drawn towns and for the sculpted ones (#310): each in a file of its own, side by side. */
@@ -10,8 +10,9 @@ const fights = (tris: Tri[], tol = 0.006): string[] => findFights(tris, tol, 0.0
 
 export const townFights = (name: string, load: () => TownParts | null): void => describe(`z-fighting: ${name}`, () => {
   let parts: TownParts | null = null
-  beforeEach(() => { parts ??= load(); setTownParts(parts) })
-  afterEach(() => setTownParts(null))
+  beforeEach(() => { parts ??= load(); setTownParts(parts); bareParts.clear() })
+  // (A sculpted part placed without a colour stands there white, as the used-up ore did.)
+  afterEach(() => { setTownParts(null); expect([...bareParts], 'parts placed without a colour: white').toEqual([]) })
 
   it('every house archetype, whole and ruined, closed and with its room', async () => {
     const { buildHouse } = await import('@/game/gfx/houses')

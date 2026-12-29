@@ -266,7 +266,7 @@ export class TownView {
   private addDummy(x: number, z: number, rot: number, stone: boolean, ruined: boolean): void {
     const k = newKit()
     const h = k.hull
-    if (hasPart(stone ? 'runeStone' : 'dummy')) stamp(k, stone ? 'runeStone' : 'dummy', stone || !ruined ? {} : { dim: 0.6 })
+    if (hasPart(stone ? 'runeStone' : 'dummy')) stamp(k, stone ? 'runeStone' : 'dummy', stone ? {} : { a: '#dba93c', dim: ruined ? 0.6 : 1 })
     else if (stone) {
       // A standing stone with a rune.
       h.cyl(0, 0, 0, 0.32, 0.22, 1.45, 6, '#8a8078', '#9a9088')

@@ -1,4 +1,5 @@
 import { SphereGeometry, type BufferGeometry } from 'three'
+import type { ShieldLook } from './shields'
 import { sceneQuality } from '../../engine/quality'
 import {
   RigBuilder, blade, dome, ell, gradY, lathe, lens, limb, mixHex, rbox, rcone, rcyl, rod, sph, spike, stripUv, tone, torus, tube, xform,
@@ -51,6 +52,8 @@ export interface Look {
   outfit: 'tunic' | 'robe' | 'plate' | 'leather' | 'rags' | 'bare' | 'apron'
   held: Held
   off: OffHand
+  /** The hero's shield is the item's own (`shields.ts`); everybody else's the plain round one. */
+  shield?: ShieldLook
   /** Weapon metal / wood, and its glow (staff orbs, guns). */
   metal?: string
   glow?: string
@@ -301,7 +304,7 @@ const weaponParts = (b: RigBuilder, held: Held, metal: string, glowHex: string, 
   }
 }
 
-const offParts = (b: RigBuilder, off: OffHand, metal: string, trim: string, glowHex: string): void => {
+const offParts = (b: RigBuilder, off: OffHand, metal: string, trim: string, glowHex: string, own?: ShieldLook): void => {
   const o = 'offhand'
   const along: V3 = [Math.PI / 2, 0, 0]
   const flatX: V3 = [0, 0, Math.PI / 2]
@@ -309,9 +312,10 @@ const offParts = (b: RigBuilder, off: OffHand, metal: string, trim: string, glow
     case 'shield':
       // Strapped to the outside of the hand: its face is −X, so a forearm
       // brought across the body turns it to the front.
+      if (own) [metal, trim] = [own.rim, own.face]
       b.painted(o, gradY(lathe([[0, -0.035], [0.27, -0.016], [0.27, 0.016], [0, 0.035]], 10), tone(metal, 0.9), tone(metal, 1.1)), { p: [-0.075, 0.04, 0.02], r: flatX })
       b.part(o, lathe([[0, -0.04], [0.17, -0.02], [0.17, 0.02], [0, 0.04]], 8), trim, { p: [-0.09, 0.04, 0.02], r: flatX })
-      b.part(o, sph(0.065, 5, 4), '#ffe9a8', { p: [-0.135, 0.04, 0.02] })
+      b.part(o, sph(0.065, 5, 4), own?.gem ?? '#ffe9a8', { p: [-0.135, 0.04, 0.02] })
       break
     // A book lies on the open palm and an orb floats over it (+X here is up from the palm: `PALM_ARM` in `clips.ts`).
     case 'tome':
@@ -1030,7 +1034,7 @@ export const buildHumanoid = (l: Look, detail?: Detail): Rig => {
   }
 
   weaponParts(b, l.held, metal, glowHex, q, l.edge ?? 0)
-  offParts(b, l.off, metal, l.trim, glowHex)
+  offParts(b, l.off, metal, l.trim, glowHex, l.shield)
 
   // The weapon hand is the figure's own RIGHT (owner, 2026-12-17: they held the sword in the left hand and the shield in the right):
   // the rig is built with its "R" side at +X, which is the left of a figure facing +Z, so it is mirrored. A bow stays in the left

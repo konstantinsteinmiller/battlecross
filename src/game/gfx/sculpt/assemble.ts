@@ -95,8 +95,9 @@ const unit = (a: Float32Array): void => {
 
 export const assemble = (src: SculptGeo, look: Look | null, boneNames: readonly string[], opts: AssembleOptions = {}): Assembled => {
   const rc = { ...roleColors(look ?? PLAIN_LOOK), ...opts.palette }
-  /** A creature has no hands to turn with what they hold. */
-  const bones = look ? withGrips(boneNames) : [...boneNames]
+  /** A creature has no hands to turn with what they hold. (By its bones, not by its look: without the grips a fist would hang on the
+   *  root, over the hand while he stands and left in the air when he falls.) */
+  const bones = boneNames.includes('handR') ? withGrips(boneNames) : [...boneNames]
   // A cape of cloth is bound to a net of its own bones, after all the others.
   const cloth = look && opts.cape ? clothCape(src) : null
   const L = cloth?.geo ?? src

@@ -162,7 +162,7 @@
  * Any hero may learn from any trainer: the build is whatever the slots hold.
  * Charisma and a friendly faction lower the fee (the full price is struck).
  */
-import { computed, nextTick, onMounted, ref } from 'vue'
+import { computed, inject, nextTick, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ATTRS, ATTR_COLOR, type Attr } from '@/game/data/attributes'
 import { CLASSES, SKILL_BY_ID, capstoneOf, endgameOf, priceOf, skillsOf, type ClassId } from '@/game/data/skills'
@@ -181,13 +181,15 @@ import SkillCard from '@/components/game/SkillCard.vue'
 import StatBadge from '@/components/game/StatBadge.vue'
 import PriceTag from '@/components/game/PriceTag.vue'
 import DealStamp from '@/components/game/DealStamp.vue'
+import { PAINTED_AHEAD } from '@/components/game/paintWarm'
 import { burst, shake, thunk } from '@/components/game/fx'
 import { useMedia } from '@/components/game/useMedia'
 import { fmt2 } from '@/utils/format'
 import TradeFrame from './TradeFrame.vue'
 
 // The slots that opened since the hero last looked are shown to him now, here at the teacher as on the skills page.
-onMounted(() => markSlotsSeen())
+const ahead = inject(PAINTED_AHEAD, false)
+onMounted(() => { if (!ahead) markSlotsSeen() })
 
 const { t } = useI18n()
 const npc = computed(() => flow.npc)

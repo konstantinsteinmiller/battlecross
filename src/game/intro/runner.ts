@@ -6,6 +6,7 @@ import { profile, saveProfile } from '../state/profile'
 import { hud } from '../state/hud'
 import { applyStatus, dealDamage, removeStatus } from '../sim/combat'
 import { spawnEnemy, spawnMinion } from '../sim/spawn'
+import { registerLooks } from './looks'
 import { plainStats } from '../sim/stats'
 import { newAction, type Sim } from '../sim/world'
 import type { DamageType, Unit } from '../sim/types'
@@ -16,10 +17,8 @@ import { CELL } from '../sim/grid'
 import { K_BLOCK, K_GROUND } from '../sim/zoneFeatures'
 import type { ZonePlan } from '../sim/zoneGen'
 import { DRESS_FOOT, type DressKind } from '../sim/dressing'
-import { heroLook, LOOKS } from '../gfx/rigs/looks'
 import { prewarmKinds } from '../gfx/rigs'
 import { createSlicer, nextFrame, steadyFrames } from '../engine/slicer'
-import type { Look } from '../gfx/rigs/humanoid'
 import { stopSpeech } from '../audio/speech'
 import { setZoneFog } from '../gfx/terrain'
 import { trackForTheme } from '../audio/themes'
@@ -194,7 +193,7 @@ export const carveStage = (plan: ZonePlan): void => {
 
 const setup = (): ZoneSetup => ({
   kind: 'zone', zone: INTRO_ZONE as ZoneId, theme: ZONES[INTRO_ZONE as ZoneId].theme, seed: INTRO_SEED,
-  level: INTRO_FOE_LEVEL, difficulty: 1, tutorial: false, ambush: null, extra: 0, flags: new Set(), carve: carveStage
+  level: INTRO_FOE_LEVEL, difficulty: 1, tutorial: false, firstCast: true, ambush: null, extra: 0, flags: new Set(), carve: carveStage
 })
 
 /**
@@ -269,20 +268,6 @@ const FLEE_Z = 7
 /** How far out (m) the two start their leap from, and how high (m) it goes. */
 const ENTRY_RUN = 15
 const ENTRY_HIGH = 9
-/** The heroes' mythic gear: what each carries (items of the game's own highest tiers). */
-const MAGE_GEAR = { main: 'staffOfTheStarlessSky', off: 'tomeOfEternalReign', body: 'vestmentsOfSovereign', head: 'laurelOfTheVictor', hands: null, feet: null } as const
-const BEAST_GEAR = { main: 'tidecallerStaff', off: 'bastionBanner', body: 'vestmentsOfSovereign', head: 'crownOfTheLastBastion', hands: null, feet: null } as const
-
-/** The two heroes' looks: the hero rig in mythic gear, in the masters' own colours. */
-const registerLooks = (): void => {
-  const gear = (g: Record<string, string | null>): Look => heroLook({ main: null, off: null, head: null, body: null, hands: null, feet: null, trinket1: null, trinket2: null, ...g } as Parameters<typeof heroLook>[0], 'm')
-  const looks = LOOKS as Record<string, Look>
-  const mage = gear(MAGE_GEAR)
-  const beast = gear(BEAST_GEAR)
-  looks.introMage = { ...mage, hero: true, top: '#7a35d8', glow: '#ff9a3a' }
-  looks.introBeast = { ...beast, hero: true, top: '#2f8f4a', glow: '#7ff0a0' }
-}
-
 /** A person of the story: the hero rig in its own look, untouchable (nothing can aim at an NPC), and shown (`spawn`). */
 const person = (sim: Sim, kind: string, x: number, z: number, facing: number): Unit => {
   const u = sim.addUnit({

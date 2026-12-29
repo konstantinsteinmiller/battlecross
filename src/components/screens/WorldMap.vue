@@ -2,7 +2,7 @@
   div.wmap(
     ref="root"
     :style="artHold(held)"
-    :class="{ 'is-paused': isGamePaused, 'is-rushing': rushing, 'is-moving': moving, 'is-alarm': alarm, 'wmap--low': low, 'wmap--tiny': scale < 0.47, 'wmap--full': touch }"
+    :class="{ 'is-paused': isGamePaused, 'is-rushing': rushing, 'is-moving': moving, 'is-alarm': alarm, 'wmap--low': low, 'wmap--tiny': scale < 0.47, 'wmap--full': touch, 'wmap--column': column }"
     @pointerdown.capture="skipWalk"
   )
     div.wmap__top(ref="topEl")
@@ -68,7 +68,7 @@
                 :key="n.id"
                 type="button"
                 :data-node="n.id"
-                :class="[`node--${n.kind}`, { 'is-locked': !n.open, 'is-invaded': n.invaded, 'is-cleared': n.cleared, 'is-here': n.here, 'is-selected': selected === n.id, 'is-next': n.open && !n.cleared, 'is-veiled': n.veil === 'wait', 'is-lifting': n.veil === 'lift', 'is-fresh': n.fresh, 'is-goal': !!goalNode && goalNode === n.id, 'is-offgoal': !!goalNode && goalNode !== n.id && !n.here }]"
+                :class="[`node--${n.kind}`, { 'is-lure': n.id === 'silverbridge' && lure, 'is-locked': !n.open, 'is-invaded': n.invaded, 'is-cleared': n.cleared, 'is-here': n.here, 'is-selected': selected === n.id, 'is-next': n.open && !n.cleared, 'is-veiled': n.veil === 'wait', 'is-lifting': n.veil === 'lift', 'is-fresh': n.fresh, 'is-goal': !!goalNode && goalNode === n.id, 'is-offgoal': !!goalNode && goalNode !== n.id && !n.here }]"
                 :style="{ left: `${n.x}%`, top: `${n.y}%` }"
                 :aria-label="t(`node.${n.id}.name`)"
                 @click="pick(n.id)"
@@ -84,7 +84,7 @@
                   GameIcon(name="lock")
                 span.node__badge.node__badge--done(v-if="n.cleared && n.kind !== 'town'" aria-hidden="true")
                   GameIcon(name="check")
-                span.node__seek(v-if="seek.node === n.id || markNode === n.id || (n.decision && !n.cleared)" aria-hidden="true" data-seek)
+                span.node__seek(v-if="seek.node === n.id || markNode === n.id || lureMark === n.id || (n.decision && !n.cleared)" aria-hidden="true" data-seek)
                   img.node__seek-art(v-if="ICON_ART.get('mark-seek')" :src="ICON_ART.get('mark-seek')" alt="" draggable="false")
                   GameIcon(v-else name="down")
                 span.node__badge.node__badge--trainer(v-if="n.trainer" aria-hidden="true")
@@ -215,7 +215,7 @@ import { HYDRA_KEY_FLAG, ORACLE_LENS_FLAG } from '@/game/data/relics'
 import { AFTER_BOSS_DROPS, itemsOfZone, type ZoneId } from '@/game/data/items'
 import { QUEST_BY_ID } from '@/game/data/quests'
 import { encountersAllowed, regionOf, rollEncounter, type EncounterSpec } from '@/game/data/encounters'
-import { arenaCalling, arenaWeekBest, profile, flagSet, markTip, saveProfile, setMapPos } from '@/game/state/profile'
+import { arenaCalling, arenaWeekBest, profile, flagSet, markTip, saveProfile, setMapPos, townVisits } from '@/game/state/profile'
 import { siegeBell } from '@/game/state/siege'
 import { seek } from '@/game/coach/seek'
 import { onboard } from '@/game/coach/state'
@@ -263,6 +263,10 @@ const walkKeys = computed(() => ['KeyW', 'KeyA', 'KeyS', 'KeyD'].map(actionKeyLa
 const goalNode = computed(() => ((onboard.goal?.id === 'travel' || onboard.goal?.id === 'mara') && !isVeteran() ? onboard.goal.place ?? '' : ''))
 /** After the opening level the goal is a choice (Mara in Sunford or the King in the Hollows): the quest marker stands over Sunford, without quieting the Hollows. */
 const markNode = computed(() => goalNode.value || (onboard.goal?.id === 'choice' && !isVeteran() ? 'sunford' : ''))
+/** Silverbridge, where every school has its master: its name stands in gold until he has been there twice, and once the Goblin King is
+ *  answered the marker stands over it until he has been there at all (owner, 2026-12-29). */
+const lure = computed(() => townVisits('silverbridge') < 2)
+const lureMark = computed(() => townVisits('silverbridge') < 1 && !cleared.value.has('silverbridge') && flags.value.has('arenaOpen') ? 'silverbridge' : '')
 const emit = defineEmits<{ (e: 'options'): void }>()
 const { t } = useI18n()
 /** The colosseum's modifier this week (#10). */
@@ -542,6 +546,8 @@ const scale = ref(0.5)
 const pannable = ref(false)
 /** A short, wide screen (a phone on its side): the card stands BESIDE the picked place. */
 const side = ref(false)
+/** A phone on its side with room beside the sheet: badge, goal, buttons and stick stand in a column there, off the places (#fix-7). */
+const column = ref(false)
 
 /** The top row's lower edge goes to the card (`--band-t`), which docks below it; the
  *  bottom row's upper edge to `--band-b`. */
@@ -570,6 +576,7 @@ const fit = (): void => {
   scale.value = Math.round(s * 10000) / 10000
   pannable.value = MAP_W * s > w + 1 || MAP_H * s > h + 1
   side.value = window.innerHeight <= 520 && window.innerWidth > window.innerHeight * 1.2
+  column.value = touch.value && side.value && w - MAP_W * s >= 80
 }
 
 /** Bring a spot of the sheet to the middle of the table (`fy`: how far down it). */
@@ -1592,6 +1599,10 @@ onBeforeUnmount(() => {
   line-height: 1.1
   text-align: center
   pointer-events: none
+// A town worth the way: its name in gold on the dark plate, readable on the painting in either look.
+.is-lure:not(.is-locked) .node__label
+  background: var(--m-ink)
+  color: var(--bc-gold-hi)
 .node__kind
   display: inline-block
   width: 0.92em
@@ -1963,10 +1974,47 @@ onBeforeUnmount(() => {
     pointer-events: none
     > *
       pointer-events: auto
+  // Held upright there is no room between the hero's plate and the buttons: the goal takes a row of its own.
+  @media (orientation: portrait)
+    .wmap__top
+      grid-template-columns: auto auto
+      justify-content: space-between
+    .wmap__head
+      grid-column: 1 / -1
+      grid-row: 2
   .wmap__bottom
     bottom: 0
     padding: calc(var(--pad) * 2.2) calc(env(safe-area-inset-right, 0px) + var(--pad)) calc(env(safe-area-inset-bottom, 0px) + var(--pad)) calc(env(safe-area-inset-left, 0px) + var(--pad))
     background: linear-gradient(0deg, rgba(var(--bc-ink-rgb, 27, 22, 38), 0.42) 0%, rgba(var(--bc-ink-rgb, 27, 22, 38), 0.16) 62%, transparent 100%)
+
+// The sheet to the right, everything of the hero's in the free strip left of it; the paper goes on to the screen's edges.
+.wmap--column
+  background: linear-gradient(90deg, rgba(var(--bc-ink-rgb, 27, 22, 38), 0.3) 0, transparent 5rem), linear-gradient(180deg, var(--m-paper-lo) 0, var(--m-paper) 45%, var(--m-paper-lo) 100%)
+  .wmap__paper
+    margin: auto 0 auto auto
+  .wmap__shade
+    display: none
+  .wmap__top
+    right: auto
+    bottom: auto
+    width: calc(env(safe-area-inset-left, 0px) + 9.6rem)
+    display: flex
+    flex-direction: column
+    align-items: flex-start
+    gap: 0.35rem
+    padding-right: 0
+    padding-bottom: 0
+    background: none
+  .wmap__title
+    display: none
+  .wmap__head
+    align-items: flex-start
+    max-width: 100%
+  .wmap__bottom
+    background: none
+  .mstick
+    bottom: calc(env(safe-area-inset-bottom, 0px) + var(--pad) * 2 + 2.7rem)
+    width: clamp(4.6rem, 20vmin, 6rem)
 
 // ── The picked place's card: a slip of parchment in a leather rim ────────────
 // The card is a dock: the parchment above, the button to go in BELOW it, outside the
@@ -2308,6 +2356,16 @@ onBeforeUnmount(() => {
   &, & *, & :deep(*)
     animation-play-state: paused !important
 
+// Without a graphics chip (`GameScene.vue`) one of these alone has every picture of the map drawn anew from edge to edge: 180 ms,
+// with all of them still 26 (#315-4). The clouds and birds stand, the badges and the hero too; the arrow over the place to find
+// jumps now and then. What moves in steps inside the landmarks costs little each and 75 ms together: it stands too.
+html.no-chip .wmap
+  .sky-cloud, .sky-birds, .node__new, .wmap__hero-shadow, .wmap__hero-body
+    animation: none
+  .node__seek
+    animation: seek-bob 1.2s steps(1) infinite alternate
+  :deep([class*='lf-']), :deep([class*='lm-']), :deep(.cl)
+    animation: none
 @media (prefers-reduced-motion: reduce)
   .wmap
     &, & *, & :deep(*)

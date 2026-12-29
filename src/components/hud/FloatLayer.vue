@@ -62,10 +62,12 @@ import GameIcon from '@/components/icons/GameIcon.vue'
 import IconCoin from '@/components/icons/IconCoin.vue'
 import { flyCoins, thunk } from '@/components/game/fx'
 import { FIRST_BLADE, ITEM_BY_ID, TIER_COLOR } from '@/game/data/items'
-import { isUpgrade } from '@/game/data/upgrade'
-import { profile } from '@/game/state/profile'
+import { underBand } from '@/game/state/topBand'
+import { beatsWorn } from '@/game/state/profile'
 import { fmt } from '@/utils/format'
 import { UI_ART } from '@/game/assets/overrides'
+import { celebrateHud } from '@/game/state/celebrateHud'
+import { freeSpot, type FloatBox } from './hudPlace'
 import { createHitMarks, edgeFrame, edgeOf, type EdgeKind, type HitMarks } from './hudMarks'
 import { CAM_PITCH } from '@/game/engine/camera'
 import { readyCries, speakCry } from '@/game/audio/speech'
@@ -115,6 +117,13 @@ let toastShownAt = 0
 const isBossNews = (key: string): boolean => key.startsWith('toast.boss') || key.startsWith('tusker.') || key === 'toast.rout'
 const showNext = (): void => {
   window.clearTimeout(toastTimer)
+  // Not across a film ("Potion belt refilled" lay over the Hollows' party): what is waiting comes after it.
+  if (celebrateHud.active && waiting.length) {
+    toasts.value = []
+    hud.toastUp = false
+    toastTimer = window.setTimeout(showNext, 400)
+    return
+  }
   const next = waiting.shift()
   toasts.value = next ? [next] : []
   hud.toastUp = !!next
@@ -229,6 +238,9 @@ const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced
 
 const SIZE: Record<TextKind, number> = { normal: 1, crit: 1.55, heal: 1.05, mana: 0.9, status: 0.82, hurt: 1.1, gold: 0.95, xp: 0.9 }
 
+/** Where the last numbers and words stand, so the next one stands beside them. */
+const resting: FloatBox[] = []
+let restAt = 0
 const spawn = (x: number, y: number, z: number, text: string, kind: TextKind, to?: 'right'): void => {
   const zone = currentZone()
   if (!zone || !zone.project(x, y, z, p)) return
@@ -237,13 +249,26 @@ const spawn = (x: number, y: number, z: number, text: string, kind: TextKind, to
   next = (next + 1) % POOL
   el.textContent = text
   el.className = `ft ft--${kind}`
-  el.style.left = `${p.x}px`
-  el.style.top = `${p.y}px`
   const s = SIZE[kind]
   // The GDD's curve: a pop past full size, a settle, then an arc up and out.
   const dx = to === 'right' ? 64 : (Math.random() - 0.5) * 46
-  const rise = to === 'right' ? 70 : kind === 'crit' ? 78 : kind === 'status' ? 46 : 60
+  let rise = to === 'right' ? 70 : kind === 'crit' ? 78 : kind === 'status' ? 46 : 60
   const t0 = `translate(-50%, -50%)`
+  // Where it comes to rest must be free (`hudPlace.freeSpot`); the letters' size is the stylesheet's (`.ft`).
+  const em = Math.max(16, Math.min(27.2, Math.min(innerWidth, innerHeight) * 0.046)) * s
+  const w = em * (text.length * 0.56 + (kind === 'crit' ? 1.1 : 0.2)), h = em * (kind === 'crit' ? 1.8 : 1.05)
+  // Under the plates at the top, and under the screen's edge, its way ends: it starts no higher and rises no further (#fix-16).
+  const top = underBand(p.x, w / 2) + h * 0.55 + 4
+  if (p.y < top) p.y = top
+  rise = Math.min(rise, Math.max(0, p.y - top))
+  const restX = p.x + dx * 0.6, restY = p.y - rise * 0.62, now = performance.now()
+  const move = to === 'right' ? { dx: 0, dy: 0 } : freeSpot(resting, restX, restY, w, h, now)
+  const box = resting[restAt] ?? (resting[restAt] = { x: 0, y: 0, w: 0, h: 0, until: 0 })
+  restAt = (restAt + 1) % 16
+  box.x = restX + move.dx; box.y = restY + move.dy; box.w = w; box.h = h; box.until = now + (kind === 'crit' ? FLOAT_CRIT_MS : FLOAT_MS) * 0.72
+  if (p.y + move.dy - rise < top) move.dy = Math.max(0, top + rise - p.y)
+  el.style.left = `${p.x + move.dx}px`
+  el.style.top = `${p.y + move.dy}px`
   running.get(el)?.cancel()
   if (reduced) {
     running.set(el, el.animate([{ opacity: 1, transform: `${t0} translate(0, -${rise * 0.4}px) scale(${s})` }, { opacity: 1, transform: `${t0} translate(0, -${rise * 0.4}px) scale(${s})`, offset: 0.7 }, { opacity: 0, transform: `${t0} translate(0, -${rise * 0.4}px) scale(${s})` }], { duration: Math.round(700 * 1.8), fill: 'both' }))
@@ -347,7 +372,7 @@ onMounted(() => {
           id, text: t(e.key, params), item: e.icon ?? '', key: e.key, rest,
           name: it && nameKey && te(nameKey) ? t(nameKey) : '',
           tier: it ? TIER_COLOR[it.tier] ?? '' : '',
-          up: !!it && isUpgrade(it.id, profile.inv.equipped, profile.hero.attrs, profile.inv.upgrades)
+          up: !!it && beatsWorn(it.id)
         })
         const zone = currentZone()
         if (it && e.at && zone && zone.project(e.at.x, e.at.y, e.at.z, at)) {
@@ -453,6 +478,10 @@ onUnmounted(() => {
   // The smoke breathes: it presses in and gives way again.
   &.is-painted
     animation: low-breathe 0.95s ease-in-out infinite alternate
+// Without a graphics chip the breathing drew the whole screen anew each picture (164 ms, #315-5): it stands.
+html.no-chip .float-layer__low.on
+  animation: none
+  opacity: 0.9
 @keyframes low-breathe
   from
     opacity: 0.8
@@ -548,6 +577,10 @@ onUnmounted(() => {
   align-items: center
   gap: 0.45rem
   width: min(92vw, 30rem)
+// A phone on its side: between the hero's corner and the buttons, never under the place's badge.
+@media (orientation: landscape) and (max-height: 30rem)
+  .toasts
+    width: min(30rem, calc(100vw - 27.5rem))
 // A phone upright stacks the zone's name, its goal and the target's bar at
 // the top: the toasts (finds, mostly) start under them.
 @media (orientation: portrait) and (max-width: 40rem)

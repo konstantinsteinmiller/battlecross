@@ -1,5 +1,5 @@
 <template lang="pug">
-  div.top-status
+  div.top-status(ref="root")
     //- A boss owns the top of the screen while it lives.
     div.plate.plate--boss(v-if="hud.bossKey")
       span.plate__name
@@ -24,8 +24,10 @@
 /** Top centre: the next goal, the locked target's health (an elite's in a
  *  winged frame), and a boss's crowned bar when one is awake. The place and
  *  its clearing are the zone badge under the hero's frame. */
+import { onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { hud } from '@/game/state/hud'
+import { addHudTicker, hud } from '@/game/state/hud'
+import { topBand } from '@/game/state/topBand'
 import { flow } from '@/game/flow'
 import FBar from '@/components/atoms/FBar.vue'
 import GameIcon from '@/components/icons/GameIcon.vue'
@@ -33,6 +35,24 @@ import GoalTracker from './GoalTracker.vue'
 import StatusChipIcon from './StatusChipIcon.vue'
 
 const { t } = useI18n()
+const root = ref<HTMLElement | null>(null)
+/** Four times a second: how far down the plates reach (`topBand`), for the numbers and the small bars in the field. */
+let wait = 0
+const measure = (dt: number): void => {
+  wait -= dt
+  if (wait > 0) return
+  wait = 0.25
+  let l = Infinity, r = 0, b = 0
+  for (const el of root.value?.children ?? []) {
+    const q = el.getBoundingClientRect()
+    if (!q.width || !q.height) continue
+    l = Math.min(l, q.left); r = Math.max(r, q.right); b = Math.max(b, q.bottom)
+  }
+  topBand.left = b ? l : 0; topBand.right = r; topBand.bottom = b
+}
+let stop: (() => void) | null = null
+onMounted(() => { stop = addHudTicker(measure) })
+onUnmounted(() => { stop?.(); topBand.bottom = 0 })
 </script>
 
 <style scoped lang="sass">

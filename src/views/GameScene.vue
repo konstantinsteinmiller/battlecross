@@ -13,7 +13,8 @@
     //- A chapter opens: black, its name in gold, a chime (over the veil too).
     ChapterCard
     //- The feature lessons, over every screen (and the pacing that picks them).
-    LessonLayer(v-if="!introOn && !celebrateHud.active")
+    //- (The party's zone stays loaded behind the map: only on its own screen does it silence the lessons, or the goal froze there.)
+    LessonLayer(v-if="!introOn && !(celebrateHud.active && flow.screen === 'zone')")
     //- A new save picks the boy or the girl hero over the opening fight.
     HeroChoice(v-if="!introOn" @done="onHeroPicked")
     //- The intro (#130): its own chunk, mounted only while it plays.
@@ -33,7 +34,10 @@ import { attachInput, consumeEdges } from '@/game/engine/input'
 import { loadKeyboardLayout } from '@/game/engine/keyLabels'
 import { input, adoptBootMode, currentZone } from '@/game/boot'
 import { flow, travel, openMap, talkTo, visitHiddenTrainer, startPlayStats } from '@/game/flow'
+import { classifyRenderer, deviceClass, deviceRenderer } from '@/use/deviceProfile'
 import { hud } from '@/game/state/hud'
+import { heroChoice } from '@/game/heroChoice'
+import { afterStart, playerPlays } from '@/game/afterStart'
 import { celebrateHud } from '@/game/state/celebrateHud'
 import { isFreshProfile, needsHeroChoice, profile } from '@/game/state/profile'
 import { talk } from '@/game/talk'
@@ -180,6 +184,8 @@ const onKey = (e: KeyboardEvent) => {
 onMounted(async () => {
   if (!canvasHost.value || !surface.value) return
   app.attach(canvasHost.value)
+  // No graphics chip: what moves without end stands still in the styles (`html.no-chip`, #315-4).
+  if (deviceClass() === 'weak' && classifyRenderer(deviceRenderer()) === 'weak') document.documentElement.classList.add('no-chip')
   detachInput = attachInput(surface.value, input)
   void loadKeyboardLayout()
   app.setSuspended(isGamePaused.value)
@@ -210,7 +216,8 @@ onMounted(async () => {
   startGameMusic()
   // The songs are fetched whole before they are wanted, and the place's recordings (its cries, its people) are fetched and
   // decoded in the background while the player plays, not when a line comes up (#211).
-  void import('@/game/audio/music').then(m => m.warmMusicFiles())
+  // (The boss song is 0.9 MB and the first boss is minutes away: not before the player plays, #315-2.)
+  afterStart(() => import('@/game/audio/music').then(m => m.warmMusicFiles()))
   warmVoices()
   // What this place does not show yet (the screens' chunks, the town's code,
   // the English fallback), one at a time in idle periods, most likely first
@@ -228,6 +235,15 @@ onMounted(async () => {
   // Where the session goes, and where it ends (#Analytics-1: the Poki playtests' per-level data).
   startPlayStats()
 })
+
+/** The player has a place before him and plays: what waited for that is fetched (`game/afterStart.ts`). */
+const PLAYS_AFTER_MS = 4000
+let playsTimer = 0
+const stopPlays = watch(() => (flow.screen === 'zone' || flow.screen === 'town') && !flow.loading && !introPlaying.value && !introBoot.value && !heroChoice.open && hud.phase === 'play', (on) => {
+  window.clearTimeout(playsTimer)
+  if (on) playsTimer = window.setTimeout(() => { stopPlays(); playerPlays() }, PLAYS_AFTER_MS)
+}, { immediate: true })
+onUnmounted(() => window.clearTimeout(playsTimer))
 
 /** The recordings of the place on screen, fetched and decoded in the background (#211). Not under the intro or a build. */
 const warmVoices = (): void => {

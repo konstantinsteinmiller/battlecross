@@ -1,8 +1,10 @@
 <template lang="pug">
   Transition(name="veil")
-    div.veil(v-if="flow.loading" role="status" :aria-label="t('travel.loading')")
+    div.veil(v-if="flow.loading" role="status" :class="{ 'has-place': place }" :aria-label="t('travel.loading')")
       //- The boot splash's backdrop (FLogoProgress), so every loading screen looks alike.
       div.veil__grid(aria-hidden="true")
+      //- The place itself behind its name (the guild look): the plain backdrop is for the first start only.
+      img.veil__place(v-if="place" :key="place" :src="place" alt="" draggable="false")
       div.veil__card
         span.veil__kicker {{ flow.encounter ? t('encounter.kicker') : t('travel.to') }}
         span.veil__name {{ flow.encounter ? t(`encounter.title.${flow.encounter.kind}`) : flow.loadingLabel ? t(flow.loadingLabel) : flow.loadingNode ? t(`node.${flow.loadingNode}.name`) : '' }}
@@ -14,11 +16,18 @@
 /** The veil over a journey: the next place is built behind it (time-sliced),
  *  and its bar is the build's real progress. */
 import { useI18n } from 'vue-i18n'
+import { computed, watch } from 'vue'
 import { flow } from '@/game/flow'
+import { UI_ART } from '@/game/assets/overrides'
+import { holdImage } from '@/game/assets/uiPreload'
 import FBar from '@/components/atoms/FBar.vue'
 import LoadingClicker from '@/components/atoms/LoadingClicker.vue'
 
 const { t } = useI18n()
+/** The painting of where he goes ('': none, an encounter on the road). */
+const place = computed(() => (flow.encounter || !flow.loadingNode ? '' : UI_ART.get(`place-${flow.loadingNode}`) ?? ''))
+// Fetched as soon as the place is named; the veil fades in over it.
+watch(place, p => { if (p) holdImage(p) }, { immediate: true })
 </script>
 
 <style scoped lang="sass">
@@ -42,6 +51,33 @@ const { t } = useI18n()
   animation: grid-pan 40s linear infinite
   will-change: transform
   pointer-events: none
+.veil__place
+  position: absolute
+  inset: 0
+  width: 100%
+  height: 100%
+  object-fit: cover
+  user-select: none
+  animation: veil-near 9s ease-out both
+@keyframes veil-near
+  from
+    transform: scale(1.01)
+  to
+    transform: scale(1.09)
+// Over a painting the words and the bar stand at its foot, on its own dark.
+.veil.has-place
+  align-items: flex-end
+  background: var(--bc-chapter-black)
+  &::after
+    content: ''
+    position: absolute
+    inset: 0
+    background: linear-gradient(180deg, transparent 0, transparent 44%, rgba(6, 5, 12, 0.82) 88%, rgba(6, 5, 12, 0.9) 100%)
+  .veil__card
+    z-index: 1
+    margin-bottom: calc(env(safe-area-inset-bottom, 0px) + 6vh)
+  .veil__kicker
+    text-shadow: var(--bc-text-outline-thin, 0 2px 0 rgba(0, 0, 0, 0.8))
 .veil__card
   position: relative
   display: flex
@@ -72,7 +108,12 @@ const { t } = useI18n()
 @keyframes grid-pan
   to
     transform: translate3d(300px, 300px, 0)
+// Still where no graphics chip has answered (why: index.html, `lively`; #315).
+html:not(.lively) .veil__grid
+  animation-play-state: paused
 @media (prefers-reduced-motion: reduce)
   .veil__grid
+    animation: none
+  .veil__place
     animation: none
 </style>

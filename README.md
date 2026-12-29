@@ -66,7 +66,7 @@ on. "Watch the intro" in the options plays it again.
 The characters are sculpted in Blender and put on the drawn figures' own rigs
 (#300). The flag is `true` in `.env`; a portal's `.env.<mode>` can override it.
 
-- **On:** a level fetches `public/models/cast.bin` (everybody, low poly) while
+- **On:** a level fetches `public/models/first.bin` and `cast.bin` (everybody, low poly; the first level's figures come first) while
   its ground is built, and the hero page fetches `hero.bin` (the hero, high
   poly). If a file fails to load, the drawn figures are shown.
 - **Off:** neither file is fetched, and the drawn figures play.

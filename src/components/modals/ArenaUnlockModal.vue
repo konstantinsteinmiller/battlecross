@@ -12,12 +12,14 @@
       div.arena__ways
         FButton(:label="t('arenaUnlock.mara')" type="success" size="md" icon="forward" place="sunford" attention data-arena-mara @click="closeArenaUnlock('mara')")
         FButton(:label="t('arenaUnlock.woods')" type="primary" size="md" icon="forward" place="woods" data-arena-woods @click="closeArenaUnlock('woods')")
+        //- Offered in the King's hall (#321): he may as well look round first.
+        FButton(v-if="flow.wayInHall" :label="t('level.stay')" type="secondary" size="md" data-arena-stay @click="closeArenaUnlock('map')")
 </template>
 
 <script setup lang="ts">
 /**
- * After the Goblin King (roadmap #201): shown once, right after his decision
- * (`flow.afterVisit`), with the world map's icon, one short line, the hero's
+ * After the Goblin King (roadmap #201): shown once, in his hall when the hero has looked round (`coach/kingAfter.ts`, #321) or at
+ * the latest when the visit is closed (`flow.afterVisit`), with the world map's icon, one short line, the hero's
  * thought on why the Woods are next (owner, 2026-12-15), and two ways on: back
  * to Mara in Sunford, who gave the quest (she walks up, thanks him and names
  * the road, `data/kingCall.ts`), or straight into the Whispering Woods (which
@@ -28,7 +30,7 @@ import { useI18n } from 'vue-i18n'
 import FModal from '@/components/molecules/FModal.vue'
 import FButton from '@/components/atoms/FButton.vue'
 import GameIcon from '@/components/icons/GameIcon.vue'
-import { closeArenaUnlock } from '@/game/flow'
+import { closeArenaUnlock, flow } from '@/game/flow'
 
 const { t } = useI18n()
 </script>

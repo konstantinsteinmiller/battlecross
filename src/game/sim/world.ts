@@ -8,6 +8,7 @@ import type { HerbState, PieceState } from './herbs'
 import type { OreState } from './ores'
 import type { CageKeyState, CaptiveState } from './cages'
 import type { CampState } from './camp'
+import type { SpareState } from './spare'
 import type { ExitLight } from './exitLight'
 import type { ExitGateState } from './exitGate'
 import type { AssaultState } from './assault'
@@ -391,6 +392,8 @@ export class Sim {
   captives: CaptiveState[] = []
   /** The first visit's camp of rescued teachers (`camp.ts`, roadmap #156); null elsewhere. */
   camp: CampState | null = null
+  /** The boss of this visit is spared for its decision (`spare.ts`, #321); null: it dies like any other. */
+  spare: SpareState | null = null
   /** The way out in the world (#268): a light the hero walks into to leave, once the place may be left (`exitLight.ts`). */
   exitLight: ExitLight | null = null
   /** The gate in the north rim of the boss's room (`exitGate.ts`): walking through it leaves a won place. */

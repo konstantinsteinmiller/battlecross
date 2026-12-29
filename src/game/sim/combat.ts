@@ -39,12 +39,13 @@ import { RESTED_XP } from '../rested'
 import { BLESSING } from '../contracts'
 import { GLASS_DAMAGE } from '../arenaWeek'
 import { rewardBonus, armorMitigation } from './stats'
-import { HARD_CC, isPhysical, type DamageType, type Status, type StatusId, type Unit } from './types'
+import { HARD_CC, isPhysical, type DamageType, type SimEvent, type Status, type StatusId, type Unit } from './types'
 import { atPeace, findStatus, hasStatus, outOfReach, statusV, type Sim } from './world'
 import { bossHurt } from './bosses/hooks'
 import { noteBossHit } from './pressure'
 import { graceHitMul } from './grace'
 import { REBEL_KIND, rebelHurt } from './rebelHurt'
+import { isSpared, spareBoss } from './spare'
 import { afterBossSpoils, demonGlass, dropsInfernal, relicDefence, relicOffence, relicSteal } from './relics'
 import { BOSS_VS_MINION_MUL, ELITE_VS_MINION_MUL, INVADED_DROP_MUL, MINION_DAMAGE_MUL, SPIRIT_DAMAGE_TAKEN_MUL } from '../data/relics'
 
@@ -552,7 +553,8 @@ export const dealDamage = (sim: Sim, src: Unit | null, tgt: Unit, base: number, 
   }
   sim.emit({
     t: 'hit', src: src?.id ?? 0, tgt: tgt.id, x: tgt.x, z: tgt.z, h: tgt.h, skill: o.skill ?? '',
-    amount: Math.max(1, Math.round(amount)), crit, type: o.type, heavy: !!o.heavy || crit, toHero, killed, dot: !!o.dot
+    // A sure death (a pit, a summoner's end) shows what it took, not the thousands that make it sure.
+    amount: Math.max(1, Math.round(killed && o.type === 'true' ? Math.min(amount, before) : amount)), crit, type: o.type, heavy: !!o.heavy || crit, toHero, killed, dot: !!o.dot
   })
 
   // ── What the hit gives back to the source ──
@@ -683,7 +685,10 @@ export const kill = (sim: Sim, u: Unit, by: Unit | null): void => {
   u.shield = 0
   u.anim = 'dead'
   u.animT = 0
-  sim.emit({ t: 'death', unit: u.id, x: u.x, z: u.z, kind: u.kind, rank: u.rank, team: u.team })
+  const fell: SimEvent = { t: 'death', unit: u.id, x: u.x, z: u.z, kind: u.kind, rank: u.rank, team: u.team }
+  sim.emit(fell)
+  // A boss whose decision is open goes down on its knee instead (#321).
+  if (isSpared(sim, u)) fell.spared = spareBoss(sim, u)
   const h = sim.hero
   if (u === h?.unit) {
     // Who did it, for the play stats: an enemy by its rank; anything with no hand behind it (a trap, a lingering pool, a blast) is a hazard.

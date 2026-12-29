@@ -26,6 +26,7 @@ import { currentZone, input } from '@/game/boot'
 import { nearChest } from '@/game/sim/interact'
 import { nearOre } from '@/game/sim/ores'
 import { DEFAULT_BINDINGS } from '@/game/engine/keyBindings'
+import { aboveBar, clearOfNotice } from './hudPlace'
 import GameIcon from '@/components/icons/GameIcon.vue'
 import KeyCap from '@/components/glyphs/KeyCap.vue'
 
@@ -43,6 +44,18 @@ onMounted(() => {
     const zone = currentZone()
     const c = zone && zone.setup.kind === 'zone' ? (hud.interactChest ? nearChest(zone.sim) : nearOre(zone.sim)) : undefined
     const on = !!c && zone!.project(c.x, 1.5, c.z, p)
+    // Under a notice, never on its words (the text on the Goblin King's throne lay behind "Open").
+    if (on && hud.toastUp) {
+      const n = document.querySelector('.toasts .toast')?.getBoundingClientRect()
+      const b = el.firstElementChild?.getBoundingClientRect()
+      if (n && b) p.y = clearOfNotice(p.x, p.y, b.width, b.height, n)
+    }
+    // Nor on the skill buttons: a tap meant for one would do the other.
+    if (on && p.y > innerHeight * 0.55) {
+      const n = document.querySelector('.skill-bar')?.getBoundingClientRect()
+      const b = el.firstElementChild?.getBoundingClientRect()
+      if (n && b && n.width > 0) p.y = aboveBar(p.x, p.y, b.width, b.height, n)
+    }
     el.style.transform = on ? `translate3d(${Math.round(p.x)}px, ${Math.round(p.y)}px, 0)` : 'translate3d(-999px, -999px, 0)'
   })
 })

@@ -14,7 +14,8 @@ import { mixHex, tone } from '../kit'
 export const ROLES = [
   'fixed', 'skin', 'hair', 'top', 'bottom', 'trim', 'legs', 'shin', 'boot', 'bootTrim', 'upper', 'fore', 'hand', 'gloveTrim',
   'metal', 'glow', 'iris', 'lid', 'brow', 'cape', 'headCol', 'headTrim', 'beard', 'eyeGlow', 'ribbon', 'blush', 'mouth', 'belt',
-  'gold', 'wood', 'leather', 'dark', 'skinLo', 'eyeDark', 'irisLit', 'wing', 'tailSkin', 'armor'
+  'gold', 'wood', 'leather', 'dark', 'skinLo', 'eyeDark', 'irisLit', 'wing', 'tailSkin', 'armor',
+  'shFace', 'shRim', 'shMark', 'shGem'
 ] as const
 
 export type Role = typeof ROLES[number]
@@ -95,6 +96,8 @@ export const roleColors = (l: Look): Record<Role, string> => {
     wing: l.wings ?? l.skin,
     tailSkin: l.tail ?? l.skin,
     /** Plate that is worn (`kit.ts` gives it to every breastplate, pad, bracer and greave): not the blade's metal. */
-    armor: l.metal ?? '#c9d3e4'
+    armor: l.metal ?? '#c9d3e4',
+    // The hero's own shield (`rigs/shields.ts`).
+    shFace: l.shield?.face ?? '#c9d3e4', shRim: l.shield?.rim ?? GOLD, shMark: l.shield?.mark ?? GOLD, shGem: l.shield?.gem ?? '#7ff4ff'
   }
 }

@@ -226,6 +226,13 @@ describe('InputGlyph in a frozen frame', () => {
     expect(click).toContain('m-ripple')
   })
 
+  it('has no loop of opacity alone: without a graphics chip one took 130 ms of every picture (#315)', () => {
+    const src = readFileSync('src/components/glyphs/InputGlyph.vue', 'utf8').replace(/\r\n/g, '\n')
+    const loops = [...src.matchAll(/@keyframes ([\w-]+)\n((?:[ ]+.*\n)+)/g)]
+    expect(loops.length).toBeGreaterThan(8)
+    for (const [, name, body] of loops) expect(new Set([...body!.matchAll(/^\s+([a-z-]+): /gm)].map(m => m[1])), name).not.toEqual(new Set(['opacity']))
+  })
+
   it('draws a finger that taps or holds, never one swaying left and right: dragging is the ∞\'s', () => {
     for (const mode of ['tap', 'hold'] as const) {
       const c = classes(mount(InputGlyph, { props: { kind: 'finger', mode } }))
@@ -322,7 +329,8 @@ describe('the mouse says which button, and click or hold', () => {
 
   it.each(['left', 'right'] as const)('%s click: marks fly off that button\'s outer corner, outside the mouse', (side) => {
     const w = glyph({ button: side, click: true })
-    expect(w.find('path.m-marks').attributes('d')).toBe(MOUSE_BUTTONS[side].marks)
+    for (const p of w.findAll('.m-marks path')) expect(p.attributes('d')).toBe(MOUSE_BUTTONS[side].marks)
+    expect(w.findAll('.m-marks path')).toHaveLength(2)
     const pts = [...MOUSE_BUTTONS[side].marks.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)].map(m => [Number(m[1]), Number(m[2])] as const)
     expect(pts).toHaveLength(6)
     for (const [x, y] of pts) {

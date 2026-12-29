@@ -26,6 +26,8 @@ export const HOLLOWS_GIFT_ROW = 'hollows-windrunner'
 const SALT = 0x5efa9a1e
 
 export const hollowsTeacherUnit = (sim: Sim): Unit | null => {
+  // (At home in Silverbridge she stands under the same id: there she has her talk and her test, and gives nothing away.)
+  if (sim.mode === 'town') return null
   for (const u of sim.units) if (u.alive && u.npc === HOLLOWS_TEACHER && u.rank === 'npc') return u
   return null
 }

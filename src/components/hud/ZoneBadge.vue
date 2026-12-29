@@ -14,7 +14,7 @@
     span.zone__slot(aria-hidden="true")
       GameIcon(name="map")
     span.zone__info
-      span.zone__name {{ hud.zoneKey === 'undercroft' ? t('under.place') : t(`node.${hud.zoneKey}.name`) }}
+      span.zone__name(:class="{ 'is-long': placeName.length > 13 }") {{ placeName }}
       span.zone__level(v-if="!isTown") {{ t('hud.level', { n: hud.zoneLevel }) }}
       //- The colosseum's week (#10): its modifier, always on show.
       span.zone__mod(v-if="hud.zoneKey === 'arena' && hud.arenaMod" data-arena-mod) {{ t(`ladder.mod.${hud.arenaMod}`) }}
@@ -43,6 +43,7 @@ import GameIcon from '@/components/icons/GameIcon.vue'
 
 const { t } = useI18n()
 
+const placeName = computed(() => (hud.zoneKey === 'undercroft' ? t('under.place') : t(`node.${hud.zoneKey}.name`)))
 const isTown = computed(() => flow.screen !== 'zone')
 const isArena = computed(() => hud.zoneKey === 'arena')
 /** Gems: one per enemy group, or one per wave of the colosseum. */
@@ -89,7 +90,7 @@ const show = (): void => {
   display: flex
   align-items: center
   gap: 0.45em
-  // As wide as the hero's frame above it and no wider: a long name is cut, not grown.
+  // As wide as the hero's frame above it and no wider: a long name is set smaller, on two lines if it must.
   box-sizing: border-box
   width: 0
   min-width: 100%
@@ -155,6 +156,12 @@ const show = (): void => {
   white-space: nowrap
   text-overflow: ellipsis
   font-weight: 900
+  // ("Whispering W…", on a phone: a place's name is never cut.)
+  &.is-long
+    font-size: 0.86em
+    line-height: 1
+    white-space: normal
+    overflow-wrap: anywhere
 .zone__level
   color: var(--bc-gold-deep)
   font-size: 0.88em

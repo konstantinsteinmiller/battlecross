@@ -29,6 +29,7 @@ import { currentZone } from '@/game/boot'
 import { flow } from '@/game/flow'
 import { revealed, speakSeconds } from '@/game/dialog/pacing'
 import SpeechBubble from '@/components/dialog/SpeechBubble.vue'
+import { barkPlace } from './hudPlace'
 import { speakLine, speaking, stopSpeech } from '@/game/audio/speech'
 import { CAMEO_BARK_LOOK } from '@/game/coach/cameo'
 import { underHud } from '@/game/state/underHud'
@@ -39,7 +40,6 @@ const bubble = ref<InstanceType<typeof SpeechBubble> | null>(null)
 const text = computed(() => (line.value ? t(line.value.key) : ''))
 
 const LIFT = 0.6
-const TAIL_GAP = 12
 /**
  * On the Undercroft's train (owner, 2026-12-15: "the player doesn't see the cart and the hero anymore and doesn't know when to
  * jump") a shout is not set over its speaker's head: the riders sit in a row along the rails, so a bubble over the one behind lay
@@ -98,8 +98,10 @@ onMounted(() => {
       el.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(Math.max(6, Math.min(window.innerHeight - h - 6, p.y - h / 2)))}px, 0)`
       el.style.setProperty('--tail-x', `${left ? Math.round(w - RIDE_TAIL_IN) : RIDE_TAIL_IN}px`)
     } else {
-      el.style.transform = on ? `translate3d(${Math.round(p.x - w / 2)}px, ${Math.round(p.y - h - TAIL_GAP)}px, 0)` : 'translate3d(-999px, -999px, 0)'
-      el.style.setProperty('--tail-x', `${Math.round(w / 2)}px`)
+      // A speaker off the picture is still heard: his bubble waits whole at the edge nearest him, its tail his way.
+      const at = barkPlace(p.x, p.y, w, h, window.innerWidth, window.innerHeight)
+      el.style.transform = on ? `translate3d(${at.x}px, ${at.y}px, 0)` : 'translate3d(-999px, -999px, 0)'
+      el.style.setProperty('--tail-x', `${at.tail}px`)
     }
     el.style.opacity = String(Math.max(0, Math.min(1, (now.dur - now.t) / 0.35, now.t / 0.15)))
   })

@@ -39,6 +39,7 @@ import { townSimReady } from './townHooks'
 import type { ZonePlan } from './zoneGen'
 import type { Unit } from './types'
 import { masteredDef } from './mastery'
+import { stepSpare } from './spare'
 import { atPeace, type Sim } from './world'
 
 /**
@@ -214,5 +215,6 @@ export const stepSim = (sim: Sim, plan: ZonePlan, dt: number): void => {
     u.vz = (u.z - u.pz) * inv
   }
   stepDirector(sim, plan, dt)
+  if (sim.spare) stepSpare(sim, dt)
   if ((sim.time * 2 | 0) !== ((sim.time - dt) * 2 | 0)) sim.sweep()
 }

@@ -325,10 +325,18 @@ describe('the dummy beat: the walk, then the hit, then the road', () => {
     createHero(sim, { build: { level: 1, attrs: startAttrs(), equipped: noGear(), passives: [] }, skills: [], x: plan.start.x, z: plan.start.z, xpInto: 0, potions: 3 })
     populateZone(sim, plan, 'plains', [])
     spawnDummy(sim, plan)
-    const host = { sim, setup: { kind: 'zone' as const }, project: (x: number, _y: number, z: number, o: { x: number; y: number }) => { o.x = x * 10; o.y = z * 10; return true } }
+    const host = { sim, setup: { kind: 'zone' as const, tutorial: true }, project: (x: number, _y: number, z: number, o: { x: number; y: number }) => { o.x = x * 10; o.y = z * 10; return true } }
     const ids = (): string[] => { c.coach.step(host, 1 / 30); return hud.hints.map(h => h.id) }
-    return { sim, dummy: dummyOf(sim)!, ids }
+    return { sim, dummy: dummyOf(sim)!, ids, host }
   }
+
+  it('the walk is a lesson of the first level only: no other place shows it (owner, 2026-12-29)', async () => {
+    const { ids, host } = await beat()
+    host.setup.tutorial = false
+    expect(ids()).not.toContain('move')
+    host.setup.tutorial = true
+    expect(ids()).toEqual(['move'])
+  })
 
   it('far from the dummy: only the walk; beside it: only the hit — one lesson at a time', async () => {
     const { sim, dummy, ids } = await beat()

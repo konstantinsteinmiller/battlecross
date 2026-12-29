@@ -149,6 +149,8 @@ const MODULES: Record<string, string> = {
   'gfx/sculpt/wildCatalogue.ts': 'the lab\'s list (DEV): what the fight locations build, each on its own',
   'gfx/rigs/petPose.ts': 'animated rigs',
   'gfx/rigs/pets.ts': 'animated rigs',
+  'gfx/rigs/shields.ts': 'held by animated rigs',
+  'gfx/minedRock.ts': 'the hollows chipped into an ore rock, sunk into its face on purpose, and loose rubble beside it: built only over the rock of the level props',
   'gfx/rigs/wounds.ts': 'a spear and a knife stuck into an animated rig (#255): meant to go into the body'
 }
 

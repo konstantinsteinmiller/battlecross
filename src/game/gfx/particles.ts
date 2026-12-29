@@ -29,13 +29,24 @@ void main() {
   gl_Position = projectionMatrix * mv;
 }
 `
+/**
+ * How much of an effect is light added on top of the picture: 1 on dark and green ground, less on snow and pale sand, where added
+ * light has nowhere to go but white and buried the fight (#fix-3). Set per zone from its ground's colour.
+ */
+export const fxLight = { value: 1 }
+export const setFxGround = (hex: string): void => {
+  const n = parseInt(hex.slice(1), 16), l = (0.3 * ((n >> 16) & 255) + 0.59 * ((n >> 8) & 255) + 0.11 * (n & 255)) / 255
+  fxLight.value = l > 0.68 ? 0.4 : 1
+}
+
 const FRAG = /* glsl */`
 uniform sampler2D uMap;
+uniform float uFxLight;
 varying float vAlpha;
 varying vec3 vColor;
 void main() {
   vec4 t = texture2D(uMap, gl_PointCoord);
-  gl_FragColor = vec4(vColor * t.rgb, t.a * vAlpha);
+  gl_FragColor = vec4(vColor * t.rgb, t.a * vAlpha * uFxLight);
   #include <colorspace_fragment>
 }
 `
@@ -94,7 +105,7 @@ export class Particles {
     this.geo.setAttribute('aAlpha', new BufferAttribute(this.alpha, 1))
     this.geo.setDrawRange(0, 0)
     this.mat = new ShaderMaterial({
-      uniforms: { uMap: { value: map }, uScale: { value: 600 } },
+      uniforms: { uFxLight: fxLight, uMap: { value: map }, uScale: { value: 600 } },
       vertexShader: VERT,
       fragmentShader: FRAG,
       transparent: true,
@@ -291,6 +302,7 @@ void main() {
 const SPRITE_FRAG = /* glsl */`
 varying vec2 vUv;
 varying vec4 vColor;
+uniform float uFxLight;
 varying vec3 vMisc;
 /**
  * The shapes with an edge (a star, a cut, a ring, a needle, a shard, a bolt, a bubble, a cross, a claw). x: how much is covered,
@@ -371,7 +383,7 @@ void main() {
     float seen = glass ? vColor.a : smoothstep(0.0, 0.3, vColor.a);
     vec2 ink = edged(shape, p, r, age, 0.35 + 0.65 * left);
     vec2 body = edged(shape, p, r, age, 0.6 * (0.35 + 0.65 * left));
-    vec3 lit = mix(vColor.rgb, vec3(1.0), clamp(body.y, 0.0, 1.0) * vMisc.y);
+    vec3 lit = mix(vColor.rgb, vec3(1.0), clamp(body.y, 0.0, 1.0) * (vMisc.y * uFxLight));
     float cover = clamp(max(ink.x * 0.8, body.x), 0.0, 1.0) * seen;
     gl_FragColor = vec4(mix(vColor.rgb * 0.06 + vec3(0.008, 0.006, 0.02), lit, clamp(body.x, 0.0, 1.0)), 1.0);
     #include <colorspace_fragment>
@@ -404,16 +416,16 @@ void main() {
   a = clamp(a, 0.0, 1.0) * vColor.a;
   float fl = step(12.5, shape);
   // (A flame's heart is yellow however much of it is light: it is drawn mostly as matter, so a heap of them stays red and orange.)
-  vec3 col = mix(vColor.rgb, mix(vec3(1.0), vec3(1.0, 0.86, 0.42), fl), clamp(core, 0.0, 1.0) * mix(vMisc.y, 0.85, fl));
+  vec3 col = mix(vColor.rgb, mix(vec3(1.0), vec3(1.0, 0.86, 0.42), fl), clamp(core, 0.0, 1.0) * mix((vMisc.y * uFxLight), 0.85, fl));
   col *= mix(vec3(1.0), vec3(0.84, 0.42, 0.22), fl * smoothstep(0.4, 1.0, age));
-  gl_FragColor = vec4(col * a, a * (1.0 - vMisc.y));
+  gl_FragColor = vec4(col * a, a * (1.0 - (vMisc.y * uFxLight)));
   #include <colorspace_fragment>
   // Matter (smoke, dust, a ribbon) is weighed by its cover AFTER the colour's curve: before it, grey smoke came out white.
   if (fl < 0.5) {
     vec3 light = gl_FragColor.rgb;
     gl_FragColor = vec4(col, 1.0);
     #include <colorspace_fragment>
-    gl_FragColor = vec4(mix(gl_FragColor.rgb * a, light, vMisc.y), a * (1.0 - vMisc.y));
+    gl_FragColor = vec4(mix(gl_FragColor.rgb * a, light, (vMisc.y * uFxLight)), a * (1.0 - (vMisc.y * uFxLight)));
   }
 }
 `
@@ -508,7 +520,7 @@ export class Sprites {
     g.instanceCount = 0
     this.geo = g
     const m = new ShaderMaterial({
-      vertexShader: SPRITE_VERT, fragmentShader: SPRITE_FRAG, transparent: true, depthWrite: false, side: DoubleSide,
+      uniforms: { uFxLight: fxLight }, vertexShader: SPRITE_VERT, fragmentShader: SPRITE_FRAG, transparent: true, depthWrite: false, side: DoubleSide,
       blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor
     })
     this.mesh = new Mesh(g, m)

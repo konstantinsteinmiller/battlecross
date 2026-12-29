@@ -2156,3 +2156,14 @@ Chosen by default, say if you want any of it otherwise:
   without a graphics chip get logo and bar, nothing else. Built. The page is about 37 KB compressed (was 17).
 - **Open: two monsters instead of nine.** Goblin and treant take turns; each further one adds 7 to 10 KB to the first page.
   **Recommended:** leave it at two.
+
+### The beaten bosses and the start (2026-12-29)
+
+Chosen by default, say if you want any of it otherwise:
+
+- **Who gets up after the answer (#321):** Bandit Chief, Goblin King (unless killed), Warlord and the Oracle (unless killed) run out by the exit gate; the
+  dragon flies off after the pact. The Arch-Demon always dies; the Colossus breaks when destroyed and stays on its knee when studied or sold.
+- **The King's way-on card** comes about 10 calm seconds after his decision only when no freed teachers wait in the cave. With teachers there it waits
+  until both were talked to, or until the hero leaves by the gate or the marker.
+- **Without a graphics chip** the world map's clouds, birds and badges stand still (one moving thing cost 180 ms a picture, all still 26).
+- **Open: #315-6**, the start on a real weak phone, needs a Poki playtest of a version with these changes.

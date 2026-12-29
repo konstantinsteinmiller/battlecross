@@ -101,6 +101,25 @@ describe('talking to a townsperson', () => {
     expect(f.flow.npc).toBeNull()
   })
 
+  it('the Windrunner at home: met in the Hollows, her gift still stands; never met, she asks for her test (owner, 2026-12-29)', async () => {
+    const { HOLLOWS_GIFT, HOLLOWS_TEACHER, HOLLOWS_TEACHER_CLS } = await import('@/game/coach/hollowsTeacher')
+    const { foundFlag } = await import('@/game/data/zones')
+    f.flow.screen = 'town'
+    f.talkTo(HOLLOWS_TEACHER)
+    expect(f.flow.modal).toBe('')
+    expect(f.flow.talk).toBe('npc')
+    k.endTalk?.()
+    f.flow.talk = ''
+    p.profile.world.flags.push(foundFlag(HOLLOWS_TEACHER_CLS))
+    f.talkTo(HOLLOWS_TEACHER)
+    expect(f.flow.modal).toBe('mentorCard')
+    // Learned: her lessons, no second gift.
+    f.flow.modal = ''
+    p.profile.hero.learned.push(HOLLOWS_GIFT)
+    f.talkTo(HOLLOWS_TEACHER)
+    expect(f.flow.modal).not.toBe('mentorCard')
+  })
+
   it('closing a window that no conversation opened still just closes it', () => {
     f.flow.modal = 'pause'
     f.closeModal()

@@ -56,6 +56,19 @@ const blow = (sim: Sim, src: Unit, base = 40): number => {
   return h.s.maxHp - h.hp
 }
 
+describe('the Windrunner at home', () => {
+  it('is no teacher of the Hollows in Silverbridge: her test starts there, her gift does not', () => {
+    const town = new Sim({ seed: 1, w: 40, h: 40, level: 7, difficulty: 1, mode: 'town', zone: 'silverbridge' })
+    const { sim } = hollows(1)
+    expect(placeHollowsTeacher(sim)).toBe(true)
+    const her = { ...hollowsTeacherUnit(sim)! }
+    town.units.push(her)
+    expect(town.units.some(u => u.npc === HOLLOWS_TEACHER && u.rank === 'npc' && u.alive)).toBe(true)
+    expect(isHollowsTeacher(town, HOLLOWS_TEACHER)).toBe(false)
+    expect(isHollowsTeacher(sim, HOLLOWS_TEACHER)).toBe(true)
+  })
+})
+
 describe('the entrance hall', () => {
   it('adds its rows below the old start clearing: the hero comes in at its foot, everything above stands where it stood', () => {
     for (const seed of SEEDS) {

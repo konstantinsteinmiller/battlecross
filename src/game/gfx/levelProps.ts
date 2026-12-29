@@ -18,6 +18,7 @@ import { celVC, celVCInst, glowVC, outlineMat, setCelMood } from './cel'
 import { cap, dome, ell, lineOf, merge, paint, paintBy, rbox, rcone, rcyl, rock, sph, torus, xform } from './kit'
 import { LIQUIDS, WATER_Y, wetCell, type Theme } from './terrain'
 import { groundAt } from './ground'
+import { grain, minedMarks } from './minedRock'
 import { TRAP_HOLD_OPEN, TRAP_HOLD_S, TRAP_SIZE } from '../data/altTutorial'
 import type { Vfx } from './vfx'
 import { DummyProp } from './dummyProp'
@@ -47,6 +48,7 @@ import { drawnPiece, piecePalette, setPiece, wagonBase, type PieceGeo, type Piec
 import { BODY_H, GROUND_H, LEVEL_PROP_ROLE, SOLID_TOL, type LevelPropKind, type PropRole } from './propRoles'
 import { footOf, footPoints, spillOf } from './footprint'
 import { dropBuried } from './buried'
+import { dropUnseen } from './unseen'
 import { DRESS_ROLE, type DressKind, type DressPlan } from '../sim/dressing'
 import { CHEST_HINGE, CHEST_LOOK, chestGeo, chestMats, type ChestGeo } from './chest'
 
@@ -218,6 +220,8 @@ interface OreView {
   id: number
   root: Group
   vein: Group
+  /** What is left where the vein was. */
+  mined: Group
   x: number
   z: number
   glow: string
@@ -549,7 +553,7 @@ export class LevelProps {
 
   /** Build every prop, yielding through `slice` between pieces (the loader's
    *  bar keeps moving: in one piece this was a ~0.2 s task at 4× CPU). */
-  async build(plan: ZonePlan, scene: Scene, slice: Slice = () => {}, parts: TownParts | null = null): Promise<void> {
+  async build(plan: ZonePlan, scene: Scene, slice: Slice = () => {}, parts: TownParts | null = null, whole = false): Promise<void> {
     this.plan = plan
     this.scene = scene
     const lit: BufferGeometry[] = []
@@ -613,16 +617,14 @@ export class LevelProps {
       const all = merge(lit)
       this.owned.push(all)
       const line = lineOf(all)
-      for (const g of splitByTile(all, PROP_TILE)) {
+      // (Without the faces the tilted camera never sees, `unseen.ts`: the line's are others than the thing's own.)
+      for (const g of splitByTile(whole ? all : dropUnseen(all, false, false), PROP_TILE)) {
         if (g !== all) this.owned.push(g)
         this.root.add(markStill(new Mesh(g, celVC())))
-        if (line === all) this.addLine(g)
       }
-      if (line !== all) {
-        for (const g of splitByTile(line, PROP_TILE)) {
-          if (g !== line) this.owned.push(g)
-          this.addLine(g)
-        }
+      for (const g of splitByTile(whole ? line : dropUnseen(line, true, false), PROP_TILE)) {
+        if (g !== line) this.owned.push(g)
+        this.addLine(g)
       }
     }
     if (glow.length) {
@@ -1558,13 +1560,15 @@ export class LevelProps {
       const all = hh + r * 2.2
       parts.push(...(post(r, all, c, [x, y + all / 2, z], [0, x * 7 + z * 3, 0], 'uStake') ?? [P(rcyl(r, hh, 0.04, 7, 1), c, [x, y + hh / 2, z]), P(rcone(r, 0.025, r * 2.2, 0.02, 7), c, [x, y + hh + r * 1.1, z])]))
     }
-    const beam = (x0: number, z0: number, x1: number, z1: number, y: number, c: string): void => {
+    const beam = (x0: number, z0: number, x1: number, z1: number, y: number, c: string, odd: boolean): void => {
       const len = Math.hypot(x1 - x0, z1 - z0)
       if (len < 0.05) return
+      // Two beams overlap where they meet: every other one is thinner, so no face of one lies in a face of the next.
+      const h = odd ? 0.105 : 0.13, d = odd ? 0.125 : 0.15
       const ang = Math.atan2(-(z1 - z0), x1 - x0)
       const mx = (x0 + x1) / 2
       const mz = (z0 + z1) / 2
-      parts.push(...(block(len + 0.12, 0.13, 0.15, c, [mx, groundAt(mx, mz) + y, mz], [0, ang, 0]) ?? [P(rbox(len + 0.12, 0.13, 0.15, 0.4, 6, 3), c, [mx, groundAt(mx, mz) + y, mz], [0, ang, 0])]))
+      parts.push(...(block(len + 0.12, h, d, c, [mx, groundAt(mx, mz) + y, mz], [0, ang, 0]) ?? [P(rbox(len + 0.12, h, d, 0.4, 6, 3), c, [mx, groundAt(mx, mz) + y, mz], [0, ang, 0])]))
     }
     for (let q = 0; q + 1 < pts.length; q++) {
       const p0 = pts[q]!
@@ -1585,8 +1589,8 @@ export class LevelProps {
         }
       }
       if (!(inGate(p0.x, p0.z) && inGate(p1.x, p1.z))) {
-        beam(p0.x, p0.z, p1.x, p1.z, 0.55, '#6a4424')
-        beam(p0.x, p0.z, p1.x, p1.z, 1.32, '#6a4424')
+        beam(p0.x, p0.z, p1.x, p1.z, 0.55, '#6a4424', q % 2 === 1)
+        beam(p0.x, p0.z, p1.x, p1.z, 1.32, '#6a4424', q % 2 === 1)
       }
     }
     // The gate piece: a tall post either side, a lintel over them, an iron ring hung from it.
@@ -1918,11 +1922,12 @@ export class LevelProps {
       const root = new Group()
       root.name = 'ore'
       root.position.set(o.x, groundAt(o.x, o.z), o.z)
-      root.rotation.y = (o.id * 2.399 + 0.4) % (Math.PI * 2)
-      const stone = merge(sculptProp(['oreStone'])?.lit ?? [
+      // The vein's side towards the camera, each rock turned a little differently: what is in it, or was, is seen.
+      root.rotation.y = ((o.id * 2.399 + 0.4) % 1.5) - 0.75
+      const stone = grain(merge(sculptProp(['oreStone', { a: '#8c8a86' }])?.lit ?? [
         xform(paint(rock(1, 11 + o.id * 7), '#8c8a86'), [0, 0.42, 0], [0, 0, 0], [0.82, 0.62, 0.7]),
         xform(paint(rock(1, 5 + o.id * 3), '#7a7874'), [0.4, 0.2, 0.18], [0, 0.6, 0], [0.42, 0.3, 0.38])
-      ])
+      ]), 17 + o.id)
       this.owned.push(stone)
       const body = new Mesh(stone, celVC())
       const line = new Mesh(lineOf(stone), outlineMat())
@@ -1944,8 +1949,17 @@ export class LevelProps {
       vein.add(vb, vl)
       vein.visible = !o.spent
       root.add(vein)
+      // Dug out: the hollows where the nuggets sat, and the rubble (`minedRock.ts`).
+      const mg = minedMarks(stone, spots, o.id + 1)
+      this.owned.push(mg)
+      const mined = new Group()
+      const ml = new Mesh(lineOf(mg), outlineMat())
+      ml.renderOrder = -1
+      mined.add(new Mesh(mg, celVC()), ml)
+      mined.visible = !!o.spent
+      root.add(mined)
       this.root.add(root)
-      this.ores.push({ id: o.id, root, vein, x: o.x, z: o.z, glow: look.glint, glint: 0.4 + o.id * 0.9, knockT: -1, soft: false })
+      this.ores.push({ id: o.id, root, vein, mined, x: o.x, z: o.z, glow: look.glint, glint: 0.4 + o.id * 0.9, knockT: -1, soft: false })
     }
     // The gnomes' heaps (#294): nuggets of the vein's own colours, nowhere until their overseer is down.
     this.sim.gnomes?.heaps.forEach((h, k) => {
@@ -1979,6 +1993,7 @@ export class LevelProps {
       if (!v) return
       v.knockT = -1
       v.vein.visible = false
+      v.mined.visible = true
       v.root.position.x = v.x
       this.vfx.particles.riseRing(v.x, 0.4, v.z, '#a8a49c', 0.5, this.low ? 4 : 9)
       return
@@ -2037,6 +2052,7 @@ export class LevelProps {
     if (e.state === 'start') { v.knockT = 0; v.soft = !!e.soft; return }
     v.knockT = -1
     v.vein.visible = false
+    v.mined.visible = true
     v.root.position.x = v.x
     v.root.position.z = v.z
     const col = isOre(e.kind) ? ORE_LOOK[e.kind].vein : '#cccccc'

@@ -62,6 +62,10 @@ export const hud = shallowReactive({
   beltLast: -1,
   /** An awake foe is within a few metres of the hero: the Talk pins and the Mine prompt step aside. */
   foesNear: false,
+  /** The hero is in the fight his objective names (awake foes round him), or was a moment ago: the objective badge steps aside. */
+  atCamp: false,
+  /** The level-up's shield stands over the hero (`LevelUpMoment.vue`): the objective badge steps aside. */
+  riseOn: false,
   /** The scene is playing a film of its own (the descent, the siege's panorama, a camera cut): the HUD's corners step aside. */
   film: false,
   /** A toast is on screen (`FloatLayer`): speech bubbles stand aside for it (#playtest-weakspots round 2 #3). */

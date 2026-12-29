@@ -84,9 +84,12 @@
       content: ''
       position: absolute
       inset: -9%
-      z-index: 2
+      // Over the icon, under everything that is pinned to it: what a skill grows with, a mark, a padlock.
+      z-index: 1
       background: art('slot-on-hollow') center / 100% 100% no-repeat
       pointer-events: none
+  .node__stat, .node__mark, .node__used, .item-cell__worn, .item-cell__up, .cell__new, .lesson__stat, .lesson__lock, .emblem__pips
+    z-index: 2
   .item-cell__worn, .item-cell__up, .doll__up, .loot__up
     +medal('green')
     box-shadow: none

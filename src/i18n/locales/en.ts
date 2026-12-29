@@ -2240,7 +2240,7 @@ export default {
   'quest': {
     'banditChief': { 'title': "The Bandit Chief's Offer", 'free': { 'label': "Free the teachers." }, 'deal': { 'label': "Sell them to the Syndicate for 750 gold." } },
     'final': 'This choice is permanent.',
-    'needsRep': '{faction} standing {n}',
+    'needsRep': 'Standing {n} with {faction}',
     'gold': '+{n} gold',
     'goblinKing': {
       'title': 'The Goblin King',
@@ -3157,7 +3157,7 @@ export default {
       'needs': {
         'attr': 'Needs {n} {attr}',
         'level': 'Needs level {n}',
-        'rep': 'Needs {faction} standing {n}',
+        'rep': 'Needs standing {n} with {faction}',
         'gold': 'Needs {n} gold',
         'full': 'You carry all you can',
         'other': 'Not yet'

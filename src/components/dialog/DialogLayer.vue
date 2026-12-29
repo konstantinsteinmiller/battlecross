@@ -85,6 +85,7 @@ import { isAnyModalOpen } from '@/use/useModalState'
 import FCloseButton from '@/components/atoms/FCloseButton.vue'
 import FButton from '@/components/atoms/FButton.vue'
 import Portrait from '@/components/art/Portrait.vue'
+import { besideClose } from '@/components/hud/hudPlace'
 import SpeechBubble from './SpeechBubble.vue'
 import ChoiceList from './ChoiceList.vue'
 import TalkOutcome from './TalkOutcome.vue'
@@ -237,7 +238,7 @@ const place = (): void => {
   // Surface pixels → the safe box's own.
   const ax = has ? anchor.x - s.offsetLeft : Math.min(W, maxRight) / 2
   let ay = has ? anchor.y - s.offsetTop : bh + TAIL_GAP + H * 0.12
-  const left = Math.max(0, Math.min(maxRight - bw, ax - bw / 2))
+  let left = Math.max(0, Math.min(maxRight - bw, ax - bw / 2))
   // Whoever stands nearer the camera is LOWER on screen, and a bubble over
   // their head would cover the other's face: theirs hangs under their feet
   // instead, its tail pointing up. (Not while the list is up: it is down there.)
@@ -251,6 +252,8 @@ const place = (): void => {
   let top = under ? ay + TAIL_GAP : ay - bh - TAIL_GAP
   if (top + bh > maxBottom) top = maxBottom - bh
   if (top < 0) top = 0
+  const x = s.querySelector<HTMLElement>('.dialog__close')
+  if (x) left = besideClose(left, top, bw, bh, maxRight, { left: x.offsetLeft, right: x.offsetLeft + x.offsetWidth, top: x.offsetTop, bottom: x.offsetTop + x.offsetHeight })
   el.style.transform = `translate3d(${Math.round(left)}px, ${Math.round(top)}px, 0)`
   el.style.setProperty('--tail-x', `${Math.round(Math.max(TAIL_MIN, Math.min(bw - TAIL_MIN, ax - left)))}px`)
   // Data attributes, not classes: the bubble's root has a Vue-bound `class`, and a
@@ -403,8 +406,9 @@ onUnmounted(() => {
   transition: opacity 260ms ease-out
 .has-list .dialog__shade
   opacity: 1
+// (Light: the beaten boss on his knee and the hero are seen through it, #321. The plates carry their own contrast.)
 .dialog--portrait .dialog__shade
-  background: rgba(var(--bc-ink-rgb), 0.58)
+  background: linear-gradient(0deg, rgba(var(--bc-ink-rgb), 0.44) 0, rgba(var(--bc-ink-rgb), 0.12) 42%, rgba(var(--bc-ink-rgb), 0.12) 62%, rgba(var(--bc-ink-rgb), 0.3) 100%)
   opacity: 1
 .dialog__tap
   position: absolute

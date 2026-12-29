@@ -62,6 +62,9 @@ const tutorialChest = (sim: Sim): { x: number; z: number } | null => sim.chests.
  * This module is bookkeeping only: it needs no scene, so tests pin the rules.
  */
 
+/** How to walk is shown on the first level only: past it, everybody has walked there (owner, 2026-12-29). */
+const firstLevel = (host: CoachHost): boolean => host.setup.kind === 'zone' && !!host.setup.tutorial
+
 export type LessonId = 'move' | 'target' | 'skill' | 'aim' | 'potion' | 'mana' | 'chest' | 'talk'
 
 export interface LessonDef<Id extends string = LessonId> {
@@ -358,7 +361,7 @@ class Coach {
     const hasTarget = h.order.kind === 'attack' && !!sim.live(h.order.targetId)
     // Stuck: standing with nothing to fight for a long while.
     // (A returning player standing about gets the nudges instead: `coach/nudge.ts`.)
-    if (this.idleT > 16 && this.learned('move') && host.setup.kind !== 'town' && !isVeteran()) { this.recalled.add('move'); this.idleT = 0 }
+    if (this.idleT > 16 && this.learned('move') && firstLevel(host) && !isVeteran()) { this.recalled.add('move'); this.idleT = 0 }
 
     const want: LessonId[] = []
     const ready = (slot: number): boolean => (h.cd[slot] ?? 1) <= 0 && !!h.skills[slot] && u.mana >= (SKILL_BY_ID[h.skills[slot]!]?.mana ?? 0)
@@ -438,7 +441,7 @@ class Coach {
         want.push('talk')
       }
     }
-    if (!this.learned('move') && !foe && host.setup.kind !== 'town' && !(atDummy && !this.learned('target'))) {
+    if (!this.learned('move') && !foe && firstLevel(host) && !(atDummy && !this.learned('target'))) {
       // A spot ahead of him: toward the dummy while it stands, else toward
       // the next pack.
       const g = sim.groups.find(q => !q.cleared)

@@ -288,7 +288,7 @@ export const recipeOf = (id: string, l: Look): Recipe => {
     face && `face_${face}`, face && (face === 'skull' || (l.eyeGlow && face !== 'goblin') ? `glow_${face}` : l.eyeGlow ? `glow_${face}` : `eyes_${face}`),
     k.head ?? headOf(l, key), beard && `beard_${beard}`, `body_${body}`, legs, boots, pads && `pads_${pads}`, cape && `cape_${cape}`, arms,
     bone ? 'bones_r bones_l' : `hand_r ${l.off !== 'none' && l.off !== 'orb' && l.off !== 'tome' ? 'fist_l' : 'hand_l'}`,
-    l.ears === 'pointy' && face !== 'demon' && 'ears_pointy', l.wings && 'wings', l.tail && 'tail_demon', l.emblem && 'emblem', l.held === 'bow' && 'quiver', held, l.off !== 'none' && `off_${l.off}`, k.plus
+    l.ears === 'pointy' && face !== 'demon' && 'ears_pointy', l.wings && 'wings', l.tail && 'tail_demon', l.emblem && 'emblem', l.held === 'bow' && 'quiver', held, l.off !== 'none' && `off_${l.off}${l.off === 'shield' ? l.shield?.form ?? '' : ''}`, k.plus
   ]
   return { parts: parts.filter(Boolean).join(' ').split(/\s+/), palette: { ...paints(l), ...(k.paint?.metal ? { armor: k.paint.metal } : {}), ...k.paint } }
 }

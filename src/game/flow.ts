@@ -10,11 +10,13 @@ import { ATTRS } from './data/attributes'
 import { ARENA_HIGH_SKILL, arenaStartWave, type ArenaPower } from './data/arenaStart'
 import type { ZoneId } from './data/items'
 import { invadedFlag, invasionLetsIn, zoneOf } from './data/invasion'
-import { ZoneMode, type VisitResume, type ZoneSetup } from './modes/zoneMode'
+import { SPARED, ZoneMode, type VisitResume, type ZoneSetup } from './modes/zoneMode'
+import { SPARE } from './sim/spare'
+import { newKingAfter, stepKingAfter } from './coach/kingAfter'
 import { setVisitSnapshotProvider, takeResumeVisit } from './state/saveSlots'
 import { MENTOR_MET_TIP, MENTOR_NPC, MENTOR_SKILL, ROAD_NPCS } from './data/mentor'
 import type { ConversationDef } from './dialog/types'
-import { abortTalk, beginTalk, endTalk, conversationOf, decisionOf, talkCodeReady, talkResume, talkWaiting, type TalkStage } from './talk'
+import { abortTalk, beginTalk, talk, endTalk, conversationOf, decisionOf, talkCodeReady, talkResume, talkWaiting, type TalkStage } from './talk'
 import { loadTalk } from './talkLoader'
 import { chapterDue, playChapter, playSceneCard } from './state/chapter'
 import {
@@ -31,7 +33,7 @@ import { addHerbs, addOres, addPieces, markTreasureDug, treasureFor, setElixirs,
 import { zoneMastery, type Mastery } from './sim/route'
 import { CAMP_NEXT_TIP, inCamp } from './sim/camp'
 import { KING_CAGE_FLAG, isKingMaster, startKingRescue } from './sim/kingCage'
-import { HOLLOWS_GIFT, HOLLOWS_GIFT_BARK, HOLLOWS_GIFT_ROW, HOLLOWS_TEACHER_CLS, isHollowsTeacher } from './coach/hollowsTeacher'
+import { HOLLOWS_GIFT, HOLLOWS_GIFT_BARK, HOLLOWS_GIFT_ROW, HOLLOWS_TEACHER, HOLLOWS_TEACHER_CLS, isHollowsTeacher } from './coach/hollowsTeacher'
 import { giftCard } from './coach/giftCard'
 import { BLOOD_GIFT, BLOOD_GIFT_BARK, BLOOD_GIFT_ROW, BLOOD_TEACHER_CLS, CHIEF_QUEST, isCampBloodTeacher, isPlainsBloodTeacher } from './sim/chiefDeal'
 import { playJingle } from './audio/music'
@@ -68,7 +70,7 @@ import { chestReward, escortPacks, merchantTiers, type EncounterSpec } from './d
 import { dayKey } from './rareShelf'
 import { carefulMult } from './careful'
 import { BOARD } from './townTasks'
-import { lesson, mapSpot, markMet, markTip, setMapPos, TUTORIAL_NODE, giftSkill } from './state/profile'
+import { lesson, mapSpot, markMet, markTip, setMapPos, TUTORIAL_NODE, errandStateOf, giftSkill, townVisitKey, townVisits, wasTrained } from './state/profile'
 import { kingHoardPicks, type HoardPick } from './data/hoard'
 import { ASSAULT_FLAG, assaultDue, sallyPurse } from './data/assault'
 import { CHASE_FLAG, CHASE_REWARD, chaseDue } from './data/woodsChase'
@@ -188,6 +190,8 @@ export const flow = reactive({
   /** Why the "Leave the area?" window asks: '' the way out's light; 'cage' / 'lesson' the first level's gate, walked through with
    *  the teachers still caged or their free lesson not taken. */
   exitWhy: '' as '' | 'cage' | 'lesson',
+  /** The ways on after the Goblin King, offered in his hall (`coach/kingAfter.ts`): the hero may also stay and look round. */
+  wayInHall: false,
   /** The random encounter being fought (roadmap #67), from the veil until the
    *  hero is back on the map. */
   encounter: null as EncounterSpec | null,
@@ -685,10 +689,11 @@ const buildZone = async (node: NodeId, onProgress: (p01: number) => void, encoun
     onUndercroftEnd: (how) => { void finishUndercroft(how) },
     onDescentEnd: () => { finishDescent() },
     onCelebrateEnd: () => { finishCelebration() },
-    onExitLight: () => { if (!flow.modal && !flow.talk && !flow.loading) { flow.exitWhy = ''; flow.modal = 'exitPortal' } },
+    onExitLight: () => { if (!flow.modal && !flow.talk && !flow.loading) { if (kingCardDue()) { showKingCard(); return } flow.exitWhy = ''; flow.modal = 'exitPortal' } },
     // Out through the gate (`sim/exitGate.ts`): at once, or after the question on the first level.
     onExitGate: (why) => {
       if (flow.modal || flow.talk || flow.loading) return
+      if (!why && kingCardDue()) { showKingCard(); return }
       flow.exitWhy = why
       if (why) flow.modal = 'exitPortal'
       else leaveByLight()
@@ -709,10 +714,14 @@ const buildZone = async (node: NodeId, onProgress: (p01: number) => void, encoun
       const chief = offerChiefDeal()
       if (chief) return chief === 'asked'
       noteRebels()
-      if (!offerKingHoard()) return false
-      // No hoard window went up (none due, or nothing left to offer): the decision now. Else it follows the hoard's pick.
-      if (flow.modal !== 'kingHoard') offerFieldDecision()
-      return true
+      // The story's decision first, with the beaten boss on his knee (#321); the hoard follows once he is gone.
+      const asked = askFieldDecision()
+      if (asked) return asked === 'asked'
+      return offerKingHoard()
+    },
+    onWonStep: (dt) => {
+      const z = liveZone()
+      if (z && kingCardDue() && stepKingAfter(kingAfter, z.sim, dt, z.finaleSettled && !flow.modal && !flow.talk && !flow.loading)) showKingCard()
     }
   }, p => onProgress(p * 0.82), saved?.resume)
   performance.mark('zone:compile-start')
@@ -955,6 +964,8 @@ export const travel = async (node: NodeId): Promise<void> => {
     chaseNext = !assaultNext && chaseOnEntry(node)
     if (chaseNext && !hasFlag(CHASE_FLAG)) { profile.world.flags.push(CHASE_FLAG); saveProfile() }
     if (NODE_BY_ID[node]!.kind !== 'town' && !assaultNext && !chaseNext) profile.world.visits[node] = (profile.world.visits[node] ?? 0) + 1
+    // (A town's visits are counted apart: a level's count is its seed.)
+    if (NODE_BY_ID[node]!.kind === 'town') profile.world.visits[townVisitKey(node)] = townVisits(node) + 1
     const mode = await buildNode(node, (p) => { flow.loadProgress = p })
     enter(node, mode)
   } catch (e) {
@@ -1368,9 +1379,12 @@ export const bankVisit = async (outcome: 'victory' | 'defeat' | 'retreat', node:
   flow.modal = 'results'
   // The leaderboard, AFTER the result screen is up and never awaited: it is a
   // decoration on a game that works without it.
-  void reportRun(lifetimeXp(), profile.level, { force: true })
-  if (arenaNew?.isNewWeek) void reportLadder(arenaNew.weekBest, profile.level)
-  void reportPortalBest(lifetimeXp())
+  // (A save the training run has played posts nothing: the boards are for players, #320.)
+  if (!wasTrained()) {
+    void reportRun(lifetimeXp(), profile.level, { force: true })
+    if (arenaNew?.isNewWeek) void reportLadder(arenaNew.weekBest, profile.level)
+    void reportPortalBest(lifetimeXp())
+  }
 }
 
 /** True from Continue until the next screen is up, so a double tap asks for one ad. */
@@ -1544,6 +1558,8 @@ export const afterVisit = (): void => {
 const afterKing = (kingAnswered: boolean): void => {
   // The iOS demo's end: the Goblin King is answered, the unlock is offered once.
   if (unlockDue()) { openUnlock('victory'); return }
+  // (Picked in the hall already: on he goes.)
+  if (kingAnswered && kingWay) { const to = kingWay; kingWay = ''; closeArenaUnlock(to); return }
   if (kingAnswered && hasFlag(DEMO_END_FLAG) && !isNodeLockedByDemo('arena')) { flow.modal = 'arenaUnlock'; return }
   if (hasFlag('throneDone') && !flow.endingShown && !profile.tips.endingSeen) {
     flow.endingShown = true
@@ -1610,7 +1626,7 @@ export const claimKingHoard = (id: string): void => {
 // ─── A finale's decision on the field (#playtest-weakspots #11) ─────────────
 
 /** The quests whose decision is made where the finale fell, with the foe still in the picture, before the Victory panel. */
-const FIELD_DECISIONS: ReadonlySet<string> = new Set(['goblinKing'])
+const FIELD_DECISIONS: ReadonlySet<string> = new Set(Object.keys(SPARE).filter(q => q !== CHIEF_QUEST))
 
 /** The quest answered on the field in this visit (its result screen and its Continue know it was answered here). */
 let fieldAnswered = ''
@@ -1692,7 +1708,53 @@ const offerSkillBook = (skill: string): boolean => {
   return true
 }
 
-/** The hoard is closed (or was never due): the King's answer, right here (the talk's code may still be on its way). */
+/** The talk's code would not load: the decision waits behind the result screen, as it always could. */
+let noFieldTalk = false
+
+/** The finale's decision, asked where the boss knelt down: 'asked', 'later' (something else is up, the scene asks again), '' none due. */
+const askFieldDecision = (): '' | 'asked' | 'later' => {
+  const mode = liveZone()
+  if (!mode || noFieldTalk || !fieldDecisionDue(mode)) return ''
+  if (flow.modal || flow.talk || flow.loading) return 'later'
+  if (!talkCodeReady()) { void loadTalk().catch(() => { noFieldTalk = true }); return 'later' }
+  offerFieldDecision()
+  return flow.talk ? 'asked' : ''
+}
+
+/** The answer is given: the boss leaves (or falls), and what else the finale owes comes after it. */
+const afterFieldTalk = (): void => {
+  const mode = liveZone()
+  if (!mode) return
+  const choice = profile.quests.done[fieldAnswered]
+  if (choice) mode.releaseSpared(choice)
+  mode.askFinaleAgain()
+}
+
+// The boss acts on the answer as the story tells it: when he has said his last word and the storyteller goes on.
+watch(() => talk.beat, () => {
+  const l = talk.line
+  if (!fieldTalk || !talk.outcome || !l || l.by !== 'narrator') return
+  const said = Object.values(talk.conv?.nodes ?? {}).flatMap(n => n.choices).find(c => c.id === talk.outcome!.id)?.replies.flatMap(r => r.lines) ?? []
+  const at = said.findIndex(x => x.id === l.id)
+  if (at >= 0 && said.slice(at).some(x => x.by === 'npc')) return
+  liveZone()?.releaseSpared(talk.outcome.id)
+})
+
+// ─── What comes after the Goblin King (`coach/kingAfter.ts`) ────────────────
+
+let kingAfter = newKingAfter()
+/** The way the hero picked in the hall: it is taken once the visit is closed. */
+let kingWay: '' | 'woods' | 'mara' = ''
+const kingCardDue = (): boolean =>
+  fieldAnswered === 'goblinKing' && !!profile.quests.done.goblinKing && !kingAfter.shown && !!liveZone()?.finaleSettled &&
+  hasFlag(DEMO_END_FLAG) && !unlockDue() && !isNodeLockedByDemo('arena')
+const showKingCard = (): void => {
+  kingAfter.shown = true
+  flow.wayInHall = true
+  flow.modal = 'arenaUnlock'
+}
+
+/** The King's answer, right here (the talk's code may still be on its way). */
 export const offerFieldDecision = (): void => {
   const mode = app.mode instanceof ZoneMode ? app.mode : null
   if (!mode) return
@@ -1715,6 +1777,12 @@ export const offerFieldDecision = (): void => {
  */
 export const closeArenaUnlock = (to: 'arena' | 'woods' | 'map' | 'mara'): void => {
   flow.modal = ''
+  if (flow.wayInHall) {
+    // Asked in the King's hall: a way picked closes the visit first; anything else leaves him to look round.
+    flow.wayInHall = false
+    if ((to === 'woods' || to === 'mara') && leaveByLight()) kingWay = to
+    return
+  }
   if (to === 'mara') {
     maraReturnNext = true
     void travel('sunford').finally(() => { maraReturnNext = false })
@@ -1844,11 +1912,13 @@ export const leaveByLight = (): boolean => {
 }
 
 /** "Walk me there" on the town map (#244): the hero walks to this townsperson, by the path a click would take, and stops within talking distance. False when they are not here, or the hero is already near. */
+/** Where he stops before the one he walks up to: a step and a half away. */
+const TALK_STAND_M = 1.5
 export const walkToNpc = (npcId: string): boolean => {
   const z = liveZone()
   if (!z || flow.modal || flow.talk) return false
   const u = z.sim.units.find(x => x.npc === npcId && x.alive)
-  return !!u && startWalk(z.sim, u.x, u.z)
+  return !!u && startWalk(z.sim, u.x, u.z, TALK_STAND_M, true)
 }
 
 /** The goal "Free the caged teachers", tapped: the hero walks to the gold key, then to the cage and opens it. */
@@ -1873,7 +1943,7 @@ const startTalk = (kind: Exclude<Talk, ''>, conv: ConversationDef, stage: TalkSt
       lesson.free = ''
       flow.talk = ''
       liveZone()?.setTalk(false)
-      if (kind === 'decision') { if (fieldTalk) { fieldTalk = false; if (chiefTalk) afterChiefTalk() } else afterVisit() }
+      if (kind === 'decision') { if (fieldTalk) { fieldTalk = false; if (chiefTalk) afterChiefTalk(); else afterFieldTalk() } else afterVisit() }
       else flow.npc = null
       // The next beat of the story, if one is waiting on the map.
       if (kind === 'map') playMapBeat()
@@ -2039,7 +2109,7 @@ export const talkTo = (npcId: string): void => {
     return
   }
   // The Goblin King's freed masters in his hall (#269): their lessons and nothing else (their Silverbridge talk would not fit here).
-  if (zone && isKingMaster(zone.sim, npc.id)) { flow.modal = roleWindow(npc); return }
+  if (zone && isKingMaster(zone.sim, npc.id)) { kingAfter.talked.add(npc.id); flow.modal = roleWindow(npc); return }
   // The blood doctor at the first level's camp, on the deal's path (#286): his gift card until it is taken, then his lesson window.
   // At the plains' way in on a later visit (#313) the same.
   if (zone && (isCampBloodTeacher(zone.sim, npc.id) || isPlainsBloodTeacher(zone.sim, npc.id))) {
@@ -2061,6 +2131,14 @@ export const talkTo = (npcId: string): void => {
     flow.modal = roleWindow(npc)
     return
   }
+  // At home, to a hero she met in the Hollows without teaching him (he closed her card, or lost it): the gift still stands (owner,
+  // 2026-12-29). Never met there, he takes her test first.
+  if (flow.screen === 'town' && npc.id === HOLLOWS_TEACHER && hasFlag(foundFlag(HOLLOWS_TEACHER_CLS)) && errandStateOf('windrunnerTest') !== 'done' && !profile.hero.learned.includes(HOLLOWS_GIFT)) {
+    Object.assign(giftCard, { npc: npc.id, skill: HOLLOWS_GIFT, bark: HOLLOWS_GIFT_BARK, row: HOLLOWS_GIFT_ROW, whatever: true, book: false })
+    flow.npc = null
+    flow.modal = 'mentorCard'
+    return
+  }
   const conv = conversationOf(npc.id)
   // Everyone has a conversation (a test holds the data to it); without one
   // the trade itself is still reachable.
@@ -2078,7 +2156,7 @@ const startDecision = (questId: string): boolean => {
   const conv = decisionOf(questId)
   if (!conv || profile.quests.done[questId]) return false
   flow.modal = ''
-  return startTalk('decision', conv, 'portrait', '', `quest.${questId}.title`)
+  return startTalk('decision', conv, 'portrait', fieldTalk ? SPARED : '', `quest.${questId}.title`)
 }
 
 /** The hidden trainer a cleared zone holds, if it has one for this save. */
@@ -2126,6 +2204,7 @@ export const closeModal = (): void => {
 
 // A conversation never outlives the place it is held in.
 watch(() => flow.loading, (on) => {
+  if (on) { kingAfter = newKingAfter(); flow.wayInHall = false; noFieldTalk = false }
   if (!on || !flow.talk) return
   abortTalk()
   fieldTalk = false

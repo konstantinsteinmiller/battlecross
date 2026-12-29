@@ -487,6 +487,8 @@ const humanoid = (v: RigView, u: Unit, time: number, dt: number, speed: number):
 
   // A caravan guard on the first level's road (#255): dead on his face, sitting up dying, or fallen onto his back.
   if (u.wounded) woundedPose(u, time, O)
+  // A beaten boss on his knee before the hero (#321).
+  if (u.beaten && u.beaten.k > 0) kneelPose(v, u, time, O)
   // The chase's trader on his wagon's bench (#261).
   if (u.seated) seatedPose(u, time, O)
 
@@ -710,9 +712,11 @@ const dragon = (v: RigView, u: Unit, time: number, speed: number): void => {
 
   // ── Flight (Skyfire): the script holds it in the air ──
   const fb = u.boss
-  const flying = !!fb && fb.alt > 0.15
+  // (Or it flies off after its decision, `sim/spare.ts`: lifted like a stunt.)
+  const off = !fb && !!u.beaten && (u.stunt?.lift ?? 0) > 0.05
+  const flying = off || (!!fb && fb.alt > 0.15)
   if (flying) {
-    const sub = fb!.sub
+    const sub = fb ? fb.sub : 'climb'
     const diving = sub === 'pass'
     const landing = sub === 'land'
     // A wingbeat: slow and deep climbing and hovering, a glide with the wings swept back on the dive.
@@ -822,6 +826,21 @@ const dragon = (v: RigView, u: Unit, time: number, speed: number): void => {
       tailLift += beat(b, -0.2, -0.3)
       shake += 1.2 * b.hit * (1 - b.out)
     }
+  }
+  // Beaten (#321): down on its chest, the wings hanging, the neck low and the head up just enough to look at the hero.
+  if (u.beaten && u.beaten.k > 0 && !flying) {
+    const k = inOut(clamp01(u.beaten.k))
+    bodyY -= 0.42 * k
+    bodyX += 0.12 * k
+    neckX = lerp(neckX, 0.72 - br * 0.05, k)
+    neck2X = lerp(neck2X, 0.3, k)
+    headX = lerp(headX, -0.62 + br * 0.03, k)
+    neckY *= 1 - k
+    headY *= 1 - 0.7 * k
+    jaw = lerp(jaw, 0.2 + Math.max(0, -br) * 0.1, k)
+    wingUp = lerp(wingUp, -0.55, k)
+    wingBack = lerp(wingBack, 0.2, k)
+    tailX = lerp(tailX, -0.2, k)
   }
   if (u.flinch > 0) { headX -= 0.3 * u.flinch; neckX -= 0.2 * u.flinch; jaw += 0.25 * u.flinch }
   if (v.dazed > 0.01) { headZ += Math.sin(time * 4.2 + v.phase) * 0.3 * v.dazed; neckX += 0.25 * v.dazed }
@@ -1383,11 +1402,12 @@ export const animate = (v: RigView, u: Unit, x: number, z: number, time: number,
 
   // ── Surface ──
   const dying = u.alive ? 0 : Math.max(0, 0.8 - u.deadT * 4)
-  const struck = Math.max(u.flinch * 0.8, v.flash), burn = gather ? gather.glow : 0
+  // Half strength and short (#fix-3): at full strength a boss under quick blows was one flat gold shape, his next wind-up unseen.
+  const struck = Math.max(u.flinch * 0.42, v.flash * 0.55), burn = gather ? gather.glow : 0
   const flash = u.alive ? Math.max(struck, burn) : dying
-  const flashHex = gather && burn > struck ? gather.hex : v.flash > u.flinch * 0.8 ? v.flashHex : '#ffffff'
+  const flashHex = gather && burn > struck ? gather.hex : v.flash * 0.55 > u.flinch * 0.42 ? v.flashHex : '#ffffff'
   setCelFlash(rig.material, flash, flashHex)
-  if (v.flash > 0) v.flash = Math.max(0, v.flash - dt * 7)
+  if (v.flash > 0) v.flash = Math.max(0, v.flash - dt * 11)
   const tint = stone ? '#a39d92' : ice ? '#a8dcff' : stasis ? '#9fb4ff' : hasStatus(u, 'poison') ? '#c8f0a8' : hasStatus(u, 'enrage') ? '#ffc8b8' : u.infernal ? INFERNAL_TINT : '#ffffff'
   setCelTint(rig.material, tint)
   setCelOpacity(rig.material, opacity)
@@ -1965,6 +1985,29 @@ const guttedPose = (stir: number, time: number, O: Pose): void => {
   const tr = Math.sin(s * 31) * live * live
   O[torRz] = 0.03 * tr
   O[headRz] = 0.04 * tr
+}
+
+/**
+ * Beaten (#321): down on the right knee, the left foot planted, the chest sunk, the face up to the hero, one fist on the ground and the other
+ * arm across the knee, breathing hard. From whatever stance he was in, by `k`; one without legs (the naga) sinks onto her coil.
+ */
+const KNEEL: ReadonlyArray<readonly [number, number]> = [
+  [lLx, -1.5], [lLz, 0.16], [kL, 1.42], [fL, 0.06], [lRx, 0.16], [lRz, 0.1], [kR, 1.5], [fR, 0.55],
+  [hipRx, 0.08], [hipRy, 0], [hipRz, 0], [torRx, 0.26], [torRy, 0], [torRz, 0.05], [headRx, -0.34], [headRy, 0], [headRz, -0.04],
+  [aLx, -0.8], [aLy, 0], [aLz, 0.22], [eL, 0.95], [aRx, -0.62], [aRy, 0], [aRz, 0.3], [eR, 0.12],
+  [hLx, 0], [hLy, 0], [hLz, 0], [hRx, 0], [hRy, 0], [hRz, 0], [rootY, 0], [rootZ, 0], [pitch, 0], [roll, 0], [spin, 0]
+]
+const kneelPose = (v: RigView, u: Unit, time: number, O: Pose): void => {
+  const k = inOut(clamp01(u.beaten!.k))
+  for (const [c, to] of KNEEL) O[c] = lerp(O[c]!, to, k)
+  const br = Math.sin(time * 3.4 + u.id)
+  O[torRx]! += 0.05 * br * k
+  O[headRx]! += 0.04 * Math.sin(time * 3.4 + u.id - 0.7) * k
+  O[aLx]! += 0.03 * br * k
+  O[brow] = lerp(O[brow]!, 0.85, k)
+  O[lid] = lerp(O[lid]!, 0.35, k)
+  O[mouth] = lerp(O[mouth]!, 0.22 + 0.08 * br, k)
+  if (v.family === 'naga') { O[hipRx] = lerp(O[hipRx]!, 0.3, k); O[hipY]! -= 0.1 * k; O[aLx] = lerp(O[aLx]!, -0.35, k) }
 }
 
 const woundedPose = (u: Unit, time: number, O: Pose): void => {

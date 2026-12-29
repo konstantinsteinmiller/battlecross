@@ -33,7 +33,7 @@ class Ref:
         self.bones = {b['name']: b for b in d['bones']}
         self.roles = list(d['roles'])
         self.role_rgb = d['roleRgb']
-        for r in ('wing', 'tailSkin'):                                        # (roles younger than most exports)
+        for r in ('wing', 'tailSkin', 'armor', 'shFace', 'shRim', 'shMark', 'shGem'):   # (roles younger than most exports, in the game's order)
             if r not in self.roles: self.roles.append(r)
             self.role_rgb.setdefault(r, [0.30, 0.035, 0.05])
         self.look = d['look'] or {}

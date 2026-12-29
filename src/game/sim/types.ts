@@ -272,6 +272,10 @@ export interface Unit {
    * his hand (-1: none), `talk` seconds into his last words (-1: none). Drawn only.
    */
   wounded?: { pose: 'prone' | 'sit' | 'back'; t: number; wave: number; talk: number; /** The guard with the sword in him: seconds since it began to tip over (-1: it stands). */ stir?: number }
+  /** A boss beaten and spared (`sim/spare.ts`, #321): how far it is down on its knee (0 … 1). Drawn only. */
+  beaten?: { k: number }
+  /** Someone who walks in for a boss's decision (`sim/spare.ts`): Dorn, the envoys. */
+  guest?: boolean
   /** Sitting on a bench (#261, the chase's trader on his wagon): the rig sits; a shout turns his chest toward `aim`. */
   seated?: boolean
 }
@@ -461,7 +465,8 @@ export type SimEvent =
   /** A boss attack's recorded sound (#249, `tools/boss-sfx-lab`), by attack id: wind-ups and blows that have no visual of their own. */
   | { t: 'bossSfx'; id: string; x: number; z: number }
   | { t: 'tele'; tele: Telegraph }
-  | { t: 'death'; unit: number; x: number; z: number; kind: string; rank: Rank; team: Team }
+  /** `spared`: the one who kneels in its place (`sim/spare.ts`): no body falls, the drawn figure is handed over. */
+  | { t: 'death'; unit: number; x: number; z: number; kind: string; rank: Rank; team: Team; spared?: number }
   | { t: 'spawn'; unit: number }
   | { t: 'wall'; cells: number[]; on: boolean; fx: string }
   /** `chest`: out of this chest (the picture pays a chest's finds out one after another: `zoneMode.ts` `payouts`); `slot`: the picture's own, which of the chest's finds this is (0, 1, …), set as it is paid out. */

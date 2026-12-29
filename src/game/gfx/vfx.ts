@@ -5,7 +5,7 @@ import {
 import type { DamageType, Projectile, SimEvent, Telegraph, Unit } from '../sim/types'
 import { sceneQuality } from '../engine/quality'
 import { fxLevel } from '../engine/effectsLadder'
-import { Particles, SHAPE, Sprites, type Shape } from './particles'
+import { fxLight, Particles, SHAPE, Sprites, type Shape } from './particles'
 import { MARK, Telegraphs } from './telegraphs'
 import { glowTexture, pillarTexture, softDisc } from './textures'
 import { Trails } from './trails'
@@ -46,6 +46,9 @@ export const TYPE_COLOR: Record<DamageType, string> = {
 /** How a physical blow lands: an edge, a weight or a point. */
 export type Blow = 'slash' | 'blunt' | 'pierce'
 
+/** A target wears one full burst in this time (ms). */
+const BURST_MS = 230
+
 export interface ImpactOpts {
   x: number
   y: number
@@ -62,6 +65,8 @@ export interface ImpactOpts {
   /** The target's radius, metres (a bigger body takes a bigger mark). */
   size: number
   toHero: boolean
+  /** The struck unit: one full burst on it at a time (none given: every blow is drawn whole). */
+  tgt?: number
   /** Draw it in this colour instead of the damage type's own. */
   color?: string
 }
@@ -180,6 +185,8 @@ export class Vfx {
   readonly heads: Sprites
   /** Full impacts still allowed this frame (the rest are a flash). */
   private impactsLeft = 0
+  /** When each unit last wore a full burst (ms). */
+  private burstAt = new Map<number, number>()
   private rings: Ring[] = []
   private arcs: Arc[] = []
   private discs: Disc[] = []
@@ -276,6 +283,8 @@ export class Vfx {
    * it is a decal, never a face of its own.
    */
   disc(x: number, z: number, r: number, color: string, dur: number, additive = true): void {
+    // (Light on snow is only white: there it is drawn as colour.)
+    if (fxLight.value < 1) additive = false
     let p = this.discs.find(q => !q.active && (q.mat.blending === AdditiveBlending) === additive)
     if (!p) {
       const mat = basic(additive, true)
@@ -552,6 +561,14 @@ export class Vfx {
     const col = o.color ?? (o.toHero && (o.type === 'physical' || o.type === 'pierce') ? '#ff6a6a' : o.type === 'physical' || o.type === 'true' ? '#ffe9a0' : TYPE_COLOR[o.type] ?? '#ffffff')
     if (o.dot) { this.tick(o, col); return }
     const k = 1.25 * (o.crit ? 1.5 : o.heavy ? 1.22 : 1) * Math.min(1.5, Math.max(0.85, 0.7 + o.size * 0.55))
+    // One burst per target at a time (#fix-3): a blow that lands while the last one still stands there, or one of a run of small
+    // quick ones, is a dim spark. A critical hit always bursts.
+    if (o.tgt) {
+      const now = performance.now(), last = this.burstAt.get(o.tgt) ?? -1e9
+      if (!o.crit && now - last < (o.heavy ? BURST_MS * 0.5 : BURST_MS)) { ps.flash(o.x, o.y, o.z, col, 0.5 * k, 0.07); return }
+      if (this.burstAt.size > 300) this.burstAt.clear()
+      this.burstAt.set(o.tgt, now)
+    }
     if (this.impactsLeft <= 0) { ps.flash(o.x, o.y, o.z, col, 1.1 * k, 0.1); return }
     this.impactsLeft--
     const { x, y, z, dx, dz } = o

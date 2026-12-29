@@ -122,11 +122,11 @@ export const teachersIn = (town: string): string[] => {
 }
 
 /** The next place to go: a town not yet walked into, else the first open
- *  zone not yet cleared, in the map's own order (the story's). */
-export const nextNode = (): NodeId | null => {
+ *  zone not yet cleared, in the map's own order (the story's). `storyOnly`: never a town. */
+export const nextNode = (storyOnly = false): NodeId | null => {
   const cleared = new Set(profile.world.cleared)
   const open = MAP.filter(n => n.kind !== 'arena' && !cleared.has(n.id) && isNodeOpen(n.id))
-  return (open.find(n => n.kind === 'town') ?? open[0])?.id ?? null
+  return ((storyOnly ? undefined : open.find(n => n.kind === 'town')) ?? open.find(n => !storyOnly || n.kind !== 'town'))?.id ?? null
 }
 
 /** The Goblin King is answered (the colosseum is open) and Elder Mara has not yet said where the road goes on (#201). */

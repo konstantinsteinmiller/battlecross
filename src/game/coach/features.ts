@@ -2,7 +2,7 @@ import { EQUIP_SLOTS, ITEM_BY_ID, type EquipSlot } from '../data/items'
 import { isUpgrade } from '../data/upgrade'
 import { SKILL_BY_ID, meetsSkill, skillsOf, type ClassId } from '../data/skills'
 import { MAP, NODE_BY_ID, TOWNS, type NodeId, type TownId } from '../data/zones'
-import { buyCost, canEquip, equippedIn, isNodeOpen, learnBlock, profile, totalAttrs } from '../state/profile'
+import { buyCost, canEquip, equippedIn, heroBuild, isNodeOpen, learnBlock, profile, totalAttrs } from '../state/profile'
 import { revealed, type RevealId } from './reveal'
 import type { FeatureId } from './state'
 
@@ -109,7 +109,7 @@ export const equipCandidate = (prefer: string | null = null): { id: string; slot
       slot = better(inv.equipped.trinket1!, inv.equipped.trinket2) ? 'trinket2' : 'trinket1'
     } else slot = it.slot as EquipSlot
     // The same "better" rule as the arrows on the toast, the bag and the sockets.
-    if (EQUIP_SLOTS.includes(slot) && isUpgrade(id, inv.equipped, totalAttrs(), inv.upgrades)) return { id, slot }
+    if (EQUIP_SLOTS.includes(slot) && isUpgrade(id, inv.equipped, profile.hero.attrs, inv.upgrades, heroBuild())) return { id, slot }
   }
   return null
 }

@@ -228,6 +228,8 @@ export interface RigWho { id: string; key: string; look: Look | null }
 /** What puts another body on the drawn rigs (the sculpted cast, `sculpt/live.ts`); null: the drawn cast as built. */
 export interface RigDresser {
   prewarm(template: Rig, who: RigWho): void
+  /** Is this one's body here already (the first level comes with its own figures only, #315)? Left out: yes. */
+  has?(who: RigWho): boolean
   /** Measure the body a cape lies on (after `prewarm`): the other costly half of the first figure of a look. */
   fit?(template: Rig, who: RigWho): void
   dress(clone: Rig, who: RigWho): void
@@ -591,30 +593,36 @@ const BOXERS: ReadonlySet<string> = new Set(['sbMasterIronmonk'])
 /** A boss beast seen as a scene piece (#210's chimera) is drawn a little under its fight size: a glimpse, not the stage. */
 const NPC_BEAST_SCALE = 0.8
 
+/** What a kind is built as, with whom it carries: a mount's rider, a centaur's man, and the chest's mimic (`mimic:gold`). */
+const specsOf = (kind: string): Array<[Spec, string]> => {
+  if (kind.startsWith('mimic:')) return [[specFor('mimic', kind.slice(6), true), 'mimic']]
+  const e = ENEMY_BY_ID[kind]
+  const m = MINIONS[kind]
+  const spec = e ? specFor(e.rig, e.look ?? e.id, true) : m ? specFor(m.rig, m.look, true) : LOOKS[kind] ? humanoid(LOOKS[kind]!, `look:${kind}`) : null
+  if (!spec) return []
+  if (!e?.rider || !LOOKS[e.rider]) return [[spec, kind]]
+  const id = `look:${e.rider}`
+  return [[spec, kind], [humanoid({ ...LOOKS[e.rider]!, fierce: true }, id), id]]
+}
+/** Who the figures of these kinds are, and the hero in `look`: what the dresser is asked for. */
+export const whosOf = (kinds: Iterable<string>, look?: Look): RigWho[] => [
+  ...[...kinds].flatMap(k => specsOf(k).map(([s, id]) => whoOf(s, id))),
+  ...(look ? [whoOf(humanoid(look, look.fem ? 'hero-f' : 'hero-m'), 'hero')] : [])
+]
+
 /** Build the templates a zone will need, one per call (the loader slices it). */
 export const prewarmKinds = (kinds: Iterable<string>): Array<() => void> => {
   const jobs: Array<() => void> = []
   const seen = new Set<string>()
   for (const kind of kinds) {
-    if (kind.startsWith('mimic:')) {
-      // The mimic a chest may turn out to be, by the chest's tier (`makeRigView`): ready before its lid lifts.
-      const spec = specFor('mimic', kind.slice(6), true)
+    // (The mimic a chest may turn out to be is among them, by the chest's tier: ready before its lid lifts.)
+    for (const [spec, id] of specsOf(kind)) {
+      if (seen.has(spec.key)) continue
+      seen.add(spec.key)
       jobs.push(() => { template(spec.key, spec.build) })
-      if (dresser) jobs.push(() => dresser?.prewarm(template(spec.key, spec.build), whoOf(spec, 'mimic')))
-      continue
-    }
-    const e = ENEMY_BY_ID[kind]
-    const m = MINIONS[kind]
-    const spec = e ? specFor(e.rig, e.look ?? e.id, true) : m ? specFor(m.rig, m.look, true) : LOOKS[kind] ? humanoid(LOOKS[kind]!, `look:${kind}`) : null
-    if (!spec || seen.has(spec.key)) continue
-    seen.add(spec.key)
-    jobs.push(() => { template(spec.key, spec.build) })
-    if (dresser) jobs.push(() => dresser?.prewarm(template(spec.key, spec.build), whoOf(spec, kind)), () => dresser?.fit?.(template(spec.key, spec.build), whoOf(spec, kind)))
-    if (e?.rider && LOOKS[e.rider]) {
-      // (A mount's rider, a centaur's man.)
-      const id = `look:${e.rider}`, r = humanoid({ ...LOOKS[e.rider]!, fierce: true }, id)
-      jobs.push(() => { template(r.key, r.build) })
-      if (dresser) jobs.push(() => dresser?.prewarm(template(r.key, r.build), whoOf(r, id)), () => dresser?.fit?.(template(r.key, r.build), whoOf(r, id)))
+      if (!dresser) continue
+      jobs.push(() => dresser?.prewarm(template(spec.key, spec.build), whoOf(spec, id)))
+      if (id !== 'mimic') jobs.push(() => dresser?.fit?.(template(spec.key, spec.build), whoOf(spec, id)))
     }
   }
   return jobs

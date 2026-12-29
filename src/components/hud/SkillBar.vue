@@ -837,8 +837,20 @@ onUnmounted(() => window.clearTimeout(shakeTimer))
   opacity: 0
   // (The gold hand at its front: a soft-edged wash alone did not say which way it runs, nor how fast.)
   --at: calc((1 - var(--cd, 0)) * 360deg)
-  background: conic-gradient(rgba(var(--bc-ink-rgb), 0) calc(var(--at) - 7deg), var(--bc-ink) 0 calc(var(--at) - 5deg), var(--bc-gold) 0 calc(var(--at) + 3deg), var(--bc-ink) 0 calc(var(--at) + 5deg), rgba(var(--bc-ink-rgb), 0.78) 0)
+  background: conic-gradient(rgba(var(--bc-ink-rgb), 0) var(--at), rgba(var(--bc-ink-rgb), 0.78) 0)
+  // The hand only on the rim: it ran up to the number's first digit and read as a minus ("-1.2").
+  &::after
+    content: ''
+    position: absolute
+    inset: 0
+    border-radius: inherit
+    background: conic-gradient(transparent calc(var(--at) - 7deg), var(--bc-ink) 0 calc(var(--at) - 5deg), var(--bc-gold) 0 calc(var(--at) + 3deg), var(--bc-ink) 0 calc(var(--at) + 5deg), transparent 0)
+    -webkit-mask: radial-gradient(circle closest-side, transparent 87%, black 89%)
+    mask: radial-gradient(circle closest-side, transparent 87%, black 89%)
   pointer-events: none
+.is-locked .slot__num
+  // (Under the padlock: two signs in one place, and neither could be read. The clock goes on round it.)
+  visibility: hidden
 .slot__num
   display: flex
   align-items: center

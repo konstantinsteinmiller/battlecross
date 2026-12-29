@@ -8,6 +8,8 @@ import { sculptLook } from '@/game/gfx/sculpt/reference'
 import { LOW_OVER_DRAWN, lookModel } from '@/game/gfx/sculpt/todo'
 import { checkSculpt } from '@/game/gfx/sculpt/verify'
 import { describe1, findFights, trisOf } from '../game/zfightTools'
+import { EQUIP_SLOTS, ITEM_BY_ID, type EquipSlot } from '@/game/data/items'
+import { heroLook } from '@/game/gfx/rigs/looks'
 import { KIT_CAST, dressed, readKitFile } from './sculptKitCast'
 import { inkOnHead, loose, topOf } from './sculptTools'
 
@@ -19,6 +21,8 @@ import { inkOnHead, loose, topOf } from './sculptTools'
 let kit: { high: KitParts; low: KitParts }
 beforeAll(async () => { kit = { high: await readKitFile('high'), low: await readKitFile('low') } }, 60_000)
 
+const none = Object.fromEntries(EQUIP_SLOTS.map(s => [s, null])) as Record<EquipSlot, string | null>
+
 describe('the kit dresses every humanoid', () => {
   it('has as many people as the game', () => expect(KIT_CAST.length).toBeGreaterThan(90))
 
@@ -27,6 +31,7 @@ describe('the kit dresses every humanoid', () => {
     const worn = new Set(labCharacters().flatMap((c) => { const l = sculptLook(c.id); return l ? recipeOf(c.kind === 'hero' ? c.id : lookModel(c), l).parts : [] }))
     // (And what only the hero carries, once he has found it.)
     for (const p of recipeOf('hero-m', { ...sculptLook('hero-m')!, held: 'cannon' }).parts) worn.add(p)
+    for (const i of Object.values(ITEM_BY_ID)) if (i.kind === 'shield') for (const p of recipeOf('hero-m', heroLook({ ...none, off: i.id })).parts) worn.add(p)
     expect([...kit.high.keys()].filter(p => !worn.has(p))).toEqual([])
     expect([...kit.low.keys()].sort()).toEqual([...kit.high.keys()].sort())
   })

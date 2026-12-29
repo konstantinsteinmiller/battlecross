@@ -55,6 +55,10 @@ const loadImage = (src: string): Promise<HTMLImageElement> => new Promise((resol
 /** Paintings that do not fit their slot yet: the drawing stays until they are repainted. None now. */
 const UNFIT: ReadonlySet<string> = new Set()
 
+/** A canvas kept in ordinary memory: each of these is read back at once, and out of a graphics card (a simulated one above all) that took
+ *  seconds of the start (#315). */
+const readable = (c: HTMLCanvasElement): CanvasRenderingContext2D | null => c.getContext('2d', { willReadFrequently: true })
+
 /**
  * The painting cut to its visible part. The files are squares with the painted
  * shape somewhere inside (a wing is a third of the height), and the mixins stretch
@@ -67,7 +71,7 @@ const trimmed = (img: HTMLImageElement): HTMLCanvasElement | null => {
   const probe = document.createElement('canvas')
   probe.width = w
   probe.height = h
-  const pg = probe.getContext('2d', { willReadFrequently: true })
+  const pg = readable(probe)
   if (!pg) return null
   pg.drawImage(img, 0, 0)
   const px = pg.getImageData(0, 0, w, h).data
@@ -86,19 +90,18 @@ const trimmed = (img: HTMLImageElement): HTMLCanvasElement | null => {
   const c = document.createElement('canvas')
   c.width = x1 - x0 + 1
   c.height = y1 - y0 + 1
-  c.getContext('2d')?.drawImage(img, x0, y0, c.width, c.height, 0, 0, c.width, c.height)
+  readable(c)?.drawImage(img, x0, y0, c.width, c.height, 0, 0, c.width, c.height)
   return c
 }
 
-/** A painted ornament, trimmed and mirrored on a canvas. Lossless, so a mirror is as sharp as the original. */
-const mirrored = (img: HTMLImageElement, flip?: Flip): string => {
-  const cut = trimmed(img)
+/** A painted ornament (`cut`: trimmed), mirrored on a canvas. Lossless, so a mirror is as sharp as the original. */
+const mirrored = (img: HTMLImageElement, cut: HTMLCanvasElement | null, flip?: Flip): string => {
   if (!cut) return `url("${img.src}")`
   if (!flip) return `url("${cut.toDataURL('image/png')}")`
   const c = document.createElement('canvas')
   c.width = cut.width
   c.height = cut.height
-  const g = c.getContext('2d')
+  const g = readable(c)
   if (!g) return `url("${img.src}")`
   const sx = flip === 'x' || flip === 'xy' ? -1 : 1
   const sy = flip === 'y' || flip === 'xy' ? -1 : 1
@@ -125,9 +128,9 @@ export const installOrnaments = (): void => {
     const file = UI_ART.get(o.id)
     if (!file || UNFIT.has(o.id)) continue
     void loadImage(file).then(img => {
-      const mirrors = MIRRORS[o.id]
-      if (mirrors) for (const [suffix, flip] of mirrors) vars.set(propName(o.id, suffix), mirrored(img, flip))
-      else vars.set(propName(o.id), mirrored(img))
+      const mirrors = MIRRORS[o.id], cut = trimmed(img)
+      if (mirrors) for (const [suffix, flip] of mirrors) vars.set(propName(o.id, suffix), mirrored(img, cut, flip))
+      else vars.set(propName(o.id), mirrored(img, cut))
       el.textContent = rule(vars)
     }).catch(() => { /* the drawing stays */ })
   }

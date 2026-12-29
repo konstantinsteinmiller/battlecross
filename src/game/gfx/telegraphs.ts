@@ -314,7 +314,8 @@ export class Telegraphs {
     })
     this.mesh = new Mesh(g, this.mat)
     this.mesh.frustumCulled = false
-    this.mesh.renderOrder = 3
+    // Above every burst and spark (8 and 9): the next blow's mark is read through the last one's light (#fix-3).
+    this.mesh.renderOrder = 10
     // Left visible (and empty) until the first update: the zone's warm-up
     // render then compiles its program, not the first telegraph of a fight.
     scene.add(this.mesh)

@@ -13,6 +13,7 @@ import { groundAt } from './ground'
 import type { Slice } from '../engine/slicer'
 import { sceneQuality } from '../engine/quality'
 import { dropBuried } from './buried'
+import { dropUnseen } from './unseen'
 import { as, type Sculptable } from './sculpt/partRef'
 import { EDGE_FOG_K, celVC, celVCInst, celVCMap, clearEdgeFog, edgeFog, glowVC, glowVCInst, outlineMat, setCelMood, setEdgeFog } from './cel'
 import { EDGE_FROM, EDGE_MAX, EDGE_STRENGTH, EDGE_TO, edgeColour, edgeField, edgeTexture } from './edgeFog'
@@ -361,7 +362,8 @@ export const THEMES: Readonly<Record<ThemeId, Theme>> = {
     decor: [{ kind: 'pebble', build: pebble('#b8c8b8'), w: 3, s: [0.8, 1.5] }, { kind: 'shroom', build: shroom('#5fffe0'), w: 3, s: [0.8, 1.3] }, { kind: 'tuft', build: tuft('#3fc7b0'), w: 2, s: [0.8, 1.3] }]
   },
   void: {
-    ground: ['#4a3a7a', '#3c2e68'], trail: '#7a6ab0', rim: '#180e30', sky: '#0e0820', ambient: '#e8dcff', shadow: '#b090ff', mote: '#d0a8ff',
+    // (A slate violet, lighter than the walls: floor, wall and shadow in one purple could not be told apart; owner's #fix-14.)
+    ground: ['#7a74a6', '#686296'], trail: '#a49cce', rim: '#180e30', sky: '#0e0820', ambient: '#e8dcff', shadow: '#b090ff', mote: '#d0a8ff',
     border: [{ kind: 'crystal', build: crystal('#2a1c50', '#b06aff'), w: 4, s: [1, 1.7] }, { kind: 'spire', build: spire('#2a1c50', '#3e2c70'), w: 4, s: [1, 1.6] }, { kind: 'brokenColumn', build: column('#4a3a7a', true), w: 1, s: [0.95, 1.2] }],
     decor: [{ kind: 'ember', build: ember('#d0a8ff'), w: 4, s: [0.8, 1.4] }, { kind: 'pebble', build: pebble('#3e2c70'), w: 3, s: [0.8, 1.5] }]
   },
@@ -664,10 +666,11 @@ const tread = (a: string, b: string) => as('tread', [a, b], () => ({
  * crumbling ruin. Each block fills its cell's width; on the near (camera's)
  * side of a room the wall is low, so nothing in the room hides behind it.
  */
-const builtWall = (a: string, b: string, tall: boolean) => as(tall ? 'wallTall' : 'wallLow', [a, b], () => ({
+// (`top`: what the wall's upper edge wears, where the place is dark: a cold light along it, so a low wall never reads as floor.)
+const builtWall = (a: string, b: string, tall: boolean, top = '') => as(tall ? 'wallTall' : 'wallLow', [a, top || b], () => ({
   lit: tall
-    ? [P(rbox(1.5, 2.3, 1.5, 0.25, 8, 8), a, [0, 1.15, 0]), P(rbox(1.56, 0.22, 1.56, 0.3, 8, 4), b, [0, 2.38, 0]), P(rbox(0.5, 0.42, 1.0, 0.3, 6, 4), a, [-0.36, 2.68, 0]), P(rbox(0.5, 0.42, 1.0, 0.3, 6, 4), a, [0.42, 2.68, 0])]
-    : [P(rbox(1.5, 0.8, 1.5, 0.25, 8, 6), a, [0, 0.4, 0]), P(rbox(1.56, 0.2, 1.56, 0.3, 8, 4), b, [0, 0.88, 0])]
+    ? [P(rbox(1.5, 2.3, 1.5, 0.25, 8, 8), a, [0, 1.15, 0]), P(rbox(1.56, 0.22, 1.56, 0.3, 8, 4), top || b, [0, 2.38, 0]), P(rbox(0.5, 0.42, 1.0, 0.3, 6, 4), top ? b : a, [-0.36, 2.68, 0]), P(rbox(0.5, 0.42, 1.0, 0.3, 6, 4), top ? b : a, [0.42, 2.68, 0])]
+    : [P(rbox(1.5, 0.8, 1.5, 0.25, 8, 6), a, [0, 0.4, 0]), P(rbox(1.56, 0.2, 1.56, 0.3, 8, 4), top || b, [0, 0.88, 0])]
 }))
 const ruinWall = (a: string, b: string, hgt: number) => as(hgt > 2 ? 'ruinTall' : hgt > 1 ? 'ruinHalf' : 'ruinLow', [a, b], () => ({
   lit: [
@@ -829,7 +832,7 @@ const unburied = (shape: PropShape): ReturnType<PropShape['build']> => {
   return { ...b, lit: dropBuried(b.lit) }
 }
 
-const instanced = (shape: PropShape, places: Place[], outline: boolean, root: Group, owned: BufferGeometry[], dress: SceneryDress | null): void => {
+const instanced = (shape: PropShape, places: Place[], outline: boolean, root: Group, owned: BufferGeometry[], dress: SceneryDress | null, whole = false): void => {
   if (!places.length) return
   const tiles = new Map<number, Place[]>()
   for (const p of places) {
@@ -843,11 +846,14 @@ const instanced = (shape: PropShape, places: Place[], outline: boolean, root: Gr
   const add = (geos: BufferGeometry[], lit: boolean): void => {
     if (!geos.length) return
     const geo = merge(geos)
-    owned.push(geo)
+    // Without the faces the tilted camera can't see whichever way the shape stands (`unseen.ts`); the merge drops the rest later.
+    const seen = whole ? geo : dropUnseen(geo, false, true)
+    const hull = !lit || !outline ? null : whole ? built.ink ?? geo : dropUnseen(built.ink ?? geo, true, true)
+    owned.push(...new Set(hull ? [geo, seen, hull] : [geo, seen]))
     for (const list of tiles.values()) {
-      const mesh = markStill(new InstancedMesh(geo, lit ? celVCInst() : glowVCInst(), list.length))
+      const mesh = markStill(new InstancedMesh(seen, lit ? celVCInst() : glowVCInst(), list.length))
       mesh.name = shape.kind
-      const line = lit && outline ? markStill(new InstancedMesh(built.ink ?? geo, outlineMat(undefined, undefined, true), list.length)) : null
+      const line = hull ? markStill(new InstancedMesh(hull, outlineMat(undefined, undefined, true), list.length)) : null
       for (let i = 0; i < list.length; i++) {
         const [x, z, rot, sc, y] = list[i]!
         _q.setFromAxisAngle(_up, rot)
@@ -1016,10 +1022,10 @@ const caveShapesOf = memo((themeId: ThemeId): PropShape[] => [
   { kind: 'caveGlow', build: caveGlow('#3c3848', THEMES[themeId].mote), w: 1, s: [0.8, 1.2] }
 ])
 const wallShapesOf = memo((themeId: ThemeId): PropShape[] => {
-  const stone = CLIFF[themeId]
+  const stone = CLIFF[themeId], top = themeId === 'void' ? '#7488bd' : ''
   return [
-    { kind: 'builtWall', build: builtWall(stone.a, stone.b, true), w: 1, s: [1, 1] },
-    { kind: 'lowWall', build: builtWall(stone.a, stone.b, false), w: 1, s: [1, 1] },
+    { kind: 'builtWall', build: builtWall(stone.a, stone.b, true, top), w: 1, s: [1, 1] },
+    { kind: 'lowWall', build: builtWall(stone.a, stone.b, false, top), w: 1, s: [1, 1] },
     { kind: 'ruinWall', build: ruinWall(stone.a, stone.b, 2.2), w: 1, s: [1, 1] },
     { kind: 'ruinWall', build: ruinWall(stone.a, stone.b, 1.4), w: 1, s: [1, 1] },
     { kind: 'ruinWall', build: ruinWall(stone.a, stone.b, 0.6), w: 1, s: [1, 1] }
@@ -1444,7 +1450,7 @@ export const layTerrainProps = (plan: ZonePlan, themeId: ThemeId, low = false): 
 }
 
 /** `dressed`: asked for when the scenery is about to be planted. */
-export const buildTerrain = async (plan: ZonePlan, themeId: ThemeId, scene: Scene, slice: Slice, dressed?: () => Promise<SceneryDress | null>): Promise<Terrain> => {
+export const buildTerrain = async (plan: ZonePlan, themeId: ThemeId, scene: Scene, slice: Slice, dressed?: () => Promise<SceneryDress | null>, whole = false): Promise<Terrain> => {
   const theme = THEMES[themeId]
   const root = new Group()
   const owned: BufferGeometry[] = []
@@ -1848,10 +1854,10 @@ export const buildTerrain = async (plan: ZonePlan, themeId: ThemeId, scene: Scen
   const dress = await dressed?.() ?? null
   separateFlats(scenery.map((g): [PropShape, Place[]] => [g.shape, g.places]))
   for (const g of scenery) {
-    instanced(g.shape, g.places, g.outline, root, owned, dress)
+    instanced(g.shape, g.places, g.outline, root, owned, dress, whole)
     if (g.slice) await slice()
   }
-  for (const g of layGround(plan, themeId, rng, low)) instanced(g.shape, g.places, g.outline, root, owned, dress)
+  for (const g of layGround(plan, themeId, rng, low)) instanced(g.shape, g.places, g.outline, root, owned, dress, whole)
   await slice()
 
   // A town's houses, props and people are `gfx/townView.ts`.

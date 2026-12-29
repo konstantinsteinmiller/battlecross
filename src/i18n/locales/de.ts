@@ -4974,7 +4974,7 @@ export default {
       needs: {
         attr: 'Braucht {n} {attr}',
         level: 'Braucht Level {n}',
-        rep: 'Braucht {faction}-Ansehen {n}',
+        rep: 'Braucht Ansehen {n}: {faction}',
         gold: 'Braucht {n} Gold',
         full: 'Du trägst schon alles, was geht',
         other: 'Noch nicht'

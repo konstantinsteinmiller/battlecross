@@ -1140,3 +1140,52 @@ Over a 15 Mbit/s line it starts 0.5 s after the page is asked for. The start scr
 11.5 to 17.4 s without (4 runs). The runs differ by more than the mini-game could cost: no slowdown to be seen, none ruled out below a second or two.
 Page: 41.8 KB gzip. Weak devices and those without a graphics chip get no canvas at all; a device whose pictures cost over 7 ms gets half as many, then none.
 Not measured: a real phone.
+
+## 2026-12-28: is the sculpted scenery too heavy? (#315)
+
+`18616d2b` (before the sculpts and Guild Enamel) against the working tree, first level, both servers warm, one page drawing at a time, paired rounds in turn, own
+processor cores a page. Full tables: `reports/perf-315/index.html`.
+
+| Playing | Triangles | Time a picture (median of six pairs) |
+|---|---|---|
+| Intel UHD | 126,000 to 222,000, now 61,000 to 116,000 | -17 to +6 % |
+| 4x slowed CPU | same | -28 to -19 % |
+| Phone 844x390 at 3x, 4x slowed | 131,000 to 233,000, now 65,000 to 132,000 | -27 to +2 % |
+| No graphics chip, 1366x768 with the interface | 82,000 to 139,000, now 38,000 to 94,000 | 196 to 219 ms, now 109 to 174 ms |
+
+| Start (production build, to "Click to start") | Before | As found | Before, second run | After the fixes |
+|---|---|---|---|---|
+| No graphics chip | 16.7 s | 34.5 s | 18.6 s | 25.8 s |
+| 4x slowed CPU | 7.1 s | 8.8 s | 9.9 s | 10.7 s |
+
+What stayed in:
+- Faces the tilted camera can never see are dropped (`gfx/unseen.ts`): about 150,000 triangles over the whole first level. Instanced plants lose only the faces
+  hidden at every turn, about a tenth of a round crown.
+- Merging the scenery behind the game takes a share of each frame (15 %, at most 40 ms) instead of a fixed few ms: done after 12.5 s at 4x, before not after 76 s.
+- An endless animation of nothing but opacity inside an SVG gets a layer of its own each picture: the mouse hint cost 130 ms without a chip (443, now 312 ms). A
+  second property that changes nothing (`stroke-miterlimit`) keeps it in one layer.
+- The loading screen stands still until a graphics chip has answered (`lively` on `<html>`), the old look's frames are trimmed once a picture on readable
+  canvases, see-through programs come after the start on weak devices. Together 34.5 to about 25.8 s.
+- Figures bring their bounding sphere: three.js otherwise bends every vertex by its bones at the first picture, for the drawing order alone (about 0.3 s at 4x).
+  Not timed on its own.
+
+Wrong on the way: a comparison with both windows on the same cores said "17 to 37 % slower", another at half size "50 to 170 %". Give each page its own cores.
+Still open: 11.6 MB before the first level against 7.3 (`cast.bin` 2.4 MB, painted pictures 0.9 MB). Not measured: a real phone.
+
+### 2026-12-29: #315-1 to #315-5, what waits and what moves
+
+Downloaded on a first visit up to "Click to start" (dev server, pictures, sounds and models): from about 5.6 MB to 2.3 MB.
+
+- `cast.bin` in two files: `first.bin` (0.8 MB) holds the film's and the first level's figures, the other 1.6 MB come 4 s into play (`afterStart.ts`).
+- The boss song (0.9 MB) and 85 of the 103 boss sounds (0.9 MB) wait for the same moment; the film's drake keeps his.
+- The painted screen edges at quality 60: danger 174 to 55 KB, the other three likewise.
+
+Endless animations without a graphics chip (SwiftShader, 1366x768, median time a picture, one animation running alone):
+
+| Where | All running | All still | What costs it |
+|---|---|---|---|
+| World map | 184 ms | 26 ms | clouds 189, birds 168, wing beats 166, badge 191, seek arrow 197; marks inside landmarks 17 to 71 each |
+| In a level, the 3D scene held | 191 ms | 27 ms | only the breathing danger frame (191); skill glow, Leave button, health bar 17 each |
+
+One moving layer over a large painted sheet has all of it put together anew, whatever its own size. So with `html.no-chip` the map's life and the danger
+frame stand still; the small glows stay.

@@ -52,6 +52,9 @@ const sharedRefDepth: IUniform<number> = { value: 18 }
  *  view depth, on; and its radius (NDC y), the screen's aspect, the knee height. */
 const sharedSee: IUniform<Vector4> = { value: new Vector4(0, 0, 0, 0) }
 const sharedSeeR: IUniform<Vector3> = { value: new Vector3(0.4, 1, 0) }
+/** The second hole, over the enemies he is fighting: its middle (NDC), their view depth, how open it is (0..1); and its radius (NDC y). */
+export const sharedSeeFoe: IUniform<Vector4> = { value: new Vector4(0, 0, 0, 0) }
+const sharedSeeFoeR: IUniform<number> = { value: 0.3 }
 
 /**
  * The haze at the edge of the walkable world (roadmap #83). One soft field of
@@ -135,6 +138,30 @@ export const updateSeeThrough = (camera: Camera, x: number, y: number, z: number
   s.y = _see.y
   sharedSeeR.value.y = aspect
   sharedSeeR.value.z = y + 0.35
+}
+
+/**
+ * Per frame, after `updateSeeThrough`: the awake enemies near him, for scenery in front of THEM to open as well. One hole over the
+ * whole group (it glides and fades, `dt`), so every fragment pays one more test and nothing when nobody is awake.
+ */
+export const updateSeeFoes = (camera: Camera, foes: ReadonlyArray<{ x: number; y: number; z: number }>, dt: number): void => {
+  const s = sharedSeeFoe.value
+  if (!foes.length) { s.w = Math.max(0, s.w - dt * 3); return }
+  let x0 = 9, x1 = -9, y0 = 9, y1 = -9, depth = 0
+  for (const f of foes) {
+    _see.set(f.x, f.y + 0.9, f.z).applyMatrix4(camera.matrixWorldInverse)
+    depth += -_see.z / foes.length
+    _see.set(f.x, f.y + 0.9, f.z).project(camera)
+    x0 = Math.min(x0, _see.x); x1 = Math.max(x1, _see.x); y0 = Math.min(y0, _see.y); y1 = Math.max(y1, _see.y)
+  }
+  const r = Math.min(0.5, 0.24 + 0.5 * Math.hypot((x1 - x0) * sharedSeeR.value.y, y1 - y0))
+  // From nothing it opens where they are; after that it glides.
+  const k = s.w < 0.02 ? 1 : 1 - Math.exp(-dt * 6)
+  s.x += ((x0 + x1) / 2 - s.x) * k
+  s.y += ((y0 + y1) / 2 - s.y) * k
+  s.z += (depth - s.z) * k
+  sharedSeeFoeR.value += (r - sharedSeeFoeR.value) * k
+  s.w = Math.min(1, s.w + dt * 3)
 }
 
 /** A zone's light: where it comes from and how it colours the world. */
@@ -254,6 +281,8 @@ varying vec3 vViewNormal;
 #ifdef SEE_THROUGH
 uniform vec4 uSee;
 uniform vec3 uSeeR;
+uniform vec4 uSeeFoe;
+uniform float uSeeFoeR;
 varying vec4 vSeeClip;
 varying float vSeeDepth;
 varying float vSeeY;
@@ -275,6 +304,12 @@ void main() {
     vec2 seeD = (vSeeClip.xy / vSeeClip.w - uSee.xy) * vec2(uSeeR.y, 1.0);
     float seeK = 1.0 - smoothstep(uSeeR.x * 0.5, uSeeR.x, length(seeD));
     if (seeK * 0.8 > seeBayer4(gl_FragCoord.xy)) discard;
+  }
+  // The fight behind it (updateSeeFoes): a gate tower or a wall in front of the enemies he is fighting opens over them too (#fix-2).
+  if (STILL_SEE && uSeeFoe.w > 0.01 && vSeeDepth < uSeeFoe.z - 0.8 && vSeeY > uSeeR.z) {
+    vec2 foeD = (vSeeClip.xy / vSeeClip.w - uSeeFoe.xy) * vec2(uSeeR.y, 1.0);
+    float foeK = (1.0 - smoothstep(uSeeFoeR * 0.72, uSeeFoeR, length(foeD))) * uSeeFoe.w;
+    if (foeK * 0.8 > seeBayer4(gl_FragCoord.xy)) discard;
   }
   #endif
   vec3 base = uTint;
@@ -301,7 +336,8 @@ void main() {
   float rim = 1.0 - max(0.0, normalize(vViewNormal).z);
   col += uRim * uRimK * smoothstep(0.58, 0.62, rim);
   col = mix(col, base, uUnlit);
-  col = mix(col, uFlash, uFlashK);
+  // (The flash keeps the figure's light and dark, so its pose still reads through it.)
+  col = mix(col, uFlash * mix(0.7, 1.0, lit), uFlashK);
   #ifdef CEL_INK
   // Ink where the surface changes direction between neighbouring pixels (#239): the creases and overlaps the outline hull cannot
   // reach (one lobe of a crown over the next, an arm over a torso, a post against its beam, a facet edge), and the silhouette
@@ -405,6 +441,8 @@ const seeThrough = <T extends ShaderMaterial>(m: T): T => {
   m.defines.SEE_THROUGH = ''
   m.uniforms.uSee = sharedSee
   m.uniforms.uSeeR = sharedSeeR
+  m.uniforms.uSeeFoe = sharedSeeFoe
+  m.uniforms.uSeeFoeR = sharedSeeFoeR
   return m
 }
 
@@ -603,6 +641,8 @@ varying vec2 vEdgeUv;
 #ifdef SEE_THROUGH
 uniform vec4 uSee;
 uniform vec3 uSeeR;
+uniform vec4 uSeeFoe;
+uniform float uSeeFoeR;
 varying vec4 vSeeClip;
 varying float vSeeDepth;
 varying float vSeeY;
@@ -618,6 +658,12 @@ void main() {
     vec2 seeD = (vSeeClip.xy / vSeeClip.w - uSee.xy) * vec2(uSeeR.y, 1.0);
     float seeK = 1.0 - smoothstep(uSeeR.x * 0.55, uSeeR.x, length(seeD));
     if (seeK * 0.85 > seeBayer4(gl_FragCoord.xy)) discard;
+  }
+  // The fight behind it (updateSeeFoes): a gate tower or a wall in front of the enemies he is fighting opens over them too (#fix-2).
+  if (STILL_SEE && uSeeFoe.w > 0.01 && vSeeDepth < uSeeFoe.z - 0.8 && vSeeY > uSeeR.z) {
+    vec2 foeD = (vSeeClip.xy / vSeeClip.w - uSeeFoe.xy) * vec2(uSeeR.y, 1.0);
+    float foeK = (1.0 - smoothstep(uSeeFoeR * 0.72, uSeeFoeR, length(foeD))) * uSeeFoe.w;
+    if (foeK * 0.85 > seeBayer4(gl_FragCoord.xy)) discard;
   }
   #endif
   vec3 ink = uColor;

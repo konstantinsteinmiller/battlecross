@@ -16,8 +16,9 @@
   //- ── Mouse: the button to press lit and pushed in — a click, or a hold ──
   svg.glyph(v-else-if="kind === 'mouse'" viewBox="0 0 140 112" aria-hidden="true" :class="`m-${mouseMode}`" :data-lit="lit ?? 'none'")
     g(v-if="drag || move")
-      path.chev(d="M6 56 L18 44 M6 56 L18 68" class="arrow l")
-      path.chev(d="M134 56 L122 44 M134 56 L122 68" class="arrow r")
+      g.arrow(v-for="a in ARROWS" :key="a.side" :class="a.side")
+        path.under(:d="a.d")
+        path(:d="a.d")
     //- hold: a glow and a timer ring round the mouse, filling from twelve
     //- toward the lit side while the button stays down
     g(v-if="mouseMode === 'hold' && lit")
@@ -43,7 +44,9 @@
       //- the press: a ripple from the lit button's own centre
       circle.m-ripple(v-if="lit && (mouseMode === 'click' || mouseMode === 'hold' || (paint && mouseMode === 'lit'))" :cx="MOUSE_BUTTONS[lit].cx" :cy="MOUSE_BUTTONS[lit].cy" r="12")
     //- a click: marks thrown off the lit button's outer corner
-    path.m-marks(v-if="lit && (mouseMode === 'click' || (paint && mouseMode === 'lit'))" :d="MOUSE_BUTTONS[lit].marks")
+    g.m-marks(v-if="lit && (mouseMode === 'click' || (paint && mouseMode === 'lit'))")
+      path.under(:d="MOUSE_BUTTONS[lit].marks")
+      path(:d="MOUSE_BUTTONS[lit].marks")
 
   //- ── Ghost joystick with a circling thumb ──
   svg.glyph(v-else-if="kind === 'joystick'" viewBox="0 0 120 120" aria-hidden="true")
@@ -190,6 +193,7 @@ const MOUSE_PAINT = { x: 70 - PAINT_W / 2, y: 4, width: PAINT_W, height: PAINT_H
 const glowId = `mglow-${useId()}`
 /** The ∞ finger, in motion and at rest. */
 const POSES = ['live', 'rest'] as const
+const ARROWS = [{ side: 'l', d: 'M6 56 L18 44 M6 56 L18 68' }, { side: 'r', d: 'M134 56 L122 44 M134 56 L122 68' }] as const
 </script>
 
 <style scoped lang="sass">
@@ -248,8 +252,11 @@ const POSES = ['live', 'rest'] as const
   stroke: #ffffff
   stroke-width: 5
   stroke-linecap: round
-  filter: drop-shadow(0 2px 0 #141a33)
   opacity: 0
+// The navy edge under a line that moves: a second line, not a CSS filter, which would be drawn anew for every picture.
+.under
+  stroke: #141a33
+  transform: translateY(2px)
 // A hold's fill (navy edge, cyan) and the glow behind the mouse.
 .m-fill-edge, .m-fill
   fill: none
@@ -320,7 +327,6 @@ const POSES = ['live', 'rest'] as const
   stroke-width: 6
   stroke-linecap: round
   stroke-linejoin: round
-  filter: drop-shadow(0 2px 0 #141a33)
   animation: arrow-nudge 1.2s ease-in-out infinite
   &.r
     animation-delay: 0.6s
@@ -445,13 +451,19 @@ const POSES = ['live', 'rest'] as const
   72%, 100%
     transform: scale(1.1)
     opacity: 0
+// A loop of opacity ALONE inside an svg is taken off the page's own picture: it and all that lies over it get layers of their own. Without
+// a graphics chip that was 130 ms of every picture for these three marks (#315). A second property, even one nobody sees
+// (`stroke-miterlimit`: every join here is round), keeps it in.
 @keyframes m-marks-click
   0%, 26%
     opacity: 0
+    stroke-miterlimit: 4
   30%, 52%
     opacity: 1
+    stroke-miterlimit: 5
   66%, 100%
     opacity: 0
+    stroke-miterlimit: 4
 @keyframes m-hold
   0%, 6%, 90%, 100%
     transform: translateY(0)
@@ -485,17 +497,21 @@ const POSES = ['live', 'rest'] as const
 @keyframes m-glow
   0%, 12%
     opacity: 0
+    stroke-miterlimit: 4
   76%
     opacity: 0.55
   80%
     opacity: 0.95
+    stroke-miterlimit: 5
   84%
     opacity: 0.8
   90%, 100%
     opacity: 0
+    stroke-miterlimit: 4
 @keyframes arrow-nudge
   50%
     opacity: 0.35
+    stroke-miterlimit: 5
 @keyframes knob-circle
   0%
     transform: translate(16px, 0)

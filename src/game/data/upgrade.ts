@@ -1,6 +1,7 @@
 import { ATTRS, type Attr, type AttrBlock } from './attributes'
 import { EQUIP_SLOTS, ITEM_BY_ID, slotOf, type EquipSlot, type ItemDef } from './items'
 import { forgedArmor, forgedMods } from './forge'
+import { heroStats, type HeroBuild } from '../sim/stats'
 
 /**
  * ─── Is it better? (roadmap #5) ──────────────────────────────────────────────
@@ -18,6 +19,10 @@ import { forgedArmor, forgedMods } from './forge'
  *   - everything else an item does (a passive, a percentage) is worth 3 per
  *     tier: a higher tier's effects are stronger, and the tables do not give
  *     two effects a common unit.
+ *
+ * A WEAPON is not scored: the better one is the one this hero does more damage a second with, everything he wears and has spent
+ * counted in (`blowWith`, the number on the weapon's own card). An epic strength weapon may well beat a common dagger in a dexterity
+ * hero's hand, and then the arrow says so (owner, 2026-12-29; a fixed "only his own attribute" rule was wrong about those).
  *
  * An empty slot is always beaten. Equal scores fall to tier, then level. A
  * trinket is measured against the weaker of the two worn. Pure: no profile,
@@ -56,6 +61,19 @@ export const itemScore = (it: ItemDef, w: Readonly<Record<Attr, number>>, level 
   return s + it.tier * 3
 }
 
+/** Damage a second of the basic attack with `id` in the main hand of this hero, not rounded (the weapon card's number). */
+export const blowWith = (build: HeroBuild, id: string): number => {
+  const s = heroStats({ ...build, equipped: { ...build.equipped, main: id } })
+  return (s.baseDmg * s.damageMul * s.attackSpeed) / Math.max(0.1, s.atkInterval)
+}
+const plainBuild = (equipped: Equipped, attrs: Readonly<AttrBlock> | undefined, ups: Ups): HeroBuild =>
+  ({ level: 1, attrs: attrs ?? { str: 5, dex: 5, int: 5, end: 5, skl: 5, cha: 5 }, equipped, passives: [], upgrades: ups } as HeroBuild)
+/** Is `a` the better weapon, `b` the better one, or are they even (0)? */
+const byBlow = (a: string, b: string, build: HeroBuild): number => {
+  const d = blowWith(build, a) - blowWith(build, b)
+  return Math.abs(d) < 1e-6 ? 0 : d
+}
+
 /** The worn piece `it` would be measured against: '' when a slot it fits is
  *  empty, null when it is already worn. */
 const rival = (it: ItemDef, equipped: Equipped, w: Readonly<Record<Attr, number>>, ups: Ups): string | null => {
@@ -74,9 +92,10 @@ const rival = (it: ItemDef, equipped: Equipped, w: Readonly<Record<Attr, number>
 
 /**
  * Would wearing `itemId` beat what is worn? `attrs`: the build's attribute
- * block (spent points with the base); without it every attribute weighs 1.
+ * block (spent points with the base); without it every attribute weighs 1. `build`: the whole hero, where the caller has him (his
+ * passives and level count in a weapon's damage then, as on its card).
  */
-export const isUpgrade = (itemId: string, equipped: Equipped, attrs?: Readonly<AttrBlock>, ups?: Ups): boolean => {
+export const isUpgrade = (itemId: string, equipped: Equipped, attrs?: Readonly<AttrBlock>, ups?: Ups, build: HeroBuild = plainBuild(equipped, attrs, ups)): boolean => {
   const it = ITEM_BY_ID[itemId]
   if (!it) return false
   const w = attrWeights(attrs)
@@ -84,6 +103,8 @@ export const isUpgrade = (itemId: string, equipped: Equipped, attrs?: Readonly<A
   if (r === null) return false
   if (r === '') return true
   const other = ITEM_BY_ID[r]!
+  const blow = it.weapon && other.weapon ? byBlow(it.id, r, build) : 0
+  if (blow) return blow > 0
   const a = itemScore(it, w, lvlOf(ups, it.id))
   const b = itemScore(other, w, lvlOf(ups, r))
   if (Math.abs(a - b) > 1e-6) return a > b
@@ -95,7 +116,7 @@ export const isUpgrade = (itemId: string, equipped: Equipped, attrs?: Readonly<A
  * arrow. Any piece the hero owns can be worn (#98).
  */
 export const slotHasUpgrade = (
-  slot: EquipSlot, equipped: Equipped, bag: readonly string[], attrs?: Readonly<AttrBlock>, ups?: Ups
+  slot: EquipSlot, equipped: Equipped, bag: readonly string[], attrs?: Readonly<AttrBlock>, ups?: Ups, build: HeroBuild = plainBuild(equipped, attrs, ups)
 ): boolean => {
   const want = slotOf(slot)
   const w = attrWeights(attrs)
@@ -105,6 +126,8 @@ export const slotHasUpgrade = (
     const it = ITEM_BY_ID[id]
     if (!it || it.slot !== want) continue
     if (EQUIP_SLOTS.some(s => equipped[s] === id)) continue
+    const blow = cur && it.weapon && ITEM_BY_ID[cur]?.weapon ? byBlow(id, cur, build) : 0
+    if (blow) { if (blow > 0) return true; continue }
     if (itemScore(it, w, lvlOf(ups, id)) > curScore) return true
   }
   return false

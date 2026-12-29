@@ -1,3 +1,4 @@
+import { stalled } from '@/utils/stalled'
 import type { Material, Mesh, Object3D } from 'three'
 import { getRenderer } from './engine/renderer'
 import { afterPaint, createSlicer, yieldToBrowser } from './engine/slicer'
@@ -112,8 +113,12 @@ setPrecompile(precompile)
 let prepared: GameMode | null = null
 let primed: Promise<void> | null = null
 
-export const primeGame = (onProgress: (p01: number) => void): Promise<void> => {
+/** When the preparing last got a step further. */
+let primeStep = 0
+
+export const primeGame = (report: (p01: number) => void): Promise<void> => {
   if (primed) return primed
+  const onProgress = (p01: number): void => { primeStep = performance.now(); report(p01) }
   primed = (async () => {
     // The loader is on screen before any of the work below starts.
     await afterPaint()
@@ -165,20 +170,21 @@ export const takePreparedMode = (): GameMode | null => {
   return m
 }
 
-/** Longest the scene waits on priming before building its own scene. */
-const ADOPT_CAP_MS = 20000
+/** The scene builds its own copy once the preparing has not got a step further for this long. */
+const ADOPT_STALL_MS = 20000
 
 /**
  * The first scene for `GameScene`: the loader's prepared mode, once priming
- * has finished (starting it if nothing has). Capped, so a prime that hangs
- * ends in a direct build rather than a black screen forever.
+ * has finished (starting it if nothing has). A prime that hangs ends in a direct
+ * build rather than a black screen forever; one that is only slow is waited for
+ * (a computer without a graphics chip took 27 s: the old cap of 20 s in all had
+ * it build the whole level a second time on top).
  */
 export const adoptBootMode = async (): Promise<GameMode> => {
   const p = primed ?? primeGame(() => {})
-  await Promise.race([
-    p.catch((e) => console.error('[boot] priming failed', e)),
-    new Promise((resolve) => setTimeout(resolve, ADOPT_CAP_MS))
-  ])
+  const hang = stalled(() => primeStep, ADOPT_STALL_MS)
+  await Promise.race([p.catch((e) => console.error('[boot] priming failed', e)), hang.done])
+  hang.stop()
   const m = takePreparedMode()
   performance.mark(m ? 'boot:adopted' : 'boot:fallback-build')
   try {

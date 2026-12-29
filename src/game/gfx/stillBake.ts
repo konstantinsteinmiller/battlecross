@@ -5,7 +5,7 @@ import {
 import { stillTarget } from './cel'
 import { knowBox, markStill } from './cull'
 import type { Slice } from '../engine/slicer'
-import { CAM_PITCH } from '../engine/camera'
+import { hidden, UNSEEN, UNSEEN_HULL } from './unseen'
 
 /**
  * ─── One draw per kind of surface per stretch of the world (roadmap #151) ────
@@ -111,29 +111,6 @@ const floats = (a: Attr, known: Map<Attr, ArrayLike<number>>): ArrayLike<number>
 /** Visible as far as its parents go? */
 const shown = (o: Object3D): boolean => {
   for (let q: Object3D | null = o; q; q = q.parent) if (!q.visible) return false
-  return true
-}
-
-/**
- * The corners of every view the game's camera can have, as directions from the eye: `CAM_PITCH` down, its half height a little over
- * `CAM_FOV`'s, its half width that of a 32:9 screen. What none of the four sees, no pixel's ray sees (each is a mix of the four).
- */
-const VIEW_V = 0.3
-const VIEW_H = 0.97
-export const VIEW_RAYS: ReadonlyArray<readonly [number, number, number]> = ([[-1, -1], [1, -1], [-1, 1], [1, 1]] as const).map(([a, b]) => {
-  const s = Math.sin(CAM_PITCH), c = Math.cos(CAM_PITCH)
-  // Forward (0, -s, -c), up (0, c, -s), right (1, 0, 0).
-  const x = a * VIEW_H, y = -s + b * VIEW_V * c, z = -c - b * VIEW_V * s
-  const l = Math.hypot(x, y, z)
-  return [x / l, y / l, z / l] as const
-})
-/** How far past edge-on a face must lie to be left out (sine): the hulls' push and the float32 maths never bring it back. */
-const UNSEEN = 0.02
-const UNSEEN_HULL = 0.12
-
-/** Does a face with this normal (its length times the sine in `need`) point away from every view? */
-const hidden = (nx: number, ny: number, nz: number, need: number): boolean => {
-  for (const r of VIEW_RAYS) if (nx * r[0] + ny * r[1] + nz * r[2] <= need) return false
   return true
 }
 

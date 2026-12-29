@@ -1,6 +1,6 @@
 import {
   BufferAttribute, CircleGeometry, Color, DoubleSide, DynamicDrawUsage, Group, InstancedBufferAttribute,
-  InstancedBufferGeometry, Mesh, MeshBasicMaterial, PlaneGeometry, ShaderMaterial, Vector2, Vector3, type Scene
+  InstancedBufferGeometry, Mesh, MeshBasicMaterial, PlaneGeometry, ShaderMaterial, Vector2, Vector3, Vector4, type Scene
 } from 'three'
 import { barGlyphs, softDisc } from './textures'
 import { LEVEL_TIERS, LEVEL_TIER_COLORS, type LevelTier } from '../data/zones'
@@ -8,6 +8,7 @@ import { GROUND_GLSL, groundAt, groundSlopeAt, withGround } from './ground'
 import { PEN_GLSL, TELL_FOE, calmMarks } from './tellPen'
 import { WayMarks } from './wayMarks'
 import { GUILD_UI } from '@/use/guildUi'
+import { topBand } from '../state/topBand'
 
 /**
  * ─── World-space UI ──────────────────────────────────────────────────────────
@@ -415,6 +416,7 @@ attribute vec4 aLook;     // r, g, b; a = width in metres
 attribute vec4 aState;    // shield (share of max health), ghost 0..1, rank, badge (tier × 100 + level; 0 none)
 uniform float uViewH;
 uniform float uMinPx;
+uniform vec4 uBand;       // the plates at the top of the screen (NDC): left, right, their lower edge; on
 varying vec2 vP;
 varying float vHw;
 varying float vS;
@@ -438,6 +440,12 @@ void main() {
   vS = s;
   mv.xy += vP;
   gl_Position = projectionMatrix * mv;
+  // Under a plate at the top it steps down below it, the whole bar at once (#fix-4).
+  vec4 at = projectionMatrix * modelViewMatrix * vec4(aBar.xyz, 1.0);
+  vec2 ndc = at.xy / at.w;
+  float wide = projectionMatrix[0][0] * half_.x / at.w;
+  float need = uBand.z - projectionMatrix[1][1] * half_.y / at.w;
+  if (uBand.w > 0.5 && ndc.x + wide > uBand.x && ndc.x - wide < uBand.y && ndc.y > need && ndc.y < 1.05) gl_Position.y += (need - ndc.y) * gl_Position.w;
 }
 `
 const glsl3 = (h: string): string => { const n = parseInt(h.slice(1), 16); return `vec3(${(((n >> 16) & 255) / 255).toFixed(3)}, ${(((n >> 8) & 255) / 255).toFixed(3)}, ${((n & 255) / 255).toFixed(3)})` }
@@ -648,7 +656,7 @@ export class HealthBars {
     this.geo = g
     this.grow(capacity)
     this.mat = new ShaderMaterial({
-      uniforms: { uGlyphs: { value: barGlyphs() }, uViewH: { value: 600 }, uMinPx: { value: 8 } },
+      uniforms: { uGlyphs: { value: barGlyphs() }, uViewH: { value: 600 }, uMinPx: { value: 8 }, uBand: { value: new Vector4(0, 0, 0, 0) } },
       vertexShader: BAR_VERT, fragmentShader: BAR_FRAG, depthTest: false, depthWrite: false, transparent: true
     })
     this.mesh = new Mesh(g, this.mat)
@@ -656,7 +664,11 @@ export class HealthBars {
     this.mesh.renderOrder = 30
     // The bars' minimum size is in screen pixels: the viewport is read as they are drawn.
     this.mesh.onBeforeRender = (renderer) => {
-      this.mat.uniforms.uViewH!.value = renderer.getSize(this.size).y
+      const s = renderer.getSize(this.size)
+      this.mat.uniforms.uViewH!.value = s.y
+      const b = this.mat.uniforms.uBand!.value as Vector4
+      if (topBand.bottom > 0) b.set((topBand.left / s.x) * 2 - 1, (topBand.right / s.x) * 2 - 1, 1 - (topBand.bottom / s.y) * 2, 1)
+      else b.w = 0
     }
     scene.add(this.mesh)
   }

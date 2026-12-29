@@ -7,6 +7,7 @@ import { StillBake } from '@/game/gfx/stillBake'
 import { StillCull, markStill } from '@/game/gfx/cull'
 import { celVC, celVCInst, outlineMat } from '@/game/gfx/cel'
 import { dropBuried } from '@/game/gfx/buried'
+import { dropUnseen } from '@/game/gfx/unseen'
 import { merge, paint, sph, xform } from '@/game/gfx/kit'
 import { CAM_FOV, CAM_PITCH } from '@/game/engine/camera'
 import { mulberry32 } from '@/game/sim/rng'
@@ -75,8 +76,26 @@ describe('the faces no view can see', () => {
     }
   })
 
+  it('are left out of a shape before the merge too, for every turn it can stand at', () => {
+    const turned = (g: BufferGeometry, a: number): BufferGeometry => xform(g, [0, 0, 0], [0, a, 0])
+    const names = (g: BufferGeometry): string[] => trisOfScene(new Mesh(g, celVC()), [], 1e9).map(keyOf)
+    for (const hull of [false, true]) {
+      const once = dropUnseen(ball(), hull, true)
+      expect(trisOf(once), 'some go').toBeLessThan(trisOf(ball()) * 0.95)
+      for (let a = 0; a < 6.3; a += 0.37) {
+        const whole = turned(ball(), a)
+        // Whatever the turn, what stands there exactly so could spare them as well.
+        const have = new Set(names(turned(once.toNonIndexed(), a))), exact = new Set(names(dropUnseen(whole, hull, false)))
+        for (const t of names(whole)) if (!have.has(t)) expect(exact.has(t), `turn ${a.toFixed(2)}`).toBe(false)
+      }
+    }
+  })
+
   it('the wagon chase, whose film swings the camera round, is merged whole', () => {
     expect(readFileSync('src/game/modes/zoneMode.ts', 'utf8')).toContain('}, !!this.setup.chase)')
+    const src = readFileSync('src/game/modes/zoneMode.ts', 'utf8')
+    expect(src).toContain('} : undefined, !!setup.chase)')
+    expect(src).toContain('slice, wild, !!setup.chase)')
   })
 })
 

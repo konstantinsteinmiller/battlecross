@@ -621,6 +621,10 @@ export class RigBuilder {
     mesh.add(root)
     mesh.bind(skeleton)
     mesh.frustumCulled = false
+    // Only its middle is asked for (the order figures are drawn in). Left empty, three.js works it out at the first picture by
+    // bending every vertex by its bones: 0.3 s of the start on a slow processor (#315). The shape at rest will do.
+    if (!geometry.boundingSphere) geometry.computeBoundingSphere()
+    mesh.boundingSphere = geometry.boundingSphere!.clone()
 
     let outline: SkinnedMesh | null = null
     const thickness = opts.outline ?? OUTLINE_WIDTH
@@ -629,6 +633,7 @@ export class RigBuilder {
       outline.bind(skeleton, mesh.bindMatrix)
       outline.frustumCulled = false
       outline.renderOrder = -1
+      outline.boundingSphere = mesh.boundingSphere.clone()
     }
 
     const group = new Group()

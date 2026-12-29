@@ -29,6 +29,8 @@ export interface ChoiceView {
   text: string
   icon?: ChoiceIcon
   tone?: ChoiceTone
+  /** It leads the story on: shown before anything else. */
+  story?: boolean
   /** Not pickable: what is missing. */
   locked: LockReason[]
   /** A permanent topic that was raised before. */
@@ -52,6 +54,9 @@ export interface RunnerView {
   /** The decision made in this conversation, once made. */
   decided: { quest: string; choice: string } | null
 }
+
+/** A topic of the main story: it points out a quest's place, or calls to the walls. (An errand's topic has the same icon and is not.) */
+const leads = (c: ChoiceDef): boolean => c.icon === 'quest' && c.effects.some(e => e.t === 'hint' || (e.t === 'open' && e.window === 'siege'))
 
 type After = { t: 'choices' } | { t: 'open'; window: TalkWindow } | { t: 'end' }
 
@@ -154,6 +159,7 @@ export class DialogRunner {
       }
       out.push({
         id: c.id, text: c.line.id, icon: c.icon, tone: c.tone, note, locked,
+        ...(leads(c) ? { story: true } : {}),
         // A purchase is made again and again: never "already said".
         used: !c.once && !c.offer && w.said.has(memoryKey(this.conv.id, c.id))
       })

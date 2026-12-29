@@ -51,7 +51,7 @@
  * the HUD ticker as transforms; the reactive part is only which glyphs are up
  * and their pips.
  */
-import { computed, onMounted, onUnmounted, type ComponentPublicInstance } from 'vue'
+import { computed, onMounted, onUnmounted, ref, type ComponentPublicInstance } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { addHudTicker, hud } from '@/game/state/hud'
 import { hintGeo, hintTalk, type LessonId } from '@/game/coach'
@@ -69,9 +69,11 @@ const hints = computed(() => (props.sample ? (['move', 'skill', 'talk'] as const
 const isButton = (id: string): boolean => id === 'skill' || id === 'potion' || id === 'mana'
 const isDrag = (id: string): boolean => id === 'aim' || id === 'talk'
 
+/** The skill the ring stands on, for the key's number. (`hintGeo` is plain data: read by the glyph itself, the key kept its first number while the ring moved on, and told the player to press the wrong one.) */
+const skillSlot = ref(hintGeo.skill.slot)
 const glyph = (id: string): Record<string, unknown> => {
   if (hud.device === 'touch') return { kind: 'finger', mode: 'tap' }
-  if (id === 'skill') return { kind: 'key', code: DEFAULT_BINDINGS[`skill${hintGeo.skill.slot + 1}` as 'skill1'][0] }
+  if (id === 'skill') return { kind: 'key', code: DEFAULT_BINDINGS[`skill${skillSlot.value + 1}` as 'skill1'][0] }
   if (id === 'potion') return { kind: 'key', code: DEFAULT_BINDINGS.potion[0] }
   if (id === 'mana') return { kind: 'key', code: DEFAULT_BINDINGS.manaPotion[0] }
   if (id === 'aim') return { kind: 'mouse', button: 'left', hold: true }
@@ -149,6 +151,7 @@ onMounted(() => {
     clock += dt
     // Nothing up: no layout read (`innerWidth` forces one, every frame).
     if (!hud.hints.length) return
+    skillSlot.value = hintGeo.skill.slot
     const edge = Math.min(innerWidth, innerHeight) * 0.09
     measureBand()
     for (const h of hud.hints) {

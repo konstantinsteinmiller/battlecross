@@ -340,10 +340,11 @@ onUnmounted(() => clearTimeout(popTimer))
   margin-top: 0.35em
   font-size: 0.72em
   color: var(--bc-text)
-.bag-spot__cap
-  height: 1.3em
-  margin: 0 0.15em
-  vertical-align: -0.2em
+// (As large as the words it stands in: a cap's own 0.72em on top of theirs was too small to read.)
+.bag-spot__key .bag-spot__cap
+  font-size: 1em
+  margin: 0 0.2em
+  vertical-align: -0.15em
 // The hand comes from the lower right, its fingertip on the face.
 .bag-spot__hand
   position: fixed

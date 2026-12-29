@@ -31,6 +31,8 @@
           ItemIcon(v-for="i in ITEMS" :key="i" :id="i")
         template(#footer)
           FButton(:label="t('continue')" type="secondary" size="sm" :is-disabled="true")
+      //- A town's table (#fix-11): the teacher's window, whose shell, page and cards every trader's window shares.
+      TeachScreen(v-else-if="step === TOWN_STEP")
       template(v-else)
         //- What is left over: each kind of fill by itself (`.is-*` below), in a layer that is drawn plainly and in one with a slanted shape.
         div.paint-warm__fills(v-for="l in 2" :key="l" :class="{ 'has-shape': l === 2 }")
@@ -53,7 +55,7 @@
  * loader (beside the building: it is another process's work, so the load is no longer for it), under the start overlay, behind the travel veil, or while a window holds the game. A group is done when frames come
  * steadily again. What is left when play begins waits for the next such moment.
  */
-import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onUnmounted, provide, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import FBar from '@/components/atoms/FBar.vue'
 import FButton from '@/components/atoms/FButton.vue'
@@ -77,13 +79,22 @@ import { introPlaying } from '@/game/intro/state'
 import { isGamePaused } from '@/use/useGamePause'
 import { FIRST_BLADE } from '@/game/data/items'
 import { ICON_ART } from '@/game/assets/overrides'
-import { paintSteps } from './paintWarm'
+import { SCREEN_CHUNKS } from '@/components/screens/chunks'
+import { NODE_BY_ID } from '@/game/data/zones'
+import { UI_ART } from '@/game/assets/overrides'
+import { holdImage } from '@/game/assets/uiPreload'
+import { PAINTED_AHEAD, paintSteps } from './paintWarm'
 
 const { t } = useI18n()
 const BARS = [['boss', 'boss'], ['enemy', 'elite'], ['enemy', 'plain'], ['health', 'hero'], ['mana', 'mana'], ['heat', 'plain']] as const
 const BUTTONS = ['primary', 'secondary', 'warning'] as const
 const ITEMS = [FIRST_BLADE]
 const STEPS = 6
+/** The first town: opening its first teacher or shop held the picture up for 0.45 to 1 s. Painted once behind the veil on the way there. */
+const TOWN_STEP = STEPS
+const TeachScreen = defineAsyncComponent(SCREEN_CHUNKS.teach)
+provide(PAINTED_AHEAD, true)
+const toTown = computed(() => flow.loading && !!flow.loadingNode && NODE_BY_ID[flow.loadingNode]?.kind === 'town')
 
 /** A moment in which a frame may stand: the player looks at a loader, a veil or a still window. */
 const boot = computed(() => hud.phase === 'boot')
@@ -96,8 +107,10 @@ const step = ref(-1)
 let raf = 0
 const run = (): void => {
   cancelAnimationFrame(raf)
-  if (!quiet.value || paintSteps.done >= STEPS) { step.value = -1; return }
-  step.value = paintSteps.done
+  const town = paintSteps.done >= STEPS && toTown.value && !paintSteps.town
+  if (!quiet.value || (paintSteps.done >= STEPS && !town)) { step.value = -1; return }
+  if (town) for (const n of ['trade', 'forge', 'alchemy', 'skills']) holdImage(UI_ART.get(`bg-${n}`))
+  step.value = town ? TOWN_STEP : paintSteps.done
   void nextTick(() => {
     const t0 = performance.now()
     let last = t0, n = 0, calm = 0
@@ -108,13 +121,13 @@ const run = (): void => {
       calm = d < 50 ? calm + 1 : 0
       // Drawn, and three frames in a row on time; or three seconds are up. Under the boot's loader our own building makes the frames
       // late and the GPU process has nothing else to do: a few frames in which it was handed the group are enough.
-      if (n >= 4 && (calm >= 3 || boot.value || now - t0 > 3000)) { paintSteps.done++; run(); return }
+      if (n >= 4 && (calm >= 3 || boot.value || now - t0 > 3000)) { if (town) paintSteps.town = true; else paintSteps.done++; run(); return }
       raf = requestAnimationFrame(look)
     }
     raf = requestAnimationFrame(look)
   })
 }
-watch(quiet, run, { immediate: true })
+watch([quiet, toTown], run, { immediate: true })
 onUnmounted(() => cancelAnimationFrame(raf))
 </script>
 
