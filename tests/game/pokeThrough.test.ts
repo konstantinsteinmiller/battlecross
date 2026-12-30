@@ -56,7 +56,16 @@ const audit = (kind: string, where: string, parts: Part[]): void => {
   }
 }
 
-const geoParts = (geos: readonly BufferGeometry[]): Part[] => geos.flatMap(g => partsOfGeo(g))
+const geoParts = (geos: readonly BufferGeometry[]): Part[] => { if (!meshes.has(geos)) joinable(geos); return geos.flatMap(g => partsOfGeo(g)) }
+/** Finished meshes standing side by side (`worldGeos`), not parts to be joined. */
+const meshes = new WeakSet<readonly BufferGeometry[]>()
+
+/** A piece is joined into one mesh (`kit.ts` merge), which throws, and with it the whole place, when its parts do not carry the same data
+ *  (a chain link with a uv beside a cuff without one kept the hero out of the Goblin Hollows, 2026-12-30). */
+const joinable = (geos: readonly BufferGeometry[]): void => {
+  const kinds = new Set(geos.map(g => `${g.index ? 'indexed' : 'loose'}: ${Object.entries(g.attributes).map(([n, a]) => `${n}${a.itemSize}`).sort().join(' ')}`))
+  expect([...kinds].slice(1), `parts that cannot be joined with ${[...kinds][0]}`).toEqual([])
+}
 
 /** The world geometry of a mesh tree (outlines and hidden parts left out). */
 const worldGeos = (root: Object3D): BufferGeometry[] => {
@@ -79,6 +88,7 @@ const worldGeos = (root: Object3D): BufferGeometry[] => {
     }
     out.push(mesh.geometry.clone().applyMatrix4(mesh.matrixWorld))
   })
+  meshes.add(out)
   return out
 }
 

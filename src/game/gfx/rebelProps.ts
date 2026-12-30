@@ -8,7 +8,7 @@ import { celVC, outlineMat } from './cel'
 import { sculptProp, type PropGeo } from './sculpt/propDraw'
 import { groundAt } from './ground'
 import { linkGeo, LINK_STEP } from './linkGeo'
-import { board, lineOf, merge, paint, rbox, rcyl, sph, xform } from './kit'
+import { board, lineOf, merge, paint, rbox, rcyl, sph, stripUv, xform } from './kit'
 import type { Vfx } from './vfx'
 
 /**
@@ -69,8 +69,8 @@ const chain = (dx: number, dz: number): RebelPieceGeo => {
   for (let q = 0; q < n; q++) {
     const k = (q + 0.5) / n
     const d = s0 + (s1 - s0) * k
-    // (Turned about its own length first, then along the sag, then toward the gnome.)
-    const link = xform(linkGeo(8, 4), [0, 0, 0], [0, 0, Math.PI * (0.25 + (q % 2) * 0.5)], size)
+    // (Without its uv: the painted parts it is joined with have none. Turned about its own length first, then along the sag, then toward the gnome.)
+    const link = xform(stripUv(linkGeo(8, 4)), [0, 0, 0], [0, 0, Math.PI * (0.25 + (q % 2) * 0.5)], size)
     xform(link, [0, 0, 0], [-Math.atan2(high(k + 0.5 / n) - high(k - 0.5 / n), (s1 - s0) / n), 0, 0])
     lit.push(P(link, q % 2 ? IRON : IRON2, [ux * d, high(k), uz * d], [0, ry, 0]))
   }
