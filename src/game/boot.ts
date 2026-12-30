@@ -1,7 +1,7 @@
 import { stalled } from '@/utils/stalled'
 import type { Material, Mesh, Object3D } from 'three'
 import { getRenderer } from './engine/renderer'
-import { afterPaint, createSlicer, yieldToBrowser } from './engine/slicer'
+import { afterPaint, createSlicer, yieldToBrowser, type Slice } from './engine/slicer'
 import { app, type GameMode } from './engine/app'
 import { bakeTextures, loadTextureOverrides } from './gfx/textures'
 import { ZoneMode } from './modes/zoneMode'
@@ -13,6 +13,7 @@ import { startSounds } from './audio/sfxNeeds'
 import { FILM_BOSS_SOUNDS } from './audio/bossSounds'
 import { fmt } from '@/utils/format'
 import { awaitCritical, bootNode } from './assets/preload'
+import { artHeld, withStartArt } from './assets/startArt'
 import { TOWNS } from './data/zones'
 import { loadTownSim } from './sim/townSimLoader'
 import { loadTalk } from './talkLoader'
@@ -51,9 +52,8 @@ hud.device = input.device
  * and readiness is polled directly rather than through a final `compileAsync`,
  * which would re-derive everything in one task again.
  */
-export const precompile = async (mode: GameMode, onProgress: (f01: number) => void = () => {}): Promise<void> => {
+export const precompile = async (mode: GameMode, onProgress: (f01: number) => void = () => {}, slice: Slice = createSlicer(12)): Promise<void> => {
   try {
-    const slice = createSlicer(12)
     const renderer = getRenderer()
     const seen = new Set<string>()
     const reps: Object3D[] = []
@@ -150,7 +150,8 @@ export const primeGame = (report: (p01: number) => void): Promise<void> => {
     // decode while the place builds: the network is idle then. After the
     // ground's texture, which the build needs and which they would queue behind
     // (`assets/preload.ts`).
-    const art = awaitCritical()
+    // (A new player's film shows none of them: they come with the start picture, `assets/startArt.ts`.)
+    const art = artHeld.value ? withStartArt(() => { void awaitCritical() }) : awaitCritical()
     onProgress(0.1)
     await yieldToBrowser()
     performance.mark('boot:build-start')

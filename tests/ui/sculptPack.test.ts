@@ -14,18 +14,20 @@ import { readSculpt, type SculptGeo } from '@/game/gfx/sculpt/partGeo'
 import { recipeOf } from '@/game/gfx/sculpt/recipes'
 import { profile } from '@/game/state/profile'
 import { registerLooks } from '@/game/intro/looks'
-import { FIRST_KINDS } from '@/game/gfx/sculpt/firstCast'
+import { FILM_KINDS, FIRST_KINDS, GNOME_KINDS, LAND_KINDS } from '@/game/gfx/sculpt/firstCast'
 import { disposeRigView, makeRigView, setRigDresser, whosOf } from '@/game/gfx/rigs/index'
 import { labCharacters, labUnit } from '@/game/gfx/rigs/labCatalogue'
-import { heroLook } from '@/game/gfx/rigs/looks'
+import { heroLook, type Look } from '@/game/gfx/rigs/looks'
 import { CHEST_HINGE, CHEST_LOOK, chestGeo, chestMats, drawnChest } from '@/game/gfx/chest'
 import { OUTLINE_WIDTH } from '@/game/gfx/cel'
 import { readKitFile } from './sculptKitCast'
 import { readGlb } from './sculptTools'
 
-const FILE = resolve(__dirname, '../../public/models/cast.bin')
-/** Whom the first level shows; `cast.bin` holds the others (#315-1). */
-const FIRST = resolve(__dirname, '../../public/models/first.bin')
+const bin = (f: string): string => resolve(__dirname, `../../public/models/${f}.bin`)
+/** Whom a new player meets, step by step (`firstCast.ts`); `cast.bin` holds the others (#315-1). */
+const STEPS = ['film', 'land', 'gnomes', 'first'] as const
+const FILE = bin('cast')
+const EARLY = STEPS.map(bin)
 const VERSION = resolve(__dirname, '../../src/game/gfx/sculpt/pack.json')
 
 const HERO = resolve(__dirname, '../../public/models/hero.bin')
@@ -33,12 +35,14 @@ const HERO = resolve(__dirname, '../../public/models/hero.bin')
 let cast: Cast
 let hero: Cast
 beforeAll(() => {
-  if (existsSync(FILE) && existsSync(FIRST)) {
-    const [a, b] = [FIRST, FILE].map(f => castOf(new Uint8Array(gunzipSync(readFileSync(f)))))
-    cast = { whole: new Map([...a!.whole, ...b!.whole]), kit: new Map([...a!.kit, ...b!.kit]) }
-  }
+  if ([FILE, ...EARLY].every(existsSync)) cast = packed([...EARLY, FILE])
   if (existsSync(HERO)) hero = castOf(new Uint8Array(gunzipSync(readFileSync(HERO))))
 })
+
+const packed = (files: readonly string[]): Cast => {
+  const all = files.map(f => castOf(new Uint8Array(gunzipSync(readFileSync(f)))))
+  return { whole: new Map(all.flatMap(c => [...c.whole])), kit: new Map(all.flatMap(c => [...c.kit])) }
+}
 
 const none = Object.fromEntries(EQUIP_SLOTS.map(s => [s, null])) as Record<EquipSlot, string | null>
 /** Every kit part the hero may wear, and what for: each item on its own, on the boy and the girl. */
@@ -50,19 +54,25 @@ const heroParts = (): Map<string, string> => {
   }
   return out
 }
-/** The pack's names of the first level's figures: whole ones, and the parts of those put together and of the hero in his first gear. */
-const firstNames = (): Set<string> => {
+/** What each step's file holds: whole figures, and the parts of those put together and of the hero in his first gear. Nothing twice. */
+const stepNames = (): string[][] => {
   registerLooks()
-  const out = new Set<string>()
-  // As a new save dresses him, bare, and each with the first level's blade.
+  // As a new save dresses him, then with the first level's blade, then bare (and the girl of an older save).
   const worn = profile.inv.equipped
-  const looks = (['m', 'f'] as const).flatMap(g => [none, worn, { ...worn, main: FIRST_BLADE }, { ...worn, off: null }].map(w => heroLook(w, g)))
-  for (const w of [...whosOf(FIRST_KINDS), ...looks.flatMap(l => whosOf([], l))]) {
-    const own = wholeOf(w.id)
-    if (own) out.add(modelOf(own))
-    else if (w.look) for (const p of recipeOf(w.id, w.look).parts) out.add(KIT_PREFIX + p)
+  const looks = (g: 'm' | 'f'): Look[] => [none, worn, { ...worn, main: FIRST_BLADE }, { ...worn, off: null }].map(w => heroLook(w, g))
+  const seen = new Set<string>()
+  const step = (kinds: readonly string[], worn: Look[]): string[] => {
+    const out = new Set<string>()
+    for (const w of [...whosOf(kinds), ...worn.flatMap(l => whosOf([], l))]) {
+      const own = wholeOf(w.id)
+      if (own) out.add(modelOf(own))
+      else if (w.look) for (const p of recipeOf(w.id, w.look).parts) out.add(KIT_PREFIX + p)
+    }
+    const fresh = [...out].filter(n => !seen.has(n))
+    for (const n of fresh) seen.add(n)
+    return fresh
   }
-  return out
+  return [step(FILM_KINDS, [looks('m')[1]!]), step(LAND_KINDS, [looks('m')[2]!]), step(GNOME_KINDS, []), step(FIRST_KINDS, [...looks('m'), ...looks('f')])]
 }
 const digest = (b: Uint8Array): string => createHash('sha1').update(b).digest('hex').slice(0, 10)
 
@@ -70,11 +80,11 @@ it('the packed cast is the low-poly sculpts as they are now', async () => {
   const names = [...new Set(Object.keys(FINE_BUDGET).filter(id => wholeOf(id)).map(modelOf))].sort()
   const models: Array<[string, SculptGeo]> = await Promise.all(names.map(async n => [n, await readGlb(`low/${n}.glb`, s => readSculpt(n, s))] as [string, SculptGeo]))
   for (const [id, g] of await readKitFile('low')) models.push([KIT_PREFIX + id, g])
-  const early = firstNames()
+  const steps = stepNames(), early = new Set(steps.flat())
   expect([...early].filter(n => !models.some(m => m[0] === n)), 'nobody of the first level is missing').toEqual([])
-  const firstBytes = packSculpts(models.filter(([id]) => early.has(id)))
+  const stepBytes = steps.map(names => packSculpts(models.filter(([id]) => names.includes(id))))
   const bytes = packSculpts(models.filter(([id]) => !early.has(id)))
-  const fv = digest(firstBytes)
+  const [film, land, gnomes, first] = stepBytes.map(digest)
   const v = digest(bytes)
   // The hero close up (the hero screen): what he may wear, out of the high-poly kit.
   const worn = heroParts()
@@ -85,16 +95,19 @@ it('the packed cast is the low-poly sculpts as they are now', async () => {
   if (process.env.SCULPT_PACK_WRITE) {
     mkdirSync(resolve(FILE, '..'), { recursive: true })
     writeFileSync(FILE, gzipSync(bytes, { level: 9 }))
-    writeFileSync(FIRST, gzipSync(firstBytes, { level: 9 }))
+    stepBytes.forEach((b, i) => writeFileSync(EARLY[i]!, gzipSync(b, { level: 9 })))
     writeFileSync(HERO, gzipSync(heroBytes, { level: 9 }))
-    writeFileSync(VERSION, `{ "v": "${v}", "first": "${fv}", "hero": "${hv}" }\n`)
-  } else expect(version, 'the packs are stale: SCULPT_PACK_WRITE=1 pnpm vitest run tests/ui/sculptPack.test.ts').toEqual({ v, first: fv, hero: hv })
+    writeFileSync(VERSION, `{ "v": "${v}", "film": "${film}", "land": "${land}", "gnomes": "${gnomes}", "first": "${first}", "hero": "${hv}" }\n`)
+  } else expect(version, 'the packs are stale: SCULPT_PACK_WRITE=1 pnpm vitest run tests/ui/sculptPack.test.ts').toEqual({ v, film, land, gnomes, first, hero: hv })
   expect(digest(gunzipSync(readFileSync(FILE)))).toBe(v)
-  expect(digest(gunzipSync(readFileSync(FIRST)))).toBe(fv)
-  expect(readFileSync(FIRST).length, 'what a new player waits for').toBeLessThan(900_000)
+  expect(EARLY.map(f => digest(gunzipSync(readFileSync(f))))).toEqual([film, land, gnomes, first])
+  // What a new player waits for: before "tap to start", then under the film.
+  expect(readFileSync(EARLY[0]!).length).toBeLessThan(250_000)
+  expect(readFileSync(EARLY[1]!).length).toBeLessThan(130_000)
+  expect(readFileSync(EARLY[2]!).length).toBeLessThan(40_000)
   expect(digest(gunzipSync(readFileSync(HERO)))).toBe(hv)
   // What comes back is what went in, to a tenth of a millimetre.
-  const back = new Map([...unpackSculpts(firstBytes), ...unpackSculpts(bytes)])
+  const back = new Map([...stepBytes, bytes].flatMap(b => [...unpackSculpts(b)]))
   for (const [id, g] of models) {
     const b = back.get(id)!
     expect(Array.from(b.index), id).toEqual(Array.from(g.index))
@@ -105,12 +118,15 @@ it('the packed cast is the low-poly sculpts as they are now', async () => {
 }, 120_000)
 
 describe('in the game', () => {
-  it('a new player\'s first level is dressed from the first file alone', () => {
-    const d = makeDresser({ ...castOf(new Uint8Array(gunzipSync(readFileSync(FIRST)))), part: true })
+  it('a new player\'s film, landing and first level are each dressed from the files that have come by then', () => {
     registerLooks()
-    const away = (['m', 'f'] as const).flatMap(g => whosOf(FIRST_KINDS, heroLook(profile.inv.equipped, g))).filter(w => !d.has!(w)).map(w => w.id)
-    expect(away).toEqual([])
-    expect(d.has!(whosOf(['hydra'])[0]!), 'and the hydra comes later').toBe(false)
+    const upTo = [FILM_KINDS, LAND_KINDS, GNOME_KINDS, FIRST_KINDS]
+    const away = (n: number, g: 'm' | 'f' = 'm'): string[] => {
+      const d = makeDresser({ ...packed(EARLY.slice(0, n)), part: true })
+      expect(d.has!(whosOf(['hydra'])[0]!), 'and the hydra comes later').toBe(false)
+      return whosOf(upTo.slice(0, n).flat(), heroLook(profile.inv.equipped, g)).filter(w => !d.has!(w)).map(w => w.id)
+    }
+    expect([away(1), away(2), away(3), away(4), away(4, 'f')]).toEqual([[], [], [], [], []])
   })
 
   it('every sculpted character wears the sculpt, as tall as it is drawn', () => {

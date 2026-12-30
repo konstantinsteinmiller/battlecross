@@ -24,7 +24,7 @@ import type { SculptGeo } from './partGeo'
  *
  * The chests and the mimic are one sculpt (`sculptedChest`): a level's chests are props, not rigs, so they are cut out of the mimic's.
  */
-export interface Cast { whole: ReadonlyMap<string, SculptGeo>; kit: KitParts; /** Some of it is still on its way (`loadFirstCast`). */ part?: boolean }
+export interface Cast { whole: ReadonlyMap<string, SculptGeo>; kit: KitParts; /** Some of it is still on its way (`loadCastTo`). */ part?: boolean }
 
 /** The kit's parts are in the same file, under this. */
 export const KIT_PREFIX = 'kit/'
@@ -54,10 +54,12 @@ const read = async (file: string, slice?: Slice): Promise<Cast | null> => {
   }
 }
 /**
- * Everybody, low poly: what the levels are played with. In two files (#315-1): `first.bin` holds whom the first level can show
- * (`firstCast.ts`, `tests/ui/sculptPack.test.ts` packs both), `cast.bin` all the others. A new player's first level starts with the
- * first one; the other comes while they play, into the same maps, so the level's dresser knows them from then on.
+ * Everybody, low poly: what the levels are played with. In steps (`firstCast.ts`, `tests/ui/sculptPack.test.ts` packs the files): a
+ * new player's film waits for `film.bin` alone, his first level for `land.bin` too; `gnomes.bin`, `first.bin` and then `cast.bin` (all
+ * the others) come while he plays, into the same maps, so the level's dresser knows them from then on.
  */
+export type CastStep = 'film' | 'land' | 'gnomes' | 'first'
+const STEPS: readonly CastStep[] = ['film', 'land', 'gnomes', 'first']
 const all = { whole: new Map<string, SculptGeo>(), kit: new Map<string, SculptGeo>(), part: true }
 const take = (c: Cast | null): boolean => {
   if (!c) return false
@@ -65,13 +67,16 @@ const take = (c: Cast | null): boolean => {
   for (const [id, g] of c.kit) all.kit.set(id, g)
   return true
 }
-const first = (): Promise<Cast | null> => load(`first.bin?v=${version.first}`)
-export const loadFirstCast = async (): Promise<Cast | null> => take(await first()) ? all : null
+/** The figures up to this step; null if one of the files cannot be had. */
+export const loadCastTo = async (step: CastStep, slice?: Slice): Promise<Cast | null> => {
+  const files = await Promise.all(STEPS.slice(0, STEPS.indexOf(step) + 1).map(s => load(`${s}.bin?v=${version[s]}`, slice)))
+  return files.map(take).every(Boolean) ? all : null
+}
 /** `slice`: he plays meanwhile, so it is read in steps (`unpackGently`). */
 export const loadCast = async (slice?: Slice): Promise<Cast | null> => {
-  const [a, b] = await Promise.all([first(), load(`cast.bin?v=${version.v}`, slice)])
+  const [a, b] = await Promise.all([loadCastTo('first', slice), load(`cast.bin?v=${version.v}`, slice)])
   if (!a || !b) return null
-  if (all.part) { take(a); take(b); all.part = false }
+  if (all.part) { take(b); all.part = false }
   return all
 }
 /** The hero's own parts, high poly: for where he is looked at closely. */
@@ -160,14 +165,13 @@ export const makeDresser = (c: Cast): RigDresser => {
     if (a || !c.part) done.set(key, a)
     return a
   }
-  const chest = c.whole.get('enemy-mimic')
   return {
     has: (who) => {
       if (!c.part) return true
       const own = wholeOf(who.id)
       return own ? c.whole.has(modelOf(own)) : !who.look || recipeOf(who.id, who.look).parts.every(p => c.kit.has(p))
     },
-    chest: tier => chest ? sculptedChest(chest, tier) : null,
+    chest: (tier) => { const m = c.whole.get('enemy-mimic'); return m ? sculptedChest(m, tier) : null },
     prewarm: (rig, who) => { of(rig, who) },
     fit: (rig, who) => { of(rig, who)?.cape?.body(rig) },
     dress: (rig, who) => { const a = of(rig, who); if (a) dressRig(rig, a, { line: 'thin' }) }

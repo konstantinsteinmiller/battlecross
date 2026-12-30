@@ -6,21 +6,31 @@ import { withParts, type TownParts } from './townParts'
 import { drawScenery } from './wildDraw'
 import { readPack } from './readPack'
 import version from './wilds.json'
+import type { WildStep } from './wildSteps'
 
 /**
- * The sculpted things of the fight locations in the game (#311; `VITE_APP_HD_MODELS`, `flag.ts`): one file of low-poly parts, fetched
- * while the ground is built (`ZoneMode.create`). If it does not come, the place is the drawn one.
+ * The sculpted things of the fight locations in the game (#311; `VITE_APP_HD_MODELS`, `flag.ts`): low-poly parts, fetched while the
+ * ground is built (`ZoneMode.create`), in three files: a new player's film and first level wait for their own only (`wildSteps.ts`).
+ * If one does not come, the place is the drawn one.
  */
-let file: Promise<TownParts | null> | null = null
-/** The parts; null when they cannot be had (asked again at the next visit). */
-export const loadWildParts = (): Promise<TownParts | null> => file ??= read()
+const FILES: ReadonlyArray<readonly [WildStep, string]> = [['film', `wildsFilm.bin?v=${version.film}`], ['land', `wildsLand.bin?v=${version.land}`], ['all', `wilds.bin?v=${version.v}`]]
+const files = new Map<string, Promise<TownParts | null>>()
+/** The parts up to this step; null when they cannot be had (asked again at the next visit). */
+export const loadWildParts = async (step: WildStep = 'all'): Promise<TownParts | null> => {
+  const got = await Promise.all(FILES.slice(0, FILES.findIndex(f => f[0] === step) + 1).map(([, f]) => {
+    let p = files.get(f)
+    if (!p) files.set(f, p = read(f))
+    return p
+  }))
+  return got.includes(null) ? null : new Map(got.flatMap(g => [...g!]))
+}
 
-const read = async (): Promise<TownParts | null> => {
+const read = async (file: string): Promise<TownParts | null> => {
   try {
-    return townPartsOf(await readPack(`wilds.bin?v=${version.v}`))
+    return townPartsOf(await readPack(file))
   } catch (e) {
     if (import.meta.env.DEV) console.debug('[sculpt] the wilds could not be loaded: the drawn ones are built', e)
-    file = null
+    files.delete(file)
     return null
   }
 }

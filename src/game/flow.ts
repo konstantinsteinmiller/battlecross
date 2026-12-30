@@ -65,6 +65,8 @@ import { joinPortalBoard, reportPortalBest } from '@/use/usePortalLeaderboard'
 import { difficultyFactor } from '@/use/useUser'
 import { trackForTheme } from './audio/themes'
 import { PREVIEW_ON } from './previewFlags'
+import type { Slice } from './engine/slicer'
+import type { Beside } from './gfx/sceneLook'
 import { INTRO_ENABLED, INTRO_TIP, introBoot } from './intro/state'
 import { loadIntroRunner } from './intro/runnerLoader'
 import { classifyOnboarding, isVeteran } from './coach/reveal'
@@ -536,7 +538,7 @@ export interface VisitTally {
   siege?: { tier: SiegeTier; story: boolean; waves: number; earned: number; flawless: boolean; won: boolean }
 }
 
-type Precompile = (mode: GameMode, onProgress: (f01: number) => void) => Promise<void>
+type Precompile = (mode: GameMode, onProgress: (f01: number) => void, slice?: Slice) => Promise<void>
 let precompile: Precompile = async () => {}
 /** `boot.ts` owns the renderer; it hands the shader warm-up in. */
 export const setPrecompile = (fn: Precompile): void => { precompile = fn }
@@ -574,7 +576,7 @@ const openPanel = (panel: 'map' | 'character' | 'inventory' | 'skills'): void =>
 export interface BuiltPlace extends GameMode {
   setup: { theme: ThemeId }
 }
-type NodeBuilder = (node: NodeId, onProgress: (p01: number) => void, encounter?: EncounterSpec, saved?: SavedVisit) => Promise<BuiltPlace>
+type NodeBuilder = (node: NodeId, onProgress: (p01: number) => void, encounter?: EncounterSpec, saved?: SavedVisit, beside?: Beside) => Promise<BuiltPlace>
 
 /**
  * ─── A visit kept in a manual save slot ─────────────────────────────────────
@@ -677,10 +679,10 @@ export const setOutEscort = async (): Promise<void> => {
 
 /** The opening level's setup, once its map has been made ahead (`intro/runner.ts`, while the hero says his sentence). */
 let firstSetup: ZoneSetup | null = null
-export const mapFirstLevel = (): void => {
-  if (firstSetup) return
-  firstSetup = setupFor('plains')
-  mapAhead(firstSetup)
+export const mapFirstLevel = async (slice: Slice): Promise<void> => {
+  const setup = setupFor('plains')
+  await mapAhead(setup, slice)
+  firstSetup = setup
 }
 const takeFirst = (node: NodeId): ZoneSetup | null => {
   const s = node === 'plains' ? firstSetup : null
@@ -688,7 +690,7 @@ const takeFirst = (node: NodeId): ZoneSetup | null => {
   return s
 }
 
-const buildZone = async (node: NodeId, onProgress: (p01: number) => void, encounter?: EncounterSpec, saved?: SavedVisit): Promise<ZoneMode> => {
+const buildZone = async (node: NodeId, onProgress: (p01: number) => void, encounter?: EncounterSpec, saved?: SavedVisit, beside?: Beside): Promise<ZoneMode> => {
   // A saved visit is rebuilt from the setup it was built with, not today's.
   const setup: ZoneSetup = saved
     ? { ...saved.setup, flags: new Set(saved.setup.flags) }
@@ -738,11 +740,12 @@ const buildZone = async (node: NodeId, onProgress: (p01: number) => void, encoun
       const z = liveZone()
       if (z && kingCardDue() && stepKingAfter(kingAfter, z.sim, dt, z.finaleSettled && !flow.modal && !flow.talk && !flow.loading)) showKingCard()
     }
-  }, p => onProgress(p * 0.82), saved?.resume)
+  }, p => onProgress(p * 0.82), saved?.resume, beside?.slice)
+  beside?.leave()
   performance.mark('zone:compile-start')
-  await precompile(mode, f => onProgress(0.82 + f * 0.12))
+  await precompile(mode, f => onProgress(0.82 + f * 0.12), beside?.wait)
   performance.mark('zone:compiled')
-  try { await mode.warmUp(async () => {}, f => onProgress(0.94 + f * 0.06)) } catch (e) { console.warn('[flow] warm-up render failed', e) }
+  try { await mode.warmUp(async () => {}, f => onProgress(0.94 + f * 0.06), beside?.wait) } catch (e) { console.warn('[flow] warm-up render failed', e) }
   performance.mark('zone:warmed')
   onProgress(1)
   return mode
@@ -912,7 +915,7 @@ export const createBootMode = async (onProgress: (p01: number) => void = () => {
 }
 
 /** The opening level, built while the film plays (#189) and entered when it is over. */
-export const buildFirstLevel = (): ReturnType<typeof buildNode> => buildNode('plains', () => {})
+export const buildFirstLevel = (beside?: Beside): ReturnType<typeof buildNode> => buildNode('plains', () => {}, undefined, undefined, beside)
 export const enterFirstLevel = (mode: Awaited<ReturnType<typeof buildNode>>): void => enter('plains', mode)
 
 /** The opening level, built behind the intro's last black and taking over from its scene (#189). */

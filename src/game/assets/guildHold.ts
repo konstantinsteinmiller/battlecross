@@ -12,9 +12,13 @@ import card from '@/assets/guild/card.webp'
 import title from '@/assets/guild/title-red.webp'
 import frame from '@/assets/guild/window.webp'
 import { ICON_ART } from './overrides'
+import { withStartArt } from './startArt'
 import { holdImage } from './uiPreload'
 
-/** The guild look's bars and window, in hand before the first one is drawn (`uiPreload.ts`); the rest comes with `PaintWarm`. */
-export const holdGuildArt = (): void => { for (const u of [bar, end, skull, wings, scroll, frame, title, button]) holdImage(u); for (const n of ['fast-forward', 'pause', 'help', 'sound']) holdImage(ICON_ART.get(n)) }
+/** The guild look's bar (the loading screen's own) and the start plate's gold at once, its window before the first one is drawn (`uiPreload.ts`, `startArt.ts`); the rest comes with `PaintWarm`. */
+export const holdGuildArt = (): void => {
+  for (const u of [bar, end, skull, wings, scroll, button]) holdImage(u)
+  withStartArt(() => { for (const u of [frame, title]) holdImage(u); for (const n of ['fast-forward', 'pause', 'help', 'sound']) holdImage(ICON_ART.get(n)) })
+}
 /** The plates of a conversation (the speech card, the names, the topics): as the hero walks up to somebody, or the first list comes up bare. */
 export const holdTalkArt = (): void => { for (const u of [card, topic, hero, story, leave]) holdImage(u) }

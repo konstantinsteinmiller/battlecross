@@ -4,14 +4,14 @@ import { afterAll, describe, expect, it } from 'vitest'
 import { newKit } from '@/game/gfx/archKit'
 import { bareParts, setTownParts, withParts } from '@/game/gfx/sculpt/townParts'
 import { wildItems } from '@/game/gfx/sculpt/wildCatalogue'
-import { packedTown, WILDS_BIN } from '../ui/townTools'
+import { packedWilds } from '../ui/townTools'
 import { describe1, findFights, stubCanvas, trisOfMesher, trisOfScene } from './zfightTools'
 
 stubCanvas()
 
 /** The sculpted scenery, set pieces and places of the fight locations (roadmap #311): nothing in them lies in one plane with something else of another colour. */
 describe('the sculpted fight locations: no two faces in one plane', () => {
-  const parts = packedTown(WILDS_BIN)
+  const parts = packedWilds()
   afterAll(() => setTownParts(null))
   it.each(wildItems().map(x => x.id))('%s', (id) => {
     const k = newKit()

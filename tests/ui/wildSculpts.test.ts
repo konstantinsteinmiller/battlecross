@@ -14,7 +14,8 @@ import { wildScenery } from '@/game/gfx/sculpt/wilds'
 import version from '@/game/gfx/sculpt/wilds.json'
 import { piecePalette, setPiece } from '@/game/gfx/setPieces'
 import { sceneryShapes } from '@/game/gfx/terrain'
-import { packedTown, readTown, WILDS_BIN } from './townTools'
+import { FILM_PARTS, LAND_PARTS } from '@/game/gfx/sculpt/wildSteps'
+import { packedWilds, readTown, WILDS_BINS } from './townTools'
 
 /** The sculpted scenery and set pieces of the fight locations (roadmap #311), as `townSculpts.test.ts` holds the towns'. */
 const VERSION = resolve(__dirname, '../../src/game/gfx/sculpt/wilds.json')
@@ -23,19 +24,20 @@ const digest = (b: Uint8Array): string => createHash('sha1').update(b).digest('h
 let low: Array<[string, SculptGeo]>, high: Array<[string, SculptGeo]>, parts: TownParts
 beforeAll(async () => {
   [low, high] = await Promise.all([readTown('low', 'wilds'), readTown('high', 'wilds')])
-  if (existsSync(WILDS_BIN)) parts = packedTown(WILDS_BIN)
+  if (WILDS_BINS.every(existsSync)) parts = packedWilds()
 }, 60_000)
 afterEach(() => setTownParts(null))
 
 it('the packed parts are the low-poly sculpts as they are now', () => {
-  const bytes = packSculpts(low), v = digest(bytes)
+  const files = [FILM_PARTS, LAND_PARTS, low.map(x => x[0]).filter(id => !FILM_PARTS.includes(id) && !LAND_PARTS.includes(id))].map(ids => packSculpts(low.filter(([id]) => ids.includes(id))))
+  const [film, land, v] = files.map(digest)
   if (process.env.SCULPT_PACK_WRITE) {
-    writeFileSync(WILDS_BIN, gzipSync(bytes, { level: 9 }))
-    writeFileSync(VERSION, `{ "v": "${v}" }\n`)
-    parts = packedTown(WILDS_BIN)
-  } else expect(version.v, 'the pack is stale: SCULPT_PACK_WRITE=1 pnpm vitest run tests/ui/wildSculpts.test.ts').toBe(v)
-  expect(digest(gunzipSync(readFileSync(WILDS_BIN)))).toBe(v)
-  expect([...unpackSculpts(bytes).keys()]).toEqual(low.map(x => x[0]))
+    files.forEach((b, i) => writeFileSync(WILDS_BINS[i]!, gzipSync(b, { level: 9 })))
+    writeFileSync(VERSION, `{ "v": "${v}", "film": "${film}", "land": "${land}" }\n`)
+    parts = packedWilds()
+  } else expect(version, 'the packs are stale: SCULPT_PACK_WRITE=1 pnpm vitest run tests/ui/wildSculpts.test.ts').toEqual({ v, film, land })
+  expect(WILDS_BINS.map(f => digest(gunzipSync(readFileSync(f))))).toEqual([film, land, v])
+  expect(files.flatMap(b => [...unpackSculpts(b).keys()]).sort()).toEqual(low.map(x => x[0]))
 })
 
 describe('the sculpts', () => {

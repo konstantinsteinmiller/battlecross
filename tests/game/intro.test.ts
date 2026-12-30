@@ -122,9 +122,10 @@ describe('the first boot (#189)', () => {
     const runner = read('game/intro/runner.ts')
     expect(runner).toMatch(/export const prepareIntro/)
     expect(runner).toMatch(/const pre = prepared/)
-    expect(runner).toMatch(/building\.then\(async \(lvl\) => \{[^}]*holdMusic\(\)\s*await enterFirstLevel\(lvl\)/)
-    // …built when the screen is black and the game's loop is stopped, never beside a live scene (the ground is a global).
-    expect(runner).toMatch(/introView\.veil >= 1\) \{\s*app\.setWanted\(false\)\s*building = buildFirstLevel\(\)/)
+    expect(runner).toMatch(/buildLevel\(\)\.then\(async \(lvl\) => \{[^}]*holdMusic\(\)[^}]*beside\?\.takeOver\(\)\s*await enterFirstLevel\(lvl\)/)
+    // …built in the dark times only, never while the film plays; the last of them has the game's loop stopped.
+    expect(runner).toMatch(/buildBeside\(\(\) => dark !== 'film'/)
+    expect(runner).toMatch(/introView\.veil >= 1\) \{\s*app\.setWanted\(false\)\s*to\('black'\)\s*void buildLevel\(\)/)
     expect(read('game/flow.ts')).toMatch(/export const startFirstLevel = async \(\): Promise<void> => \{\s*const mode = await buildNode\('plains'/)
   })
 

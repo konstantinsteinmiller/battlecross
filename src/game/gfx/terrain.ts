@@ -1717,6 +1717,7 @@ export const buildTerrain = async (plan: ZonePlan, themeId: ThemeId, scene: Scen
   ground.setAttribute('aRelief', new Float32BufferAttribute(relief, 1))
   ground.setIndex(idx)
   owned.push(ground)
+  await slice()
   // In tiles, each culled by its box: a zone-wide mesh is drawn whole however
   // little of it is on screen.
   for (const g of splitByTile(ground, TILE)) {
@@ -1792,7 +1793,9 @@ export const buildTerrain = async (plan: ZonePlan, themeId: ThemeId, scene: Scen
         fuv[k * 2] = x / 5; fuv[k * 2 + 1] = z / 5
         fnor[k * 3] = _nrm.x; fnor[k * 3 + 1] = _nrm.y; fnor[k * 3 + 2] = _nrm.z
       }
+      if ((j & 15) === 15) await slice()
     }
+    await slice()
     const fidx: number[] = []
     for (let j = 0; j < fh - 1; j++) {
       for (let i = 0; i < fw - 1; i++) {
@@ -1832,6 +1835,7 @@ export const buildTerrain = async (plan: ZonePlan, themeId: ThemeId, scene: Scen
         if (!inner(ci, cj + 1)) skirt(fv(ci, cj + 1), fv(ci + 1, cj + 1))
       }
     }
+    await slice()
     const far = new BufferGeometry()
     far.setAttribute('position', new Float32BufferAttribute([...fpos, ...extra], 3))
     far.setAttribute('normal', new Float32BufferAttribute([...fnor, ...extraNor], 3))
@@ -1840,6 +1844,7 @@ export const buildTerrain = async (plan: ZonePlan, themeId: ThemeId, scene: Scen
     far.setAttribute('aRelief', new Float32BufferAttribute([...frel, ...extra.filter((_, k) => k % 3 === 0).map(() => 0)], 1))
     far.setIndex(fidx)
     owned.push(far)
+    await slice()
     for (const g of splitByTile(far, TILE * 4)) {
       if (g !== far) owned.push(g)
       const farMesh = markStill(new Mesh(g, groundMaterial(groundDetail())))
@@ -1851,8 +1856,10 @@ export const buildTerrain = async (plan: ZonePlan, themeId: ThemeId, scene: Scen
 
   // ── Border props on the solid cells, then what the ground carries (`layGround`) ──
   const scenery = layScenery(plan, themeId, rng, low, near, caveRing, lowRing)
+  await slice()
   const dress = await dressed?.() ?? null
   separateFlats(scenery.map((g): [PropShape, Place[]] => [g.shape, g.places]))
+  await slice()
   for (const g of scenery) {
     instanced(g.shape, g.places, g.outline, root, owned, dress, whole)
     if (g.slice) await slice()

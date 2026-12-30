@@ -1321,6 +1321,28 @@ unminified code). Every file with its moment: `reports/load-order.html`.
 - Trap: a relative picture address in a CSS variable is looked up beside the stylesheet. With `--base=./` (Poki) five windows were blank; use `cssUrl` (`assets/pictures.ts`).
 - NOT known: frame rate on a real phone in the level's first seconds.
 
+## A new player's start: the first picture's figures, no interface pictures, the level built in the dark (2026-12-30)
+
+New player, 0.18.4 against this build, served as Poki does (`.bin` unpacked), headed Chrome, alternating runs, nothing else running.
+
+| | before | after |
+|---|---|---|
+| Ready at 1.5 Mbit/s, 80 ms (1030x580, 4 runs each) | 27.8-29.1 s | 20.9-21.0 s |
+| Our own files before the start | 117, 3.35 MB | 78, 2.1 MB |
+| Film watched 6 s, then skipped, to the first level (phone page, 4x CPU slowdown) | 7.0-8.5 s | 2.5-6.1 s |
+| Film skipped at once, to the first level (4x) | 7.1-8.8 s | 6.4-8.1 s |
+| The same, no slowdown | 1.8-2.0 s | 0.8 s |
+
+- **Kept: figures in steps** (`firstCast.ts`): film, landing (rat, overseer, two guards), then while he plays the gnomes, the rest of the level, everybody else; sounds and songs after
+  them (`figureGate.ts`, at most 6 s / 25 s late). Views are built the nearest first (`ZoneMode.late`); within 13 m of the hero whoever has no sculpt yet is drawn, and changes out of sight.
+- **Kept: interface pictures from the start picture on** (`startArt.ts`).
+- **Kept: the level built beside the film's scene** under "tap to start" and the hero's sentence, standing still while the film plays (`sceneLook.ts` hands light, haze and ground over at every step).
+- Trap: the sentence ran on a clock that counted a long frame as 0.1 s. With work behind it, it took 20 s instead of 6.
+- Trap: the map (`generateZone`) was one task of 2.1 s at 4x: `zoneSteps` yields between its stages.
+- Not ours: 0.6-0.8 s without a frame as "tap to start" first appears (4x, fresh profile): Chrome's GPU process builds its own pipelines; the page answers meanwhile.
+- Trap in measuring: a run at a steady 1 fps had its window hidden by Windows; thrown away.
+- NOT known: a real phone.
+
 ## Voices in the order they may be spoken (2026-12-30)
 
 A talk used to request up to 120 recordings at once as it began, so the line needed first shared a slow connection with all the others and started late or not at

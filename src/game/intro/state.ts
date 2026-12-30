@@ -37,6 +37,9 @@ export const introWake = { pending: false }
 /** The intro is on screen: no HUD, no lessons, no gameplay bracket, no ad. */
 export const introPlaying = ref(false)
 
+/** The hero says his sentence on the black before the film: a moment in which a frame may stand (`PaintWarm.vue`). */
+export const introWords = ref(false)
+
 /**
  * The film is over and the black is lifting off the level (#playtest-weakspots round 2 #5): the overlay lets every touch through
  * and the scene's gesture surface is up, so the player's first tap is an order, not a tap on a fading veil.

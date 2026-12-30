@@ -171,6 +171,21 @@ export const setCelMood = (opts: { light?: [number, number, number]; ambient?: s
   sharedShadowTint.value.set(opts.shadowTint ?? '#dbd1ff').multiplyScalar(CEL_SHADOW)
 }
 
+/** The light, the mood and the edge haze as they are now: call what comes back to have them so again (`sceneLook.ts`). */
+export const celLook = (): (() => void) => {
+  const light = WORLD_LIGHT.clone(), ambient = sharedAmbient.value.clone(), tint = sharedShadowTint.value.clone()
+  const tex = sharedEdgeTex.value, xf = sharedEdgeXf.value.clone(), k = sharedEdgeK.value.clone(), col = sharedEdgeCol.value.clone()
+  return () => {
+    WORLD_LIGHT.copy(light)
+    sharedAmbient.value.copy(ambient)
+    sharedShadowTint.value.copy(tint)
+    sharedEdgeTex.value = tex
+    sharedEdgeXf.value.copy(xf)
+    sharedEdgeK.value.copy(k)
+    sharedEdgeCol.value.copy(col)
+  }
+}
+
 // ─── The cel material ───────────────────────────────────────────────────────
 
 /**

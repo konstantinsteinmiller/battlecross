@@ -18,7 +18,11 @@ import { K_BLOCK, K_GROUND } from '../sim/zoneFeatures'
 import type { ZonePlan } from '../sim/zoneGen'
 import { DRESS_FOOT, type DressKind } from '../sim/dressing'
 import { prewarmKinds } from '../gfx/rigs'
-import { FIRST_KINDS } from '../gfx/sculpt/firstCast'
+import { hdModels } from '../gfx/sculpt/flag'
+import { buildBeside, type Beside } from '../gfx/sceneLook'
+import { releaseStartArt } from '../assets/startArt'
+import { awaitCritical } from '../assets/preload'
+import { afterFigures, figuresComing } from '../assets/figureGate'
 import { shapeJobs } from '../gfx/fxProps'
 import { heroChoice } from '../heroChoice'
 import { createPacer, createSlicer, nextFrame, steadyFrames } from '../engine/slicer'
@@ -29,7 +33,7 @@ import { holdMusic, landMusic, setMusicTrack, startGameMusic, startIntroMusic, s
 import { prepareMusic } from '../audio/music'
 import { INTRO_FIGHT_AT } from '../audio/songs'
 import { isGamePaused } from '@/use/useGamePause'
-import { INTRO_TIP, introBoot, introLevelUp, introOver, introPlayable, introWake, warmIntroOverlay } from './state'
+import { INTRO_TIP, introBoot, introLevelUp, introOver, introPlayable, introWake, introWords, warmIntroOverlay } from './state'
 import { setSfxGate, sfx } from '../audio/sfx'
 import { QUIET } from '../audio/bossSounds'
 import { buildFirstLevel, enterFirstLevel, mapFirstLevel, startFirstLevel } from '../flow'
@@ -433,7 +437,6 @@ const HOLY = '#fff0a0'
 const frameBoth = (hero: Unit, dragon: Unit): { x: number; z: number } => ({ x: (hero.x + dragon.x) / 2, z: (hero.z + dragon.z) / 2 + 0.6 })
 
 /** The opening level, once the film asks for it (it builds while the two walk away). */
-let building: ReturnType<typeof buildFirstLevel> | null = null
 let bootRun = false
 
 /** One beat of the film. */
@@ -719,25 +722,51 @@ const PACK: ReadonlyArray<readonly [string, number, number]> = [
 ]
 
 /**
- * What the film and the first level need is made ready while the screen is black anyway: under the "tap to start" and the hero's
- * sentence (owner, 2026-12-30: spikes in the film's fight, and a phone that stood for 16 s before the first level). The cue's hall,
- * the effects' shapes, the first level's figures and its map; what is not done when the picture comes up is made where it always was.
+ * Between the start picture and the first level the screen is dark three times: under "tap to start", under the hero's sentence, and
+ * after the film. The first level is built in those times, beside the film's own scene (owner, 2026-12-30: a phone stood for up to 10 s
+ * between the film and the level); while the film plays the build stands still, and so does everything else that loads.
+ *   start   "tap to start" is up: its figures, scenery and the interface's pictures are fetched, the film's effects made, the build begins
+ *   words   he says his sentence
+ *   film    nothing
+ *   black   it is over: the build has the whole phone
  */
-const AHEAD_MS = 8
-let ahead: 'no' | 'on' | 'over' = 'no'
+/** The interface's pictures are waited for this long before the black lifts off the level (ms). */
+const ART_WAIT_MS = 1500
+/** The start picture has this long to come up before anything is made behind it (ms; less where frames come on time). */
+const START_STANDS_MS = 900
+type Dark = 'none' | 'start' | 'words' | 'film' | 'black'
+let dark: Dark = 'none'
+const inDark = (...d: Dark[]): boolean => d.includes(dark)
+const to = (d: Dark): void => { dark = d; introWords.value = d === 'words' }
+let beside: Beside | null = null
+let building: Promise<Awaited<ReturnType<typeof buildFirstLevel>>> | null = null
+
+/** The first level's build, begun once and taken up again in every dark time. */
+const buildLevel = (): NonNullable<typeof building> => building ??= (async () => {
+  const quick = createSlicer(12)
+  // Beside a picture that is watched, or a button that may be pressed, a little at a time; behind the still words, more of it.
+  const pace = createPacer(() => (dark === 'words' && introView.prelude >= 1 ? 30 : 10), 0.4)
+  const b = beside = buildBeside(() => dark !== 'film', () => (dark === 'black' ? quick() : pace()))
+  try {
+    await b.wait()
+    await mapFirstLevel(b.slice)
+    return await buildFirstLevel(b)
+  } finally { b.leave() }
+})()
+
 const workAhead = async (): Promise<void> => {
-  if (ahead !== 'no') return
-  ahead = 'on'
-  const pace = createPacer(() => AHEAD_MS, 0.4)
+  if (dark !== 'none') return
+  to('start')
+  // The figures and the scenery of the level's first picture, then what the interface is drawn of.
+  const need = hdModels() ? Promise.all([import('../gfx/sculpt/live').then(l => l.loadCastTo('land')), import('../gfx/sculpt/wilds').then(w => w.loadWildParts('land'))]) : Promise.resolve()
+  // The picture itself first: nothing is made before it stands (its tap must answer).
+  await steadyFrames(START_STANDS_MS)
+  releaseStartArt()
   await prepareMusic('introFight')
-  const jobs = [...shapeJobs(), ...prewarmKinds(FIRST_KINDS)]
-  let map = true
-  while (ahead === 'on' && (map || jobs.length)) {
-    // The level's map is one piece, too long for a press to wait on: under the sentence, once its words stand still.
-    if (map && introView.preluding && introView.prelude >= 1) { map = false; mapFirstLevel() }
-    else jobs.shift()?.()
-    await (jobs.length ? pace() : nextFrame())
-  }
+  const pace = createPacer(() => 8, 0.4)
+  for (const job of shapeJobs()) { if (inDark('film', 'black')) return; job(); await pace() }
+  await need.catch(() => {})
+  if (inDark('start', 'words')) void buildLevel().catch(() => { /* `runIntro` hears of it */ })
 }
 
 /** Build and stage the film's scene now (the boot's first mode); `runIntro` takes it. */
@@ -811,7 +840,6 @@ export const runIntro = (next: GameMode | null = null): Promise<void> => new Pro
   introOver.value = false
   introLevelUp.value = false
   bootRun = boot
-  building = null
   setSfxGate(soundGate())
   let over = false
   let raf = 0
@@ -840,7 +868,7 @@ export const runIntro = (next: GameMode | null = null): Promise<void> => new Pro
     introView.sub = subLeft > 0 ? 1 : 0
     if (!keep) stopSpeech()
     noteStep(keep ? 'prelude' : 'prelude-skipped', 'intro')
-    ahead = 'over'
+    to('film')
     if (pre && !over) { startGameMusic(); app.setWanted(true); introView.ready = true; introPlayable.value = true }
   }
   preludeEnd = afterPrelude
@@ -848,7 +876,7 @@ export const runIntro = (next: GameMode | null = null): Promise<void> => new Pro
   const finish = (): void => {
     if (over) return
     over = true
-    ahead = 'over'
+    to('black')
     introView.preluding = false
     introView.prelude = 0
     preludeEnd = null
@@ -873,11 +901,18 @@ export const runIntro = (next: GameMode | null = null): Promise<void> => new Pro
       introView.veil = 1
       introView.label = 1
       // The loop stops for the build; the level is entered (and the loop restarted) when it is ready.
-      if (!building) { app.setWanted(false); building = buildFirstLevel() }
-      const ready = building.then(async (lvl) => {
+      app.setWanted(false)
+      // The level asks for its figures as it is entered: whatever sounds are wanted before that wait for them already.
+      let entered = (): void => {}
+      figuresComing('level', new Promise<void>((r) => { entered = r }))
+      const ready = buildLevel().then(async (lvl) => {
         // Its music once the black has lifted (#325).
         holdMusic()
+        // (The interface's pictures, if the line has kept them.)
+        await awaitCritical('plains', ART_WAIT_MS)
+        beside?.takeOver()
         await enterFirstLevel(lvl)
+        entered()
         // Its HUD's first painting held the picture for 0.5–1.8 s just as he came to (#312): it is had here, the world standing still,
         // behind a black that lets a trace through (what is wholly covered the browser would not paint yet).
         introView.veil = 0.99
@@ -897,7 +932,8 @@ export const runIntro = (next: GameMode | null = null): Promise<void> => new Pro
           if (k > 0) return
           window.clearInterval(lift)
           introView.ready = false
-          void landMusic()
+          // (Its figures go before its music.)
+          void afterFigures('level').then(landMusic)
           resolve()
         }, 30)
       })
@@ -921,8 +957,7 @@ export const runIntro = (next: GameMode | null = null): Promise<void> => new Pro
   let cueOn = false
   let chimed = false
   // The prepared scene waits under the black, its loop stopped, while the hero says his sentence (`afterPrelude` starts it).
-  if (pre) void workAhead()
-  if (pre) app.setWanted(false)
+  if (pre) { void workAhead(); to('words'); app.setWanted(false) }
   else {
     build().then((m) => {
       if (over) { m.dispose(); return }
@@ -945,12 +980,14 @@ export const runIntro = (next: GameMode | null = null): Promise<void> => new Pro
 
   const frame = (now: number): void => {
     raf = requestAnimationFrame(frame)
-    const real = Math.min(0.1, Math.max(0, (now - last) / 1000))
+    const since = Math.max(0, (now - last) / 1000)
+    const real = Math.min(0.1, since)
     last = now
     // An ad, a portal pause, a hidden tab: the intro stands still with the game.
     const dt = isGamePaused.value ? 0 : real
     if (introView.preluding) {
-      preT += dt
+      // (By the clock: his voice does not wait for a frame the first level's build kept long.)
+      preT += dt && Math.min(3, since)
       introView.prelude = Math.min(1, preT / PRELUDE_FADE_S)
       if (preT >= preludeLen * PRELUDE_SPLIT) afterPrelude(true)
       // (The scene still builds meanwhile, when it was not prepared: it is shown when the prelude is over.)
@@ -964,13 +1001,13 @@ export const runIntro = (next: GameMode | null = null): Promise<void> => new Pro
     const t = clock.tick(dt, shown)
     introView.t = t
     introView.canSkip = t < NO_SKIP_AT
-    // The opening level is built when the screen is wholly black, with the game's own loop stopped and nothing of the film
-    // running: a build beside a live scene is not safe (the live scene sets the global ground height every frame, and
-    // the new level's props, chests, herbs and the dummy were placed on the wrong ground, under it), and it gets the whole
-    // CPU, as a journey's build does.
-    if (boot && !building && t >= LABEL_AT + 0.5 && introView.veil >= 1) {
+    // The rest of the opening level is built once the screen is wholly black, with the game's own loop stopped: it gets the whole
+    // CPU, as a journey's build does. (What the two scenes share changes hands at every step, `gfx/sceneLook.ts`: built carelessly
+    // beside a live scene, the level's props, chests and herbs once stood on the film's ground.)
+    if (boot && dark !== 'black' && t >= LABEL_AT + 0.5 && introView.veil >= 1) {
       app.setWanted(false)
-      building = buildFirstLevel()
+      to('black')
+      void buildLevel().catch(() => { /* `finish` hears of it */ })
     }
     if (!clock.done) {
       introView.veil = veilAt(t, shown)

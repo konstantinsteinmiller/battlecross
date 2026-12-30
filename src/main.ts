@@ -22,7 +22,7 @@ import { resolveGendered } from '@/i18n/gendered'
 import { installNumberParams } from '@/i18n/numberParams'
 import { isDebug } from '@/use/useMatch.ts'
 import { hasState, reloadGameState, flushPersist, STATE_KEY, STATE_FIELD_PREFIX } from '@/use/useGameState'
-import { LANGUAGE_KEY } from '@/keys'
+import { LANGUAGE_KEY, LEVEL_KEY } from '@/keys'
 import { setSdkNameSource } from '@/use/usePlayerIdentity'
 import { SaveManager } from '@/utils/save/SaveManager'
 import { resolveSaveStrategy } from '@/platforms/resolveSaveStrategy'
@@ -33,6 +33,8 @@ import { activeVariants } from '@/use/perfVariants'
 import { startForcedDarkModeGuard } from '@/use/useForcedDarkModeGuard'
 import { installSamsungFix } from '@/use/useSamsungFix'
 import { holdUiArt } from '@/game/assets/uiPreload'
+import { decideStartArt } from '@/game/assets/startArt'
+import { INTRO_ENABLED } from '@/game/intro/state'
 import { installGuildUi } from '@/use/guildUi'
 
 // Build-config self-check moved inline below — the previous top-level
@@ -626,6 +628,8 @@ const bootstrap = async () => {
   // active i18n without prop-drilling.
   ;(window as any).__i18n = i18n
 
+  // A new player starts with the film: the interface's pictures wait until the start picture is up.
+  decideStartArt(INTRO_ENABLED && !hasState(LEVEL_KEY))
   // The interface's ornaments (cel.sass mixins read them as custom properties).
   installOrnaments()
 

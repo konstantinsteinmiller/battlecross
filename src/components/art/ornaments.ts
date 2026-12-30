@@ -1,4 +1,6 @@
 import { UI_ART } from '@/game/assets/overrides'
+import { withStartArt } from '@/game/assets/startArt'
+import { nextFrame } from '@/game/engine/slicer'
 import { ORNAMENTS, ornamentSvg, type Flip, type OrnamentDef } from '@/game/art/ornamentRefs'
 
 /**
@@ -122,12 +124,17 @@ export const installOrnaments = (): void => {
   el.textContent = rule(vars)
   if (!el.parentNode) document.head.appendChild(el)
 
-  // The paintings, where they exist. Each one lands as soon as it has loaded;
-  // a file that fails to load keeps its drawing.
+  withStartArt(() => paintOrnaments(vars, el))
+}
+
+/** The paintings, where they exist. Each one lands as soon as it has loaded; a file that fails to load keeps its drawing. */
+const paintOrnaments = (vars: Map<string, string>, el: HTMLElement): void => {
+  // One a frame: cut and mirrored in one go they stood in the way of the start picture's tap for 0.3 s on a weak phone.
+  let turn: Promise<void> = Promise.resolve()
   for (const o of ORNAMENTS) {
     const file = UI_ART.get(o.id)
     if (!file || UNFIT.has(o.id)) continue
-    void loadImage(file).then(img => {
+    void loadImage(file).then(img => (turn = turn.then(() => nextFrame())).then(() => img)).then(img => {
       const mirrors = MIRRORS[o.id], cut = trimmed(img)
       if (mirrors) for (const [suffix, flip] of mirrors) vars.set(propName(o.id, suffix), mirrored(img, cut, flip))
       else vars.set(propName(o.id), mirrored(img, cut))

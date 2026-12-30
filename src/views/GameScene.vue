@@ -56,6 +56,8 @@ import { PREVIEW_ON } from '@/game/previewFlags'
 import GameHud from '@/components/hud/GameHud.vue'
 import { SCREEN_CHUNKS } from '@/components/screens/chunks'
 import { whenSplashLeft } from '@/utils/splashLeft'
+import { releaseStartArt } from '@/game/assets/startArt'
+import { afterFigures } from '@/game/assets/figureGate'
 import { setIdleHold, setIdleStop, startIdleQueue } from '@/utils/idleQueue'
 import { exposePerf, perfHudOn, perfSnapshot } from '@/game/engine/perfReport'
 import { isDebug } from '@/use/useMatch'
@@ -204,6 +206,8 @@ onMounted(async () => {
   const first = await adoptBootMode()
   app.setMode(first)
   app.setWanted(flow.screen !== 'map')
+  // (No film after all: the interface is up at once.)
+  if (!introBoot.value) releaseStartArt()
   // A save that picked its hero already but never saw the film (a reload in between): no choice to wait for, the film starts.
   if (introBoot.value && !needsHeroChoice()) void playIntro()
   // Music once the first frame is up, in the place's own track (started
@@ -252,7 +256,8 @@ const warmVoices = (): void => {
   if ((flow.screen !== 'zone' && flow.screen !== 'town') || flow.loading || introPlaying.value || introBoot.value) return
   const node = flow.node
   const lang = locale.value
-  void import('@/game/audio/voicePreload').then(m => m.preloadPlaceVoices(node, lang))
+  // (The level's own figures go first, `game/assets/figureGate.ts`.)
+  void afterFigures('level').then(async () => { const m = await import('@/game/audio/voicePreload'); if (flow.node === node && locale.value === lang && !flow.loading) m.preloadPlaceVoices(node, lang) })
 }
 watch(() => [flow.screen, flow.node, flow.loading, locale.value, introPlaying.value, introBoot.value], warmVoices)
 

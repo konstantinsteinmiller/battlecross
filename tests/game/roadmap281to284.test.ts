@@ -94,7 +94,7 @@ describe('#281 · the hero\'s sentence on black before the dragon', () => {
   it('the film waits for it; Skip in it skips only it; the prepared scene starts when it is over', () => {
     const r = src('src/game/intro/runner.ts')
     expect(r).toContain('if (introView.preluding) { preludeEnd?.(); return }')
-    expect(r).toContain('if (pre) app.setWanted(false)')
+    expect(r).toContain("if (pre) { void workAhead(); to('words'); app.setWanted(false) }")
     expect(r).toContain('if (pre && !over) { startGameMusic(); app.setWanted(true); introView.ready = true; introPlayable.value = true }')
     // The clock is not ticked while it is up.
     expect(r.indexOf('if (introView.preluding) {\n      preT += dt')).toBeLessThan(r.indexOf('const t = clock.tick(dt, shown)'))

@@ -617,6 +617,9 @@ export const whosOf = (kinds: Iterable<string>, look?: Look): RigWho[] => [
   ...(look ? [whoOf(humanoid(look, look.fem ? 'hero-f' : 'hero-m'), 'hero')] : [])
 ]
 
+/** Are the bodies of these kinds here already (always, for the drawn cast)? */
+export const rigsHere = (kinds: Iterable<string>): boolean => !dresser?.has || whosOf(kinds).every(w => dresser!.has!(w))
+
 /** Build the templates a zone will need, one per call (the loader slices it). */
 export const prewarmKinds = (kinds: Iterable<string>): Array<() => void> => {
   const jobs: Array<() => void> = []

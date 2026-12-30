@@ -72,6 +72,7 @@ import { createHitMarks, edgeFrame, edgeOf, type EdgeKind, type HitMarks } from 
 import { CAM_PITCH } from '@/game/engine/camera'
 import { readyCries, speakCry } from '@/game/audio/speech'
 import { HIT_CRIES, createCryGate, createCryPicker } from '@/game/audio/hitCry'
+import { afterFigures } from '@/game/assets/figureGate'
 
 const { t, te, locale } = useI18n()
 /** `warm`: a sample of everything that can fly up, for `PaintWarm.vue`: it hears nothing and says nothing. */
@@ -332,7 +333,8 @@ const sample = (): void => {
 let removeTicker: (() => void) | null = null
 onMounted(() => {
   if (props.warm) { sample(); return }
-  readyCries([...HIT_CRIES.weak, ...HIT_CRIES.hard], locale.value)
+  // (The first level's figures go before its sounds.)
+  void afterFigures('level').then(() => readyCries([...HIT_CRIES.weak, ...HIT_CRIES.hard], locale.value))
   const h = host.value
   if (h) {
     for (let i = 0; i < POOL; i++) {

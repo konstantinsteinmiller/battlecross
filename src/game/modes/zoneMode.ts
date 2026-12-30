@@ -51,7 +51,7 @@ import { preloadBossHead } from '../assets/bossHeads'
 import { castSkill, createHero, cycleTarget, orderAttack, orderMove, orderStop, setStick, slotState, usePotion } from '../sim/hero'
 import { stepSim } from '../sim/step'
 import { giveReviveFlasks, grantXp, reviveHero } from '../sim/combat'
-import { generateArena, generateEncounter, generateZone, type ZonePlan } from '../sim/zoneGen'
+import { generateArena, generateEncounter, generateZone, zoneSteps, type ZonePlan } from '../sim/zoneGen'
 import { Sim, outOfReach } from '../sim/world'
 import { captureBaseline, restoreSim, snapshotSim, type SimBaseline, type SimSnapshot } from '../sim/snapshot'
 import type { DamageType, SimEvent, Unit } from '../sim/types'
@@ -70,8 +70,11 @@ import type { HeightField } from '../sim/ground'
 import { blowOf, trackUnit } from '../gfx/combatFx'
 import { animate, squash, struck } from '../gfx/rigs/anim'
 import { hdModels } from '../gfx/sculpt/flag'
-import { disposeRigView, lookJobs, makeRigView, prewarmKinds, prewarmLook, setRigDresser, whosOf, type RigDresser, type RigView } from '../gfx/rigs'
+import { disposeRigView, lookJobs, makeRigView, prewarmKinds, prewarmLook, rigsHere, setRigDresser, whosOf, type RigDresser, type RigView } from '../gfx/rigs'
 import { townLoop } from '../gfx/rigs/townClips'
+import { LAND_KINDS } from '../gfx/sculpt/firstCast'
+import type { CastStep } from '../gfx/sculpt/live'
+import { figuresComing } from '../assets/figureGate'
 import { heroLook } from '../gfx/rigs/looks'
 import { WallRocks, buildChest, buildTerrain, setZoneFog, type Terrain } from '../gfx/terrain'
 import { corruptColors, corruptTheme } from '../gfx/corruption'
@@ -209,7 +212,7 @@ export interface ZoneSetup {
   level: number
   difficulty: number
   tutorial?: boolean
-  /** The film before the first level: it is played with that level's file of figures (#315-1). */
+  /** The film before the first level: it has a file of figures and one of scenery to itself (`gfx/sculpt/firstCast.ts`). */
   firstCast?: boolean
   /** The stretched first level (`data/altTutorial.ts`). */
   altTutorial?: boolean
@@ -421,8 +424,10 @@ export const POSTER_HEARD_S = 1.2
 /** The drake's strafe holds the fight at least this long, at most that long (s). */
 export const STRAFE_MIN_S = 3.2
 export const STRAFE_MAX_S = 4.6
-/** The first level's far half is built at once when the hero comes this near one of its packs (m). */
-export const LAZY_NEAR_M = 32
+/** The first level's late figures (`ZoneMode.late`): built before anything else when the hero is this near them (m), and by this near he
+ *  sees them whatever has come (as they are drawn, if their sculpts have not). */
+export const LATE_NEAR_M = 27
+export const LATE_MUST_M = 13
 /**
  * The stretched first level's goblin rush waits round the landing (owner's batch of 2026-12-05: "the power moment with the shield
  * bash in the first 10 seconds"): crouched in the grass until the hero is his player's and has had this long to look round, or has
@@ -585,6 +590,13 @@ const BARREL_SHOUT_MS = 1800
 const UNDER_LAMP_AHEAD = 7.5
 const UNDER_LAMP_M = 8.5
 
+const zoneArgs = (setup: ZoneSetup): Parameters<typeof generateZone> => [setup.invaded ? invadedZone(setup.zone!) : ZONES[setup.zone!], setup.seed, {
+  tutorial: setup.tutorial, alt: setup.altTutorial, openingPack: setup.tutorial ? OPENING.pack : undefined, ambush: setup.ambush, extra: setup.extra,
+  pieces: setup.pieces, treasure: setup.treasure, cage: setup.cage, kingCage: setup.kingCage, rebels: setup.rebels,
+  // DEV: `?branches=0` plays the zone as one road (the perf A/B arm of roadmap #70).
+  ...(import.meta.env.DEV && typeof location !== 'undefined' && new URLSearchParams(location.search).get('branches') === '0' ? { branches: false } : {})
+}]
+
 /** The map of a visit: the same for the same setup. */
 const mapOf = (setup: ZoneSetup): ZonePlan => setup.kind === 'town'
   ? townSim().generateTown(TOWNS[setup.town!], setup.flags, setup.seed, setup.tunnelOut ? 'tunnel' : '')
@@ -604,17 +616,18 @@ const mapOf = (setup: ZoneSetup): ZonePlan => setup.kind === 'town'
     ? generateArena(setup.seed)
     : setup.encounter
       ? generateEncounter(setup.encounter, setup.seed, { escort: setup.escort })
-      : generateZone(setup.invaded ? invadedZone(setup.zone!) : ZONES[setup.zone!], setup.seed, {
-        tutorial: setup.tutorial, alt: setup.altTutorial, openingPack: setup.tutorial ? OPENING.pack : undefined, ambush: setup.ambush, extra: setup.extra,
-        pieces: setup.pieces, treasure: setup.treasure, cage: setup.cage, kingCage: setup.kingCage, rebels: setup.rebels,
-        // DEV: `?branches=0` plays the zone as one road (the perf A/B arm of roadmap #70).
-        ...(import.meta.env.DEV && typeof location !== 'undefined' && new URLSearchParams(location.search).get('branches') === '0' ? { branches: false } : {})
-      })
+      : generateZone(...zoneArgs(setup))
 
 /** Maps made before their visit is built (`mapAhead`). */
 const mapped = new WeakMap<ZoneSetup, ZonePlan>()
-/** Make a visit's map now: one piece of work of a second and more on a weak phone, had while nothing moves on the screen. */
-export const mapAhead = (setup: ZoneSetup): void => { mapped.set(setup, mapOf(setup)) }
+/** Make the first level's map now, a step at a time: more than a second of work on a weak phone, in one piece a frozen screen. */
+export const mapAhead = async (setup: ZoneSetup, slice: Slice): Promise<void> => {
+  const steps = zoneSteps(...zoneArgs(setup))
+  for (let s = steps.next(); ; s = steps.next()) {
+    if (s.done) { mapped.set(setup, s.value); return }
+    await slice()
+  }
+}
 
 /** `setTalk` for a finale's decision: with whoever puts it (`sim/spare.ts`). */
 export const SPARED = 'spared'
@@ -891,14 +904,20 @@ export class ZoneMode implements GameMode {
   private strafeAt: { x: number; z: number } | null = null
   private skyLanded = false
   /**
-   * The first level's far half, built after it is on screen (owner's batch of 2026-12-05: a first-time cold load waits only for the
-   * landing's own): the rig templates and the views of the wolves, the four before the palisade, the Chief's pack and the cage's
-   * teachers. One job a frame on a quiet frame (several while a window or a lesson holds the world), all at once if the hero gets
-   * near them first; the bake (`bakeLater`) waits for them. `lazyFar`: the groups and units the jobs belong to.
+   * The first level comes up with whom its first picture shows (owner, 2026-12-05 and 2026-12-30: a first-time cold load waits for
+   * nobody else); everybody else is built after it is on screen, the nearest first, as their sculpts arrive (`fetchFigures`). One step
+   * a frame on a quiet frame, several while a window or a lesson holds the world; the bake (`bakeLater`) waits for them. `late`: the
+   * units without a figure yet; `lateKinds`: whoever is called in or steps in later; `lateJobs`: what is left of a kind's template.
    */
-  private lazy: Array<() => void> = []
-  private lazyWait = 0
-  private lazyFar: { groups: Set<number>; units: Set<number> } | null = null
+  private opening = false
+  private late = new Set<number>()
+  private lateKinds = new Set<string>()
+  private lateJobs = new Map<string, Array<() => void>>()
+  private lateWait = 0
+  /** The level's own figures have all come (or will not). */
+  private figuresIn = false
+  /** Drawn because their sculpts were still on the way: they change into them once nobody sees it. */
+  private plain = new Set<number>()
   /** Mara's call on the first day in Sunford (`data/kingCall.ts`): seconds since the arrival (-1: not owed, or done), her walk's retry. */
   private maraT = -1
   /** What she walks up for: the Goblin King (the first day), or her thanks after him. */
@@ -967,8 +986,7 @@ export class ZoneMode implements GameMode {
   }
 
   /** Build a visit, time-sliced so the loader keeps painting. */
-  static async create(setup: ZoneSetup, input: Input, cb: ZoneCallbacks, onProgress: (p01: number) => void = () => {}, resume?: VisitResume): Promise<ZoneMode> {
-    const slice: Slice = createSlicer(12)
+  static async create(setup: ZoneSetup, input: Input, cb: ZoneCallbacks, onProgress: (p01: number) => void = () => {}, resume?: VisitResume, slice: Slice = createSlicer(12)): Promise<ZoneMode> {
     // A town's simulation and its people's conversations are chunks of their
     // own (roadmap #142), usually fetched long before on the idle queue.
     if (setup.kind === 'town') await Promise.all([loadTownSim(), loadTalk()])
@@ -978,14 +996,17 @@ export class ZoneMode implements GameMode {
     const m = new ZoneMode(setup, plan, input, cb)
     const sim = m.sim
     // The sculpted cast (#300; `VITE_APP_HD_MODELS`): its file is fetched while the ground is built.
-    // A new player's first level starts with its own figures only; the others follow while they play (#315-1).
-    const firstCast = setup.kind === 'zone' && (!!setup.tutorial || !!setup.firstCast)
-    const castOf = (some: boolean, gently?: Slice): Promise<RigDresser | null> =>
-      import('../gfx/sculpt/live').then(async (l) => { const c = await (some ? l.loadFirstCast() : l.loadCast(gently)); return c && l.dresserOf(c) }).catch(() => null)
-    const sculpted = hdModels() ? castOf(firstCast) : null
+    // A new player's film and first level start with the figures of their first picture; the others follow while he plays (`firstCast.ts`).
+    // DEV: `?lazy=0` builds the whole first level now (the A/B arm).
+    const lazyOff = import.meta.env.DEV && typeof location !== 'undefined' && new URLSearchParams(location.search).get('lazy') === '0'
+    m.opening = m.tutorialLevel && !resume && !lazyOff && plan.packs.some(p => !!p.ambush)
+    const step: CastStep | null = setup.kind !== 'zone' ? null : setup.firstCast ? 'film' : !setup.tutorial ? null : m.opening ? 'land' : 'first'
+    const castOf = (to: CastStep | null, gently?: Slice): Promise<RigDresser | null> =>
+      import('../gfx/sculpt/live').then(async (l) => { const c = await (to ? l.loadCastTo(to) : l.loadCast(gently)); return c && l.dresserOf(c) }).catch(() => null)
+    const sculpted = hdModels() ? castOf(step) : null
     // The sculpted things of the place, the same way: a town's houses and props (#310), a fight location's scenery and set pieces (#311).
     const placeSculpts = !hdModels() ? null : (setup.kind === 'town'
-      ? import('../gfx/sculpt/townLive').then(l => l.loadTownParts()) : import('../gfx/sculpt/wilds').then(l => l.loadWildParts())).catch(() => null)
+      ? import('../gfx/sculpt/townLive').then(l => l.loadTownParts()) : import('../gfx/sculpt/wilds').then(l => l.loadWildParts(!step ? 'all' : setup.firstCast ? 'film' : 'land'))).catch(() => null)
     // (Asked twice, for the scenery and for what stands in it: one answer, so a place is never half sculpted.)
     let placeAnswer: Promise<TownParts | null> | null = null
     const placeParts = (): Promise<TownParts | null> => placeAnswer ??= Promise.race([placeSculpts ?? Promise.resolve(null), new Promise<null>((r) => { setTimeout(() => r(null), CAST_WAIT_MS) })])
@@ -1181,28 +1202,21 @@ export class ZoneMode implements GameMode {
 
     // Every rig template this visit can need, one per slice: the pack's kinds,
     // what they summon, and what the hero's own skills call in.
-    // The first level on a cold first load: its far half waits (`lazy`). DEV: `?lazy=0` builds it all now (the A/B arm).
-    const lazyOff = import.meta.env.DEV && typeof location !== 'undefined' && new URLSearchParams(location.search).get('lazy') === '0'
-    const amb = plan.packs.findIndex(p => !!p.ambush)
-    if (m.tutorialLevel && !resume && amb >= 0 && !lazyOff) {
-      const groups = new Set<number>()
-      for (let g = amb + 1; g < plan.packs.length; g++) groups.add(g)
-      const units = new Set<number>()
-      for (const u of sim.units) if ((u.group !== undefined && groups.has(u.group)) || sim.captives.some(p => p.unit === u.id)) units.add(u.id)
-      m.lazyFar = { groups, units }
-    }
-    const far = m.lazyFar?.units
+    // The first level on a cold first load: everybody who is not in its first picture waits (`late`).
+    if (m.opening) for (const u of sim.units) if (u.rank !== 'hero' && !(LAND_KINDS.includes(u.kind) && Math.hypot(u.x - plan.start.x, u.z - plan.start.z) < LATE_NEAR_M)) m.late.add(u.id)
     // (The film has the place to itself: its packs are gone before anybody is built for them.)
     if (setup.firstCast) for (const e of [...sim.units]) if (e.team === 1) sim.dismiss(e)
     const kinds = new Set<string>()
-    for (const u of sim.units) if (u.rank !== 'hero' && !far?.has(u.id)) kinds.add(u.kind)
+    for (const u of sim.units) if (u.rank !== 'hero' && !m.late.has(u.id)) kinds.add(u.kind)
     for (const k of [...kinds]) for (const a of ENEMY_BY_ID[k]?.abilities ?? []) if (a.spawn) kinds.add(a.spawn)
-    if (sim.mimicLeft > 0) for (const c of sim.chests) if (mimicable(c)) kinds.add(`mimic:${c.tier}`)
+    // (In the first level whoever is called or steps in later waits too: `lateKinds`.)
+    const soon = m.opening ? m.lateKinds : kinds
+    if (sim.mimicLeft > 0) for (const c of sim.chests) if (mimicable(c)) soon.add(`mimic:${c.tier}`)
     const skills = sim.hero.skills
     if (skills.includes('royalGuard') || skills.includes('armyOfTheRealm')) { kinds.add('guard'); kinds.add('archer'); kinds.add('mage') }
     if (skills.includes('deployTurret')) { kinds.add('turret'); kinds.add('rocketTurret') }
     // The cameo's three rigs are built now, not on the frame they leap in.
-    if (m.cameo) for (const k of [CAMEO_HERO, CAMEO_BEAST, CAMEO_TOWER]) kinds.add(k)
+    if (m.cameo) for (const k of [CAMEO_HERO, CAMEO_BEAST, CAMEO_TOWER]) soon.add(k)
     if (setup.kind === 'zone' && setup.assault) for (const id of SALLY_KINDS) kinds.add(id)
     if (setup.kind === 'zone' && setup.undercroft) { kinds.add('boreMole'); kinds.add('cragMole') }
     if (setup.siege) for (const id of [...siegeKinds(setup.siege.tier), 'guard']) kinds.add(id)
@@ -1210,14 +1224,14 @@ export class ZoneMode implements GameMode {
     // The sculpted cast, if its file came while the ground was built (or comes soon): or everybody stays drawn for the visit.
     const inTime = (d: Promise<RigDresser | null>): Promise<RigDresser | null> => Promise.race([d, new Promise<null>((r) => { setTimeout(() => r(null), CAST_WAIT_MS) })])
     let dresser = sculpted && await inTime(sculpted)
-    if (firstCast && dresser) {
-      // (Somebody the first file has not: all of them, never half a cast.)
+    if (step && dresser) {
+      // (Somebody the first files have not: all of them, never half a cast.)
       const away = whosOf(kinds, heroLook(profile.inv.equipped, profile.hero.gender)).filter(w => !dresser!.has!(w))
       if (away.length) {
         if (import.meta.env.DEV) console.info('[sculpt] not in the first file:', away.map(w => w.id).join(' '))
-        dresser = await inTime(castOf(false))
+        dresser = await inTime(castOf(null))
       }
-      else m.castLater = () => castOf(false, createPacer(() => CAST_STEP_MS))
+      else m.castLater = () => castOf(null, createPacer(() => CAST_STEP_MS))
     }
     setRigDresser(dresser)
     performance.mark('zone:cast-ready')
@@ -1328,22 +1342,12 @@ export class ZoneMode implements GameMode {
     }
     performance.mark('zone:props-built')
     for (const u of sim.units) {
-      if (far?.has(u.id)) continue
+      if (m.late.has(u.id)) continue
       m.addView(u)
       if ((u.id & 3) === 3) await slice()
     }
-    if (far) {
-      // Their templates first (each the costly part), then two views a job.
-      const farKinds = new Set<string>()
-      for (const u of sim.units) if (far.has(u.id) && !kinds.has(u.kind)) farKinds.add(u.kind)
-      for (const k of [...farKinds]) for (const a of ENEMY_BY_ID[k]?.abilities ?? []) if (a.spawn && !kinds.has(a.spawn)) farKinds.add(a.spawn)
-      m.lazy.push(...prewarmKinds(farKinds))
-      const ids = [...far]
-      for (let i = 0; i < ids.length; i += 2) {
-        const pair = ids.slice(i, i + 2)
-        m.lazy.push(() => { for (const id of pair) { const u = m.sim.get(id); if (u) m.addView(u) } })
-      }
-    }
+    // Whom they call in, once they stand there themselves.
+    for (const id of m.late) for (const a of ENEMY_BY_ID[sim.get(id)?.kind ?? '']?.abilities ?? []) if (a.spawn) m.lateKinds.add(a.spawn)
     performance.mark('zone:views-built')
     // DEV: `?bake=0` keeps the builders' meshes, `?bakeTile=<m>|all` sizes the
     // baked tiles (the A/B arms of roadmap #151).
@@ -1534,7 +1538,7 @@ export class ZoneMode implements GameMode {
   }
 
   /** Upload every mesh and compile every program before the first live frame. */
-  async warmUp(slice: Slice, onProgress: (f01: number) => void = () => {}): Promise<void> {
+  async warmUp(slice: Slice, onProgress: (f01: number) => void = () => {}, own: Slice = createSlicer(12)): Promise<void> {
     const r = getRenderer()
     this.cam.update(0)
     updateCelFrame(this.camera, this.cam.refDepth)
@@ -1544,11 +1548,14 @@ export class ZoneMode implements GameMode {
     // hidden now stays hidden (and is uploaded when it first shows, as before).
     // Drawn into ONE pixel: the uploads are the point, not the picture, and a
     // backlog of full-screen warm-up frames would stall the first real one.
-    const own = createSlicer(12)
-    const size = r.getSize(_size)
-    r.setScissorTest(true)
-    r.setScissor(0, 0, 1, 1)
-    r.setViewport(0, 0, 1, 1)
+    // (Whole again whenever it gives way: another scene may be on screen meanwhile, `gfx/sceneLook.ts`.)
+    const pixel = (on: boolean): void => {
+      if (on) { r.setScissorTest(true); r.setScissor(0, 0, 1, 1); r.setViewport(0, 0, 1, 1); return }
+      const size = r.getSize(_size)
+      r.setScissorTest(false)
+      r.setViewport(0, 0, size.x, size.y)
+    }
+    pixel(true)
     const everything: Object3D[] = []
     this.scene.traverse((o) => { if ((o as Mesh).isMesh || (o as Points).isPoints || (o as Line).isLine) everything.push(o) })
     // The still world far from where the hero starts (more than ~2 screens of walking) is warmed after the place is up (#190):
@@ -1583,14 +1590,14 @@ export class ZoneMode implements GameMode {
         r.render(this.scene, this.camera)
         for (let k = from; k < i; k++) all[k]!.visible = false
         onProgress((i / all.length) * 0.9)
-        await own()
+        const w = own()
+        if (w) { pixel(false); await w; updateCelFrame(this.camera, this.cam.refDepth); pixel(true) }
         await slice()
       }
     } finally {
       for (let k = 0; k < all.length; k++) all[k]!.visible = shown[k]!
       far.forEach((f, k) => { f.o.visible = farShown[k]! })
-      r.setScissorTest(false)
-      r.setViewport(0, 0, size.x, size.y)
+      pixel(false)
     }
     performance.mark('zone:warm-near-done')
     // A body fading in or out (a spawn, a death, stealth, a house's cut-away
@@ -1724,11 +1731,19 @@ export class ZoneMode implements GameMode {
     this.castLater = null
     return go?.() ?? Promise.resolve()
   }
+
+  /** The hero has landed in the first level: the gnomes come first, then the rest of the level, then everybody else; sounds after them. */
+  private fetchFigures (): void {
+    const to = async (s: CastStep): Promise<void> => { if (hdModels()) await (await import('../gfx/sculpt/live')).loadCastTo(s, createPacer(() => CAST_STEP_MS)) }
+    const level = to('gnomes').then(() => to('first')).catch(() => {}).then(() => { this.figuresIn = true })
+    figuresComing('level', level)
+    figuresComing('all', level.then(() => this.fetchCast()))
+  }
   private fadesLater: ((own: Slice) => Promise<void>) | null = null
   async bakeLater(): Promise<void> {
     if (this.bakeStarted || !this.bakeOn || this.gone) return
     // The far half first: the merge is of the whole place, made once.
-    if (this.lazy.length) { window.setTimeout(() => { void this.bakeLater() }, 500); return }
+    if (this.late.size || this.lateKinds.size) { window.setTimeout(() => { void this.bakeLater() }, 500); return }
     this.bakeStarted = true
     // A few milliseconds a frame while he plays (15 % of a slow device's frame), more while a window holds the world (#312). Left meanwhile: thrown away.
     const pace = createPacer(() => heroChoice.open || isGamePaused.value || this.cb.menuOpen?.() ? 12 : 4, 0.15)
@@ -1770,8 +1785,9 @@ export class ZoneMode implements GameMode {
     const belt = this.sim.hero.potions
     if (this.setup.kind === 'zone' && hud.beltLast >= 0 && hud.beltLast !== belt && belt > 0) pushHud({ t: 'toast', key: 'toast.belt', params: { n: belt } })
     hud.beltLast = -1
-    // The first level's far half is built while the hero pick holds the world (a frame lost there is not seen), then the bake.
-    if (this.lazy.length) void this.drainWhileHeld()
+    if (this.opening) this.fetchFigures()
+    // The first level's late figures are built while a window holds the world (a frame lost there is not seen), then the bake.
+    if (this.late.size) void this.drainWhileHeld()
     // The bake waits until the first frames are drawn, then runs in the background.
     window.setTimeout(() => { void this.bakeLater() }, 1200)
     // The bag lesson is the Hollows' own: never in a set piece staged on their node (the Undercroft, the siege, the film, the
@@ -2789,9 +2805,9 @@ export class ZoneMode implements GameMode {
       this.helpShotT = 0
       this.restForShot()
       this.beginHelpScene()
-      // What the shot shows (the cage, the teachers, the Chief's camp) is in the level's far half, built a job at a time since the
-      // level began (`pumpLazy`): whatever of it is still owed is built now, under the cut, so nothing is missing in the picture.
-      while (this.lazy.length) this.lazy.shift()!()
+      // What the shot shows (the cage, the teachers, the Chief's camp) is among the late figures, built a step at a time since the
+      // level began (`pumpLate`): whoever is still owed is built now, under the cut, so nobody is missing in the picture.
+      while (this.late.size && this.buildLate(true));
       this.cam.snap()
     }
     // (The road teacher also waits out the gunslinger's scene, which comes after the same pack.)
@@ -3223,48 +3239,86 @@ export class ZoneMode implements GameMode {
   }
 
   /**
-   * While the game is paused under a window (the hero pick of a new save, above all), the far half is built job by job between the
-   * browser's own frames, and the bake follows at once: the world is still, nobody sees a frame go long. Once play runs, what is
-   * left goes to `pumpLazy`.
+   * While the game is paused under a window, the late figures are built step by step between the browser's own frames, and the bake
+   * follows at once: the world is still, nobody sees a frame go long. Once play runs, what is left goes to `pumpLate`.
    */
   private async drainWhileHeld(): Promise<void> {
-    while (this.lazy.length && !this.gone) {
-      if (heroChoice.open || isGamePaused.value) {
-        this.lazy.shift()!()
-        await yieldToBrowser()
-      } else await new Promise(r => window.setTimeout(r, 150))
+    while (this.late.size && !this.gone) {
+      if ((heroChoice.open || isGamePaused.value) && this.buildLate()) await yieldToBrowser()
+      else await new Promise(r => window.setTimeout(r, 150))
     }
     if (!this.gone && (heroChoice.open || isGamePaused.value)) void this.bakeLater()
   }
 
+  /** Have the sculpts of this kind come (or will they not)? */
+  private sculptHere(kind: string): boolean {
+    return this.figuresIn || !hdModels() || rigsHere([kind])
+  }
+
+  /** One step of the late figures: the nearest whose sculpt is here (`must`: whether it is or not). False: nobody can be built now. */
+  private buildLate(must = false): boolean {
+    const h = this.sim.hero.unit
+    let u: Unit | null = null
+    let best = Infinity
+    for (const id of this.late) {
+      const q = this.sim.get(id)
+      if (!q) { this.late.delete(id); continue }
+      const d = Math.hypot(q.x - h.x, q.z - h.z)
+      if (d < best && (must || this.sculptHere(q.kind))) { best = d; u = q }
+    }
+    let kind = u?.kind
+    if (!u) for (const k of this.lateKinds) if (this.sculptHere(k)) { kind = k; break }
+    if (!kind) return false
+    let jobs = this.lateJobs.get(kind)
+    if (!jobs) this.lateJobs.set(kind, jobs = prewarmKinds([kind]))
+    const job = jobs.shift()
+    if (job) { job(); return true }
+    if (!u) { this.lateKinds.delete(kind); return true }
+    this.late.delete(u.id)
+    if (!this.sculptHere(kind)) this.plain.add(u.id)
+    this.addView(u)
+    return true
+  }
+
   /**
-   * The far half's build, a job at a time (`lazy`). While a window, a talk, the hero pick or a lesson holds the world, as many as fit
-   * in 10 ms (nobody is watching the fight); otherwise one on a frame that came in time, and after a costly one a few frames off. The
-   * hero near any of it (a speedrun, a teleport) builds the rest at once: nothing he can reach is ever missing.
+   * The late figures' build, a step at a time. While a window, a talk or a lesson holds the world, as many as fit in 10 ms (nobody is
+   * watching the fight); someone the hero comes near, a step every frame; otherwise one on a frame that came in time, and after a
+   * costly one a few frames off. Whoever he is about to meet is there, sculpt or not.
    */
-  private pumpLazy(dt: number): void {
+  private pumpLate(dt: number): void {
     if (!this.entered) return
-    const far = this.lazyFar
-    if (far) {
-      const h = this.sim.hero.unit
-      for (const g of far.groups) {
-        const p = this.plan.packs[g]
-        if (p && Math.hypot(p.x - h.x, p.z - h.z) < LAZY_NEAR_M) { while (this.lazy.length) this.lazy.shift()!(); return }
-      }
+    const h = this.sim.hero.unit
+    let near = false
+    for (const id of this.late) {
+      const u = this.sim.get(id)
+      const d = u ? Math.hypot(u.x - h.x, u.z - h.z) : Infinity
+      if (d < LATE_MUST_M) { while (this.late.has(id) && this.buildLate(true)); return }
+      if (d < LATE_NEAR_M) near = true
+    }
+    for (const id of this.plain) {
+      const u = this.sim.get(id), v = this.views.get(id)
+      if (!u || !v) { this.plain.delete(id); continue }
+      if (v.v.rig.root.visible || !this.sculptHere(u.kind)) continue
+      this.plain.delete(id)
+      this.dropView(id)
+      this.addView(u)
+      return
     }
     const held = heroChoice.open || this.talkOn || !!this.cb.menuOpen?.() || this.bashStop || this.potionStop || this.helpShotT >= 0
     const t0 = performance.now()
     if (held) {
-      while (this.lazy.length && performance.now() - t0 < 10) this.lazy.shift()!()
-      this.lazyWait = 0
+      while (performance.now() - t0 < 10 && this.buildLate());
+      this.lateWait = 0
       return
     }
-    if (this.lazyWait > 0) { this.lazyWait--; return }
-    // A late frame: the device is busy now (a fight, the drake), the job waits.
-    if (dt > 1 / 40) return
-    this.lazy.shift()!()
+    if (!near) {
+      if (this.lateWait > 0) { this.lateWait--; return }
+      // A late frame: the device is busy now (a fight, the drake), the step waits.
+      if (dt > 1 / 40) return
+    }
+    this.buildLate()
     const ms = performance.now() - t0
-    this.lazyWait = ms > 8 ? 4 : ms > 3 ? 1 : 0
+    this.lateWait = ms > 8 ? 4 : ms > 3 ? 1 : 0
   }
 
   /** The pack wakes: the drake comes low over it and burns the three that are its (`ALT_DOOMED`), a cutscene of a few seconds. */
@@ -4091,7 +4145,7 @@ export class ZoneMode implements GameMode {
   render(alpha: number, dt: number): void {
     const sim = this.sim
     const hero = sim.hero.unit
-    if (this.lazy.length) this.pumpLazy(dt)
+    if (this.late.size || this.lateKinds.size || this.plain.size) this.pumpLate(dt)
     // Effects slow with the hit-stop (so the frozen frame reads) but never stop.
     const fxDt = this.stop > 0 ? dt * 0.2 : dt * Math.min(slowMoScale(this.slowT), this.finT < FINISHER_S ? finisherScale(this.finT) : 1, rideTimeScale(sim))
     this.time += fxDt

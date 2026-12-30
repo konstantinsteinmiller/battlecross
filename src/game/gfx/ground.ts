@@ -58,6 +58,9 @@ export const clearGround = (f: HeightField | null): void => {
   textures.delete(f)
 }
 
+/** The ground as it is now: call what comes back to have it so again (`sceneLook.ts`). */
+export const groundLook = (): (() => void) => { const f = field; return () => setGround(f) }
+
 /** The ground's height under (x, z). */
 export const groundAt = (x: number, z: number): number => (field ? groundY(field, x, z) : 0)
 

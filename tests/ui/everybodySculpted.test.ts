@@ -13,8 +13,8 @@ afterAll(() => { setRigDresser(null) })
 
 /** Owner, 2026-12-30: nobody is left in the old drawn look. Asked of the shipped files, through the game's own way of dressing them. */
 it('every enemy, boss, summon and person wears a sculpt', () => {
-  const a = file('first'), b = file('cast')
-  const d = makeDresser({ whole: new Map([...a.whole, ...b.whole]), kit: new Map([...a.kit, ...b.kit]) })
+  const all = ['film', 'land', 'gnomes', 'first', 'cast'].map(file)
+  const d = makeDresser({ whole: new Map(all.flatMap(c => [...c.whole])), kit: new Map(all.flatMap(c => [...c.kit])) })
   const drawn = new Set<string>(), met = new Set<string>()
   setRigDresser({
     ...d, fit: () => {},

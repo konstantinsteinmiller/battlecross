@@ -439,6 +439,12 @@ const gangNook = (pack: { x: number; z: number; r: number }, g: { w: number; h: 
 }
 
 export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): ZonePlan => {
+  const steps = zoneSteps(def, seed, o)
+  for (;;) { const s = steps.next(); if (s.done) return s.value }
+}
+
+/** The same map, a step at a time: over a second of work on a weak phone, made beside a picture that is on screen (`mapAhead`). */
+export function* zoneSteps (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Generator<void, ZonePlan, void> {
   const rng = mulberry32(seed)
   const boss = ENEMY_BY_ID[def.finale.leader]?.rank === 'boss'
   const n = o.alt && o.tutorial ? ALT_SECTIONS : def.sections
@@ -938,6 +944,7 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
   const sealed = new Uint8Array(Wd * h)
   const side = new Uint8Array(Wd * h)
   for (const k of secretCells) if (!solid[k]) side[k] = 1
+  yield
   const features = addFeatures({ def, seed, w: Wd, h, solid, trail, kind, cave, sealed, side, cs, chest, secret, secretSlot, tutorial: !!o.tutorial, ...(o.alt && o.tutorial ? { stretched: true, den: ALT_DEN_SECTION } : {}), bare: !!o.bare, branches: M > 0, ...(laid?.loopSites.length ? { loopSites: laid.loopSites } : {}) })
   if (lake) features.ponds.push(lake)
   if (laid) features.crossings.unshift(...laid.crossings)
@@ -978,6 +985,7 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
     features.forks.push({ x: (B.sign.i + 0.5) * CELL, z: (B.sign.j + 0.5) * CELL, a: B.sign.a, branch: -1, boss: true })
     altBear = { rats: B.rats.map(r => { const c = B.corpses[r.on]!; return { x: r.i * CELL, z: r.j * CELL, cx: c.i * CELL, cz: c.j * CELL } }), corpses: B.corpses.map(q => ({ kind: q.kind, x: q.i * CELL, z: q.j * CELL, a: q.a })), x: B.den.i * CELL, z: B.den.j * CELL, r: B.den.r * CELL, way: { x: B.way[1]![0] * CELL, z: B.way[1]![1] * CELL } }
   }
+  yield
   // The stretches' small packs (#playtest-weakspots): side packs, so they never count toward the win.
   if (sites.length) features.optionalPacks.push(...appetizerPacks(def, sites, { w: Wd, solid, kind, sealed }, [...features.optionalPacks, ...features.plates, ...features.chests], mulberry32((seed ^ STRETCH_SALT) >>> 0)))
   // The first visit's camp (#156, #182): on the boss's floor, its cage (right of the boss) a chest.
@@ -1045,6 +1053,7 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
       for (let s = 0; s <= steps; s++) keep.push({ x: a.x + ((b.x - a.x) * s) / steps, z: a.z + ((b.z - a.z) * s) / steps, r: ZONE_BRANCHES[def.id].half + 1.5 })
     }
   }
+  yield
   const dresser = makeDresser({ w: Wd, h, solid, trail, kind, sealed, side, start: startCell, keep, chests: features.chests })
   const invasion = def.invaded ? { ruins: INVASION[def.id].ruins, scars: INVASION[def.id].scars } : undefined
   if (!o.tutorial && !o.bare) dressPlace(dresser, { shape, rng: mulberry32((seed ^ DRESS_SALT) >>> 0), w: Wd, kind, cs, chambers, fixtures, ...(invasion ? { invasion } : {}) })
@@ -1073,6 +1082,7 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
       for (const [di, dj] of p.at) if (dresser.stand(p.kind, startCell.i + di, startCell.j + dj, p.a, { clear: 0 })) break
     }
   }
+  yield
   // (Before the camp: its room reshapes the ground the dresser has counted.)
   // (The stretched first level's ambush has its wall of wagons across the clearing after the ways are widened: see below.)
   // The long road after the ambush (stretched tutorial): where it runs, its wheels (alternately at one side and the other, a way two cells
@@ -1125,6 +1135,7 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
   if (shamanPack && shamanCtx) shamanPack.shaman = planShamanRoom(shamanCtx, dresser)
   const shamanRoom = shamanPack?.shaman?.room
   const camp = campCut ? dressCamp(dresser, { w: Wd, h, solid, kind, sealed, ...campCut }) : null
+  yield
   for (const k of secretCells) masonry[k] = 0
   // The secret's pocket is a side place too: it lies a little above its clearing.
   const lobes = features.lobes.slice()
@@ -1157,6 +1168,7 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
   const pieces = o.bare ? [] : placePieces(spots, o.pieces ?? [], [...herbs, ...campAvoid, ...gangKeep])
   // The plains' piece, while it lies on the first level, is the gnomes' to leave (#294): where their overseer stood, once he is down.
   if (altFirst && pieces[0]) pieces[0] = { ...pieces[0], x: ALT_GNOMES.piece.i * CELL, z: ALT_GNOMES.piece.j * CELL, gnomes: true }
+  yield
   const end = clearings.find(c => c.role === 'finale') ?? clearings[clearings.length - 1]!
   const x = o.treasure && !o.tutorial && !o.bare ? placeTreasure({ ...spots, end: { x: end.x, z: end.z } }, [...herbs, ...pieces, ...gangKeep]) : null
   // Ore (#99), last of all and on its own stream: against the stone, off the
@@ -1198,6 +1210,7 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
     ? placeKingCage(spots, finalePack, [...herbs, ...pieces, ...ores, ...gangKeep, ...(x ? [x] : []), ...(cage ? [cage.key] : [])])
     : null
   if (king) features.chests.push({ id: features.chests.length, ...king.chest })
+  yield
   // A way two cells across from the start to every place one goes to, cut
   // through the rock where the layout left only a gap (`widen.ts`).
   // It runs before the relief is raised: a cliff it turns to ramp is ramp in the ground too.
@@ -1208,6 +1221,7 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
   if (altFirst) for (let j = ALT_GNOMES.pocket.j0 - 2; j <= ALT_GNOMES.pocket.j1; j++) keepWall.push(j * Wd + ALT_GNOMES.pocket.i0 - 2)
   widenWays({ w: Wd, h, solid, kind, sealed, masonry, doors: features.doors, pieces: dresser.pieces, crossings: features.crossings, anchored: [...ores.map(q => Math.floor(q.z / CELL) * Wd + Math.floor(q.x / CELL)), ...keepWall] }, start,
     [...waysTo({ ...features, packs, herbs, pieces, ores, ...(cageKey ? { cageKey } : {}) }), ...(camp ? camp.spots : []), ...(rebels ? [{ x: rebels.x, z: rebels.z }] : [])])
+  yield
   // The shaman's two thorn hedges, across the corridors in and on (after the widening: a way cut beside one would lead round it).
   if (shamanPack?.shaman && shamanCtx) {
     shamanPack.shaman.hedges = planHedges(shamanCtx, k => !!solid[k] || kind[k] === K_WATER || kind[k] === K_BLOCK || kind[k] === K_CLIFF || !!sealed[k])
@@ -1274,6 +1288,7 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
     for (const k of nookCells) sealed[k] = cartId + 2
     cart = { door: cartId, nook: cartId + 1, x: cx, z: (rb + 1) * CELL, a: Math.PI / 2, tx: cx - 3 * CELL }
   }
+  yield
   // The stretched first level's ponds (`ALT_PONDS`): the ground between two rooms becomes water, which is seen over. After every
   // cut and every widening (water is no way round anything); never a door's cell, a wall or anything built.
   if (altFirst) {
@@ -1297,15 +1312,18 @@ export const generateZone = (def: ZoneDef, seed: number, o: ZoneGenOpts = {}): Z
       if (n0) features.ponds.push({ x: (sx / n0) * CELL, z: (sz / n0) * CELL, r: (Math.max(p.i1 - p.i0, p.j1 - p.j0) + 1) * 0.5 * CELL })
     }
   }
+  yield
   // The way out through the north rim of the boss's room, and the gate at its mouth (`exitGate.ts`). Last of the cuts: plain rock
   // nothing else uses, before the relief is raised (the way lies as flat as a road).
   const exitGate = o.bare ? null : planExitGate({ w: Wd, h, solid, kind, sealed, trail, cave, masonry }, cs[n]!,
     [...features.chests.flatMap(q => [{ x: q.x, z: q.z }, { x: q.sx, z: q.sz }]), ...(camp ? [camp.fire, ...camp.spots] : []), ...(cageKey ? [cageKey] : []), ...(king ? [king.key] : [])],
     EXIT_GATE_STYLE[def.theme])
+  yield
   const height = buildRelief({
     seed, w: Wd, h, kind, trail, cs, lobes, ledges: features.ledges, dais: features.dais, rivers: features.rivers, crossings: features.crossings,
     relief: ZONE_RELIEF[def.id], tutorial: !!o.tutorial, guides
   })
+  yield
   // The standing wheat (the field layout): the fields and the lanes between
   // them, off the paths; the side places (corners, caves, ways off the road)
   // stay bare, and so does water, a bridge, a chest's spot.

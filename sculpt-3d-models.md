@@ -46,7 +46,7 @@ CHARS=look:miner ANIMS=idle,run,attack:0 OUT=<dir> node scripts/sculpt-lab-probe
 npx vitest run tests/ui/sculptFine.test.ts tests/ui/sculptGrip.test.ts tests/ui/weaponHold.test.ts
 SCULPT_TODO_WRITE=1 npx vitest run tests/ui/sculptTodo.test.ts
 
-# 6. The game's own files: public/models/first.bin (whom the first level shows, low poly), cast.bin (all the others) and hero.bin (the hero's parts, high poly)
+# 6. The game's own files: public/models/{film,land,gnomes,first}.bin (whom the film and the first level show, in that order, low poly), cast.bin (all the others) and hero.bin (the hero's parts, high poly)
 SCULPT_PACK_WRITE=1 npx vitest run tests/ui/sculptPack.test.ts   # then once more without the variable
 ```
 
@@ -55,8 +55,8 @@ SCULPT_PACK_WRITE=1 npx vitest run tests/ui/sculptPack.test.ts   # then once mor
 ## In the game
 
 `VITE_APP_HD_MODELS=true` (`src/game/gfx/sculpt/flag.ts`; on a dev server `?sculpt=0` or `?sculpt=1` for one visit) puts the low-poly cast
-into every level (read them with `readPack.ts` only: some hosts, Poki among them, unpack the gzip themselves). `live.ts` fetches `first.bin` and `cast.bin` while the ground is built (a new
-player's film and first level start with `first.bin` alone, the other follows 4 s into play; a new figure there goes on the list in `firstCast.ts`) and dresses each rig as it is made (`setRigDresser`). If the file
+into every level (read them with `readPack.ts` only: some hosts, Poki among them, unpack the gzip themselves). `live.ts` fetches them all while the ground is built (a new
+player's film starts with `film.bin` alone and the first level with `land.bin` too; as he lands come `gnomes.bin`, `first.bin`, then `cast.bin`, all before sounds and songs; a new figure there goes on its step's list in `firstCast.ts`) and dresses each rig as it is made (`setRigDresser`). If the file
 does not come, the whole level stays drawn, never half of it. Gear recolours a sculpt through its colour roles, as it does the drawn hero.
 The chests and the mimic change together: the dresser that sculpts the mimic also hands `gfx/chest.ts` the chest, cut out of that same mimic
 (`sculptedChest` in `live.ts`), in the level's colours. So one can never be sculpted while the other is drawn.
@@ -102,7 +102,7 @@ Undercroft, the wagon chase) and the arena's crowd. Sources: `wilds.py`, `pieces
 
 ```bash
 "$B" --background --factory-startup --python tools/sculpt/town.py -- --wilds boulder caveArch
-SCULPT_PACK_WRITE=1 npx vitest run tests/ui/wildSculpts.test.ts                      # writes public/models/wilds.bin; then once more without it
+SCULPT_PACK_WRITE=1 npx vitest run tests/ui/wildSculpts.test.ts                      # writes public/models/wildsFilm.bin, wildsLand.bin and wilds.bin (`wildSteps.ts`); then once more without it
 node scripts/wild-shots.mjs <dev url> <out dir> plains,arena,undercroft --heavy 3    # the places in the game, at their heaviest spots
 ```
 

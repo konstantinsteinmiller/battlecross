@@ -112,13 +112,13 @@ describe('the towns\' animals (#97)', () => {
   })
 })
 
-/** The sculpted cast as the game packs it (`public/models/first.bin` and `cast.bin`), for the animals in their sculpts. */
+/** The sculpted cast as the game packs it (`public/models/film.bin` to `cast.bin`), for the animals in their sculpts. */
 const sculpted = async () => {
   const { readFileSync } = await import('node:fs')
   const { gunzipSync } = await import('node:zlib')
   const { castOf, makeDresser } = await import('@/game/gfx/sculpt/live')
-  const [a, b] = ['first', 'cast'].map(f => castOf(new Uint8Array(gunzipSync(readFileSync(`public/models/${f}.bin`)))))
-  return makeDresser({ whole: new Map([...a!.whole, ...b!.whole]), kit: new Map([...a!.kit, ...b!.kit]) })
+  const all = ['film', 'land', 'gnomes', 'first', 'cast'].map(f => castOf(new Uint8Array(gunzipSync(readFileSync(`public/models/${f}.bin`)))))
+  return makeDresser({ whole: new Map(all.flatMap(c => [...c.whole])), kit: new Map(all.flatMap(c => [...c.kit])) })
 }
 
 /** Every vertex of an animal's body as posed, in the world. */

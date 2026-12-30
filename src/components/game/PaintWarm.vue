@@ -53,7 +53,8 @@
  *
  * At 1 % opacity (at 0 the browser paints nothing), a group at a time, and only while nobody is waiting for a frame: under the
  * loader (beside the building: it is another process's work, so the load is no longer for it), under the start overlay, behind the travel veil, or while a window holds the game. A group is done when frames come
- * steadily again. What is left when play begins waits for the next such moment.
+ * steadily again. What is left when play begins waits for the next such moment. (A new player's waits for the start picture, with
+ * the pictures it is drawn of: `assets/startArt.ts`.)
  */
 import { computed, defineAsyncComponent, nextTick, onUnmounted, provide, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -75,7 +76,8 @@ import ZoneBadge from '@/components/hud/ZoneBadge.vue'
 import { flow } from '@/game/flow'
 import { hud } from '@/game/state/hud'
 import { heroChoice } from '@/game/heroChoice'
-import { introPlaying } from '@/game/intro/state'
+import { introPlaying, introWords } from '@/game/intro/state'
+import { artHeld } from '@/game/assets/startArt'
 import { isGamePaused } from '@/use/useGamePause'
 import { FIRST_BLADE } from '@/game/data/items'
 import { ICON_ART } from '@/game/assets/overrides'
@@ -98,7 +100,7 @@ const toTown = computed(() => flow.loading && !!flow.loadingNode && NODE_BY_ID[f
 
 /** A moment in which a frame may stand: the player looks at a loader, a veil or a still window. */
 const boot = computed(() => hud.phase === 'boot')
-const quiet = computed(() => !introPlaying.value && (boot.value || heroChoice.open || flow.loading || isGamePaused.value))
+const quiet = computed(() => !artHeld.value && (introWords.value || (!introPlaying.value && (boot.value || heroChoice.open || flow.loading || isGamePaused.value))))
 /** Fills the pieces above do not bring in their first state (from a trace of a whole level: what was still built in play). */
 const FILLS = ['steps', 'sheen', 'halo', 'disc', 'sweep', 'glow', 'glass'] as const
 const FILL_IMG = ICON_ART.get('ore-gold') ?? ''
