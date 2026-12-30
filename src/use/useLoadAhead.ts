@@ -1,15 +1,16 @@
 import { onUnmounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { SCREEN_CHUNKS, WINDOW_SCREEN, queueScreens, type ScreenChunk } from '@/components/screens/chunks'
-import { AHEAD, BOSS_NEAR_M, GROWN, NPC_NEAR_M, bossSongDue, stageOf, type Progress, type Stage } from '@/game/assets/loadPlan'
+import { AHEAD, BOSS_NEAR_M, GROWN, LEAVING, NPC_FAR_M, NPC_NEAR_M, bossSongDue, stageOf, type Progress, type Stage } from '@/game/assets/loadPlan'
 import { npcArt, windowsOf } from '@/game/assets/npcNeeds'
-import { prefetchLikely, queueEarlyArt, warmCampCards, warmImage } from '@/game/assets/preload'
+import { mapImages, prefetchLikely, queueEarlyArt, warmCampCards, warmImage } from '@/game/assets/preload'
 import { bossSoundsOf, UNDERCROFT_SOUNDS } from '@/game/audio/bossSounds'
 import { warmBossSong, warmMusicFiles } from '@/game/audio/music'
 import { allSounds, startSounds } from '@/game/audio/sfxNeeds'
 import { loadBossSfx, loadSfx } from '@/game/audio/synth'
-import { preloadLaterVoices, preloadPersonVoices } from '@/game/audio/voicePreload'
+import { preloadDecisionVoices, preloadLaterVoices, preloadPersonVoices } from '@/game/audio/voicePreload'
 import { ENEMY_BY_ID } from '@/game/data/enemies'
+import { decisionQuestOf } from '@/game/data/quests'
 import { app } from '@/game/engine/app'
 import { flow, npcById } from '@/game/flow'
 import { loadTownView } from '@/game/gfx/townLoader'
@@ -19,11 +20,15 @@ import { conversationOf } from '@/game/talk'
 import { loadTalk } from '@/game/talkLoader'
 import { profile } from '@/game/state/profile'
 import { idleStopped, idleTask, trackLoad } from '@/utils/idleQueue'
+import { GUILD_UI } from './guildUi'
 
 /** How often the scene is asked: at a run the hero is 2 to 3 m further on. */
 const LOOK_MS = 400
 /** A place is left alone for this long after it has come up: its first frames are the dearest. */
 const SETTLE_MS = 2000
+
+/** The world map, code and pictures: a retreat or a lost fight leads there. (A won place fetches it with the victory, `zoneMode.ts`.) */
+export const loadMapAhead = (): void => { void trackLoad(Promise.all([SCREEN_CHUNKS.worldMap(), ...mapImages().map(warmImage)])).catch(() => { /* the map asks again */ }) }
 
 /**
  * What later moments need, fetched as they near (`game/assets/loadPlan.ts`): by how far the hero has come in the place, whom he walks up
@@ -44,13 +49,17 @@ export const useLoadAhead = (): void => {
   /** Someone the hero walks up to: their portrait, first words, and the code and pictures of every window they can open. */
   const meet = async (id: string): Promise<void> => {
     chunk('dialog')
+    if (GUILD_UI) load(import('@/game/assets/guildHold').then(m => m.holdTalkArt()))
     await loadTalk()
     const npc = npcById(id)
     if (!npc) return
+    // The words come before the wares: on a slow line the windows' pictures would hold up the greeting.
+    load(Promise.all(npcArt(npc, []).map(warmImage)))
+    // (A teacher out in a field gives a lesson and has no conversation there.)
+    if (flow.screen === 'town' || npc.role !== 'trainer') await preloadPersonVoices(id, locale.value, () => !!flow.talk || !met.has(id))
     const windows = windowsOf(npc, conversationOf(id))
     for (const w of windows) { const s = WINDOW_SCREEN[w]; if (s) chunk(s) }
     load(Promise.all(npcArt(npc, windows).map(warmImage)))
-    load(preloadPersonVoices(id, locale.value))
   }
 
   const reach = (m: ZoneMode, to: Stage, p: Progress): void => {
@@ -72,6 +81,11 @@ export const useLoadAhead = (): void => {
       // (The first level leads down into the caves; a town comes after them.)
       if (!p.first) { idleTask('town-sim', loadTownSim, 13.4); idleTask('town-view', loadTownView, 13.5) }
     }
+    // The place is won: whoever kneels there is about to speak.
+    if (to >= LEAVING && stage < LEAVING && !p.town) {
+      const quest = decisionQuestOf(flow.node)
+      if (quest && !profile.quests.done[quest]) load(loadTalk().then(() => preloadDecisionVoices(quest, locale.value, () => !!flow.talk || app.mode !== m)))
+    }
     stage = to
   }
 
@@ -85,7 +99,12 @@ export const useLoadAhead = (): void => {
     const near = new Set<string>()
     for (const u of sim.units) {
       const d = Math.hypot(u.x - h.x, u.z - h.z)
-      if (u.rank === 'npc') { if (u.npc && d < NPC_NEAR_M && !met.has(u.npc)) { met.add(u.npc); load(meet(u.npc)) } continue }
+      if (u.rank === 'npc') {
+        // (Left behind, they are met anew: what they would say may have changed.)
+        if (u.npc && d < NPC_NEAR_M && !met.has(u.npc)) { met.add(u.npc); load(meet(u.npc)) }
+        else if (u.npc && d > NPC_FAR_M) met.delete(u.npc)
+        continue
+      }
       if (!u.alive || u.team !== 1) continue
       if (u.rank === 'boss') boss = Math.min(boss, d)
       if (d < BOSS_NEAR_M && !heard.has(u.kind)) near.add(u.kind)
@@ -101,7 +120,7 @@ export const useLoadAhead = (): void => {
   const timer = window.setInterval(look, LOOK_MS)
   // A skill he has just taken casts with its own sound.
   const skills = watch(() => profile.hero.active.join(), () => load(loadSfx(startSounds(profile.hero.active))))
-  // The pause menu leads to the options.
-  const stop = watch(() => flow.modal, (w) => { if (w === 'pause') chunk('options') })
+  // The pause menu leads to the options, the result screen to the map.
+  const stop = watch(() => flow.modal, (w) => { if (w === 'pause') chunk('options'); else if (w === 'results') loadMapAhead() })
   onUnmounted(() => { window.clearInterval(timer); stop(); skills() })
 }

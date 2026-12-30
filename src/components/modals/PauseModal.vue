@@ -36,6 +36,7 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { closeModal, flow, retreatVisit } from '@/game/flow'
+import { loadMapAhead } from '@/use/useLoadAhead'
 import { isMobileLandscape } from '@/use/useUser'
 import { coach } from '@/game/coach'
 import { startNewGame } from '@/game/state/saveSlots'
@@ -68,7 +69,8 @@ const controls = (): void => {
   coach.recallAll()
   flow.modal = 'help'
 }
-const retreat = (): void => { void retreatVisit() }
+// (The way leads to the world map: its pictures come while the result screen is up.)
+const retreat = (): void => { loadMapAhead(); void retreatVisit() }
 </script>
 
 <style scoped lang="sass">

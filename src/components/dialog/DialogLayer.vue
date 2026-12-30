@@ -76,11 +76,11 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { artHold, useArtGate } from '@/use/useArtGate'
 import { useI18n } from 'vue-i18n'
 import { flow } from '@/game/flow'
-import { talk, talkLeave, talkNext, talkPick } from '@/game/talk'
+import { linesAhead, talk, talkLeave, talkNext, talkPick } from '@/game/talk'
 import { currentZone } from '@/game/boot'
 import { hud } from '@/game/state/hud'
 import { isDense, TYPE_CPS, TYPE_CPS_DENSE, voiceSeed } from '@/game/dialog/pacing'
-import { lineIdsOf, prefetchVoices, speakLine, speechBlip, stopSpeech } from '@/game/audio/speech'
+import { prefetchVoices, speakLine, speechBlip, stopSpeech } from '@/game/audio/speech'
 import { isAnyModalOpen } from '@/use/useModalState'
 import FCloseButton from '@/components/atoms/FCloseButton.vue'
 import FButton from '@/components/atoms/FButton.vue'
@@ -155,8 +155,8 @@ const finishTyping = (now: number): void => {
   doneAt = now
 }
 
-/** The conversation whose recordings were fetched ahead. */
-let prefetched: unknown = null
+/** The recordings of what comes next, in the order they may be needed: this line, then every topic's first line, then every second. */
+const fetchAhead = (): void => { if (talk.on) prefetchVoices(linesAhead(), locale.value) }
 
 /** A new line is up: type it, and speak it if it has a recording. */
 const begin = (): void => {
@@ -175,8 +175,7 @@ const begin = (): void => {
   seed = voiceSeed(l.by === 'npc' ? talk.conv?.look ?? '' : l.by)
   b.reveal(0)
   if (talk.stage === 'world' && who.value !== 'narrator') currentZone()?.speakerBeat(who.value)
-  // The whole conversation's recordings are fetched and decoded now (the line in hand first), so no later line waits on the network.
-  if (talk.conv && talk.conv !== prefetched) { prefetched = talk.conv; prefetchVoices([l.id, ...lineIdsOf(talk.conv).slice(0, 120)], locale.value) }
+  fetchAhead()
   void speakLine(l.id, locale.value).then((sec) => {
     if (sec <= 0 || mine !== lineNo) return
     // Spoken: the text keeps pace with the voice, and the line moves on with it.
@@ -360,6 +359,7 @@ const onKey = (e: KeyboardEvent): void => {
 watch(() => talk.beat, () => { pending = true; typed.value = false; void nextTick(begin) }, { flush: 'sync' })
 // The list comes up: the keys start on the first topic (a finger needs no highlight).
 watch(() => talk.phase, (p) => {
+  fetchAhead()
   if (p === 'choices') {
     // Nothing is highlighted: Space on a fresh list only lights the first topic, a second Space takes it (a held or mashed Space
     // no longer picks the first topic over and over).

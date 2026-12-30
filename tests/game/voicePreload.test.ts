@@ -37,7 +37,7 @@ describe('which recordings a place gets ahead of time', () => {
   })
 
   it('the Hollows add the storming goblins\' cries; a town none of its people\'s talk until he walks up to one', async () => {
-    const { firstBarks, firstWordsOf, voiceIdsFor } = await import('@/game/audio/voicePreload')
+    const { firstBarks, voiceIdsFor } = await import('@/game/audio/voicePreload')
     const { installTalkCode } = await import('@/game/talk')
     installTalkCode(await import('@/game/talkCode'))
     expect(voiceIdsFor('hollows', 'en', has)).toContain('dlg.bark.rebelGoblin.down.1')
@@ -45,8 +45,6 @@ describe('which recordings a place gets ahead of time', () => {
     const all = voiceIdsFor('sunford', 'en', () => true)
     expect(all.some(id => id.startsWith('dlg.smalltalkSunford'))).toBe(true)
     expect(all.some(id => id.startsWith('dlg.sunfordSmith'))).toBe(false)
-    expect(firstWordsOf('sunfordSmith', has)).toEqual(['dlg.sunfordSmith.hello.1'])
-    expect(firstWordsOf('sunfordSmith', () => true)).toHaveLength(6)
     // Of a level only its first minute's cries at the start, the rest once its first camp is cleared.
     const cries = ['hero.hurt.1', 'hero.hurtHard.2', 'trainerAegis.help.1', 'banditChief.whistle.1'].map(x => `dlg.bark.${x}`)
     expect(firstBarks([...cries, 'dlg.bark.rebelGnome.free.1', 'dlg.bark.hero.king.1', 'dlg.bark.trainerAegis.won.1'])).toEqual(cries)
@@ -72,6 +70,49 @@ describe('the background queue', () => {
     await p
     expect(calls.length).toBeLessThan(ids.length)
     expect(new Set(calls).size).toBe(calls.length)
+    vi.unstubAllGlobals()
+  })
+})
+
+describe('the recordings of a conversation', () => {
+  const setup = async (files: readonly string[]): Promise<{ calls: string[]; done: Map<string, () => void>; speech: typeof import('@/game/audio/speech') }> => {
+    vi.resetModules()
+    vi.doMock('virtual:asset-overrides', () => ({ default: { sfx: [], music: [], textures: [], items: [], skills: [], portraits: [], ui: [], icons: [], voice: files } }))
+    const calls: string[] = [], done = new Map<string, () => void>()
+    vi.stubGlobal('fetch', vi.fn((url: string) => { const id = /dlg\.[^/?]*?(?=\.ogg)/.exec(url)?.[0] ?? url; calls.push(id); return new Promise(r => done.set(id, () => r({ ok: false, status: 404 }))) }))
+    ;(window as unknown as Record<string, unknown>).OfflineAudioContext = class { decodeAudioData(): Promise<null> { return Promise.resolve(null) } }
+    return { calls, done, speech: await import('@/game/audio/speech') }
+  }
+  const lines = Array.from({ length: 9 }, (_, i) => `dlg.x.l${i}.1`)
+
+  it('three at a time in the order asked; a new order replaces what was waiting, the line being spoken jumps the queue', async () => {
+    const { calls, done, speech } = await setup(lines.map(l => `en/${l}.ogg`))
+    speech.prefetchVoices(lines, 'en')
+    expect(calls).toEqual(lines.slice(0, 3))
+    done.get(lines[0]!)!()
+    await vi.waitFor(() => expect(calls).toEqual(lines.slice(0, 4)))
+    // The player has picked a topic: its lines first now, and never more than three beside the spoken one.
+    speech.prefetchVoices([lines[8]!, lines[7]!], 'en')
+    expect(calls).toHaveLength(4)
+    void speech.speakLine(lines[6]!, 'en')
+    expect(calls[4]).toBe(lines[6])
+    done.get(lines[1]!)!()
+    await vi.waitFor(() => expect(calls[5]).toBe(lines[8]))
+    for (const id of [...calls]) done.get(id)!()
+    await vi.waitFor(() => expect(calls).toHaveLength(7))
+    expect(calls[6]).toBe(lines[7])
+    vi.unstubAllGlobals()
+  })
+
+  it('of somebody the hero walks past nothing more is fetched', async () => {
+    const { calls, done, speech } = await setup(lines.map(l => `en/${l}.ogg`))
+    let gone = false
+    const p = speech.approachVoices(lines, 'en', () => gone)
+    expect(calls).toEqual(lines.slice(0, 3))
+    gone = true
+    for (const id of [...calls]) done.get(id)!()
+    await p
+    expect(calls).toHaveLength(3)
     vi.unstubAllGlobals()
   })
 })

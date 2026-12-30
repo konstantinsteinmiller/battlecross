@@ -140,6 +140,9 @@ export const CHIEF_DEAL_QUEST: QuestDef = {
     { id: 'deal', flags: [TEACHERS_SOLD], rep: { syndicate: 1, order: -1 }, gold: DEAL_GOLD, tone: 'ruthless' }
   ]
 }
+/** The decision that ends a place's story: its quest's, on the first level the chief's offer. */
+export const decisionQuestOf = (node: string): string => questOfNode(node)?.id ?? (node === 'plains' ? CHIEF_QUEST : '')
+
 export const questOfNode = (node: string): QuestDef | undefined => QUESTS.find(q => q.node === node)
 
 export interface QuestHero {

@@ -189,6 +189,21 @@ export const beginTalk = (conv: ConversationDef, o: TalkOptions): boolean => {
   return true
 }
 
+/** What the conversation on screen may say next, soonest first (`DialogRunner.ahead`): ids of lines. */
+export const linesAhead = (): string[] => {
+  const only = !opts ? [] : opts.only || (opts.then && thenAsked) ? [] : opts.then ? [opts.then] : undefined
+  return runner ? [...new Set(runner.ahead(only).map(l => l.id))] : []
+}
+
+/** What a conversation would open with if it began now: the greeting that would be heard, then its topics' first lines. Nothing is remembered. */
+export const openingLines = (conv: ConversationDef): string[] => {
+  const w = dialogWorld()
+  const said = new Set(w.said)
+  const r = new DialogRunner(conv, { ...host, world: () => ({ ...w, said }), remember: (k) => { said.add(k) } })
+  r.start()
+  return [...new Set(r.ahead().map(l => l.id))]
+}
+
 export const talkNext = (): void => {
   runner?.next()
   sync()

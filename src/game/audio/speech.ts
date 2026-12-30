@@ -1,6 +1,7 @@
 import { registerOneShotSource } from '@/use/useAssets'
 import { VOICE_FILES } from '../assets/overrides'
 import { genderedId } from '@/i18n/gendered'
+import { trackLoad } from '@/utils/idleQueue'
 import { audio, canPlay, duckMusic } from './engine'
 
 /**
@@ -162,18 +163,32 @@ export const lineIdsOf = (def: unknown, out: string[] = []): string[] => {
   return out
 }
 
+/** Recordings fetched at once for people's talk: more only makes the one needed first wait for the others. */
+const TALK_LANES = 3
+let talkQueue: string[] = []
+let talkBusy = 0
+const talkLane = async (): Promise<void> => {
+  talkBusy++
+  try { for (let url = talkQueue.shift(); url; url = talkQueue.shift()) await load(url) } finally { talkBusy-- }
+}
+
 /**
- * A conversation has begun (or a line is coming): its recordings are fetched and decoded now, the lines first that come
- * first, and kept while it lasts, so no line waits on the network when its turn comes. Not tied to a place's queue.
+ * What a conversation says next, soonest first: fetched and decoded in this order, three at a time, and kept while it is near. Asked
+ * again with every line: the new order replaces what was still waiting (a line whose turn comes jumps the queue, `speakLine`).
  */
 export const prefetchVoices = (ids: readonly string[], lang: string): void => {
+  const urls = [...new Set(ids.map(id => voiceUrl(lang, id)).filter(Boolean))]
   keep.clear()
-  for (const id of ids) {
-    const url = voiceUrl(lang, id)
-    if (!url) continue
-    keep.add(url)
-    void load(url)
-  }
+  for (const u of urls) keep.add(u)
+  talkQueue = urls.filter(u => !buffers.has(u))
+  for (let n = Math.min(TALK_LANES - talkBusy, talkQueue.length); n > 0; n--) void trackLoad(talkLane())
+}
+
+/** Somebody the hero walks up to: what they would say first, in this order, until `stale`. Dropped first when room is needed. */
+export const approachVoices = async (ids: readonly string[], lang: string, stale: () => boolean): Promise<void> => {
+  const urls = ids.map(id => voiceUrl(lang, id)).filter(u => u && !buffers.has(u))
+  const lane = async (): Promise<void> => { while (urls.length && !stale()) await load(urls.shift()!) }
+  await Promise.all(Array.from({ length: TALK_LANES }, lane))
 }
 
 /** A recording is playing now. */

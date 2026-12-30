@@ -1320,3 +1320,18 @@ unminified code). Every file with its moment: `reports/load-order.html`.
 - **Kept: the English text only when a line is missing.** Trap: `t('node..name')` with an empty id counts as missing and fetched it at every start.
 - Trap: a relative picture address in a CSS variable is looked up beside the stylesheet. With `--base=./` (Poki) five windows were blank; use `cssUrl` (`assets/pictures.ts`).
 - NOT known: frame rate on a real phone in the level's first seconds.
+
+## Voices in the order they may be spoken (2026-12-30)
+
+A talk used to request up to 120 recordings at once as it began, so the line needed first shared a slow connection with all the others and started late or not at
+all. Now: greeting, then every topic's first line, then every second (`DialogRunner.ahead`), three at a time, from 9 m away and asked again with every line.
+Six people in Sunford, two topics each, a hasty player, 45 lines (German; 760x360 at 1.5x, one run each, unminified code):
+
+| Connection | | before | after |
+|---|---|---|---|
+| 1.6 Mbit/s, 300 ms | cut before heard / later than 150 ms | 1 / 1 (worst 236 ms) | 0 / 0 (worst 12 ms) |
+| 0.7 Mbit/s, 400 ms | cut before heard / later than 150 ms | 14 / 6 (worst 653 ms) | 3 / 1 (worst 169 ms) |
+
+- **Kept: the words before the wares.** The pictures of a person's windows wait for their first lines: side by side the greeting came 0.8 s late.
+- **Kept: the conversation's plates on approach** (`guildHold.ts`): the "leave" topic stood without its frame when the first list opened on a slow line.
+- **Kept: the world map as a retreat is tapped** (21 files within 0.1 s; before: none until the map opened), and as a lost fight's result screen opens.

@@ -1,7 +1,7 @@
 import { CAGES } from '../data/cages'
 import { ZONES } from '../data/zones'
-import { conversationOf, talkCodeReady } from '../talk'
-import { alsoVoices, lineIdsOf, pinVoices, preloadVoices } from './speech'
+import { conversationOf, decisionOf, openingLines, talkCodeReady } from '../talk'
+import { alsoVoices, approachVoices, lineIdsOf, pinVoices, preloadVoices } from './speech'
 import { VOICE_FILES } from '../assets/overrides'
 import { trackLoad } from '@/utils/idleQueue'
 
@@ -10,8 +10,9 @@ import { trackLoad } from '@/utils/idleQueue'
  *
  * A recording is fetched and decoded whole before it plays; fetched only when the line came up, a busy moment made it
  * start late or break up. So the moment a place is on screen the lines it will speak are fetched and decoded in the
- * background: the hero's cries, the place's barks, the teachers' calls, a town's overheard talk. A townsperson's first words come as
- * the hero walks up to them (`preloadPersonVoices`), the rest of what they say as the conversation begins (`prefetchVoices`).
+ * background: the hero's cries, the place's barks, the teachers' calls, a town's overheard talk. As the hero walks up to a townsperson,
+ * their greeting comes and the first two lines of every topic he could raise, all first lines before any second (`preloadPersonVoices`);
+ * during the conversation the same is asked again with every line (`prefetchVoices`, `talk.ts` linesAhead).
  *
  * Pure selection (`voiceIdsFor`), so a test holds it to the recordings the game has; the loading is `speech.ts`.
  */
@@ -54,11 +55,12 @@ export const voiceIdsFor = (node: string, lang: string, has: (id: string) => boo
   return soon
 }
 
-/** How many of a person's lines are fetched as the hero walks up: the greeting and what follows it. */
-const FIRST_WORDS = 6
-/** A townsperson's first words, ready before he can speak to them. */
-export const firstWordsOf = (npc: string, has: (id: string) => boolean): string[] => [...new Set(lineIdsOf(conversationOf(npc)))].filter(has).slice(0, FIRST_WORDS)
-export const preloadPersonVoices = (npc: string, lang: string): Promise<void> => trackLoad(alsoVoices(firstWordsOf(npc, id => recorded(lang, id)), lang))
+/** What a townsperson would say first, ready before the hero can speak to them (`stale`: he has walked on, or the talk has begun). */
+export const preloadPersonVoices = (npc: string, lang: string, stale: () => boolean): Promise<void> =>
+  trackLoad(approachVoices(openingLines(conversationOf(npc)), lang, stale))
+/** The same for a quest's decision: the place is won, and whoever is asked about is about to speak. */
+export const preloadDecisionVoices = (quest: string, lang: string, stale: () => boolean): Promise<void> =>
+  trackLoad(approachVoices(openingLines(decisionOf(quest)), lang, stale))
 const recorded = (lang: string, id: string): boolean => VOICE_FILES.has(`${lang}/${id}`) || VOICE_FILES.has(`${lang}/${id}__f`)
 
 /**

@@ -112,6 +112,12 @@ export const talkPick = (id: string): boolean => (code ? code.talkPick(id) : fal
 /** End it politely (Esc, the close button). False inside a decision. */
 export const talkLeave = (): boolean => (code ? code.talkLeave() : false)
 
+/** What may be spoken next in the conversation on screen, soonest first (their recordings are fetched in this order). */
+export const linesAhead = (): string[] => code?.linesAhead() ?? []
+
+/** What this conversation would open with now: its greeting, then the first lines of its topics. */
+export const openingLines = (conv: ConversationDef | undefined): string[] => (code && conv ? code.openingLines(conv) : [])
+
 /** The window a topic opened has closed: the talk goes on. */
 export const talkResume = (): void => { code?.talkResume() }
 

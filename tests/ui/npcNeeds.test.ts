@@ -58,3 +58,12 @@ describe('nothing loads them earlier', () => {
     expect(queued.filter(q => offered.has(q) || !(q in SCREEN_CHUNKS))).toEqual([])
   })
 })
+
+describe('the plates of a conversation', () => {
+  it('every plate a topic can wear outside a decision is held as the hero walks up', () => {
+    const talk = readFileSync('src/assets/css/guild/_talk.sass', 'utf8'), hold = readFileSync('src/game/assets/guildHold.ts', 'utf8')
+    const worn = ['.choice', '.choice--story', '.choice--end', '.bubble__name'].map(c => new RegExp(`\\n  \\${c}\\n    \\+(?:plate|swap)\\('([a-z-]+)'`).exec(talk)?.[1]!.replace(/^btn-/, ''))
+    expect(worn).toEqual(['blue', 'green', 'orange', 'blue'])
+    for (const w of worn) expect(hold).toContain(`btn-${w}.webp`)
+  })
+})

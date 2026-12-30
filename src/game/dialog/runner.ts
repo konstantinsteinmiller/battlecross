@@ -58,6 +58,9 @@ export interface RunnerView {
 /** A topic of the main story: it points out a quest's place, or calls to the walls. (An errand's topic has the same icon and is not.) */
 const leads = (c: ChoiceDef): boolean => c.icon === 'quest' && c.effects.some(e => e.t === 'hint' || (e.t === 'open' && e.window === 'siege'))
 
+/** How many lines of every topic on the list are wanted before one is picked: what the hero says and the first words of the answer. */
+const TOPIC_LINES = 2
+
 type After = { t: 'choices' } | { t: 'open'; window: TalkWindow } | { t: 'end' }
 
 export class DialogRunner {
@@ -226,6 +229,28 @@ export class DialogRunner {
     this.leaving = true
     this.say([END_LINE, ...pickBlock(this.conv.bye, this.world, this.conv.id)], { t: 'end' })
     return true
+  }
+
+  /**
+   * What may be spoken next, soonest first (their recordings are fetched in this order): the line on screen and those behind it, the
+   * word after an open window, then the FIRST line of every topic that can be picked, then the second of each. `only`: these topics,
+   * no others (a conversation that ends before its list: none).
+   */
+  ahead(only?: readonly string[]): LineDef[] {
+    const w = this.world
+    const out = [...(this.line ? [this.line] : []), ...this.queue]
+    const win = this.phase === 'window' ? this.window : this.after.t === 'open' ? this.after.window : ''
+    if (win) out.push(...pickBlock(this.conv.back[win], w, this.conv.id))
+    if (this.leaving || this.phase === 'ended' || this.after.t === 'end') return out
+    const topics: LineDef[][] = []
+    for (const c of this.cur.choices) {
+      if ((only && !only.includes(c.id)) || !this.offered(c, w) || !meets(c.needs, w, this.conv.id)) continue
+      if (c.offer && this.host.offer(c.offer)?.block !== '') continue
+      topics.push([c.line, ...pickBlock(c.replies, w, this.conv.id)])
+    }
+    if (!only && !this.cur.final) topics.push([END_LINE, ...pickBlock(this.conv.bye, w, this.conv.id)])
+    for (let n = 0; n < TOPIC_LINES; n++) for (const t of topics) if (t[n]) out.push(t[n]!)
+    return out
   }
 
   /** May the player walk away right now? */
