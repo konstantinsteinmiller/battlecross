@@ -1334,4 +1334,6 @@ Six people in Sunford, two topics each, a hasty player, 45 lines (German; 760x36
 
 - **Kept: the words before the wares.** The pictures of a person's windows wait for their first lines: side by side the greeting came 0.8 s late.
 - **Kept: the conversation's plates on approach** (`guildHold.ts`): the "leave" topic stood without its frame when the first list opened on a slow line.
+- **Kept: a decision's first words as the fight before it begins**: the last camp wakes (requested within 0.3 s; not the boss's plate, the Bandit Chief has none),
+  and once more when the place is won, since the fight may have changed the words.
 - **Kept: the world map as a retreat is tapped** (21 files within 0.1 s; before: none until the map opened), and as a lost fight's result screen opens.

@@ -66,6 +66,14 @@ describe('the lines fetched ahead', () => {
   })
 })
 
+describe('the decision after a fight', () => {
+  it('its first words are fetched as the fight with the place\'s last boss begins, and asked again once it is won', () => {
+    const src = readFileSync('src/use/useLoadAhead.ts', 'utf8')
+    expect(src).toMatch(/!faced && u\.awake && sim\.groupById\(u\.group\)\?\.finale\) \{ faced = true; decision\(m\) \}/)
+    expect(src).toMatch(/stage < LEAVING && !p\.town\) decision\(m\)/)
+  })
+})
+
 describe('the way to the world map', () => {
   it('a retreat asks for the map before it leaves, a result screen as it opens', () => {
     const pause = readFileSync('src/components/modals/PauseModal.vue', 'utf8')

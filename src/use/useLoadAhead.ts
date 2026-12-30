@@ -40,6 +40,8 @@ export const useLoadAhead = (): void => {
   let since = 0
   let stage: Stage | -1 = -1
   let song = false
+  /** The fight with the place's last boss has begun: his camp has woken. (Not his plate: the Bandit Chief has none.) */
+  let faced = false
   const met = new Set<string>()
   const heard = new Set<string>()
   const got = new Set<ScreenChunk>()
@@ -62,6 +64,12 @@ export const useLoadAhead = (): void => {
     load(Promise.all(npcArt(npc, windows).map(warmImage)))
   }
 
+  /** Whoever the place's story ends with speaks as the fight is over: the first words of that decision. */
+  const decision = (m: ZoneMode): void => {
+    const quest = decisionQuestOf(flow.node)
+    if (quest && !profile.quests.done[quest]) load(loadTalk().then(() => preloadDecisionVoices(quest, locale.value, () => !!flow.talk || app.mode !== m)))
+  }
+
   const reach = (m: ZoneMode, to: Stage, p: Progress): void => {
     if (to >= GROWN && stage < GROWN) {
       prefetchLikely(m.setup.zone ?? m.setup.town ?? 'arena', new Set(m.sim.units.filter(u => u.team === 1).map(u => u.kind)), 0)
@@ -81,18 +89,15 @@ export const useLoadAhead = (): void => {
       // (The first level leads down into the caves; a town comes after them.)
       if (!p.first) { idleTask('town-sim', loadTownSim, 13.4); idleTask('town-view', loadTownView, 13.5) }
     }
-    // The place is won: whoever kneels there is about to speak.
-    if (to >= LEAVING && stage < LEAVING && !p.town) {
-      const quest = decisionQuestOf(flow.node)
-      if (quest && !profile.quests.done[quest]) load(loadTalk().then(() => preloadDecisionVoices(quest, locale.value, () => !!flow.talk || app.mode !== m)))
-    }
+    // (Asked again once it is won: what the fight changed may have changed the words.)
+    if (to >= LEAVING && stage < LEAVING && !p.town) decision(m)
     stage = to
   }
 
   const look = (): void => {
     const m = app.mode instanceof ZoneMode ? app.mode : null
     if (!m || idleStopped() || (flow.screen !== 'zone' && flow.screen !== 'town')) { if (!m) place = null; return }
-    if (m !== place) { place = m; since = performance.now(); stage = -1; met.clear(); song = false }
+    if (m !== place) { place = m; since = performance.now(); stage = -1; met.clear(); song = false; faced = false }
     const sim = m.sim, h = sim.hero.unit
     // Whom he walks up to, and which fight is near: at once, however slow the frames are.
     let boss = Infinity
@@ -106,6 +111,7 @@ export const useLoadAhead = (): void => {
         continue
       }
       if (!u.alive || u.team !== 1) continue
+      if (!faced && u.awake && sim.groupById(u.group)?.finale) { faced = true; decision(m) }
       if (u.rank === 'boss') boss = Math.min(boss, d)
       if (d < BOSS_NEAR_M && !heard.has(u.kind)) near.add(u.kind)
     }

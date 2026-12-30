@@ -58,7 +58,7 @@ export const voiceIdsFor = (node: string, lang: string, has: (id: string) => boo
 /** What a townsperson would say first, ready before the hero can speak to them (`stale`: he has walked on, or the talk has begun). */
 export const preloadPersonVoices = (npc: string, lang: string, stale: () => boolean): Promise<void> =>
   trackLoad(approachVoices(openingLines(conversationOf(npc)), lang, stale))
-/** The same for a quest's decision: the place is won, and whoever is asked about is about to speak. */
+/** The same for a quest's decision: from the start of the fight it follows. */
 export const preloadDecisionVoices = (quest: string, lang: string, stale: () => boolean): Promise<void> =>
   trackLoad(approachVoices(openingLines(decisionOf(quest)), lang, stale))
 const recorded = (lang: string, id: string): boolean => VOICE_FILES.has(`${lang}/${id}`) || VOICE_FILES.has(`${lang}/${id}__f`)
