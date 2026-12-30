@@ -1,3 +1,4 @@
+import type { Slice } from '../../engine/slicer'
 import type { SculptGeo } from './partGeo'
 
 /**
@@ -11,7 +12,7 @@ import type { SculptGeo } from './partGeo'
  *   positions i16 ×3 (x's, y's, z's; ÷ 32767 × scale), roles u8, shades u8 (÷ 100), colours u8 ×3 (square roots of linear), joints u8 ×4,
  *   weights u8 ×4 (÷ 255), indices i16 (each the difference to the one before), materials u8 a triangle.
  *
- * The file is gzipped (`DecompressionStream` reads it back).
+ * The file is gzipped (`readPack.ts` reads it back).
  */
 interface Entry { id: string; joints: string[]; v: number; t: number; s: number }
 const bytesOf = (e: Entry): number => e.v * (6 + 1 + 1 + 3 + 4 + 4) + e.t * 7
@@ -50,12 +51,12 @@ export const packSculpts = (models: Iterable<[string, SculptGeo]>): Uint8Array =
   return out
 }
 
-export const unpackSculpts = (bytes: Uint8Array): Map<string, SculptGeo> => {
+/** One model after another, so that a caller may let the page breathe in between (`unpackGently`). */
+function * models (bytes: Uint8Array): Generator<SculptGeo> {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
   if (view.getUint32(0, true) !== 0x31534342) throw new Error('[sculpt] not a pack of sculpts')
   const n = view.getUint32(4, true)
   const entries = JSON.parse(new TextDecoder().decode(bytes.subarray(8, 8 + n))) as Entry[]
-  const out = new Map<string, SculptGeo>()
   let o = 8 + n
   for (const { id, joints, v, t, s } of entries) {
     const g: SculptGeo = {
@@ -75,7 +76,19 @@ export const unpackSculpts = (bytes: Uint8Array): Map<string, SculptGeo> => {
     let was = 0
     for (let i = 0; i < t * 3; i++, o += 2) g.index[i] = was += view.getInt16(o, true)
     for (let i = 0; i < t; i++) g.mat[i] = bytes[o++]!
-    out.set(id, g)
+    yield g
   }
+}
+
+export const unpackSculpts = (bytes: Uint8Array): Map<string, SculptGeo> => {
+  const out = new Map<string, SculptGeo>()
+  for (const g of models(bytes)) out.set(g.id, g)
+  return out
+}
+
+/** The same while the game is played: `slice` is asked after every model (all of `cast.bin` at once is a quarter of a second on a weak phone). */
+export const unpackGently = async (bytes: Uint8Array, slice: Slice): Promise<Map<string, SculptGeo>> => {
+  const out = new Map<string, SculptGeo>()
+  for (const g of models(bytes)) { out.set(g.id, g); await slice() }
   return out
 }

@@ -1,15 +1,16 @@
 import { BufferAttribute, BufferGeometry } from 'three'
-import { prependBaseUrl } from '@/utils/function'
 import type { ChestTier } from '../../data/loot'
 import { CHEST_HINGE, drawnChest, type ChestGeo } from '../chest'
 import type { Rig } from '../kit'
 import { capePhysics } from '../cloth/flag'
+import type { Slice } from '../../engine/slicer'
 import type { RigDresser, RigWho } from '../rigs/index'
 import { assemble, dressRig, type Assembled } from './assemble'
 import { CREATURE_MODEL, FINE_BUDGET, FINE_PALETTE, FINE_PIVOTS, modelOf } from './fine'
 import { kitGeo, kitOptions, type KitParts } from './kit'
 import { recipeOf } from './recipes'
-import { unpackSculpts } from './pack'
+import { unpackGently, unpackSculpts } from './pack'
+import { readPack } from './readPack'
 import version from './pack.json'
 import type { SculptGeo } from './partGeo'
 
@@ -28,25 +29,24 @@ export interface Cast { whole: ReadonlyMap<string, SculptGeo>; kit: KitParts; /*
 /** The kit's parts are in the same file, under this. */
 export const KIT_PREFIX = 'kit/'
 
-export const castOf = (bytes: Uint8Array): Cast => {
+const sorted = (models: Iterable<[string, SculptGeo]>): Cast => {
   const whole = new Map<string, SculptGeo>(), kit = new Map<string, SculptGeo>()
-  for (const [id, g] of unpackSculpts(bytes)) if (id.startsWith(KIT_PREFIX)) kit.set(id.slice(KIT_PREFIX.length), { ...g, id: id.slice(KIT_PREFIX.length) }); else whole.set(id, g)
+  for (const [id, g] of models) if (id.startsWith(KIT_PREFIX)) kit.set(id.slice(KIT_PREFIX.length), { ...g, id: id.slice(KIT_PREFIX.length) }); else whole.set(id, g)
   return { whole, kit }
 }
+export const castOf = (bytes: Uint8Array): Cast => sorted(unpackSculpts(bytes))
 
 const files = new Map<string, Promise<Cast | null>>()
 /** A file of sculpts; null when it cannot be had (asked again at the next visit). */
-const load = (file: string): Promise<Cast | null> => {
+const load = (file: string, slice?: Slice): Promise<Cast | null> => {
   let c = files.get(file)
-  if (!c) files.set(file, c = read(file))
+  if (!c) files.set(file, c = read(file, slice))
   return c
 }
-const read = async (file: string): Promise<Cast | null> => {
+const read = async (file: string, slice?: Slice): Promise<Cast | null> => {
   try {
-    if (typeof DecompressionStream === 'undefined') return null
-    const res = await fetch(prependBaseUrl(`models/${file}`))
-    if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`)
-    return castOf(new Uint8Array(await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()))
+    const bytes = await readPack(file)
+    return slice ? sorted(await unpackGently(bytes, slice)) : castOf(bytes)
   } catch (e) {
     if (import.meta.env.DEV) console.debug('[sculpt] the cast could not be loaded: the drawn one plays', e)
     files.delete(file)
@@ -67,8 +67,9 @@ const take = (c: Cast | null): boolean => {
 }
 const first = (): Promise<Cast | null> => load(`first.bin?v=${version.first}`)
 export const loadFirstCast = async (): Promise<Cast | null> => take(await first()) ? all : null
-export const loadCast = async (): Promise<Cast | null> => {
-  const [a, b] = await Promise.all([first(), load(`cast.bin?v=${version.v}`)])
+/** `slice`: he plays meanwhile, so it is read in steps (`unpackGently`). */
+export const loadCast = async (slice?: Slice): Promise<Cast | null> => {
+  const [a, b] = await Promise.all([first(), load(`cast.bin?v=${version.v}`, slice)])
   if (!a || !b) return null
   if (all.part) { take(a); take(b); all.part = false }
   return all
@@ -124,6 +125,17 @@ export const sculptedChest = (mimic: SculptGeo, tier: ChestTier): ChestGeo => {
   a.geometry.dispose()
   a.outline.dispose()
   return out
+}
+
+let kept: { cape: boolean; d: RigDresser } | null = null
+/**
+ * A place's dresser. The film and the first level after it share one: whom the first has put together, the other need not. Later
+ * places have one each, so that what they put together goes with them.
+ */
+export const dresserOf = (c: Cast): RigDresser => {
+  if (!c.part) { kept = null; return makeDresser(c) }
+  if (kept?.cape !== capePhysics()) kept = { cape: capePhysics(), d: makeDresser(c) }
+  return kept.d
 }
 
 export const makeDresser = (c: Cast): RigDresser => {

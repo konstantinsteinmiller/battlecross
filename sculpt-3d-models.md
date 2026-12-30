@@ -55,7 +55,7 @@ SCULPT_PACK_WRITE=1 npx vitest run tests/ui/sculptPack.test.ts   # then once mor
 ## In the game
 
 `VITE_APP_HD_MODELS=true` (`src/game/gfx/sculpt/flag.ts`; on a dev server `?sculpt=0` or `?sculpt=1` for one visit) puts the low-poly cast
-into every level. `live.ts` fetches `first.bin` and `cast.bin` while the ground is built (a new
+into every level (read them with `readPack.ts` only: some hosts, Poki among them, unpack the gzip themselves). `live.ts` fetches `first.bin` and `cast.bin` while the ground is built (a new
 player's film and first level start with `first.bin` alone, the other follows 4 s into play; a new figure there goes on the list in `firstCast.ts`) and dresses each rig as it is made (`setRigDresser`). If the file
 does not come, the whole level stays drawn, never half of it. Gear recolours a sculpt through its colour roles, as it does the drawn hero.
 The chests and the mimic change together: the dresser that sculpts the mimic also hands `gfx/chest.ts` the chest, cut out of that same mimic

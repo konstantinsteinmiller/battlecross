@@ -6,6 +6,7 @@ import { stillTarget } from './cel'
 import { knowBox, markStill } from './cull'
 import type { Slice } from '../engine/slicer'
 import { hidden, UNSEEN, UNSEEN_HULL } from './unseen'
+import { quickSphere } from './quickSphere'
 
 /**
  * ─── One draw per kind of surface per stretch of the world (roadmap #151) ────
@@ -261,7 +262,7 @@ export class StillBake {
           if (inst) {
             cx = e[12]!
             cz = e[14]!
-            if (!geo.boundingSphere) geo.computeBoundingSphere()
+            quickSphere(geo)
             span = geo.boundingSphere!.radius * 2 * scale
           } else {
             let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity

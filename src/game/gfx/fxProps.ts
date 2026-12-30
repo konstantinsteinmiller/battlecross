@@ -480,11 +480,14 @@ const _p = new Vector3()
 const _s = new Vector3()
 
 const SHAPES = new Map<PropKind, BufferGeometry>()
-const shapeOf = (kind: PropKind): BufferGeometry => {
-  let made = SHAPES.get(kind)
-  if (!made) SHAPES.set(kind, (made = forge(BUILD[kind]())))
-  return made.clone()
+const made = (kind: PropKind): BufferGeometry => {
+  let g = SHAPES.get(kind)
+  if (!g) SHAPES.set(kind, (g = forge(BUILD[kind]())))
+  return g
 }
+const shapeOf = (kind: PropKind): BufferGeometry => made(kind).clone()
+/** Every shape, one a job: made while nobody plays (before the film), they are only copied afterwards. */
+export const shapeJobs = (): Array<() => void> => (Object.keys(BUILD) as PropKind[]).map(k => () => { made(k) })
 
 class Pool {
   readonly mesh: InstancedMesh

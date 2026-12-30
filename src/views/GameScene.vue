@@ -236,8 +236,9 @@ onMounted(async () => {
   // never has an idle period, and the queue's timeout fed it ~140 loads into
   // its first fight. A pause, a menu or a result screen lets them through.
   setIdleHold(() => app.running && app.frameMs > IDLE_HOLD_MS)
-  // Nothing at all beside a loading screen (#325).
-  setIdleStop(() => flow.loading)
+  // Nothing at all beside a loading screen (#325), nor from the first tap until the first level is up: the sentence, the fight with
+  // the dragon, the film and the level's building have the phone to themselves (owner, 2026-12-30).
+  setIdleStop(() => flow.loading || introPlaying.value)
   startIdleQueue()
   exposePerf()
   // Where the session goes, and where it ends (#Analytics-1: the Poki playtests' per-level data).

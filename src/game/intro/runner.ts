@@ -1,4 +1,4 @@
-import { shallowReactive } from 'vue'
+import { shallowReactive, watch } from 'vue'
 import { app, type GameMode } from '../engine/app'
 import { input as gameInput, precompile } from '../boot'
 import { ZoneMode, type ZoneCallbacks, type ZoneSetup } from '../modes/zoneMode'
@@ -18,7 +18,10 @@ import { K_BLOCK, K_GROUND } from '../sim/zoneFeatures'
 import type { ZonePlan } from '../sim/zoneGen'
 import { DRESS_FOOT, type DressKind } from '../sim/dressing'
 import { prewarmKinds } from '../gfx/rigs'
-import { createSlicer, nextFrame, steadyFrames } from '../engine/slicer'
+import { FIRST_KINDS } from '../gfx/sculpt/firstCast'
+import { shapeJobs } from '../gfx/fxProps'
+import { heroChoice } from '../heroChoice'
+import { createPacer, createSlicer, nextFrame, steadyFrames } from '../engine/slicer'
 import { stopSpeech } from '../audio/speech'
 import { setZoneFog } from '../gfx/terrain'
 import { trackForTheme } from '../audio/themes'
@@ -29,7 +32,7 @@ import { isGamePaused } from '@/use/useGamePause'
 import { INTRO_TIP, introBoot, introLevelUp, introOver, introPlayable, introWake, warmIntroOverlay } from './state'
 import { setSfxGate, sfx } from '../audio/sfx'
 import { QUIET } from '../audio/bossSounds'
-import { buildFirstLevel, enterFirstLevel, startFirstLevel } from '../flow'
+import { buildFirstLevel, enterFirstLevel, mapFirstLevel, startFirstLevel } from '../flow'
 import { noteStep } from '../playStats'
 import {
   BUILD_CAP_S, INTRO_ACTS, INTRO_BEAST, INTRO_DRAGON, INTRO_FOE_LEVEL, INTRO_LENGTH, INTRO_MAGE, INTRO_PACK, INTRO_SEED, INTRO_ZONE,
@@ -715,6 +718,28 @@ const PACK: ReadonlyArray<readonly [string, number, number]> = [
   ['packWolf', -1.6, -1.2], ['packWolf', 0.6, -2.2], ['packWolf', -3, -0.2], ['packBear', 1.8, -0.8], ['packHawk', 0, -1.6]
 ]
 
+/**
+ * What the film and the first level need is made ready while the screen is black anyway: under the "tap to start" and the hero's
+ * sentence (owner, 2026-12-30: spikes in the film's fight, and a phone that stood for 16 s before the first level). The cue's hall,
+ * the effects' shapes, the first level's figures and its map; what is not done when the picture comes up is made where it always was.
+ */
+const AHEAD_MS = 8
+let ahead: 'no' | 'on' | 'over' = 'no'
+const workAhead = async (): Promise<void> => {
+  if (ahead !== 'no') return
+  ahead = 'on'
+  const pace = createPacer(() => AHEAD_MS, 0.4)
+  await prepareMusic('introFight')
+  const jobs = [...shapeJobs(), ...prewarmKinds(FIRST_KINDS)]
+  let map = true
+  while (ahead === 'on' && (map || jobs.length)) {
+    // The level's map is one piece, too long for a press to wait on: under the sentence, once its words stand still.
+    if (map && introView.preluding && introView.prelude >= 1) { map = false; mapFirstLevel() }
+    else jobs.shift()?.()
+    await (jobs.length ? pace() : nextFrame())
+  }
+}
+
 /** Build and stage the film's scene now (the boot's first mode); `runIntro` takes it. */
 export const prepareIntro = async (onProgress: (p01: number) => void = () => {}): Promise<ZoneMode> => {
   onProgress(0.05)
@@ -730,6 +755,7 @@ export const prepareIntro = async (onProgress: (p01: number) => void = () => {})
   await warmIntroOverlay()
   onProgress(1)
   prepared = { mode: m, cast }
+  const picking = watch(() => heroChoice.open, (on) => { if (on) { picking(); void workAhead() } }, { flush: 'post' })
   return m
 }
 
@@ -814,13 +840,15 @@ export const runIntro = (next: GameMode | null = null): Promise<void> => new Pro
     introView.sub = subLeft > 0 ? 1 : 0
     if (!keep) stopSpeech()
     noteStep(keep ? 'prelude' : 'prelude-skipped', 'intro')
-    if (pre && !over) { void prepareMusic('introFight'); startGameMusic(); app.setWanted(true); introView.ready = true; introPlayable.value = true }
+    ahead = 'over'
+    if (pre && !over) { startGameMusic(); app.setWanted(true); introView.ready = true; introPlayable.value = true }
   }
   preludeEnd = afterPrelude
 
   const finish = (): void => {
     if (over) return
     over = true
+    ahead = 'over'
     introView.preluding = false
     introView.prelude = 0
     preludeEnd = null
@@ -893,6 +921,7 @@ export const runIntro = (next: GameMode | null = null): Promise<void> => new Pro
   let cueOn = false
   let chimed = false
   // The prepared scene waits under the black, its loop stopped, while the hero says his sentence (`afterPrelude` starts it).
+  if (pre) void workAhead()
   if (pre) app.setWanted(false)
   else {
     build().then((m) => {

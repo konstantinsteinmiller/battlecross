@@ -10,7 +10,7 @@ import { ATTRS } from './data/attributes'
 import { ARENA_HIGH_SKILL, arenaStartWave, type ArenaPower } from './data/arenaStart'
 import type { ZoneId } from './data/items'
 import { invadedFlag, invasionLetsIn, zoneOf } from './data/invasion'
-import { SPARED, ZoneMode, type VisitResume, type ZoneSetup } from './modes/zoneMode'
+import { SPARED, ZoneMode, mapAhead, type VisitResume, type ZoneSetup } from './modes/zoneMode'
 import { SPARE } from './sim/spare'
 import { newKingAfter, stepKingAfter } from './coach/kingAfter'
 import { setVisitSnapshotProvider, takeResumeVisit } from './state/saveSlots'
@@ -675,11 +675,24 @@ export const setOutEscort = async (): Promise<void> => {
   await startEncounter({ kind: 'fight', zone, level: visitLevel(ZONES[zone], profile.level), seed, packs: escortPacks(zone, seed), escort: true })
 }
 
+/** The opening level's setup, once its map has been made ahead (`intro/runner.ts`, while the hero says his sentence). */
+let firstSetup: ZoneSetup | null = null
+export const mapFirstLevel = (): void => {
+  if (firstSetup) return
+  firstSetup = setupFor('plains')
+  mapAhead(firstSetup)
+}
+const takeFirst = (node: NodeId): ZoneSetup | null => {
+  const s = node === 'plains' ? firstSetup : null
+  firstSetup = null
+  return s
+}
+
 const buildZone = async (node: NodeId, onProgress: (p01: number) => void, encounter?: EncounterSpec, saved?: SavedVisit): Promise<ZoneMode> => {
   // A saved visit is rebuilt from the setup it was built with, not today's.
   const setup: ZoneSetup = saved
     ? { ...saved.setup, flags: new Set(saved.setup.flags) }
-    : encounter ? encounterSetup(encounter) : descentNext ? descentSetup() : underNext ? undercroftSetup() : partyNext ? partySetup() : assaultNext ? assaultSetup() : chaseNext ? chaseSetup() : setupFor(node)
+    : encounter ? encounterSetup(encounter) : descentNext ? descentSetup() : underNext ? undercroftSetup() : partyNext ? partySetup() : assaultNext ? assaultSetup() : chaseNext ? chaseSetup() : takeFirst(node) ?? setupFor(node)
   assaultNext = false
   chaseNext = false
   partyNext = false

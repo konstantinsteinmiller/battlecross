@@ -4,7 +4,7 @@ import { CAMP_LESSONS } from '../sim/camp'
 import { heroOutfit, heroPortraitId } from '../art/heroPortrait'
 import { TOWNS, type TownId } from '../data/zones'
 import { CLASS_IDS, skillsOf, type ClassId } from '../data/skills'
-import { idleTask, rerankIdle, trackLoad } from '@/utils/idleQueue'
+import { idleTask, rerankIdle, trackLoad, idleStopped } from '@/utils/idleQueue'
 
 /**
  * ─── Painted images, by when they are needed (roadmap #36) ───────────────────
@@ -152,6 +152,7 @@ export const prefetchLikely = (node: string, delayMs = 2000, gapMs = 60): void =
   for (const t of dripping) clearTimeout(t)
   dripping = []
   const next = (): void => {
+    if (idleStopped()) { dripping.push(setTimeout(next, 500)); return }
     const url = queue.shift()
     if (!url) return
     void trackLoad(warmImage(url)).then(() => { dripping.push(setTimeout(next, gapMs)) })

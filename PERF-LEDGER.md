@@ -1275,3 +1275,27 @@ Phone view 844x390 at 2x, 9 Mbit/s, 90 ms, 4x CPU slowdown, desktop chip; two ru
 - Triangles, low poly against drawn: Elder Dragon 4,424 / 6,852, cobra 1,312 / 1,712, Frost Giant 1,980 / 1,604, Pit Lord 1,880 / 1,512. Every one within 1.25 times (tested).
 - Still one merged mesh each, so the same number of draws. The Centaur Raider is the exception: it now carries a rider on a horse's body, as the Warchief does.
 - NOT measured: frame time with a full pack of them, or on a real phone.
+
+## A new player's start on a weak phone (2026-12-30)
+
+Poki playtest of 0.18.0 on a PowerVR GE8322: the old drawn cast, and a picture that stood for 15.6 s after the film was skipped.
+
+- **Poki's server unpacks our gzipped `.bin` files by itself** (and sends them brotli-packed). Unpacking them again failed, so no sculpt was ever shown there. `readPack.ts` looks at the first two bytes.
+  A local server that does the same (`gunzip` before sending) shows it at once; the usual preview server does not.
+- The 15.6 s were the first level being built behind the black after a skip. The recording films the canvas only, so it looks like a frozen fight.
+
+Imitated: 760x360 at 1.5x, 6x CPU slowdown, desktop chip, one run each (single runs differ by about a second), skip 5 s after the tap.
+
+| | before | after |
+|---|---|---|
+| From the skip to the level built | 11.6 s | 8.6 s |
+| Files asked for from the tap to the level (3x slowdown, counted at the network) | 167 | 38 |
+| Longest pause in the film's fight | not measured the same way | 0.14 s |
+
+- **Kept: work under the black screens** (`workAhead`): the cue's hall, the effects' shapes, the first level's figures (2.4 s to 0) and its map (one block of 1 to 2 s). Whoever skips at once gains little of it.
+- **Kept: nothing loads in the background from the tap to the first level.**
+- **Kept: `quickSphere`.** three reads every coordinate through an accessor; all of a place's meshes were 0.9 s in one block.
+- **Kept: `cast.bin` is read in steps of 4 ms a frame** while he plays (it was a block of a quarter of a second).
+- The sculpts cost no frames against the drawn cast here (5x slowdown, the same fight).
+- Trap: `performance.getEntriesByType('resource')` stops at 250 entries. Count requests at the network.
+- NOT known: a real phone.

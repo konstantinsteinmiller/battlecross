@@ -19,6 +19,7 @@ import { ShakeBudget, critTrauma } from '../engine/shakeBudget'
 import { consumeEdges, type Input } from '../engine/input'
 import { getRenderer, screenDpr } from '../engine/renderer'
 import { deviceClass } from '@/use/deviceProfile'
+import { quickSphere } from '../gfx/quickSphere'
 import { createPacer, createSlicer, nextFrame, yieldToBrowser, type Slice } from '../engine/slicer'
 import { isGamePaused } from '../../use/useGamePause'
 import { sceneQuality } from '../engine/quality'
@@ -327,6 +328,8 @@ const foeKey = (invaded: boolean, kind: string): string => (invaded && REBORN.ha
 
 /** How long a load waits for the sculpted cast's file once everything before it is built (ms). */
 const CAST_WAIT_MS = 5000
+/** …and what reading the rest of it may take of a frame while he plays (ms). */
+const CAST_STEP_MS = 4
 const HIT_STOP_SCALE = 0.01
 const HIT_STOP_LIGHT = 0.04
 const HIT_STOP_HEAVY = 0.08
@@ -555,10 +558,7 @@ const LEFT = new Error('left')
 const distanceTo = (m: Mesh, x: number, z: number): number => {
   const inst = m as InstancedMesh
   let s: Sphere | null
-  if (inst.isInstancedMesh) { if (!inst.boundingSphere) inst.computeBoundingSphere(); s = inst.boundingSphere } else {
-    if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere()
-    s = m.geometry.boundingSphere
-  }
+  if (inst.isInstancedMesh) { if (!inst.boundingSphere) { quickSphere(m.geometry); inst.computeBoundingSphere() } s = inst.boundingSphere } else s = quickSphere(m.geometry)
   if (!s) return -1
   m.updateWorldMatrix(true, false)
   _wc.copy(s.center).applyMatrix4(m.matrixWorld)
@@ -585,6 +585,37 @@ const BARREL_SHOUT_MS = 1800
 /** The train's lamp in the dark: the middle of its light this far up the rails from the hero (m), and the metres round it lit in full. */
 const UNDER_LAMP_AHEAD = 7.5
 const UNDER_LAMP_M = 8.5
+
+/** The map of a visit: the same for the same setup. */
+const mapOf = (setup: ZoneSetup): ZonePlan => setup.kind === 'town'
+  ? townSim().generateTown(TOWNS[setup.town!], setup.flags, setup.seed, setup.tunnelOut ? 'tunnel' : '')
+  : setup.siege
+    ? generateSiege(setup.seed)
+  : setup.celebrate
+    ? generateCelebration(setup.seed)
+  : setup.descent
+    ? generateDescent(setup.seed)
+  : setup.undercroft
+    ? generateUndercroft(setup.seed)
+  : setup.chase
+    ? generateChase(setup.seed)
+  : setup.assault
+    ? generateAssault(setup.seed)
+  : setup.kind === 'arena'
+    ? generateArena(setup.seed)
+    : setup.encounter
+      ? generateEncounter(setup.encounter, setup.seed, { escort: setup.escort })
+      : generateZone(setup.invaded ? invadedZone(setup.zone!) : ZONES[setup.zone!], setup.seed, {
+        tutorial: setup.tutorial, alt: setup.altTutorial, openingPack: setup.tutorial ? OPENING.pack : undefined, ambush: setup.ambush, extra: setup.extra,
+        pieces: setup.pieces, treasure: setup.treasure, cage: setup.cage, kingCage: setup.kingCage, rebels: setup.rebels,
+        // DEV: `?branches=0` plays the zone as one road (the perf A/B arm of roadmap #70).
+        ...(import.meta.env.DEV && typeof location !== 'undefined' && new URLSearchParams(location.search).get('branches') === '0' ? { branches: false } : {})
+      })
+
+/** Maps made before their visit is built (`mapAhead`). */
+const mapped = new WeakMap<ZoneSetup, ZonePlan>()
+/** Make a visit's map now: one piece of work of a second and more on a weak phone, had while nothing moves on the screen. */
+export const mapAhead = (setup: ZoneSetup): void => { mapped.set(setup, mapOf(setup)) }
 
 /** `setTalk` for a finale's decision: with whoever puts it (`sim/spare.ts`). */
 export const SPARED = 'spared'
@@ -942,38 +973,16 @@ export class ZoneMode implements GameMode {
     // A town's simulation and its people's conversations are chunks of their
     // own (roadmap #142), usually fetched long before on the idle queue.
     if (setup.kind === 'town') await Promise.all([loadTownSim(), loadTalk()])
-    const plan = setup.kind === 'town'
-      ? townSim().generateTown(TOWNS[setup.town!], setup.flags, setup.seed, setup.tunnelOut ? 'tunnel' : '')
-      : setup.siege
-        ? generateSiege(setup.seed)
-      : setup.celebrate
-        ? generateCelebration(setup.seed)
-      : setup.descent
-        ? generateDescent(setup.seed)
-      : setup.undercroft
-        ? generateUndercroft(setup.seed)
-      : setup.chase
-        ? generateChase(setup.seed)
-      : setup.assault
-        ? generateAssault(setup.seed)
-      : setup.kind === 'arena'
-        ? generateArena(setup.seed)
-        : setup.encounter
-          ? generateEncounter(setup.encounter, setup.seed, { escort: setup.escort })
-          : generateZone(setup.invaded ? invadedZone(setup.zone!) : ZONES[setup.zone!], setup.seed, {
-            tutorial: setup.tutorial, alt: setup.altTutorial, openingPack: setup.tutorial ? OPENING.pack : undefined, ambush: setup.ambush, extra: setup.extra,
-            pieces: setup.pieces, treasure: setup.treasure, cage: setup.cage, kingCage: setup.kingCage, rebels: setup.rebels,
-            // DEV: `?branches=0` plays the zone as one road (the perf A/B arm of roadmap #70).
-            ...(import.meta.env.DEV && typeof location !== 'undefined' && new URLSearchParams(location.search).get('branches') === '0' ? { branches: false } : {})
-          })
+    const plan = mapped.get(setup) ?? mapOf(setup)
+    mapped.delete(setup)
     setup.carve?.(plan)
     const m = new ZoneMode(setup, plan, input, cb)
     const sim = m.sim
     // The sculpted cast (#300; `VITE_APP_HD_MODELS`): its file is fetched while the ground is built.
     // A new player's first level starts with its own figures only; the others follow while they play (#315-1).
     const firstCast = setup.kind === 'zone' && (!!setup.tutorial || !!setup.firstCast)
-    const castOf = (some: boolean): Promise<RigDresser | null> =>
-      import('../gfx/sculpt/live').then(async (l) => { const c = await (some ? l.loadFirstCast() : l.loadCast()); return c && l.makeDresser(c) }).catch(() => null)
+    const castOf = (some: boolean, gently?: Slice): Promise<RigDresser | null> =>
+      import('../gfx/sculpt/live').then(async (l) => { const c = await (some ? l.loadFirstCast() : l.loadCast(gently)); return c && l.dresserOf(c) }).catch(() => null)
     const sculpted = hdModels() ? castOf(firstCast) : null
     // The sculpted things of the place, the same way: a town's houses and props (#310), a fight location's scenery and set pieces (#311).
     const placeSculpts = !hdModels() ? null : (setup.kind === 'town'
@@ -1209,7 +1218,7 @@ export class ZoneMode implements GameMode {
         if (import.meta.env.DEV) console.info('[sculpt] not in the first file:', away.map(w => w.id).join(' '))
         dresser = await inTime(castOf(false))
       }
-      else m.castLater = () => castOf(false)
+      else m.castLater = () => castOf(false, createPacer(() => CAST_STEP_MS))
     }
     setRigDresser(dresser)
     performance.mark('zone:cast-ready')

@@ -1,8 +1,8 @@
 import type { BufferGeometry } from 'three'
-import { prependBaseUrl } from '@/utils/function'
 import { Mesher, newKit, type Kit } from '../archKit'
 import type { PropShape, SceneryDress } from '../terrain'
 import { unpackSculpts } from './pack'
+import { readPack } from './readPack'
 import version from './town.json'
 import { partOf, setTownParts, stamp, townParts, type TownPart, type TownParts } from './townParts'
 
@@ -23,10 +23,7 @@ export const loadTownParts = (): Promise<TownParts | null> => file ??= read()
 
 const read = async (): Promise<TownParts | null> => {
   try {
-    if (typeof DecompressionStream === 'undefined') { file = null; return null }
-    const res = await fetch(prependBaseUrl(`models/town.bin?v=${version.v}`))
-    if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`)
-    return townPartsOf(new Uint8Array(await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()))
+    return townPartsOf(await readPack(`town.bin?v=${version.v}`))
   } catch (e) {
     if (import.meta.env.DEV) console.debug('[sculpt] the town could not be loaded: the drawn one is built', e)
     file = null

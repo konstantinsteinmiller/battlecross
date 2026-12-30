@@ -1,10 +1,10 @@
 import type { BufferGeometry } from 'three'
-import { prependBaseUrl } from '@/utils/function'
 import { Mesher, newKit } from '../archKit'
 import type { SceneryDress } from '../terrain'
 import { townPartsOf } from './townLive'
 import { withParts, type TownParts } from './townParts'
 import { drawScenery } from './wildDraw'
+import { readPack } from './readPack'
 import version from './wilds.json'
 
 /**
@@ -17,10 +17,7 @@ export const loadWildParts = (): Promise<TownParts | null> => file ??= read()
 
 const read = async (): Promise<TownParts | null> => {
   try {
-    if (typeof DecompressionStream === 'undefined') { file = null; return null }
-    const res = await fetch(prependBaseUrl(`models/wilds.bin?v=${version.v}`))
-    if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`)
-    return townPartsOf(new Uint8Array(await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()))
+    return townPartsOf(await readPack(`wilds.bin?v=${version.v}`))
   } catch (e) {
     if (import.meta.env.DEV) console.debug('[sculpt] the wilds could not be loaded: the drawn ones are built', e)
     file = null

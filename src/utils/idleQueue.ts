@@ -153,6 +153,8 @@ const schedule = (): void => {
   else timer = setTimeout(go, 50)
 }
 
+/** Nothing may load in the background now (whoever has a drip of its own asks). */
+export const idleStopped = (): boolean => stopping()
 const stopping = (): boolean => { try { return stopped() } catch { return false } }
 const holding = (): boolean => { try { return hold() } catch { return false } }
 
