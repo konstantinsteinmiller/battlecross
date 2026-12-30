@@ -74,6 +74,7 @@ const npcCount = (zone: ZoneMode): number => {
 }
 
 let seen: ZoneMode | null = null
+let hadTalk = false
 const rebuild = (): void => {
   const zone = currentZone()
   seen = zone
@@ -90,9 +91,10 @@ const rebuild = (): void => {
     }
   }
   pins.value = out
-  // Whether they have news is the conversations' (a lazy chunk, roadmap #142):
-  // asked again once it is here.
-  if (out.length && !talkCodeReady()) void loadTalk().then(rebuild, () => {})
+  // Whether they have news is the conversations' (a lazy chunk, roadmap #142): asked again once it is here. In a field it comes as
+  // the hero nears somebody (`use/useLoadAhead.ts`).
+  hadTalk = !!talkCodeReady()
+  if (out.length && !hadTalk && zone!.setup.kind === 'town') void loadTalk().then(rebuild, () => {})
 }
 
 const p = { x: 0, y: 0 }
@@ -102,7 +104,7 @@ onMounted(() => {
   remove = addHudTicker(() => {
     const zone = currentZone()
     // A teacher who walks into a fight has no pin until she is there.
-    if (zone !== seen || (!!zone && zone.setup.kind === 'zone' && npcCount(zone) !== pins.value.length)) rebuild()
+    if (zone !== seen || hadTalk !== !!talkCodeReady() || (!!zone && zone.setup.kind === 'zone' && npcCount(zone) !== pins.value.length)) rebuild()
     if (!zone) return
     for (const pin of pins.value) {
       const el = els.get(pin.id)

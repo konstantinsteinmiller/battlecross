@@ -273,16 +273,17 @@ const wholeFile = (url: string, low = false): Promise<string> => {
   }
   return p
 }
-/** Where the music files stand in the background queue: behind everything else, the boss's song last of all (#325). */
+/** Where the music files stand in the background queue: behind everything else (#325). */
 const FILE_RANK = 98
-const BOSS_FILE_RANK = 99
 /**
- * Every dropped-in song and jingle, fetched whole in the background so that a song never waits at its start. Quiet tasks: one at a
- * time, only while nothing else is loading, never under a loading screen (`utils/idleQueue.ts`).
+ * The dropped-in songs and jingles, fetched whole in the background so that a song never waits at its start. Quiet tasks: one at a
+ * time, only while nothing else is loading, never under a loading screen (`utils/idleQueue.ts`). The boss's song (0.9 MB) is none of
+ * them: it comes as the hero nears a boss (`use/useLoadAhead.ts`).
  */
 export const warmMusicFiles = (): void => {
-  for (const [id, url] of MUSIC_FILES) idleTask(`music:${id}`, () => wholeFile(url, true), id === 'boss' ? BOSS_FILE_RANK : FILE_RANK, { quiet: true })
+  for (const [id, url] of MUSIC_FILES) if (id !== 'boss') idleTask(`music:${id}`, () => wholeFile(url, true), FILE_RANK, { quiet: true })
 }
+export const warmBossSong = (): Promise<unknown> => { const url = MUSIC_FILES.get('boss'); return url ? wholeFile(url, true) : Promise.resolve() }
 
 /**
  * Make a song ready before it is asked for (#325): composed, and its hall built over several frames, so that its first bar holds

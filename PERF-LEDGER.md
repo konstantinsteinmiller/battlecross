@@ -1299,3 +1299,24 @@ Imitated: 760x360 at 1.5x, 6x CPU slowdown, desktop chip, one run each (single r
 - The sculpts cost no frames against the drawn cast here (5x slowdown, the same fight).
 - Trap: `performance.getEntriesByType('resource')` stops at 250 entries. Count requests at the network.
 - NOT known: a real phone.
+
+## Nothing loads before its sign (2026-12-30)
+
+One plan decides what is fetched when (`game/assets/loadPlan.ts`, watched by `use/useLoadAhead.ts`), instead of queues filled as a place begins. The same recorded
+journey in both builds (new player, first level, four towns, every townsperson, all six mini-games; 760x360 at 1.5x, 2x CPU slowdown, 9 Mbit/s, one run each,
+unminified code). Every file with its moment: `reports/load-order.html`.
+
+| Asked for | before | after |
+|---|---|---|
+| As the first level begins (12 s) | 243 files, 7.2 MB | 0 |
+| From the start screen to the end of the film | 43 files, 408 kB | 20 files, 109 kB |
+| All up to the first camp | 464 files, 19.9 MB | 130 files, 11.6 MB |
+| The whole journey | 967 files, 29.2 MB | 894 files, 27.5 MB |
+| On opening the arm-wrestling game | 5 files, 428 kB | 1 file, 6 kB (a voice) |
+
+- **Kept: `cast.bin` (4.9 MB unpacked) a third of the way through the first level**, not as it begins.
+- **Kept: a table or mini-game as the hero comes within 9 m of who offers it**, its paintings with its code. Towns load a little more in all for it (teachers' skill icons).
+- **Kept: a boss's sounds within 55 m, the boss song with them** (or half-way through a place that has a boss).
+- **Kept: the English text only when a line is missing.** Trap: `t('node..name')` with an empty id counts as missing and fetched it at every start.
+- Trap: a relative picture address in a CSS variable is looked up beside the stylesheet. With `--base=./` (Poki) five windows were blank; use `cssUrl` (`assets/pictures.ts`).
+- NOT known: frame rate on a real phone in the level's first seconds.

@@ -13,9 +13,9 @@ describe('music files', () => {
     expect(src).toContain('URL.createObjectURL(b)')
   })
 
-  it('are fetched ahead in the background at boot, and a file that cannot be fetched still streams', () => {
-    expect(src).toMatch(/for \(const \[id, url\] of MUSIC_FILES\) idleTask\(`music:\$\{id\}`, \(\) => wholeFile\(url, true\)/)
-    expect(readFileSync('src/views/GameScene.vue', 'utf8')).toContain('m.warmMusicFiles()')
+  it('are fetched ahead in the background, and a file that cannot be fetched still streams', () => {
+    expect(src).toMatch(/for \(const \[id, url\] of MUSIC_FILES\) if \(id !== 'boss'\) idleTask\(`music:\$\{id\}`, \(\) => wholeFile\(url, true\)/)
+    expect(readFileSync('src/use/useLoadAhead.ts', 'utf8')).toMatch(/warmMusicFiles\(\)[\s\S]*bossSongDue\(boss, p\)[\s\S]*warmBossSong\(\)/)
     expect(src).toMatch(/\.catch\(\(\) => url\)/)
   })
 

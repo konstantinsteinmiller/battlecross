@@ -71,11 +71,11 @@ import { profile } from '@/game/state/profile'
 import { sfx } from '@/game/audio/sfx'
 import { fmt } from '@/utils/format'
 import { cappedNote, topLines } from './fairText'
+import { pictureVars } from '@/game/assets/pictures'
 import { UI_ART } from '@/game/assets/overrides'
 
 /** The cup stand's painted barrel, for the look that draws the holes with it. */
-const cup = UI_ART.get('cup')
-const BARREL = cup ? { '--barrel': `url('${cup}')` } : undefined
+const BARREL = pictureVars({ '--barrel': 'cup' })
 
 /** The guild look's painted yard, mallet and blow, and its imps (red, red hit, golden, golden hit); none: the drawn ones. */
 const pictures = (names: string[]): string[] | null => (names.every(n => UI_ART.has(n)) ? names.map(n => UI_ART.get(n)!) : null)

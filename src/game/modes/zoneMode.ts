@@ -129,7 +129,7 @@ import { withParts, type TownParts } from '../gfx/sculpt/townParts'
 import { TownPicture, pictureSize, townFrame } from '../gfx/townPicture'
 import { townShot } from '../state/townMap'
 import { loadTownView } from '../gfx/townLoader'
-import { mapImages, prefetchLikely, prefetchNow, queueEarlyArt, warmCampCards } from '../assets/preload'
+import { mapImages, prefetchNow, queueEarlyArt } from '../assets/preload'
 import { idleTask } from '@/utils/idleQueue'
 import { prepareMusic } from '../audio/music'
 import { StillCull } from '../gfx/cull'
@@ -147,7 +147,6 @@ import { HitTally } from '../state/hitTally'
 import { onboard } from '../coach/state'
 import { KING_CAGE_FLAGS } from '../sim/kingCage'
 import { questOfNode } from '../data/quests'
-import { afterStart } from '../afterStart'
 import { PREVIEW_ON } from '../previewFlags'
 import { PORTRAIT_ART } from '../assets/overrides'
 import { armSpare, clearSpare, placeGuests, releaseSpared, SPARE, spareSpeaker, type SpareEnd } from '../sim/spare'
@@ -1720,6 +1719,11 @@ export class ZoneMode implements GameMode {
    */
   /** The rest of the sculpted cast, to be fetched once this first level is up (#315-1). */
   private castLater: (() => Promise<unknown>) | null = null
+  fetchCast (): Promise<unknown> {
+    const go = this.castLater
+    this.castLater = null
+    return go?.() ?? Promise.resolve()
+  }
   private fadesLater: ((own: Slice) => Promise<void>) | null = null
   async bakeLater(): Promise<void> {
     if (this.bakeStarted || !this.bakeOn || this.gone) return
@@ -1821,20 +1825,7 @@ export class ZoneMode implements GameMode {
       siegeActions.build = id => this.siegeBuild(id)
       siegeActions.ready = () => this.siegeReady()
     }
-    // The town's code, fetched while the player is busy here (see `townLoader.ts`):
-    // on the background queue, after the field's own screens (`screens/chunks.ts`).
-    if (!this.town) {
-      idleTask('town-sim', loadTownSim, 13.4)
-      idleTask('town-view', loadTownView, 13.5)
-    }
-    // The conversations' code (a mentor on the road, a quest's decision).
-    idleTask('talk', loadTalk, 12.5)
-    // Everybody the first level does not show (#315-1).
-    if (this.castLater) { afterStart(this.castLater); this.castLater = null }
-    // The art of what can be reached from here, on a slow drip (`assets/preload.ts`).
-    prefetchLikely(this.setup.zone ?? this.setup.town ?? 'arena')
-    // The first visit's camp: its three skill cards are ready before the cage opens.
-    if (this.sim.camp) warmCampCards()
+    // (What later moments need is fetched as they near: `assets/loadPlan.ts`, `use/useLoadAhead.ts`.)
     // The gunslinger's scene has a cue cut to it: its hall is built before he rides in (#325).
     if (this.cameo) idleTask('music:cameo', () => prepareMusic('introFight'), 30)
     hud.phase = this.setup.kind === 'town' ? 'town' : 'play'

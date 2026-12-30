@@ -1,12 +1,7 @@
 import { CAGES } from '../data/cages'
-import { SMALLTALK } from '../data/dialogs/smalltalk'
-import { SUNFORD_TALK } from '../data/dialogs/sunford'
-import { OAKHAVEN_TALK } from '../data/dialogs/oakhaven'
-import { IRONHOLD_TALK } from '../data/dialogs/ironhold'
-import { SILVERBRIDGE_TALK } from '../data/dialogs/silverbridge'
 import { ZONES } from '../data/zones'
-import type { ConversationDef } from '../dialog/types'
-import { lineIdsOf, pinVoices, preloadVoices } from './speech'
+import { conversationOf, talkCodeReady } from '../talk'
+import { alsoVoices, lineIdsOf, pinVoices, preloadVoices } from './speech'
 import { VOICE_FILES } from '../assets/overrides'
 import { trackLoad } from '@/utils/idleQueue'
 
@@ -15,15 +10,11 @@ import { trackLoad } from '@/utils/idleQueue'
  *
  * A recording is fetched and decoded whole before it plays; fetched only when the line came up, a busy moment made it
  * start late or break up. So the moment a place is on screen the lines it will speak are fetched and decoded in the
- * background, the ones the first seconds need first (the hero's cries, the place's barks, the teachers' calls), then the
- * rest of the place: its townspeople's conversations and overheard talk, a zone's boss and captives.
+ * background: the hero's cries, the place's barks, the teachers' calls, a town's overheard talk. A townsperson's first words come as
+ * the hero walks up to them (`preloadPersonVoices`), the rest of what they say as the conversation begins (`prefetchVoices`).
  *
  * Pure selection (`voiceIdsFor`), so a test holds it to the recordings the game has; the loading is `speech.ts`.
  */
-
-const TOWN_TALK: Readonly<Record<string, readonly ConversationDef[]>> = {
-  sunford: SUNFORD_TALK, oakhaven: OAKHAVEN_TALK, ironhold: IRONHOLD_TALK, silverbridge: SILVERBRIDGE_TALK
-}
 
 export { lineIdsOf }
 
@@ -42,13 +33,9 @@ const barkOwners = (node: string): string[] => {
   return [...owners]
 }
 
-/**
- * The recordings a place will speak in `lang`, the first seconds' first: `{ soon, rest }` as URLs-bearing ids (only
- * those the language has a file for).
- */
-export const voiceIdsFor = (node: string, lang: string, has: (id: string) => boolean): { soon: string[]; rest: string[] } => {
+/** The recordings a place will speak in `lang` by itself (only those the language has a file for). */
+export const voiceIdsFor = (node: string, lang: string, has: (id: string) => boolean): string[] => {
   const soon: string[] = []
-  const rest: string[] = []
   const owners = new Set(barkOwners(node))
   const seen = new Set<string>()
   const add = (into: string[], id: string): void => { if (!seen.has(id) && has(id)) { seen.add(id); into.push(id) } }
@@ -62,12 +49,17 @@ export const voiceIdsFor = (node: string, lang: string, has: (id: string) => boo
     const owner = id.split('.')[2]!
     if (owners.has(owner) || (owner.startsWith('freed') && CAGES.some(c => c.zone === node && c.npc === owner))) add(soon, id)
   }
-  // A town: what is overheard in it, then its people.
-  const key = node.charAt(0).toUpperCase() + node.slice(1)
-  for (const c of SMALLTALK) if (c.id === `smalltalk${key}`) for (const id of lineIdsOf(c)) add(soon, id)
-  for (const c of TOWN_TALK[node] ?? []) for (const id of lineIdsOf(c)) add(rest, id)
-  return { soon, rest }
+  // A town: what is overheard in it (its conversations' code is always here, `ZoneMode.create`).
+  for (const id of lineIdsOf(talkCodeReady()?.smalltalkOf(node))) add(soon, id)
+  return soon
 }
+
+/** How many of a person's lines are fetched as the hero walks up: the greeting and what follows it. */
+const FIRST_WORDS = 6
+/** A townsperson's first words, ready before he can speak to them. */
+export const firstWordsOf = (npc: string, has: (id: string) => boolean): string[] => [...new Set(lineIdsOf(conversationOf(npc)))].filter(has).slice(0, FIRST_WORDS)
+export const preloadPersonVoices = (npc: string, lang: string): Promise<void> => trackLoad(alsoVoices(firstWordsOf(npc, id => recorded(lang, id)), lang))
+const recorded = (lang: string, id: string): boolean => VOICE_FILES.has(`${lang}/${id}`) || VOICE_FILES.has(`${lang}/${id}__f`)
 
 /**
  * The Goblin King's fight (roadmap #206): his and Tusker's shouts and the lines of his answer are needed within seconds (high); the
@@ -92,16 +84,28 @@ export const kingFightIds = (lang: string, has: (id: string) => boolean): { now:
 
 /** The Goblin King's fight has begun: his own recordings first and at once, the celebration's behind them. */
 export const preloadKingFight = (lang: string): void => {
-  const { now, later } = kingFightIds(lang, id => VOICE_FILES.has(`${lang}/${id}`) || VOICE_FILES.has(`${lang}/${id}__f`))
+  const { now, later } = kingFightIds(lang, id => recorded(lang, id))
   pinVoices(now, lang, 'high')
   pinVoices(later, lang, 'low')
 }
 
 let run = 0
+/** The place whose later lines have been asked for (another language brings them at once). */
+let whole = ''
+/** What is called in a place's first minute: the hero's own cries, a call for help, the leader's. */
+const FIRST_BARKS = /^dlg\.bark\.(hero\.(hurt|hurtHard|introLeave|levelUp)|[^.]+\.(help|whistle))\./
+export const firstBarks = (ids: readonly string[]): string[] => ids.filter(id => FIRST_BARKS.test(id))
 
 /** Start fetching and decoding a place's recordings in the background (a new place or language drops the old queue). */
 export const preloadPlaceVoices = (node: string, lang: string): void => {
   const me = ++run
-  const { soon, rest } = voiceIdsFor(node, lang, id => VOICE_FILES.has(`${lang}/${id}`) || VOICE_FILES.has(`${lang}/${id}__f`))
-  void trackLoad(preloadVoices([...soon, ...rest], lang, () => me !== run))
+  const ids = voiceIdsFor(node, lang, id => recorded(lang, id))
+  if (whole !== node) whole = ''
+  void trackLoad(preloadVoices(whole ? ids : firstBarks(ids), lang, () => me !== run))
+}
+/** …and the rest of what is spoken there: once its first camp is cleared, or a returning player has arrived (`assets/loadPlan.ts`). */
+export const preloadLaterVoices = (node: string, lang: string): Promise<void> => {
+  whole = node
+  const me = run
+  return trackLoad(alsoVoices(voiceIdsFor(node, lang, id => recorded(lang, id)), lang, () => me !== run))
 }

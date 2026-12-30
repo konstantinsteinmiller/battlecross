@@ -120,6 +120,15 @@ export const preloadVoices = async (ids: readonly string[], lang: string, stale:
   await Promise.all([worker(), worker()])
 }
 
+/** Some more recordings of the place that is on (someone the hero walks up to), one after the other. */
+export const alsoVoices = async (ids: readonly string[], lang: string, stale: () => boolean = () => false): Promise<void> => {
+  for (const id of ids) {
+    if (stale()) return
+    const url = voiceUrl(lang, id)
+    if (url && !buffers.has(url)) { wanted.add(url); await load(url) }
+  }
+}
+
 /**
  * Hold recordings ready for a moment that is coming. `high`: fetched and decoded now, all at once (what the next seconds need).
  * `low`: one at a time, only while the browser is idle, a breath between (what is needed later: it must never make a frame late).

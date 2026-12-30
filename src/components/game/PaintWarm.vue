@@ -109,7 +109,7 @@ const run = (): void => {
   cancelAnimationFrame(raf)
   const town = paintSteps.done >= STEPS && toTown.value && !paintSteps.town
   if (!quiet.value || (paintSteps.done >= STEPS && !town)) { step.value = -1; return }
-  if (town) for (const n of ['trade', 'forge', 'alchemy', 'skills']) holdImage(UI_ART.get(`bg-${n}`))
+  if (town) holdImage(UI_ART.get('bg-skills'))
   step.value = town ? TOWN_STEP : paintSteps.done
   void nextTick(() => {
     const t0 = performance.now()

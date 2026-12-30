@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { cssUrl } from '@/game/assets/pictures'
 import { UI_ART } from '@/game/assets/overrides'
 import { GUILD_UI } from '@/use/guildUi'
 import { CREST_BOX, CROWN_BOX, FINIAL_BOX, GEM_BOX, THEME_PALETTE, WING_BOX, crestBody, crownBody, finialBody, gemBody, wingBody } from '@/game/art/barFrameRefs'
@@ -156,7 +157,7 @@ const phaseMarks = computed(() => (props.marks ?? []).filter(m => m > 0.01 && m 
       span.f-bar__end.is-left(aria-hidden="true")
       span.f-bar__end.is-right(aria-hidden="true")
       span.f-bar__top(aria-hidden="true")
-    span.f-bar__art(v-else-if="frameArt" aria-hidden="true" :style="{ '--art': `url(${frameArt})` }")
+    span.f-bar__art(v-else-if="frameArt" aria-hidden="true" :style="{ '--art': cssUrl(frameArt) }")
       i.is-cap-l
       i.is-rim-l
       i.is-mid

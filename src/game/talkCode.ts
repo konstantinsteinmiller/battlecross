@@ -2,6 +2,7 @@ import { DialogRunner, hasNews } from './dialog/runner'
 import type { ConversationDef, DialogHost, Offer } from './dialog/types'
 import { conversationOf, decisionOf } from './data/dialogs'
 import { MANA_OFFER } from './data/dialogs/shared'
+import { SMALLTALK } from './data/dialogs/smalltalk'
 import { QUEST_BY_ID } from './data/quests'
 import { RIFT_SEALED, STORY_QUESTS } from './data/breaking'
 import {
@@ -27,6 +28,9 @@ import { dialogWorld, talk, type TalkOptions } from './talk'
  */
 
 export { conversationOf, decisionOf, hasNews }
+
+/** What is overheard in a town. */
+export const smalltalkOf = (town: string): ConversationDef[] => SMALLTALK.filter(c => c.id === `smalltalk${town.charAt(0).toUpperCase()}${town.slice(1)}`)
 
 /** Remember a dialogue key in the save (a checkpoint, like any purchase). */
 const remember = (key: string): void => {

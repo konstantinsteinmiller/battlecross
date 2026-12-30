@@ -37,7 +37,6 @@ import { flow, travel, openMap, talkTo, visitHiddenTrainer, startPlayStats } fro
 import { classifyRenderer, deviceClass, deviceRenderer } from '@/use/deviceProfile'
 import { hud } from '@/game/state/hud'
 import { heroChoice } from '@/game/heroChoice'
-import { afterStart, playerPlays } from '@/game/afterStart'
 import { celebrateHud } from '@/game/state/celebrateHud'
 import { isFreshProfile, needsHeroChoice, profile } from '@/game/state/profile'
 import { talk } from '@/game/talk'
@@ -46,6 +45,7 @@ import { isGamePaused, isAdShowing, isVisibilityHidden, isPlatformPaused } from 
 import { isGameplayLive, syncGameplayLifecycle } from '@/use/useGameplayLifecycle'
 import { holdMusic, landMusic, startGameMusic } from '@/use/useSound'
 import { useJourneyAhead } from '@/use/useJourneyAhead'
+import { useLoadAhead } from '@/use/useLoadAhead'
 import { getAudioContext } from '@/use/useAssets'
 import { afterPaint, yieldToBrowser } from '@/game/engine/slicer'
 import { toggleGameMute } from '@/use/useGameMute'
@@ -54,8 +54,7 @@ import { installCheatWord } from '@/use/useCheatWord'
 import { installAutopilotDoor } from '@/use/useAutopilotDoor'
 import { PREVIEW_ON } from '@/game/previewFlags'
 import GameHud from '@/components/hud/GameHud.vue'
-import { SCREEN_CHUNKS, queueScreens } from '@/components/screens/chunks'
-import { queueEarlyArt } from '@/game/assets/preload'
+import { SCREEN_CHUNKS } from '@/components/screens/chunks'
 import { whenSplashLeft } from '@/utils/splashLeft'
 import { setIdleHold, setIdleStop, startIdleQueue } from '@/utils/idleQueue'
 import { exposePerf, perfHudOn, perfSnapshot } from '@/game/engine/perfReport'
@@ -219,43 +218,25 @@ onMounted(async () => {
   holdMusic()
   startGameMusic()
   void whenSplashLeft().then(() => { if (!flow.loading) void landMusic() })
-  // The songs are fetched whole before they are wanted, and the place's recordings (its cries, its people) are fetched and
-  // decoded in the background while the player plays, not when a line comes up (#211).
-  // (The boss song is 0.9 MB and the first boss is minutes away: not before the player plays, #315-2, and then as the last of all
-  // that loads in the background, #325.)
-  afterStart(() => import('@/game/audio/music').then(m => m.warmMusicFiles()))
+  // The place's recordings (its cries) are fetched and decoded in the background while the player plays, not when a line comes up (#211).
   warmVoices()
-  // What this place does not show yet (the screens' chunks, the town's code,
-  // the English fallback), one at a time in idle periods, most likely first
-  // (`utils/idleQueue.ts`, roadmap #142).
-  queueScreens(flow.screen === 'town' ? 'town' : 'field')
-  // Then the art of what opens after the first fights, one image at a time
-  // while the connection is idle (`assets/preload.ts`, D149).
-  queueEarlyArt()
+  // (What this place does not show yet comes as it nears: `useLoadAhead`.)
   // Nothing forced in while play runs under ~30 fps (#Perf1): a slow phone
   // never has an idle period, and the queue's timeout fed it ~140 loads into
   // its first fight. A pause, a menu or a result screen lets them through.
   setIdleHold(() => app.running && app.frameMs > IDLE_HOLD_MS)
-  // Nothing at all beside a loading screen (#325), nor from the first tap until the first level is up: the sentence, the fight with
+  // Nothing at all beside a loading screen (#325), nor from the start screen until the first level is up: the sentence, the fight with
   // the dragon, the film and the level's building have the phone to themselves (owner, 2026-12-30).
-  setIdleStop(() => flow.loading || introPlaying.value)
+  setIdleStop(() => flow.loading || introPlaying.value || introBoot.value || heroChoice.open)
   startIdleQueue()
   exposePerf()
   // Where the session goes, and where it ends (#Analytics-1: the Poki playtests' per-level data).
   startPlayStats()
 })
 
-/** The player has a place before him and plays: what waited for that is fetched (`game/afterStart.ts`). */
-const PLAYS_AFTER_MS = 4000
-let playsTimer = 0
-const stopPlays = watch(() => (flow.screen === 'zone' || flow.screen === 'town') && !flow.loading && !introPlaying.value && !introBoot.value && !heroChoice.open && hud.phase === 'play', (on) => {
-  window.clearTimeout(playsTimer)
-  if (on) playsTimer = window.setTimeout(() => { stopPlays(); playerPlays() }, PLAYS_AFTER_MS)
-}, { immediate: true })
-onUnmounted(() => window.clearTimeout(playsTimer))
-
 // The next journey's painting is made ready while he still stands where it begins; the next place's music once he has landed (#325).
 useJourneyAhead()
+useLoadAhead()
 /** The veil has faded and the place has drawn a few frames. */
 const LANDED_MS = 350
 let landTimer = 0
@@ -290,9 +271,6 @@ watch(() => hud.bossKey, (key) => {
     void import('@/game/audio/voicePreload').then(m => m.preloadKingFight(lang))
   }
 })
-
-// A new place re-ranks what is still waiting for its own likely next steps.
-watch(() => flow.screen, (s) => { if (s === 'zone' || s === 'town') queueScreens(s === 'town' ? 'town' : 'field') })
 
 watch(isGamePaused, (p) => {
   // Whatever was pressed while the game stood still is not an order: the Esc

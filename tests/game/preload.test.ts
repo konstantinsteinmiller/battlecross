@@ -58,25 +58,22 @@ describe('painted images by when they are needed', () => {
     expect(c).not.toContain('ui-bag.webp')
   })
 
-  it('in a town the book backdrops and class emblems lead, then the people here, the map before the rest of the book; in a zone the book before the map', () => {
+  it('a town: the book first (its biggest files lead), then the map; nobody\'s portrait and nobody\'s table (they come as he walks up)', () => {
     const town = pre.likelyImages('sunford').map(name)
     // The biggest files a panel shows come first (D149): they landed past its hold.
     expect(town.slice(0, 3)).toEqual(['bg-inventory.webp', 'bg-skills.webp', 'class-aegis.webp'])
-    expect(town.indexOf('smith.webp')).toBeGreaterThanOrEqual(0)
-    expect(town.indexOf('smith.webp')).toBeLessThan(town.indexOf('bg-trade.webp'))
-    expect(town.indexOf('map.webp')).toBeLessThan(town.indexOf('slot-head.webp'))
-    // The book's own art (backdrop, slot glyphs, the bag) before the other glyphs (#142).
-    expect(town.indexOf('bg-inventory.webp')).toBeLessThan(town.indexOf('status-burn.webp'))
-    expect(town.indexOf('slot-head.webp')).toBeLessThan(town.indexOf('status-burn.webp'))
-    expect(town.indexOf('rustedShortsword.webp')).toBeLessThan(town.indexOf('status-burn.webp'))
-    // Not this town's people, not wares he does not own, not skills he has not learned.
-    expect(town).not.toContain('captain.webp')
-    expect(town).not.toContain('ironBroadsword.webp')
-    expect(town).not.toContain('meteor.webp')
+    expect(town.indexOf('rustedShortsword.webp')).toBeLessThan(town.indexOf('map.webp'))
+    for (const not of ['smith.webp', 'captain.webp', 'bg-trade.webp', 'ironBroadsword.webp', 'meteor.webp', 'status-burn.webp', 'ui-pause.webp']) expect(town, not).not.toContain(not)
+  })
+
+  it('a fight: the status icons its enemies and his skills can call for, then the book; the map is not before the win', () => {
     const zone = pre.likelyImages('plains').map(name)
-    expect(zone).not.toContain('smith.webp')
-    expect(zone.indexOf('rustedShortsword.webp')).toBeLessThan(zone.indexOf('map.webp'))
     expect(zone).toContain('fireball.webp')
+    expect(zone).not.toContain('map.webp')
+    expect(zone).not.toContain('smith.webp')
+    // Fireball burns; a hero who does not know it, against a wolf, needs no such icon.
+    expect(zone[0]).toBe('status-burn.webp')
+    expect(pre.statusArt(['wolf'], ['shieldSlam']).map(name)).toEqual([])
   })
 
   it('what is warm is not fetched again, and the drip skips it', async () => {

@@ -28,7 +28,7 @@ vi.mock('@/game/audio/engine', () => ({
 
 import { HALL_PARTS, hallReady, hallScale, prepareHall } from '@/game/audio/voices'
 import { getSong } from '@/game/audio/songs'
-import { currentMusic, prepareMusic, stopMusic, warmMusicFiles } from '@/game/audio/music'
+import { currentMusic, prepareMusic, stopMusic, warmBossSong, warmMusicFiles } from '@/game/audio/music'
 import { holdMusic, landMusic, setBossMusic, setMusicTrack, startGameMusic, startIntroMusic, stopIntroMusic, useMusic } from '@/use/useSound'
 import { __resetIdleQueue, idleTask, idleWaiting, setIdleStop, startIdleQueue, trackLoad } from '@/utils/idleQueue'
 
@@ -97,7 +97,7 @@ describe('no music is made under a loading screen (#325)', () => {
 describe('the recorded songs come last of all (#325)', () => {
   beforeEach(() => { __resetIdleQueue(); stopMusic(0) })
 
-  it('behind every other background load, the boss\'s behind the rest; not beside a load under way, nor a loading screen', async () => {
+  it('behind every other background load; not beside a load under way, nor a loading screen; the boss\'s only when asked for', async () => {
     const got: string[] = []
     vi.stubGlobal('fetch', (u: string, o?: { priority?: string }) => { got.push(`${u.split('/').pop()} ${o?.priority}`); return Promise.reject(new Error('offline')) })
     vi.stubGlobal('requestIdleCallback', (cb: (d: { didTimeout: boolean }) => void) => setTimeout(() => cb({ didTimeout: false }), 1) as unknown as number)
@@ -108,7 +108,7 @@ describe('the recorded songs come last of all (#325)', () => {
     void trackLoad(new Promise<void>(r => { end = r }))
     warmMusicFiles()
     idleTask('art', async () => { got.push('art') }, 40, { quiet: true })
-    expect(idleWaiting()).toEqual(['art', 'music:chase', 'music:boss'])
+    expect(idleWaiting()).toEqual(['art', 'music:chase'])
     startIdleQueue()
     await wait(700)
     expect(got).toEqual([])
@@ -117,7 +117,9 @@ describe('the recorded songs come last of all (#325)', () => {
     expect(got).toEqual([])
     end()
     await wait(1500)
-    expect(got).toEqual(['art', 'chase.ogg low', 'boss.ogg low'])
+    expect(got).toEqual(['art', 'chase.ogg low'])
+    void warmBossSong()
+    expect(got.at(-1)).toBe('boss.ogg low')
     setIdleStop(() => false)
     vi.unstubAllGlobals()
   })

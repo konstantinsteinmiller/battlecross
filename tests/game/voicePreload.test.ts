@@ -30,21 +30,28 @@ describe('the Goblin King fight and the film after it', () => {
 describe('which recordings a place gets ahead of time', () => {
   it('the opening level: the hero\'s cries, the camp\'s teachers, the cage\'s captive and the bandit chief, not another zone\'s boss', async () => {
     const { voiceIdsFor } = await import('@/game/audio/voicePreload')
-    const { soon } = voiceIdsFor('plains', 'en', has)
+    const soon = voiceIdsFor('plains', 'en', has)
     for (const id of ['dlg.bark.hero.cage.1', 'dlg.bark.hero.hunt.1', 'dlg.bark.trainerAegis.freed.1', 'dlg.bark.freedPeddler.freed.1', 'dlg.bark.banditChief.whistle.1']) expect(soon, id).toContain(id)
     expect(soon).not.toContain('dlg.bark.goblinKing.intro.1')
     expect(soon).not.toContain('dlg.bark.chimera.intro.1')
   })
 
-  it('the Hollows add the storming goblins\' cries; a town its people (only lines the language has)', async () => {
-    const { voiceIdsFor } = await import('@/game/audio/voicePreload')
-    expect(voiceIdsFor('hollows', 'en', has).soon).toContain('dlg.bark.rebelGoblin.down.1')
-    expect(voiceIdsFor('plains', 'en', has).soon).not.toContain('dlg.bark.rebelGoblin.down.1')
-    const town = voiceIdsFor('sunford', 'en', has)
-    expect(town.rest).toContain('dlg.sunfordSmith.hello.1')
-    for (const id of [...town.soon, ...town.rest]) expect(has(id), id).toBe(true)
+  it('the Hollows add the storming goblins\' cries; a town none of its people\'s talk until he walks up to one', async () => {
+    const { firstBarks, firstWordsOf, voiceIdsFor } = await import('@/game/audio/voicePreload')
+    const { installTalkCode } = await import('@/game/talk')
+    installTalkCode(await import('@/game/talkCode'))
+    expect(voiceIdsFor('hollows', 'en', has)).toContain('dlg.bark.rebelGoblin.down.1')
+    expect(voiceIdsFor('plains', 'en', has)).not.toContain('dlg.bark.rebelGoblin.down.1')
+    const all = voiceIdsFor('sunford', 'en', () => true)
+    expect(all.some(id => id.startsWith('dlg.smalltalkSunford'))).toBe(true)
+    expect(all.some(id => id.startsWith('dlg.sunfordSmith'))).toBe(false)
+    expect(firstWordsOf('sunfordSmith', has)).toEqual(['dlg.sunfordSmith.hello.1'])
+    expect(firstWordsOf('sunfordSmith', () => true)).toHaveLength(6)
+    // Of a level only its first minute's cries at the start, the rest once its first camp is cleared.
+    const cries = ['hero.hurt.1', 'hero.hurtHard.2', 'trainerAegis.help.1', 'banditChief.whistle.1'].map(x => `dlg.bark.${x}`)
+    expect(firstBarks([...cries, 'dlg.bark.rebelGnome.free.1', 'dlg.bark.hero.king.1', 'dlg.bark.trainerAegis.won.1'])).toEqual(cries)
     // A language without a single recording of its own is asked for nothing.
-    expect(voiceIdsFor('plains', 'de', () => false)).toEqual({ soon: [], rest: [] })
+    expect(voiceIdsFor('plains', 'de', () => false)).toEqual([])
   })
 })
 

@@ -2,7 +2,6 @@ import { registerOneShotSource } from '@/use/useAssets'
 import { audio, canPlay, noise, pulse, midiHz, duckMusic } from './engine'
 import { setSfxPlayer, type SfxName } from './sfx'
 import { BOSS_SFX_FILES, SFX_FILES } from '../assets/overrides'
-import { afterStart } from '../afterStart'
 import { BOSS_SFX_TRIM } from './bossSounds'
 
 /**
@@ -1684,33 +1683,34 @@ const FILE_GAIN = 0.55
 const fileBuffers = new Map<string, AudioBuffer>()
 /** The boss attacks' recorded sounds (#249), by attack id: they have no synthesised twin, the caller keeps its own sound when one is missing. */
 const bossBuffers = new Map<string, AudioBuffer>()
-let filesRequested = false
-
-/** Fetch and decode every drop-in SFX file (from the boot loader). */
-export const loadSfxOverrides = (): void => {
-  if (filesRequested || (SFX_FILES.size === 0 && BOSS_SFX_FILES.size === 0)) return
-  filesRequested = true
+const asked = new Set<string>()
+let decoder: OfflineAudioContext | null = null
+const decoding = (): OfflineAudioContext | null => {
   const Offline = window.OfflineAudioContext
     ?? (window as unknown as { webkitOfflineAudioContext?: typeof OfflineAudioContext }).webkitOfflineAudioContext
-  if (!Offline) return
-  const decoder = new Offline(2, 1, 44100)
-  for (const [name, url] of SFX_FILES) {
-    fetch(url)
-      .then(r => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`HTTP ${r.status}`))))
-      .then(buf => decoder.decodeAudioData(buf))
-      .then(ab => { fileBuffers.set(name, ab) })
-      .catch(e => console.warn(`[sfx] drop-in "${name}" could not be loaded — keeping the synth`, e))
-  }
-  // The bosses' own (1 MB) once the player plays; the film's drake is heard before that (#315-2).
-  const boss = (id: string, url: string): Promise<void> =>
-    fetch(url)
-      .then(r => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`HTTP ${r.status}`))))
-      .then(buf => decoder.decodeAudioData(buf))
-      .then(ab => { bossBuffers.set(id, ab) })
-      .catch(e => console.warn(`[sfx] boss sound "${id}" could not be loaded — keeping the old sound`, e))
-  for (const [id, url] of BOSS_SFX_FILES) if (FILM_SFX.test(id)) void boss(id, url); else afterStart(() => boss(id, url))
+  return decoder ??= Offline ? new Offline(2, 1, 44100) : null
 }
-const FILM_SFX = /^(sky|ed[A-Z]|roarSkyfire$|roarElderDragon$)/
+const fetchSound = async (url: string, into: Map<string, AudioBuffer>, name: string): Promise<void> => {
+  const dec = asked.has(url) ? null : decoding()
+  if (!dec) return
+  asked.add(url)
+  try {
+    const r = await fetch(url)
+    if (!r.ok) throw new Error(`HTTP ${r.status}`)
+    into.set(name, await dec.decodeAudioData(await r.arrayBuffer()))
+  } catch (e) {
+    // (Asked for again the next time.)
+    asked.delete(url)
+    console.warn(`[sfx] "${name}" could not be loaded — keeping the composed one`, e)
+  }
+}
+
+/** Fetch and decode recorded sounds, each once (`sfxNeeds.ts` says which when). */
+export const loadSfx = (names: Iterable<string>): Promise<unknown> =>
+  Promise.all([...names].map(n => SFX_FILES.has(n) ? fetchSound(SFX_FILES.get(n)!, fileBuffers, n) : null))
+/** The same for the bosses' own (#249), as the hero nears one (`bossSounds.ts` bossSoundsOf). */
+export const loadBossSfx = (ids: Iterable<string>): Promise<unknown> =>
+  Promise.all([...ids].map(id => BOSS_SFX_FILES.has(id) ? fetchSound(BOSS_SFX_FILES.get(id)!, bossBuffers, id) : null))
 
 /**
  * A boss attack's recorded sound (#249). False when there is none for `id` (not picked yet, not loaded, or this build cannot
@@ -1718,7 +1718,8 @@ const FILM_SFX = /^(sky|ed[A-Z]|roarSkyfire$|roarElderDragon$)/
  */
 export const playBossSfx = (id: string, pan = 0, gain = 1): boolean => {
   const buf = bossBuffers.get(id)
-  if (!buf) return false
+  // (Met before its sounds were fetched: the next blow has it.)
+  if (!buf) { void loadBossSfx([id]); return false }
   if (!canPlay()) return true
   const a = audio()
   if (!a || a.ctx.state !== 'running') return true
@@ -1784,7 +1785,7 @@ const play = (name: SfxName, pan: number, gain: number, muffle = 0): void => {
   try {
     const file = fileBuffers.get(name)
     if (file) playFile(file, pan, g)
-    else recipeOf(name)?.(pan, g)
+    else { recipeOf(name)?.(pan, g); void loadSfx([name]) }
   } catch { /* a voice failed to start — never fatal */ } finally {
     route = null
     pitch = 1

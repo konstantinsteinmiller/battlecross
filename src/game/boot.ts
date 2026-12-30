@@ -5,10 +5,12 @@ import { afterPaint, createSlicer, yieldToBrowser } from './engine/slicer'
 import { app, type GameMode } from './engine/app'
 import { bakeTextures, loadTextureOverrides } from './gfx/textures'
 import { ZoneMode } from './modes/zoneMode'
-import { initProfile } from './state/profile'
+import { initProfile, isFreshProfile, profile } from './state/profile'
 import { hud } from './state/hud'
 import { bootAdopted, bootStarting, createBootMode, gameInput, setPrecompile } from './flow'
-import { installSynth, loadSfxOverrides } from './audio/synth'
+import { installSynth, loadBossSfx, loadSfx } from './audio/synth'
+import { startSounds } from './audio/sfxNeeds'
+import { FILM_BOSS_SOUNDS } from './audio/bossSounds'
 import { fmt } from '@/utils/format'
 import { awaitCritical, bootNode } from './assets/preload'
 import { TOWNS } from './data/zones'
@@ -127,8 +129,9 @@ export const primeGame = (report: (p01: number) => void): Promise<void> => {
     performance.mark('boot:prime-start')
     initProfile()
     installSynth()
-    // Drop-in files (only those that exist; see game/assets/overrides.ts).
-    loadSfxOverrides()
+    // The recorded sounds of the first minute (only those that exist; see game/assets/overrides.ts): the film's drake for a new player.
+    void loadSfx(startSounds(profile.hero.active))
+    if (isFreshProfile()) void loadBossSfx(FILM_BOSS_SOUNDS)
     onProgress(0.03)
     await yieldToBrowser()
     // The first number formatter costs ~0.15 s at 4× CPU (ICU data); the HUD

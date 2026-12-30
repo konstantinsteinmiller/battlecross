@@ -1,0 +1,107 @@
+import { onUnmounted, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { SCREEN_CHUNKS, WINDOW_SCREEN, queueScreens, type ScreenChunk } from '@/components/screens/chunks'
+import { AHEAD, BOSS_NEAR_M, GROWN, NPC_NEAR_M, bossSongDue, stageOf, type Progress, type Stage } from '@/game/assets/loadPlan'
+import { npcArt, windowsOf } from '@/game/assets/npcNeeds'
+import { prefetchLikely, queueEarlyArt, warmCampCards, warmImage } from '@/game/assets/preload'
+import { bossSoundsOf, UNDERCROFT_SOUNDS } from '@/game/audio/bossSounds'
+import { warmBossSong, warmMusicFiles } from '@/game/audio/music'
+import { allSounds, startSounds } from '@/game/audio/sfxNeeds'
+import { loadBossSfx, loadSfx } from '@/game/audio/synth'
+import { preloadLaterVoices, preloadPersonVoices } from '@/game/audio/voicePreload'
+import { ENEMY_BY_ID } from '@/game/data/enemies'
+import { app } from '@/game/engine/app'
+import { flow, npcById } from '@/game/flow'
+import { loadTownView } from '@/game/gfx/townLoader'
+import { ZoneMode } from '@/game/modes/zoneMode'
+import { loadTownSim } from '@/game/sim/townSimLoader'
+import { conversationOf } from '@/game/talk'
+import { loadTalk } from '@/game/talkLoader'
+import { profile } from '@/game/state/profile'
+import { idleStopped, idleTask, trackLoad } from '@/utils/idleQueue'
+
+/** How often the scene is asked: at a run the hero is 2 to 3 m further on. */
+const LOOK_MS = 400
+/** A place is left alone for this long after it has come up: its first frames are the dearest. */
+const SETTLE_MS = 2000
+
+/**
+ * What later moments need, fetched as they near (`game/assets/loadPlan.ts`): by how far the hero has come in the place, whom he walks up
+ * to and which boss is near. Nothing under a loading screen, in the film or at the start screen (`idleStopped`).
+ */
+export const useLoadAhead = (): void => {
+  const { locale } = useI18n({ useScope: 'global' })
+  let place: ZoneMode | null = null
+  let since = 0
+  let stage: Stage | -1 = -1
+  let song = false
+  const met = new Set<string>()
+  const heard = new Set<string>()
+  const got = new Set<ScreenChunk>()
+  const load = (p: Promise<unknown>): void => { void trackLoad(p).catch(() => { /* whoever needs it asks again */ }) }
+  const chunk = (name: ScreenChunk): void => { if (!got.has(name)) { got.add(name); load(SCREEN_CHUNKS[name]().catch((e) => { got.delete(name); throw e })) } }
+
+  /** Someone the hero walks up to: their portrait, first words, and the code and pictures of every window they can open. */
+  const meet = async (id: string): Promise<void> => {
+    chunk('dialog')
+    await loadTalk()
+    const npc = npcById(id)
+    if (!npc) return
+    const windows = windowsOf(npc, conversationOf(id))
+    for (const w of windows) { const s = WINDOW_SCREEN[w]; if (s) chunk(s) }
+    load(Promise.all(npcArt(npc, windows).map(warmImage)))
+    load(preloadPersonVoices(id, locale.value))
+  }
+
+  const reach = (m: ZoneMode, to: Stage, p: Progress): void => {
+    if (to >= GROWN && stage < GROWN) {
+      prefetchLikely(m.setup.zone ?? m.setup.town ?? 'arena', new Set(m.sim.units.filter(u => u.team === 1).map(u => u.kind)), 0)
+      queueEarlyArt()
+      queueScreens(p.town ? ['dialog', 'heroBook', 'worldMap', 'overheard'] : ['heroBook'])
+      load(preloadLaterVoices(flow.node, locale.value))
+      warmMusicFiles()
+      // (The other schools' sounds: the first level's foes strike and shoot, nobody in it casts them yet.)
+      if (!p.first && !p.town) load(loadSfx(allSounds()))
+    }
+    if (to >= AHEAD && stage < AHEAD && !p.town) {
+      if (m.sim.camp) warmCampCards()
+      load(m.fetchCast())
+      if (p.first) load(loadSfx(allSounds()))
+      queueScreens(['dialog', 'worldMap'])
+      idleTask('talk', loadTalk, 12.5)
+      // (The first level leads down into the caves; a town comes after them.)
+      if (!p.first) { idleTask('town-sim', loadTownSim, 13.4); idleTask('town-view', loadTownView, 13.5) }
+    }
+    stage = to
+  }
+
+  const look = (): void => {
+    const m = app.mode instanceof ZoneMode ? app.mode : null
+    if (!m || idleStopped() || (flow.screen !== 'zone' && flow.screen !== 'town')) { if (!m) place = null; return }
+    if (m !== place) { place = m; since = performance.now(); stage = -1; met.clear(); song = false }
+    const sim = m.sim, h = sim.hero.unit
+    // Whom he walks up to, and which fight is near: at once, however slow the frames are.
+    let boss = Infinity
+    const near = new Set<string>()
+    for (const u of sim.units) {
+      const d = Math.hypot(u.x - h.x, u.z - h.z)
+      if (u.rank === 'npc') { if (u.npc && d < NPC_NEAR_M && !met.has(u.npc)) { met.add(u.npc); load(meet(u.npc)) } continue }
+      if (!u.alive || u.team !== 1) continue
+      if (u.rank === 'boss') boss = Math.min(boss, d)
+      if (d < BOSS_NEAR_M && !heard.has(u.kind)) near.add(u.kind)
+    }
+    for (const k of near) { heard.add(k); load(loadBossSfx(bossSoundsOf(k, ENEMY_BY_ID[k]?.script))) }
+    if (sim.under && !heard.has('under')) { heard.add('under'); load(loadBossSfx(UNDERCROFT_SOUNDS)) }
+    const p: Progress = { town: m.setup.kind === 'town', first: m.setup.kind === 'zone' && !!m.setup.tutorial, done: sim.groupsDone, total: m.setup.kind === 'zone' ? sim.groups.length : 0, won: sim.ended === 'victory' }
+    if (bossSongDue(boss, p) && !song) { song = true; load(warmBossSong()) }
+    if (performance.now() - since < SETTLE_MS) return
+    const to = stageOf(p)
+    if (to > stage) reach(m, to, p)
+  }
+  const timer = window.setInterval(look, LOOK_MS)
+  // A skill he has just taken casts with its own sound.
+  const skills = watch(() => profile.hero.active.join(), () => load(loadSfx(startSounds(profile.hero.active))))
+  // The pause menu leads to the options.
+  const stop = watch(() => flow.modal, (w) => { if (w === 'pause') chunk('options') })
+  onUnmounted(() => { window.clearInterval(timer); stop(); skills() })
+}

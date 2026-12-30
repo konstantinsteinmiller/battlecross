@@ -23,7 +23,6 @@ import { installNumberParams } from '@/i18n/numberParams'
 import { isDebug } from '@/use/useMatch.ts'
 import { hasState, reloadGameState, flushPersist, STATE_KEY, STATE_FIELD_PREFIX } from '@/use/useGameState'
 import { LANGUAGE_KEY } from '@/keys'
-import { idleTask } from '@/utils/idleQueue'
 import { setSdkNameSource } from '@/use/usePlayerIdentity'
 import { SaveManager } from '@/utils/save/SaveManager'
 import { resolveSaveStrategy } from '@/platforms/resolveSaveStrategy'
@@ -508,14 +507,19 @@ const bootstrap = async () => {
   })
   // Fractional numbers in a line show two decimals at most (`i18n/numberParams.ts`).
   installNumberParams(i18n.global)
-  // The English safety net, last on the background queue (it starts once the
-  // first frame is up; `utils/idleQueue.ts`).
+  // The English safety net (290 kB): every language has every line (`tests/i18n`), so it is fetched when one is missing after all.
   if (needsFallback && !fallbackMsgs) {
-    idleTask('locale:en', async () => {
-      const en = await loadLocaleMessages('en')
-      const g: any = i18n.global
-      if (!g.availableLocales.includes('en')) g.setLocaleMessage('en', en)
-    }, 90)
+    let asked = false
+    i18n.global.setMissingHandler((_l: string, key: string) => {
+      // (`node..name`: a line asked for before its place is known is no missing line.)
+      if (asked || key.includes('..')) return key
+      asked = true
+      void loadLocaleMessages('en').then((en) => {
+        const g: any = i18n.global
+        if (!g.availableLocales.includes('en')) g.setLocaleMessage('en', en)
+      }).catch(() => { asked = false })
+      return key
+    })
   }
 
   // Mirror the active locale onto <html lang>: screen readers and `:lang()`

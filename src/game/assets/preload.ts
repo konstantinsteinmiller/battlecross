@@ -3,7 +3,8 @@ import { profile, isFreshProfile, needsHeroChoice, learnBlock } from '../state/p
 import { CAMP_LESSONS } from '../sim/camp'
 import { heroOutfit, heroPortraitId } from '../art/heroPortrait'
 import { TOWNS, type TownId } from '../data/zones'
-import { CLASS_IDS, skillsOf, type ClassId } from '../data/skills'
+import { CLASS_IDS, SKILL_BY_ID, skillsOf, type ClassId } from '../data/skills'
+import { ENEMY_BY_ID } from '../data/enemies'
 import { idleTask, rerankIdle, trackLoad, idleStopped } from '@/utils/idleQueue'
 
 /**
@@ -18,9 +19,9 @@ import { idleTask, rerankIdle, trackLoad, idleStopped } from '@/utils/idleQueue'
  *   CRITICAL — what the first scene shows: fetched and DECODED while the
  *   loader builds the place (the network is idle then: the build is CPU), and
  *   the loader does not clear before they are (`awaitCritical`, capped).
- *   LIKELY — what the player can reach from here, in the order he is likely
- *   to reach it: fetched one at a time on a slow drip once the scene is
- *   playing (`prefetchLikely`), so a window opened later finds its art warm.
+ *   LIKELY — what the player opens by himself here, in the order he is likely
+ *   to: fetched on a slow drip (`prefetchLikely`) at its stage of the load
+ *   plan (`loadPlan.ts`), so a window opened later finds its art warm.
  *   Everything else (other towns' people, items not owned, other classes'
  *   skills) is left to the moment it is shown.
  *
@@ -106,31 +107,26 @@ export const awaitCritical = (node: string = bootNode(), capMs = 2500): Promise<
 export const mapImages = (): string[] =>
   [UI_ART.get('map'), ...[...LANDMARK_ART].filter(([id]) => !id.endsWith('-ruined')).map(([, u]) => u)].filter((u): u is string => !!u)
 
+/** The status icons a fight here can call for: what these enemies' and skills' own data names. */
+export const statusArt = (kinds: Iterable<string>, skills: Iterable<string>): string[] => {
+  const said = JSON.stringify([[...kinds].map(k => ENEMY_BY_ID[k]), [...skills].map(id => SKILL_BY_ID[id])])
+  return [...ICON_ART].filter(([k]) => k.startsWith('status-') && said.includes(`"${k.slice(7)}"`)).map(([, u]) => u)
+}
+
 /**
- * What the player can reach from `node`, most likely first. In a town: the
- * people here (their portraits speak in every conversation), the trade
- * table's backdrop, the map (he leaves a town by it), the book's own art,
- * then the other glyphs and the learned skills. In a zone: the glyphs first (a status shows on his frame in the first
- * fight), the bag and the book (opened after a fight), then the map (also
- * fetched at once when the zone is won).
+ * What the hero opens by himself here, most likely first: his book (its two backdrops, the class emblems and the whole tree the skill
+ * book opens on, the slots, the bag). In a town the world map after it (he leaves by it); in a field the fight's status icons lead.
+ * Not here: the townspeople and their tables (`npcNeeds.ts`, as he walks up to them), a field's map (`mapImages`, once it is won), and
+ * the glyphs of windows he has not opened (a window waits up to 0.3 s for its pictures, `use/useArtGate.ts`).
  */
-export const likelyImages = (node: string): string[] => {
-  const town = (TOWNS as Record<string, (typeof TOWNS)[TownId] | undefined>)[node]
-  const people = town ? town.npcs.map(n => PORTRAIT_ART.get(n.look)) : []
+export const likelyImages = (node: string, kinds: Iterable<string> = []): string[] => {
+  const town = node in TOWNS
   const bag = [...new Set([...profile.inv.items, ...Object.values(profile.inv.equipped)])].filter((x): x is string => !!x).map(id => ITEM_ART.get(id))
-  const glyphs = byPrefix(ICON_ART, 'ui-', 'mark-', 'status-', 'slot-', 'class-')
-  const book = [UI_ART.get('bg-inventory'), ...bag, UI_ART.get('bg-skills'), ...skillArt(profile.hero.learned)]
-  // In a town the book's own art (its backdrop, the slots' glyphs, the bag, the
-  // slotted skills) comes before the rest of the glyphs: behind ~60 of them it
-  // was still arriving 12 s into a visit on a phone link (roadmap #142).
-  const bookFirst = [UI_ART.get('bg-inventory'), ...byPrefix(ICON_ART, 'slot-'), ...bag, UI_ART.get('bg-skills'), ...skillArt(profile.hero.active.filter(Boolean))]
-  // The book's two backdrops and the skill book's class emblems lead in a
-  // town, with the whole tree the skill book opens on: they landed past the panels' 300 ms
-  // hold behind the town's own pictures (D149).
-  const bookArt = [UI_ART.get('bg-inventory'), UI_ART.get('bg-skills'), ...byPrefix(ICON_ART, 'class-'), ...skillArt(skillsOf(bookClass()).map(sk => sk.id))]
-  const out = town
-    ? [...bookArt, ...people, UI_ART.get('bg-trade'), ...mapImages(), ...bookFirst, ...glyphs, ...book]
-    : [...glyphs, ...book, ...mapImages()]
+  const book = [
+    UI_ART.get('bg-inventory'), UI_ART.get('bg-skills'), ...byPrefix(ICON_ART, 'class-'), ...skillArt(skillsOf(bookClass()).map(sk => sk.id)),
+    ...byPrefix(ICON_ART, 'slot-'), ...bag, ...skillArt(profile.hero.learned)
+  ]
+  const out = town ? [...book, ...mapImages()] : [...statusArt(kinds, profile.hero.learned), ...book]
   return [...new Set(out.filter((u): u is string => !!u))].filter(u => !warm.has(u))
 }
 
@@ -146,9 +142,9 @@ const LANES = 2
  * decode runs off the main thread). A new place restarts the queue in its own
  * order; what is already warm is skipped.
  */
-export const prefetchLikely = (node: string, delayMs = 2000, gapMs = 60): void => {
+export const prefetchLikely = (node: string, kinds: Iterable<string> = [], delayMs = 2000, gapMs = 60): void => {
   if (typeof window === 'undefined') return
-  queue = likelyImages(node)
+  queue = likelyImages(node, kinds)
   for (const t of dripping) clearTimeout(t)
   dripping = []
   const next = (): void => {
@@ -216,7 +212,7 @@ const BOSS_RANK = 1
  * Put the early art on the background queue (`utils/idleQueue.ts`) as QUIET
  * tasks: one image after another, only while the connection is idle, so none
  * of it competes with what the scene or a window is loading. Called once the
- * first frame is up, and again (`atBoss`) when a first-time player's first
+ * first camp is cleared (`loadPlan.ts`), and again (`atBoss`) when a first-time player's first
  * boss fight starts: the fight is all CPU, and what follows it (the level-up,
  * the loot, the book) is exactly this art, so it moves to the head of the queue.
  */

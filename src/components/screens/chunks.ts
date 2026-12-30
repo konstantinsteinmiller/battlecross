@@ -1,11 +1,12 @@
-import { idleTask, rerankIdle } from '@/utils/idleQueue'
+import { idleTask } from '@/utils/idleQueue'
+import type { TalkWindow } from '@/game/dialog/types'
 
 /**
  * The full screens — the world map, the hero's book (with its 3D doll), the
  * trade, trainer and healer tables — as chunks of their own: none of them is
  * on screen while the first place loads, and together they were ~160 kB of the
- * scene's chunk. `queueScreens` fetches them one by one once the first frame
- * is up, so opening one later does not wait.
+ * scene's chunk. `use/useLoadAhead.ts` has each fetched as it is about to be
+ * wanted, so opening one does not wait.
  *
  * Dynamic imports live here, in a module the obfuscator leaves alone
  * (`vite.config.ts`): its string-array pass would otherwise break them.
@@ -38,28 +39,20 @@ export const SCREEN_CHUNKS = {
 
 export type ScreenChunk = keyof typeof SCREEN_CHUNKS
 
-/**
- * The order the screens are fetched in, by where the player is (roadmap #142):
- * in a field the book and bag (opened after a fight) and the map (he leaves by
- * it) come first; in a town its people's conversation and their tables. The
- * gamblers' tables are last everywhere. A screen opened before its turn loads
- * at once, as before.
- */
-export const SCREEN_ORDER: Record<'field' | 'town', readonly ScreenChunk[]> = {
-  field: ['heroBook', 'worldMap', 'dialog', 'options', 'overheard', 'trade', 'smithing', 'sellOre', 'teach', 'healer', 'alchemy', 'memory', 'itemBattle', 'cups', 'whack', 'ring', 'arm'],
-  town: ['dialog', 'trade', 'smithing', 'sellOre', 'teach', 'healer', 'alchemy', 'overheard', 'worldMap', 'heroBook', 'options', 'memory', 'itemBattle', 'cups', 'whack', 'ring', 'arm']
+/** The window a townsperson opens → its chunk (the siege's is part of the scene's). */
+export const WINDOW_SCREEN: Readonly<Record<Exclude<TalkWindow, 'siege'>, ScreenChunk> & { siege?: undefined }> = {
+  shop: 'trade', trainer: 'teach', healer: 'healer', alchemy: 'alchemy', smithing: 'smithing', sellOre: 'sellOre',
+  memory: 'memory', itemBattle: 'itemBattle', cups: 'cups', whack: 'whack', ring: 'ring', arm: 'arm'
 }
 
 /** The idle queue's key of a screen's chunk. */
 export const screenTask = (name: ScreenChunk): string => `screen:${name}`
 
 /**
- * Queue every screen's chunk on the background queue (`utils/idleQueue.ts`),
- * ranked for `place`; called again on a new place, it re-ranks what is still
- * waiting. Each import is cached: a no-op once loaded.
+ * Queue some screens' chunks on the background queue (`utils/idleQueue.ts`), in this order. Which ones and when is the load plan's
+ * (`game/assets/loadPlan.ts`): only what the hero opens by himself is queued, a trader's table or a mini-game comes as he walks up to
+ * who offers it. A screen opened before its turn loads at once.
  */
-export const queueScreens = (place: 'field' | 'town'): void => {
-  const order = SCREEN_ORDER[place]
-  order.forEach((name, i) => idleTask(screenTask(name), SCREEN_CHUNKS[name], 10 + i))
-  rerankIdle(Object.fromEntries(order.map((name, i) => [screenTask(name), 10 + i])))
+export const queueScreens = (names: readonly ScreenChunk[]): void => {
+  names.forEach((name, i) => idleTask(screenTask(name), SCREEN_CHUNKS[name], 10 + i))
 }

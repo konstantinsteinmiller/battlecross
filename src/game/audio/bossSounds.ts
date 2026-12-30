@@ -65,3 +65,34 @@ export const bossPhaseSfx = (script: string | undefined, phase: number): string 
   }
 }
 
+
+/** The sounds a boss's script marks its attacks with (`sim/bosses/<script>.ts`; `tests/game/bossSoundsNear.test.ts` reads them there). */
+const KING = ['kingLeap', 'kingDash', 'kingBombs', 'kingBombRing', 'kingSpin', 'warHorn', 'pillarFall', 'tuskerCharge', 'tuskerDaze', 'tuskerGore', 'tuskerPaw', 'wagonSmash', 'roarTusker']
+export const SCRIPT_SOUNDS: Readonly<Record<string, readonly string[]>> = {
+  tusker: KING, kingAfoot: KING, tuskerCameo: KING,
+  mimic: ['mimicHop', 'mimicBigHop', 'mimicCrash'],
+  boreMole: ['moleBore', 'moleBurrow', 'moleCage', 'moleDrills', 'moleRise', 'drillRun', 'drillJam', 'drillWind', 'rockfall', 'wardenSlam', 'roarWarden'],
+  grove: ['treantMend', 'treantRoots', 'treantSlam', 'roarTreant'],
+  shatterlake: ['glacier', 'hammerfall', 'iceSpikes', 'lakeBreak', 'shoulderCharge', 'spikeShatter', 'roarShatterlake'],
+  skyfire: ['skyBite', 'skyBreath', 'skyCrash', 'skyStomp', 'skyStrafe', 'skyTakeoff', 'roarSkyfire'],
+  hellgate: ['diveCrash', 'diveLeap', 'hellGate', 'hellPillars', 'impsThrough', 'swordWave', 'roarHellgate'],
+  chimera: ['chimFrost', 'chimGlow', 'chimPounce', 'chimSpit', 'chimTail', 'roarChimera'],
+  centaur: ['centRain', 'centRear', 'centSpears', 'centTrample', 'centVolley', 'wagonSmash', 'roarCentaur'],
+  cyclops: ['beamBreak', 'blindRage', 'boulderLand', 'boulderLob', 'eyeBeam', 'roarCyclops'],
+  sphinx: ['sphAcolytes', 'sphClaw', 'sphSand', 'roarSphinx'],
+  leviathan: ['islandSink', 'levBite', 'levGrab', 'levSurface', 'tidalWave', 'roarLeviathan'],
+  hydra: ['brazierSpill', 'hydraCut', 'hydraFire', 'hydraRegrow', 'hydraSear', 'hydraSlam', 'hydraVenom', 'roarHydra'],
+  elderDragon: ['edBreath', 'edGust', 'edMeteor', 'edRiftPull', 'edRuneBreak', 'edTail', 'edVoidRing', 'edVoidShards', 'roarElderDragon'],
+  brood: ['broodCall', 'broodJump', 'broodRun', 'webLay', 'spiderlingPounce', 'roarBrood']
+}
+/** What the intro film's drake and the shadow over the first level play. */
+export const FILM_BOSS_SOUNDS = ['roarSkyfire', 'skyBreath', 'skyStomp', 'skyBite', 'edMeteor'] as const
+/** The Undercroft falls in and slams without a boss. */
+export const UNDERCROFT_SOUNDS = ['rockfall', 'wardenSlam'] as const
+
+/** The recorded sounds of an enemy: fetched as the hero nears it. */
+export const bossSoundsOf = (kind: string, script?: string): string[] => [...new Set([
+  ...(script ? SCRIPT_SOUNDS[script] ?? [] : []),
+  ...Object.entries(BOSS_ABILITY_SFX).filter(([k]) => k.startsWith(`${kind}:`)).map(([, v]) => v),
+  ...(BOSS_SWING_SFX[kind] ? [BOSS_SWING_SFX[kind]!] : [])
+])]
